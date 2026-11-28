@@ -103,8 +103,6 @@ GLOBAL_VAR(king_throne)
 	if(!active_rite)
 		return
 	var/mob/living/carbon/human/H = speaker
-	if(active_rite.handle_speech(H, raw_message))
-		return
 	if(active_rite.stage == RITE_STAGE_GATHERING && findtext(raw_message, "i assent"))
 		active_rite.try_assent(H)
 	else if(active_rite.stage <= RITE_STAGE_GATHERING && findtext(raw_message, "i abdicate"))
@@ -126,7 +124,9 @@ GLOBAL_VAR(king_throne)
 			if(RITE_STAGE_GATHERING)
 				. += span_warning("A claim is being made upon the throne. Say 'I assent' near the throne to support it, or act to stop [active_rite.invoker?.real_name].")
 			if(RITE_STAGE_CONTESTING)
-				. += span_warning(active_rite.get_contest_hint())
+				var/elapsed = world.time - active_rite.contest_started_at
+				var/remaining = max(active_rite.contest_time_remaining - elapsed, 0)
+				. += span_warning("[active_rite.invoker?.real_name] is claiming the throne! Sit on the throne and say 'stop ascent' to halt the succession. Alternatively, kill, knock them unconscious or remove them far away from the throne room by the end of the rite. [round(remaining / (1 SECONDS))] second(s) remain.")
 
 /obj/structure/roguethrone/get_mechanics_examine(mob/user)
 	. = ..()
@@ -147,9 +147,7 @@ GLOBAL_VAR(king_throne)
 	. += span_info("'I Ascend' - invoke a rite of succession at the Throat")
 	. += span_info("'I Assent' - support an active claim near the throne during the gathering phase")
 	. += span_info("'I Abdicate' - the current ruler yields near the throne, skipping to contestation")
-	. += span_info("'Stop Ascent' - while seated on the throne during contestation, pause and halt the rite. Remain seated for [RITE_COUNTER_CLAIM_DURATION / (1 MINUTES)] minute(s) to cancel. Does not work against the Gorebound Challenge.")
-	. += span_info("'I Answer' - during a Gorebound Challenge, a follower of Ravox steps forward as the throne's champion")
-	. += span_info("'I Yield' - during a Gorebound Challenge, concede the duel")
+	. += span_info("'Stop Ascent' - while seated on the throne during contestation, pause and halt the rite. Remain seated for [RITE_COUNTER_CLAIM_DURATION / (1 MINUTES)] minute(s) to cancel.")
 
 /obj/structure/roguethrone/lordcolor(primary,secondary)
 	if(!primary || !secondary)

@@ -456,11 +456,11 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		say("The realm's fate is already sealed. It is too late for a change of power.")
 		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 		return
-	// TESTING: Disabled chain coup cooldown
-	// if(SSticker.usurpation_day == GLOB.dayspassed)
-	// 	say("The realm has already seen a change of power this dae. Let the dust settle.")
-	// 	playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
-	// 	return
+	// One rite per day, whether or not it succeeded
+	if(SSticker.rite_day == GLOB.dayspassed)
+		say("A rite of succession has already been attempted this dae. Let the dust settle.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
 
 	var/static/list/available_rites = list(
 		/datum/usurpation_rite/solar_succession,
@@ -472,7 +472,6 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		/datum/usurpation_rite/popular_acclaim,
 		/datum/usurpation_rite/psydonian_tribunal,
 		/datum/usurpation_rite/stolen_crown,
-		/datum/usurpation_rite/gorebound_challenge,
 		/datum/usurpation_rite/velvet_revel,
 	)
 
@@ -514,7 +513,13 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		say("A rite has already begun.")
 		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 		return
+	// Re-check: another rite may have started and ended while this one was being chosen
+	if(SSticker.rite_day == GLOB.dayspassed)
+		say("A rite of succession has already been attempted this dae. Let the dust settle.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
 
+	SSticker.rite_day = GLOB.dayspassed
 	var/datum/usurpation_rite/new_rite = new rite_type_path()
 	throne.active_rite = new_rite
 	new_rite.begin(user)

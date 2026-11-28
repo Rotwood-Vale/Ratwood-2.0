@@ -4,7 +4,7 @@
  Graggar-themed usurpation rite. Made specifically for Ratwood.
 
  Design intent: I'm trying really hard to be tactful with something a Graggarite starts. This rite is about DOMINANCE, not slaughter (yet). A warlord challenges the throne, and the throne must answer.
- Victory comes from beating your opponent: unconscious, crit, a yield, or dead. Killing them is allowed, not required.
+ Victory comes from beating your opponent (unconscious, crit, or a yield).
 
  Flavor: a rematch of Graggar's challenge to Ravox. The challenger/usurper is that rage: a wandering
  butcher-warlord who kicks in the door and takes. Only a follower of Ravox may answer, standing in Ravox's place.
@@ -29,7 +29,7 @@
 	explanation = {"<p>Graggar once came for Ravox himself, mad with rage. Now one of His Anointed comes for the throne. Only a follower of Ravox may stand in His way. If none dare, the throne is forfeit to cowardice.</p>\
 <p><b>Who may invoke:</b> Followers of Graggar with Expert-level weapon skill or higher.</p>\
 <p><b>How it works:</b> Graggar's Anointed must gather near the throne and speak the words 'I assent' to back your challenge.</p>\
-<p><b>Completion condition:</b> <b>3</b> of the Anointed must speak their assent. The realm is then challenged. Only a follower of Ravox may say 'I answer' near the throne to fight you, standing in Ravox's place. Beat them down, kill them, or make them say 'I yield', and the throne is yours. If no Ravoxian answers in time, the throne is forfeit to cowardice.</p>\
+<p><b>Completion condition:</b> <b>3</b> of the Anointed must speak their assent. The realm is then challenged. Only a follower of Ravox may say 'I answer' near the throne to fight you, standing in Ravox's place. Beat them down, or make them say 'I yield', and the throne is yours. If no Ravoxian answers in time, the throne is forfeit to cowardice.</p>\
 <p><b>Restrictions:</b> You lose if you are beaten, yield, or flee the throne room. Graggar accepts only steel. The throne cannot be held against this rite by sitting upon it.</p>\
 <p><b>Realm type if successful:</b> Warhold, ruled by a Warlord.</p>"}
 	new_ruler_title = "Warlord"
@@ -123,7 +123,7 @@
 		"If no Ravoxian answers within [GOREBOUND_ANSWER_WINDOW / (1 MINUTES)] minutes, the throne is forfeit to cowardice.", \
 		"Rite of the Gorebound Challenge", \
 		sound_contesting)
-	to_chat(invoker, span_notice("The challenge is made. Stay near the throne. If a Ravoxian answers, beat them down, kill them, or make them yield. If none answer within [GOREBOUND_ANSWER_WINDOW / (1 MINUTES)] minutes, the throne is yours."))
+	to_chat(invoker, span_notice("The challenge is made. Stay near the throne. If a Ravoxian answers, beat them down or make them yield. If none answer within [GOREBOUND_ANSWER_WINDOW / (1 MINUTES)] minutes, the throne is yours."))
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(on_answer_timeout)), GOREBOUND_ANSWER_WINDOW, TIMER_STOPPABLE)
 
 /datum/usurpation_rite/gorebound_challenge/proc/on_answer_timeout()
@@ -173,8 +173,8 @@
 		"The first to fall, flee, or yield, loses.", \
 		"The Challenge is Answered", \
 		sound_contesting)
-	to_chat(champion, span_danger("You stand in Ravox's place. Beat [invoker.real_name] down, kill them, or make them yield. If you fall, flee, or say 'I yield', the throne is theirs. Ravox did not yield."))
-	to_chat(invoker, span_danger("[champion.real_name], a follower of Ravox, has answered your challenge! BREAK THEM. Beat them down, kill them, or make them say 'I yield'."))
+	to_chat(champion, span_danger("You stand in Ravox's place. Beat [invoker.real_name] down, or make them yield. If you fall, flee, or say 'I yield', the throne is theirs. Ravox did not yield."))
+	to_chat(invoker, span_danger("[champion.real_name], a follower of Ravox, has answered your challenge! BREAK THEM. Beat them down, or make them say 'I yield'."))
 	return TRUE
 
 /datum/usurpation_rite/gorebound_challenge/proc/try_yield(mob/living/carbon/human/speaker)
@@ -208,7 +208,7 @@
 	if(!champion)
 		return
 	if(QDELETED(champion) || champion.stat != CONSCIOUS)
-		victory_reason = (QDELETED(champion) || champion.stat == DEAD) ? "slain" : "defeated"
+		victory_reason = "defeated"
 		complete()
 		return PROCESS_KILL
 	if(get_dist(champion, throne) > RITE_CONTEST_PROXIMITY)
@@ -242,10 +242,7 @@
 		fail("[challenger_name] was brought down by [english_list(interferers)].")
 		return
 	if(champion)
-		if(!invoker || invoker.stat == DEAD)
-			fail("[champion.real_name] has slain [challenger_name], as Ravox once stood fast against Graggar. The throne holds.")
-		else
-			fail("[champion.real_name] has beaten [challenger_name] down, as Ravox once stood fast against Graggar. The throne holds.")
+		fail("[champion.real_name] has beaten [challenger_name] down, as Ravox once stood fast against Graggar. The throne holds.")
 		return
 	fail("[challenger_name] has fallen before the challenge could be answered.")
 
@@ -271,9 +268,6 @@
 		if("fled")
 			how = "[champion_name] stood in Ravox's place, and then ran from it. " + \
 				"Ravox never ran. [old_ruler_name]'s throne was defended by a coward, and now it belongs to one who is not."
-		if("slain")
-			how = "[champion_name] stood in Ravox's place, and died there. " + \
-				"Ravox once denied the Gorebound Star. [champion_name] could not. [old_ruler_name]'s claim dies with them."
 		else
 			how = "[champion_name] stood in Ravox's place, and was beaten bloody into the dirt. " + \
 				"This time, the rage of the Gorebound Star was not denied. [old_ruler_name]'s claim falls with them."
@@ -328,7 +322,7 @@
 
 /datum/usurpation_rite/gorebound_challenge/get_contest_hint()
 	if(champion)
-		return "[champion.real_name] has answered [invoker?.real_name]'s challenge in Ravox's name. The first to fall, die, flee, or say 'I yield' loses the throne."
+		return "[champion.real_name] has answered [invoker?.real_name]'s challenge in Ravox's name. The first to fall, flee, or say 'I yield' loses the throne."
 	return "[invoker?.real_name] has challenged the throne! Only a follower of Ravox may say 'I answer' near the throne to fight them. [get_answer_seconds_left()] second(s) remain before the throne is forfeit to cowardice."
 
 /datum/usurpation_rite/gorebound_challenge/get_periodic_announcement()

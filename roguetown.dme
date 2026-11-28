@@ -1065,7 +1065,6 @@
 #include "code\datums\votes\storyteller_vote.dm"
 #include "code\datums\usurpation_rite\_usurpation_rite.dm"
 #include "code\datums\usurpation_rite\golden_accord.dm"
-#include "code\datums\usurpation_rite\gorebound_challenge.dm"
 #include "code\datums\usurpation_rite\lunar_ascension.dm"
 #include "code\datums\usurpation_rite\martial_supercession.dm"
 #include "code\datums\usurpation_rite\popular_acclaim.dm"

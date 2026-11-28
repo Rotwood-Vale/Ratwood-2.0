@@ -299,16 +299,6 @@
 /datum/usurpation_rite/proc/get_periodic_announcement()
 	return null
 
-/// Lets a rite react to its own spoken phrases near the throne. Return TRUE to consume the message.
-/datum/usurpation_rite/proc/handle_speech(mob/living/carbon/human/speaker, raw_message)
-	return FALSE
-
-/// Throne examine text shown while the rite is being contested.
-/datum/usurpation_rite/proc/get_contest_hint()
-	var/elapsed = world.time - contest_started_at
-	var/remaining = max(contest_time_remaining - elapsed, 0)
-	return "[invoker?.real_name] is claiming the throne! Sit on the throne and say 'stop ascent' to halt the succession. Alternatively, kill, knock them unconscious or remove them far away from the throne room by the end of the rite. [round(remaining / (1 SECONDS))] second(s) remain."
-
 /// Ratwood has no tiered arcyne traits; approximate Azure's spell tiers.
 /// 0 = no arcyne ability, 1 = dabbler (some arcane skill), 2+ = trained mage (TRAIT_ARCYNE), scaling with arcane skill.
 /proc/get_user_spell_tier(mob/living/target)
