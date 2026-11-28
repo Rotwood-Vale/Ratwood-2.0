@@ -473,6 +473,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		/datum/usurpation_rite/psydonian_tribunal,
 		/datum/usurpation_rite/stolen_crown,
 		/datum/usurpation_rite/gorebound_challenge,
+		/datum/usurpation_rite/velvet_revel,
 	)
 
 	var/list/all_rites = list()

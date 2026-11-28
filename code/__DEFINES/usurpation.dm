@@ -50,4 +50,7 @@
 /// How long the realm has to answer the challenge before the throne is forfeit
 #define GOREBOUND_ANSWER_WINDOW         4 MINUTES
 /// Hard cap on the duel once answered; unresolved = the throne holds
-#define GOREBOUND_DUEL_MAX              8 MINUTES
+#define GOREBOUND_DUEL_MAX              15 MINUTES
+
+/// Velvet Revel (Baotha)
+#define REVEL_REQUIRED_ASSENTS          6
