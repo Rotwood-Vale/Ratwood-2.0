@@ -16,10 +16,10 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 /datum/usurpation_rite/psydonian_tribunal
 	name = "Rite of Psydonian Tribunal"
 	desc = "Order has fallen! The Inquisition must act to restore order and pass judgment upon the people in the name of Psydon!"
-	explanation = {"<p>The Inquisition may claim the throne through appeal to other Psydonites - provided they can hold the realm against any opposition.</p>\
+	explanation = {"<p>The Inquisition may claim the throne through appeal to other Psydonites, provided they can hold the realm against any opposition.</p>\
 <p><b>Who may invoke:</b> Members of the Inquisition (Inquisitor, Absolver, Orthodoxist).</p>\
 <p><b>How it works:</b> Followers of Psydon must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> Only <b>4</b> followers of Psydon may speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> Only <b>4</b> followers of Psydon may speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Only followers of Psydon may invoke or assent. The undead are excluded, but not outlaws.</p>\
 <p><b>Realm type if successful:</b> Ordinate, ruled by a Grand Inquisitor.</p>"}
 	new_ruler_title = "Grand Inquisitor"
@@ -29,7 +29,7 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 	roundend_epilogue = \
 		"The Inquisition has seized power in the name of Psydon. " + \
 		"An oddity that no one saw coming. " + \
-		"The Orthodoxy's sect - zealots, penitents, killers, the best and the dregs of His faithful - " + \
+		"The Orthodoxy's sect, zealots, penitents, killers, the best and the dregs of His faithful - " + \
 		"now rule in His name, over a realm of Tennites who believe Him dead, " + \
 		"and long ago gave their prayers to the Ten He left behind. " + \
 		"How long can this rule last?" + \
@@ -41,7 +41,7 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 		"\n\n" + \
 		"But PSYDON YET LIVES, PSYDON YET ENDURES. " + \
 		"And just as He endures until His awakening, " + \
-		"so too shall the Inquisition ENDURE, until the world is made Good once more."
+		"so too shall the Inquisition ENDURE, until Grimoria is made Good once more."
 
 /// Only Inquisition members (Inquisitor, Absolver, Orthodoxist) who follow Psydon can invoke. No undead.
 /datum/usurpation_rite/psydonian_tribunal/can_invoke(mob/living/carbon/human/user)

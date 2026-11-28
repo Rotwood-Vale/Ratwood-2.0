@@ -23,7 +23,7 @@
 	new_realm_type = "Prince-Bishopric"
 	new_realm_type_short = "Prince-Bishopric"
 	roundend_epilogue = "Astrata's sacred order has been restored, but with a twist. " + \
-		"For as long as most faithful can remember, realms of Psydonia were ruled by the blue-blooded, " + \
+		"For as long as most faithful can remember, realms of Grimoria were ruled by the blue-blooded, " + \
 		"those who derive their power from Astrata's divinity, but never wielded Her power directly. " + \
 		"Now, the Church itself has taken the throne. " + \
 		"Is this truly Astrata's will? To mix temporal and spiritual power in one ruler? " + \
