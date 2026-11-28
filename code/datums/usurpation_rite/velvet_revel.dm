@@ -1,18 +1,18 @@
 /**
- # Rite of the Velvet Revel
+ * # Rite of the Velvet Revel
 
- Baotha-themed usurpation rite. Made for Ratwood.
+ * Baotha-themed usurpation rite. Made for Ratwood.
 
- Design intent: Baotha's virtues are Lust, Gluttony and Thrill-Seeking. Her sins are Chastity, Temperance and Gloom.
- This rite takes the throne by SEDUCTION of the realm, not by force. The claimant throws a revel in the throne room,
- and anyone who has given in to indulgence (drunk or high) may lend their voice. The sober have no say.
- Temperance is a sin, after all.
+ * Design intent: Baotha's virtues are Lust, Gluttony and Thrill-Seeking. Her sins are Chastity, Temperance and Gloom.
+ * This rite takes the throne by SEDUCTION of the realm, not by force. The claimant throws a revel in the throne room,
+ * and anyone who has given in to indulgence (drunk or high) may lend their voice. The sober have no say.
+ * Temperance is a sin, after all.
 
- The mechanic is intoxication, so it is a party, not a scene. Sex is present only as flavor. Nothing here
- requires or checks for any ERP interaction.
+ * The mechanic is intoxication, so it is a party, not a scene. Sex is present only as flavor. Nothing here
+ * requires or checks for any ERP interaction.
 
- Twist: if the ruler (or regent) joins the revel while intoxicated and assents, they have fallen to temptation,
- and the rite skips straight to contestation. Their assent is confirmed with a prompt, to guard against force-say.
+ * Twist: if the ruler (or regent) joins the revel while intoxicated and assents, they have fallen to temptation,
+ * and the rite skips straight to contestation. Their assent is confirmed with a prompt, to guard against force-say.
  */
 
 /datum/usurpation_rite/velvet_revel

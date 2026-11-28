@@ -1,19 +1,19 @@
 /**
- # Rite of Eternal Dominion
+ * # Rite of Eternal Dominion
 
- Zizo-themed usurpation rite. (Ported from Azure Peak's "Rite of Progressive Dominion", re-flavored for Ratwood's Zizo.)
+ * Zizo-themed usurpation rite. (Ported from Azure Peak's "Rite of Progressive Dominion", re-flavored for Ratwood's Zizo.)
 
- Design intent: A mirror of the Lunar Ascension. Zizo is the Lady of Ambition and the Necromantress, she who built an empire,
- sacrificed its people to ascend, and bound the weak to eternal servitude. Those with arcyne power may lend their voice,
- as may her Cabal and the undying who are bound to her. With the dead able to speak, it is technically one of the easiest
- rites to gather assent for. But by invoking the most heretical and hated path, you are sure to draw everyone's ire -
- good luck contesting the throne after that.
+ * Design intent: A mirror of the Lunar Ascension. Zizo is the Lady of Ambition and the Necromantress, she who built an empire,
+ * sacrificed its people to ascend, and bound the weak to eternal servitude. Those with arcyne power may lend their voice,
+ * as may her Cabal and the undying who are bound to her. With the dead able to speak, it is technically one of the easiest
+ * rites to gather assent for. But by invoking the most heretical and hated path, you are sure to draw everyone's ire -
+ * good luck contesting the throne after that.
 
- This is meant as the path for a lich, but they also have a path through Lunar Ascension. This one is easier if they
- cannot gather enough mages, in exchange for making their claim to power far less palatable. It gives them a "win"
- condition instead of just hyperwar, now they can rebuild Zizo's regime and roleplay a realm under the lich's rule.
+ * This is meant as the path for a lich, but they also have a path through Lunar Ascension. This one is easier if they
+ * cannot gather enough mages, in exchange for making their claim to power far less palatable. It gives them a "win"
+ * condition instead of just hyperwar, now they can rebuild Zizo's regime and roleplay a realm under the lich's rule.
 
- Accessible to outlaws and undead, technically.
+ * Accessible to outlaws and undead, technically.
  */
 
 /datum/usurpation_rite/progressive_dominion

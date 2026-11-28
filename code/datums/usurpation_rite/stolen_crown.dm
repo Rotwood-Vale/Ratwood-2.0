@@ -1,17 +1,17 @@
 /**
- # Rite of the Stolen Crown
+ * # Rite of the Stolen Crown
 
- Matthios-themed usurpation rite. Ratwood specific made for bandits.
+ * Matthios-themed usurpation rite. Ratwood specific made for bandits.
 
- Design intent: Bandits already have a route through Popular Acclaim from AP, but that one needs the town behind them.
- This is the free men's own path. A heist, not an election. A bandit must first STEAL the crown and keep it on
- their person, then rally the free men (anyone bearing Matthios' blessing, TRAIT_COMMIE) at the throne.
+ * Design intent: Bandits already have a route through Popular Acclaim from AP, but that one needs the town behind them.
+ * This is the free men's own path. A heist, not an election. A bandit must first STEAL the crown and keep it on
+ * their person, then rally the free men (anyone bearing Matthios' blessing, TRAIT_COMMIE) at the throne.
 
- Bands are(normally) small, so only a few voices are needed. The real cost is the heist itself, and holding the crown
- through the contest. If the crown is taken from or dropped by the claimant at any point before the rite completes, it fails.
- That gives the court clear counterplay, take back the crown, or kill the thief.
+ * Bands are(normally) small, so only a few voices are needed. The real cost is the heist itself, and holding the crown
+ * through the contest. If the crown is taken from or dropped by the claimant at any point before the rite completes, it fails.
+ * That gives the court clear counterplay, take back the crown, or kill the thief.
 
- The undead have no place among the free men. Matthios' blessing is for the living.
+ * The undead have no place among the free men. Matthios' blessing is for the living.
  */
 
 /datum/usurpation_rite/stolen_crown
