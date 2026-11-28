@@ -3,13 +3,13 @@
 
  Psydon-themed Inquisition usurpation rite.
 
- Design intent: This is probably one of the hardest to design properly. Psydon is probably dead or sleeping (left ambigious in lore), but definitely not quite present in the world. The Inquisition was designed to be a threat to the town and a form of soft antagonist, but our playerbase seldomly do so - and don't really emphasize the Grenzelhoftian - Otavan political rivalry enough. 
+ Design intent: This is probably one of the hardest to design properly. Psydon is probably dead or sleeping (left ambigious in lore), but definitely not quite present in the world. The Inquisition was designed to be a threat to the town and a form of soft antagonist, but our playerbase seldomly do so, and don't really emphasize the Grenzelhoftian, Otavan political rivalry enough. 
 
  This gives them a unique path to usurp the throne, with the lowest assent requirements (allowing a full house to assent and start it themselves). It has one of the most restrictive requirements for who can assent and invoke, but how "easy" it is to pull off will keep this as an option in the back of players' minds, that if worst come to worst, with other Psydonites support, the Inquisition can make a very risky gambit to seize power, hopefully driving in round conflicts.
 
- Only the Inquisition (Inquisitor, Absolver, Orthodoxist) can invoke. Any Psydonites who is not an undead (sorry Psydonite skeleton) can assent - so Psydon Heretics can participate with Inquisition members.
+ Only the Inquisition (Inquisitor, Absolver, Orthodoxist) can invoke. Any Psydonites who is not an undead (sorry Psydonite skeleton) can assent, so Psydon Heretics can participate with Inquisition members.
 
-The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan sect ruling a Tennite realm will not be tolerated. (Re-flavored for Ratwood: Azure's Celestial Empire / Comet Syon landing-site references removed.) But we don't want admins or events to actually diminish the impact within the round, so it is implied to be a threat from the outside after the week is over (and the round reset). Unlike the Sacred Supercession version, this one is framed as far less legitimate and troublesome as the Inquisition is not the established or majority religion of the land.
+The epilogue implies an impending war with Grenzelhoft's Holy See, an Otavan sect ruling a Tennite realm will not be tolerated. (Re-flavored for Ratwood: Azure's Celestial Empire / Comet Syon landing-site references removed.) But we don't want admins or events to actually diminish the impact within the round, so it is implied to be a threat from the outside after the week is over (and the round reset). Unlike the Sacred Supercession version, this one is framed as far less legitimate and troublesome as the Inquisition is not the established or majority religion of the land.
 
 */
 
@@ -29,8 +29,8 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 	roundend_epilogue = \
 		"The Inquisition has seized power in the name of Psydon. " + \
 		"An oddity that no one saw coming. " + \
-		"The Orthodoxy's sect, zealots, penitents, killers, the best and the dregs of His faithful - " + \
-		"now rule in His name, over a realm of Tennites who believe Him dead, " + \
+		"The Orthodoxy's sect now rules in His name. Zealots, penitents and killers, the best and the dregs of His faithful, " + \
+		"set above a realm of Tennites who believe Him dead, " + \
 		"and long ago gave their prayers to the Ten He left behind. " + \
 		"How long can this rule last?" + \
 		"\n\n" + \
@@ -104,7 +104,7 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 		"[invoker.real_name] has invoked the Rite of Psydonian Tribunal!\n\n" + \
 		"In the name of Psydon, the Inquisition passes judgment upon the throne of [SSticker.realm_name].\n\n" + \
 		"The faithful have affirmed this claim.\n\n" + \
-		"The Tribunal's verdict shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.", \
+		"The Tribunal's verdict shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.", \
 		"Rite of Psydonian Tribunal", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The faithful have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -145,7 +145,7 @@ The epilogue implies an impending war with Grenzelhoft's Holy See - an Otavan se
 /datum/usurpation_rite/psydonian_tribunal/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by Psydon's judgment. Faithful, speak your assent -- or stop them. ([length(assenters)]/[TRIBUNAL_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne by Psydon's judgment. Faithful, speak your assent, or stop them. ([length(assenters)]/[TRIBUNAL_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

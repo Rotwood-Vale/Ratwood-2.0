@@ -3,9 +3,9 @@
 
  Church / Astrata themed usurpation rite. 
 
- Design intent: This is meant to give the Church an internal path to taking over power - and is only accessible to them as a result. It requires membership of in the town Church faction to invoke. Anyone who is a clergy (I.e. miracles access) can assent - and like the noble counterpart, wanderers / adventurers can also serve as a backup (In fact, given Church's lack of number you probably want adventurers on your side not just to reach the assent threshold but to fight the retinue if needed). Bishop - Duke conflict is probably the most common internal conflict (alongside Inquisition and Everyone) especially when the Grand Duke runs a gimmick or tyrannical law. This should encourage some follow through on conflicts and start shifting AP players mindset to "Can I coup?"
+ Design intent: This is meant to give the Church an internal path to taking over power, and is only accessible to them as a result. It requires membership of in the town Church faction to invoke. Anyone who is a clergy (I.e. miracles access) can assent, and like the noble counterpart, wanderers / adventurers can also serve as a backup (In fact, given Church's lack of number you probably want adventurers on your side not just to reach the assent threshold but to fight the retinue if needed). Bishop, Duke conflict is probably the most common internal conflict (alongside Inquisition and Everyone) especially when the Grand Duke runs a gimmick or tyrannical law. This should encourage some follow through on conflicts and start shifting AP players mindset to "Can I coup?"
 
- The epilogue implies an impending war with Otava - for breaking the status quo and the balance of power. But we don't want admins or events to actually diminish the impact within the round, so it is implied to be a threat from the outside after the week is over (and the round reset).
+ The epilogue implies an impending war with Otava, for breaking the status quo and the balance of power. But we don't want admins or events to actually diminish the impact within the round, so it is implied to be a threat from the outside after the week is over (and the round reset).
 
  Not accessible to outlaws and undead, of course.
  */
@@ -15,7 +15,7 @@
 	explanation = {"<p>A member of the Church of the Ten may claim the throne through divine mandate.</p>\
 <p><b>Who may invoke:</b> Any member of the Church of the Ten who follows one of the divine patrons.</p>\
 <p><b>How it works:</b> Members of the Church of the Ten, or those who have reached the First Tier of Divine devotion, must gather near the throne and speak the words 'I assent' to support your claim. Only followers of the Ten may participate.</p>\
-<p><b>Completion condition:</b> <b>5</b> weighted voices must speak their assent. Foreign or wandering clergy count as only half a voice. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> <b>5</b> weighted voices must speak their assent. Foreign or wandering clergy count as only half a voice. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Only followers of the Ten may invoke or assent. Outlaws and the undead are shunned.</p>\
 <p><b>Realm type if successful:</b> Prince-Bishopric, ruled by a Prince-Bishop.</p>"}
 	new_ruler_title = "Prince-Bishop"
@@ -30,8 +30,8 @@
 		"The Sun Goddess is silent, or perhaps she has acquiesced to this new order." + \
 		"\n\n" + \
 		"To the west, the smoke of a signal fire rises. " + \
-		"Through this takeover, the Church has broken the balance of power that kept the realm sovereign - " + \
-		"the Tens, the faith of the majority, Psydon, the faith of a minority. " + \
+		"Through this takeover, the Church has broken the balance of power that kept the realm sovereign. " + \
+		"The Ten, the faith of the majority. Psydon, the faith of a minority. " + \
 		"Each tolerated the other and kept each other in check. " + \
 		"The ruler may believe themselves sovereign, " + \
 		"but Otava believes Grenzelhoft have won a battle, and will not let them win the war. " + \
@@ -109,7 +109,7 @@
 		"[invoker.real_name] has invoked the Rite of Sacred Supercession!\n\n" + \
 		"In the name of Astrata, Goddess of Order, the Church reluctantly makes a claim upon the throne of [SSticker.realm_name], to restore order and faith!\n\n" + \
 		"The faithful have affirmed this claim.\n\n" + \
-		"The Sun's judgment shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.", \
+		"The Sun's judgment shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.", \
 		"Rite of Sacred Supercession", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The faithful have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -150,7 +150,7 @@
 /datum/usurpation_rite/sacred_supercession/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by Astrata's mandate. Faithful, speak your assent -- or stop them. ([get_assent_total()]/[BISHOPRIC_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne by Astrata's mandate. Faithful, speak your assent, or stop them. ([get_assent_total()]/[BISHOPRIC_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

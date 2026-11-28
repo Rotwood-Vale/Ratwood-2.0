@@ -3,15 +3,15 @@
 
  Zizo-themed usurpation rite. (Ported from Azure Peak's "Rite of Progressive Dominion", re-flavored for Ratwood's Zizo.)
 
- Design intent: A mirror of the Lunar Ascension. Zizo is the Lady of Ambition and the Necromantress - she who built an empire,
+ Design intent: A mirror of the Lunar Ascension. Zizo is the Lady of Ambition and the Necromantress, she who built an empire,
  sacrificed its people to ascend, and bound the weak to eternal servitude. Those with arcyne power may lend their voice,
  as may her Cabal and the undying who are bound to her. With the dead able to speak, it is technically one of the easiest
  rites to gather assent for. But by invoking the most heretical and hated path, you are sure to draw everyone's ire -
  good luck contesting the throne after that.
 
- This is meant as the path for a lich - but they also have a path through Lunar Ascension. This one is easier if they
+ This is meant as the path for a lich, but they also have a path through Lunar Ascension. This one is easier if they
  cannot gather enough mages, in exchange for making their claim to power far less palatable. It gives them a "win"
- condition instead of just hyperwar - now they can rebuild Zizo's regime and roleplay a realm under the lich's rule.
+ condition instead of just hyperwar, now they can rebuild Zizo's regime and roleplay a realm under the lich's rule.
 
  Accessible to outlaws and undead, technically.
  */
@@ -22,7 +22,7 @@
 	explanation = {"<p>A trained mage, a follower of Zizo, or one of the undying may claim the throne in the name of the Lady of Ambition, through the assent of those who would see Her regime rebuilt.</p>\
 <p><b>Who may invoke:</b> Any mage with Arcyne Training, any follower of Zizo, or any undead.</p>\
 <p><b>How it works:</b> Those versed in the arcyne arts, followers of Zizo, or those bound in undeath, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>5</b> voices must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> <b>5</b> voices must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> None. Ambition makes no distinction between the living, the undead and the outlaw.</p>\
 <p><b>Realm type if successful:</b> Dominion, ruled by an Exarch.</p>"}
 	new_ruler_title = "Exarch"
@@ -34,10 +34,10 @@
 /datum/usurpation_rite/progressive_dominion/can_invoke(mob/living/carbon/human/user)
 	if(!..())
 		return FALSE
-	// Undead can invoke without arcyne training — they are bound to Zizo's will
+	// Undead can invoke without arcyne training, they are bound to Zizo's will
 	if(HAS_TRAIT(user, TRAIT_ROTMAN) || (user.mob_biotypes & MOB_UNDEAD))
 		return TRUE
-	// Zizite followers can invoke — Zizo is their goddess
+	// Zizite followers can invoke, Zizo is their goddess
 	if(istype(user.patron, /datum/patron/inhumen/zizo))
 		return TRUE
 	// Living need T2+ arcyne training
@@ -91,7 +91,7 @@
 		"[invoker.real_name] has invoked the Rite of Eternal Dominion!\n\n" + \
 		"In the name of Zizo, the Lady of Ambition, a claim is made upon the throne of [SSticker.realm_name].\n\n" + \
 		"The Cabal has affirmed this claim.\n\n" + \
-		"The fate of the realm shall be decided in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.\n\n", \
+		"The fate of the realm shall be decided in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.\n\n", \
 		"Rite of Eternal Dominion", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The Cabal has spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -104,7 +104,7 @@
 		roundend_epilogue = \
 			"One can conquer a realm on a tide of bones. " + \
 			"But the dead bear no children, and their oaths are bound to another's will. " + \
-			"How long will the living -- even those who whisper Her name -- tolerate the rule of the undying?"
+			"How long will the living, even those who whisper Her name, tolerate the rule of the undying?"
 	else
 		roundend_epilogue = \
 			"Long ago, a mortal built an empire and sacrificed its people to become a god. " + \
@@ -129,7 +129,7 @@
 /datum/usurpation_rite/progressive_dominion/on_fail(reason)
 	if(stage >= RITE_STAGE_CONTESTING)
 		priority_announce( \
-			"The Rite of Eternal Dominion has failed. [reason] The Lady of Ambition remains in chains — for now.", \
+			"The Rite of Eternal Dominion has failed. [reason] The Lady of Ambition remains in chains, for now.", \
 			"Rite Failed", \
 			sound_failure)
 	if(invoker)
@@ -147,7 +147,7 @@
 /datum/usurpation_rite/progressive_dominion/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne in the name of Zizo. Speak your assent -- or stop them. ([length(assenters)]/[DOMINION_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne in the name of Zizo. Speak your assent, or stop them. ([length(assenters)]/[DOMINION_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

@@ -5,20 +5,20 @@ Secular populist usurpation rite.
 
 Design Intent: Originally, I wanted a Matthios themed rite accessible to bandits, but realized that just made them even more valid in the eyes of others. And I really wanted to move away from the anachronistic marxist framing of Matthios in old roguetown lore. So instead, inspired by it, I made a purely secular rite that just so happens to be accessible to bandits. Thematically, this is about as close to the "Peasant Rebel" antagonist as I can get with this system, adjusted for AP where this antagonist class is dead and for our own environment. 
 
-Outlaws and bandits count DOUBLE for this - for the risk they take. 
+Outlaws and bandits count DOUBLE for this, for the risk they take. 
 
-However, of all of the usurpation rites, this one takes the most voices - a total of TEN (10!!) weighted voices - but bandits and outlaws count as two voices each, so it can be achieved with just 5 actual people if they're all outlaws.
+However, of all of the usurpation rites, this one takes the most voices, a total of TEN (10!!) weighted voices, but bandits and outlaws count as two voices each, so it can be achieved with just 5 actual people if they're all outlaws.
 
 The dead has no voice in this. The world is not progressive enough for that.
 */
 
 /datum/usurpation_rite/popular_acclaim
 	name = "Rite of Popular Acclaim"
-	desc = "Claim the throne through the raw will of the people. No god, no mandate — just enough voices."
+	desc = "Claim the throne through the raw will of the people. No god, no mandate, just enough voices."
 	explanation = {"<p>Vox populi, vox dei. The voice of the people is the voice of the gods. When the people speak with one voice, no throne can stand against them.</p>\
 <p><b>Who may invoke:</b> Bandits, outlaws (including outlawed nobles), peasants, or sidefolk.</p>\
 <p><b>How it works:</b> The people of the realm must gather near the throne and speak the words 'I assent' to support your claim. Anyone may assent.</p>\
-<p><b>Completion condition:</b> <b>10</b> weighted voices must speak their assent. Bandits and outlaws count as <b>two</b> voices each — they risked everything to assert their right. All others count as one. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> <b>10</b> weighted voices must speak their assent. Bandits and outlaws count as <b>two</b> voices each. They risked everything to assert their right. All others count as one. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> The undead may not invoke or assent.</p>\
 <p><b>Realm type if successful:</b> Republic, ruled by a Tribune.</p>"}
 	new_ruler_title = "Tribune"
@@ -29,7 +29,7 @@ The dead has no voice in this. The world is not progressive enough for that.
 		"The realm is ruled by the people, for the people! " + \
 		"The voice of the people is the voice of the gods! " + \
 		"Foreign rulers may claim this to be a Matthiosite plot, " + \
-		"but the people know the truth -- " + \
+		"but the people know the truth, " + \
 		"that power belongs to those who have the courage to seize it, " + \
 		"and the people to support it!"
 
@@ -39,7 +39,7 @@ The dead has no voice in this. The world is not progressive enough for that.
 		return FALSE
 	if(HAS_TRAIT(user, TRAIT_ROTMAN) || (user.mob_biotypes & MOB_UNDEAD))
 		return FALSE
-	// Bandits and outlaws can invoke — including outlawed nobles
+	// Bandits and outlaws can invoke, including outlawed nobles
 	if(user.job == "Bandit" || HAS_TRAIT(user, TRAIT_OUTLAW))
 		return TRUE
 	// Peasants and sidefolk can invoke
@@ -95,8 +95,8 @@ The dead has no voice in this. The world is not progressive enough for that.
 /datum/usurpation_rite/popular_acclaim/on_contesting_started()
 	priority_announce( \
 		"[invoker.real_name] has invoked the Rite of Popular Acclaim!\n\n" + \
-		"The people of [SSticker.realm_name] have spoken — [invoker.real_name] shall step forth as the Tribune of [SSticker.realm_name]. A rule by the people, for the people!\n\n" + \
-		"The will of the people shall be settled in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.\n\n", \
+		"The people of [SSticker.realm_name] have spoken. [invoker.real_name] shall step forth as the Tribune of [SSticker.realm_name]. A rule by the people, for the people!\n\n" + \
+		"The will of the people shall be settled in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.\n\n", \
 		"Rite of Popular Acclaim", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The people have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -119,7 +119,7 @@ The dead has no voice in this. The world is not progressive enough for that.
 /datum/usurpation_rite/popular_acclaim/on_fail(reason)
 	if(stage >= RITE_STAGE_CONTESTING)
 		priority_announce( \
-			"The Rite of Popular Acclaim has failed. [reason] The old order holds — for now.", \
+			"The Rite of Popular Acclaim has failed. [reason] The old order holds, for now.", \
 			"Rite Failed", \
 			sound_failure)
 	if(invoker)
@@ -137,7 +137,7 @@ The dead has no voice in this. The world is not progressive enough for that.
 /datum/usurpation_rite/popular_acclaim/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by popular will. Speak your assent -- or stop them. ([get_assent_total()]/[ACCLAIM_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne by popular will. Speak your assent, or stop them. ([get_assent_total()]/[ACCLAIM_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

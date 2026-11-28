@@ -1,33 +1,33 @@
 /**
  # Rite of the Stolen Crown
 
- Matthios-themed usurpation rite. Ratwood original, made for bandits.
+ Matthios-themed usurpation rite. Ratwood specific made for bandits.
 
- Design intent: Bandits already have a route through Popular Acclaim, but that one needs the town behind them.
- This is the free men's own path - a heist, not an election. A bandit must first STEAL the crown and keep it on
+ Design intent: Bandits already have a route through Popular Acclaim from AP, but that one needs the town behind them.
+ This is the free men's own path. A heist, not an election. A bandit must first STEAL the crown and keep it on
  their person, then rally the free men (anyone bearing Matthios' blessing, TRAIT_COMMIE) at the throne.
 
- Bands are small, so only a few voices are needed. The real cost is the heist itself, and holding the crown
- through the contest: if the crown is torn from the claimant at any point before the rite completes, it fails.
- That gives the court clear counterplay - take back the crown, or kill the thief.
+ Bands are(normally) small, so only a few voices are needed. The real cost is the heist itself, and holding the crown
+ through the contest. If the crown is taken from or dropped by the claimant at any point before the rite completes, it fails.
+ That gives the court clear counterplay, take back the crown, or kill the thief.
 
  The undead have no place among the free men. Matthios' blessing is for the living.
  */
 
 /datum/usurpation_rite/stolen_crown
 	name = "Rite of the Stolen Crown"
-	desc = "What was taken by birth can be taken by hand. The Manyfaced One holds no throne sacred - only the one bold enough to steal it deserves to wear the crown."
+	desc = "What was taken by birth can be taken by hand. The Manyfaced One holds no throne sacred. Only the one bold enough to steal it deserves to wear the crown."
 	explanation = {"<p>A bandit who has stolen the crown may claim the throne in the name of Matthios, with the backing of the free men.</p>\
 <p><b>Who may invoke:</b> Bandits who are carrying or wearing the stolen crown.</p>\
-<p><b>How it works:</b> Those blessed by Matthios — bandits and His faithful, the free men — must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>3</b> free men must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it, stay conscious near the throne, and <b>keep the crown on your person</b>, and it is yours. You will be crowned, and pardoned of your outlawry.</p>\
+<p><b>How it works:</b> Those blessed by Matthios, bandits and His faithful, the free men, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> <b>3</b> free men must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it, stay conscious near the throne, and <b>keep the crown on your person</b>, and it is yours. You will be crowned, and pardoned of your outlawry.</p>\
 <p><b>Restrictions:</b> The undead may not invoke or assent. The moment the crown leaves your person, the rite fails.</p>\
 <p><b>Realm type if successful:</b> Free Realm, ruled by a Bandit King / Bandit Queen.</p>"}
 	new_ruler_title = "Bandit King"
 	new_ruler_title_f = "Bandit Queen"
 	new_realm_type = "Free Realm"
 	new_realm_type_short = "Free Realm"
-	roundend_epilogue = "The crown was not inherited, nor granted, nor blessed -- it was stolen. " + \
+	roundend_epilogue = "The crown was not inherited, nor granted, nor blessed. It was stolen. " + \
 		"The free men now sit where the nobility once did, and the coffers of the keep feed the idol of Matthios. " + \
 		"Some say the Manyfaced One laughed to see a thief upon the throne. " + \
 		"But a crown taken by hand can be taken again, " + \
@@ -48,7 +48,7 @@
 		UnregisterSignal(watched_crown, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
 		watched_crown = null
 
-/// Moving between hands, head and bags is fine - only fail once it is no longer on the invoker.
+/// Moving between hands, head and bags is fine, only fail once it is no longer on the invoker.
 /datum/usurpation_rite/stolen_crown/proc/on_crown_moved(datum/source)
 	SIGNAL_HANDLER
 	if(crown_lost || stage < RITE_STAGE_GATHERING || stage >= RITE_STAGE_COMPLETE)
@@ -83,7 +83,7 @@
 	return TRUE
 
 /datum/usurpation_rite/stolen_crown/on_gathering_started()
-	to_chat(invoker, span_notice("The rite has begun. The free men must now speak 'I assent' near the throne. You require [STOLEN_CROWN_REQUIRED_ASSENTS] voices within [RITE_GATHERING_DURATION / (1 MINUTES)] minutes. Keep the crown on your person — lose it, and the rite fails. Alternatively, the current ruler may say 'I abdicate' near the throne to yield."))
+	to_chat(invoker, span_notice("The rite has begun. The free men must now speak 'I assent' near the throne. You require [STOLEN_CROWN_REQUIRED_ASSENTS] voices within [RITE_GATHERING_DURATION / (1 MINUTES)] minutes. Keep the crown on your person. Lose it, and the rite fails. Alternatively, the current ruler may say 'I abdicate' near the throne to yield."))
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(on_gathering_timeout)), RITE_GATHERING_DURATION, TIMER_STOPPABLE)
 
 /datum/usurpation_rite/stolen_crown/on_gathering_timeout()
@@ -140,7 +140,7 @@
 		"[invoker.real_name] has invoked the Rite of the Stolen Crown!\n\n" + \
 		"The crown of [SSticker.realm_name] has been STOLEN, and in the name of Matthios, the Manyfaced, a thief lays claim to the throne.\n\n" + \
 		"The free men have affirmed this claim.\n\n" + \
-		"The fate of the realm shall be decided in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the crown is taken back or the thief is struck down.\n\n", \
+		"The fate of the realm shall be decided in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the crown is taken back or the thief is struck down.\n\n", \
 		"Rite of the Stolen Crown", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The free men have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, and do NOT lose the crown. You may move freely, but do not stray too far."))
@@ -182,7 +182,7 @@
 /datum/usurpation_rite/stolen_crown/on_fail(reason)
 	if(stage >= RITE_STAGE_CONTESTING)
 		priority_announce( \
-			"The Rite of the Stolen Crown has failed. [reason] The thieves are thwarted — for now.", \
+			"The Rite of the Stolen Crown has failed. [reason] The thieves are thwarted, for now.", \
 			"Rite Failed", \
 			sound_failure)
 	if(invoker)
@@ -199,7 +199,7 @@
 /datum/usurpation_rite/stolen_crown/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne with a stolen crown. Speak your assent -- or stop them. ([length(assenters)]/[STOLEN_CROWN_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne with a stolen crown. Speak your assent, or stop them. ([length(assenters)]/[STOLEN_CROWN_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

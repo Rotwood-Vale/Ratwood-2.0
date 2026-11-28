@@ -3,9 +3,9 @@
 
  Ravox-themed usurpation rite.
 
- Design intent: A military junta in all but name to makes a disloyal garrison a threat. The retinue (Marshal, Knight, Squire) and garrison (Sergeant, Man at Arms) can invoke this to seize the throne by rallying anyone with Expert weapon skill — guards, veterans, mercenaries, adventurers. Requires 7 assents due to the relative abundance of combat-skilled characters, making it a broad coalition play.
+ Design intent: A military junta in all but name to makes a disloyal garrison a threat. The retinue (Marshal, Knight, Squire) and garrison (Sergeant, Man at Arms) can invoke this to seize the throne by rallying anyone with Expert weapon skill, guards, veterans, mercenaries, adventurers. Requires 7 assents due to the relative abundance of combat-skilled characters, making it a broad coalition play.
 
- Outlaws and the undead are explicitly excluded from this path - there's alternative paths for true antagonists.
+ Outlaws and the undead are explicitly excluded from this path, there's alternative paths for true antagonists.
  */
 /datum/usurpation_rite/martial_supercession
 	name = "Rite of Martial Supercession"
@@ -13,7 +13,7 @@
 	explanation = {"<p>A member of the retinue or garrison may claim the throne, rallying those proven in battle to their cause.</p>\
 <p><b>Who may invoke:</b> Members of the retinue (Marshal, Knight, Squire) or non-warden garrison (Sergeant, Man at Arms).</p>\
 <p><b>How it works:</b> Warriors with Expert-level weapon skill or higher must gather near the throne and speak the words 'I assent' to support your claim. Any weapon skill counts.</p>\
-<p><b>Completion condition:</b> <b>6</b> warriors must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> <b>6</b> warriors must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
 <p><b>Realm type if successful:</b> Sovereign Order, ruled by a Grand Master.</p>"}
 	new_ruler_title = "Grand Master"
@@ -92,7 +92,7 @@
 		"[invoker.real_name] has invoked the Rite of Martial Supercession!\n\n" + \
 		"In the name of Ravox, God of War and Justice, a claim is made upon the throne of [SSticker.realm_name].\n\n" + \
 		"A Council of Warriors has affirmed this claim.\n\n" + \
-		"Ravox's judgment shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.", \
+		"Ravox's judgment shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.", \
 		"Rite of Martial Supercession", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The warriors have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -134,7 +134,7 @@
 /datum/usurpation_rite/martial_supercession/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by right of arms. Warriors, speak your assent -- or stop them. ([length(assenters)]/[MARTIAL_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne by right of arms. Warriors, speak your assent, or stop them. ([length(assenters)]/[MARTIAL_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

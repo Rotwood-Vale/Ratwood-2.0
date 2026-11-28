@@ -1,16 +1,15 @@
 /**
  # Rite of the Gorebound Challenge
 
- Graggar-themed usurpation rite. Ratwood original.
+ Graggar-themed usurpation rite. Made specifically for Ratwood.
 
  Design intent: Graggar's virtues are Martial Prowess, Dominance and Violence; his sins are Weakness, Servility and
- Cowardice. This rite is about DOMINANCE, not slaughter - a warlord challenges the throne, and the throne must answer.
- Victory comes from beating your opponent (unconscious, crit, or a spoken yield), not from killing them.
- The butchery is left implied in the flavor - the Four are evil, after all - never spelled out.
+ Cowardice. This rite is about DOMINANCE, not slaughter (yet). A warlord challenges the throne, and the throne must answer.
+ Victory comes from beating your opponent (unconscious, crit, or a yield), not from killing them.
 
  Flow:
- 1. A Graggarite (TRAIT_HORDE) with Expert weapon skill invokes. The Anointed assent as their warband.
- 2. CHALLENGE: The realm is told. Anyone (the ruler, or any champion) may say "I answer" near the throne.
+ 1. A Graggarite (TRAIT_HORDE) with Expert weapon skill invokes. The those of Graggar assent as their warband.
+ 2. CHALLENGE: The realm is told. Anyone (the ruler, or any champion in the rulers place) may say "I answer" near the throne.
     If nobody answers in time, the throne is forfeit to cowardice and the challenger wins.
  3. DUEL: The challenger wins if the champion falls (unconscious/crit/dead), yields ("I yield"), or flees the throne room.
     The challenger loses if they fall, yield, or flee.
@@ -18,17 +17,17 @@
  Interference can't be prevented. But if the challenger is brought down by someone other than the champion, the
  realm is told exactly who the cowards were.
 
- The 'stop ascent' counter-claim does not work here - Graggar accepts only steel.
+ The 'stop ascent' counter-claim does not work here, Graggar accepts only steel.
  */
 
 /datum/usurpation_rite/gorebound_challenge
 	name = "Rite of the Gorebound Challenge"
-	desc = "The weak do not rule - they are ruled. Challenge the throne in the name of the Gorebound Star, and let the strongest take what is theirs."
+	desc = "The weak do not rule, they are ruled. Challenge the throne in the name of the Gorebound Star, and let the strongest take what is theirs."
 	explanation = {"<p>One of Graggar's Anointed may challenge the throne. The realm must answer with steel, or forfeit it to cowardice.</p>\
 <p><b>Who may invoke:</b> Followers of Graggar with Expert-level weapon skill or higher.</p>\
 <p><b>How it works:</b> Graggar's Anointed must gather near the throne and speak the words 'I assent' to back your challenge.</p>\
-<p><b>Completion condition:</b> <b>3</b> of the Anointed must speak their assent. The realm is then challenged: the ruler or any champion may say 'I answer' near the throne to fight you. Beat your opponent — knock them down, or make them say 'I yield' — and the throne is yours. If no one answers in time, the throne is forfeit to cowardice.</p>\
-<p><b>Restrictions:</b> You lose if you are beaten, yield, or flee the throne room. Graggar accepts only steel — the throne cannot be held against this rite by sitting upon it.</p>\
+<p><b>Completion condition:</b> <b>3</b> of the Anointed must speak their assent. The realm is then challenged: the ruler or any champion may say 'I answer' near the throne to fight you. Beat your opponent, knock them down, or make them say 'I yield', and the throne is yours. If no one answers in time, the throne is forfeit to cowardice.</p>\
+<p><b>Restrictions:</b> You lose if you are beaten, yield, or flee the throne room. Graggar accepts only steel, the throne cannot be held against this rite by sitting upon it.</p>\
 <p><b>Realm type if successful:</b> Warhold, ruled by a Warlord.</p>"}
 	new_ruler_title = "Warlord"
 	new_ruler_title_f = "Warlord"
@@ -105,9 +104,7 @@
 	if(length(assenters) >= GOREBOUND_REQUIRED_ASSENTS)
 		start_contesting()
 
-// ---------------------------------------------------------------------------
 // The challenge
-// ---------------------------------------------------------------------------
 
 /datum/usurpation_rite/gorebound_challenge/on_contesting_started()
 	challenge_started_at = world.time
@@ -194,7 +191,7 @@
 	if(stage != RITE_STAGE_CONTESTING || !invoker)
 		return PROCESS_KILL
 	record_attacker()
-	// Challenger first - if both drop at once, the throne holds.
+	// Challenger first, if both drop at once, the throne holds.
 	if(invoker.stat != CONSCIOUS)
 		fail_challenger_fallen()
 		return PROCESS_KILL
@@ -224,7 +221,7 @@
 	interferers |= attacker
 
 /datum/usurpation_rite/gorebound_challenge/on_invoker_death(datum/source)
-	SIGNAL_HANDLER
+	// SIGNAL_HANDLER is inherited from the base definition; it may not be redeclared on an override.
 	if(stage == RITE_STAGE_CONTESTING)
 		fail_challenger_fallen()
 		return
@@ -245,9 +242,7 @@
 /datum/usurpation_rite/gorebound_challenge/start_counter_claim(mob/living/carbon/human/claimant)
 	return FALSE
 
-// ---------------------------------------------------------------------------
 // Outcomes
-// ---------------------------------------------------------------------------
 
 /datum/usurpation_rite/gorebound_challenge/on_complete()
 	var/mob/living/old_ruler = SSticker.rulermob
@@ -260,7 +255,7 @@
 			how = "The throne of [SSticker.realm_name] was challenged, and not one soul had the stomach to answer. " + \
 				"[old_ruler_name] and their court have shown themselves for what they are: weak. And the weak are ruled."
 		if("yield")
-			how = "[champion_name] answered the challenge, and then begged for mercy. Mercy is granted - this once. " + \
+			how = "[champion_name] answered the challenge, and then begged for mercy. Mercy is granted, this once. " + \
 				"Let it be remembered that [champion_name] knelt."
 		if("fled")
 			how = "[champion_name] answered the challenge, and then ran from it. " + \
@@ -282,11 +277,11 @@
 		if(brought_down_by_cowards)
 			var/realm = SSticker.realm_name
 			priority_announce( \
-				"The Gorebound Challenge has ended - but it was never answered with honor.\n\n" + \
+				"The Gorebound Challenge has ended, but it was never answered with honor.\n\n" + \
 				"[reason] They could not face [invoker?.real_name || "the challenger"] one to one, " + \
 				"and so they fell upon them together, like hounds upon a wounded stag.\n\n" + \
 				"The throne of [realm] is held. Let all know the worth of those who hold it: none.\n\n" + \
-				"Graggar laughs. And His Anointed have long memories - and longer appetites.", \
+				"Graggar laughs. And His Anointed have long memories, and longer appetites.", \
 				"Cowards Hold the Throne", \
 				sound_failure)
 		else
@@ -302,9 +297,7 @@
 	champion = null
 	return ..()
 
-// ---------------------------------------------------------------------------
 // Status text
-// ---------------------------------------------------------------------------
 
 /datum/usurpation_rite/gorebound_challenge/proc/get_answer_seconds_left()
 	return max(round((challenge_started_at + GOREBOUND_ANSWER_WINDOW - world.time) / (1 SECONDS)), 0)

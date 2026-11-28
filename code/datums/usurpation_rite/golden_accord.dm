@@ -3,9 +3,9 @@
 
  Republic-coded usurpation rite. Subtly Matthios coded.
 
- Design intent: Makes the merchant class a political threat. Makes steward an insider threat, and gives the Merchant in particular a path to the throne. Guildmaster and Bathmatron can also invoke it. No god is invoked - originally I intended for Matthios to be invoked but that would immediately make them valid in the eyes of everyone. So instead, any reference or accusation of heresy is tangential and this is framed as a purely secular assertion of commercial power. 
+ Design intent: Makes the merchant class a political threat. Makes steward an insider threat, and gives the Merchant in particular a path to the throne. Guildmaster and Bathmatron can also invoke it. No god is invoked, originally I intended for Matthios to be invoked but that would immediately make them valid in the eyes of everyone. So instead, any reference or accusation of heresy is tangential and this is framed as a purely secular assertion of commercial power. 
  
- The assenter needs 200 mammons in their bank account at the time of invocation / assent. (Not the invoker, that was too inconvenient from my own testing). Steward should have the easiest time by just assigning paper money to would be plotter - and merchant can hand out money. This means a Steward could in theory, stop such a plot easily through fining.
+ The assenter needs 200 mammons in their bank account at the time of invocation / assent. (Not the invoker, that was too inconvenient from my own testing). Steward should have the easiest time by just assigning paper money to would be plotter, and merchant can hand out money. This means a Steward could in theory, stop such a plot easily through fining.
 
  Not accessible to outlaws and undead.
  */
@@ -13,10 +13,10 @@
 /datum/usurpation_rite/golden_accord
 	name = "Rite of Golden Accord"
 	desc = "The old ways of noble blood and divine right are outdated. End rule by blood and establish a republic, where those who earn their wealth through wits and grit can claim the throne!"
-	explanation = {"<p>No god is invoked here (Or is there...?) — only the weight of coin and the will of the people who move it.</p>\
-<p><b>Who may invoke:</b> The Steward, Merchant, Guildmaster, or Bathmaster — the coinmaster, and the natural leader(s) of the burghers.</p>\
+	explanation = {"<p>No god is invoked here (Or is there...?) Only the weight of coin and the will of the people who move it.</p>\
+<p><b>Who may invoke:</b> The Steward, Merchant, Guildmaster, or Bathmaster. They are the coinmaster and the natural leaders of the burghers.</p>\
 <p><b>How it works:</b> Anyone with a total of at least 200 mammons in their bank account or person must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>7</b> citizens must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> <b>7</b> citizens must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
 <p><b>Realm type if successful:</b> Republic, ruled by a Grand Consul.</p>"}
 	new_ruler_title = "Grand Consul"
@@ -24,11 +24,11 @@
 	new_realm_type = "Republic"
 	new_realm_type_short = "Republic"
 	roundend_epilogue = "The quill has proven mightier than the sword. " + \
-		"The old order has been overthrown, replaced by a democratic, prosperous republic -- " + \
+		"The old order has been overthrown, replaced by a democratic, prosperous republic, " + \
 		"where only worthy burghers with coin earned by their own merit can claim the throne, " + \
 		"elected by a Council of their peers. " + \
 		"Foreign rulers whisper of heresy, of Matthiosite plots, " + \
-		"but the people know the truth -- " + \
+		"but the people know the truth, " + \
 		"that power belongs to those who bring prosperity to the realm!"
 
 /// Steward, Merchant, Guildmaster, or Bathmaster with 200+ mammon. No outlaws or undead.
@@ -93,9 +93,9 @@
 /datum/usurpation_rite/golden_accord/on_contesting_started()
 	priority_announce( \
 		"[invoker.real_name] has invoked the Rite of Golden Accord!\n\n" + \
-		"The people of [SSticker.realm_name] has spoken — a merchant republic shall be established, and [invoker.real_name] elected its first Chancellor!\n\n" + \
+		"The people of [SSticker.realm_name] has spoken. A merchant republic shall be established, and [invoker.real_name] elected its first Chancellor!\n\n" + \
 		"A Council of Burghers has affirmed this claim.\n\n" + \
-		"The Accord shall be sealed in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.", \
+		"The Accord shall be sealed in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.", \
 		"Rite of Golden Accord", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The burghers have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -136,7 +136,7 @@
 /datum/usurpation_rite/golden_accord/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by weight of coin. Burghers, speak your assent -- or stop them. ([length(assenters)]/[GOLDEN_REQUIRED_ASSENTS] voices)"
+			return "[invoker?.real_name] claims the throne by weight of coin. Burghers, speak your assent, or stop them. ([length(assenters)]/[GOLDEN_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)

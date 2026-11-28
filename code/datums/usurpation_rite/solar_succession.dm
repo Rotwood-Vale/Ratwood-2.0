@@ -1,7 +1,7 @@
 /**
 # Rite of Solar Succession
 
-The "legitimate" path to the throne — a noble council of peers under Astrata's authority.
+The "legitimate" path to the throne, a noble council of peers under Astrata's authority.
 
 Design intent: Enables insider threats within the ducal family or close advisors. The Prince
 Heartfelt, Consort, Hand, Steward and Councillors can all invoke this rite's easier version. Steward have an 
@@ -10,12 +10,12 @@ posed by the Steward, Hand and Councillor (Which is an off role for these two ro
 because of the prevalence of the greedy Steward / Hand character archetype. This should
 encourage more plotting and backstabbing RP within the court.
 
-Insideres can stage a palace coup with just 3 noble voices — e.g. convincing
+Insideres can stage a palace coup with just 3 noble voices, e.g. convincing
 3 of the 4 knights or hand or prince etc. is enough. Outsiders (any other noble) need a larger quorum of 5,
 making it a harder but still viable path.
 
 Non-resident nobles (foreign envoys, Heartfelt) count as half a vote each.
-This serves as a backup mechanism if hyperwar thin the local nobility —
+This serves as a backup mechanism if hyperwar thin the local nobility,
 non-resident nobles can be brought in to fill the gap, but at reduced weight.
 
 Outlaws and undead are shunned by Astrata outside of her order. They may not invoke or assent to this rite.
@@ -26,7 +26,7 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 	explanation = {"<p>A noble may claim the throne through the assent of their peers. An ancient tradition upheld by the order ordained by Astrata.</p>\
 <p><b>Who may invoke:</b> Any noble.</p>\
 <p><b>How it works:</b> Nobles of the realm must then gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor) and those with Heartfelt ties need only <b>3</b> noble voices — a palace coup. All other nobles require a quorum of <b>5</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins — survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor) and those with Heartfelt ties need only <b>3</b> noble voices, enough for a palace coup. All other nobles require a quorum of <b>5</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Outlaws and those touched by the stench of undead may not invoke or assent.</p>\
 <p><b>Realm type if successful:</b> Grand Duchy, ruled by a Grand Duke / Grand Duchess.</p>"}
 
@@ -63,7 +63,7 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 		"[invoker.real_name] has invoked the Rite of Solar Succession!\n\n" + \
 		"In the name of Astrata, Goddess of Order, a claim is made upon the throne of [SSticker.realm_name].\n\n" + \
 		"A Council of Lords has affirmed this claim.\n\n" + \
-		"The Sun's judgement shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes -- unless the claim is struck down.\n\n", \
+		"The Sun's judgement shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is struck down.\n\n", \
 		"Rite of Solar Succession", \
 		sound_contesting)
 	to_chat(invoker, span_notice("The council has spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
@@ -97,7 +97,7 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 /datum/usurpation_rite/solar_succession/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by Astrata's light. Nobles, speak your assent -- or stop them. ([get_assent_total()]/[get_required_assents()] voices)"
+			return "[invoker?.real_name] claims the throne by Astrata's light. Nobles, speak your assent, or stop them. ([get_assent_total()]/[get_required_assents()] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)
