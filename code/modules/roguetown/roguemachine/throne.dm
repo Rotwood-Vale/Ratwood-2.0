@@ -148,7 +148,7 @@ GLOBAL_VAR(king_throne)
 	. += span_info("'I Assent' - support an active claim near the throne during the gathering phase")
 	. += span_info("'I Abdicate' - the current ruler yields near the throne, skipping to contestation")
 	. += span_info("'Stop Ascent' - while seated on the throne during contestation, pause and halt the rite. Remain seated for [RITE_COUNTER_CLAIM_DURATION / (1 MINUTES)] minute(s) to cancel. Does not work against the Gorebound Challenge.")
-	. += span_info("'I Answer' - during a Gorebound Challenge, step forward as the throne's champion")
+	. += span_info("'I Answer' - during a Gorebound Challenge, a follower of Ravox steps forward as the throne's champion")
 	. += span_info("'I Yield' - during a Gorebound Challenge, concede the duel")
 
 /obj/structure/roguethrone/lordcolor(primary,secondary)
