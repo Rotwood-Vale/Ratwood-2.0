@@ -103,6 +103,8 @@ GLOBAL_VAR(king_throne)
 	if(!active_rite)
 		return
 	var/mob/living/carbon/human/H = speaker
+	if(active_rite.handle_speech(H, raw_message))
+		return
 	if(active_rite.stage == RITE_STAGE_GATHERING && findtext(raw_message, "i assent"))
 		active_rite.try_assent(H)
 	else if(active_rite.stage <= RITE_STAGE_GATHERING && findtext(raw_message, "i abdicate"))
@@ -124,9 +126,7 @@ GLOBAL_VAR(king_throne)
 			if(RITE_STAGE_GATHERING)
 				. += span_warning("A claim is being made upon the throne. Say 'I assent' near the throne to support it, or act to stop [active_rite.invoker?.real_name].")
 			if(RITE_STAGE_CONTESTING)
-				var/elapsed = world.time - active_rite.contest_started_at
-				var/remaining = max(active_rite.contest_time_remaining - elapsed, 0)
-				. += span_warning("[active_rite.invoker?.real_name] is claiming the throne! Sit on the throne and say 'stop ascent' to halt the succession. Alternatively, kill, knock them unconscious or remove them far away from the throne room by the end of the rite. [round(remaining / (1 SECONDS))] second(s) remain.")
+				. += span_warning(active_rite.get_contest_hint())
 
 /obj/structure/roguethrone/get_mechanics_examine(mob/user)
 	. = ..()

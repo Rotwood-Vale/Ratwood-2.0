@@ -44,3 +44,10 @@
 
 /// Stolen Crown (Matthios / bandits)
 #define STOLEN_CROWN_REQUIRED_ASSENTS   3
+
+/// Gorebound Challenge (Graggar)
+#define GOREBOUND_REQUIRED_ASSENTS      3
+/// How long the realm has to answer the challenge before the throne is forfeit
+#define GOREBOUND_ANSWER_WINDOW         4 MINUTES
+/// Hard cap on the duel once answered; unresolved = the throne holds
+#define GOREBOUND_DUEL_MAX              8 MINUTES
