@@ -9,7 +9,6 @@
 	sewrepair = TRUE
 	armor = ARMOR_PADDED_BAD
 	blocksound = SOFTHIT
-	blade_dulling = DULLING_BASHCHOP
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	armor_class = ARMOR_CLASS_LIGHT
@@ -67,6 +66,14 @@
 	desc = "Classy leather tights, form-fitting but tasteful."
 	icon_state = "leathertights"
 	item_state = "leathertights"
+	salvage_result = /obj/item/natural/hide/cured
+
+/obj/item/clothing/under/roguetown/trou/leathertights/kneelpads
+	name = "leather poleyns"
+	desc = "A pair of rustic leather poleyns, made to provide basic protection to the kneels."
+	icon_state = "leatherkneelpad"
+	item_state = "leatherkneelpad"
+	body_parts_covered = LEGS
 	salvage_result = /obj/item/natural/hide/cured
 
 /obj/item/clothing/under/roguetown/trou/formal

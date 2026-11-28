@@ -106,7 +106,7 @@
 	for(var/obj/structure/S in T.contents)
 		if(QDELETED(S))
 			continue
-		S.take_damage(direct_damage * 2, BRUTE, "blunt")
+		S.take_damage_from(owner, direct_damage * 2, BRUTE, "blunt", cause = "with [name]")
 	T.take_damage(direct_damage * 2, BRUTE, "blunt")
 	var/mob/living/carbon/human/caster = owner
 	var/static/list/random_zones = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
@@ -159,12 +159,10 @@
 		var/dir = pick_n_take(cardinal_dirs)
 		chosen_dirs += dir
 	for(var/dir in chosen_dirs)
-		var/turf/target = get_ranged_target_turf(T, dir, 3)
 		var/obj/projectile/magic/gravel_blast/frag = new(T)
 		frag.damage = fragment_damage
 		frag.firer = owner
-		frag.preparePixelProjectile(target, T)
-		frag.fire()
+		frag.fire(dir2angle(dir))
 
 // Falling boulder visual - uses the boulder projectile sprite
 /obj/effect/temp_visual/falling_boulder

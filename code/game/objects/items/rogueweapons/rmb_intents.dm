@@ -14,7 +14,7 @@
 	if(!cmode)	//We just toggled it off.
 		addtimer(CALLBACK(src, PROC_REF(purge_bait)), 30 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 		addtimer(CALLBACK(src, PROC_REF(reset_dodgetime), 20 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE))
-	if(!HAS_TRAIT(src, TRAIT_DECEIVING_MEEKNESS))
+	if(!HAS_TRAIT(src, TRAIT_GUARD_RAISED))
 		filtered_balloon_alert(TRAIT_COMBAT_AWARE, (cmode ? ("<i><font color = '#831414'>Tense</font></i>") : ("<i><font color = '#c7c6c6'>Relaxed</font></i>")), y_offset = 32)
 
 /datum/rmb_intent/proc/special_attack(mob/living/user, atom/target)
@@ -35,6 +35,9 @@
 	if(!ishuman(target))
 		return
 	if(user == target)
+		return
+	if(HAS_TRAIT(user, TRAIT_PACIFISM))
+		to_chat(user, span_warning(pick("I will not lure another into violence.", "I refuse to tempt them into striking.", "I have no desire to coax another into violence.")))
 		return
 
 	var/mob/living/carbon/human/HT = target
@@ -138,16 +141,23 @@
 		return
 
 	var/obj/item/rogueweapon/W = user.get_active_held_item()
-	if(istype(W, /obj/item/rogueweapon) && W.special)
-		var/skillreq = W.associated_skill
-		if(W.special.custom_skill)
-			skillreq = W.special.custom_skill
-		if(user.get_skill_level(skillreq) < SKILL_LEVEL_JOURNEYMAN)
-			to_chat(user, span_info("I'm not knowledgeable enough in the arts of this weapon to use this."))
-			return
-		if(W.special.check_range(user, target))
-			if(W.special.apply_cost(user))
-				W.special.deploy(user, W, target)
+	var/datum/special_intent/active_special = W?.special
+	var/skillreq = W?.associated_skill
+	if(!active_special && ishuman(user))
+		var/mob/living/carbon/human/HU = user
+		active_special = HU.unarmed_special
+		if(active_special)
+			skillreq = /datum/skill/combat/unarmed
+	if(!active_special)
+		return
+	if(active_special.custom_skill)
+		skillreq = active_special.custom_skill
+	if(skillreq && user.get_skill_level(skillreq) < SKILL_LEVEL_JOURNEYMAN)
+		to_chat(user, span_info("I'm not knowledgeable enough in the arts of this weapon to use this."))
+		return
+	if(active_special.check_range(user, target))
+		if(active_special.apply_cost(user))
+			active_special.deploy(user, W || user, target)
 
 /datum/rmb_intent/swift
 	name = "swift"
@@ -172,6 +182,9 @@
 	if(user.incapacitated())
 		return
 	if(user.has_status_effect(/datum/status_effect/debuff/feintcd))
+		return
+	if(HAS_TRAIT(user, TRAIT_PACIFISM))
+		to_chat(user, span_warning(pick("I will not invite violence with false intent.", "I will not provoke bloodshed through trickery.", "I cannot bring myself to threaten another, even falsely.", "I will not pretend to attack another.")))
 		return
 	var/mob/living/L = target
 	if (L.client && !L.cmode && !L.has_status_effect(/datum/status_effect/buff/clash))
@@ -225,7 +238,7 @@
 		to_chat(user, span_notice("I disrupt [L.p_their()] guard!"))
 		perc = 100
 
-	perc = CLAMP(perc, 0, 90)
+	perc = CLAMP(perc, 10, 90)
 
 	if(L.has_status_effect(/datum/status_effect/buff/clash))
 		L.remove_status_effect(/datum/status_effect/buff/clash)
@@ -240,7 +253,7 @@
 		if(special_msg)
 			to_chat(user, special_msg)
 		else if(user.client?.prefs.showrolls)
-			to_chat(user, span_warning("[L.p_they(TRUE)] did not fall for my feint... [perc]%"))
+			to_chat(user, span_warning("[L.p_they(TRUE)] did not fall for my feint... [guarded_roll(perc, L)]%"))
 		if(L.d_intent == INTENT_DODGE)
 			L.changeNext_def(clamp(L.dodgetime - 2, 0, CLICK_CD_DODGE))
 			L.changeMaxDodge(-2)
@@ -273,20 +286,10 @@
 	bypasses_click_cd = TRUE
 
 /datum/rmb_intent/riposte/special_attack(mob/living/user, atom/target)	//Wish we could breakline these somehow.
-	if(!user.has_status_effect(/datum/status_effect/buff/clash) && !user.has_status_effect(/datum/status_effect/debuff/clashcd) && !user.has_status_effect(/datum/status_effect/buff/clash/limbguard))
-		if(!user.get_active_held_item()) //Nothing in our hand to Guard with.
-			return 
-		if(user.r_grab || user.l_grab || length(user.grabbedby)) //Not usable while grabs are in play.
-			return
-		if(user.IsImmobilized() || user.IsOffBalanced()) //Not usable while we're offbalanced or immobilized
-			return
-		if(user.m_intent == MOVE_INTENT_RUN)
-			to_chat(user, span_warning("I can't focus on this while running."))
-			return
-		if(user.magearmor == FALSE && HAS_TRAIT(user, TRAIT_MAGEARMOR))	//The magearmor is ACTIVE, so we can't Guard. (Yes, it's active while FALSE / 0.)
-			to_chat(user, span_warning("I'm already focusing on my mage armor!"))
-			return
-		user.apply_status_effect(/datum/status_effect/buff/clash)
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	H.try_guard()
 
 /datum/rmb_intent/guard
 	name = "guarde"
@@ -299,7 +302,7 @@
 	icon_state = "rmbweak"
 
 /datum/rmb_intent/weak/special_attack(mob/living/user, atom/target)
-	if(!target.Adjacent(user))
+	if(!target?.Adjacent(user))
 		return
 	if(!ishuman(user) || !ishuman(target))
 		return

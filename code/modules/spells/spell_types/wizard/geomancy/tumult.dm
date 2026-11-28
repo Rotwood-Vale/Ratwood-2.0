@@ -172,7 +172,7 @@
 
 	for(var/turf/struct_turf in get_hear(1, T))
 		for(var/obj/structure/S in struct_turf)
-			S.take_damage(erupt_direct * 2, BRUTE, "blunt")
+			S.take_damage_from(caster, erupt_direct * 2, BRUTE, "blunt", cause = "with [name]")
 
 	new /obj/effect/temp_visual/kinetic_blast(T)
 	var/obj/structure/earthen_pillar/pillar = new(T)
@@ -339,21 +339,19 @@
 			obstacle.take_damage(crash_structure_damage, BRUTE, "blunt")
 		for(var/obj/structure/S in obstacle)
 			if(S.density)
-				S.take_damage(crash_structure_damage, BRUTE, "blunt")
+				S.take_damage_from(H, crash_structure_damage, BRUTE, "blunt", cause = "with [name]")
 	if(!from)
 		return
 	new /obj/effect/temp_visual/spell_impact(from, spell_color, SPELL_IMPACT_MEDIUM)
 	var/static/list/burst_dirs = list(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)
 	for(var/i in 1 to charge_frag_count)
 		var/fdir = pick(burst_dirs)
-		var/turf/ftarget = get_ranged_target_turf(from, fdir, 4)
 		var/obj/projectile/magic/gravel_blast/frag = new(from)
 		frag.damage = charge_frag_damage
 		frag.range = 4
 		frag.ricochets_max = 0
 		frag.firer = H
-		frag.preparePixelProjectile(ftarget, from)
-		frag.fire()
+		frag.fire(dir2angle(fdir))
 
 /datum/action/cooldown/spell/tumult/proc/riposte_counter(mob/living/carbon/human/H, mob/living/L)
 	H.visible_message(span_warning("[L] braces and turns [H]'s charge aside - [H] sprawls, exposed!"), span_userdanger("[L] catches my charge - I am thrown off and left exposed!"))

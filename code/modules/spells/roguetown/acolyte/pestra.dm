@@ -23,6 +23,11 @@
 	if(ishuman(targets[1]))
 		var/mob/living/carbon/human/human_target = targets[1]
 		human_target.check_for_injuries(user)
+		var/list/missing_organs = human_target.get_missing_organs()
+		if(length(missing_organs))
+			to_chat(user, span_boldwarning("Missing organs: [english_list(missing_organs)]."))
+		else
+			to_chat(user, span_notice("No missing organs detected."))
 
 		if (human_target.reagents.has_reagent(/datum/reagent/infection/major))
 			to_chat(user, span_boldwarning("Streaks of black and yellow doubtlessly indicate an excess of melancholic humour."))
@@ -43,6 +48,11 @@
 				to_chat(user, span_warning("The body is wracked by toxicity."))
 			if(150 to INFINITY)
 				to_chat(user, span_necrosis("The body is devastated by toxicity."))
+
+		if(isconstruct(human_target) || isdoll(human_target))
+			to_chat(user, span_notice("Their body is that of metal and gears."))
+		if(isooze(human_target))
+			to_chat(user, span_notice("Their body is that of toxic goo."))
 
 		return TRUE
 	revert_cast()

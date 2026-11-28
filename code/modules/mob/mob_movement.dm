@@ -114,7 +114,8 @@
 		return FALSE
 
 	if(mob.shifting)
-		mob.pixel_shift(direct)
+		var/mob/pose_target = mob.get_pixel_shift_target()
+		pose_target?.pixel_shift(direct)
 		return FALSE
 	else if(mob.is_shifted)
 		mob.unpixel_shift()
@@ -805,29 +806,24 @@
 					return FALSE
 	return TRUE
 
-/mob/living/proc/check_dodge_skill()
+/mob/living/proc/check_dodge_skill(check_trait = TRUE)
 	return TRUE
 
-/mob/living/carbon/human/check_dodge_skill()
-	if(!HAS_TRAIT(src, TRAIT_DODGEEXPERT))
-		return FALSE
+/mob/living/carbon/human/check_dodge_skill(check_trait = TRUE)
+	if(check_trait)
+		if(!HAS_TRAIT(src, TRAIT_DODGEEXPERT))
+			return FALSE
 	if(istype(src.wear_armor, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_armor
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	if(istype(src.wear_shirt, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_shirt
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	if(istype(src.wear_pants, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_pants
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	return TRUE
 
@@ -917,3 +913,26 @@
 // for mobs that are floating, flying, intangible, etc.
 /mob/proc/is_floor_hazard_immune()
 	return throwing || (movement_type & (FLYING|FLOATING))
+
+/// Input-only forwarding: exhaustion and other internal intent changes stay local.
+/mob/proc/request_movement_intent(intent)
+	return toggle_rogmove_intent(intent)
+
+/mob/living/request_movement_intent(intent)
+	var/mob/living/carbon/human/mount = get_mountable_mount()
+	if(!mount)
+		return ..()
+	var/datum/component/riding/human/riding = mount.GetComponent(/datum/component/riding)
+	return riding?.handle_movement_intent(src, intent)
+
+/mob/proc/get_controlled_movement_intent()
+	return m_intent
+
+/mob/living/get_controlled_movement_intent()
+	var/mob/living/carbon/human/mount = get_mountable_mount()
+	return mount ? mount.m_intent : m_intent
+
+/mob/proc/refresh_movement_buttons()
+	if(hud_used?.static_inventory)
+		for(var/atom/movable/screen/rogmove/selector in hud_used.static_inventory)
+			selector.update_icon()

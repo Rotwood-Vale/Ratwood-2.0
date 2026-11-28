@@ -48,6 +48,8 @@
 
 	var/infected = FALSE //Used to tell if the mob is in progress of turning into deadite
 
+	var/aspect
+
 	/**
 	 * Allows mobs to move through dense areas without restriction. For instance, in space or out of holder objects.
 	 * FALSE is off
@@ -180,7 +182,7 @@
 	COOLDOWN_DECLARE(last_dodge)
 	/// Amount of time added to the cooldown before the mob can dodge again
 	var/dodgetime = 0
-	var/max_dodge = MAX_DODGE_CEIL
+	var/max_dodge = MAX_DODGE_START
 	var/parrydelay = 12
 	/// Sanity boolean. Prevents you from dodging multiple times during a single loop. Not sure if this is actually needed but I aint touching it
 	var/dodge_sanity = FALSE

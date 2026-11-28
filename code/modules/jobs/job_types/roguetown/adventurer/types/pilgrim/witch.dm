@@ -29,6 +29,7 @@
 	mask = /obj/item/clothing/head/roguetown/roguehood/black
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/phys
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/priest
+	neck = /obj/item/storage/belt/rogue/pouch/coins/poor
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	belt = /obj/item/storage/belt/rogue/leather/black
 	beltl = /obj/item/storage/magebag/witch
@@ -104,7 +105,7 @@
 			D.max_devotion *= 0.5
 			if (istype (H.patron, /datum/patron/inhumen/zizo))
 				if(H.mind)
-					H.mind.AddSpell(new /datum/action/cooldown/spell/minion_order)
+					H.mind.AddSpell(new /datum/action/cooldown/spell/minion_order/conjurer)
 			neck = /obj/item/clothing/neck/roguetown/psicross/wood
 			backl = /obj/item/storage/backpack/rogue/satchel
 			backpack_contents = list(

@@ -120,7 +120,7 @@
 	playsound(target, 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE, 5)
 	new /obj/effect/temp_visual/spell_impact(target, spell_color, SPELL_IMPACT_HIGH)
 	for(var/obj/structure/S in target)
-		S.take_damage(drop_damage * 2, BRUTE, "blunt")
+		S.take_damage_from(H, drop_damage * 2, BRUTE, "blunt", cause = "with [name]")
 	for(var/mob/living/L in target)
 		strike_mob(H, L, drop_damage)
 	for(var/turf/T in range(1, target))
@@ -164,14 +164,12 @@
 	var/static/list/burst_dirs = list(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)
 	for(var/i in 1 to frag_count)
 		var/fdir = pick(burst_dirs)
-		var/turf/ftarget = get_ranged_target_turf(T, fdir, 3)
 		var/obj/projectile/magic/gravel_blast/frag = new(T)
 		frag.damage = frag_damage
 		frag.range = 3
 		frag.ricochets_max = 0
 		frag.firer = H
-		frag.preparePixelProjectile(ftarget, T)
-		frag.fire()
+		frag.fire(dir2angle(fdir))
 
 /obj/projectile/magic/boulder
 	name = "boulder"

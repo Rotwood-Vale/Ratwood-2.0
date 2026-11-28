@@ -9,7 +9,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	name = "item"
 	var/original_name = null // Stores the original name if item was renamed
 	icon = 'icons/obj/items_and_weapons.dmi'
-	///icon state name for inhanf overlays
+	///icon state name for inhand overlays
 	var/item_state = null
 	///Icon file for left hand inhand overlays
 	var/lefthand_file = 'icons/mob/inhands/items_lefthand.dmi'
@@ -25,6 +25,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	//Dimensions of the icon file used when this item is worn, eg: hats.dmi
 	//eg: 32x32 sprite, 64x64 sprite, etc.
 	//allows inhands/worn sprites to be of any size, but still centered on a mob properly
+	///Forces MALE or FEMALE worn sprites for items drawn in only one version, whoever wears them.
+	var/worn_sprite_sex
 	var/worn_x_dimension = 32
 	var/worn_y_dimension = 32
 	//Same as above but for inhands, uses the lefthand_ and righthand_ file vars
@@ -513,10 +515,13 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		to_chat(usr, output)
 
 	if(href_list["explainbalance"])
-		var/output = span_info("A heavy weapon is easier to dodge, and inflicts 2 stamina damage per level of strength differences on a parrying defender. \n\
-		A swift balance weapon reduce the enemy's parry chance by 10% per level of speed difference, by up to 30%, \n\
-		If the defender have higher perception however, the penalty is reduced by 10% per point of difference, down to none.\n\
-		Intelligence also reduces the penalty by 3% per point of difference, down to none.")
+		var/output = span_info("A heavy weapon is easier to dodge, and inflicts [STAM_DRAIN_PER_STR_DIFF_HEAVY_BAL] stamina damage per level of strength difference on a parrying defender. \n\
+		A swift balance weapon reduces the enemy's parry chance depending on SPD difference. \n\
+		Targeting harder to hit zones such as hands, feet, stomach or face zones has a defense reduction cap at [SWIFTCAP_PRECISE]%. \n\
+		Targeting large limbs such as arms, head or legs has a defense reduction cap of [SWIFTCAP_LIMBS]%. \n\
+		Targeting the chest only has a cap of [SWIFTCAP_CHEST]% parry reduction. \n\
+		Swift Balance does not work if the attacker is wearing Medium or Heavy AC equipment on their outerwear, innerwear or pants slots. \n\
+		Defender's difference in INT and PER (if higher) may reduce the parry penalty in some circumstances.")
 		if(!usr.client.prefs.no_examine_blocks)
 			output = examine_block(output)
 		to_chat(usr, output)
@@ -562,6 +567,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	if(href_list["explainshieldcoverage"])
 		var/output = span_info("Chance to passively block incoming projectiles. Only works from the front.\nShields take quarter damage from blocked projectiles and fixed durability damage from melee parries.\nHeavy weapons deal more durability damage to shields — the higher of the attacker's Anti-Object Mod or Integrity Damage is used as a multiplier.")
+		output += span_info("\nParrying chop attacks will suffer increased integrity damage against shields.")
 		if(!usr.client.prefs.no_examine_blocks)
 			output = examine_block(output)
 		to_chat(usr, output)
@@ -964,6 +970,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	pixel_x = initial(pixel_x)
 	pixel_y = initial(pixel_y)
 	if(isturf(loc))
+		// Only drops that land it in the world, so swapping it between slots or into a bag records nothing.
+		// Untouched gear is skipped, so a death or transform dropping a whole outfit stays free
+		add_forensic_action(user, "dropped", routine = TRUE, only_if_tracked = TRUE)
 		if(!ontable())
 			var/oldy = pixel_y
 			pixel_y = pixel_y+5
@@ -1068,7 +1077,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(V_lord && V_lord.generation >= GENERATION_METHUSELAH)
 			return
 
-		to_chat(M, span_userdanger("I can't pick up the silver, it is my BANE!"))
+		to_chat(M, span_silver("I can't pick up the silver, it is my BANE!"))
 		M.Knockdown(10)
 		M.Paralyze(10)
 		M.adjustFireLoss(25)
@@ -1740,6 +1749,15 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item/proc/on_embed(obj/item/bodypart/bp)
 	return
 
+/obj/item/proc/has_armor_value()
+	if(istype(src, /obj/item/clothing))
+		var/obj/item/clothing/C = src
+		if(C.armor)
+			var/datum/armor/def_armor = C.armor
+			return def_armor.blunt || def_armor.slash || def_armor.stab || def_armor.piercing
+
+	return FALSE
+
 /obj/item/proc/defense_examine()
 	var/list/str = list()
 	if(istype(src, /obj/item/clothing))
@@ -1854,11 +1872,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		obj_destroyed = TRUE
 		acid_melt()
 		return TRUE
-	if (damage_flag == "fire")
+	if (damage_flag == "fire" && (resistance_flags & FLAMMABLE))
 		obj_destroyed = TRUE
 		burn()
 		return TRUE
-	if (!always_destroy && (ismob(loc) || isclothing(src) || istype(src, /obj/item/rogueweapon)))
+	if (ismob(loc) && !always_destroy)
 		return FALSE
 
 	obj_destroyed = TRUE
@@ -2022,3 +2040,29 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/proc/update_wdefense_dynamic()
 	wdefense_dynamic = (wielded ? (wdefense + wdefense_wbonus) : wdefense)
+
+/// Salvages this item into salvage_result. Returns TRUE once salvage was attempted
+/obj/item/proc/try_salvage(mob/living/user, time_skill, fail_skill)
+	if(!sewrepair || !salvage_result)
+		return FALSE
+	if(!do_after(user, 70 - time_skill * 10, target = user))
+		return TRUE
+	var/turf/T = get_turf(src)
+	if(fiber_salvage)
+		new /obj/item/natural/fibers(T)
+	if(istype(src, /obj/item/storage))
+		var/obj/item/storage/bag = src
+		bag.emptyStorage()
+	user.mind?.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT)
+	if(prob(50 - fail_skill * 10))
+		to_chat(user, span_info("I ruined some of the materials due to my lack of skill..."))
+		playsound(T, 'sound/foley/cloth_rip.ogg', 50, TRUE)
+		qdel(src)
+		return TRUE
+	for(var/i in 1 to salvage_amount - torn_sleeve_number)
+		var/obj/item/salvaged = new salvage_result(T)
+		salvaged.color = color
+	user.visible_message(span_notice("[user] salvages [src] into usable materials."))
+	playsound(T, 'sound/items/flint.ogg', 100, TRUE)
+	qdel(src)
+	return TRUE
