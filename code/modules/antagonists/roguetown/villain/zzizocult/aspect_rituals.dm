@@ -519,6 +519,10 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	if(!pull || QDELETED(pull.target_rend))
 		return
 	var/obj/structure/reality_rend/rend = pull.target_rend
+	var/mob/living/carbon/C = mob_viewer
+	if(!istype(C) || C.restrained())
+		to_chat(mob_viewer, span_warning("I need my hands free to teleport!"))
+		return
 	var/atom/dest = rend
 	if(GLOB.zizo_fuges.len)
 		var/choice = tgui_input_list(mob_viewer, "TRANSPORT?", "THE PATH BACK", list("Reality Rend", "Fuge"))
@@ -533,7 +537,7 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	if(!do_after(mob_viewer, 10 SECONDS, target = mob_viewer))
 		qdel(poo)
 		return
-	if(QDELETED(dest) || QDELETED(rend) || QDELETED(mob_viewer) || !isliving(mob_viewer))
+	if(QDELETED(dest) || QDELETED(rend) || QDELETED(mob_viewer) || !isliving(mob_viewer) || C.restrained())
 		return
 	if(zizo_dist(mob_viewer, rend) > ZIZO_GATE_PULL_RANGE)
 		to_chat(mob_viewer, span_warning("TOO FAR!"))
@@ -2333,6 +2337,13 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	return ..()
 
 /mob/living/simple_animal/pet/cat/rogue/black/witch/death(gibbed)
+	if(!QDELETED(body))
+		new /obj/effect/temp_visual/cult/sac(get_turf(src))
+		var/obj/effect/temp_visual/cult/sparks/S = new(get_turf(src))
+		S.Beam(body, "blood", 'icons/roguetown/cult/cultsprites.dmi', time = 1 SECONDS)
+		for(var/obj/item/bodypart/BP in body.bodyparts)
+			body.apply_damage(10, BURN, BP.body_zone)
+		body.emote("scream")
 	qdel(src)
 
 /obj/effect/proc_holder/spell/self/witch_possess
@@ -2344,6 +2355,7 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	recharge_time = 10 SECONDS
 	chargedloop = null
 	ignore_cockblock = TRUE
+	gesture_required = TRUE
 	var/mob/living/simple_animal/pet/cat/rogue/black/witch/cat
 
 /obj/effect/proc_holder/spell/self/witch_possess/charge_check(mob/user, feedback = TRUE)
