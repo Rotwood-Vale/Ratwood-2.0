@@ -317,3 +317,19 @@ GLOBAL_PROTECT(exp_specialmap)
 	return job
 
 
+
+// Used by usurpation rites (ported from Azure Peak)
+GLOBAL_LIST_INIT(retinue_positions, list( //Manorites
+	"Knight Captain",
+	"Marshal",
+	"Knight",
+	"Squire",
+))
+
+GLOBAL_LIST_INIT(sidefolk_positions, list( //Weerdoes who hang around the town
+	"Lunatic",
+	"Vagabond",
+	"Pilgrim",
+	"Mercenary",
+	"Veteran",
+))
