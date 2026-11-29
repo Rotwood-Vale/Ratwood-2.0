@@ -16,7 +16,7 @@
 		return zone
 	var/palisade_penalty = target.get_palisade_melee_hit_penalty(zone, user)
 	if(palisade_penalty >= 100)
-		return resolve_palisade_zone(BODY_ZONE_CHEST, user, target)
+		return null
 	if(zone == BODY_ZONE_CHEST)
 		return resolve_palisade_zone(zone, user, target)
 	if(target.stat >= UNCONSCIOUS)
@@ -89,8 +89,7 @@
 /proc/resolve_palisade_zone(zone, mob/living/user, mob/living/target)
 	var/palisade_penalty = target.get_palisade_melee_hit_penalty(zone, user)
 	if(palisade_penalty >= 100)
-		zone = BODY_ZONE_CHEST
-		palisade_penalty = target.get_palisade_melee_hit_penalty(zone, user)
+		return null
 	if(palisade_penalty && !prob(100 - palisade_penalty))
 		if(user.client?.prefs.showrolls)
 			to_chat(user, span_warning("The palisade deflects the strike!"))
