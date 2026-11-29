@@ -50,8 +50,8 @@
 		/obj/item/inqhound = 1,
 		/obj/item/inqscanner = 1,
 		)
-	H.verbs |= /mob/proc/haltyell
-	H.verbs |= list(/mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge)
+	add_verb(H, /mob/proc/haltyell)
+	add_verb(H, list(/mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge))
 
 /datum/advclass/marshal/classic
 	name = "Marshal"	//One focused on crossbows and maces. And knives. Just in case.

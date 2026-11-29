@@ -118,20 +118,20 @@
 		for(var/obj/item/held in H.held_items)
 			if(held)
 				H.dropItemToGround(held, TRUE)
-		H.verbs |= list(
+		add_verb(H, list(
 			/mob/living/carbon/human/species/wildshape/bat/proc/fly_up,
 			/mob/living/carbon/human/species/wildshape/bat/proc/fly_down
-		)
+		))
 
 /datum/species/shapebat/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.pass_flags &= ~(PASSTABLE | PASSMOB)
 	C.movement_type &= ~FLYING
 	C.flying = FALSE
-	C.verbs -= list(
+	remove_verb(C, list(
 		/mob/living/carbon/human/species/wildshape/bat/proc/fly_up,
 		/mob/living/carbon/human/species/wildshape/bat/proc/fly_down
-	)
+	))
 	return ..()
 
 /datum/species/shapebat/update_damage_overlays(mob/living/carbon/human/H)
@@ -274,24 +274,24 @@
 		for(var/obj/item/held in H.held_items)
 			if(held)
 				H.dropItemToGround(held, TRUE)
-		H.verbs |= list(
+		add_verb(H, list(
 			/mob/living/carbon/human/species/wildshape/crow/proc/fly_up,
 			/mob/living/carbon/human/species/wildshape/crow/proc/fly_down,
 			/mob/living/carbon/human/species/wildshape/crow/proc/change_stance,
 			/mob/living/carbon/human/species/wildshape/crow/proc/crow_caw
-		)
+		))
 
 /datum/species/shapecrow/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.pass_flags &= ~(PASSTABLE | PASSMOB)
 	C.movement_type &= ~FLYING
 	C.flying = FALSE
-	C.verbs -= list(
+	remove_verb(C, list(
 		/mob/living/carbon/human/species/wildshape/crow/proc/fly_up,
 		/mob/living/carbon/human/species/wildshape/crow/proc/fly_down,
 		/mob/living/carbon/human/species/wildshape/crow/proc/change_stance,
 		/mob/living/carbon/human/species/wildshape/crow/proc/crow_caw
-	)
+	))
 	return ..()
 
 /datum/species/shapecrow/update_damage_overlays(mob/living/carbon/human/H)

@@ -170,7 +170,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 /datum/virtue/utility/performer
 	name = "Performer"

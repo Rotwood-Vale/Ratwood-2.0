@@ -42,8 +42,8 @@
 		if(H.mind && !H.mind.has_antag_datum(/datum/antagonist/gnoll))
 			var/datum/antagonist/new_antag = new /datum/antagonist/gnoll()
 			H.mind.add_antag_datum(new_antag)
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_inspect_skin
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_inspect_skin)
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_view_tracked_char)
 
 
 /mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)

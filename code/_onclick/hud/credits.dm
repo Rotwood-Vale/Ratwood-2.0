@@ -30,7 +30,7 @@
 	var/slide_duration = CREDIT_SLIDE_DISTANCE / slide_speed
 
 	credits_rolling = TRUE
-	verbs += /client/proc/ClearCredits
+	add_verb(src, /client/proc/ClearCredits)
 	// Every client starts rolling in the same tick. A random offset within one interval spreads their
 	// spawns across ticks instead of creating one credit per client all at once.
 	sleep(CREDIT_START_DELAY + rand() * interval)
@@ -43,12 +43,12 @@
 		sleep(interval)
 	sleep(slide_duration)
 	credits_rolling = FALSE
-	verbs -= /client/proc/ClearCredits
+	remove_verb(src, /client/proc/ClearCredits)
 
 /client/proc/ClearCredits()
 	set name = "Hide Credits"
 	set category = "OOC"
-	verbs -= /client/proc/ClearCredits
+	remove_verb(src, /client/proc/ClearCredits)
 	credits_rolling = FALSE
 	QDEL_LIST(credits)
 	credits = null

@@ -71,15 +71,15 @@
 	H.set_patron(/datum/patron/inhumen/zizo)
 	H.cmode_music = 'sound/music/cmode/antag/combat_cult.ogg'
 	H.playsound_local(get_turf(H), 'sound/music/maniac.ogg', 80, FALSE, pressure_affected = FALSE)
-	H.verbs |= /mob/living/carbon/human/proc/communicate
-	H.verbs |= /mob/living/carbon/human/proc/zizo_targets_list
+	add_verb(H, /mob/living/carbon/human/proc/communicate)
+	add_verb(H, /mob/living/carbon/human/proc/zizo_targets_list)
 	H.purity = FALSE
 
 	H.adjust_skillrank_up_to(/datum/skill/misc/reading, SKILL_LEVEL_JOURNEYMAN)
 
 	owner.special_role = ROLE_ZIZOIDCULTIST
 	add_objective(/datum/objective/zizo)
-	H.verbs |= /mob/living/carbon/human/proc/release_minion
+	add_verb(H, /mob/living/carbon/human/proc/release_minion)
 	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT)
 	H.grant_language(/datum/language/undead)
 	owner.zizo_points += start_points
@@ -97,9 +97,9 @@
 	remove_own_antag_hud()
 	var/mob/living/carbon/human/H = owner?.current
 	if(istype(H))
-		H.verbs -= /mob/living/carbon/human/proc/communicate
-		H.verbs -= /mob/living/carbon/human/proc/zizo_targets_list
-		H.verbs -= /mob/living/carbon/human/proc/release_minion
+		remove_verb(H, /mob/living/carbon/human/proc/communicate)
+		remove_verb(H, /mob/living/carbon/human/proc/zizo_targets_list)
+		remove_verb(H, /mob/living/carbon/human/proc/release_minion)
 		for(var/key in owner.antag_setup_stats)
 			H.change_stat(key, -owner.antag_setup_stats[key])
 		if(owner.antag_setup_trait)

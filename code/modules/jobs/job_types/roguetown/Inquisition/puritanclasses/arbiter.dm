@@ -51,8 +51,8 @@
 /datum/outfit/job/roguetown/puritan/arbiter/pre_equip(mob/living/carbon/human/H)
 	..()
 	has_loadout = TRUE
-	H.verbs |= /mob/living/carbon/human/proc/faith_test
-	H.verbs |= /mob/living/carbon/human/proc/torture_victim
+	add_verb(H, /mob/living/carbon/human/proc/faith_test)
+	add_verb(H, /mob/living/carbon/human/proc/torture_victim)
 	cloak = /obj/item/clothing/cloak/cape/inquisitor
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/arbiter
 	belt = /obj/item/storage/belt/rogue/leather/arbiter

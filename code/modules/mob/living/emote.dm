@@ -1675,8 +1675,8 @@
 	var/list/allowed_verbs = list()
 
 	if(!client?.prefs?.hide_unavailable_emotes)
-		verbs -= all_tongue_noise_verbs
-		verbs += all_tongue_noise_verbs
+		remove_verb(src, all_tongue_noise_verbs)
+		add_verb(src, all_tongue_noise_verbs)
 		return
 
 	if(istype(tongue, /obj/item/organ/tongue/wild_tongue))
@@ -1690,7 +1690,7 @@
 	if(istype(wings, /obj/item/organ/wings/moth))
 		allowed_verbs += moth_wing_noise_verbs
 
-	verbs -= all_tongue_noise_verbs
+	remove_verb(src, all_tongue_noise_verbs)
 	if(length(allowed_verbs))
 		verbs += allowed_verbs
 
