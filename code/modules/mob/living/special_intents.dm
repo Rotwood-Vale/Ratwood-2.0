@@ -1494,6 +1494,8 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 		var/throwtarget = get_edge_target_turf(howner, get_dir(howner, get_step_away(L, howner)))
 		var/throwdist = 1
 		var/target_zone = get_aimed_zone(L)
+		if(isnull(target_zone))
+			continue
 		var/hit_damage = dam
 
 		if(L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable))
@@ -1542,10 +1544,12 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	for(var/mob/living/L in get_hearers_in_view(0, T))
 		if(L == howner)
 			continue
+		var/hit_zone = get_aimed_zone(L)
+		if(isnull(hit_zone))
+			continue
 		var/throwdir = get_dir(howner, L)
 		var/turf/throwtarget = get_ranged_target_turf(get_turf(L), throwdir, 1)
 		L.safe_throw_at(throwtarget, 1, 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG)
-		var/hit_zone = get_aimed_zone(L)
 		apply_generic_weapon_damage(L, dam, "blunt", hit_zone, bclass = BCLASS_BLUNT, no_pen = TRUE)
 		L.apply_status_effect(/datum/status_effect/debuff/vulnerable, vulnerable_dur)
 	..()
