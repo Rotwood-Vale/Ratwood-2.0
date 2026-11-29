@@ -18,6 +18,7 @@ if (!String.prototype.trim) {
 //status_tab_parts expects a list to be returned, to which we'll send a list within a list
 //with just "loading" to not appear broken.
 var status_tab_parts = [['Loading...']];
+var stats_tab_parts = [];
 var current_tab = null;
 //mc_tab_parts expects a list to be returned, to which we'll send a list within a list
 //with just "loading" to not appear broken.
@@ -25,8 +26,9 @@ var mc_tab_parts = [['Loading...']];
 var href_token = null;
 var verb_tabs = [];
 var verbs = [['', '']]; // list with a list inside
+var verbSearch = '';
+var lastVerbCat = '';
 var tickets = [];
-var interviewManager = { status: '', interviews: [] };
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
 var turfcontents = [];
@@ -38,7 +40,7 @@ var statcontentdiv = document.getElementById('statcontent');
 var storedimages = [];
 var split_admin_tabs = false;
 //The 'default' tab that everyone should have, that we swap to if the tab you're on is deleted or anything similar.
-var defaultTab = 'Status';
+var defaultTab = 'Round Info';
 
 // Any BYOND commands that could result in the client's focus changing go through this
 // to ensure that when we relinquish our focus, we don't do it after the result of
@@ -69,7 +71,8 @@ function createStatusTab(name) {
   button.textContent = name;
   button.className = 'button';
   //ORDERING ALPHABETICALLY
-  button.style.order = { Status: 1, MC: 2 }[name] || name.charCodeAt(0);
+  button.style.order =
+    { 'Round Info': 1, Stats: 2, MC: 3 }[name] || name.charCodeAt(0);
   //END ORDERING
   menu.appendChild(button);
   SendTabToByond(name);
@@ -220,8 +223,10 @@ function tab_change(tab) {
     document.getElementById(tab).className = 'button active'; // make current button active
   var verb_tabs_thingy = verb_tabs.includes(tab);
   statcontentdiv.className = 'statcontent';
-  if (tab == 'Status') {
+  if (tab == 'Round Info') {
     draw_status();
+  } else if (tab == 'Stats') {
+    draw_stats();
   } else if (tab == 'MC') {
     draw_mc();
   } else if (verb_tabs_thingy) {
@@ -230,7 +235,6 @@ function tab_change(tab) {
     draw_debug();
   } else if (tab == 'Tickets') {
     draw_tickets();
-    draw_interviews();
   } else if (tab == 'SDQL2') {
     draw_sdql2();
   } else if (tab == turfname) {
@@ -322,9 +326,9 @@ function draw_debug() {
 }
 
 function draw_status() {
-  if (!document.getElementById('Status')) {
-    createStatusTab('Status');
-    current_tab = 'Status';
+  if (!document.getElementById('Round Info')) {
+    createStatusTab('Round Info');
+    current_tab = 'Round Info';
   }
   statcontentdiv.textContent = '';
   let lastdiv;
@@ -348,6 +352,51 @@ function draw_status() {
     // complex handling needed
     let div;
     const base = part[0].trim();
+    if (base === 'tod') {
+      div = document.createElement('div');
+      lastdiv = div;
+      const todText = part[2];
+      let todWord;
+      let todIdx;
+      if (part[3]) {
+        todWord = part[3];
+        todIdx = todText.lastIndexOf(todWord);
+      } else {
+        todWord = part[1].charAt(0).toUpperCase() + part[1].slice(1);
+        todIdx = todText.indexOf(todWord);
+        if (todWord === 'Dae') todIdx = todText.indexOf(todWord, todIdx + 1);
+      }
+      if (todIdx === -1) {
+        div.textContent = todText;
+      } else {
+        div.appendChild(document.createTextNode(todText.slice(0, todIdx)));
+        const todSpan = document.createElement('span');
+        todSpan.className = 'tod-' + part[1];
+        todSpan.textContent = todWord;
+        div.appendChild(todSpan);
+        div.appendChild(
+          document.createTextNode(todText.slice(todIdx + todWord.length)),
+        );
+      }
+      table.appendChild(div);
+      continue;
+    }
+    if (base === 'load') {
+      div = document.createElement('div');
+      lastdiv = div;
+      if (part[3] !== undefined) {
+        div.appendChild(document.createTextNode(part[2]));
+        const loadSpan = document.createElement('span');
+        loadSpan.className = 'load-' + part[1];
+        loadSpan.textContent = part[3];
+        div.appendChild(loadSpan);
+      } else {
+        div.className = 'load-' + part[1];
+        div.textContent = part[2];
+      }
+      table.appendChild(div);
+      continue;
+    }
     // 'same_line' = append the following content to the last div created
     // as a link, rather than creating a new div
     if (base === 'same_line') {
@@ -425,6 +474,12 @@ function draw_mc() {
         'byond://?_src_=vars;admin_token=' + href_token + ';Vars=' + part[3];
       a.textContent = part[2];
       td2.appendChild(a);
+    } else if (part[4]) {
+      var a = document.createElement('a');
+      a.href = '#';
+      a.onclick = make_verb_onclick(part[4]);
+      a.textContent = part[2];
+      td2.appendChild(a);
     } else {
       td2.textContent = part[2];
     }
@@ -454,87 +509,91 @@ function remove_sdql2() {
   checkStatusTab();
 }
 
-function remove_interviews() {
-  if (tickets) {
-    tickets = [];
-  }
-  checkStatusTab();
-}
-
 function iconError(e) {
   if (current_tab != turfname) {
     return;
   }
+  // Retry only the failed node in place. Rebuilding the whole grid here used to
+  // reset every node's data-attempts to 0, so the retry cap never accrued and N
+  // dead icons spun up N full-grid rebuilds every tick. Keeping the node lets the
+  // cap actually terminate.
+  var node = e.target;
   setTimeout(() => {
-    var node = e.target;
+    if (current_tab != turfname) {
+      return;
+    }
     var current_attempts = Number(node.getAttribute('data-attempts')) || 0;
     if (current_attempts > imageRetryLimit) {
       return;
     }
-    var src = node.src;
+    var src = node.src.split('#')[0];
     node.src = null;
     node.src = src + '#' + current_attempts;
     node.setAttribute('data-attempts', current_attempts + 1);
-    draw_listedturf();
   }, imageRetryDelay);
 }
 
 function draw_listedturf() {
   statcontentdiv.textContent = '';
   var table = document.createElement('table');
+  table.className = 'turf-grid';
   for (var i = 0; i < turfcontents.length; i++) {
     var part = turfcontents[i];
     var clickfunc = ((part) => {
-      // The outer function is used to close over a fresh "part" variable,
-      // rather than every onmousedown getting the "part" of the last entry.
       return (e) => {
-        e.preventDefault();
-        clickcatcher = 'byond://?src=' + part[1];
+        var href = 'byond://?src=' + part[1] + ';statpanel_item_click=';
         switch (e.button) {
           case 1:
-            clickcatcher += ';statpanel_item_click=middle';
+            href += 'middle';
             break;
           case 2:
-            clickcatcher += ';statpanel_item_click=right';
+            href += 'right';
             break;
           default:
-            clickcatcher += ';statpanel_item_click=left';
+            href += 'left';
         }
         if (e.shiftKey) {
-          clickcatcher += ';statpanel_item_shiftclick=1';
+          href += ';statpanel_item_shiftclick=1';
         }
         if (e.ctrlKey) {
-          clickcatcher += ';statpanel_item_ctrlclick=1';
+          href += ';statpanel_item_ctrlclick=1';
         }
         if (e.altKey) {
-          clickcatcher += ';statpanel_item_altclick=1';
+          href += ';statpanel_item_altclick=1';
         }
-        window.location.href = clickcatcher;
+        if (e.preventDefault) e.preventDefault();
+        window.location.href = href;
+        return false;
       };
     })(part);
-    if (storedimages[part[1]] == null && part[2]) {
+    // Kill the native right-click menu and middle-click autoscroll, which
+    // otherwise eat the button before navigation fires.
+    var suppress = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      return false;
+    };
+    var iconsrc = part[2] || storedimages[part[1]];
+    var row = document.createElement('div');
+    row.className = 'turf-entry';
+    row.setAttribute('data-fullname', part[0]);
+    row.onmousedown = clickfunc;
+    row.oncontextmenu = suppress;
+    if (iconsrc) {
+      if (part[2]) {
+        storedimages[part[1]] = part[2];
+      }
       var img = document.createElement('img');
-      img.src = part[2];
+      img.src = iconsrc;
       img.id = part[1];
-      storedimages[part[1]] = part[2];
+      img.className = 'turf-icon';
       img.onerror = iconError;
-      img.onmousedown = clickfunc;
-      table.appendChild(img);
-    } else {
-      var img = document.createElement('img');
-      img.onerror = iconError;
-      img.onmousedown = clickfunc;
-      img.src = storedimages[part[1]];
-      img.id = part[1];
-      table.appendChild(img);
+      row.appendChild(img);
     }
-    var b = document.createElement('div');
-    var clickcatcher = '';
-    b.className = 'link';
-    b.onmousedown = clickfunc;
+    var b = document.createElement('span');
+    b.className = 'link turf-name';
     b.textContent = part[0];
-    table.appendChild(b);
-    table.appendChild(document.createElement('br'));
+    row.appendChild(b);
+    table.appendChild(row);
   }
   document.getElementById('statcontent').appendChild(table);
 }
@@ -542,6 +601,7 @@ function draw_listedturf() {
 function remove_listedturf() {
   removePermanentTab(turfname);
   checkStatusTab();
+  storedimages = [];
   if (current_tab == turfname) {
     tab_change(defaultTab);
   }
@@ -615,64 +675,6 @@ function draw_tickets() {
   document.getElementById('statcontent').appendChild(table);
 }
 
-function draw_interviews() {
-  var body = document.createElement('div');
-  var header = document.createElement('h3');
-  header.textContent = 'Interviews';
-  body.appendChild(header);
-  var manDiv = document.createElement('div');
-  manDiv.className = 'interview_panel_controls';
-  var manLink = document.createElement('a');
-  manLink.textContent = 'Open Interview Manager Panel';
-  manLink.href =
-    'byond://?_src_=holder;admin_token=' +
-    href_token +
-    ';interview_man=1;statpanel_item_click=left';
-  manDiv.appendChild(manLink);
-  body.appendChild(manDiv);
-
-  // List interview stats
-  var statsDiv = document.createElement('table');
-  statsDiv.className = 'interview_panel_stats';
-  for (var key in interviewManager.status) {
-    var d = document.createElement('div');
-    var tr = document.createElement('tr');
-    var stat_name = document.createElement('td');
-    var stat_text = document.createElement('td');
-    stat_name.textContent = key;
-    stat_text.textContent = interviewManager.status[key];
-    tr.appendChild(stat_name);
-    tr.appendChild(stat_text);
-    statsDiv.appendChild(tr);
-  }
-  body.appendChild(statsDiv);
-  document.getElementById('statcontent').appendChild(body);
-
-  // List interviews if any are open
-  var table = document.createElement('table');
-  table.className = 'interview_panel_table';
-  if (!interviewManager) {
-    return;
-  }
-  for (var i = 0; i < interviewManager.interviews.length; i++) {
-    var part = interviewManager.interviews[i];
-    var tr = document.createElement('tr');
-    var td = document.createElement('td');
-    var a = document.createElement('a');
-    a.textContent = part['status'];
-    a.href =
-      'byond://?_src_=holder;admin_token=' +
-      href_token +
-      ';interview=' +
-      part['ref'] +
-      ';statpanel_item_click=left';
-    td.appendChild(a);
-    tr.appendChild(td);
-    table.appendChild(tr);
-  }
-  document.getElementById('statcontent').appendChild(table);
-}
-
 function make_verb_onclick(command) {
   return () => {
     run_after_focus(() => {
@@ -683,6 +685,20 @@ function make_verb_onclick(command) {
 
 function draw_verbs(cat) {
   statcontentdiv.textContent = '';
+  if (cat != lastVerbCat) {
+    verbSearch = '';
+    lastVerbCat = cat;
+  }
+  var verbSearchBox = document.createElement('input');
+  verbSearchBox.type = 'text';
+  verbSearchBox.className = 'verb-search';
+  verbSearchBox.placeholder = 'Search verbs...';
+  verbSearchBox.value = verbSearch;
+  verbSearchBox.oninput = function () {
+    verbSearch = this.value;
+    filterVerbs();
+  };
+  statcontentdiv.appendChild(verbSearchBox);
   var table = document.createElement('div');
   var additions = {}; // additional sub-categories to be rendered
   table.className = 'grid-container';
@@ -717,6 +733,7 @@ function draw_verbs(cat) {
       a.href = '#';
       a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
       a.className = 'grid-item';
+      a.setAttribute('data-label', command);
       var t = document.createElement('span');
       t.textContent = command;
       t.className = 'grid-item-text';
@@ -738,6 +755,18 @@ function draw_verbs(cat) {
       content.appendChild(header);
       content.appendChild(additions[cat]);
     }
+  }
+  filterVerbs();
+}
+
+function filterVerbs() {
+  var q = (verbSearch || '').toLowerCase();
+  var items = document
+    .getElementById('statcontent')
+    .getElementsByClassName('grid-item');
+  for (var i = 0; i < items.length; i++) {
+    var show = !q || items[i].textContent.toLowerCase().indexOf(q) !== -1;
+    items[i].style.display = show ? '' : 'none';
   }
 }
 
@@ -769,6 +798,9 @@ function set_tabs_style(style) {
 }
 
 function restoreFocus() {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+    return;
+  }
   run_after_focus(() => {
     Byond.winset('map', {
       focus: true,
@@ -817,6 +849,15 @@ function add_verb_list(payload) {
 
 document.addEventListener('mouseup', restoreFocus);
 document.addEventListener('keyup', restoreFocus);
+document.addEventListener(
+  'wheel',
+  (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+    }
+  },
+  { passive: false },
+);
 
 if (!current_tab) {
   addPermanentTab(defaultTab);
@@ -871,15 +912,57 @@ Byond.subscribeTo('update_stat', (payload) => {
   for (var i = 0; i < parsed.length; i++)
     if (parsed[i] != null) status_tab_parts.push(parsed[i]);
 
+  if (payload.ping_str) status_tab_parts.push(payload.ping_str);
+
   parsed = payload.other_str;
 
   for (var i = 0; i < parsed.length; i++)
     if (parsed[i] != null) status_tab_parts.push(parsed[i]);
 
-  if (current_tab == 'Status') {
+  if (current_tab == 'Round Info') {
     draw_status();
   } else if (current_tab == 'Debug Stat Panel') {
     draw_debug();
+  }
+});
+
+function draw_stats() {
+  statcontentdiv.textContent = '';
+  var table = document.createElement('table');
+  for (var i = 0; i < stats_tab_parts.length; i++) {
+    var div = document.createElement('div');
+    var text = stats_tab_parts[i];
+    var idx = text.indexOf(':');
+    if (idx === -1) {
+      div.textContent = text;
+    } else {
+      var label = text.substring(0, idx);
+      var span = document.createElement('span');
+      span.className = 'stat-label stat-label-' + label.trim().toLowerCase();
+      span.textContent = label + ':';
+      div.appendChild(span);
+      div.appendChild(document.createTextNode(text.substring(idx + 1)));
+    }
+    table.appendChild(div);
+  }
+  document.getElementById('statcontent').appendChild(table);
+}
+
+Byond.subscribeTo('update_stats', (payload) => {
+  stats_tab_parts = payload;
+  if (current_tab == 'Stats') {
+    draw_stats();
+  }
+});
+
+Byond.subscribeTo('add_stats_tab', () => {
+  addPermanentTab('Stats');
+});
+
+Byond.subscribeTo('remove_stats_tab', () => {
+  removePermanentTab('Stats');
+  if (current_tab == 'Stats') {
+    tab_change(defaultTab);
   }
 });
 
@@ -918,20 +1001,12 @@ Byond.subscribeTo('remove_admin_tabs', () => {
   remove_mc();
   remove_tickets();
   remove_sdql2();
-  remove_interviews();
 });
 
 Byond.subscribeTo('update_listedturf', (TC) => {
   turfcontents = TC;
   if (current_tab == turfname) {
     draw_listedturf();
-  }
-});
-
-Byond.subscribeTo('update_interviews', (I) => {
-  interviewManager = I;
-  if (current_tab == 'Tickets') {
-    draw_interviews();
   }
 });
 
@@ -992,3 +1067,7 @@ Byond.subscribeTo('remove_sdql2', remove_sdql2);
 Byond.subscribeTo('remove_mc', remove_mc);
 
 Byond.subscribeTo('add_verb_list', add_verb_list);
+
+Byond.subscribeTo('set_theme', (payload) => set_theme(payload));
+
+set_theme('dark');

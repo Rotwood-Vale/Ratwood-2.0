@@ -613,9 +613,8 @@
 			used = 1
 		return used
 
-/mob/living/get_status_tab_items()
+/mob/living/get_stats_tab_items()
 	. = ..()
-	. += ""
 	. += "STR: \Roman [STASTR]"
 	. += "PER: \Roman [STAPER]"
 	. += "INT: \Roman [STAINT]"

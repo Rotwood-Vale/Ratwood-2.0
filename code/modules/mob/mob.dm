@@ -818,6 +818,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 		. += SSmigrants.get_status_line()
 		. += "Player count: [GLOB.clients.len]" // If someone deletes this again I will slap your balls
 
+/mob/proc/get_stats_tab_items()
+	return list()
+
 #define MOB_FACE_DIRECTION_DELAY 1
 
 // facing verbs

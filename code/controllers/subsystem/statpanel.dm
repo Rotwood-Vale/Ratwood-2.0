@@ -1,3 +1,7 @@
+/// Listed-turf lag guard: hard-cap total entries shown.
+#define STATBROWSER_TURF_HARD_CAP 250
+#define STATBROWSER_TURF_ICON_CAP 25
+
 SUBSYSTEM_DEF(statpanels)
 	name = "Stat Panels"
 	wait = 4
@@ -37,9 +41,9 @@ SUBSYSTEM_DEF(statpanels)
 
 		global_data += list(
 			"STORYTELLER: [SSgamemode.storyteller_name]",
-			"TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]",
+			list("tod", tod_class(), "TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]", uppertext(GLOB.tod)),
 			"IC Time: [station_time_timestamp()] [station_time()]",
-			"TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)",
+			list("load", load_class(world.map_cpu), "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%) | Map Tick: ", "[round(world.map_cpu, 1)]%"),
 		)
 
 		if(!CONFIG_GET(flag/disable_memory_stats))
@@ -56,12 +60,29 @@ SUBSYSTEM_DEF(statpanels)
 		if(!target.stat_panel.is_ready())
 			continue
 
-		if(target.stat_tab == "Status" && num_fires % status_wait == 0)
+		if(target.stat_tab == "Round Info" && num_fires % status_wait == 0)
 			set_status_tab(target)
 
+		if(isliving(target.mob))
+			if(!target.statbrowser_stats_shown)
+				target.stat_panel.send_message("add_stats_tab")
+				target.statbrowser_stats_shown = TRUE
+			if(target.stat_tab == "Stats" && num_fires % status_wait == 0)
+				set_stats_tab(target)
+		else if(target.statbrowser_stats_shown)
+			target.stat_panel.send_message("remove_stats_tab")
+			target.statbrowser_stats_shown = FALSE
+
+		if((target.mob?.listed_turf || target.listedturf_sig) && (target.listedturf_dirty || (num_fires % default_wait == 0)))
+			target.listedturf_dirty = FALSE
+			target.update_listed_turf()
+
 		if(!target.holder)
-			target.stat_panel.send_message("remove_admin_tabs")
+			if(target.statbrowser_admin_tabs_shown)
+				target.stat_panel.send_message("remove_admin_tabs")
+				target.statbrowser_admin_tabs_shown = FALSE
 		else
+			target.statbrowser_admin_tabs_shown = TRUE
 			var/can_mc = !!check_rights_for(target, R_DEBUG)
 			var/can_tickets = !!check_rights_for(target, R_AHELP)
 			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
@@ -81,6 +102,14 @@ SUBSYSTEM_DEF(statpanels)
 
 		if(MC_TICK_CHECK)
 			return
+
+/datum/controller/subsystem/statpanels/proc/tod_class()
+	switch(GLOB.tod)
+		if("day")
+			return "dae"
+		if("night")
+			return "nite"
+	return GLOB.tod
 
 /datum/controller/subsystem/statpanels/proc/weekday_name()
 	switch(GLOB.dayspassed)
@@ -117,6 +146,19 @@ SUBSYSTEM_DEF(statpanels)
 		"other_str" = target.mob?.get_status_tab_items(),
 	))
 
+/datum/controller/subsystem/statpanels/proc/set_stats_tab(client/target)
+	var/mob/M = target.mob
+	if(!M)
+		return
+	target.stat_panel.send_message("update_stats", M.get_stats_tab_items())
+
+/datum/controller/subsystem/statpanels/proc/load_class(percent)
+	if(percent >= 80)
+		return "high"
+	if(percent >= 50)
+		return "mid"
+	return "low"
+
 /datum/controller/subsystem/statpanels/proc/set_MC_tab(client/target)
 	var/turf/eye_turf = get_turf(target.eye)
 	var/coord_entry = COORD(eye_turf)
@@ -142,6 +184,7 @@ SUBSYSTEM_DEF(statpanels)
 	mc_data = list(
 		list("", "CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)"),
 		list("", "Maptick Percent:", "[world.cpu ? round((world.map_cpu/world.cpu) * 100) : 0]%"),
+		list("", "Controller Overview:", "Click to view", "", "Controller-Overview"),
 	)
 	if(!CONFIG_GET(flag/disable_memory_stats))
 		mc_data[++mc_data.len] = list("", "Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
@@ -163,8 +206,16 @@ SUBSYSTEM_DEF(statpanels)
 	if(!target.stat_panel.is_ready())
 		return FALSE
 
-	if(target.stat_tab == "Status")
+	if(target.stat_tab == "Round Info")
 		set_status_tab(target)
+		return TRUE
+
+	if(target.stat_tab == "Stats")
+		set_stats_tab(target)
+		return TRUE
+
+	if(target.mob?.listed_turf && target.stat_tab == "[target.mob.listed_turf]")
+		target.send_listed_turf()
 		return TRUE
 
 	if(!target.holder)
@@ -185,3 +236,85 @@ SUBSYSTEM_DEF(statpanels)
 
 	else if(can_mc && length(GLOB.sdql2_queries) && target.stat_tab == "SDQL2")
 		set_SDQL2_tab(target)
+
+/client/proc/open_listed_turf(turf/T)
+	if(!mob || !T || !mob.TurfAdjacent(T))
+		return
+	if(mob.listed_turf)
+		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
+	mob.listed_turf = T
+	LAZYADD(T.panel_listeners, src)
+	listedturf_sig = null
+	stat_panel.send_message("create_listedturf", "[T]")
+	send_listed_turf()
+
+/client/proc/listedturf_signature(turf/T)
+	return "[REF(T)]|[length(T.contents)]|[mob?.see_invisible]"
+
+/client/proc/update_listed_turf()
+	var/turf/T = mob?.listed_turf
+	if(!T || !mob.TurfAdjacent(T))
+		if(listedturf_sig != null)
+			if(T)
+				LAZYREMOVE(T.panel_listeners, src)
+			mob?.listed_turf = null
+			listedturf_sig = null
+			clear_listedturf_appearances()
+			stat_panel.send_message("remove_listedturf")
+		return
+	if(stat_tab == "[T]" && listedturf_sig != listedturf_signature(T))
+		send_listed_turf()
+
+/client/proc/send_listed_turf()
+	var/turf/T = mob?.listed_turf
+	if(!T)
+		return
+	clear_listedturf_appearances()
+	listedturf_sig = listedturf_signature(T)
+	var/list/overrides = list()
+	for(var/image/override_image in images)
+		if(override_image.override && override_image.loc?.loc == T)
+			overrides += override_image.loc
+	var/list/data = list(list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T)))
+	var/shown = 0
+	for(var/atom/thing in T)
+		if(!ismob(thing) && !thing.mouse_opacity)
+			continue
+		if(thing.invisibility > mob.see_invisible)
+			continue
+		if(length(overrides) && !ismob(thing) && (thing in overrides))
+			continue
+		if(shown >= STATBROWSER_TURF_HARD_CAP)
+			data += list(list("...more contents not shown", null, null))
+			break
+		var/thing_icon = (shown < STATBROWSER_TURF_ICON_CAP) ? listedturf_icon(thing) : null
+		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon))
+		shown++
+	stat_panel.send_message("update_listedturf", data)
+
+/client/proc/listedturf_icon(atom/thing)
+	if(!thing.icon)
+		return null
+	if(ismob(thing) || length(thing.overlays) > 2 || !isfile(thing.icon))
+		var/atom/movable/screen/container = mob?.send_appearance(copy_appearance_filter_overlays(thing.appearance), 0)
+		if(container)
+			LAZYADD(listedturf_appearances, container)
+			return "\ref[container]"
+	return "\ref[thing.icon]?state=[thing.icon_state]&dir=[thing.dir]"
+
+/client/proc/clear_listedturf_appearances()
+	if(!LAZYLEN(listedturf_appearances))
+		return
+	var/datum/hud/our_hud = mob?.hud_used
+	if(our_hud?.vis_holder)
+		for(var/atom/movable/screen/container as anything in listedturf_appearances)
+			our_hud.vis_holder.vis_contents -= container
+	listedturf_appearances = null
+
+/proc/statpanel_strip_article(name)
+	if(findtext(name, "the ") == 1)
+		return copytext(name, 5)
+	return name
+
+#undef STATBROWSER_TURF_HARD_CAP
+#undef STATBROWSER_TURF_ICON_CAP

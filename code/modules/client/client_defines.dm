@@ -158,6 +158,13 @@
 
 	var/datum/tgui_window/stat_panel
 
+	var/listedturf_sig
+	var/listedturf_dirty = FALSE
+	var/list/listedturf_appearances
+
+	var/statbrowser_stats_shown = FALSE
+	var/statbrowser_admin_tabs_shown = FALSE
+
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0
 

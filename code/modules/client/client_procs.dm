@@ -668,6 +668,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 /client/Destroy()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
+	if(mob?.listed_turf)
+		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
+	clear_listedturf_appearances()
 	SSmouse_entered.hovers -= src
 	QDEL_NULL(droning_sound)
 	QDEL_NULL(point_ambience?.head_watch)
