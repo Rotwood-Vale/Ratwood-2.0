@@ -26,7 +26,16 @@
 	if(!cult || target.loc != circle.loc || target.stat == DEAD)
 		return
 	if(!cult.islesser || alert(target, "Will you refuse the Dark Lady, and free your soul?", "CLEANSING", "YIELD", "RESIST") == "RESIST")
+		new /obj/effect/temp_visual/heal(get_turf(target), "#000000")
+		target.add_filter("deconvert_fail", 2, list(type = "outline", color = "#000000", size = 2))
+		target.transition_filter("deconvert_fail", list(size = 0), 2 SECONDS)
+		addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_fail"), 2 SECONDS)
+		target.visible_message(span_notice("Nothing happens."))
 		return
+	new /obj/effect/temp_visual/heal(get_turf(target), "#ffd700")
+	target.add_filter("deconvert_win", 2, list(type = "outline", color = "#ffd700", size = 2))
+	target.transition_filter("deconvert_win", list(size = 0), 2 SECONDS)
+	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_win"), 2 SECONDS)
 	to_chat(target, span_userdanger("I am free from the Dark Lady's service, and any chance for greater power..."))
 	cult.on_removal()
 	target.set_patron(new patron_type)
