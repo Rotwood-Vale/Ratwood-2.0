@@ -14,11 +14,12 @@
 	desc = list("<span class='red'>There's a little goblin in my head telling me to do things and I don't like it!</span>","<span class='red'>\"Kill your friends.\"</span>","<span class='red'>\"Make them bleed.\"</span>","<span class='red'>\"Give them no time to squeal.\"</span>","<span class='red'>\"Praise Zizo.\"</span>","<span class='red'>\"Death to the Ten.\"</span>","<span class='red'>\"We will recycle them.\"</span>")
 
 /proc/is_zizocultist(datum/mind/M)
-	return istype(M?.has_antag_datum(/datum/antagonist/zizocultist), /datum/antagonist/zizocultist/leader)
+	var/datum/antagonist/zizocultist/Z = M?.has_antag_datum(/datum/antagonist/zizocultist)
+	return Z && !Z.islesser
 
 /proc/is_zizolackey(datum/mind/M)
 	var/datum/antagonist/zizocultist/Z = M?.has_antag_datum(/datum/antagonist/zizocultist)
-	return Z && !istype(Z, /datum/antagonist/zizocultist/leader)
+	return Z && Z.islesser
 
 GLOBAL_LIST_INIT(ritualslist, build_zizo_rituals())
 
@@ -1355,10 +1356,10 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		to_chat(H, span_warning("THE RAVER HAS NO LUX. BUCKLE A SACRIFICE ONTO IT."))
 		return
 	var/static/list/options = list(
-		"Grafted Heart (BLEED & DISMEMBER IMMUNITY)" = /obj/item/organ/zizo_graft/bleed,
-		"Grafted Brain (UNCONSCIOUS IMMUNITY)" = /obj/item/organ/zizo_graft/crit,
+		"Grafted Heart (UNBOUND STRENGTH + STRENGTH BOOST)" = /obj/item/organ/zizo_graft/bleed,
+		"Grafted Brain (UNCONSCIOUS & STUN IMMUNITY)" = /obj/item/organ/zizo_graft/crit,
 		"Grafted Lungs (ENHANCED FATIGUE)" = /obj/item/organ/zizo_graft/fatigue,
-		"Grafted Liver (HEALING FACTOR)" = /obj/item/organ/zizo_graft/health,
+		"Grafted Liver (HEALING FACTOR & CRITICAL RESISTANCE)" = /obj/item/organ/zizo_graft/health,
 	)
 	var/list/menu = list()
 	for(var/name in options)
@@ -1421,13 +1422,21 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 	name = "grafted heart"
 	icon_state = "heartcon-on"
 	slot = "zizo_graft_bleed"
-	graft_traits = list(TRAIT_BLOODLOSS_IMMUNE, TRAIT_NODISMEMBER)
+	graft_traits = list(TRAIT_STRENGTH_UNCAPPED)
+
+/obj/item/organ/zizo_graft/bleed/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
+	. = ..()
+	M.change_stat(STATKEY_STR, 5)
+
+/obj/item/organ/zizo_graft/bleed/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
+	M.change_stat(STATKEY_STR, -5)
+	return ..()
 
 /obj/item/organ/zizo_graft/crit
 	name = "grafted brain"
 	icon_state = "brain-con"
 	slot = "zizo_graft_crit"
-	graft_traits = list(TRAIT_NOHARDCRIT, TRAIT_NOSOFTCRIT)
+	graft_traits = list(TRAIT_NOHARDCRIT, TRAIT_NOSOFTCRIT, TRAIT_STUNIMMUNE)
 
 /obj/item/organ/zizo_graft/fatigue
 	name = "grafted lungs"
@@ -1439,6 +1448,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 	name = "grafted liver"
 	icon_state = "liver-con"
 	slot = "zizo_graft_health"
+	graft_traits = list(TRAIT_CRITICAL_RESISTANCE)
 	heal = 1.5
 
 /datum/status_effect/zizo_regen
@@ -1744,7 +1754,8 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 /obj/item/clothing/cloak/cultrobe/Initialize(mapload)
 	. = ..()
 	GLOB.cult_robes += src
-	if(/datum/ritual/fleshcrafting/ascend in GLOB.zizo_researchable)
+	var/datum/ritual/servantry/aspect/gate = GLOB.ritualslist["Open Gate"]
+	if(gate.gate_count >= 3)
 		empower()
 	regen()
 
@@ -2242,7 +2253,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 
 /datum/ritual/fleshcrafting/ascend/invoke(mob/living/user, turf/center)
 	var/mob/living/carbon/human/cultist = locate() in center.contents
-	if(!cultist || cultist != user || !is_zizo(cultist))
+	if(!cultist || cultist != user || !is_zizocultist(cultist.mind))
 		return
 	var/mob/living/carbon/human/RULER = SSticker.rulermob
 	var/mob/living/carbon/human/cleric = locate() in get_step(center, SOUTH)

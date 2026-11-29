@@ -557,9 +557,10 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 /datum/ritual/servantry/aspect
 	name = "Open Gate"
 	icon_type = /obj/item/necro_relics/necro_crystal
-	desc = "REQUIRED TO UNLOCK ASCENSION. Activate the ritual to learn the locations it must be performed. It unlocks an Aspect that grants new research for the cult. MUST BE PERFORMED 3 TIMES TO UNLOCK ASCENSION."
+	desc = "REQUIRED TO UNLOCK ASCENSION. Activate the ritual to learn the locations it must be performed. It unlocks an Aspect that grants new research for the cult. MUST BE PERFORMED 3 TIMES TO UNLOCK ASCENSION. The first gate requires a second cultist on the sigil. The invoker becomes cult leader!"
 	is_cultist_ritual = TRUE
 	var/gate_count
+	var/datum/mind/leader
 
 /obj/effect/temp_visual/opengate
 	icon = 'icons/effects/clan.dmi'
@@ -682,6 +683,15 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 		if(zizo_target_error(user, target, GLOB.gate_targets))
 			print_gate_sacrifice_info(user)
 			return
+	if(gate_count == 0)
+		var/mob/living/carbon/human/assistant
+		for(var/mob/living/carbon/human/H in range(1, center))
+			if(H != user && is_zizo(H))
+				assistant = H
+				break
+		if(!assistant)
+			to_chat(user, span_warning("Another cultist must stand on the sigil!"))
+			return
 	refill_bestow_areas()
 	var/area/here = get_area(center)
 	var/valid_area = FALSE
@@ -725,7 +735,8 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	if(gate_count < 3)
 		to_chat(user, span_boldnotice("Gate opened! [3 - gate_count] more to unlock Ascension!"))
 	if(gate_count == 3)
-		GLOB.zizo_researchable |= /datum/ritual/fleshcrafting/ascend
+		leader.zizo_researched |= /datum/ritual/fleshcrafting/ascend
+		to_chat(leader, span_boldnotice("I CAN NOW ASCEND."))
 		for(var/obj/item/clothing/cloak/cultrobe/robe as anything in GLOB.cult_robes)
 			robe.empower()
 
@@ -739,6 +750,12 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 		if(user.mind)
 			user.mind.zizo_researched |= /datum/ritual/transmutation/summonfuge
 			to_chat(user, span_boldnotice("I CAN NOW TRANSMUTE A FUGE."))
+			var/datum/antagonist/zizocultist/Z = user.mind.has_antag_datum(/datum/antagonist/zizocultist)
+			Z.islesser = FALSE
+			ADD_TRAIT(user, TRAIT_CRITICAL_RESISTANCE, "zizocultist")
+			user.verbs |= /mob/living/carbon/human/proc/release_minion
+			leader = user.mind
+			to_chat(user, span_boldnotice("I SHALL BE THE ONE TO ASCEND!"))
 
 	if(target && !is_zizo(target))
 		absorb_lux(target, get_turf(target), FALSE)

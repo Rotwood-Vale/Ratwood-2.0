@@ -139,6 +139,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/zizo_points = 0
 	var/list/antag_setup_stats
 	var/antag_setup_trait
+	var/list/antag_setup_skills
 
 /datum/mind/New(key)
 	src.key = key
