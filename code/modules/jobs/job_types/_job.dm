@@ -243,7 +243,6 @@
 	// Ready up bonus
 	if(!H.islatejoin)
 		H.adjust_triumphs(1)
-		H.apply_status_effect(/datum/status_effect/buff/mealbuff)
 		H.hydration = 1000 // Set higher hydration
 
 		if(H.mind)
@@ -252,7 +251,7 @@
 				H.mind?.special_items["Metal Scrap (Repair kit)"] = /obj/item/repair_kit/metal/bad
 			else
 				H.mind?.special_items["Fabric Patch (Repair kit)"] = /obj/item/repair_kit/bad
-		to_chat(M, span_notice("Rising early, you made sure to pack a pouch of coins in your stash and eat a hearty breakfast before starting your day. A true TRIUMPH!"))
+		to_chat(M, span_notice("Rising early, you made sure to pack a pouch of coins in your stash. A true TRIUMPH!"))
 
 	if(HAS_TRAIT(H, TRAIT_EXPLOSIVE_SUPPLY))
 		H.mind.has_bomb = TRUE
