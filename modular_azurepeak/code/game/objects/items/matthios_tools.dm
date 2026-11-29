@@ -353,7 +353,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 /obj/item/matthios_canister/warsmith/attackby(obj/item/item, mob/user)
 	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
 		return TRUE
-	if(istype(item, /obj/item/scrap) || istype(item, /obj/item/rogueore/iron))
+	if(istype(item, /obj/item/scrap) || istype(item, /obj/item/rogueore/iron) || item.smeltresult == /obj/item/ingot/iron)
 		if(current_scrap >= 3 || !do_after(user, 2 SECONDS))
 			return TRUE
 		current_scrap++
