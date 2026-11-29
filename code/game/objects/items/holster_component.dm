@@ -166,6 +166,8 @@
 
 	I.getonmobprop(tag)
 
+/datum/component/holster/sheath
+
 /datum/component/holster/gwstrap
 	use_icons = FALSE
 
