@@ -240,7 +240,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["parchment_skin"]		>> parchment_skin
 	S["buttons_locked"]		>> buttons_locked
 	S["windowflash"]		>> windowflashing
-	S["be_special"] 		>> be_special
 	S["triumphs"]			>> triumphs
 	S["musicvol"]			>> musicvol
 	S["adminmusicvol"]		>> adminmusicvol
@@ -261,6 +260,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["feint_hud"]			>> feint_hud
 	S["show_mouseover_role"] >> show_mouseover_role
 	S["nsfw_examine_always"]>> nsfw_examine_always
+	load_gallery_toggles(S)
 	S["wildshape_name"]		>> wildshape_name
 	S["mute_animal_emotes"]	>> mute_anthro_noises
 	S["autoconsume"]		>> autoconsume
@@ -281,6 +281,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["chastity_hardmode"]	>> chastity_hardmode
 	S["extreme_erp"]		>> extreme_erp
 	S["edging"]				>> edging
+	S["oviposition"]		>> oviposition
 	S["free_use_default"]	>> free_use_default
 	S["sensitive_brands"] 	>> sensitive_brands
 	S["facial_brands"] 		>> facial_brands
@@ -300,6 +301,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 	S["default_slot"]		>> default_slot
+	S["family_blocks"]		>> family_blocks
+	family_blocks = SANITIZE_LIST(family_blocks)
 	S["chat_toggles"]		>> chat_toggles
 	S["toggles"]			>> toggles
 	S["floating_text_toggles"]>> floating_text_toggles
@@ -377,7 +380,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(admin_ghost_name && !istext(admin_ghost_name))
 		admin_ghost_name = null
 	menuoptions		= SANITIZE_LIST(menuoptions)
-	be_special		= SANITIZE_LIST(be_special)
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
@@ -473,6 +475,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["feint_hud"], feint_hud)
 	WRITE_FILE(S["show_mouseover_role"], show_mouseover_role)
 	WRITE_FILE(S["nsfw_examine_always"], nsfw_examine_always)
+	save_gallery_toggles(S)
 	WRITE_FILE(S["wildshape_name"], wildshape_name)
 	WRITE_FILE(S["mute_animal_emotes"], mute_anthro_noises)
 	WRITE_FILE(S["autoconsume"], autoconsume)
@@ -492,6 +495,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["chastity_hardmode"], chastity_hardmode)
 	WRITE_FILE(S["extreme_erp"], extreme_erp)
 	WRITE_FILE(S["edging"], edging)
+	WRITE_FILE(S["oviposition"], oviposition)
 	WRITE_FILE(S["free_use_default"], free_use_default)
 	WRITE_FILE(S["sensitive_brands"], sensitive_brands)
 	WRITE_FILE(S["facial_brands"], facial_brands)
@@ -521,8 +525,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["parchment_skin"], parchment_skin)
 	WRITE_FILE(S["buttons_locked"], buttons_locked)
 	WRITE_FILE(S["windowflash"], windowflashing)
-	WRITE_FILE(S["be_special"], be_special)
 	WRITE_FILE(S["default_slot"], default_slot)
+	WRITE_FILE(S["family_blocks"], family_blocks)
 	WRITE_FILE(S["toggles"], toggles)
 	WRITE_FILE(S["chat_toggles"], chat_toggles)
 	WRITE_FILE(S["floating_text_toggles"], floating_text_toggles)
@@ -866,11 +870,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hair_color"]			>> hair_color
 	S["facial_hair_color"]	>> facial_hair_color
 	S["eye_color"]			>> eye_color
-	S["family"]				>> family
 	S["gender_choice"] 		>> gender_choice
-	S["setspouse"] 			>> setspouse
-	S["xenophobe_pref"]		>> xenophobe_pref
-	S["restricted_species_pref"]	>> restricted_species_pref
+	S["random_match"]		>> random_match
+	S["random_match_on"]	>> random_match_on
+	S["take_house_name"]	>> take_house_name
+	S["species_filter"]		>> species_filter
+	S["species_blacklist"]	>> species_blacklist
+	S["family_links"]		>> family_links
+	S["family_ad"]			>> family_ad
 	S["extra_language"]		>> extra_language
 	S["origin"]				>> origin
 	S["selected_title"]		>> selected_title
@@ -904,6 +911,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 /datum/preferences/proc/load_character(slot)
+	begin_gallery_load()
 	if(!path)
 		return FALSE
 	if(!fexists(path))
@@ -930,6 +938,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	_load_virtue(S)
 	_load_quirks(S)
 	_load_flaw(S)
+
+	S["be_special"] >> be_special
+	be_special = SANITIZE_LIST(be_special)
 
 	_load_culinary_preferences(S)
 
@@ -975,9 +986,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		to_chat(parent, span_warning("Couldn't load familiar prefs!"))
 
+	var/gnoll_gallery_loaded = FALSE
 	if(istype(gnoll_prefs))
 		if(!gnoll_prefs.load_gnoll_prefs(S))
 			to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
+		else
+			gnoll_gallery_loaded = TRUE
 	else
 		to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
 
@@ -1014,33 +1028,19 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["update_mutant_colors"]			>> update_mutant_colors
 	update_mutant_colors = sanitize_integer(update_mutant_colors, FALSE, TRUE, initial(update_mutant_colors))
 
-	S["headshot_link"]			>> headshot_link
-	if(!valid_headshot_link(null, headshot_link, TRUE))
-		headshot_link = null
+	load_gallery_images(S, src, "")
+	S["headshot_frame_chat"]			>> headshot_frame_chat
+	headshot_frame_chat = sanitize_integer(headshot_frame_chat, FALSE, TRUE, FALSE)
 
 	S["flavortext"]			>> flavortext
 	S["ooc_notes"]			>> ooc_notes
 	S["ooc_extra"]			>> ooc_extra
-	S["ooc_extra_img"]		>> ooc_extra_img
-	S["ooc_extra_img_link"]	>> ooc_extra_img_link
-	if(!valid_headshot_link(null, ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		ooc_extra_img = null
-		ooc_extra_img_link = null
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
 	S["song_artist"]		>> song_artist
 	S["song_title"]			>> song_title
 	S["nsfwflavortext"]	>> nsfwflavortext
-	S["nsfw_ooc_extra_img"]		>> nsfw_ooc_extra_img
-	S["nsfw_ooc_extra_img_link"]	>> nsfw_ooc_extra_img_link
-	if(!valid_headshot_link(null, nsfw_ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		nsfw_ooc_extra_img = null
-		nsfw_ooc_extra_img_link = null
 	S["erpprefs"]			>> erpprefs
-	S["img_gallery"]	>> img_gallery
-	img_gallery = SANITIZE_LIST(img_gallery)
-	S["nsfw_img_gallery"]	>> nsfw_img_gallery
-	nsfw_img_gallery = SANITIZE_LIST(nsfw_img_gallery)
 
 	S["char_accent"]		>> char_accent
 	if (!char_accent)
@@ -1086,12 +1086,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	age				= sanitize_inlist(age, pref_species.possible_ages)
 	eye_color		= sanitize_hexcolor(eye_color, 3, 0)
-	family 			= family
 	gender_choice 	= gender_choice
-	setspouse 		= setspouse
-	xenophobe_pref 	= xenophobe_pref
-	restricted_species_pref = restricted_species_pref
-	extra_language  = extra_language
+	random_match 	= SANITIZE_LIST(random_match)
+	if(isnull(species_blacklist))
+		species_blacklist = TRUE
+	species_filter 	= SANITIZE_LIST(species_filter)
+	family_links = SANITIZE_LIST(family_links)
+	for(var/link in family_links.Copy())
+		if(!islist(link) || length(link) < 5)
+			family_links -= list(link)
+	if(!islist(family_ad))
+		family_ad = null
+	extra_language  = string_to_typepath(extra_language) || "None"
 	selected_title  = selected_title
 	voice_color		= voice_color
 	voice_pitch		= voice_pitch
@@ -1161,6 +1167,20 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	validate_customizer_entries()
 
+	finish_gallery_load(gnoll_gallery_loaded)
+	return TRUE
+
+/datum/preferences/proc/save_family_data()
+	if(!path || !fexists(path))
+		return FALSE
+	var/savefile/S = new /savefile(path)
+	S.cd = "/"
+	WRITE_FILE(S["family_blocks"], family_blocks)
+	if(!("character[default_slot]" in S.dir))
+		return FALSE
+	S.cd = "/character[default_slot]"
+	WRITE_FILE(S["family_links"], family_links)
+	WRITE_FILE(S["family_ad"], family_ad)
 	return TRUE
 
 /datum/preferences/proc/save_character()
@@ -1201,11 +1221,15 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["randomise"]			, randomise)
 	WRITE_FILE(S["species"]				, pref_species?.name)
 	WRITE_FILE(S["charflaw"]				, preferences_typepath_or_null(charflaw))
-	WRITE_FILE(S["family"], family)
+	WRITE_FILE(S["be_special"], be_special)
 	WRITE_FILE(S["gender_choice"], gender_choice)
-	WRITE_FILE(S["setspouse"], setspouse)
-	WRITE_FILE(S["xenophobe_pref"], xenophobe_pref)
-	WRITE_FILE(S["restricted_species_pref"], restricted_species_pref)
+	WRITE_FILE(S["random_match"], random_match)
+	WRITE_FILE(S["random_match_on"], random_match_on)
+	WRITE_FILE(S["take_house_name"], take_house_name)
+	WRITE_FILE(S["species_filter"], species_filter)
+	WRITE_FILE(S["species_blacklist"], species_blacklist)
+	WRITE_FILE(S["family_links"], family_links)
+	WRITE_FILE(S["family_ad"], family_ad)
 	// Save new vice system
 	WRITE_FILE(S["vice1"], preferences_typepath_or_null(vice1))
 	WRITE_FILE(S["vice2"], preferences_typepath_or_null(vice2))
@@ -1261,12 +1285,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	WRITE_FILE(S["dnr"] , dnr_pref)
 	WRITE_FILE(S["update_mutant_colors"] , update_mutant_colors)
-	WRITE_FILE(S["headshot_link"] , headshot_link)
+	save_gallery_images(S, src, "")
+	WRITE_FILE(S["headshot_frame_chat"] , headshot_frame_chat)
 	WRITE_FILE(S["flavortext"] , html_decode(flavortext))
 	WRITE_FILE(S["ooc_notes"] , html_decode(ooc_notes))
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
-	WRITE_FILE(S["ooc_extra_img"] , ooc_extra_img)
-	WRITE_FILE(S["ooc_extra_img_link"] , ooc_extra_img_link)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))
 	WRITE_FILE(S["song_artist"] , song_artist)
@@ -1293,11 +1316,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))
 	WRITE_FILE(S["body_size"] , features["body_size"])
 	WRITE_FILE(S["nsfwflavortext"] , html_decode(nsfwflavortext))
-	WRITE_FILE(S["nsfw_ooc_extra_img"] , nsfw_ooc_extra_img)
-	WRITE_FILE(S["nsfw_ooc_extra_img_link"] , nsfw_ooc_extra_img_link)
 	WRITE_FILE(S["erpprefs"] , html_decode(erpprefs))
-	WRITE_FILE(S["img_gallery"] , img_gallery)
-	WRITE_FILE(S["nsfw_img_gallery"] , nsfw_img_gallery)
 	WRITE_FILE(S["loadout"] , preferences_typepath_or_null(loadout))
 	WRITE_FILE(S["loadout2"] , preferences_typepath_or_null(loadout2))
 	WRITE_FILE(S["loadout3"] , preferences_typepath_or_null(loadout3))
@@ -1347,19 +1366,32 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
+	var/external_prefs_saved = TRUE
+	saved_character_gallery = character_gallery_state()
 	if(istype(familiar_prefs))
 		if(!familiar_prefs.save_familiar_prefs(S))
+			external_prefs_saved = FALSE
 			to_chat(parent, span_warning("Couldn't save familiar prefs!"))
 	else
+		external_prefs_saved = FALSE
 		to_chat(parent, span_warning("Couldn't save familiar prefs!"))
 
 	if(istype(gnoll_prefs))
 		if(!gnoll_prefs.save_gnoll_prefs(S))
+			external_prefs_saved = FALSE
 			to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
+		else
+			saved_gnoll_gallery = gnoll_gallery_state()
 	else
+		external_prefs_saved = FALSE
 		to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
 
-	return TRUE
+	// save_gallery_images() runs sync_gallery_alternates(), which can drop stale sources, so gallery_fingerprints taken
+	// before this save no longer match the values. Dropping them here stops the window showing unsaved changes right
+	// after a save, even though saved_character_gallery and saved_gnoll_gallery were just set
+	gallery_changed()
+	log_headshot_framing("saved")
+	return external_prefs_saved
 
 
 #undef SAVEFILE_VERSION_MAX

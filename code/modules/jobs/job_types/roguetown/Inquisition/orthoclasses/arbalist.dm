@@ -13,6 +13,7 @@
 	subclass_languages = list(/datum/language/otavan)
 	cmode_music = 'sound/music/psydonite.ogg'
 	category_tags = list(CTAG_INQUISITION)
+	pure_heart = TRUE
 	traits_applied = list(
 		TRAIT_PERFECT_TRACKER,
 		TRAIT_SLEUTH,
@@ -49,8 +50,8 @@
 	..()
 	has_loadout = TRUE
 	head = /obj/item/clothing/head/roguetown/headband/bloodied
-	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/inq
+	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/fencer/psydon
+	shirt = /obj/item/clothing/suit/roguetown/armor/manual/tool/needle/chest/confessor
 	cloak = /obj/item/clothing/cloak/psydontabard/alt
 	wrists = /obj/item/clothing/neck/roguetown/psicross/silver
 	gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves

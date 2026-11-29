@@ -78,6 +78,10 @@
 		owner.archive_bans()
 		return
 
+	if(href_list["triumph_sinks"])
+		owner.show_triumph_sinks()
+		return
+
 	if(href_list["player_archive_ban"])
 		var/datum/player_archive/archive = get_player_archive(href_list["player_archive_ban"])
 		if(!archive)
@@ -745,7 +749,7 @@
 	else if(href_list["messageedits"])
 		if(!check_rights(R_BAN))
 			return
-		var/datum/DBQuery/query_get_message_edits = SSdbcore.NewQuery(
+		var/datum/db_query/query_get_message_edits = SSdbcore.NewQuery(
 			"SELECT edits FROM [format_table_name("messages")] WHERE id = :message_id",
 			list("message_id" = href_list["messageedits"])
 		)

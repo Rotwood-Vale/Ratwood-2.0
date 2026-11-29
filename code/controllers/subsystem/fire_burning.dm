@@ -1,7 +1,7 @@
 SUBSYSTEM_DEF(fire_burning)
 	name = "Fire Burning"
 	priority = FIRE_PRIORITY_BURNING
-	flags = SS_NO_INIT|SS_BACKGROUND
+	ss_flags = SS_NO_INIT|SS_BACKGROUND
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	var/list/currentrun = list()
@@ -10,8 +10,6 @@ SUBSYSTEM_DEF(fire_burning)
 /datum/controller/subsystem/fire_burning/stat_entry()
 	..("P:[processing.len]")
 
-/obj
-	var/fire_burn_start //make us not burn that long
 
 /datum/controller/subsystem/fire_burning/fire(resumed = 0)
 	if (!resumed)
