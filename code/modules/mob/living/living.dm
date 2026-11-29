@@ -1181,6 +1181,11 @@
 	set name = "Resist"
 	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
+
+///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
+/mob/living/proc/execute_resist()
 	//giving up on a struggle must not wait on the breakout cooldown that same struggle charged up front
 	if(cancel_restraint_struggle())
 		return
