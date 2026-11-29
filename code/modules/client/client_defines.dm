@@ -150,6 +150,14 @@
 	/// Messages currently seen by this client
 	var/list/seen_messages
 
+	/// our current tab
+	var/stat_tab
+
+	/// list of all tabs
+	var/list/panel_tabs = list()
+
+	var/datum/tgui_window/stat_panel
+
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0
 

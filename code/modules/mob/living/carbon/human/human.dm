@@ -220,18 +220,14 @@
 	// after the parent chain, or damage overlay updates during it put us straight back in
 	STOP_PROCESSING(SSdamoverlays, src)
 
-/mob/living/carbon/human/Stat()
-	..()
+/mob/living/carbon/human/get_status_tab_items()
+	. = ..()
 	if(mind)
 		var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
 		if(VD)
-			if(statpanel("Stats"))
-				stat("Vitae:", bloodpool)
+			. += "Vitae: [bloodpool]"
 		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
-			if(statpanel("Status"))
-				stat("Confessions sent: [GLOB.confessors.len]")
-
-	return //RTchange
+			. += "Confessions sent: [GLOB.confessors.len]"
 
 /mob/living/carbon/human/show_inv(mob/user)
 	user.set_machine(src)

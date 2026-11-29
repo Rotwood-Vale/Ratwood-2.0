@@ -1,0 +1,187 @@
+SUBSYSTEM_DEF(statpanels)
+	name = "Stat Panels"
+	wait = 4
+	priority = FIRE_PRIORITY_STATPANEL
+	runlevels = RUNLEVELS_DEFAULT | RUNLEVEL_LOBBY
+	ss_flags = SS_NO_INIT
+	var/list/currentrun = list()
+	var/list/global_data
+	var/list/mc_data
+
+	///how many subsystem fires between most tab updates
+	var/default_wait = 10
+	///how many subsystem fires between updates of the status tab
+	var/status_wait = 2
+	///how many subsystem fires between updates of the MC tab
+	var/mc_wait = 5
+	///how many full runs this subsystem has completed. used for variable rate refreshes.
+	var/num_fires = 0
+
+/datum/controller/subsystem/statpanels/fire(resumed = FALSE)
+	if (!resumed)
+		num_fires++
+		var/datum/map_config/cached = SSmap_vote.next_map_config
+
+		global_data = list("MAP: [SSmapping.current_map?.map_name || "Loading..."]")
+
+		if(cached)
+			global_data += "Next Map: [cached.map_name]"
+
+		global_data += list(
+			"ROUND ID: [GLOB.rogue_round_id ? GLOB.rogue_round_id : "NULL"]",
+			"ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]",
+		)
+
+		if(SSgamemode.roundvoteend)
+			global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
+
+		global_data += list(
+			"STORYTELLER: [SSgamemode.storyteller_name]",
+			"TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]",
+			"IC Time: [station_time_timestamp()] [station_time()]",
+			"TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)",
+		)
+
+		if(!CONFIG_GET(flag/disable_memory_stats))
+			global_data += "Memory: [SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling..."]"
+
+		src.currentrun = GLOB.clients.Copy()
+		mc_data = null
+
+	var/list/currentrun = src.currentrun
+	while(length(currentrun))
+		var/client/target = currentrun[length(currentrun)]
+		currentrun.len--
+
+		if(!target.stat_panel.is_ready())
+			continue
+
+		if(target.stat_tab == "Status" && num_fires % status_wait == 0)
+			set_status_tab(target)
+
+		if(!target.holder)
+			target.stat_panel.send_message("remove_admin_tabs")
+		else
+			var/can_mc = !!check_rights_for(target, R_DEBUG)
+			var/can_tickets = !!check_rights_for(target, R_AHELP)
+			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
+				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets))
+
+			if(can_mc && target.stat_tab == "MC" && num_fires % mc_wait == 0)
+				set_MC_tab(target)
+
+			if(can_tickets && target.stat_tab == "Tickets" && num_fires % default_wait == 0)
+				set_tickets_tab(target)
+
+			if((!can_mc || !length(GLOB.sdql2_queries)) && ("SDQL2" in target.panel_tabs))
+				target.stat_panel.send_message("remove_sdql2")
+
+			else if(can_mc && length(GLOB.sdql2_queries) && (target.stat_tab == "SDQL2" || !("SDQL2" in target.panel_tabs)) && num_fires % default_wait == 0)
+				set_SDQL2_tab(target)
+
+		if(MC_TICK_CHECK)
+			return
+
+/datum/controller/subsystem/statpanels/proc/weekday_name()
+	switch(GLOB.dayspassed)
+		if(1)
+			return "MOON'S DAE"
+		if(2)
+			return "TIW'S DAE"
+		if(3)
+			return "WEDDING'S DAE"
+		if(4)
+			return "THULE'S DAE"
+		if(5)
+			return "FREYJA'S DAE"
+		if(6)
+			return "SATURN'S DAE"
+		if(7)
+			return "SUN'S DAE"
+	return "TWILIGHT"
+
+/*
+ * send_message for the stat panel can be sent 1 of 4 things:
+ * 1- A string entry, to show up as plain text.
+ * 2- An empty string (""), which will translate to a new line, to for a break between lines.
+ * 3- a list, in which the first entry is plain text, the second entry is highlighted text, and the third entry is a link
+ * that clicking the second entry will take you to.
+ * 4- a list with "same_line" as the first entry, which will automatically put it on the line above it,
+ * with the second/third entry matching #3 (text & url), allowing you to have 2 clickable links on one line.
+ */
+/datum/controller/subsystem/statpanels/proc/set_status_tab(client/target)
+	if(!global_data)//statbrowser hasnt fired yet and we were called from immediate_send_stat_data()
+		return
+	target.stat_panel.send_message("update_stat", list(
+		"global_data" = global_data,
+		"other_str" = target.mob?.get_status_tab_items(),
+	))
+
+/datum/controller/subsystem/statpanels/proc/set_MC_tab(client/target)
+	var/turf/eye_turf = get_turf(target.eye)
+	var/coord_entry = COORD(eye_turf)
+	if(!mc_data)
+		generate_mc_data()
+	target.stat_panel.send_message("update_mc", list("mc_data" = mc_data, "coord_entry" = coord_entry))
+
+/datum/controller/subsystem/statpanels/proc/set_tickets_tab(client/target)
+	var/list/ahelp_tickets = GLOB.ahelp_tickets.stat_entry()
+	target.stat_panel.send_message("update_tickets", ahelp_tickets)
+
+/datum/controller/subsystem/statpanels/proc/set_SDQL2_tab(client/target)
+	var/list/sdql2A = list()
+	sdql2A[++sdql2A.len] = list("", "Access Global SDQL2 List", REF(GLOB.sdql2_vv_statobj))
+	var/list/sdql2B = list()
+	for(var/datum/SDQL2_query/query as anything in GLOB.sdql2_queries)
+		sdql2B = query.generate_stat()
+
+	sdql2A += sdql2B
+	target.stat_panel.send_message("update_sdql2", sdql2A)
+
+/datum/controller/subsystem/statpanels/proc/generate_mc_data()
+	mc_data = list(
+		list("", "CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)"),
+		list("", "Maptick Percent:", "[world.cpu ? round((world.map_cpu/world.cpu) * 100) : 0]%"),
+	)
+	if(!CONFIG_GET(flag/disable_memory_stats))
+		mc_data[++mc_data.len] = list("", "Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
+	mc_data += list(
+		list("", "Instances:", "[num2text(world.contents.len, 10)]"),
+		list("", "World Time:", "[world.time]"),
+		list("", "Globals:", GLOB.stat_entry(), text_ref(GLOB)),
+		list("", "[config]:", config.stat_entry(), text_ref(config)),
+		list("", "Byond:", "(FPS:[world.fps]) (TickCount:[world.time/world.tick_lag]) (TickDrift:[round(Master.tickdrift,1)]([round((Master.tickdrift/(world.time/world.tick_lag))*100,0.1)]%))\n  (Internal Tick Usage: [round(MAPTICK_LAST_INTERNAL_TICK_USAGE,0.1)]%)"),
+		list("", "Master Controller:", Master.stat_entry(), text_ref(Master)),
+		list("", "Failsafe Controller:", Failsafe.stat_entry(), text_ref(Failsafe)),
+		list("", "", "")
+	)
+	for(var/datum/controller/subsystem/sub_system as anything in Master.subsystems)
+		mc_data[++mc_data.len] = list("\[[sub_system.state_letter()]]", sub_system.name, sub_system.stat_entry(), text_ref(sub_system))
+
+///immediately update the active statpanel tab of the target client
+/datum/controller/subsystem/statpanels/proc/immediate_send_stat_data(client/target)
+	if(!target.stat_panel.is_ready())
+		return FALSE
+
+	if(target.stat_tab == "Status")
+		set_status_tab(target)
+		return TRUE
+
+	if(!target.holder)
+		return FALSE
+
+	var/can_mc = check_rights_for(target, R_DEBUG)
+
+	if(can_mc && target.stat_tab == "MC")
+		set_MC_tab(target)
+		return TRUE
+
+	if(check_rights_for(target, R_AHELP) && target.stat_tab == "Tickets")
+		set_tickets_tab(target)
+		return TRUE
+
+	if((!can_mc || !length(GLOB.sdql2_queries)) && ("SDQL2" in target.panel_tabs))
+		target.stat_panel.send_message("remove_sdql2")
+
+	else if(can_mc && length(GLOB.sdql2_queries) && target.stat_tab == "SDQL2")
+		set_SDQL2_tab(target)

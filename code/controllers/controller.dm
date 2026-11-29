@@ -17,8 +17,3 @@
 /datum/controller/proc/Recover()
 
 /datum/controller/proc/stat_entry(msg)
-
-/datum/controller/proc/stat_click(text)
-	if(!statclick)
-		statclick = new/obj/effect/statclick/debug(null, text, src)
-	return statclick.update(text)

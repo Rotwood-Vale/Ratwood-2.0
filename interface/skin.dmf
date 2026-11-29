@@ -186,26 +186,15 @@ window "statwindow"
 		background-color = #000000
 		saved-params = "pos;size"
 		is-pane = true
-	elem "stat"
-		type = INFO
+	elem "statbrowser"
+		type = BROWSER
 		pos = 0,0
 		size = 640x480
 		anchor1 = 0,0
 		anchor2 = 100,100
-		font-family = "Pterra"
-		font-size = 12
-		font-style = "6"
-		text-color = #d6dbd5
 		background-color = #000000
-		is-default = true
+		is-visible = false
 		saved-params = ""
-		highlight-color = #f9bb00
-		tab-text-color = #d6dbd5
-		tab-background-color = #000000
-		tab-font-family = "Blackmoor LET"
-		tab-font-size = 20
-		prefix-color = #f9bb00
-		suffix-color = #d6dbd5
 
 window "popupwindow"
 	elem "popupwindow"

@@ -39,6 +39,13 @@
 	else
 		target.verbs += verbs_list
 
+	var/list/output_list = list()
+	for(var/thing in verbs_list)
+		var/procpath/verb_to_add = thing
+		output_list[++output_list.len] = list(verb_to_add.category, verb_to_add.name)
+
+	target.stat_panel?.send_message("add_verb_list", output_list)
+
 	SEND_SIGNAL(target, COMSIG_CLIENT_VERB_ADDED, verbs_list)
 
 /**
@@ -80,5 +87,12 @@
 			return //Our work is done.
 	else
 		target.verbs -= verbs_list
+
+	var/list/output_list = list()
+	for(var/thing in verbs_list)
+		var/procpath/verb_to_remove = thing
+		output_list[++output_list.len] = list(verb_to_remove.category, verb_to_remove.name)
+
+	target.stat_panel?.send_message("remove_verb_list", output_list)
 
 	SEND_SIGNAL(target, COMSIG_CLIENT_VERB_REMOVED, verbs_list)
