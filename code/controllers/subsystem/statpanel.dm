@@ -57,7 +57,7 @@ SUBSYSTEM_DEF(statpanels)
 		var/client/target = currentrun[length(currentrun)]
 		currentrun.len--
 
-		if(!target.stat_panel.is_ready())
+		if(!target.stat_panel?.is_ready())
 			continue
 
 		if(target.stat_tab == "Round Info" && num_fires % status_wait == 0)
@@ -203,7 +203,7 @@ SUBSYSTEM_DEF(statpanels)
 
 ///immediately update the active statpanel tab of the target client
 /datum/controller/subsystem/statpanels/proc/immediate_send_stat_data(client/target)
-	if(!target.stat_panel.is_ready())
+	if(!target.stat_panel?.is_ready())
 		return FALSE
 
 	if(target.stat_tab == "Round Info")
