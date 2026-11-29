@@ -35,18 +35,17 @@
 	var/list/obj/item/rogueweapon/invalid_blades = list()
 
 
-
-	/// Stores weapon
-	var/obj/item/rogueweapon/sheathed
+	var/holster_type = /datum/component/holster
+	/// Stores the holster component
+	var/datum/component/holster/hol_comp
 	/// Sheathe icon used when this scabbard has no state for the sheathed weapon's own sheathe_icon
 	var/fallback_sheathe_icon = ""
 
 	var/sheathe_time = 0.1 SECONDS
-	var/sheathe_sound = 'sound/foley/equip/scabbard_holster.ogg'
 
 /obj/item/rogueweapon/scabbard/ComponentInitialize()
 	. = ..()
-	AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null))
+	hol_comp = AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null))
 
 /obj/item/rogueweapon/scabbard/attack_obj(obj/O, mob/living/user)
 	return FALSE
@@ -64,8 +63,8 @@
 
 
 /obj/item/rogueweapon/scabbard/attack_hand(mob/user)
-	if(sheathed)
-		return puke_sword(user)
+	if(hol_comp.sheathed)
+		return hol_comp.puke_sword(user)
 
 	..()
 
@@ -80,51 +79,29 @@
 	return valid_blade && istype(I, valid_blade)
 
 /obj/item/rogueweapon/scabbard/proc/eat_sword(mob/living/user, obj/item/I)
-	if(sheathed || !weapon_check(user, I) || !user.Adjacent(src))
-		return FALSE
-	if(!user.dropItemToGround(I))
-		return FALSE
-	sheathed = I
-	I.forceMove(src)
-	playsound(src, sheathe_sound, 50, TRUE)
-	update_icon(user)
-	return TRUE
+	return hol_comp?.eat_sword(user, I)
 
 /obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
-	if(!sheathed || !user || !user.Adjacent(src))
-		return FALSE
-	var/obj/item/weapon = sheathed
-	sheathed = null
-	weapon.forceMove(get_turf(src))
-	user.put_in_hands(weapon)
-	playsound(src, sheathe_sound, 50, TRUE)
-	update_icon(user)
-	return TRUE
+	return hol_comp?.puke_sword(user)
 
 
 /obj/item/rogueweapon/scabbard/attackby(obj/item/I, mob/user, params)
-	if(!sheathed)
-		if(!eat_sword(user, I))
+	if(!hol_comp.sheathed)
+		if(!hol_comp.eat_sword(user, I))
 			return ..()
 
 /obj/item/rogueweapon/scabbard/quickdraw_interact(mob/living/user, obj/item/held_item)
 	if(held_item)
-		if(weapon_check(user, held_item))
+		if(hol_comp.weapon_check(user, held_item))
 			attackby(held_item, user)
 		return TRUE
-	if(sheathed)
+	if(hol_comp.sheathed)
 		attack_hand(user)
 	return TRUE
 
 
-/obj/item/rogueweapon/scabbard/examine(mob/user)
-	. = ..()
-
-	if(sheathed)
-		. += span_notice("The sheath is occupied by [sheathed]. Left-click to pull it out.")
-
-
 /obj/item/rogueweapon/scabbard/update_icon(mob/living/user)
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
 	if(sheathed)
 		icon_state = "[initial(icon_state)]_[sheathed.sheathe_icon]"
 		if(!icon_exists(icon, icon_state))
@@ -232,6 +209,7 @@
 
 	valid_blade = /obj/item/rogueweapon/huntingknife
 	fallback_sheathe_icon = "gendagger"
+	holster_type = /datum/component/holster/sheath
 	w_class = WEIGHT_CLASS_SMALL
 
 	grid_width = 32
@@ -353,12 +331,13 @@
 	unequip_delay_self = 5 SECONDS
 	strip_delay = 2 SECONDS
 	sheathe_time = 2 SECONDS
+	holster_type = /datum/component/holster/gwstrap
 
 	max_integrity = 0
 	sellprice = 15
 
 /obj/item/rogueweapon/scabbard/gwstrap/ComponentInitialize()
-	AddComponent(/datum/component/holster/gwstrap, FALSE, FALSE, FALSE, sheathe_time)
+	hol_comp = AddComponent(/datum/component/holster/gwstrap, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null), sheathe_time)
 
 /obj/item/rogueweapon/scabbard/gwstrap/getonmobprop(tag)
 	..()
@@ -428,19 +407,8 @@
 	valid_blades = list(/obj/item/rogueweapon/greatsword/nodachi)
 	experimental_onback = TRUE
 
-/obj/item/rogueweapon/scabbard/gwstrap/weapon_check(mob/living/user, obj/item/A)
-	. = ..()
-	if(!.)
-		return
-	if(sheathed)
-		return FALSE
-	if(istype(A, /obj/item/rogueweapon))
-		if(A.w_class >= WEIGHT_CLASS_BULKY)
-			return TRUE
-	if(!istype(A, /obj/item/clothing/neck/roguetown/psicross)) //snowflake that bypasses the valid_blades that i made. i will commit seppuku eventually
-		return FALSE
-
 /obj/item/rogueweapon/scabbard/gwstrap/nodachi/update_icon(mob/living/user)
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
 	if(sheathed)
 		icon = initial(icon)
 		icon_state = "saya1"
@@ -458,6 +426,7 @@
 
 /obj/item/rogueweapon/scabbard/gwstrap/nodachi/getonmobprop(tag)
 	..()
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
 	if(!sheathed)
 		return
 	if(istype(sheathed, /obj/item/rogueweapon/estoc) || istype(sheathed, /obj/item/rogueweapon/greatsword))
