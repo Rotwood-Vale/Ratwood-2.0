@@ -28,6 +28,8 @@ var verb_tabs = [];
 var verbs = [['', '']]; // list with a list inside
 var verbSearch = '';
 var lastVerbCat = '';
+var emoteFavourites = [];
+var emoteFavouritesOnly = false;
 var tickets = [];
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
@@ -698,7 +700,34 @@ function draw_verbs(cat) {
     verbSearch = this.value;
     filterVerbs();
   };
-  statcontentdiv.appendChild(verbSearchBox);
+  var isEmotes = cat == 'Emotes' || cat.lastIndexOf('Emotes.', 0) == 0;
+  if (isEmotes) {
+    var toolbar = document.createElement('div');
+    toolbar.className = 'emote-toolbar';
+    toolbar.appendChild(verbSearchBox);
+    var toggle = document.createElement('div');
+    toggle.className = 'emote-page-toggle';
+    var pages = [
+      ['All', false],
+      ['Favourites', true],
+    ];
+    for (var p = 0; p < pages.length; p++) {
+      var pageButton = document.createElement('button');
+      pageButton.type = 'button';
+      pageButton.className =
+        'grid-item-text' + (emoteFavouritesOnly == pages[p][1] ? ' active' : '');
+      pageButton.textContent = pages[p][0];
+      pageButton.onclick = ((onlyFavourites) => () => {
+        emoteFavouritesOnly = onlyFavourites;
+        draw_verbs(current_tab);
+      })(pages[p][1]);
+      toggle.appendChild(pageButton);
+    }
+    toolbar.appendChild(toggle);
+    statcontentdiv.appendChild(toolbar);
+  } else {
+    statcontentdiv.appendChild(verbSearchBox);
+  }
   var table = document.createElement('div');
   var additions = {}; // additional sub-categories to be rendered
   table.className = 'grid-container';
@@ -729,6 +758,10 @@ function draw_verbs(cat) {
         additions[subCat] = newTable;
       }
 
+      if (isEmotes) {
+        (subCat ? additions[subCat] : table).appendChild(make_emote_cell(command));
+        continue;
+      }
       var a = document.createElement('a');
       a.href = '#';
       a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
@@ -759,13 +792,47 @@ function draw_verbs(cat) {
   filterVerbs();
 }
 
+function make_emote_cell(command) {
+  var favourite = emoteFavourites.includes(command);
+  var cell = document.createElement('div');
+  cell.className = 'grid-item emote-cell';
+  cell.setAttribute('data-label', command);
+  var a = document.createElement('a');
+  a.href = '#';
+  a.className = 'grid-item-text emote-item-name';
+  a.title = command;
+  a.textContent = command;
+  a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
+  cell.appendChild(a);
+  var star = document.createElement('button');
+  star.type = 'button';
+  star.className = 'emote-star' + (favourite ? ' active' : '');
+  star.title = favourite ? 'Remove from favourites' : 'Add to favourites';
+  star.setAttribute('aria-pressed', favourite ? 'true' : 'false');
+  star.textContent = '\u2605';
+  star.onclick = function () {
+    Byond.sendMessage('Emote-Favourite', { name: command });
+  };
+  cell.appendChild(star);
+  return cell;
+}
+
 function filterVerbs() {
   var q = (verbSearch || '').toLowerCase();
   var items = document
     .getElementById('statcontent')
     .getElementsByClassName('grid-item');
   for (var i = 0; i < items.length; i++) {
-    var show = !q || items[i].textContent.toLowerCase().indexOf(q) !== -1;
+    var label = items[i].getAttribute('data-label') || items[i].textContent;
+    var show = !q || label.toLowerCase().indexOf(q) !== -1;
+    if (
+      show &&
+      emoteFavouritesOnly &&
+      items[i].classList.contains('emote-cell') &&
+      !emoteFavourites.includes(label)
+    ) {
+      show = false;
+    }
     items[i].style.display = show ? '' : 'none';
   }
 }
@@ -1067,6 +1134,16 @@ Byond.subscribeTo('remove_sdql2', remove_sdql2);
 Byond.subscribeTo('remove_mc', remove_mc);
 
 Byond.subscribeTo('add_verb_list', add_verb_list);
+
+Byond.subscribeTo('emote_panel_data', (payload) => {
+  emoteFavourites = Array.isArray(payload.favourites) ? payload.favourites : [];
+  if (
+    current_tab &&
+    (current_tab == 'Emotes' || current_tab.lastIndexOf('Emotes.', 0) == 0)
+  ) {
+    draw_verbs(current_tab);
+  }
+});
 
 Byond.subscribeTo('set_theme', (payload) => set_theme(payload));
 
