@@ -62,9 +62,9 @@
 	var/title = "Reverend"
 	switch(H.pronouns)
 		if(SHE_HER)
-			title = "Vestal"
+			title = "Mademoiselle"
 		if(SHE_HER_M)
-			title = "Vestal"
+			title = "Mademoiselle"
 		if(HE_HIM)
 			title = "Monseigneur"
 		if(HE_HIM_F)
