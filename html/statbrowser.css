@@ -1,11 +1,22 @@
+@font-face {
+	font-family: "Pterra";
+	src: url("pterra.ttf");
+}
+
+@font-face {
+	font-family: "Blackmoor LET";
+	src: url("blackmoor.ttf");
+}
+
 :root,
 :root.dark {
-	--font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--font: "Pterra", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--tab-font: "Blackmoor LET", "Palatino Linotype", Palatino, Georgia, serif;
 	--bg-base: #000000;
 	--bg-panel: #0a0a0a;
-	--text: #efefef;
-	--text-muted: #d5d5d5;
-	--accent: #f0d24a;
+	--text: #d6dbd5;
+	--text-muted: #d6dbd5;
+	--accent: #f9bb00;
 	--line-border: rgba(255, 255, 255, 0.08);
 	--rule: rgba(255, 255, 255, 0.32);
 
@@ -20,7 +31,7 @@
 	--tab-hover-border: #9a9a9a #3a3a3a #161616 #7a7a7a;
 	--tab-active-grad: linear-gradient(180deg, #343434 0%, #262626 100%);
 	--tab-active-border: #e6cd6a #4a4014 #2e2810 #c9b25e;
-	--tab-active-text: #f4e7b0;
+	--tab-active-text: #f9bb00;
 	--emote-star-active: #e6cd6a;
 	--tab-inset:
 		inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.78);
@@ -42,7 +53,8 @@
 }
 
 :root.light {
-	--font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--font: "Pterra", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+	--tab-font: "Blackmoor LET", "Palatino Linotype", Palatino, Georgia, serif;
 	--bg-base: #2a2118;
 	--bg-panel: #332a1e;
 	--text: #d4c090;
@@ -162,8 +174,8 @@ img {
 	user-select: none;
 	-ms-user-select: none; /* Remove after Byond 516 */
 	text-align: center;
-	font-family: var(--font);
-	font-size: 1rem;
+	font-family: var(--tab-font);
+	font-size: 2.051rem;
 	letter-spacing: 0.03em;
 	min-width: 3.2em;
 	margin: 0 0.154rem;
