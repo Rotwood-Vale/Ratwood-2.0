@@ -192,6 +192,7 @@ GLOBAL_LIST_INIT(villain_positions, list(
 	"Gnoll",
 	"Assassin",
 	"Ashen Host",
+	"Cultist",
 ))
 
 GLOBAL_LIST_INIT(tribal_positions, list(
