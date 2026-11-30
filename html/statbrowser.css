@@ -12,8 +12,8 @@
 :root.dark {
 	--font: "Pterra", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 	--tab-font: "Blackmoor LET", "Palatino Linotype", Palatino, Georgia, serif;
-	--bg-base: #000000;
-	--bg-panel: #0a0a0a;
+	--bg-base: #080808;
+	--bg-panel: #111111;
 	--text: #d6dbd5;
 	--text-muted: #8e949a;
 	--accent: #dfe6ed;
@@ -21,16 +21,16 @@
 	--line-border: rgba(255, 255, 255, 0.08);
 	--rule: rgba(255, 255, 255, 0.32);
 
-	--tab-grad: linear-gradient(180deg, #171717 0%, #0d0d0d 55%, #030303 100%);
+	--tab-grad: linear-gradient(180deg, #1f1f1f 0%, #151515 55%, #0b0b0b 100%);
 	--tab-border: #686868 #242424 #0d0d0d #4d4d4d;
 	--tab-hover-grad: linear-gradient(
 		180deg,
-		#242424 0%,
-		#171717 52%,
-		#090909 100%
+		#2c2c2c 0%,
+		#1f1f1f 52%,
+		#111111 100%
 	);
 	--tab-hover-border: #9a9a9a #3a3a3a #161616 #7a7a7a;
-	--tab-active-grad: linear-gradient(180deg, #343434 0%, #262626 100%);
+	--tab-active-grad: linear-gradient(180deg, #3c3c3c 0%, #2e2e2e 100%);
 	--tab-active-border: #c8d0d8 #50565c #2e3236 #a8b0b8;
 	--tab-active-text: #ffffff;
 	--emote-star-active: #e8eef4;
@@ -39,8 +39,8 @@
 	--text-shadow: 0 1px 0 #000, 0 0 4px rgba(0, 0, 0, 0.35);
 
 	--link: #ffffff;
-	--scrollbar-base: #0a0a0a;
-	--scrollbar-thumb: #3a3a3a;
+	--scrollbar-base: #111111;
+	--scrollbar-thumb: #424242;
 
 	--c-str: #7a1e30; /* ravox */
 	--c-per: #43622e; /* dendor */
