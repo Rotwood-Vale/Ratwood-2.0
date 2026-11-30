@@ -1328,6 +1328,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		for(var/atom/movable/thing as anything in mob.contents)
 			verbstoprocess += thing.verbs
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
+	statbrowser_split_tabs = FALSE
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
 			continue

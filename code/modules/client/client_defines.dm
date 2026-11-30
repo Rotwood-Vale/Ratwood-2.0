@@ -167,6 +167,7 @@
 
 	var/statbrowser_stats_shown = FALSE
 	var/statbrowser_admin_tabs_shown = FALSE
+	var/statbrowser_split_tabs = FALSE
 
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0

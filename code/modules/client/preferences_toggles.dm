@@ -1453,6 +1453,30 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	prefs.save_preferences()
 	to_chat(src, "You will [prefs.admin_chat_toggles & CHAT_ADMINSPAWN ? "see" : "not see any"] spawn logs.")
 
+/client/proc/toggle_split_admin_tabs()
+	set category = "Admin.Preferences"
+	set name = "Toggle Split Admin Tabs"
+	if(!holder)
+		return
+	if(!prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_SPLIT_TABS
+	prefs.save_preferences()
+	statbrowser_split_tabs = !!(prefs.admin_chat_toggles & ADMIN_SPLIT_TABS)
+	stat_panel.send_message("update_split_admin_tabs", statbrowser_split_tabs)
+	to_chat(src, "Admin verb sections will [statbrowser_split_tabs ? "now get their own tabs" : "now share the Admin tab"].")
+
+/client/proc/toggle_fast_mc_refresh()
+	set category = "Admin.Preferences"
+	set name = "Toggle Fast MC Refresh"
+	if(!holder)
+		return
+	if(!prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_FAST_MC_REFRESH
+	prefs.save_preferences()
+	to_chat(src, "The MC tab will now refresh [prefs.admin_chat_toggles & ADMIN_FAST_MC_REFRESH ? "every 0.4 seconds" : "every 2 seconds"].")
+
 /client/verb/full_examine()
 	set category = "Preferences.Options"
 	set name = "Toggle Full Examine"

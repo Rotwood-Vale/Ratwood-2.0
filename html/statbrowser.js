@@ -76,6 +76,10 @@ statcontentdiv.addEventListener('mouseover', (e) => {
 });
 var storedimages = [];
 var split_admin_tabs = false;
+
+function admin_split_name(section) {
+  return section === 'Preferences' ? 'Admin Prefs' : section;
+}
 //The 'default' tab that everyone should have, that we swap to if the tab you're on is deleted or anything similar.
 var defaultTab = 'Round Info';
 
@@ -89,7 +93,7 @@ function run_after_focus(callback) {
 function createStatusTab(name) {
   if (name.indexOf('.') != -1) {
     var splitName = name.split('.');
-    if (split_admin_tabs && splitName[0] === 'Admin') name = splitName[1];
+    if (split_admin_tabs && splitName[0] === 'Admin') name = admin_split_name(splitName[1]);
     else name = splitName[0];
   }
   if (document.getElementById(name) || name.trim() == '') {
@@ -188,7 +192,7 @@ function verbs_cat_check(cat) {
   var tabCat = cat;
   if (cat.indexOf('.') != -1) {
     var splitName = cat.split('.');
-    if (split_admin_tabs && splitName[0] === 'Admin') tabCat = splitName[1];
+    if (split_admin_tabs && splitName[0] === 'Admin') tabCat = admin_split_name(splitName[1]);
     else tabCat = splitName[0];
   }
   var verbs_in_cat = 0;
@@ -202,7 +206,7 @@ function verbs_cat_check(cat) {
     verbcat = part[0];
     if (verbcat.indexOf('.') != -1) {
       var splitName = verbcat.split('.');
-      if (split_admin_tabs && splitName[0] === 'Admin') verbcat = splitName[1];
+      if (split_admin_tabs && splitName[0] === 'Admin') verbcat = admin_split_name(splitName[1]);
       else verbcat = splitName[0];
     }
     if (verbcat != tabCat || verbcat.trim() == '') {
@@ -316,7 +320,7 @@ function draw_debug() {
     // Hide subgroups except admin subgroups if they are split
     if (verb_tabs[i].lastIndexOf('.') != -1) {
       var splitName = verb_tabs[i].split('.');
-      if (split_admin_tabs && splitName[0] === 'Admin') part = splitName[1];
+      if (split_admin_tabs && splitName[0] === 'Admin') part = admin_split_name(splitName[1]);
       else continue;
     }
     var tr = document.createElement('tr');
@@ -787,7 +791,7 @@ function count_tab_verbs(cat) {
     if (!verbs[i][1] || !name) continue;
     if (split_admin_tabs && name.lastIndexOf('.') != -1) {
       var splitName = name.split('.');
-      if (splitName[0] === 'Admin') name = splitName[1];
+      if (splitName[0] === 'Admin') name = admin_split_name(splitName[1]);
     }
     if (
       name.lastIndexOf(cat, 0) != -1 &&
@@ -872,7 +876,7 @@ function draw_verbs(cat) {
   sortVerbs();
   if (split_admin_tabs && cat.lastIndexOf('.') != -1) {
     var splitName = cat.split('.');
-    if (splitName[0] === 'Admin') cat = splitName[1];
+    if (splitName[0] === 'Admin') cat = admin_split_name(splitName[1]);
   }
   verbs.reverse(); // sort verbs backwards before we draw
   for (var i = 0; i < verbs.length; ++i) {
@@ -880,7 +884,7 @@ function draw_verbs(cat) {
     var name = part[0];
     if (split_admin_tabs && name.lastIndexOf('.') != -1) {
       var splitName = name.split('.');
-      if (splitName[0] === 'Admin') name = splitName[1];
+      if (splitName[0] === 'Admin') name = admin_split_name(splitName[1]);
     }
     var command = part[1];
 
@@ -1061,7 +1065,7 @@ function add_verb_list(payload) {
     var category = part[0];
     if (category.indexOf('.') != -1) {
       var splitName = category.split('.');
-      if (split_admin_tabs && splitName[0] === 'Admin') category = splitName[1];
+      if (split_admin_tabs && splitName[0] === 'Admin') category = admin_split_name(splitName[1]);
       else category = splitName[0];
     }
     if (findVerbindex(part[1], verbs)) continue;
@@ -1255,9 +1259,8 @@ Byond.subscribeTo('update_split_admin_tabs', (status) => {
 
   if (split_admin_tabs !== status) {
     if (split_admin_tabs === true) {
-      removeStatusTab('Events');
-      removeStatusTab('Fun');
-      removeStatusTab('Game');
+      removeStatusTab('Special');
+      removeStatusTab('Admin Prefs');
     }
     update_verbs();
   }
