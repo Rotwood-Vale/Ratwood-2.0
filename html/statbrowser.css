@@ -14,31 +14,32 @@
 	--tab-font: "Blackmoor LET", "Palatino Linotype", Palatino, Georgia, serif;
 	--bg-base: #080808;
 	--bg-panel: #111111;
-	--text: #d6dbd5;
-	--text-muted: #8e949a;
-	--accent: #dfe6ed;
-	--tooltip-border: #8a9096;
+	--text: #b3aba4;
+	--text-muted: #857e78;
+	--accent: #f2ebe3;
+	--tooltip-border: #978d84;
 	--line-border: rgba(255, 255, 255, 0.08);
 	--rule: rgba(255, 255, 255, 0.32);
 
-	--tab-grad: linear-gradient(180deg, #1f1f1f 0%, #151515 55%, #0b0b0b 100%);
-	--tab-border: #686868 #242424 #0d0d0d #4d4d4d;
+	--tab-grad: linear-gradient(180deg, #201e1c 0%, #161513 55%, #0c0b09 100%);
+	--tab-border: #6c6763 #252321 #0d0c0b #504c49;
 	--tab-hover-grad: linear-gradient(
 		180deg,
-		#2c2c2c 0%,
-		#1f1f1f 52%,
-		#111111 100%
+		#2e2b28 0%,
+		#201e1c 52%,
+		#12110f 100%
 	);
-	--tab-hover-border: #9a9a9a #3a3a3a #161616 #7a7a7a;
-	--tab-active-grad: linear-gradient(180deg, #3c3c3c 0%, #2e2e2e 100%);
-	--tab-active-border: #c8d0d8 #50565c #2e3236 #a8b0b8;
-	--tab-active-text: #ffffff;
-	--emote-star-active: #e8eef4;
+	--tab-hover-border: #a09a94 #3c3835 #171514 #7e7975;
+	--tab-active-grad: linear-gradient(180deg, #3f3b37 0%, #312e2b 100%);
+	--tab-active-border: #d8cec3 #5c544c #36302a #b8ada1;
+	--tab-active-text: #fffaf3;
+	--emote-star-active: #f2ebe3;
 	--tab-inset:
 		inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.78);
 	--text-shadow: 0 1px 0 #000, 0 0 4px rgba(0, 0, 0, 0.35);
 
-	--link: #ffffff;
+	--link: #ebe3da;
+	--link-hover: #fffaf3;
 	--scrollbar-base: #111111;
 	--scrollbar-thumb: #424242;
 
@@ -82,6 +83,7 @@
 	--text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
 
 	--link: #c8a050;
+	--link-hover: #e0bc68;
 	--scrollbar-base: #332a1e;
 	--scrollbar-thumb: rgba(160, 130, 80, 0.45);
 
@@ -122,7 +124,7 @@ a {
 }
 
 a:hover {
-	color: var(--accent);
+	color: var(--link-hover);
 	text-decoration: underline;
 }
 
@@ -188,14 +190,14 @@ img {
 	border-radius: 0;
 	background: var(--tab-grad);
 	box-shadow: var(--tab-inset);
-	color: var(--text);
+	color: var(--link);
 	text-shadow: var(--text-shadow);
 }
 
 .button:hover {
 	background: var(--tab-hover-grad);
 	border-color: var(--tab-hover-border);
-	color: var(--text);
+	color: var(--link-hover);
 }
 
 .button.active {
@@ -355,26 +357,25 @@ img {
 	font-size: 1em;
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--tab-border);
+	border-color: transparent;
 	border-radius: 0;
-	background: var(--tab-grad);
-	box-shadow: var(--tab-inset);
-	color: var(--text);
+	background: transparent;
+	box-shadow: none;
+	color: var(--link);
 	font-family: var(--font);
 	letter-spacing: 0.03em;
 	text-shadow: var(--text-shadow);
 }
 
 .grid-item.unread .grid-item-text {
-	color: var(--accent);
-	border-color: var(--accent);
+	color: var(--link-hover);
+	text-decoration: underline;
 }
 
 .grid-item:hover .grid-item-text,
 .grid-item:active .grid-item-text {
-	background: var(--tab-hover-grad);
-	border-color: var(--tab-hover-border);
-	color: var(--text);
+	color: var(--link-hover);
+	text-decoration: underline;
 	z-index: 1;
 }
 
