@@ -393,7 +393,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/verb/html_chat()
 	set name = "{Old Chat}"
-	set category = "Preferences.Options"
 	set hidden = FALSE
 
 	to_chat(src, "Going back to old chat.")
