@@ -138,7 +138,7 @@
 			return 0
 	if(!swim_skill)
 		return 0 // no stam cost
-	if(swimmer.is_floor_hazard_immune())
+	if(swimmer.path_cached_floor_hazard_immune())
 		return 0 // floating!
 	if(swimdir && travel_dir && travel_dir == dir)
 		return 0 // going with the flow
@@ -147,7 +147,7 @@
 	if(!ishuman(swimmer))
 		return 0
 	var/mob/living/carbon/human/human_swimmer = swimmer
-	var/ac = human_swimmer.highest_ac_worn(check_hands = TRUE)
+	var/ac = human_swimmer.path_cached_highest_ac_worn(check_hands = TRUE)
 	var/xpmod = BASE_XP_GAIN
 	var/base_drain = BASE_STAM_DRAIN
 
@@ -160,11 +160,11 @@
 			base_drain = MEDIUM_ARMOR_PENALTY
 
 	var/abyssor_swim_bonus = HAS_TRAIT(human_swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0
-	var/swimming_skill_level = human_swimmer.get_skill_level(/datum/skill/misc/swimming)
+	var/swimming_skill_level = human_swimmer.path_cached_skill_level(/datum/skill/misc/swimming)
 	. = max(base_drain - (swimming_skill_level * STAM_PER_LEVEL) - abyssor_swim_bonus, MIN_STAM_DRAIN)
-	if(human_swimmer.mind)
+	if(human_swimmer.mind && !human_swimmer.get_path_cost_cache())
 		human_swimmer.mind.add_sleep_experience(/datum/skill/misc/swimming, human_swimmer.STAINT * xpmod)
-	if(!human_swimmer.check_armor_skill())
+	if(!human_swimmer.path_cached_armor_skill())
 		. += UNSKILLED_ARMOR_PENALTY
 	if(.) // this check is expensive so we only run it if we do expect to use stamina
 		if(platform_atom_count > 0)
@@ -316,7 +316,7 @@
 				if(istype(src,/turf/open/water/sewer) || istype(src,/turf/open/water/swamp) || istype(src, /turf/open/water/sewer))
 					if (istype(src, /turf/open/water/sewer))
 						user.add_stress(/datum/stressevent/sewertouched)
-					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE)) // cleaning yourself in nasty water is a wonderful way to get leeches.
+					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE) && !HAS_TRAIT(L,TRAIT_BOGWALKER)) // cleaning yourself in nasty water is a wonderful way to get leeches.
 						if (prob(20)) // 1 in 5 chance of getting leeched if you wash up in gross water.
 							var/list/zones = list(BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_NECK, BODY_ZONE_HEAD)
 							var/zone = pick(zones)
@@ -406,7 +406,7 @@
 	var/returned = slowdown
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		var/ac = H.highest_ac_worn()
+		var/ac = H.path_cached_highest_ac_worn()
 		switch(ac)
 			if(ARMOR_CLASS_HEAVY)
 				returned += 1.5
@@ -416,9 +416,6 @@
 			returned -= 1
 	return max(returned, 0.5)
 
-//turf/open/water/Initialize()
-//	dir = pick(NORTH,SOUTH,WEST,EAST)
-//	. = ..()
 
 
 /turf/open/water/bath
@@ -508,7 +505,7 @@
 
 /turf/open/water/swamp/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
-	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE))
+	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return
 	if(isliving(AM) && !AM.throwing)
 		if(ishuman(AM))
@@ -548,7 +545,7 @@
 
 /turf/open/water/swamp/deep/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
-	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE))
+	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE) || HAS_TRAIT(AM, TRAIT_BOGWALKER))
 		return
 	if(isliving(AM) && !AM.throwing)
 		if(ishuman(AM))
@@ -602,6 +599,8 @@
 	wash_in = TRUE
 	swim_skill = TRUE
 	swimdir = TRUE
+	/// Whether this turf is registered as a river ambience seed
+	var/river_fill_source = FALSE
 
 /turf/open/water/river/muddy
 	water_color = "#705a43"
@@ -634,7 +633,12 @@
 
 /turf/open/water/river/Initialize(mapload)
 	icon_state = "rock"
-	.  = ..()
+	. = ..()
+	// Scenery water can opt out by area. Other water types do not seed this fill
+	var/area/our_area = loc
+	if(our_area?.river_ambience)
+		river_fill_source = TRUE
+		SSpoint_ambience.river_fill.tile_added(src)
 
 /turf/open/water/river/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
@@ -646,7 +650,11 @@
 	var/const/DOWNSTREAM_BONUS = -2 //Ratwood edit, Azure: -1
 	var/const/SIDESTREAM_PENALTY = 1 //Ratwood edit, Azure: 2
 	. = ..()
-	if(traverser.is_floor_hazard_immune())
+	if(isliving(traverser))
+		var/mob/living/living_traverser = traverser
+		if(living_traverser.path_cached_floor_hazard_immune())
+			return
+	else if(traverser.is_floor_hazard_immune())
 		return
 	if(platform_atom_count > 0)
 		return

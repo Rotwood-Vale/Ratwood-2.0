@@ -391,6 +391,12 @@ h2.alert {
   color: #bb4e28;
   font-size: 75%;
 }
+
+.warningbig {
+	color: #ad1f1a;
+	font-size: 110%;
+}
+
 .taunt {
   color: #e78718;
 }
@@ -737,14 +743,57 @@ h2.alert {
   font-family: 'Courier New', cursive, sans-serif;
   font-style: italic;
 }
+
 .hypnophrase {
-  color: #3bb5d3;
+  color: hsl(0, 0%, 12.5%);
   font-weight: bold;
   animation: hypnocolor 1500ms infinite;
+  animation-direction: alternate;
 }
+
+@keyframes hypnocolor {
+  0% {
+    color: hsl(0, 0%, 12.5%);
+  }
+
+  25% {
+    color: hsl(265.8, 97.7%, 34.1%);
+  }
+
+  50% {
+    color: hsl(272, 86.3%, 60%);
+  }
+
+  75% {
+    color: hsl(266.2, 69.6%, 36.1%);
+  }
+
+  100% {
+    color: hsl(191.9, 83.4%, 71.6%);
+  }
+}
+
 .pulsedeath {
   color: #dd0000;
   animation: deathcolor 1500ms infinite;
+}
+
+@keyframes deathcolor {
+  0% {
+    color: #cc0f0f;
+  }
+  25% {
+    color: #ff0000;
+  }
+  50% {
+    color: #cc0f0f;
+  }
+  75% {
+    color: #ff0000;
+  }
+  100% {
+    color: #cc0f0f;
+  }
 }
 
 .phobia {
@@ -838,24 +887,6 @@ h2.alert {
   font-size: 75%;
 }
 
-@keyframes deathcolor {
-  0% {
-    color: #cc0f0f;
-  }
-  25% {
-    color: #ff0000;
-  }
-  50% {
-    color: #cc0f0f;
-  }
-  75% {
-    color: #ff0000;
-  }
-  100% {
-    color: #cc0f0f;
-  }
-}
-
 .connectionClosed,
 .fatalError {
   background: red;
@@ -884,12 +915,11 @@ h2.alert {
   padding: 0;
 }
 
+// $chat-size in CharacterGallery.scss previews this size
 .chat_headshot {
   position: relative;
-  width:  min(100px, 100%);
-  height: min(100px, 100%);
-  max-width: 100px;
-  max-height: 100px;
+  width: min(125px, 100%);
+  max-width: 125px;
   display: inline-block;
 }
 
@@ -900,9 +930,38 @@ h2.alert {
   transition: transform 0.35s ease;
   transform-origin: top left;
   will-change: transform;
+  pointer-events: none;
+  user-select: none;
 }
 
-.chat_headshot:hover img {
+.chat_headshot > img {
+  height: auto;
+  max-height: 125px;
+}
+
+// The hover scales this box rather than the img inside it. The box crops its picture with overflow hidden, so
+// scaling the img would only zoom further into the crop instead of enlarging the headshot
+.chat_headshot_frame {
+  position: relative;
+  width: 100%;
+  // The chat line has no fixed height for a percentage to resolve against
+  aspect-ratio: 1;
+  overflow: hidden;
+  transition: transform 0.35s ease;
+  transform-origin: top left;
+  will-change: transform;
+  // As with the unframed picture, only the 125 px box keeps the hover, not the enlarged frame
+  pointer-events: none;
+}
+
+// Undoes the will-change: transform that .chat_headshot img sets. Only .chat_headshot_frame scales on hover, so
+// without this each framed headshot in chat holds a compositing layer for a picture that never moves
+.chat_headshot_frame img {
+  will-change: auto;
+}
+
+.chat_headshot:hover > img,
+.chat_headshot:hover .chat_headshot_frame {
   transform: scale(2.5);
   z-index: 100;
   border-radius: 2px;

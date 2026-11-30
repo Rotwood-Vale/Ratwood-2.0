@@ -153,6 +153,8 @@
 				used = 'sound/vo/moth/mothchitter.ogg'
 			if("flutter")
 				used = 'sound/vo/moth/moth_flutter.ogg'
+			if("msqueak")
+				used = 'sound/vo/moth/moth_squeak.ogg'
 			if("strain")
 				used = 'sound/vo/female/gen/strain.ogg'
 			if("moan")
@@ -188,4 +190,7 @@
 			//jokes on YOU, I'm adding the yeen cackle!
 			if("ycackle")
 				used = list('sound/vo/mobs/hyena/cackle.ogg')
+			if("eflick")
+				used = list('sound/misc/blackbag4.ogg') // same sound
+				
 	return used

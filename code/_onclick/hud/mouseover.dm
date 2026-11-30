@@ -22,12 +22,16 @@
 
 /atom/MouseEntered(location,control,params)
 	. = ..()
-	if(!nomouseover && name && ismob(usr))
-		handle_mouseover(location, control, params)
+	if(!nomouseover && name && ismob(usr) && usr.client)
+		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
 
 /atom/MouseExited(params)
 	. = ..()
 	if(!nomouseover && ismob(usr))
+		if(usr.client)
+			var/list/pending = SSmouse_entered.hovers[usr.client]
+			if(pending && pending[1] == src)
+				SSmouse_entered.hovers[usr.client] = null
 		handle_mouseexit(params)
 
 /atom/proc/handle_mouseover(location, control, params)
@@ -201,8 +205,9 @@
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer)
 	var/mousecolor = "#c1aaaa"
-	if(voice_color && name == real_name)
-		mousecolor = "#[voice_color]"
+	if(voice_color && !HAS_TRAIT(src, TRAIT_ANONYMOUS))
+		if(name == real_name)
+			mousecolor = "#[voice_color]"
 
 	if(viewer?.client?.prefs?.show_mouseover_role && get_face_name(""))
 		var/role_text = get_mouseover_role_title()

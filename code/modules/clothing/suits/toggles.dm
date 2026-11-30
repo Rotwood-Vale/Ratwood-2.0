@@ -8,7 +8,7 @@
 
 /obj/item/clothing/attack_right(mob/user)
 	. = ..()
-	if(adjustable && loc == user)
+	if(adjustable && is_worn_or_stored_by(user))
 		AdjustClothes(user)
 	if(hoodtype)
 		ToggleHood(user)
@@ -119,6 +119,14 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
 
 /obj/item/clothing/head/hooded/Destroy()
+	// The hood is temporary, but its cosmetic attachments are not.
+	var/turf/drop_turf = get_turf(src)
+	if(drop_turf)
+		var/datum/component/storage/storage_component = GetComponent(/datum/component/storage)
+		if(storage_component)
+			for(var/obj/item/attachment in storage_component.contents())
+				storage_component.remove_from_storage(attachment, drop_turf)
+				attachment.item_flags &= ~IN_STORAGE
 	if(connected_cloak)
 		connected_cloak.RemoveHood() // Notify the linked cloak.
 		connected_cloak = null
@@ -179,7 +187,7 @@
 	usr.update_inv_wear_suit()
 	for(var/X in actions)
 		var/datum/action/A = X
-		A.UpdateButtonIcon()
+		A.build_all_button_icons()
 
 /obj/item/clothing/suit/toggle/examine(mob/user)
 	. = ..()
