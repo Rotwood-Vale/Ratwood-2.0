@@ -553,7 +553,7 @@
 	name = "blacksteeled bracers"
 	desc = "Discretion had always been the better part of valour, and nobody understands that better than the one holding an ace up their sleeve."
 	color = null
-	armor = ARMOR_MAILLE //chausses parity, unique
+	armor = ARMOR_PLATE_BSTEEL //chausses parity, unique
 	icon = 'icons/roguetown/clothing/special/hand.dmi'
 	icon_state = "bracersheath"
 
