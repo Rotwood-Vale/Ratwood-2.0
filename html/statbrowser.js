@@ -30,7 +30,30 @@ var verbSearch = '';
 var lastVerbCat = '';
 var emoteFavourites = [];
 var emoteFavouritesOnly = false;
-var emoteStarsUnlocked = false;
+var emoteStarsUnlocked = true;
+var emoteStateLoaded = false;
+
+function save_emote_state(key, value) {
+  try {
+    window.hubStorage.setItem(key, String(value));
+  } catch (e) {}
+}
+
+function load_emote_state() {
+  emoteStateLoaded = true;
+  try {
+    Promise.all([
+      window.hubStorage.getItem('statbrowser-emote-stars'),
+      window.hubStorage.getItem('statbrowser-emote-favourites-only'),
+    ])
+      .then(([stars, favouritesOnly]) => {
+        emoteStarsUnlocked = stars !== 'false';
+        emoteFavouritesOnly = favouritesOnly === 'true';
+        if (is_emote_tab(current_tab)) draw_verbs(current_tab);
+      })
+      .catch(() => {});
+  } catch (e) {}
+}
 var changelogUnread = false;
 var verbsReceived = false;
 var tickets = [];
@@ -797,6 +820,7 @@ function draw_verbs(cat) {
     verbSearch = '';
   }
   if (isEmotes) {
+    if (!emoteStateLoaded) load_emote_state();
     var toolbar = document.createElement('div');
     toolbar.className = 'emote-toolbar';
     var toggle = document.createElement('div');
@@ -813,6 +837,7 @@ function draw_verbs(cat) {
       pageButton.textContent = pages[p][0];
       pageButton.onclick = ((onlyFavourites) => () => {
         emoteFavouritesOnly = onlyFavourites;
+        save_emote_state('statbrowser-emote-favourites-only', onlyFavourites);
         draw_verbs(current_tab);
       })(pages[p][1]);
       toggle.appendChild(pageButton);
@@ -829,6 +854,7 @@ function draw_verbs(cat) {
     lockButton.appendChild(lockIcon);
     lockButton.onclick = () => {
       emoteStarsUnlocked = !emoteStarsUnlocked;
+      save_emote_state('statbrowser-emote-stars', emoteStarsUnlocked);
       draw_verbs(current_tab);
     };
     toggle.appendChild(lockButton);
