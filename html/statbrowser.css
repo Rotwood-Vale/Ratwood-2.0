@@ -238,9 +238,8 @@ img {
 }
 
 .statcontent table > div {
-	padding: 1px 0;
-	border-bottom: 1px solid var(--line-border);
-	line-height: 1.2;
+	padding: 0.1em 0;
+	line-height: 1.4;
 }
 
 .mcstatcontent {
