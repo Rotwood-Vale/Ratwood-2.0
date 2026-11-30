@@ -28,6 +28,7 @@ export const FONTS_DISABLED = 'Default';
 
 export const FONTS = [
   FONTS_DISABLED,
+  'Mookmania',
   'Verdana',
   'Arial',
   'Arial Black',
