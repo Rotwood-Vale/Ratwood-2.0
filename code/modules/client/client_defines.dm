@@ -161,6 +161,7 @@
 	var/datum/tgui_window/stat_panel
 
 	var/listedturf_sig
+	var/list/listedturf_looks
 	var/listedturf_dirty = FALSE
 	var/list/listedturf_appearances
 
