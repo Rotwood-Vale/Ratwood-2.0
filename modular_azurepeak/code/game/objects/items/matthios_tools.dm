@@ -741,7 +741,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	aura_color = "#ffe761"
 
 /obj/item/clothing/gloves/roguetown/fingerless_leather/muffle_matthios
-	name = "gilded fingerless gloves"
+	name = "fingerless gloves"
 	desc = "Gilded gloves that help their wearer work unseen."
 	sewrepair = TRUE
 	armor = ARMOR_LEATHER
@@ -758,7 +758,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	REMOVE_TRAIT(user, TRAIT_SILENT_LOCKPICK, "matthios_tools")
 
 /obj/item/clothing/shoes/roguetown/boots/muffle_matthios
-	name = "gilded leather boots"
+	name = "leather boots"
 	desc = "Gilded boots that muffle their wearer's steps."
 	sewrepair = TRUE
 	armor = ARMOR_LEATHER
