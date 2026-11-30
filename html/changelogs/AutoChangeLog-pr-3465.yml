@@ -1,4 +1,0 @@
-author: "Useroth"
-delete-after: True
-changes:
-  - bugfix: "certain characters now render correctly in the mouserover text and item description tooltips"
