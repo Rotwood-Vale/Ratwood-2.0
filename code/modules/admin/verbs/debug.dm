@@ -1573,3 +1573,11 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		return
 	if(alert(usr, "Are you absolutely sure you want to reload the configuration from the default path on the disk, wiping any in-round modificatoins?", "Really reset?", "No", "Yes") == "Yes")
 		config.admin_reload()
+
+/client/proc/debug_statpanel()
+	set name = "Debug Stat Panel"
+	set desc = "Toggles local debug of the stat panel"
+	set category = "Debug"
+	if(!check_rights(R_DEBUG))
+		return
+	stat_panel.send_message("create_debug")
