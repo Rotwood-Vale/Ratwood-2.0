@@ -39,6 +39,15 @@ var imageRetryDelay = 500;
 var imageRetryLimit = 50;
 var menu = document.getElementById('menu');
 var statcontentdiv = document.getElementById('statcontent');
+statcontentdiv.addEventListener('mouseover', (e) => {
+  var item = e.target.closest && e.target.closest('.grid-item');
+  if (!item) return;
+  var text = item.querySelector('.grid-item-text');
+  item.classList.toggle(
+    'truncated',
+    !!text && text.scrollWidth > text.clientWidth,
+  );
+});
 var storedimages = [];
 var split_admin_tabs = false;
 //The 'default' tab that everyone should have, that we swap to if the tab you're on is deleted or anything similar.

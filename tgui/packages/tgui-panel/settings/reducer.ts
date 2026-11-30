@@ -40,7 +40,7 @@ const initialState = {
   },
   initialized: false,
   statLinked: false,
-  statFontSize: 13,
+  statFontSize: 16,
   statTabFontSize: 27,
   statTabsStyle: 'default',
 } as const;
@@ -62,7 +62,7 @@ export function settingsReducer(
       {
         if (payload && (payload.version || 0) < 2) {
           payload.statLinked = false;
-          payload.statFontSize = 13;
+          payload.statFontSize = 16;
           payload.version = 2;
         }
         // Validate version and/or migrate state

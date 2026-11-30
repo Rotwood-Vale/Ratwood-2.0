@@ -101,7 +101,7 @@ body {
 }
 
 html {
-	font-size: 13px;
+	font-size: 16px;
 }
 
 body {
@@ -126,11 +126,11 @@ a:hover {
 }
 
 h3 {
-	margin: 0.923rem 0 0.462rem;
-	padding: 0 0 0.308rem;
+	margin: 0.75rem 0 0.375rem;
+	padding: 0 0 0.25rem;
 	border-bottom: 1px solid var(--rule);
 	color: var(--text);
-	font-size: 1.077rem;
+	font-size: 1.125rem;
 	font-weight: bold;
 	letter-spacing: 0.03em;
 }
@@ -175,10 +175,10 @@ img {
 	-ms-user-select: none; /* Remove after Byond 516 */
 	text-align: center;
 	font-family: var(--tab-font);
-	font-size: var(--tab-font-size, 2.051rem);
+	font-size: var(--tab-font-size, 1.667rem);
 	letter-spacing: 0.03em;
 	min-width: 3.2em;
-	margin: 0 0.154rem;
+	margin: 0 0.125rem;
 	padding: 0.075em 0.225em 0.0375em;
 	line-height: 1;
 	border-width: 1px;
@@ -211,7 +211,7 @@ img {
 	overflow-y: auto;
 	overflow-x: hidden;
 	background-color: var(--bg-base);
-	font-size: 1.231rem;
+	font-size: 1rem;
 }
 
 .statcontent table {
@@ -232,7 +232,7 @@ img {
 	overflow-x: auto;
 	white-space: pre;
 	background-color: var(--bg-base);
-	font-size: 1.231rem;
+	font-size: 1rem;
 }
 
 .mcstatcontent td {
@@ -244,7 +244,7 @@ img {
 }
 
 #under-menu {
-	height: 0.385rem;
+	height: 0.313rem;
 	border-top: 1px solid var(--rule);
 	border-bottom: 1px solid rgba(0, 0, 0, 0.75);
 	background-color: var(--bg-base);
@@ -335,7 +335,7 @@ img {
 	width: 100%;
 	margin: 1px;
 	padding: 0.2em 0.45em 0.1em;
-	font-size: 0.923rem;
+	font-size: 1rem;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
@@ -356,21 +356,21 @@ img {
 	z-index: 1;
 }
 
-.grid-item:hover::after {
+.grid-item.truncated:hover::after {
 	content: attr(data-label);
 	position: absolute;
 	left: 50%;
 	top: 100%;
-	margin-top: 0.154rem;
+	margin-top: 0.125rem;
 	transform: translateX(-50%);
 	z-index: 30;
-	padding: 0.231rem 0.538rem;
+	padding: 0.188rem 0.437rem;
 	border: 1px solid var(--accent);
 	background: var(--bg-panel);
 	color: var(--text);
 	white-space: nowrap;
 	font-family: var(--font);
-	font-size: 0.923rem;
+	font-size: 1rem;
 	letter-spacing: 0.02em;
 	text-shadow: none;
 	pointer-events: none;
@@ -408,8 +408,8 @@ img {
 .verb-search {
 	width: 100%;
 	box-sizing: border-box;
-	margin: 0 0 0.462rem;
-	padding: 0.231rem 0.538rem 0.154rem;
+	margin: 0 0 0.375rem;
+	padding: 0.188rem 0.437rem 0.125rem;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
@@ -436,9 +436,9 @@ img {
 
 .turf-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(19.231rem, 1fr));
-	font-size: 1.154rem;
-	column-gap: 0.615rem;
+	grid-template-columns: repeat(auto-fill, minmax(15.625rem, 1fr));
+	font-size: 1rem;
+	column-gap: 0.5rem;
 	width: 100%;
 }
 
@@ -446,8 +446,8 @@ img {
 	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 0.308rem;
-	padding: 1px 0.231rem;
+	gap: 0.25rem;
+	padding: 1px 0.188rem;
 	border-bottom: 0;
 	line-height: 1.1;
 	cursor: pointer;
@@ -459,8 +459,8 @@ img {
 	left: 0;
 	top: 100%;
 	z-index: 100;
-	max-width: 24.615rem;
-	padding: 0.154rem 0.462rem;
+	max-width: 20rem;
+	padding: 0.125rem 0.375rem;
 	background: var(--bg-panel);
 	color: var(--text);
 	border: 1px solid var(--accent);
@@ -477,14 +477,14 @@ img {
 
 .turf-icon {
 	flex: 0 0 auto;
-	width: 1.538rem;
-	height: 1.538rem;
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 .turf-name {
 	flex: 1;
 	min-width: 0;
-	font-size: 1.231rem;
+	font-size: 1rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -542,7 +542,7 @@ img {
 	margin: 1px 1px 1px 0;
 	padding: 0 0.3em;
 	font: inherit;
-	font-size: 0.923rem;
+	font-size: 0.875rem;
 	cursor: pointer;
 	color: var(--text-muted);
 	border-width: 1px;
