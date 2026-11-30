@@ -317,6 +317,7 @@ img {
 
 .grid-item {
 	display: inline-flex;
+	font-size: var(--verb-font-size, 1rem);
 	position: relative;
 	user-select: none;
 	-ms-user-select: none; /* Remove after Byond 516 */
@@ -335,7 +336,7 @@ img {
 	width: 100%;
 	margin: 1px;
 	padding: 0.2em 0.45em 0.1em;
-	font-size: 1rem;
+	font-size: 1em;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
@@ -370,7 +371,7 @@ img {
 	color: var(--text);
 	white-space: nowrap;
 	font-family: var(--font);
-	font-size: 1rem;
+	font-size: 1em;
 	letter-spacing: 0.02em;
 	text-shadow: none;
 	pointer-events: none;
@@ -542,7 +543,7 @@ img {
 	margin: 1px 1px 1px 0;
 	padding: 0 0.3em;
 	font: inherit;
-	font-size: 0.875rem;
+	font-size: 0.875em;
 	cursor: pointer;
 	color: var(--text-muted);
 	border-width: 1px;

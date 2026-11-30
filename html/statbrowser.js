@@ -884,6 +884,10 @@ function set_tab_font_size(size) {
   document.documentElement.style.setProperty('--tab-font-size', size);
 }
 
+function set_verb_font_size(size) {
+  document.documentElement.style.setProperty('--verb-font-size', size);
+}
+
 function set_tabs_style(style) {
   if (style == 'default') {
     menu.classList.add('menu-wrap');

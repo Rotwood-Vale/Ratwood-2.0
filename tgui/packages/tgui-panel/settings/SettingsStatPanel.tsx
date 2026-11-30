@@ -19,8 +19,13 @@ const LinkedToChat = () => (
 );
 
 export function SettingsStatPanel(props) {
-  const { statLinked, statFontSize, statTabFontSize, statTabsStyle } =
-    useSelector(selectSettings);
+  const {
+    statLinked,
+    statFontSize,
+    statTabFontSize,
+    statVerbFontSize,
+    statTabsStyle,
+  } = useSelector(selectSettings);
   const dispatch = useDispatch();
 
   return (
@@ -75,6 +80,21 @@ export function SettingsStatPanel(props) {
                 format={(value) => toFixed(value)}
                 onChange={(e, value) =>
                   dispatch(updateSettings({ statTabFontSize: value }))
+                }
+              />
+            </LabeledList.Item>
+            <LabeledList.Item label="Verb font size">
+              <Slider
+                width="100%"
+                step={1}
+                stepPixelSize={10}
+                minValue={8}
+                maxValue={32}
+                value={statVerbFontSize}
+                unit="px"
+                format={(value) => toFixed(value)}
+                onChange={(e, value) =>
+                  dispatch(updateSettings({ statVerbFontSize: value }))
                 }
               />
             </LabeledList.Item>
