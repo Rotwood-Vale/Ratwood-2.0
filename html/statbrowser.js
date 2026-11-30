@@ -30,6 +30,7 @@ var verbSearch = '';
 var lastVerbCat = '';
 var emoteFavourites = [];
 var emoteFavouritesOnly = false;
+var emoteStarsUnlocked = false;
 var changelogUnread = false;
 var verbsReceived = false;
 var tickets = [];
@@ -816,6 +817,21 @@ function draw_verbs(cat) {
       })(pages[p][1]);
       toggle.appendChild(pageButton);
     }
+    var lockButton = document.createElement('button');
+    lockButton.type = 'button';
+    lockButton.className =
+      'grid-item-text emote-lock' + (emoteStarsUnlocked ? ' active' : '');
+    lockButton.title = emoteStarsUnlocked
+      ? 'Hide favourite buttons'
+      : 'Show favourite buttons';
+    var lockIcon = document.createElement('i');
+    lockIcon.className = emoteStarsUnlocked ? 'fas fa-lock-open' : 'fas fa-lock';
+    lockButton.appendChild(lockIcon);
+    lockButton.onclick = () => {
+      emoteStarsUnlocked = !emoteStarsUnlocked;
+      draw_verbs(current_tab);
+    };
+    toggle.appendChild(lockButton);
     toolbar.appendChild(toggle);
     if (showSearch) {
       toolbar.appendChild(verbSearchBox);
@@ -901,6 +917,7 @@ function make_emote_cell(command) {
   a.textContent = command;
   a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
   cell.appendChild(a);
+  if (!emoteStarsUnlocked) return cell;
   var star = document.createElement('button');
   star.type = 'button';
   star.className = 'emote-star' + (favourite ? ' active' : '');

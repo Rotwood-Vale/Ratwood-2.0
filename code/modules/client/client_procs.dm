@@ -460,7 +460,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	// Initialize stat panel
 	stat_panel.initialize(
-		assets = list(get_asset_datum(/datum/asset/simple/roguefonts)),
+		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
 		inline_html = file("html/statbrowser.html"),
 		inline_js = file("html/statbrowser.js"),
 		inline_css = file("html/statbrowser.css"),
