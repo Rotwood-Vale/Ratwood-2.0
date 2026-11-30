@@ -698,6 +698,25 @@ function make_verb_onclick(command) {
   };
 }
 
+function count_tab_verbs(cat) {
+  var count = 0;
+  for (var i = 0; i < verbs.length; i++) {
+    var name = verbs[i][0];
+    if (!verbs[i][1] || !name) continue;
+    if (split_admin_tabs && name.lastIndexOf('.') != -1) {
+      var splitName = name.split('.');
+      if (splitName[0] === 'Admin') name = splitName[1];
+    }
+    if (
+      name.lastIndexOf(cat, 0) != -1 &&
+      (name.length == cat.length || name.charAt(cat.length) == '.')
+    ) {
+      count++;
+    }
+  }
+  return count;
+}
+
 function draw_verbs(cat) {
   statcontentdiv.textContent = '';
   if (cat != lastVerbCat) {
@@ -714,10 +733,13 @@ function draw_verbs(cat) {
     filterVerbs();
   };
   var isEmotes = is_emote_tab(cat);
+  var showSearch = count_tab_verbs(cat) >= 20;
+  if (!showSearch) {
+    verbSearch = '';
+  }
   if (isEmotes) {
     var toolbar = document.createElement('div');
     toolbar.className = 'emote-toolbar';
-    toolbar.appendChild(verbSearchBox);
     var toggle = document.createElement('div');
     toggle.className = 'emote-page-toggle';
     var pages = [
@@ -737,8 +759,11 @@ function draw_verbs(cat) {
       toggle.appendChild(pageButton);
     }
     toolbar.appendChild(toggle);
+    if (showSearch) {
+      toolbar.appendChild(verbSearchBox);
+    }
     statcontentdiv.appendChild(toolbar);
-  } else {
+  } else if (showSearch) {
     statcontentdiv.appendChild(verbSearchBox);
   }
   var table = document.createElement('div');
