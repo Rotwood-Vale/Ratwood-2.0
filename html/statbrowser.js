@@ -452,7 +452,7 @@ function draw_status() {
       }
       // default = interpret it as a link
     } else {
-      div.textContent = base;
+      div.textContent = part[0];
       if (part[2]) {
         const a = document.createElement('a');
         a.href = 'byond://?' + part[2];
