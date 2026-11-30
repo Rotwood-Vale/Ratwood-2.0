@@ -319,10 +319,12 @@ SUBSYSTEM_DEF(statpanels)
 		var/appearance_key = thing.appearance
 		var/atom/movable/screen/container = LAZYACCESS(listedturf_appearances, appearance_key) || LAZYACCESS(old_appearances, appearance_key)
 		if(!container)
+			var/static/icon_serial = 0
 			container = mob?.send_appearance(copy_appearance_filter_overlays(appearance_key), 0)
+			container?.name = "[++icon_serial]"
 		if(container)
 			LAZYSET(listedturf_appearances, appearance_key, container)
-			return "\ref[container]"
+			return "\ref[container]?v=[container.name]"
 	return "\ref[thing.icon]?state=[thing.icon_state]&dir=[thing.dir]"
 
 /client/proc/clear_listedturf_appearances()
