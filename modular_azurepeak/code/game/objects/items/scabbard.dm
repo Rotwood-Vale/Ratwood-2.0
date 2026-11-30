@@ -48,12 +48,11 @@
 
 /obj/item/rogueweapon/scabbard/ComponentInitialize()
 	. = ..()
-	hol_comp = AddComponent(holster_type, valid_blade, valid_blades, invalid_blades, sheathe_time, locked_sheath, hidden_blade)
+	hol_comp = AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null), sheathe_time, locked_sheath, hidden_blade)
 
 /obj/item/rogueweapon/scabbard/Destroy()
 	hol_comp = null
 	return ..()
-	hol_comp = AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null))
 
 /obj/item/rogueweapon/scabbard/attack_obj(obj/O, mob/living/user)
 	return FALSE
@@ -73,7 +72,6 @@
 /obj/item/rogueweapon/scabbard/attack_hand(mob/user)
 	if(hol_comp.sheathed && !hol_comp.locked_sheath)
 		return hol_comp.puke_sword(user)
-
 	..()
 
 
