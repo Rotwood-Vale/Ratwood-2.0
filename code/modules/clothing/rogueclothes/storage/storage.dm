@@ -29,9 +29,9 @@
 		var/obj/item/rogueweapon/huntingknife/K = W
 		if(K.sheathe_icon)
 			for(var/obj/item/rogueweapon/scabbard/sheath/sheath in contents)
-				var/datum/component/holster/HC = sheath.GetComponent(/datum/component/holster)
-				if(HC && !HC.sheathed) // if no weapon in there
-					if(HC.eat_sword(user, K))
+				var/datum/component/holster/hol_comp = sheath.hol_comp
+				if(hol_comp && !hol_comp.sheathed) // if no weapon in there
+					if(hol_comp.eat_sword(user, K))
 						user.visible_message(
 							span_notice("[user] slips [W] into [src]'s sheath."),
 							span_notice("I slip [W] into [src]'s sheath.")
