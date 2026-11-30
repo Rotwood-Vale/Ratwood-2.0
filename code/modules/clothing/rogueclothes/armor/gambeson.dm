@@ -360,7 +360,7 @@
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/arbiter
 	name = "arbiter vestments"
-	desc = "Sturdy leather, fine silks and ornaments of gold. Opulent and imperial, for any one who must say <i>\"I am in charge.\"</i> holds no power at all."
+	desc = "Sturdy leather, fine silks and ornaments of gold. Opulent and imperial, for anyone who must say <i>\"I am in charge.\"</i> holds no power at all."
 	icon = 'icons/roguetown/clothing/special/hand.dmi'
 	icon_state = "handgambeson"
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/hand.dmi'
