@@ -852,7 +852,7 @@ function set_theme(which) {
 }
 
 function set_font_size(size) {
-  document.body.style.setProperty('font-size', size);
+  document.documentElement.style.setProperty('font-size', size);
 }
 
 function set_tabs_style(style) {

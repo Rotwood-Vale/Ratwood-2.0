@@ -21,7 +21,7 @@ import { createDefaultHighlightSetting } from './model';
 const defaultHighlightSetting = createDefaultHighlightSetting();
 
 const initialState = {
-  version: 1,
+  version: 2,
   fontSize: 19,
   fontFamily: FONTS[0],
   lineHeight: 1.2,
@@ -39,8 +39,8 @@ const initialState = {
     activeTab: SETTINGS_TABS[0].id,
   },
   initialized: false,
-  statLinked: true,
-  statFontSize: 12,
+  statLinked: false,
+  statFontSize: 13,
   statTabsStyle: 'default',
 } as const;
 
@@ -59,6 +59,11 @@ export function settingsReducer(
 
     case loadSettings.type: {
       {
+        if (payload && (payload.version || 0) < 2) {
+          payload.statLinked = false;
+          payload.statFontSize = 13;
+          payload.version = 2;
+        }
         // Validate version and/or migrate state
         if (!payload?.version) {
           const nextState = {

@@ -88,9 +88,13 @@ body {
 	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-base);
 }
 
+html {
+	font-size: 13px;
+}
+
 body {
 	font-family: var(--font);
-	font-size: 13px;
+	font-size: 1rem;
 	letter-spacing: 0.02em;
 	margin: 0 !important;
 	padding: 0 !important;
@@ -110,11 +114,11 @@ a:hover {
 }
 
 h3 {
-	margin: 12px 0 6px;
-	padding: 0 0 4px;
+	margin: 0.923rem 0 0.462rem;
+	padding: 0 0 0.308rem;
 	border-bottom: 1px solid var(--rule);
 	color: var(--text);
-	font-size: 14px;
+	font-size: 1.077rem;
 	font-weight: bold;
 	letter-spacing: 0.03em;
 }
@@ -159,10 +163,10 @@ img {
 	-ms-user-select: none; /* Remove after Byond 516 */
 	text-align: center;
 	font-family: var(--font);
-	font-size: 13px;
+	font-size: 1rem;
 	letter-spacing: 0.03em;
 	min-width: 3.2em;
-	margin: 0 2px;
+	margin: 0 0.154rem;
 	padding: 0.4em 0.7em 0.3em;
 	border-width: 1px;
 	border-style: solid;
@@ -194,7 +198,7 @@ img {
 	overflow-y: auto;
 	overflow-x: hidden;
 	background-color: var(--bg-base);
-	font-size: 16px;
+	font-size: 1.231rem;
 }
 
 .statcontent table {
@@ -215,7 +219,7 @@ img {
 	overflow-x: auto;
 	white-space: pre;
 	background-color: var(--bg-base);
-	font-size: 16px;
+	font-size: 1.231rem;
 }
 
 .mcstatcontent td {
@@ -227,7 +231,7 @@ img {
 }
 
 #under-menu {
-	height: 5px;
+	height: 0.385rem;
 	border-top: 1px solid var(--rule);
 	border-bottom: 1px solid rgba(0, 0, 0, 0.75);
 	background-color: var(--bg-base);
@@ -318,7 +322,7 @@ img {
 	width: 100%;
 	margin: 1px;
 	padding: 0.2em 0.45em 0.1em;
-	font-size: 12px;
+	font-size: 0.923rem;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
@@ -344,16 +348,16 @@ img {
 	position: absolute;
 	left: 50%;
 	top: 100%;
-	margin-top: 2px;
+	margin-top: 0.154rem;
 	transform: translateX(-50%);
 	z-index: 30;
-	padding: 3px 7px;
+	padding: 0.231rem 0.538rem;
 	border: 1px solid var(--accent);
 	background: var(--bg-panel);
 	color: var(--text);
 	white-space: nowrap;
 	font-family: var(--font);
-	font-size: 12px;
+	font-size: 0.923rem;
 	letter-spacing: 0.02em;
 	text-shadow: none;
 	pointer-events: none;
@@ -391,8 +395,8 @@ img {
 .verb-search {
 	width: 100%;
 	box-sizing: border-box;
-	margin: 0 0 6px;
-	padding: 3px 7px 2px;
+	margin: 0 0 0.462rem;
+	padding: 0.231rem 0.538rem 0.154rem;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
@@ -401,7 +405,7 @@ img {
 	box-shadow: var(--tab-inset);
 	color: var(--text);
 	font-family: var(--font);
-	font-size: 13px;
+	font-size: 1rem;
 	letter-spacing: 0.05em;
 	text-shadow: var(--text-shadow);
 	outline: none;
@@ -419,9 +423,9 @@ img {
 
 .turf-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-	font-size: 15px;
-	column-gap: 8px;
+	grid-template-columns: repeat(auto-fill, minmax(19.231rem, 1fr));
+	font-size: 1.154rem;
+	column-gap: 0.615rem;
 	width: 100%;
 }
 
@@ -429,8 +433,8 @@ img {
 	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	padding: 1px 3px;
+	gap: 0.308rem;
+	padding: 1px 0.231rem;
 	border-bottom: 0;
 	line-height: 1.1;
 	cursor: pointer;
@@ -442,8 +446,8 @@ img {
 	left: 0;
 	top: 100%;
 	z-index: 100;
-	max-width: 320px;
-	padding: 2px 6px;
+	max-width: 24.615rem;
+	padding: 0.154rem 0.462rem;
 	background: var(--bg-panel);
 	color: var(--text);
 	border: 1px solid var(--accent);
@@ -460,14 +464,14 @@ img {
 
 .turf-icon {
 	flex: 0 0 auto;
-	width: 20px;
-	height: 20px;
+	width: 1.538rem;
+	height: 1.538rem;
 }
 
 .turf-name {
 	flex: 1;
 	min-width: 0;
-	font-size: 16px;
+	font-size: 1.231rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -525,7 +529,7 @@ img {
 	margin: 1px 1px 1px 0;
 	padding: 0 0.3em;
 	font: inherit;
-	font-size: 12px;
+	font-size: 0.923rem;
 	cursor: pointer;
 	color: var(--text-muted);
 	border-width: 1px;
