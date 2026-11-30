@@ -483,6 +483,8 @@
 	if(M.attack_sound)
 		playsound(loc, M.a_intent.hitsound, 100, FALSE)
 
+	got_attacked_effects(null, M)
+
 	log_combat(M, src, "attacked")
 
 	return TRUE
