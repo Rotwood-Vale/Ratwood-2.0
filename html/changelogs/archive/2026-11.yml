@@ -697,3 +697,47 @@
       setting it to clotting range
   - qol: Cautgery surgery is now only performable if any wound on selected limb can
       be healed with it
+2026-11-29:
+  AlucardHellsingChapel:
+  - rscadd: Added Siegecrossbow and quiver of heavy bolts to Knave hordemaster
+  - rscadd: Added ferentian pilum (freeze projectile) to the Newmoon
+  - balance: Removed -2 CON from Newmoon statline
+  Ilmir037:
+  - rscadd: flick ears animations for "Fennec (Big), Fennec (Bigger), Rabbit Ears
+      (Large), Acrador (Long), Acrador (Short), Sandfox" type ears.
+  RandomGooberCoder:
+  - bugfix: Fixes broken matrix transformation with Advance! spell that caused inverted
+      spellblades
+  - bugfix: Fixes spellblade weapon recall that caused sheaths to still store the
+      recalled weapon
+  Skuyno:
+  - rscadd: "Ported Skyrat\u2019s genital sprites for supported taur bodies."
+  - rscadd: Added a Hidden option for the taur testicle sprite.
+  Slav-ie:
+  - rscadd: Added a new hairstyle called "Librarian" for humanoid characters.
+  annikaRU:
+  - rscadd: Added five new dolabra types to be smithed, that being copper, iron, steel,
+      silver and gold
+  - qol: Dolabras are now able to be smithed at an additional cost compared to visiting
+      an engineer
+  - balance: Dolabras no longer has 1200 sharpness as this was an oversight when it
+      was necessary
+  - code_imp: Take apprentice should now work as intended for engineer's allowing
+      them to grant people TRAIT_ENGINEER
+  eirenxiv:
+  - bugfix: Adds the Full chain coif and heavy leather boots to the silverface
+  ronfino:
+  - qol: You can now edit Memories. IC Tab -> Notes.
+  trueroguan:
+  - bugfix: revenant soul no longer disappears when you take your head off a second
+      time
+  - bugfix: revenant soul sprite now goes out when they die headless
+2026-11-30:
+  AlucardHellsingChapel:
+  - bugfix: fixed revenant head verbs!
+  Useroth:
+  - bugfix: certain characters now render correctly in the mouserover text and item
+      description tooltips
+  Xander3359:
+  - qol: Dust runner / Drug supply now grant their package when the cycle advances
+      rather than only after you sleep

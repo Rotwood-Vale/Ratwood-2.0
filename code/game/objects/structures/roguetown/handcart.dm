@@ -371,11 +371,11 @@
 			return
 		if(!install_upgrade(cog, upgrade_slot))
 			cog.forceMove(user.loc)
-			to_chat(user, span_warning("There is no room for another upgrade on [src]."))
+			to_chat(user, span_warning("[src] has no room for another upgrade."))
 			return
 		playsound(src, pick('sound/combat/hits/onwood/fence_hit1.ogg', 'sound/combat/hits/onwood/fence_hit2.ogg', 'sound/combat/hits/onwood/fence_hit3.ogg'), 100, FALSE)
 		shake_camera(user, 1, 1)
-		to_chat(user, span_warning("[cog] inserted!"))
+		to_chat(user, span_warning("[cog] is inserted!"))
 		return
 	if(!user.cmode)
 		if(!insertion_allowed(I))
@@ -510,7 +510,7 @@
 			display_name = "[AM.name] ([duplicate_number])"
 			duplicate_number++
 		targets[display_name] = AM
-	var/selected_name = tgui_input_list(user, "Which item you want to take out of the cart?", name, targets)
+	var/selected_name = tgui_input_list(user, "What wilt thou take?", name, targets)
 	if(!selected_name)
 		return TRUE
 	var/atom/movable/selected_item = targets[selected_name]

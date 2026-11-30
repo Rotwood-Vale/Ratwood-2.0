@@ -134,11 +134,12 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		/datum/ritual/transmutation/summonoutfit, /datum/ritual/transmutation/raiseshrine,
 		/datum/ritual/servantry/guidance,
 		/datum/ritual/servantry/sleepcurse, /datum/ritual/transmutation/silencerleech, /datum/ritual/transmutation/propaganda,
-		/datum/ritual/servantry/misfortune,
+		/datum/ritual/servantry/misfortune, /datum/ritual/servantry/offering,
 		)
 	var/zizo_points = 0
 	var/list/antag_setup_stats
 	var/antag_setup_trait
+	var/list/antag_setup_skills
 
 /datum/mind/New(key)
 	src.key = key
@@ -1238,13 +1239,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
 						if (custom_name)
 							I.original_name = I.name // Store original name before renaming
-							I.name = sanitize(custom_name)
+							I.name = sanitize(html_decode(custom_name))
 							// Log to game log
 							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
 						// Apply custom description if set
 						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
 						if (custom_desc)
-							I.desc = html_encode(custom_desc)
+							I.desc = html_encode(html_decode(custom_desc))
 
 						user.put_in_hands(I)
 
