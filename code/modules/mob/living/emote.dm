@@ -1692,7 +1692,7 @@
 
 	remove_verb(src, all_tongue_noise_verbs)
 	if(length(allowed_verbs))
-		verbs += allowed_verbs
+		add_verb(src, allowed_verbs)
 
 /mob/living/carbon/human/proc/show_tongue_noise_warning()
 	to_chat(src, span_warning("Your tongue doesn't do that"))

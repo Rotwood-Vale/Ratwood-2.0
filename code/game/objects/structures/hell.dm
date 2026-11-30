@@ -64,7 +64,6 @@ GLOBAL_LIST_EMPTY(hellspawns)
 
 /mob/dead/observer/say_verb(message as text)
 	set name = "Say"
-	set category = "IC"
 	set hidden = 1
 
 #ifdef MATURESERVER

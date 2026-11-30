@@ -2,7 +2,6 @@
 /client/verb/wiki(query as text)
 	set name = "wiki"
 	set desc = ""
-	set category = "OOC"
 	set hidden = 1
 	var/wikiurl = CONFIG_GET(string/wikiurl)
 	if(wikiurl)
@@ -18,7 +17,6 @@
 /client/verb/discord()
 	set name = "discord"
 	set desc = ""
-	set category = "OOC"
 	set hidden = 1
 	var/discordurl = CONFIG_GET(string/discordurl)
 	if(discordurl)
@@ -32,7 +30,6 @@
 /client/verb/rules()
 	set name = "rules"
 	set desc = ""
-	set category = "OOC"
 	set hidden = 1
 	var/rulesurl = CONFIG_GET(string/rulesurl)
 	if(rulesurl)
@@ -46,7 +43,6 @@
 /client/verb/github()
 	set name = "github"
 	set desc = ""
-	set category = "OOC"
 	set hidden = 1
 	var/githuburl = CONFIG_GET(string/githuburl)
 	if(githuburl)
@@ -92,7 +88,6 @@
 
 /client/verb/open_changelog()
 	set name = "open-changelog"
-	set category = "OOC"
 	set hidden = 1
 	if(mob)
 		GLOB.changelog_tgui.ui_interact(mob)
@@ -169,7 +164,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		winset(src, "mapwindow.map", "zoom-mode=normal")
 
 /client/verb/crtmode()
-	set category = "Options"
 	set name = "ToggleCRT"
 	set hidden = 1
 	if(!prefs)
@@ -190,7 +184,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 			S.alpha = 70
 
 /client/verb/grainfilter()
-	set category = "Options"
 	set name = "ToggleGrain"
 	set hidden = 1
 	if(!prefs)
@@ -255,7 +248,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_picinchat()
 	set name = "Headshot in Chat"
-	set category = "Options"
 	set hidden = 1
 
 	if(prefs)

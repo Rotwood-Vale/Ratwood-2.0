@@ -503,7 +503,6 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/examinate(atom/A as mob|obj|turf in view()) //It used to be oview(12), but I can't really say why
 	set name = "Examine"
-	set category = "IC"
 	set hidden = 1
 
 	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(run_examinate), A))
@@ -673,7 +672,6 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/abandon_mob()
 	set name = "{ABANDON MOB}"
-	set category = "Options"
 	set hidden = 1
 	if(!check_rights(0))
 		return
@@ -713,7 +711,6 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/verb/cancel_camera()
 	set name = "{RESET CAMERA}"
 	set hidden = TRUE
-	set category = null
 	reset_perspective(null)
 	unset_machine()
 
@@ -721,13 +718,11 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/verb/DisClick(argu = null as anything, sec = "" as text, number1 = 0 as num  , number2 = 0 as num)
 	set name = ".click"
 	set hidden = TRUE
-	set category = null
 	return
 
 /mob/verb/DisDblClick(argu = null as anything, sec = "" as text, number1 = 0 as num  , number2 = 0 as num)
 	set name = ".dblclick"
 	set hidden = TRUE
-	set category = null
 	return
 /**
  * Topic call back for any mob
