@@ -461,13 +461,16 @@ img {
 
 .turf-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(15.625rem, 1fr));
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(min(10rem, calc((100% - 1rem) / 3)), 1fr)
+	);
 	font-size: 1rem;
 	column-gap: 0.5rem;
 	width: 100%;
 }
 
-.turf-grid .turf-entry {
+.turf-entry {
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -478,7 +481,7 @@ img {
 	cursor: pointer;
 }
 
-.turf-grid .turf-entry:hover::after {
+.turf-entry:hover::after {
 	content: attr(data-fullname);
 	position: absolute;
 	left: 0;
@@ -496,38 +499,72 @@ img {
 	pointer-events: none;
 }
 
-.turf-grid .turf-entry:hover {
+.turf-entry:hover {
 	background: var(--line-border);
 }
 
-.turf-grid .turf-self {
+.turf-self {
 	grid-column: 1 / -1;
 	margin-bottom: 0.25rem;
 	border-bottom: 1px solid var(--line-border);
 }
 
 .turf-dragging,
-.turf-dragging .turf-grid .turf-entry {
+.turf-dragging .turf-entry {
 	cursor: grabbing;
 }
 
-.turf-dragging .turf-grid .turf-entry:hover::after {
+.turf-dragging .turf-entry:hover::after {
 	display: none;
 }
 
-.turf-dragging .turf-grid .turf-self {
+.turf-dragging .turf-self {
 	background: var(--line-border);
 }
 
-.turf-grid .turf-entry.drop-target {
+.turf-entry.drop-target {
 	background: var(--line-border);
 	outline: 1px solid var(--accent);
 }
 
+.turf-section-title {
+	margin: 0.5rem 0 0.25rem;
+	padding-bottom: 0.125rem;
+	border-bottom: 1px solid var(--line-border);
+	color: var(--text-muted);
+	font-size: 0.875rem;
+	letter-spacing: 0.05em;
+}
+
+.turf-big-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	font-size: 1rem;
+}
+
+.turf-entry.turf-big {
+	flex-direction: column;
+	width: 6rem;
+	padding: 0.25rem;
+	text-align: center;
+}
+
+.turf-big .turf-name {
+	width: 100%;
+	font-size: 0.875rem;
+}
+
+.turf-icon.turf-big-icon {
+	width: 64px;
+	height: 64px;
+	cursor: crosshair;
+}
+
 .turf-icon {
 	flex: 0 0 auto;
-	width: 1.25rem;
-	height: 1.25rem;
+	width: 2rem;
+	height: 2rem;
 }
 
 .turf-name {

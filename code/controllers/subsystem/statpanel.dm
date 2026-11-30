@@ -288,13 +288,21 @@ SUBSYSTEM_DEF(statpanels)
 			continue
 		if(length(overrides) && !ismob(thing) && (thing in overrides))
 			continue
-		if(ismob(thing))
-			mobs += thing
-		else if(isstructure(thing))
-			structures += thing
-		else
-			others += thing
+		switch(listedturf_section(thing))
+			if("mob")
+				mobs += thing
+			if("furniture")
+				structures += thing
+			else
+				others += thing
 	return mobs + structures + others
+
+/client/proc/listedturf_section(atom/thing)
+	if(ismob(thing))
+		return "mob"
+	if(isstructure(thing) || istype(thing, /obj/machinery))
+		return "furniture"
+	return "item"
 
 /client/proc/listedturf_changed(turf/T)
 	if(listedturf_sig != listedturf_signature(T))
@@ -326,10 +334,10 @@ SUBSYSTEM_DEF(statpanels)
 	var/shown = 0
 	for(var/atom/thing as anything in listedturf_things(T))
 		if(shown >= STATBROWSER_TURF_HARD_CAP)
-			data += list(list("...more contents not shown", null, null))
+			data += list(list("...more contents not shown", null, null, FALSE, "item"))
 			break
 		var/thing_icon = (shown < STATBROWSER_TURF_ICON_CAP) ? listedturf_icon(thing, old_appearances) : null
-		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon))
+		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon, FALSE, listedturf_section(thing)))
 		listedturf_looks += thing.appearance
 		shown++
 	var/datum/hud/our_hud = mob?.hud_used

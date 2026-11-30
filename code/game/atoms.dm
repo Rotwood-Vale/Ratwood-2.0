@@ -1318,6 +1318,11 @@
 		return
 	var/client/usr_client = usr.client
 	var/list/paramslist = list()
+	var/icon_fraction_x = text2num(href_list["statpanel_item_x"])
+	var/icon_fraction_y = text2num(href_list["statpanel_item_y"])
+	if(isnum(icon_fraction_x) && isnum(icon_fraction_y))
+		paramslist["icon-x"] = "[clamp(round(icon_fraction_x * world.icon_size) + 1, 1, world.icon_size)]"
+		paramslist["icon-y"] = "[clamp(round(icon_fraction_y * world.icon_size) + 1, 1, world.icon_size)]"
 
 	if(href_list["statpanel_item_click"])
 		switch(href_list["statpanel_item_click"])

@@ -589,6 +589,19 @@ function turf_button(e) {
   return e.button == 1 ? 'middle' : e.button == 2 ? 'right' : 'left';
 }
 
+function turf_icon_offset(e, img) {
+  if (!img || !img.classList || !img.classList.contains('turf-big-icon')) {
+    return '';
+  }
+  var rect = img.getBoundingClientRect();
+  var fx = (e.clientX - rect.left) / rect.width;
+  var fy = 1 - (e.clientY - rect.top) / rect.height;
+  if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return '';
+  return (
+    ';statpanel_item_x=' + fx.toFixed(3) + ';statpanel_item_y=' + fy.toFixed(3)
+  );
+}
+
 function turf_entry_at(e) {
   var el = document.elementFromPoint(e.clientX, e.clientY);
   return el && el.closest ? el.closest('.turf-entry') : null;
@@ -629,7 +642,10 @@ document.addEventListener('mouseup', (e) => {
   end_turf_drag();
   if (!drag.dragging) {
     window.location.href =
-      turf_href(drag.ref, drag.event) + ';statpanel_item_click=' + drag.button;
+      turf_href(drag.ref, drag.event) +
+      ';statpanel_item_click=' +
+      drag.button +
+      drag.offset;
     return;
   }
   var row = turf_entry_at(e);
@@ -639,24 +655,48 @@ document.addEventListener('mouseup', (e) => {
     ';statpanel_item_drop=' +
     row.dataset.ref +
     ';statpanel_item_button=' +
-    drag.button;
+    drag.button +
+    turf_icon_offset(e, document.elementFromPoint(e.clientX, e.clientY));
 });
+
+var turfSectionTitles = {
+  mob: 'Creatures',
+  furniture: 'Furniture',
+  item: 'Items',
+};
 
 function draw_listedturf() {
   statcontentdiv.textContent = '';
-  var table = document.createElement('table');
-  table.className = 'turf-grid';
   // Kill the native right-click menu and middle-click autoscroll, which
   // otherwise eat the button before navigation fires.
   var suppress = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     return false;
   };
+  var top = document.createElement('table');
+  top.className = 'turf-grid';
+  statcontentdiv.appendChild(top);
+  var sections = {};
   for (var i = 0; i < turfcontents.length; i++) {
     var part = turfcontents[i];
+    var section = part[4];
+    var big = section == 'furniture';
+    var container = top;
+    if (section) {
+      if (!sections[section]) {
+        var title = document.createElement('div');
+        title.className = 'turf-section-title';
+        title.textContent = turfSectionTitles[section] || section;
+        var grid = document.createElement('div');
+        grid.className = big ? 'turf-big-grid' : 'turf-grid';
+        sections[section] = [title, grid];
+      }
+      container = sections[section][1];
+    }
     var iconsrc = part[2] || storedimages[part[1]];
     var row = document.createElement('div');
-    row.className = part[3] ? 'turf-entry turf-self' : 'turf-entry';
+    row.className =
+      'turf-entry' + (part[3] ? ' turf-self' : '') + (big ? ' turf-big' : '');
     row.setAttribute('data-fullname', part[0]);
     if (part[1]) {
       row.dataset.ref = part[1];
@@ -666,6 +706,7 @@ function draw_listedturf() {
           ref: e.currentTarget.dataset.ref,
           button: turf_button(e),
           event: { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey },
+          offset: turf_icon_offset(e, e.target),
           x: e.clientX,
           y: e.clientY,
           dragging: false,
@@ -681,7 +722,7 @@ function draw_listedturf() {
       var img = document.createElement('img');
       img.src = iconsrc;
       img.id = part[1];
-      img.className = 'turf-icon';
+      img.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
       img.draggable = false;
       img.onerror = iconError;
       row.appendChild(img);
@@ -690,9 +731,13 @@ function draw_listedturf() {
     b.className = 'link turf-name';
     b.textContent = part[0];
     row.appendChild(b);
-    table.appendChild(row);
+    container.appendChild(row);
   }
-  document.getElementById('statcontent').appendChild(table);
+  ['mob', 'furniture', 'item'].forEach((key) => {
+    if (!sections[key]) return;
+    statcontentdiv.appendChild(sections[key][0]);
+    statcontentdiv.appendChild(sections[key][1]);
+  });
 }
 
 function remove_listedturf() {
