@@ -31,6 +31,7 @@ var lastVerbCat = '';
 var emoteFavourites = [];
 var emoteFavouritesOnly = false;
 var changelogUnread = false;
+var verbsReceived = false;
 var tickets = [];
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
@@ -998,6 +999,14 @@ if (!current_tab) {
 
 window.onload = () => {
   Byond.sendMessage('Update-Verbs');
+  var verbRetries = 0;
+  var verbRetryTimer = setInterval(() => {
+    if (verbsReceived || ++verbRetries > 10) {
+      clearInterval(verbRetryTimer);
+      return;
+    }
+    Byond.sendMessage('Update-Verbs');
+  }, 3000);
 };
 
 Byond.subscribeTo('remove_verb_list', (v) => {
@@ -1027,6 +1036,7 @@ Byond.subscribeTo('init_verbs', (payload) => {
     do_update = true;
   }
   if (payload.verblist) {
+    if (payload.verblist.length) verbsReceived = true;
     add_verb_list(payload.verblist);
     sortVerbs(); // sort them
     if (do_update) {
