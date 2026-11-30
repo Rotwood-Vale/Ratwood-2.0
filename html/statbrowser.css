@@ -165,7 +165,7 @@ img {
 #menu.tabs-classic .button {
 	min-width: 2em;
 	margin: 0.1em;
-	padding: 0.25em 0.4em;
+	padding: 0.077rem 0.308rem;
 }
 
 .button {
@@ -179,7 +179,8 @@ img {
 	letter-spacing: 0.03em;
 	min-width: 3.2em;
 	margin: 0 0.154rem;
-	padding: 0.4em 0.7em 0.3em;
+	padding: 0.154rem 0.462rem 0.077rem;
+	line-height: 1;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-border);
