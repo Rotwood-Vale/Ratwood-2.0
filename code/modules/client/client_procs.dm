@@ -1388,7 +1388,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(!mob)
 		return FALSE
 	for(var/procpath/verb_path as anything in (verbs | mob.verbs))
-		if(verb_path.hidden || verb_path.name != name)
+		if(verb_path.name != name)
 			continue
 		var/category = verb_path.category
 		if(!istext(category))

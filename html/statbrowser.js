@@ -678,7 +678,7 @@ function draw_tickets() {
 }
 
 function is_emote_tab(cat) {
-  return cat.split('.')[0] == 'Emotes';
+  return cat == 'Emotes';
 }
 
 function make_verb_onclick(command) {
@@ -838,6 +838,22 @@ function filterVerbs() {
       show = false;
     }
     items[i].style.display = show ? '' : 'none';
+  }
+  var sections = document
+    .getElementById('statcontent')
+    .getElementsByTagName('h3');
+  for (var s = 0; s < sections.length; s++) {
+    var grid = sections[s].nextElementSibling;
+    if (!grid) continue;
+    var anyShown = false;
+    for (var c = 0; c < grid.children.length; c++) {
+      if (grid.children[c].style.display != 'none') {
+        anyShown = true;
+        break;
+      }
+    }
+    sections[s].style.display = anyShown ? '' : 'none';
+    grid.style.display = anyShown ? '' : 'none';
   }
 }
 
