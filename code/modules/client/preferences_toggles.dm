@@ -320,7 +320,6 @@
 
 /client/verb/toggle_fullscreen()
 	set name = "ToggleFullscreen"
-	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -329,7 +328,6 @@
 		toggle_fullscreeny(prefs.toggles & TOGGLE_FULLSCREEN)
 
 /client/verb/toggle_screenshake()
-	set category = "Preferences.Options"
 	set name = "Toggle Screen Shake"
 	set hidden = 1
 	if(prefs)
@@ -341,7 +339,6 @@
 			to_chat(src, "Screen shake disabled.")
 
 /client/verb/toggle_redflash()
-	set category = "Preferences.Options"
 	set name = "Toggle Anti-Eyestrain"
 	set hidden = 1
 	if(prefs)
@@ -354,7 +351,6 @@
 	mob.update_redflash_pref(prefs.no_redflash)
 
 /client/verb/masked_examine()
-	set category = "Preferences.Examine"
 	set name = "Toggle Masked Examine"
 	set hidden = 1
 	if(prefs)
@@ -366,7 +362,6 @@
 			to_chat(src, "Your character information will no longer be viewable when masked.")
 
 /client/verb/toggle_topexamine()
-	set category = "Preferences.Examine"
 	set name = "Toggle Top Examine"
 	set hidden = 1
 	if(prefs)
@@ -375,7 +370,6 @@
 		to_chat(src, "Main examine text will now be shown at the [prefs.top_examine ? "top" : "bottom"] of the examine block.")
 
 /client/verb/toggle_mouseover_role()
-	set category = "Preferences.Options"
 	set name = "Toggle Mouseover Role"
 	set hidden = 1
 	if(prefs)
@@ -387,7 +381,6 @@
 			to_chat(src, "Role text will no longer be shown under player mouseover names.")
 
 /client/verb/toggle_gallery_plain()
-	set category = "Preferences.Options"
 	set name = "Toggle Plain Gallery"
 	set hidden = 1
 	if(prefs)
@@ -399,7 +392,6 @@
 			to_chat(src, "The Image Gallery will follow your other gallery settings the next time you open it.")
 
 /client/verb/toggle_gallery_backdrop()
-	set category = "Preferences.Options"
 	set name = "Toggle Gallery Backdrop"
 	set hidden = 1
 	if(prefs)
@@ -411,7 +403,6 @@
 			to_chat(src, "Gallery backdrops disabled.")
 
 /client/verb/toggle_gallery_card_deal()
-	set category = "Preferences.Options"
 	set name = "Toggle Art Card Deal"
 	set hidden = 1
 	if(prefs)
@@ -423,7 +414,6 @@
 			to_chat(src, "Art cards will now fade in.")
 
 /client/verb/toggle_gallery_image_sounds()
-	set category = "Preferences.Audio"
 	set name = "Toggle Art Card Sounds"
 	set hidden = 1
 	if(prefs)
@@ -435,7 +425,6 @@
 			to_chat(src, "Art card sounds disabled.")
 
 /client/verb/toggle_gallery_image_tilt()
-	set category = "Preferences.Options"
 	set name = "Toggle Art Card Tilt"
 	set hidden = 1
 	if(prefs)
@@ -447,7 +436,6 @@
 			to_chat(src, "Art card tilt disabled.")
 
 /client/verb/toggle_gallery_candle_flicker()
-	set category = "Preferences.Options"
 	set name = "Toggle Gallery Candle Flicker"
 	set hidden = 1
 	if(prefs)
@@ -459,7 +447,6 @@
 			to_chat(src, "Gallery candle flicker disabled.")
 
 /client/verb/toggle_gallery_easter_eggs()
-	set category = "Preferences.Options"
 	set name = "Toggle Gallery Easter Eggs"
 	set hidden = 1
 	if(prefs)
@@ -471,7 +458,6 @@
 			to_chat(src, "Gallery easter eggs disabled.")
 
 /client/verb/nsfw_examine_always()
-	set category = "Preferences.Examine"
 	set name = "Toggle NSFW Examine"
 	set hidden = 1
 	if(prefs)
@@ -483,7 +469,6 @@
 			to_chat(src, "Your character NSFW information will only be visible when nude.")
 
 /client/verb/mute_anthro_noises()
-	set category = "Preferences.Options"
 	set name = "Toggle Anthro Noise Emotes"
 	set hidden = 1
 	if(prefs)
@@ -495,7 +480,6 @@
 			to_chat(src, "You will now hear anthro noise emotes.")
 
 /client/verb/autoconsume()
-	set category = "Preferences.Options"
 	set name = "Toggle AutoConsume"
 	set hidden = 1
 	if(prefs)
@@ -507,7 +491,6 @@
 			to_chat(src, "You will no longer try to repeatedly consume/feed food/drinks")
 
 /client/verb/toggle_autoblooddrink()
-	set category = "Preferences.Options"
 	set name = "Toggle Auto Blood Drinking"
 	set hidden = 1
 	if(prefs)
@@ -519,7 +502,6 @@
 			to_chat(src, "You will no longer automatically repeat blood drinking.")
 
 /client/verb/toggle_autowoodcut()
-	set category = "Preferences.Options"
 	set name = "Toggle AutoWoodcut"
 	set hidden = 1
 	if(prefs)
@@ -531,7 +513,6 @@
 			to_chat(src, "You will no longer automatically continue chopping trees.")
 
 /client/verb/toggle_autopicking()
-	set category = "Preferences.Options"
 	set name = "Toggle AutoPicking"
 	set hidden = 1
 	if(prefs)
@@ -543,7 +524,6 @@
 			to_chat(src, "You will no longer automatically continue mining rock walls.")
 
 /client/verb/toggle_hide_unavailable_emotes()
-	set category = "Preferences.Options"
 	set name = "Toggle Hide Unavailable Noises"
 	set hidden = 1
 	if(prefs)
@@ -558,7 +538,6 @@
 			to_chat(src, "Unavailable noise verbs are now visible.")
 
 /client/verb/toggle_ERP() // Alters if other people can use the ERP panel ON you.
-	set category = "Preferences.Options"
 	set name = "Toggle ERP Panel"
 	set hidden = 1
 	if(prefs)
@@ -570,7 +549,6 @@
 			to_chat(src, "Others can't touch you.")
 
 /client/verb/toggle_ERP_visuals()
-	set category = "Preferences.Options"
 	set name = "Toggle ERP Visual Effects"
 	set hidden = 1
 	if(prefs)
@@ -585,7 +563,6 @@
 				H.sexcon.update_pink_screen()
 
 /client/verb/toggle_Chastity() // Alters whether the user can see or interact with any content related to chastity devices, including the devices themselves, actions that target them, and messages related to them. This is intended for users who want to avoid accidentally encountering this content, but still want to be able to use the game without missing out on unrelated features.
-	set category = "Preferences.Options"
 	set name = "Toggle Chastity Content"
 	set hidden = 1
 	if(prefs)
@@ -599,7 +576,6 @@
 			to_chat(src, "Chastity content disabled.")
 
 /client/verb/toggle_Chastity_Hardmode()
-	set category = "Preferences.Options"
 	set name = "Toggle Permanent Binding"
 	set hidden = 1
 	
@@ -668,7 +644,6 @@
 		message_admins("[key_name_admin(src)] disabled permanent chastity binding by reciting the humiliation prayer.")
 
 /client/verb/toggle_extreme_ERP()// toggles gore, ryona, and other extreme content in the ERP panel. This is separate from the regular ERP toggle for users who want to avoid just the extreme content but are okay with milder stuff.
-	set category = "Preferences.Options"
 	set name = "Toggle Extreme ERP Content"
 	set hidden = 1
 	if(prefs)
@@ -682,7 +657,6 @@
 			to_chat(src, "Extreme ERP content disabled in the ERP panel.")
 
 /client/verb/toggle_facial_brands()
-	set category = "Preferences.Options"
 	set name = "Toggle Facial Branding"
 	set hidden = 1
 	if(prefs)
@@ -694,7 +668,6 @@
 			to_chat(src, "Your head area can no longer be branded by others.")
 
 /client/verb/toggle_sensitive_brands()
-	set category = "Preferences.Options"
 	set name = "Toggle Sensitive Branding"
 	set hidden = 1
 	if(prefs)
@@ -706,7 +679,6 @@
 			to_chat(src, "Your genital and breast organs can no longer be branded by others.")
 
 /client/verb/toggle_pubes()
-	set category = "Preferences.Options"
 	set name = "Toggle Pubic Hair Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -718,7 +690,6 @@
 			to_chat(src, "You will no longer see pubic hair descriptions when examining exposed players.")
 
 /client/verb/toggle_pits()
-	set category = "Preferences.Options"
 	set name = "Toggle Armpit Hair Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -730,7 +701,6 @@
 			to_chat(src, "You will no longer see armpit hair descriptors when examining players.")
 
 /client/verb/toggle_descriptor_color()
-	set category = "Preferences.Options"
 	set name = "Toggle Colored Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -742,7 +712,6 @@
 			to_chat(src, "Genital and body hair descriptor colors are no longer visible.")
 
 /client/verb/toggle_oviposition()
-	set category = "Preferences.Options"
 	set name = "Toggle Oviposition Content"
 	set hidden = 1
 	if(prefs)
@@ -754,7 +723,6 @@
 			to_chat(src, "Oviposition content disabled.")
 
 /client/verb/toggle_edging() // Toggles edging content in the ERP panel, for psydonites who clearly can't ENDURE.
-	set category = "Preferences.Options"
 	set name = "Toggle Edging Content"
 	set hidden = 1
 	if(prefs)
@@ -766,7 +734,6 @@
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
 /client/verb/toggle_free_use_default()
-	set category = "Preferences.Options"
 	set name = "Toggle Free Use Default"
 	set hidden = 1
 	if(prefs)
@@ -778,7 +745,6 @@
 			to_chat(src, "You will no longer start with Free Use enabled by default.")
 
 /client/verb/toggle_voting_popup()
-	set category = "Preferences.Options"
 	set name = "Toggle Voting Popup"
 	set hidden = 1
 	if(!prefs)
@@ -793,7 +759,6 @@
 
 	
 /client/verb/toggle_cursed_collars() // Toggles cursed collars. Will drop existing collars if toggled off while wearing one
-	set category = "Preferences.Options"
 	set name = "Toggle Cursed Collars"
 	set hidden = 1
 	if(!prefs)
@@ -813,7 +778,6 @@
 	collar.dropped(human_user)
 
 /client/verb/toggle_milkable() // toggles being milked by players clicking the chest with a container to milk player breasts
-	set category = "Preferences.Options"
 	set name = "Toggle Breast Milking"
 	set hidden = 1
 	if(!prefs)
@@ -826,7 +790,6 @@
 	to_chat(src, "Other players can no longer milk you.")
 
 /client/verb/toggle_manticore_tail_messages_pref()
-	set category = "Preferences.Options"
 	set name = "Toggle Tailmaws"
 	set hidden = 1
 	if(!prefs)
@@ -836,7 +799,6 @@
 	to_chat(src, "You will [prefs.manticore_tail_messages ? "now" : "no longer"] see tailmaw content.")
 
 /client/verb/toggle_compliance_notifs() // The messages need to be on-by-default while this is in its early stages.
-	set category = "Preferences.Options"
 	set name = "Toggle Compliance Notifs"
 	set hidden = 1
 	if(prefs)
@@ -848,7 +810,6 @@
 			to_chat(src, "You will no longer be notified in chat when toggling Compliance Mode.")
 
 /client/verb/toggle_skillcap_notifs()
-	set category = "Preferences.Options"
 	set name = "Toggle Skillcap Notifs"
 	set hidden = 1
 	if(prefs)
@@ -860,7 +821,6 @@
 			to_chat(src, "You will no longer be notified in chat when hitting your character's experience cap in a skill.")
 
 /client/verb/toggle_examine_blocks()
-	set category = "Preferences.Examine"
 	set name = "Toggle Examine Blocks"
 	set hidden = 1
 	if(prefs)
@@ -872,7 +832,6 @@
 			to_chat(src, "You will now see examined items in boxes.")
 
 /client/verb/toggle_wildshape_name()
-	set category = "Preferences.Options"
 	set name = "Toggle Wildshape Name"
 	set hidden = 1
 	if(prefs)
@@ -884,7 +843,6 @@
 			to_chat(src, "You will hide your character's name when wildshaping as a Druid and appear solely as your animal form.")
 
 /client/verb/toggle_autopunctuation()
-	set category = "Preferences.Options"
 	set name = "Toggle Autopunctuation"
 	set hidden = 1
 	if(prefs)
@@ -896,7 +854,6 @@
 			to_chat(src, "Your messages will now be automatically punctuated.")
 
 /client/verb/toggle_language_fonts()
-	set category = "Preferences.Options"
 	set name = "Toggle Language Fonts"
 	set hidden = 1
 	if(prefs)
@@ -908,7 +865,6 @@
 			to_chat(src, "You will now see languages in their stylized fonts.")
 
 /client/verb/toggle_language_icon()
-	set category = "Preferences.Options"
 	set name = "Toggle Language Icon"
 	set hidden = 1
 	if(prefs)
@@ -921,7 +877,6 @@
 
 /client/verb/toggle_lobby_music()
 	set name = "Toggle Lobby Music"
-	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -937,7 +892,6 @@
 
 /client/verb/toggle_roleplay_ads()
 	set name = "Roleplay Ads (Toggle)"
-	set category = "OOC"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -957,7 +911,6 @@
 
 /client/verb/cmode_strip()
 	set name = "Combat Mode Stripping"
-	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -967,7 +920,6 @@
 
 /client/verb/vocal_barks()
 	set name = "Hear Vocal Barks"
-	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -976,7 +928,6 @@
 	to_chat(src, "You will [prefs.hear_barks ? "" : "not "]hear vocal barks.")
 
 /client/verb/toggle_xptext() // Whether the user can see the balloon XP pop ups.
-	set category = "Preferences.Options"
 	set name = "Toggle XP Text"
 	set hidden = 1
 	if(prefs)
@@ -993,7 +944,6 @@
 	to_chat(src, "You will[prefs.floating_text_toggles & HITZONE_TEXT ? "" : " not"] see floating text for where you were hit.")
 
 /client/verb/toggle_floatingtext() // Whether the user can see the balloon pop ups at all.
-	set category = "Preferences.Options"
 	set name = "Toggle Floating Text"
 	set hidden = 1
 	if(prefs)
@@ -1003,7 +953,6 @@
 
 /client/verb/toggle_deadchat() // Whether the user can see DSAY or not.
 	set name = "Show/Hide Deadchat"
-	set category = "Preferences.Options"
 	set desc ="Toggles seeing deadchat"
 	set hidden = 1
 

@@ -169,7 +169,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		winset(src, "mapwindow.map", "zoom-mode=normal")
 
 /client/verb/crtmode()
-	set category = "Preferences.Options"
 	set name = "ToggleCRT"
 	set hidden = 1
 	if(!prefs)
@@ -190,7 +189,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 			S.alpha = 70
 
 /client/verb/grainfilter()
-	set category = "Preferences.Options"
 	set name = "ToggleGrain"
 	set hidden = 1
 	if(!prefs)
@@ -255,7 +253,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_picinchat()
 	set name = "Headshot in Chat"
-	set category = "Preferences.Options"
 	set hidden = 1
 
 	if(prefs)

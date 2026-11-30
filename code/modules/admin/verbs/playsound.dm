@@ -238,7 +238,6 @@
 
 
 /client/verb/show_rolls()
-	set category = "Preferences.Options"
 	set name = "ShowRolls"
 	set hidden = 1
 
