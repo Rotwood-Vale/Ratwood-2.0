@@ -1340,3 +1340,17 @@
 		var/mouseparams = list2params(paramslist)
 		usr_client.Click(src, loc, null, mouseparams)
 		return TRUE
+
+	if(href_list["statpanel_item_drop"])
+		var/atom/over = locate(href_list["statpanel_item_drop"])
+		if(!istype(over) || over == src || !usr_client.statpanel_can_drag(src) || !usr_client.statpanel_can_drag(over))
+			return
+		paramslist[href_list["statpanel_item_button"] == "middle" ? MIDDLE_CLICK : LEFT_CLICK] = "1"
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist[SHIFT_CLICKED] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist[CTRL_CLICKED] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist[ALT_CLICKED] = "1"
+		usr_client.MouseDrop(src, over, loc, over.loc, null, null, list2params(paramslist))
+		return TRUE

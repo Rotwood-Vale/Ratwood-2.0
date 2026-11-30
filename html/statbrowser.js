@@ -547,50 +547,104 @@ function iconError(e) {
   }, imageRetryDelay);
 }
 
+var turfDrag = null;
+
+function turf_href(ref, e) {
+  var href = 'byond://?src=' + ref;
+  if (e.shiftKey) href += ';statpanel_item_shiftclick=1';
+  if (e.ctrlKey) href += ';statpanel_item_ctrlclick=1';
+  if (e.altKey) href += ';statpanel_item_altclick=1';
+  return href;
+}
+
+function turf_button(e) {
+  return e.button == 1 ? 'middle' : e.button == 2 ? 'right' : 'left';
+}
+
+function turf_entry_at(e) {
+  var el = document.elementFromPoint(e.clientX, e.clientY);
+  return el && el.closest ? el.closest('.turf-entry') : null;
+}
+
+function end_turf_drag() {
+  if (!turfDrag) return;
+  document.body.classList.remove('turf-dragging');
+  var over = document.querySelector('.turf-entry.drop-target');
+  if (over) over.classList.remove('drop-target');
+  turfDrag = null;
+}
+
+document.addEventListener('mousemove', (e) => {
+  if (!turfDrag) return;
+  if (!turfDrag.dragging) {
+    if (
+      Math.abs(e.clientX - turfDrag.x) + Math.abs(e.clientY - turfDrag.y) <
+      5
+    ) {
+      return;
+    }
+    if (turfDrag.button == 'right') return;
+    turfDrag.dragging = true;
+    document.body.classList.add('turf-dragging');
+  }
+  var row = turf_entry_at(e);
+  var old = document.querySelector('.turf-entry.drop-target');
+  if (old && old != row) old.classList.remove('drop-target');
+  if (row && row.dataset.ref && row.dataset.ref != turfDrag.ref) {
+    row.classList.add('drop-target');
+  }
+});
+
+document.addEventListener('mouseup', (e) => {
+  if (!turfDrag) return;
+  var drag = turfDrag;
+  end_turf_drag();
+  if (!drag.dragging) {
+    window.location.href =
+      turf_href(drag.ref, drag.event) + ';statpanel_item_click=' + drag.button;
+    return;
+  }
+  var row = turf_entry_at(e);
+  if (!row || !row.dataset.ref || row.dataset.ref == drag.ref) return;
+  window.location.href =
+    turf_href(drag.ref, drag.event) +
+    ';statpanel_item_drop=' +
+    row.dataset.ref +
+    ';statpanel_item_button=' +
+    drag.button;
+});
+
 function draw_listedturf() {
   statcontentdiv.textContent = '';
   var table = document.createElement('table');
   table.className = 'turf-grid';
+  // Kill the native right-click menu and middle-click autoscroll, which
+  // otherwise eat the button before navigation fires.
+  var suppress = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    return false;
+  };
   for (var i = 0; i < turfcontents.length; i++) {
     var part = turfcontents[i];
-    var clickfunc = ((part) => {
-      return (e) => {
-        var href = 'byond://?src=' + part[1] + ';statpanel_item_click=';
-        switch (e.button) {
-          case 1:
-            href += 'middle';
-            break;
-          case 2:
-            href += 'right';
-            break;
-          default:
-            href += 'left';
-        }
-        if (e.shiftKey) {
-          href += ';statpanel_item_shiftclick=1';
-        }
-        if (e.ctrlKey) {
-          href += ';statpanel_item_ctrlclick=1';
-        }
-        if (e.altKey) {
-          href += ';statpanel_item_altclick=1';
-        }
-        if (e.preventDefault) e.preventDefault();
-        window.location.href = href;
-        return false;
-      };
-    })(part);
-    // Kill the native right-click menu and middle-click autoscroll, which
-    // otherwise eat the button before navigation fires.
-    var suppress = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
-      return false;
-    };
     var iconsrc = part[2] || storedimages[part[1]];
     var row = document.createElement('div');
-    row.className = 'turf-entry';
+    row.className = part[3] ? 'turf-entry turf-self' : 'turf-entry';
     row.setAttribute('data-fullname', part[0]);
-    row.onmousedown = clickfunc;
+    if (part[1]) {
+      row.dataset.ref = part[1];
+      row.onmousedown = (e) => {
+        suppress(e);
+        turfDrag = {
+          ref: e.currentTarget.dataset.ref,
+          button: turf_button(e),
+          event: { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey },
+          x: e.clientX,
+          y: e.clientY,
+          dragging: false,
+        };
+        return false;
+      };
+    }
     row.oncontextmenu = suppress;
     if (iconsrc) {
       if (part[2]) {
@@ -600,6 +654,7 @@ function draw_listedturf() {
       img.src = iconsrc;
       img.id = part[1];
       img.className = 'turf-icon';
+      img.draggable = false;
       img.onerror = iconError;
       row.appendChild(img);
     }

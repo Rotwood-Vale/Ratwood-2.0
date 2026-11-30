@@ -277,9 +277,14 @@ SUBSYSTEM_DEF(statpanels)
 	for(var/image/override_image in images)
 		if(override_image.override && override_image.loc?.loc == T)
 			overrides += override_image.loc
-	var/list/data = list(list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T, old_appearances)))
+	var/list/data = list(
+		list("You", REF(mob), listedturf_icon(mob, old_appearances), TRUE),
+		list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T, old_appearances)),
+	)
 	var/shown = 0
 	for(var/atom/thing in T)
+		if(thing == mob)
+			continue
 		if(!ismob(thing) && !thing.mouse_opacity)
 			continue
 		if(thing.invisibility > mob.see_invisible)
@@ -298,6 +303,14 @@ SUBSYSTEM_DEF(statpanels)
 			if(!LAZYACCESS(listedturf_appearances, old_appearance))
 				our_hud.vis_holder.vis_contents -= old_appearances[old_appearance]
 	stat_panel.send_message("update_listedturf", data)
+
+/client/proc/statpanel_can_drag(atom/thing)
+	if(!mob || QDELETED(thing))
+		return FALSE
+	if(thing == mob)
+		return TRUE
+	var/turf/T = mob.listed_turf
+	return T && (thing == T || thing.loc == T)
 
 /client/proc/listedturf_icon(atom/thing, list/old_appearances)
 	if(!thing.icon)

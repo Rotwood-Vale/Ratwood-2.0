@@ -501,6 +501,30 @@ img {
 	background: var(--line-border);
 }
 
+.turf-grid .turf-self {
+	grid-column: 1 / -1;
+	margin-bottom: 0.25rem;
+	border-bottom: 1px solid var(--line-border);
+}
+
+.turf-dragging,
+.turf-dragging .turf-grid .turf-entry {
+	cursor: grabbing;
+}
+
+.turf-dragging .turf-grid .turf-entry:hover::after {
+	display: none;
+}
+
+.turf-dragging .turf-grid .turf-self {
+	background: var(--line-border);
+}
+
+.turf-grid .turf-entry.drop-target {
+	background: var(--line-border);
+	outline: 1px solid var(--accent);
+}
+
 .turf-icon {
 	flex: 0 0 auto;
 	width: 1.25rem;
