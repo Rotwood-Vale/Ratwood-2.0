@@ -270,9 +270,9 @@
 		revert_cast()
 		return FALSE
 
-	var/obj/item/roguecoin/silver/C = new(get_turf(target))
-	C.pixel_x = rand(-6, 6)
-	C.pixel_y = rand(-6, 6)
+	var/obj/item/roguecoin/silver/silver_coin = new(get_turf(target))
+	silver_coin.pixel_x = rand(-6, 6)
+	silver_coin.pixel_y = rand(-6, 6)
 
 	to_chat(user, span_notice("You gather coins from [target.real_name]'s remains."))
 	to_chat(target, span_danger("Your worldly wealth slips away with the rite..."))
@@ -401,25 +401,26 @@
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	invocations = list("Undermaiden, guide my hand to those who have lost their way.")
 	invocation_type = "whisper"
-	recharge_time = 15 SECONDS
-	devotion_cost = 35
+	recharge_time = 5 SECONDS
+	devotion_cost = 15
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
 	var/list/mob/corpses = list()
+	var/list/corpse_titles = list()
 
-	for(var/mob/living/C in GLOB.dead_mob_list)
-		if(!C.mind || C.contract_spawned)
+	for(var/mob/living/corpse_candidate in GLOB.dead_mob_list)
+		if(!corpse_candidate.mind || corpse_candidate.contract_spawned)
 			continue
 
-		if(istype(C, /mob/living/carbon/human))
-			var/mob/living/carbon/human/B = C
-			if(B.buried)
+		if(istype(corpse_candidate, /mob/living/carbon/human))
+			var/mob/living/carbon/human/corpse_human = corpse_candidate
+			if(corpse_human.buried)
 				continue
 
 		var/time_dead = 0
-		if(C.timeofdeath)
-			time_dead = world.time - C.timeofdeath
+		if(corpse_candidate.timeofdeath)
+			time_dead = world.time - corpse_candidate.timeofdeath
 
 		var/corpse_name
 
@@ -432,16 +433,18 @@
 		else
 			corpse_name = "Forgotten remains of "
 
-		var/list/d_list = C.get_mob_descriptors()
-		var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-		var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
+		var/list/d_list = corpse_candidate.get_mob_descriptors()
+		var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, corpse_candidate, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
+		var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, corpse_candidate, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
 		var/descriptor_name = "[trait_desc] [stature_desc]"
 
 		if(descriptor_name == " ")
 			descriptor_name = "Unknown"
 
 		corpse_name += " of \a [descriptor_name]..."
-		corpses[corpse_name] = C
+		var/corpse_entry = "[corpse_name] - [get_area(corpse_candidate)]"
+		corpses[corpse_entry] = corpse_candidate
+		corpse_titles[corpse_entry] = descriptor_name
 
 	if(!length(corpses))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
@@ -496,15 +499,15 @@
 	var/distance_text
 
 	if(dist > 100)
-		distance_text = "Its presence feels distant."
+		distance_text = "Its presence feels distant, [dist] paces away."
 	else if(dist > 50)
-		distance_text = "The pull grows stronger, yet remains far."
+		distance_text = "The pull grows stronger, yet remains far: [dist] paces away."
 	else if(dist > 20)
-		distance_text = "You feel the corpse is not far now."
+		distance_text = "You feel the corpse is not far now, [dist] paces away."
 	else if(dist > 0)
-		distance_text = "The corpse is very near."
+		distance_text = "The corpse is very near, [dist] paces away."
 	else
-		distance_text = "It is here."
+		distance_text = "It is here, 0 paces away."
 
 	var/direction_text = ""
 
@@ -520,4 +523,4 @@
 	var/area/corpse_area = get_area(turf_corpse)
 	var/area_text = corpse_area ? corpse_area.name : "an unknown place"
 
-	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] Its resting place lies within <b>[area_text]</b>."))
+	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] The [corpse_titles[selected]] rests within <b>[area_text]</b>."))

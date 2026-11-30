@@ -1,0 +1,8 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - qol: "Necran portal and A Way Out now supports fireman carrying. You can just carry corpses through the portal with you."
+  - qol: "Changes scoop intent to the third option on two-handing the necran shovel. Adds it in as option three on one-handing it as well."
+  - balance: "Locate corpse's CD is now 5 seconds, costs 15 (about half less) devotion."
+  - qol: "Made locate corpse a bit more intuitive. It tells you their general location in the list when you cast it. When you confirm your choice, it tells you the directions as usual in addition to how many paces you need to walk! Sort of like quest scrolls but you have to re-cast it to check again. Locate corpse also reminds you of the name of the person such as 'Middling Person' in the information box in case you forgot after selecting."
+  - rscadd: "Replaced the C variables so it is not a single letter var in necra.dm (not player-facing)."
