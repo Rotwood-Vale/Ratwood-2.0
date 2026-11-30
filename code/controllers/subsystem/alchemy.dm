@@ -1,6 +1,6 @@
 SUBSYSTEM_DEF(alchemy)
 	name = "Alchemy"
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
 
 /datum/controller/subsystem/alchemy/Initialize()
 	init_alchemy_runes()
