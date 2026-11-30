@@ -1,5 +1,6 @@
 // Verb to link discord accounts to BYOND accounts
 /client/verb/linkdiscord()
+	set category = "OOC"
 	set name = "Link Discord Account"
 	set desc = ""
 	set hidden = 1

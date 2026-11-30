@@ -17,6 +17,7 @@
 
 /mob/verb/say_verb(message as text)
 	set name = "Say"
+	set category = "IC"
 	set hidden = 1
 
 	if(!length(message))
@@ -33,6 +34,7 @@
 ///Whisper verb
 /mob/verb/whisper_verb(message as text)
 	set name = "Whisper"
+	set category = "IC"
 	set hidden = 1
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -60,6 +62,7 @@
 ///The me emote verb
 /mob/verb/me_verb(message as text)
 	set name = "Me"
+	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
@@ -93,6 +96,7 @@
 ///The me emote verb
 /mob/verb/me_big_verb(message as message)
 	set name = "Me(big)"
+	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
@@ -116,6 +120,7 @@
 ///The subtle emote verb
 /mob/verb/subtle_verb()
 	set name = "Subtle"
+	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
@@ -137,6 +142,7 @@
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
 	set name = "Subtle(big)"
+	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return

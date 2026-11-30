@@ -121,6 +121,7 @@
 
 /mob/living/carbon/spirit/returntolobby()
 	set name = "{RETURN TO LOBBY}"
+	set category = "Options"
 	set hidden = 1
 
 	if(key)

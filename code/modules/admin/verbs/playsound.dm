@@ -40,6 +40,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Global Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/verb/change_music_vol()
+	set category = "Options"
 	set name = "ChangeMusicPower"
 	set hidden = 1
 
@@ -237,6 +238,7 @@
 
 
 /client/verb/show_rolls()
+	set category = "Options"
 	set name = "ShowRolls"
 	set hidden = 1
 
@@ -249,6 +251,7 @@
 			to_chat(src, "ShowRolls Disabled")
 
 /client/verb/change_master_vol()
+	set category = "Options"
 	set name = "ChangeVolPower"
 	set hidden = 1
 
@@ -262,6 +265,7 @@
 		prefs.save_preferences()
 
 /client/verb/change_ambience_vol()
+	set category = "Options"
 	set name = "ChangeAmbiencePower"
 	set hidden = 1
 
@@ -278,6 +282,7 @@
 		mob.update_channel_volume(CHANNEL_RAIN, prefs.at_overall(prefs.ambiencevol))
 
 /client/verb/change_lobby_music_vol()
+	set category = "Options"
 	set name = "ChangeLobbyMusicPower"
 	set hidden = 1
 

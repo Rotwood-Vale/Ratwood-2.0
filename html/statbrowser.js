@@ -677,6 +677,11 @@ function draw_tickets() {
   document.getElementById('statcontent').appendChild(table);
 }
 
+function is_emote_tab(cat) {
+  var base = cat.split('.')[0];
+  return base == 'Emotes' || base == 'Noises';
+}
+
 function make_verb_onclick(command) {
   return () => {
     run_after_focus(() => {
@@ -700,7 +705,7 @@ function draw_verbs(cat) {
     verbSearch = this.value;
     filterVerbs();
   };
-  var isEmotes = cat == 'Emotes' || cat.lastIndexOf('Emotes.', 0) == 0;
+  var isEmotes = is_emote_tab(cat);
   if (isEmotes) {
     var toolbar = document.createElement('div');
     toolbar.className = 'emote-toolbar';
@@ -1137,10 +1142,7 @@ Byond.subscribeTo('add_verb_list', add_verb_list);
 
 Byond.subscribeTo('emote_panel_data', (payload) => {
   emoteFavourites = Array.isArray(payload.favourites) ? payload.favourites : [];
-  if (
-    current_tab &&
-    (current_tab == 'Emotes' || current_tab.lastIndexOf('Emotes.', 0) == 0)
-  ) {
+  if (current_tab && is_emote_tab(current_tab)) {
     draw_verbs(current_tab);
   }
 });
