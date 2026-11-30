@@ -251,7 +251,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/coronate_lord()
 	set name = "Coronate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 	to_chat (src, span_warning("The process of crowning a new ruler, and binding his soul to the Throne of the Realm takes a most heavy toil. Any newly coronated Noble Liege will not be able to be revived. You should probably mention this."))
 	if(!mind)
 		return
@@ -296,7 +296,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churchannouncement()
 	set name = "Announcement"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(stat)
 		return
@@ -342,7 +342,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/completesermon()
 	set name = "Sermon"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (!mind)
 		return
@@ -407,7 +407,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churcheapostasy(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Apostasy"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -476,7 +476,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churchexcommunicate(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Excommunicate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -546,7 +546,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep that updated if this gets any changes.*/
 /mob/living/carbon/human/proc/churchpriestcurse(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Divine Curse"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -618,7 +618,7 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 
 /mob/living/carbon/human/proc/change_patron()
 	set name = "Change Patron"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(!mind)
 		return

@@ -52,14 +52,14 @@
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
 	set name = "Remember Targets"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(!mind)
 		return
 	mind.recall_targets(src)
 
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!get_bleed_rate())

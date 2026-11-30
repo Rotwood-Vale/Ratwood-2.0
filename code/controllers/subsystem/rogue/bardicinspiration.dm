@@ -95,7 +95,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/setaudience()
 	set name = "Audience Choice"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!inspiration)
 		return FALSE
@@ -119,7 +119,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/clearaudience()
 	set name = "Clear Audience"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 	if(!inspiration)
 		return FALSE
 	if(src.has_status_effect(/datum/status_effect/buff/playing_music)) // cant clear while playing
@@ -131,7 +131,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/checkaudience()
 	set name = "Check Audience"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!inspiration)
 		return FALSE
@@ -154,7 +154,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/picksongs()
 	set name = "Fill Songbook"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 
 	if(!mind)
@@ -194,7 +194,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/resetsongs()
 	set name = "Reset Songbook"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind || !inspiration)
 		return
@@ -223,7 +223,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/pickrhythms()
 	set name = "Choose Rhythms"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind)
 		return
@@ -265,7 +265,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/resetrhythms()
 	set name = "Reset Rhythms"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind || !inspiration || inspiration.level < BARD_T2)
 		return

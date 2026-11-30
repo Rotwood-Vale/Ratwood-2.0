@@ -162,7 +162,7 @@
 
 /mob/living/carbon/human/proc/completesermon_evil()
 	set name = "Inhumen Sermon"
-	set category = "Antipope"
+	set category = "RoleUnique.Antipope"
 
 	if (!mind)
 		return
@@ -206,7 +206,7 @@
 
 /mob/living/carbon/human/proc/revelations()
 	set name = "Revelations"
-	set category = "Antipope"
+	set category = "RoleUnique.Antipope"
 	var/obj/item/grabbing/I = get_active_held_item()
 	var/mob/living/carbon/human/H
 	var/obj/item/S = get_inactive_held_item()

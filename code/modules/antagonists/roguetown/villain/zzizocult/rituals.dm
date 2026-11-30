@@ -2664,7 +2664,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 
 /mob/living/carbon/human/proc/draw_sigil()
 	set name = "Draw Sigil"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!HAS_TRAIT(src, TRAIT_BLOODBOUND) && !bloody_hands && !get_bleed_rate())

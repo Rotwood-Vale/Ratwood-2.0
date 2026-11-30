@@ -560,7 +560,7 @@
 
 /mob/living/carbon/human/mind/proc/setorderswretch()
 	set name = "Rehearse Orders"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 	mind.retreattext = input("Send a message.", "Tactical Retreat!!") as text|null
 	if(!mind.retreattext)
 		to_chat(src, "I must rehearse something for this order...")

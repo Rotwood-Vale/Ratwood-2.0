@@ -678,8 +678,7 @@ function draw_tickets() {
 }
 
 function is_emote_tab(cat) {
-  var base = cat.split('.')[0];
-  return base == 'Emotes' || base == 'Noises';
+  return cat.split('.')[0] == 'Emotes';
 }
 
 function make_verb_onclick(command) {

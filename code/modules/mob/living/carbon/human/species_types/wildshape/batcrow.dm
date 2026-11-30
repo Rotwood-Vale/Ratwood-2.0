@@ -40,13 +40,13 @@
 			to_chat(src, span_notice("I can't fly away while being grabbed!"))
 
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_up()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Up"
 
 	winged_form_fly(UP)
 
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_down()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Down"
 
 	winged_form_fly(DOWN)
@@ -182,26 +182,26 @@
 	regenerate_icons()
 
 /mob/living/carbon/human/species/wildshape/crow/proc/fly_up()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Up"
 
 	winged_form_fly(UP)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/fly_down()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Down"
 
 	winged_form_fly(DOWN)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/change_stance()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Change Stance"
 
 	sitting = !sitting
 	update_crow_stance()
 
 /mob/living/carbon/human/species/wildshape/crow/proc/crow_caw()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Caw"
 
 	emote("caw", intentional = TRUE, anthro_noise = TRUE)

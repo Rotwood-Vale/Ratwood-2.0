@@ -189,7 +189,7 @@
 
 /mob/living/carbon/human/proc/praise()
 	set name = "Praise the Dark Lady!"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat >= UNCONSCIOUS || !can_speak_vocal())
 		return
@@ -211,7 +211,7 @@
 
 /mob/living/carbon/human/proc/zizo_objectives()
 	set name = "Secret Objectives"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(!length(zizo_goals))
 		reroll_goals(src)
@@ -223,7 +223,7 @@
 
 /mob/living/carbon/human/proc/zizo_targets_list()
 	set name = "Cult Objectives"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	var/datum/ritual/servantry/aspect/gate = GLOB.ritualslist["Open Gate"]
 	var/step = "ASCEND!"
@@ -248,7 +248,7 @@
 
 /mob/living/carbon/human/proc/communicate()
 	set name = "Communicate with Cult"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat >= UNCONSCIOUS || !can_speak_vocal())
 		return
@@ -270,7 +270,7 @@
 
 /mob/living/carbon/human/proc/release_minion()
 	set name = "Release Lackey"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat == DEAD)
 		return
@@ -294,5 +294,5 @@
 
 /mob/living/carbon/human/proc/zizo_lore()
 	set name = "Research"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 	GLOB.zizo_research.ui_interact(src)

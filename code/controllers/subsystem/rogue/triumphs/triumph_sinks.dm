@@ -29,7 +29,7 @@
 	triumph_sinks[source] += amount
 
 /client/proc/triumphs_panel()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Triumphs"
 	if(!holder)
 		return

@@ -240,7 +240,7 @@
 
 /mob/living/carbon/human/proc/gnoll_inspect_skin()
 	set name = "Inspect Pelt"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "Examine your gnoll skin armor"
 	if(!istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor))
 		to_chat(src, span_warning("You don't have any gnoll skin armor to inspect!"))
@@ -250,7 +250,7 @@
 
 /mob/living/carbon/human/proc/gnoll_view_tracked_char()
 	set name = "Remember Your Prey"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "View your Track target's flavortext panel."
 	var/datum/antagonist/gnoll/gnoll_antag = mind?.has_antag_datum(/datum/antagonist/gnoll)
 	if(!gnoll_antag)

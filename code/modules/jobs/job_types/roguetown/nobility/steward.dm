@@ -88,7 +88,7 @@
 GLOBAL_VAR_INIT(steward_tax_cooldown, -50000) // Antispam
 /mob/living/carbon/human/proc/adjust_taxes()
 	set name = "Adjust Taxes"
-	set category = "Stewardry"
+	set category = "RoleUnique.Stewardry"
 	if(stat)
 		return
 	if(world.time < GLOB.steward_tax_cooldown + 600 SECONDS)

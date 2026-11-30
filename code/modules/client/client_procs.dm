@@ -1393,8 +1393,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		var/category = verb_path.category
 		if(!istext(category))
 			continue
-		var/base = splittext(category, ".")[1]
-		if(base == "Emotes" || base == "Noises")
+		if(splittext(category, ".")[1] == "Emotes")
 			return TRUE
 	return FALSE
 
