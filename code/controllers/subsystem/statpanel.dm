@@ -269,13 +269,14 @@ SUBSYSTEM_DEF(statpanels)
 	var/turf/T = mob?.listed_turf
 	if(!T)
 		return
-	clear_listedturf_appearances()
 	listedturf_sig = listedturf_signature(T)
+	var/list/old_appearances = listedturf_appearances
+	listedturf_appearances = null
 	var/list/overrides = list()
 	for(var/image/override_image in images)
 		if(override_image.override && override_image.loc?.loc == T)
 			overrides += override_image.loc
-	var/list/data = list(list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T)))
+	var/list/data = list(list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T, old_appearances)))
 	var/shown = 0
 	for(var/atom/thing in T)
 		if(!ismob(thing) && !thing.mouse_opacity)
@@ -287,18 +288,26 @@ SUBSYSTEM_DEF(statpanels)
 		if(shown >= STATBROWSER_TURF_HARD_CAP)
 			data += list(list("...more contents not shown", null, null))
 			break
-		var/thing_icon = (shown < STATBROWSER_TURF_ICON_CAP) ? listedturf_icon(thing) : null
+		var/thing_icon = (shown < STATBROWSER_TURF_ICON_CAP) ? listedturf_icon(thing, old_appearances) : null
 		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon))
 		shown++
+	var/datum/hud/our_hud = mob?.hud_used
+	if(our_hud?.vis_holder)
+		for(var/old_appearance in old_appearances)
+			if(!LAZYACCESS(listedturf_appearances, old_appearance))
+				our_hud.vis_holder.vis_contents -= old_appearances[old_appearance]
 	stat_panel.send_message("update_listedturf", data)
 
-/client/proc/listedturf_icon(atom/thing)
+/client/proc/listedturf_icon(atom/thing, list/old_appearances)
 	if(!thing.icon)
 		return null
 	if(ismob(thing) || length(thing.overlays) > 2 || !isfile(thing.icon))
-		var/atom/movable/screen/container = mob?.send_appearance(copy_appearance_filter_overlays(thing.appearance), 0)
+		var/appearance_key = thing.appearance
+		var/atom/movable/screen/container = LAZYACCESS(listedturf_appearances, appearance_key) || LAZYACCESS(old_appearances, appearance_key)
+		if(!container)
+			container = mob?.send_appearance(copy_appearance_filter_overlays(appearance_key), 0)
 		if(container)
-			LAZYADD(listedturf_appearances, container)
+			LAZYSET(listedturf_appearances, appearance_key, container)
 			return "\ref[container]"
 	return "\ref[thing.icon]?state=[thing.icon_state]&dir=[thing.dir]"
 
@@ -307,8 +316,8 @@ SUBSYSTEM_DEF(statpanels)
 		return
 	var/datum/hud/our_hud = mob?.hud_used
 	if(our_hud?.vis_holder)
-		for(var/atom/movable/screen/container as anything in listedturf_appearances)
-			our_hud.vis_holder.vis_contents -= container
+		for(var/appearance_key in listedturf_appearances)
+			our_hud.vis_holder.vis_contents -= listedturf_appearances[appearance_key]
 	listedturf_appearances = null
 
 /proc/statpanel_strip_article(name)
