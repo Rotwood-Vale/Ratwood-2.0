@@ -205,6 +205,21 @@ img {
 	text-shadow: none;
 }
 
+.button.unread {
+	position: relative;
+}
+
+.button.unread::after {
+	content: "";
+	position: absolute;
+	top: 0.2em;
+	right: 0.2em;
+	width: 0.3em;
+	height: 0.3em;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
 .statcontent {
 	flex: 1;
 	padding: 0.6em 0.6em;
@@ -347,6 +362,11 @@ img {
 	font-family: var(--font);
 	letter-spacing: 0.03em;
 	text-shadow: var(--text-shadow);
+}
+
+.grid-item.unread .grid-item-text {
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 .grid-item:hover .grid-item-text,

@@ -94,6 +94,9 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		nuke_chat()
 	if(href_list["reload_statbrowser"])
 		stat_panel.reinitialize()
+	if(href_list["statbrowser_calendar"])
+		open_calendar_ui()
+		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
 		log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
@@ -560,8 +563,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		to_chat(src, span_info("You have unread updates in the changelog."))
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
-		else
-			winset(src, "infobuttons.changelog", "font-style=bold")
 
 	if(prefs.toggles & TOGGLE_FULLSCREEN)
 		toggle_fullscreeny(TRUE)
@@ -1338,6 +1339,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
 	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
 	send_emote_panel_data()
+	stat_panel.send_message(prefs?.lastchangelog != GLOB.changelog_hash ? "unread_changelog" : "read_changelog")
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())

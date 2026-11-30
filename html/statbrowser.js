@@ -30,6 +30,7 @@ var verbSearch = '';
 var lastVerbCat = '';
 var emoteFavourites = [];
 var emoteFavouritesOnly = false;
+var changelogUnread = false;
 var tickets = [];
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
@@ -81,6 +82,7 @@ function createStatusTab(name) {
   button.id = name;
   button.textContent = name;
   button.className = 'button';
+  if (name == 'OOC' && changelogUnread) button.classList.add('unread');
   //ORDERING ALPHABETICALLY
   button.style.order =
     { 'Round Info': 1, Stats: 2, MC: 3 }[name] || name.charCodeAt(0);
@@ -805,6 +807,7 @@ function draw_verbs(cat) {
       a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
       a.className = 'grid-item';
       a.setAttribute('data-label', command);
+      if (command == 'Changelog' && changelogUnread) a.classList.add('unread');
       var t = document.createElement('span');
       t.textContent = command;
       t.className = 'grid-item-text';
@@ -1196,6 +1199,16 @@ Byond.subscribeTo('remove_sdql2', remove_sdql2);
 Byond.subscribeTo('remove_mc', remove_mc);
 
 Byond.subscribeTo('add_verb_list', add_verb_list);
+
+function set_changelog_unread(unread) {
+  changelogUnread = unread;
+  var oocTab = document.getElementById('OOC');
+  if (oocTab) oocTab.classList.toggle('unread', unread);
+  if (current_tab == 'OOC') draw_verbs(current_tab);
+}
+
+Byond.subscribeTo('unread_changelog', () => set_changelog_unread(true));
+Byond.subscribeTo('read_changelog', () => set_changelog_unread(false));
 
 Byond.subscribeTo('emote_panel_data', (payload) => {
   emoteFavourites = Array.isArray(payload.favourites) ? payload.favourites : [];
