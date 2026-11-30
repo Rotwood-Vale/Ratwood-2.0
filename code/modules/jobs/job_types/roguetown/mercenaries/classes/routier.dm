@@ -7,7 +7,7 @@
 	subclass_languages = list(/datum/language/otavan)
 	class_select_category = CLASS_CAT_OTAVA
 	category_tags = list(CTAG_MERCENARY)
-	traits_applied = list(TRAIT_HEAVYARMOR, TRAIT_NOBLE, TRAIT_EQUESTRIAN)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_EQUESTRIAN)
 	cmode_music = 'sound/music/combat_routier.ogg'
 	subclass_stats = list(
 		STATKEY_CON = 4,
@@ -33,6 +33,8 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/riding = SKILL_LEVEL_JOURNEYMAN,
 	)
+	subclass_stashed_items = list("Caparison (Saiga)" = /obj/item/caparison, "Caparison (Fogbeast)" = /obj/item/caparison/fogbeast)
+	extra_context = "All archetypes except the Arbalester receive Plate Training. This subclass receives a caparison in its stash; use the Saiga or Fogbeast version depending on your mount."
 
 /datum/outfit/job/roguetown/mercenary/routier/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -86,12 +88,20 @@
 			if("Arbalester")
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 4, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
-				REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, JOB_TRAIT)
 				H.change_stat(STATKEY_STR, -1)
 				H.change_stat(STATKEY_PER, 2)
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				beltr = /obj/item/quiver/bolts
 				beltl = /obj/item/rogueweapon/scabbard/sword/noble
 				l_hand = /obj/item/rogueweapon/sword/short/falchion
-				armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light
+				var/armor_options = list("Light Brigandine", "Studded Leather Vest")
+				var/armor_choice = input(H, "Choose your armor.", "DRESS UP") as anything in armor_options
+				switch(armor_choice)
+					if("Light Brigandine")
+						armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light
+					if("Studded Leather Vest")
+						armor = /obj/item/clothing/suit/roguetown/armor/leather/studded
+		if(classchoice != "Arbalester" && !(TRAIT_HEAVYARMOR in H.dna.species.banned_traits))
+			ADD_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
+		H.AddSpell(new /obj/effect/proc_holder/spell/self/choose_riding_virtue_mount)
 	H.merctype = 10
