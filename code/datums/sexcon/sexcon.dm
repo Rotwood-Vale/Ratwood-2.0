@@ -303,8 +303,29 @@
 	// hey YOU, add the new targeted zone to SEX_ZONE bitfield, and update update_all_accessible_body_zones()/update_current_accessible_body_zones()
 	CRASH("sex_action: attempt to access non-existent bitfield for var body_zone_bitfield [body_zone]")
 
+/mob/living/carbon/human/proc/get_detached_head()
+	if(!isdullahan(src))
+		return null
+	var/datum/species/dullahan/dull = dna.species
+	if(dull.headless && dull.my_head)
+		return dull.my_head
+	return null
+
+/mob/living/carbon/human/proc/get_head_reach_atom()
+	var/obj/item/bodypart/head = get_detached_head()
+	if(!head)
+		return src
+	// someone might be carrying it
+	return ismob(head.loc) ? head.loc : head
+
 /datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE)
 	var/obj/item/bodypart/bodypart = target.get_bodypart(location)
+	var/atom/reach_target = target
+	// dullahan code is soo fucked.. that I do not want to look at it any longer.. it seems to work sooo let's hope it stays like that
+	if(!bodypart && (location in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_MOUTH)))
+		bodypart = target.get_detached_head()
+		if(bodypart)
+			reach_target = target.get_head_reach_atom()
 	if(!bodypart)
 		return FALSE
 
@@ -319,7 +340,7 @@
 		if(src.ranged_los_action)
 			if(!(target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(target) && !user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
@@ -346,7 +367,7 @@
 		if(src.ranged_los_action)
 			if(!(target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(target) && !user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 	if(!self_target && !isnull(target.buckled) && istype(target.buckled, /obj/structure/bondage/gloryhole)) // gloryhole buckled mobs ignore tile/grab checks
@@ -354,7 +375,7 @@
 		grabs = FALSE
 
 	if(src.check_same_tile && (user != target || self_target) && !(sigbitflags & SKIP_TILE_CHECK))
-		var/same_tile = (get_turf(user) == get_turf(target))
+		var/same_tile = (get_turf(user) == get_turf(target) || get_turf(user) == get_turf(reach_target))
 		var/grab_bypass = (src.aggro_grab_instead_same_tile && user.get_highest_grab_state_on(target) == GRAB_AGGRESSIVE)
 		if(!same_tile && !grab_bypass)
 			return FALSE
