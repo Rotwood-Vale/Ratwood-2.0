@@ -33,6 +33,19 @@
 	RegisterSignal(parent, COMSIG_PARENT_ATTACKBY, PROC_REF(attack_by))
 	RegisterSignal(parent, COMSIG_PARENT_EXAMINE, PROC_REF(examine_check))
 	RegisterSignal(parent, COMSIG_ATOM_UPDATE_ICON, PROC_REF(update_icon))
+	RegisterSignal(parent, COMSIG_ATOM_EXITED, PROC_REF(on_item_exited))
+
+/datum/component/holster/Destroy()
+	sheathed = null
+	return ..()
+
+/datum/component/holster/proc/on_item_exited(datum/source, atom/movable/thing, atom/newloc)
+	SIGNAL_HANDLER
+	if(thing != sheathed)
+		return
+	sheathed = null
+	var/obj/item/holder = parent
+	holder.update_icon(ismob(holder.loc) ? holder.loc : null)
 
 /datum/component/holster/proc/search_turf(atom/source, turf/T, mob/living/user)
 	to_chat(user, span_notice("I search for my sword..."))
@@ -79,8 +92,10 @@
 		return FALSE
 	if(!move_after(user, sheathe_time, target = user))
 		return FALSE
+	if(QDELETED(src) || QDELETED(I) || QDELETED(A) || sheathed)
+		return FALSE
 
-	A.forceMove(src)
+	A.forceMove(I)
 	sheathed = A
 	update_icon(user)
 
@@ -109,11 +124,13 @@
 			return FALSE
 	if(!move_after(user, sheathe_time, target = user))
 		return FALSE
+	if(QDELETED(src) || QDELETED(I) || !sheathed)
+		return FALSE
 
-	sheathed.forceMove(user.loc)
-	sheathed.pickup(user)
-	user.put_in_hands(sheathed)
-	sheathed = null
+	var/obj/item/rogueweapon/drawn = sheathed
+	drawn.forceMove(user.loc)
+	drawn.pickup(user)
+	user.put_in_hands(drawn)
 	update_icon(user)
 
 	user.visible_message(
