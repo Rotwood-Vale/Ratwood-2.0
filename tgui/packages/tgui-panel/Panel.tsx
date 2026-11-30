@@ -51,13 +51,19 @@ export const Panel = (props) => {
               </Stack.Item>
               <Stack.Item>
                 <Button
+                  className={settings.settingsSeen ? undefined : 'pulse-hint'}
                   icon={settings.visible ? 'times' : 'cog'}
                   selected={settings.visible}
                   tooltip={
                     settings.visible ? 'Close settings' : 'Open settings'
                   }
                   tooltipPosition="bottom-start"
-                  onClick={() => settings.toggle()}
+                  onClick={() => {
+                    if (!settings.settingsSeen) {
+                      settings.update({ settingsSeen: true });
+                    }
+                    settings.toggle();
+                  }}
                 />
               </Stack.Item>
             </Stack>

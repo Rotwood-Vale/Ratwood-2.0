@@ -44,6 +44,8 @@ const initialState = {
   statTabFontSize: 27,
   statVerbFontSize: 16,
   statTabsStyle: 'default',
+  settingsSeen: false,
+  statTabSeen: false,
 } as const;
 
 export function settingsReducer(
@@ -61,6 +63,10 @@ export function settingsReducer(
 
     case loadSettings.type: {
       {
+        if (payload) {
+          payload.settingsSeen ??= true;
+          payload.statTabSeen ??= true;
+        }
         if (payload && (payload.version || 0) < 2) {
           payload.statLinked = false;
           payload.statFontSize = 16;
