@@ -637,6 +637,34 @@
 					testicles.build_colors_for_accessory(null)
 					user.update_body()
 					should_update = TRUE
+		if("Penis", "Testicles")
+			var/slot = chosen == "Penis" ? ORGAN_SLOT_PENIS : ORGAN_SLOT_TESTICLES
+			var/obj/item/bodypart/taur/body = H.get_bodypart(BODY_ZONE_TAUR)
+			var/body_type = body?.type
+			var/list/options = get_mirror_genital_options(slot, body_type)
+			var/list/labels = list("none")
+			var/list/label_counts = list()
+			for(var/accessory_type in options)
+				var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+				labels[avoid_assoc_duplicate_keys(accessory.name, label_counts)] = accessory_type
+
+			var/selection = input(H, "Choose your [LOWER_TEXT(chosen)] type", "[chosen] Customization") as null|anything in labels
+			if(!selection || QDELETED(H))
+				return
+			body = H.get_bodypart(BODY_ZONE_TAUR)
+			if(body_type != body?.type)
+				return
+			if(selection == "none")
+				var/obj/item/organ/organ = H.getorganslot(slot)
+				if(!organ)
+					return
+				organ.Remove(H)
+				qdel(organ)
+			else
+				var/accessory_type = labels[selection]
+				if(!apply_mirror_genital_appearance(H, slot, accessory_type, options))
+					return
+			should_update = TRUE
 
 		if("testicles color")
 			var/obj/item/organ/testicles/testicles = user.getorganslot(ORGAN_SLOT_TESTICLES)
@@ -1453,3 +1481,40 @@
 		user.update_body_parts(force_bodypart_update)
 		if(user.sexcon)
 			user.sexcon.update_erect_state()
+		H.update_hair()
+		H.update_body()
+		H.update_body_parts()
+
+/// Maps each selectable appearance to the organ to create if the slot is empty.
+/proc/get_mirror_genital_options(slot, taur_type)
+	var/list/options = list()
+	if(uses_taur_genital_sprites(taur_type))
+		var/datum/customizer/catalogue = slot == ORGAN_SLOT_PENIS ? CUSTOMIZER(/datum/customizer/organ/penis/taur) : CUSTOMIZER(/datum/customizer/organ/testicles/taur)
+		for(var/choice_type in catalogue.customizer_choices)
+			var/datum/customizer_choice/organ/choice = CUSTOMIZER_CHOICE(choice_type)
+			for(var/accessory_type in choice.sprite_accessories)
+				options[accessory_type] = choice.organ_type
+		return options
+
+	var/base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis : /datum/sprite_accessory/testicles
+	var/taur_base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis/taur : /datum/sprite_accessory/testicles/taur
+	var/organ_type = slot == ORGAN_SLOT_PENIS ? /obj/item/organ/penis : /obj/item/organ/testicles
+	for(var/accessory_type in subtypesof(base))
+		if(!ispath(accessory_type, taur_base))
+			options[accessory_type] = organ_type
+	return options
+
+/// A cosmetic edit retains the existing organ, including damage, branding and purchased traits.
+/proc/apply_mirror_genital_appearance(mob/living/carbon/human/target, slot, accessory_type, list/options)
+	var/organ_type = options[accessory_type]
+	if(!organ_type)
+		return FALSE
+	var/obj/item/organ/organ = target.getorganslot(slot)
+	if(organ)
+		organ.set_accessory_type(accessory_type, organ.accessory_colors)
+	else
+		organ = new organ_type()
+		organ.set_accessory_type(accessory_type)
+		organ.build_colors_for_accessory(color_key_source_list_from_carbon(target))
+		organ.Insert(target, TRUE, FALSE)
+	return TRUE
