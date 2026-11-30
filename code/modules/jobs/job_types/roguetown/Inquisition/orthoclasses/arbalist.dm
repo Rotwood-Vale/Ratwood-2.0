@@ -42,6 +42,7 @@
 		/datum/skill/magic/holy = SKILL_LEVEL_APPRENTICE, // that guy pulls his lux on regual
 		/datum/skill/labor/lumberjacking = SKILL_LEVEL_APPRENTICE, // for holy stakes
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE, // for holy stakes
+		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
 	)
 	subclass_stashed_items = list(
 		"Tome of Psydon" = /obj/item/book/rogue/bibble/psy

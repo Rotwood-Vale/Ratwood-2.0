@@ -719,6 +719,8 @@
 		
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, devotion_limit = CLERIC_REQ_3)//Only T4 NOT to start maxed, with a devotion cap.
+	if(istype(H.patron, /datum/patron/inhumen/matthios))
+		H.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/wingsoffreedom) // WE DO NOT WANT ADVENTURERS TURNING INTO DRAGONS DO WE?
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
 	if(H.mind)
 		var/weapons = list("Path of the Preacher", "Path of the Shepard")
@@ -755,6 +757,7 @@
 		TRAIT_STEELHEARTED,
 		TRAIT_SELF_AWARE,
 		TRAIT_LUX_FREAK,
+		TRAIT_MEDICINE_EXPERT,
 		TRAIT_RITUALIST
 	)
 	subclass_stats = list(
@@ -795,6 +798,7 @@
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
+	beltr = /obj/item/storage/belt/rogue/surgery_bag/full
 	backpack_contents = list(
 		/obj/item/flashlight/flare/torch = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
@@ -806,6 +810,7 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/diagnose/secular)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydonlux_tamper) // absolver's bleed transfer
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydonamend) // nerfed no-rez version of absolver's absolve
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/psydonluxextract)
 		H.mind.teach_crafting_recipe(/datum/crafting_recipe/roguetown/alchemy/qsabsolution)
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
