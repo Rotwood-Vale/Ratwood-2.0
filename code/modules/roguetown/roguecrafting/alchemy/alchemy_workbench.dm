@@ -28,10 +28,8 @@
 	pixel_y = -16
 
 	var/on = TRUE
-	var/brewing = 0
 	var/maxingredients = 3
-	var/list/ingredients = list()
-	var/mob/living/carbon/human/lastuser
+	var/datum/alch_brewer/brewer
 	var/obj/item/synth_item = null
 	var/obj/item/reagent_containers/synth_vessel_1 = null
 	var/obj/item/reagent_containers/synth_vessel_2 = null
@@ -40,7 +38,16 @@
 /obj/machinery/alch_workbench/Initialize(mapload)
 	. = ..()
 	create_reagents(500, DRAINABLE | AMOUNT_VISIBLE | REFILLABLE | TRANSPARENT)
+	brewer = new(src, maxingredients, TRUE, TRUE, 4, TRUE)
 	update_icon()
+
+/obj/machinery/alch_workbench/Destroy()
+	QDEL_NULL(brewer)
+	QDEL_NULL(synth_item)
+	QDEL_NULL(synth_vessel_1)
+	QDEL_NULL(synth_vessel_2)
+	QDEL_NULL(synth_result_item)
+	return ..()
 
 /obj/machinery/alch_workbench/update_icon()
 	. = ..()
@@ -103,24 +110,7 @@
 	ui_interact(user)
 
 /obj/machinery/alch_workbench/attackby(obj/item/I, mob/user, params)
-	if(is_alchemical_ingredient(I))
-		if(ingredients.len >= maxingredients)
-			to_chat(user, span_warning("All reaction slots on the laboratory are full!"))
-			return FALSE
-		if(!isnull(locate(I.type) in ingredients))
-			to_chat(user, span_warning("There is already a [I.name] installed in the laboratory!"))
-			return FALSE
-		if(!user.transferItemToLoc(I, src))
-			to_chat(user, span_warning("[I] is stuck to your hand!"))
-			return FALSE
-
-		to_chat(user, span_info("You place [I] into the laboratory reaction chamber."))
-		ingredients += I
-		brewing = 0
-		lastuser = user
-		playsound(src, "bubbles", 100, TRUE)
-		update_icon()
-		SStgui.update_uis(src)
+	if(istype(I) && brewer?.try_insert(I, user))
 		return TRUE
 	return ..()
 
@@ -135,120 +125,14 @@
 		get_asset_datum(/datum/asset/simple/alchemy_ui)
 	)
 
-/obj/machinery/alch_workbench/proc/get_current_base_type()
-	if(!reagents)
-		return null
-	if(reagents.has_reagent(/datum/reagent/water, 1))
-		return /datum/reagent/water
-	if(reagents.has_reagent(/datum/reagent/consumable/ethanol/wine, 1))
-		return /datum/reagent/consumable/ethanol/wine
-	if(reagents.has_reagent(/datum/reagent/consumable/milk, 1))
-		return /datum/reagent/consumable/milk
-	return null
-
-/obj/machinery/alch_workbench/proc/get_base_key(base_path)
-	switch(base_path)
-		if(/datum/reagent/water)
-			return "water"
-		if(/datum/reagent/consumable/ethanol/wine)
-			return "wine"
-		if(/datum/reagent/consumable/milk)
-			return "milk"
-	return "none"
+/obj/machinery/alch_workbench/process()
+	..()
+	update_icon()
+	brewer?.process_brewing(on)
 
 /obj/machinery/alch_workbench/ui_data(mob/user)
-	var/list/data = list()
-
-	data["on"] = on ? TRUE : FALSE
-	data["brewing"] = brewing
+	var/list/data = brewer.build_ui_data(user, on)
 	data["upgrade_lvl"] = 4
-
-	var/cur_base_type = get_current_base_type()
-	var/base_key = get_base_key(cur_base_type)
-	var/base_amount = cur_base_type ? reagents.get_reagent_amount(cur_base_type) : 0
-
-	data["base_type"] = base_key
-	data["base_amount"] = base_amount ? round(base_amount, 0.1) : 0
-	data["base_need"] = 60
-
-	var/list/ing_data = list()
-	var/list/sum_runes = list("red" = 0, "green" = 0, "blue" = 0, "rainbow" = 0)
-
-	for(var/obj/item/ing in ingredients)
-		var/list/item_runes = list(
-			"red"     = ing.runes[ALCH_RUNE_RED] || 0,
-			"green"   = ing.runes[ALCH_RUNE_GREEN] || 0,
-			"blue"    = ing.runes[ALCH_RUNE_BLUE] || 0,
-			"rainbow" = ing.runes[ALCH_RUNE_RAINBOW] || 0
-		)
-		sum_runes["red"] += item_runes["red"]
-		sum_runes["green"] += item_runes["green"]
-		sum_runes["blue"] += item_runes["blue"]
-		sum_runes["rainbow"] += item_runes["rainbow"]
-
-		ing_data += list(list(
-			"name" = ing.name,
-			"ref" = REF(ing),
-			"runes" = item_runes,
-			"icon" = "[ing.icon]",
-			"icon_state" = ing.icon_state
-		))
-
-	data["ingredients"] = ing_data
-	data["total_runes"] = sum_runes
-
-	var/matched_recipe_name = null
-	var/matched_base_key = null
-	var/list/recipes_list = GLOB.alch_cauldron_recipes
-
-	for(var/datum/alch_cauldron_recipe/R in recipes_list)
-		if(!R.name)
-			continue
-		var/list/req = R.required_runes
-		var/r_red   = req[ALCH_RUNE_RED] || 0
-		var/r_green = req[ALCH_RUNE_GREEN] || 0
-		var/r_blue  = req[ALCH_RUNE_BLUE] || 0
-
-		if(R.requires_rainbow && !sum_runes["rainbow"])
-			continue
-
-		if(sum_runes["red"] == r_red && \
-		   sum_runes["green"] == r_green && \
-		   sum_runes["blue"] == r_blue)
-			matched_recipe_name = R.name
-			matched_base_key = get_base_key(R.required_base)
-			break
-
-	data["matched_recipe"] = matched_recipe_name
-	data["matched_base"] = matched_base_key
-
-	var/alch_skill = user.get_skill_level(/datum/skill/craft/alchemy)
-	var/list/book_recipes = list()
-
-	for(var/datum/alch_cauldron_recipe/R in recipes_list)
-		if(!R.name)
-			continue
-		var/list/req = R.required_runes
-		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3)
-
-		book_recipes += list(list(
-			"name" = R.name,
-			"skill" = SSskills.level_names_plain[R.skill_required],
-			"skill_met" = (alch_skill >= R.skill_required),
-			"base" = get_base_key(R.required_base),
-			"high_tier" = is_high_tier,
-			"requires_rainbow" = R.requires_rainbow ? TRUE : FALSE,
-			"runes" = list(
-				"red"   = req[ALCH_RUNE_RED] || 0,
-				"green" = req[ALCH_RUNE_GREEN] || 0,
-				"blue"  = req[ALCH_RUNE_BLUE] || 0
-			)
-		))
-
-	data["recipes"] = book_recipes
-
-	var/obj/item/held = user.get_active_held_item()
-	data["user_has_ingredient_in_hand"] = (held && held.runes && held.runes.len > 0)
 
 	data["synth_item"] = synth_item ? list(
 		"name" = synth_item.name,
@@ -277,69 +161,15 @@
 		return TRUE
 
 	var/mob/user = usr
+	if(brewer.handle_ui_act(action, params, user, on))
+		return TRUE
 
 	switch(action)
-		if("insert_item")
-			if(ingredients.len >= maxingredients)
-				to_chat(user, span_warning("The worlbench is full!"))
-				return TRUE
-			var/obj/item/I = user.get_active_held_item()
-			if(!is_alchemical_ingredient(I))
-				to_chat(user, span_warning("You don't have an alchemical ingredient in your active hand!"))
-				return TRUE
-			if(!isnull(locate(I.type) in ingredients))
-				to_chat(user, span_warning("[I.name] has already been installed in the laboratory."))
-				return TRUE
-			if(!user.transferItemToLoc(I, src))
-				return TRUE
-
-			ingredients += I
-			brewing = 0
-			lastuser = user
-			playsound(src, "bubbles", 100, TRUE)
-			update_icon()
-			return TRUE
-
-		if("remove_item")
-			var/target_ref = params["ref"]
-			var/obj/item/found = null
-			for(var/obj/item/I in ingredients)
-				if(REF(I) == target_ref)
-					found = I
-					break
-			if(found)
-				ingredients -= found
-				if(!user.put_in_hands(found))
-					found.forceMove(get_turf(user))
-				brewing = 0
-				update_icon()
-			return TRUE
-
-		if("brew")
-			if(brewing > 0)
-				return TRUE
-			if(ingredients.len < 1)
-				to_chat(user, span_warning("At least 1 ingredient is required to start."))
-				return TRUE
-			if(!on)
-				to_chat(user, span_warning("Laboratory heaters are turned off."))
-				return TRUE
-
-			var/cur_base = get_current_base_type()
-			if(!cur_base || reagents.get_reagent_amount(cur_base) < 60)
-				to_chat(user, span_warning("Not enough liquid base"))
-				return TRUE
-
-			lastuser = user
-			brewing = 1
-			playsound(src, "bubbles", 100, TRUE)
-			SStgui.update_uis(src)
-			return TRUE
-
 		if("toggle_fire")
 			on = !on
 			update_icon()
 			return TRUE
+
 		if("insert_synth_item")
 			var/obj/item/I = user.get_active_held_item()
 			if(!I || synth_item)
@@ -351,13 +181,16 @@
 
 		if("remove_synth_item")
 			if(synth_item)
-				user.put_in_hands(synth_item)
+				if(!user.put_in_hands(synth_item))
+					synth_item.forceMove(get_turf(user))
 				synth_item = null
 				update_icon()
 			return TRUE
 
 		if("insert_synth_vessel")
 			var/slot = params["slot"]
+			if((slot == "1" && synth_vessel_1) || (slot != "1" && synth_vessel_2))
+				return TRUE
 			var/obj/item/reagent_containers/RC = user.get_active_held_item()
 			if(!istype(RC))
 				to_chat(user, span_warning("In your hand must be a reagent container"))
@@ -374,7 +207,8 @@
 			var/slot = params["slot"]
 			var/obj/item/target = (slot == "1") ? synth_vessel_1 : synth_vessel_2
 			if(target)
-				user.put_in_hands(target)
+				if(!user.put_in_hands(target))
+					target.forceMove(get_turf(user))
 				if(slot == "1")
 					synth_vessel_1 = null
 				else
@@ -421,7 +255,7 @@
 
 			if(R.result_item)
 				synth_result_item = new R.result_item(src)
-			
+
 			if(R.result_reagents && V1)
 				V1.reagents.add_reagent_list(R.result_reagents)
 
@@ -429,121 +263,3 @@
 			user.visible_message(span_notice("[user] successfully completes the alchemical synthesis: [R.name]"))
 			update_icon()
 			return TRUE
-
-/obj/machinery/alch_workbench/process()
-	..()
-	update_icon()
-	if(!on)
-		return
-
-	if(ingredients.len >= 1)
-		var/cur_base = get_current_base_type()
-		var/base_amt = cur_base ? reagents.get_reagent_amount(cur_base) : 0
-
-		if(brewing > 0 && brewing < 3)
-			if(base_amt >= 60)
-				brewing++
-				if(prob(30))
-					playsound(src, "bubbles", 100, FALSE)
-				SStgui.update_uis(src)
-			else
-				brewing = 0
-				SStgui.update_uis(src)
-
-		else if(brewing >= 3)
-			if(!lastuser)
-				brewing = 0
-				SStgui.update_uis(src)
-				return
-
-			var/list/cauldron_runes = list(
-				ALCH_RUNE_RED     = 0,
-				ALCH_RUNE_GREEN   = 0,
-				ALCH_RUNE_BLUE    = 0
-			)
-
-			var/rainbow_tier = 0
-
-			for(var/obj/item/ing in ingredients)
-				for(var/r in ing.runes)
-					if(r == ALCH_RUNE_RAINBOW)
-						rainbow_tier = ing.runes[r]
-					else
-						cauldron_runes[r] += ing.runes[r]
-
-			var/amt2raise = lastuser.STAINT * 4
-			var/datum/alch_cauldron_recipe/found_recipe = null
-
-			if(rainbow_tier > 0)
-				for(var/datum/alch_cauldron_recipe/R in GLOB.alch_cauldron_recipes)
-					if(!initial(R.name) || !R.vars["requires_rainbow"])
-						continue
-					var/list/req = R.required_runes
-					if(cauldron_runes[ALCH_RUNE_RED] == (req[ALCH_RUNE_RED] || 0) && \
-					   cauldron_runes[ALCH_RUNE_GREEN] == (req[ALCH_RUNE_GREEN] || 0) && \
-					   cauldron_runes[ALCH_RUNE_BLUE] == (req[ALCH_RUNE_BLUE] || 0) && \
-					   R.required_base == cur_base)
-						found_recipe = R
-						break
-
-			if(!found_recipe && rainbow_tier == 0)
-				for(var/datum/alch_cauldron_recipe/R in GLOB.alch_cauldron_recipes)
-					if(!initial(R.name) || R.vars["requires_rainbow"])
-						continue
-					var/list/req = R.required_runes
-					if(cauldron_runes[ALCH_RUNE_RED] == (req[ALCH_RUNE_RED] || 0) && \
-					   cauldron_runes[ALCH_RUNE_GREEN] == (req[ALCH_RUNE_GREEN] || 0) && \
-					   cauldron_runes[ALCH_RUNE_BLUE] == (req[ALCH_RUNE_BLUE] || 0) && \
-					   R.required_base == cur_base)
-						found_recipe = R
-						break
-
-			if(found_recipe)
-				if(found_recipe.skill_required > lastuser.get_skill_level(/datum/skill/craft/alchemy))
-					brewing = 0
-					src.visible_message(span_warning("The ingredients are burning up! Alchemy skill is insufficient."))
-					reagents.clear_reagents()
-					reagents.add_reagent(/datum/reagent/yuck, 60)
-					for(var/obj/item/ing in ingredients)
-						qdel(ing)
-					ingredients.Cut()
-					lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
-					SStgui.update_uis(src)
-					return
-
-				for(var/obj/item/ing in ingredients)
-					qdel(ing)
-				ingredients.Cut()
-
-				reagents.clear_reagents()
-
-				if(found_recipe.output_reagents.len)
-					reagents.add_reagent_list(found_recipe.output_reagents)
-
-				if(rainbow_tier > 0)
-					for(var/reag_path in found_recipe.output_reagents)
-						var/datum/reagent/medicine/mythic/M = reagents.get_reagent(reag_path)
-						if(istype(M))
-							M.potency_tier = rainbow_tier
-							if(!islist(M.data))
-								M.data = list()
-							M.data["potency_tier"] = rainbow_tier
-
-					src.visible_message(span_userdanger("The laboratory is illuminated by a prismatic glow! Created [found_recipe.name] (Rank [rainbow_tier])!"))
-				else
-					src.visible_message(span_info("The laboratory is finishing the distillation of the potion."))
-					playsound(src, 'sound/misc/smelter_fin.ogg', 40, FALSE)
-
-				if(found_recipe.output_items.len)
-					for(var/itempath in found_recipe.output_items)
-						new itempath(get_turf(src))
-
-				lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
-				brewing = 0
-				SStgui.update_uis(src)
-
-			else
-				brewing = 0
-				src.visible_message(span_info("The essences of the components failed to bond within this base..."))
-				playsound(src, 'sound/misc/smelter_fin.ogg', 30, FALSE)
-				SStgui.update_uis(src)
