@@ -165,7 +165,7 @@ img {
 #menu.tabs-classic .button {
 	min-width: 2em;
 	margin: 0.1em;
-	padding: 0.077rem 0.308rem;
+	padding: 0.0375em 0.15em;
 }
 
 .button {
@@ -175,11 +175,11 @@ img {
 	-ms-user-select: none; /* Remove after Byond 516 */
 	text-align: center;
 	font-family: var(--tab-font);
-	font-size: 2.051rem;
+	font-size: var(--tab-font-size, 2.051rem);
 	letter-spacing: 0.03em;
 	min-width: 3.2em;
 	margin: 0 0.154rem;
-	padding: 0.154rem 0.462rem 0.077rem;
+	padding: 0.075em 0.225em 0.0375em;
 	line-height: 1;
 	border-width: 1px;
 	border-style: solid;

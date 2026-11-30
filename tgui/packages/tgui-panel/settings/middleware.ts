@@ -22,6 +22,7 @@ import { exportChatSettings } from './settingsImExport';
 
 let statFontTimer: NodeJS.Timeout;
 let statTabsTimer: NodeJS.Timeout;
+let statTabFontTimer: NodeJS.Timeout;
 let overrideRule: HTMLStyleElement;
 let overrideFontFamily: string | undefined;
 let overrideFontSize: string;
@@ -80,6 +81,14 @@ function setStatTabsStyle(style: string) {
   }, 1500);
 }
 
+function setStatTabFontSize(size: number) {
+  clearInterval(statTabFontTimer);
+  Byond.command(`.output statbrowser:set_tab_font_size ${size}px`);
+  statTabFontTimer = setTimeout(() => {
+    Byond.command(`.output statbrowser:set_tab_font_size ${size}px`);
+  }, 1500);
+}
+
 export function settingsMiddleware(store) {
   let initialized = false;
 
@@ -129,6 +138,7 @@ export function settingsMiddleware(store) {
 
     // Update stat panel settings
     setStatTabsStyle(settings.statTabsStyle);
+    setStatTabFontSize(settings.statTabFontSize);
 
     // Update global UI font size
     setGlobalFontSize(

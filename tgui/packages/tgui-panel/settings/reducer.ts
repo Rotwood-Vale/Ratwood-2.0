@@ -41,6 +41,7 @@ const initialState = {
   initialized: false,
   statLinked: false,
   statFontSize: 13,
+  statTabFontSize: 27,
   statTabsStyle: 'default',
 } as const;
 
