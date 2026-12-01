@@ -162,7 +162,7 @@
 	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Cooldown must begin from zero after the chain ends.")
 	TEST_ASSERT(!weaver.doing, "Interrupting reinforcement must release the timed-action state.")
 	web_spell.start_recharge()
-	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Starting recharge must retain the full cooldown after partial completion.")
+	TEST_ASSERT_EQUAL(web_spell.charge_counter, web_spell.recharge_time / 2, "Thin-only weaving must refund half the adjusted cooldown after weaving ends.")
 	weaver.forceMove(center)
 	passes_started = 0
 	cancel_mode = null
@@ -170,6 +170,8 @@
 	TEST_ASSERT_EQUAL(passes_started, 1, "Resuming thin webbing must take only the remaining dense pass.")
 	var/obj/structure/spider/stickyweb/thick/dense = locate() in center
 	TEST_ASSERT(dense, "Resuming must create dense webbing.")
+	web_spell.start_recharge()
+	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Reinforcing an existing thin web must retain the normal cooldown.")
 	allocated += dense
 	qdel(dense)
 	for(var/mode in list("cancel", "delete"))
@@ -177,7 +179,9 @@
 		cancel_mode = mode
 		TEST_ASSERT(web_spell.cast(weaver), "An interrupted reinforcement must preserve first-pass success.")
 		TEST_ASSERT(!weaver.doing, "Cancellation must release timed-action state.")
-		TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Interrupted reinforcement must leave a full cooldown to run.")
+		TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Recharge must remain held until weaving ends.")
+		web_spell.start_recharge()
+		TEST_ASSERT_EQUAL(web_spell.charge_counter, web_spell.recharge_time / 2, "Completing only the thin pass must halve the adjusted cooldown.")
 		thin = locate() in center
 		if(mode == "cancel")
 			TEST_ASSERT(thin, "Canceling must leave thin webbing intact.")
@@ -679,3 +683,80 @@
 	TEST_ASSERT(!late_spell.cast(late_weaver), "Losing the supporting branch during weaving must cancel construction.")
 	TEST_ASSERT(!(locate(/obj/structure/bed/rogue/silk) in race_site), "A vanished branch must not leave a new floating bed.")
 	TEST_ASSERT_EQUAL(late_weaver.stamina, start_stamina, "Cancelled unsupported weaving must not consume stamina.")
+
+/datum/unit_test/arachnid_web_chain/cooldown
+	/// Mind used for full casting and button-availability checks.
+	var/datum/mind/test_mind
+
+/datum/unit_test/arachnid_web_chain/cooldown/Destroy()
+	QDEL_NULL(test_mind)
+	return ..()
+
+/datum/unit_test/arachnid_web_chain/cooldown/Run()
+	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
+	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
+	weaver.set_species(/datum/species/arachnid)
+	weaver.mind_initialize()
+	test_mind = weaver.mind
+	weaver.notransform = TRUE
+	weaver.STAINT = SPELL_SCALING_THRESHOLD
+	ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	web_spell = locate() in weaver.mob_spell_list
+	web_spell.spin_time = 3
+	RegisterSignal(weaver, COMSIG_DO_AFTER_BEGAN, PROC_REF(on_pass_started))
+	cancel_mode = "cancel"
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Framework must allow a fresh web cast.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "A thin-only cast must succeed through the full spell framework.")
+	var/obj/structure/spider/stickyweb/thin/thin = locate() in center
+	TEST_ASSERT(thin && cooldown_held, "The first pass must leave a thin web and hold recharge during weaving.")
+	allocated += thin
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 15 SECONDS, "Thin-only weaving must leave a fifteen-second base cooldown.")
+	TEST_ASSERT(!web_spell.halve_next_cooldown, "The cooldown refund must be consumed once.")
+	TEST_ASSERT(web_spell in SSfastprocess.processing, "Partial casting must resume the actual recharge subsystem.")
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "The button must remain unavailable during the shortened cooldown.")
+	sleep(14 SECONDS)
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "Thin-only weaving must not recover before fifteen seconds.")
+	sleep(2 SECONDS)
+	TEST_ASSERT(web_spell.action.IsAvailable(), "The actual subsystem must restore thin-only weaving after fifteen seconds.")
+	passes_started = 0
+	cancel_mode = null
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "The recovered ability must permit reinforcement.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "Existing thin webbing must reinforce through the framework.")
+	var/obj/structure/spider/stickyweb/thick/dense = locate() in center
+	TEST_ASSERT(dense, "Reinforcement must produce dense silk.")
+	allocated += dense
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 30 SECONDS, "Reinforcement must not inherit the earlier partial refund.")
+	sleep(16 SECONDS)
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "Dense weaving must still be cooling down after fifteen seconds.")
+	sleep(15 SECONDS)
+	TEST_ASSERT(web_spell.action.IsAvailable(), "Dense weaving must recover through the normal thirty-second cooldown.")
+	qdel(dense)
+	passes_started = 0
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "A recovered full weave must be available.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "Both passes must complete through the framework.")
+	dense = locate() in center
+	TEST_ASSERT(dense, "Completing both passes must create dense webbing.")
+	allocated += dense
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 30 SECONDS, "Completing both passes must keep the normal cooldown.")
+	qdel(dense)
+	web_spell.finish_recharge()
+	weaver.doing = TRUE
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Failed construction must still pass through framework reservation.")
+	TEST_ASSERT(!web_spell.perform(null, user = weaver), "A busy caster must not complete a first pass.")
+	weaver.doing = FALSE
+	TEST_ASSERT(web_spell.action.IsAvailable(), "An attempt that creates no web must remain fully refunded.")
+	for(var/hasted in list(FALSE, TRUE))
+		web_spell.finish_recharge()
+		weaver.STAINT = SPELL_SCALING_THRESHOLD + 2
+		if(hasted)
+			ADD_TRAIT(weaver, TRAIT_LEYLINE_HASTE, TRAIT_GENERIC)
+		passes_started = 0
+		cancel_mode = "cancel"
+		TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Adjusted casting must reserve normally.")
+		TEST_ASSERT(web_spell.perform(null, user = weaver), "Adjusted partial weaving must complete its first pass.")
+		thin = locate() in center
+		TEST_ASSERT(thin, "Adjusted partial weaving must leave thin silk.")
+		allocated += thin
+		TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, web_spell.calculate_cooldown(weaver) / 2, "Intelligence and haste must apply before the one-time half-cooldown refund.")
+		qdel(thin)
+	UnregisterSignal(weaver, COMSIG_DO_AFTER_BEGAN)
