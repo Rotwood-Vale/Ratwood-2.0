@@ -45,7 +45,7 @@ SUBSYSTEM_DEF(statpanels)
 			global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
 
 		global_data += list(
-			list("god", lowertext(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
+			list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
 			list("tod", tod_class(), "TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]", uppertext(GLOB.tod)),
 			list("IC Date: ", "[get_current_ic_date_as_string()] (click for calendar)", "statbrowser_calendar=1"),
 			"IC Time: [station_time_timestamp()] [station_time()]",
