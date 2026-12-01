@@ -772,8 +772,8 @@
 /mob
 	no_bump_effect = FALSE
 
-GLOBAL_VAR_INIT(pixel_diff, 8)
-GLOBAL_VAR_INIT(pixel_diff_time, 1)
+#define ATTACK_ANIMATION_PIXEL_DIFF 6
+#define ATTACK_ANIMATION_TIME 0.75
 
 //Generic tg-style attack wiggle towards atom A.
 /atom/movable/proc/wiggle(atom/A)
@@ -783,22 +783,24 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 
 	var/direction = get_dir(src, A)
 	if(direction & NORTH)
-		pixel_y_diff = GLOB.pixel_diff
+		pixel_y_diff = ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = prob(50) ? -1 : 1
 	else if(direction & SOUTH)
-		pixel_y_diff = -GLOB.pixel_diff
+		pixel_y_diff = -ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = prob(50) ? -1 : 1
 
 	if(direction & EAST)
-		pixel_x_diff = GLOB.pixel_diff
+		pixel_x_diff = ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 	else if(direction & WEST)
-		pixel_x_diff = -GLOB.pixel_diff
+		pixel_x_diff = -ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = -1
 
 	var/matrix/initial_transform = matrix(transform)
-	var/matrix/rotated_transform = transform.Turn(15 * turn_dir)
-	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff, transform=rotated_transform, time = GLOB.pixel_diff_time, easing=LINEAR_EASING, flags = ANIMATION_PARALLEL)
-	animate(pixel_x = pixel_x - pixel_x_diff, pixel_y = pixel_y - pixel_y_diff, transform=initial_transform, time = GLOB.pixel_diff_time * 2, easing=SINE_EASING, flags = ANIMATION_PARALLEL)
+	var/matrix/rotated_transform = transform.Turn(rand(3, 7) * turn_dir)
+	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff, transform=rotated_transform, time = ATTACK_ANIMATION_TIME, easing=LINEAR_EASING)
+	animate(pixel_x = pixel_x - pixel_x_diff, pixel_y = pixel_y - pixel_y_diff, transform=initial_transform, time = ATTACK_ANIMATION_TIME * 2, easing=SINE_EASING)
+#undef ATTACK_ANIMATION_PIXEL_DIFF
+#undef ATTACK_ANIMATION_TIME
 
 /atom/movable/proc/do_attack_animation(atom/A, visual_effect_icon, obj/item/used_item, no_effect, item_animation_override = null, datum/intent/used_intent = null, simplified = FALSE)
 	if(used_item || !simplified)

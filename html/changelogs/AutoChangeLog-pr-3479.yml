@@ -1,0 +1,5 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - rscadd: "You can drag items between turfs, turfs occupied by tables and such included."
+  - qol: "Item-dragging is smoothly animated."

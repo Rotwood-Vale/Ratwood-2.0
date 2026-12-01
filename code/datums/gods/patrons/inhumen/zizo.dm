@@ -20,6 +20,7 @@
 					/datum/action/cooldown/spell/zizo/rituos							= CLERIC_T3,
 					/obj/effect/proc_holder/spell/targeted/touch/lacrima				= CLERIC_T3,
 					/obj/effect/proc_holder/spell/invoked/cascade						= CLERIC_T4,
+					/obj/effect/proc_holder/spell/invoked/resurrect/zizo				= CLERIC_T4,
 	)
 	energy_color = COLOR_PATRON_ZIZO
 	confess_lines = list(

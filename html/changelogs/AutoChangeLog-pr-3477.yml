@@ -1,0 +1,4 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - rscadd: "Attacked creatures play a flinching animation when they are hit."
