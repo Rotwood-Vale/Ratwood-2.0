@@ -742,7 +742,9 @@
 /// - ZIZO REVIVAL - ///
 
 /obj/effect/proc_holder/spell/invoked/resurrect/zizo
-	name = "Unfinished Work"
+	name = "Vita Exanimis"
+	invocations = list("Surge, vita exanimis! Domina vocat!")
+	invocation_type = "shout"
 	desc = "Death is not the end of ambition. Place a BONE upon a fallen mortal beside her cross and return them to her service. \
 	She keeps a little of the flesh as payment, one of their limbs will be stripped to bare bone... Revived too much and all that will remain is bone."
 	debuff_type = null // The limb is the price.
