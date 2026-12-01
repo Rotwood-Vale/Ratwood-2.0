@@ -481,7 +481,7 @@ img {
 	cursor: pointer;
 }
 
-.turf-entry:hover::after {
+.turf-entry.truncated:hover::after {
 	content: attr(data-fullname);
 	position: absolute;
 	left: 0;

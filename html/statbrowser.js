@@ -66,9 +66,10 @@ var imageRetryLimit = 50;
 var menu = document.getElementById('menu');
 var statcontentdiv = document.getElementById('statcontent');
 statcontentdiv.addEventListener('mouseover', (e) => {
-  var item = e.target.closest && e.target.closest('.grid-item');
+  var item =
+    e.target.closest && e.target.closest('.grid-item, .turf-entry');
   if (!item) return;
-  var text = item.querySelector('.grid-item-text');
+  var text = item.querySelector('.grid-item-text, .turf-name');
   item.classList.toggle(
     'truncated',
     !!text && text.scrollWidth > text.clientWidth,
