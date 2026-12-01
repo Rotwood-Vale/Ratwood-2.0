@@ -106,7 +106,7 @@
 /obj/effect/proc_holder/spell/self/spin_silk_bed
 	name = "Spin Silk Bed"
 	action_icon = 'icons/mob/actions/arachnid_weaving.dmi'
-	desc = "Spread bedroll-soft silk bedding on the floor. Weave here again to add an overhead veil and ordinary-bed comfort."
+	desc = "Weave bedroll-soft silk bedding on the ground or a stable tree branch. Weave here again to add an overhead veil and ordinary-bed comfort."
 	antimagic_allowed = TRUE
 	ignore_cockblock = TRUE
 	sound = 'sound/misc/nutriment.ogg'
@@ -116,7 +116,7 @@
 	var/stamina_cost = 60
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/proc/can_place(turf/T)
-	if(!isfloorturf(T) || T.density)
+	if(!can_support_silk_bed(T))
 		return FALSE
 	var/beds = 0
 	var/webs = 0
@@ -139,7 +139,7 @@
 /obj/effect/proc_holder/spell/self/spin_silk_bed/cast(mob/living/user)
 	var/turf/T = get_turf(user)
 	if(user.loc != T || !can_place(T))
-		to_chat(user, span_warning("I need floor without dense webbing or completed silk bedding."))
+		to_chat(user, span_warning("I need ground or a stable tree branch without dense webbing or completed silk bedding."))
 		revert_cast(user)
 		return FALSE
 	if(!HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && user.stamina + stamina_cost > user.max_stamina)
