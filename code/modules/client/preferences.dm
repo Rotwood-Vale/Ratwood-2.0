@@ -2925,6 +2925,13 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			qdel(O)
 		character.regenerate_limb(BODY_ZONE_R_ARM)
 		character.regenerate_limb(BODY_ZONE_L_ARM)
+		if(!character.get_taur_tail())
+			for(var/leg_zone in list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
+				O = character.get_bodypart(leg_zone)
+				if(O)
+					O.drop_limb(TRUE)
+					qdel(O)
+				character.regenerate_limb(leg_zone)
 
 	var/datum/species/chosen_species
 	chosen_species = pref_species.type
