@@ -222,22 +222,12 @@ class ChatRenderer {
       const highlightWholeMessage = setting.highlightWholeMessage;
       const matchWord = setting.matchWord;
       const matchCase = setting.matchCase;
-      const allowedRegex = /^[a-zа-яё0-9_\-$/^[\s\]\\]+$/gi;
-      const regexEscapeCharacters = /[!#$%^&*)(+=.<>{}[\]:;'"|~`_\-\\/]/g;
+      const regexEscapeCharacters = /[.*+?^${}()|[\]\\/]/g;
       const lines = String(text)
         .split(',')
         .map((str) => str.trim())
-        .filter(
-          (str) =>
-            // Must be longer than one character
-            str &&
-            str.length > 1 &&
-            // Must be alphanumeric (with some punctuation)
-            (allowedRegex.test(str) ||
-              (str.charAt(0) === '/' && str.charAt(str.length - 1) === '/')) &&
-            // Reset lastIndex so it does not mess up the next word
-            ((allowedRegex.lastIndex = 0) || true),
-        );
+        // Must be longer than one character
+        .filter((str) => str.length > 1);
       let highlightWords;
       let highlightRegex;
       // Nothing to match, reset highlighting
@@ -273,12 +263,18 @@ class ChatRenderer {
       try {
         // setting regex overrides matchword
         if (regexStr) {
-          highlightRegex = new RegExp(`(${regexStr})`, flags);
+          const plainWords = highlightWords
+            ? `|${highlightWords.join('|')}`
+            : '';
+          highlightRegex = new RegExp(`(${regexStr}${plainWords})`, flags);
         } else {
-          const pattern = `${matchWord ? '\\b' : ''}(${highlightWords.join(
-            '|',
-          )})${matchWord ? '\\b' : ''}`;
-          highlightRegex = new RegExp(pattern, flags);
+          const words = `(${highlightWords.join('|')})`;
+          // not \b, it only knows ascii letters - "José" or a term ending in "?" would never count as a whole word
+          const wordCharacter = '[\\p{L}\\p{N}_]';
+          const pattern = matchWord
+            ? `(?<!${wordCharacter})${words}(?!${wordCharacter})`
+            : words;
+          highlightRegex = new RegExp(pattern, `${flags}u`);
         }
       } catch {
         // We just reset it if it's invalid.
@@ -289,7 +285,6 @@ class ChatRenderer {
         this.highlightParsers = [];
       }
       this.highlightParsers.push({
-        highlightWords,
         highlightRegex,
         highlightColor,
         highlightWholeMessage,
@@ -467,7 +462,6 @@ class ChatRenderer {
             const highlighted = highlightNode(
               node,
               parser.highlightRegex,
-              parser.highlightWords,
               (text) => createHighlightNode(text, parser.highlightColor),
             );
             if (highlighted && parser.highlightWholeMessage) {
