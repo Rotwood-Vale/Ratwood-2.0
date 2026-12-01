@@ -577,6 +577,38 @@ function iconError(e) {
   }, imageRetryDelay);
 }
 
+function iconLoad(e) {
+  var node = e.target;
+  if (!/[?&]dir=(?!2(?:&|$))\d+/.test(node.src) || !icon_is_empty(node)) {
+    return;
+  }
+  var src = node.src.replace(/([?&]dir=)\d+/, (match, key) => key + '2');
+  storedimages[node.id] = src;
+  node.src = src;
+}
+
+function icon_is_empty(img) {
+  if (!img.naturalWidth || !img.naturalHeight) {
+    return true;
+  }
+  try {
+    var canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    var context = canvas.getContext('2d');
+    context.drawImage(img, 0, 0);
+    var pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (var i = 3; i < pixels.length; i += 4) {
+      if (pixels[i]) {
+        return false;
+      }
+    }
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 var turfDrag = null;
 
 function turf_href(ref, e) {
@@ -727,6 +759,7 @@ function draw_listedturf() {
       img.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
       img.draggable = false;
       img.onerror = iconError;
+      img.onload = iconLoad;
       row.appendChild(img);
     } else {
       var placeholder = document.createElement('span');
