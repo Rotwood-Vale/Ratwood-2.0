@@ -47,21 +47,6 @@ export const TGUI_CHAT_ATTRIBUTES_TO_PROPS = {
   html: 'html',
 };
 
-const findNearestScrollableParent = (startingNode) => {
-  const body = document.body;
-  let node = startingNode;
-  while (node && node !== body) {
-    // This definitely has a vertical scrollbar, because it reduces
-    // scrollWidth of the element. Might not work if element uses
-    // overflow: hidden.
-    if (node.scrollWidth < node.offsetWidth) {
-      return node;
-    }
-    node = node.parentNode;
-  }
-  return window;
-};
-
 const createHighlightNode = (text, color) => {
   const node = document.createElement('span');
   node.className = 'Chat__highlight';
@@ -138,9 +123,25 @@ class ChatRenderer {
     this.scrollNode = null;
     this.scrollTracking = true;
     this.lastScrollHeight = 0;
+    this.lastOffsetHeight = 0;
+    this.resizeObserver = new ResizeObserver(() => {
+      const node = this.scrollNode;
+      if (!node) {
+        return;
+      }
+      this.lastOffsetHeight = node.offsetHeight;
+      if (this.scrollTracking) {
+        this.scrollToBottom();
+      }
+    });
     this.handleScroll = (type) => {
       const node = this.scrollNode;
       if (!node) {
+        return;
+      }
+      // pane got resized (music player popping in, etc) and the observer hasn't re-pinned us yet,
+      // so we're "far from the bottom" for no reason and would turn tracking off
+      if (node.offsetHeight !== this.lastOffsetHeight) {
         return;
       }
       const height = node.scrollHeight;
@@ -177,8 +178,13 @@ class ChatRenderer {
       this.rootNode = node;
     }
     // Find scrollable parent
-    this.scrollNode = findNearestScrollableParent(this.rootNode);
-    this.scrollNode.addEventListener('scroll', this.handleScroll);
+    this.scrollNode = document.getElementById('chat-pane');
+    this.scrollNode?.addEventListener('scroll', this.handleScroll);
+    if (this.scrollNode) {
+      this.resizeObserver.observe(this.scrollNode);
+    }
+    // messages grow after landing (icons loading, xN badges)
+    this.resizeObserver.observe(this.rootNode);
     setTimeout(() => {
       this.scrollToBottom();
     });
@@ -294,6 +300,9 @@ class ChatRenderer {
   scrollToBottom() {
     // scrollHeight is always bigger than scrollTop and is
     // automatically clamped to the valid range.
+    if (!this.scrollNode) {
+      return;
+    }
     this.scrollNode.scrollTop = this.scrollNode.scrollHeight;
   }
 
@@ -319,8 +328,10 @@ class ChatRenderer {
     }
     if (node) {
       this.rootNode.appendChild(fragment);
-      node.scrollIntoView();
     }
+    // empty pages fire no scroll event
+    this.scrollToBottom();
+    this.handleScroll();
   }
 
   getCombinableMessage(predicate) {
@@ -443,7 +454,10 @@ class ChatRenderer {
             );
           } else {
             // Fallback: just render the inner content without the component wrapper
-            reactRoot.render(<span dangerouslySetInnerHTML={oldHtml} />, childNode);
+            reactRoot.render(
+              <span dangerouslySetInnerHTML={oldHtml} />,
+              childNode,
+            );
           }
         }
 
@@ -504,7 +518,8 @@ class ChatRenderer {
         this.rootNode.appendChild(fragment);
       }
       if (this.scrollTracking) {
-        setTimeout(() => this.scrollToBottom());
+        // has to happen RIGHT NOW, don't use a timeout or it fucks up with big messages
+        this.scrollToBottom();
       }
     }
     // Notify listeners that we have processed the batch
