@@ -527,7 +527,8 @@ img {
 	cursor: pointer;
 }
 
-.turf-entry.truncated:hover::after {
+.turf-entry.truncated:hover::after,
+.turf-entry.turf-big:hover::after {
 	content: attr(data-fullname);
 	position: absolute;
 	left: 0;
@@ -584,15 +585,7 @@ img {
 }
 
 .turf-entry.turf-big {
-	flex-direction: column;
-	width: 6rem;
 	padding: 0.25rem;
-	text-align: center;
-}
-
-.turf-big .turf-name {
-	width: 100%;
-	font-size: 0.875rem;
 }
 
 .turf-icon-placeholder {

@@ -769,10 +769,12 @@ function draw_listedturf() {
         'turf-icon turf-icon-placeholder' + (big ? ' turf-big-icon' : '');
       row.appendChild(placeholder);
     }
-    var b = document.createElement('span');
-    b.className = 'link turf-name';
-    b.textContent = part[0];
-    row.appendChild(b);
+    if (!big) {
+      var b = document.createElement('span');
+      b.className = 'link turf-name';
+      b.textContent = part[0];
+      row.appendChild(b);
+    }
     container.appendChild(row);
   }
   ['mob', 'furniture', 'item'].forEach((key) => {
