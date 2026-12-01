@@ -726,6 +726,11 @@ function draw_listedturf() {
       img.draggable = false;
       img.onerror = iconError;
       row.appendChild(img);
+    } else {
+      var placeholder = document.createElement('span');
+      placeholder.className =
+        'turf-icon turf-icon-placeholder' + (big ? ' turf-big-icon' : '');
+      row.appendChild(placeholder);
     }
     var b = document.createElement('span');
     b.className = 'link turf-name';

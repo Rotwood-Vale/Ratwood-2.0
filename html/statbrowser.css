@@ -555,6 +555,15 @@ img {
 	font-size: 0.875rem;
 }
 
+.turf-icon-placeholder {
+	outline: 1px dashed var(--line-border);
+	outline-offset: -0.375rem;
+}
+
+.turf-icon-placeholder.turf-big-icon {
+	outline-offset: -0.75rem;
+}
+
 .turf-icon.turf-big-icon {
 	width: 4rem;
 	height: 4rem;
