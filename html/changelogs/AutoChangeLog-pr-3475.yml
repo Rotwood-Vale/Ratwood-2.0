@@ -1,0 +1,4 @@
+author: "ThatReformedEngineer"
+delete-after: True
+changes:
+  - bugfix: "masks now work for sunlight sensitivity if they reduce vision"
