@@ -4,6 +4,7 @@
  * @license MIT
  */
 
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { TooltipHTML } from 'tgui/components/TooltipHTML';
 import { createLogger } from 'tgui/logging';
@@ -439,21 +440,25 @@ class ChatRenderer {
           const reactRoot = createRoot(childNode);
 
           /* eslint-disable react/no-danger */
-          // Gracefully handle missing components (cross-server compatibility)
-          if (Element) {
-            reactRoot.render(
-              <Element {...outputProps}>
-                <span dangerouslySetInnerHTML={oldHtml} />
-              </Element>,
-              childNode,
-            );
-          } else {
-            // Fallback: just render the inner content without the component wrapper
-            reactRoot.render(
-              <span dangerouslySetInnerHTML={oldHtml} />,
-              childNode,
-            );
-          }
+          // `flushSync()` because of a chat scroll issue where whether or not
+          // the line wraps was being decided before the name loaded
+          flushSync(() => {
+            // Gracefully handle missing components (cross-server compatibility)
+            if (Element) {
+              reactRoot.render(
+                <Element {...outputProps}>
+                  <span dangerouslySetInnerHTML={oldHtml} />
+                </Element>,
+                childNode,
+              );
+            } else {
+              // Fallback: just render the inner content without the component wrapper
+              reactRoot.render(
+                <span dangerouslySetInnerHTML={oldHtml} />,
+                childNode,
+              );
+            }
+          });
         }
 
         // Highlight text
