@@ -55,19 +55,6 @@
 	- Forester: Cooking, Athletics, Farming, Fishing, Lumberjacking skills, Trusty Hoe (HOMESTEAD_EXPERT trait)\n\
 	- Feral Appetite: Can safely eat raw, toxic or spoiled food (NASTY_EATER trait)"
 
-// Trusted Housekeeper Pack: Resident + Cunning Provisioner
-/datum/virtue/pack/housekeeper
-	name = "Trusted Housekeeper (-9 TRI)"
-	desc = "I've served the households of this city for years - cooking, cleaning, and managing provisions. I know every street, have a home here, and my skills in the kitchen are unmatched. The city trusts me, and I know how to make do."
-	triumph_cost = 9
-	granted_virtues = list(
-		/datum/virtue/utility/resident,
-		/datum/virtue/utility/granary
-	)
-	custom_text = "Grants two virtues for the city servant:\n\
-	- Resident: City residency, treasury account, home in the city\n\
-	- Cunning Provisioner: Cooking & Fishing skills, food bag stashed (HOMESTEAD_EXPERT)"
-
 // Broken Soul Pack: Tolerant + Deadened
 /datum/virtue/pack/brokensoul
 	name = "Broken Soul (-2 TRI)"
