@@ -237,9 +237,9 @@
 		/datum/sprite_accessory/tail/rattlesnake,
 		/datum/sprite_accessory/tail/lynx,
 		/datum/sprite_accessory/tail/pinecone,
-		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/scorpian,
 		/datum/sprite_accessory/tail/manticore,
+		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/tailmaw,
 		/datum/sprite_accessory/tail/tailmaw2,
 		/datum/sprite_accessory/tail/tailmaw2_head,
@@ -331,7 +331,7 @@
 		/datum/sprite_accessory/tail/forked_long,
 		/datum/sprite_accessory/tail/haven,
 		/datum/sprite_accessory/tail/swallow,
-		
+		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/manticore,
 		/datum/sprite_accessory/tail/scorpian,
 		/datum/sprite_accessory/tail/large_snake,
@@ -416,7 +416,7 @@
 		/datum/sprite_accessory/tail/forked_long,
 		/datum/sprite_accessory/tail/haven,
 		/datum/sprite_accessory/tail/swallow,
-		
+		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/manticore,
 		/datum/sprite_accessory/tail/scorpian,
 		/datum/sprite_accessory/tail/large_snake,
