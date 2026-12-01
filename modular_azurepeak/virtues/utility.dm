@@ -87,7 +87,10 @@
 		"Quill" = /obj/item/natural/feather,
 		"Scroll #1" = /obj/item/paper/scroll,
 		"Scroll #2" = /obj/item/paper/scroll,
-		"Book Crafting Kit" = /obj/item/book_crafting_kit
+		"Book Crafting Kit" = /obj/item/book_crafting_kit,
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft
 	)
 
 /datum/virtue/utility/linguist
