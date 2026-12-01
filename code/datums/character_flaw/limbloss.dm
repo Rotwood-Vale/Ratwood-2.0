@@ -12,7 +12,7 @@
 		return
 	var/obj/item/bodypart/O = H.get_bodypart(lost_zone)
 	if(O)
-		O.drop_limb()
+		O.drop_limb(TRUE)
 		qdel(O)
 	var/obj/item/bodypart/prosthetic = new prosthetic_type()
 	prosthetic.attach_limb(H)
