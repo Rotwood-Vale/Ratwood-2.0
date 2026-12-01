@@ -77,7 +77,7 @@
 	mark_component.set_marked_target(marked_target)
 
 	if(marked_target != user)
-		to_chat(user, span_warning("[user] traces a glowing symbol in the air marking [marked_target.real_name]."), 
+		user.visible_message(span_warning("[user] traces a glowing symbol in the air marking [marked_target.real_name]."),
 							span_notice("You mark [marked_target.real_name] for pursuit."))
 
 	return TRUE
