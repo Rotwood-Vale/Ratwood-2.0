@@ -55,7 +55,7 @@
 #define HEAVY_ARMOR_CD_PENALTY 0.3 // Cooldown multiplier for wearing heavy armor
 #define UNTRAINED_ARMOR_CD_PENALTY 0.8 // Cooldown multiplier for wearing armor you're not trained in
 
-#define MAGEDEX_FREE_PIECES 2
+#define MAGEDEX_FREE_PIECES 1
 #define MAGEDEX_PENALTY_PER_PIECE 0.2
 
 // Standardized spell stamina costs

@@ -109,6 +109,11 @@
 		examine_list += span_green("[parent] suits me. ([required_trait])")
 		return
 	if(required_trait == TRAIT_MAGEDEXTERITY)
+		if(ishuman(M))
+			var/mob/living/carbon/human/H = M
+			if(H.is_magedex_piece_free(parent))
+				examine_list += span_yellow("Tough and unruly, but I can bear it. ([required_trait])")
+				return
 		examine_list += span_red("Tough and unruly. This will impede my spellcasting. ([required_trait])")
 		return
 	examine_list += span_red("[parent] does not suit me. ([required_trait])")
@@ -213,6 +218,8 @@ TRAIT UNIQUE PROCS
 		return FALSE
 	if(mind?.has_aspect(/datum/magic_aspect/ferramancy))
 		return FALSE
+	if(mind?.has_aspect(/datum/magic_aspect/armigery))
+		return FALSE
 	return TRUE
 
 /obj/item/clothing/proc/is_magedex_disliked()
@@ -245,6 +252,15 @@ TRAIT UNIQUE PROCS
 	if(piece in get_magedex_body_slots())
 		return TRUE
 	return count_magedex_disliked(get_magedex_free_slots()) > get_magedex_free_allowance()
+
+/mob/living/carbon/human/proc/is_magedex_piece_free(obj/item/clothing/piece)
+	if(piece in get_magedex_body_slots())
+		return FALSE
+	if(piece in get_magedex_free_slots())
+		return !is_magedex_piece_penalized(piece)
+	if(piece.slot_flags & (ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT|ITEM_SLOT_PANTS))
+		return FALSE
+	return count_magedex_disliked(get_magedex_free_slots()) < get_magedex_free_allowance()
 
 /mob/living/carbon/human/get_magedex_penalty_pieces()
 	if(!has_active_magedex())
