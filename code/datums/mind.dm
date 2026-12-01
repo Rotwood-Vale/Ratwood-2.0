@@ -134,11 +134,12 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		/datum/ritual/transmutation/summonoutfit, /datum/ritual/transmutation/raiseshrine,
 		/datum/ritual/servantry/guidance,
 		/datum/ritual/servantry/sleepcurse, /datum/ritual/transmutation/silencerleech, /datum/ritual/transmutation/propaganda,
-		/datum/ritual/servantry/misfortune,
+		/datum/ritual/servantry/misfortune, /datum/ritual/servantry/offering,
 		)
 	var/zizo_points = 0
 	var/list/antag_setup_stats
 	var/antag_setup_trait
+	var/list/antag_setup_skills
 
 /datum/mind/New(key)
 	src.key = key
@@ -219,6 +220,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(H.dna && H.dna.species)
 			known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 		known_people[H.real_name]["FAGE"] = H.age
+		known_people[H.real_name]["FRANK"] = H.social_rank_color()
+		known_people[H.real_name]["FMOB"] = WEAKREF(H)
 		if(H.family_datum)
 			known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 		if(ishuman(current))
@@ -258,6 +261,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				M.known_people[H.real_name]["FGENDER"] = referred_gender
 				M.known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 				M.known_people[H.real_name]["FAGE"] = H.age
+				M.known_people[H.real_name]["FRANK"] = H.social_rank_color()
+				M.known_people[H.real_name]["FMOB"] = WEAKREF(H)
 				if(H.family_datum)
 					M.known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 
@@ -298,7 +303,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	known_people = sortList(known_people)
 	var/contents = "<center>People that [name] knows:</center><BR>"
-	for(var/P in known_people)
+	for(var/P in known_people.Copy())
+		var/datum/weakref/fmob = known_people[P]["FMOB"]
+		if(fmob && !fmob.resolve())
+			known_people -= P
+			continue
 		var/fcolor = known_people[P]["VCOLOR"]
 		if(!fcolor)
 			continue
@@ -308,10 +317,20 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		var/fage = known_people[P]["FAGE"]
 		var/fhouse = known_people[P]["FHOUSE"]
 		var/fheresy = known_people[P]["FHERESY"]
+		var/frank = known_people[P]["FRANK"]
+		var/ficon = ""
+		if(frank && !HAS_TRAIT(user, TRAIT_OUTLANDER))
+			var/mob/living/carbon/human/target = fmob?.resolve()
+			var/glyph = "⛭"
+			if(fhouse)
+				glyph = "⛯"
+			ficon = " <font color='[frank]'>[glyph]</font>"
+			if(target)
+				ficon = " <a href='?src=[REF(target)];social_strata=1' style='color:[frank]'>[glyph]</a>"
 		if(fcolor && fjob)
 			if (fheresy)
 				contents +="<B><font color=#f1d669>[fheresy]</font></B> "
-			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B><BR>[fjob], [fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
+			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B>[ficon]<BR>[fjob],[fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
 			contents += "<BR>"
 	var/datum/browser/popup = new(user, "PEOPLEIKNOW", "", 260, 400)
 	popup.set_content(contents)
@@ -514,6 +533,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient = current
 	var/output = "<B>[current.real_name]'s Memories:</B><br>"
 	output += memory
+	if(window && recipient.mind == src)
+		output += "<br><a href='?src=[REF(src)];memory_edit_self=1'>Edit Memories</a><br>"
 
 	if(personal_objectives.len)
 		output += "<B>Personal Objectives:</B>"
@@ -617,6 +638,23 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient << browse(output,"window=memory")
 
 /datum/mind/Topic(href, href_list)
+	if(href_list["memory_edit_self"])
+		if(!usr)
+			return
+		if(usr.mind != src)
+			to_chat(usr, span_warning("You can only edit your own memories."))
+			return
+		var/new_memory = input(usr, "Edit your memories:", "Memories", memory) as null|message
+		if(isnull(new_memory))
+			return
+		if(!usr || usr.mind != src)
+			if(usr)
+				to_chat(usr, span_warning("You can only edit your own memories."))
+			return
+		memory = copytext(sanitize(new_memory), 1, MAX_MESSAGE_LEN * 100)
+		show_memory(usr)
+		return
+
 	if(!check_rights(R_ADMIN))
 		return
 
@@ -1201,13 +1239,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
 						if (custom_name)
 							I.original_name = I.name // Store original name before renaming
-							I.name = sanitize(custom_name)
+							I.name = sanitize(html_decode(custom_name))
 							// Log to game log
 							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
 						// Apply custom description if set
 						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
 						if (custom_desc)
-							I.desc = html_encode(custom_desc)
+							I.desc = html_encode(html_decode(custom_desc))
 
 						user.put_in_hands(I)
 

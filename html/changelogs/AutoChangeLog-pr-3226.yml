@@ -1,0 +1,4 @@
+author: "IronDragoon"
+delete-after: True
+changes:
+  - rscadd: "Big rework of prosthetics. They act like you would expect now, can be repaired, don't bleed, can't be healed with miracles or be absolved. Single limb prosthetics added as quirks, the Golem virtue now costs 10 triumphs but gives 2+ engineering and replaces all four limbs"

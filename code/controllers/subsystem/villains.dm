@@ -1,6 +1,7 @@
 /datum/controller/subsystem/gamemode
 	var/list/rolled_villain_events = list()
 	var/list/queued_villains = list()
+	var/list/latejoin_antags = list()
 
 /datum/controller/subsystem/gamemode/proc/count_queued_villains(job_title)
 	. = 0
@@ -35,8 +36,10 @@
 		dat += "Wait."
 	else
 		dat += "<b>Greater Villains:</b><br>"
-		if(!length(SSgamemode.rolled_villain_events))
+		if(!length(SSgamemode.rolled_villain_events) && !length(SSgamemode.latejoin_antags))
 			dat += "None.<br>"
+		for(var/datum/round_event_control/antagonist/solo/event as anything in SSgamemode.latejoin_antags)
+			dat += "<b>[event.name]</b> ([SSgamemode.latejoin_antags[event]] slots)<br>"
 		for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
 			var/slots = 1
 			if(istype(event, /datum/round_event_control/antagonist/solo))
@@ -91,11 +94,34 @@ GLOBAL_LIST_EMPTY(antag_setups)
 	var/list/defaults = list()
 	var/chosen_trait
 	var/budget = 20
+	var/guide_link
+	var/list/chosen_skills = list()
 	var/static/list/stat_keys = list(STATKEY_STR, STATKEY_PER, STATKEY_INT, STATKEY_CON, STATKEY_WIL, STATKEY_SPD)
+	var/static/list/skill_options = list(
+		"Knives" = /datum/skill/combat/knives,
+		"Swords" = /datum/skill/combat/swords,
+		"Polearms" = /datum/skill/combat/polearms,
+		"Maces" = /datum/skill/combat/maces,
+		"Axes" = /datum/skill/combat/axes,
+		"Whips & Flails" = /datum/skill/combat/whipsflails,
+		"Bows" = /datum/skill/combat/bows,
+		"Crossbows" = /datum/skill/combat/crossbows,
+		"Slings" = /datum/skill/combat/slings,
+		"Staves" = /datum/skill/combat/staves,
+		"Shields" = /datum/skill/combat/shields,
+		"Unarmed" = /datum/skill/combat/unarmed,
+		"Wrestling" = /datum/skill/combat/wrestling,
+		"Arcane" = /datum/skill/magic/arcane,
+		"Miracles" = /datum/skill/magic/holy,
+		"Lockpicking" = /datum/skill/misc/lockpicking,
+		"Sneaking" = /datum/skill/misc/sneaking,
+		"Climbing" = /datum/skill/misc/climbing,
+	)
 
-/datum/antag_setup/New(mob/living/carbon/human/H, points = 20)
+/datum/antag_setup/New(mob/living/carbon/human/H, points = 20, link)
 	user = H
 	budget = points
+	guide_link = link
 	var/waited = 0
 	while(!H.advjob)
 		sleep(1 SECONDS)
@@ -108,8 +134,6 @@ GLOBAL_LIST_EMPTY(antag_setups)
 		for(var/datum/status_effect/S in H.status_effects)
 			stats[key] -= S.effectedstats[key]
 		defaults[key] = stats[key]
-		if(H.statpack && !islist(H.statpack.stat_array[key]))
-			budget += H.statpack.stat_array[key] * statweight(key)
 	GLOB.antag_setups += src
 	open_menu()
 
@@ -133,11 +157,16 @@ GLOBAL_LIST_EMPTY(antag_setups)
 	contents += "--------------<BR>"
 	contents += "<b>Choose a trait:</b><BR>"
 	contents += "<a href='?src=[REF(src)];trait=dodge'>Dodge Expert</a><BR>"
-	contents += "<a href='?src=[REF(src)];trait=heavy'>Critical Resistance</a><BR>"
+	contents += "<a href='?src=[REF(src)];trait=blood'>Bleed Resistance</a><BR>"
 	contents += "Chosen: [chosen_trait]<BR>"
 	contents += "--------------<BR>"
+	contents += "<a href='?src=[REF(src)];skills=1'><b>Raise two skills to expert:</b></a><BR>"
+	contents += "Chosen: [english_list(chosen_skills, "None")]<BR>"
+	contents += "--------------<BR>"
+	if(guide_link)
+		contents += "<center><a href='?src=[REF(src)];guide=1'>Open Guide</a></center><BR>"
 	contents += "<center><a href='?src=[REF(src)];confirm=1'>\[CONFIRM\]</a></center>"
-	var/datum/browser/popup = new(user, "antagsetup", "Take Up Arms", 300, 420)
+	var/datum/browser/popup = new(user, "antagsetup", "Take Up Arms", 340, 460)
 	popup.set_content(contents)
 	popup.open(FALSE)
 
@@ -157,12 +186,25 @@ GLOBAL_LIST_EMPTY(antag_setups)
 	if(href_list["trait"])
 		if(href_list["trait"] == "dodge")
 			chosen_trait = TRAIT_DODGEEXPERT
-		if(href_list["trait"] == "heavy")
-			chosen_trait = TRAIT_CRITICAL_RESISTANCE
+		if(href_list["trait"] == "blood")
+			chosen_trait = TRAIT_BLOOD_RESISTANCE
 		open_menu()
+	if(href_list["skills"])
+		var/list/names = list()
+		for(var/name in skill_options)
+			names += name
+		var/list/picked = tgui_input_checkboxes(user, "Choose two skills.", "Skills", names, 2, 2, default_checked = chosen_skills, strict_modern = TRUE)
+		if(length(picked) == 2)
+			chosen_skills = picked
+		open_menu()
+	if(href_list["guide"])
+		user << link(guide_link)
 	if(href_list["confirm"])
 		if(!chosen_trait)
 			to_chat(user, span_warning("Choose a trait."))
+			return
+		if(length(chosen_skills) < 2)
+			to_chat(user, span_warning("Choose two skills."))
 			return
 		var/list/applied = list()
 		for(var/key in stat_keys)
@@ -171,6 +213,13 @@ GLOBAL_LIST_EMPTY(antag_setups)
 				user.change_stat(key, diff)
 				applied[key] = diff
 		ADD_TRAIT(user, chosen_trait, TRAIT_GENERIC)
+		var/list/skills_applied = list()
+		for(var/name in chosen_skills)
+			var/skill = skill_options[name]
+			var/before = user.get_skill_level(skill)
+			user.adjust_skillrank_up_to(skill, SKILL_LEVEL_EXPERT)
+			skills_applied[skill] = user.get_skill_level(skill) - before
+		user.mind?.antag_setup_skills = skills_applied
 		user.mind?.antag_setup_stats = applied
 		user.mind?.antag_setup_trait = chosen_trait
 		GLOB.antag_setups -= src
