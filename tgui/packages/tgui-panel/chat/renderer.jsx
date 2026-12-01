@@ -615,6 +615,8 @@ class ChatRenderer {
     this.messages = this.messages.filter(
       (message) => message.node !== 'pruned',
     );
+    // no scroll event if we were already at the top
+    this.handleScroll();
     logger.log(`Cleared chat`);
   }
 

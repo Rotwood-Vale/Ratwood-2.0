@@ -126,11 +126,13 @@ export const chatMiddleware = (store: Store) => {
     const settings = selectSettings(store.getState());
     // Load the chat once settings are loaded
     if (!initialized && settings.initialized) {
-      setInterval(() => {
-        saveChatToStorage(store);
-      }, MESSAGE_SAVE_INTERVAL);
       initialized = true;
-      loadChatFromStorage(store);
+      loadChatFromStorage(store).catch(() => {
+        showStorageProblem(
+          "Your saved chat couldn't be loaded, so chat is starting fresh.",
+        );
+        store.dispatch(loadChat());
+      });
     }
     if (type === 'chat/message') {
       let payload_obj;
@@ -176,6 +178,11 @@ export const chatMiddleware = (store: Store) => {
       const page = selectCurrentChatPage(store.getState());
       chatRenderer.changePage(page);
       chatRenderer.onStateLoaded();
+      if (!loaded) {
+        setInterval(() => {
+          saveChatToStorage(store);
+        }, MESSAGE_SAVE_INTERVAL);
+      }
       loaded = true;
       return;
     }
