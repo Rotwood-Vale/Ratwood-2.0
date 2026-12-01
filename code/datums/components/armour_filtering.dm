@@ -45,6 +45,9 @@
 	for(var/obj/item/held_thing in held_list)
 		if(held_thing == parent)
 			return
+	if(is_magedex_dislike())
+		magedex_dislike_feedback(user, TRUE)
+		return
 	handle_boons(user, TRUE)
 
 	return
@@ -65,6 +68,9 @@
 		return
 	if(!user_has_required_trait(user))
 		REMOVE_TRAIT(user, positive ? TRAIT_ARMOUR_LIKED : TRAIT_ARMOUR_DISLIKED, TRAIT_GENERIC)
+		return
+	if(is_magedex_dislike())
+		magedex_dislike_feedback(user, FALSE)
 		return
 
 	handle_boons(user, FALSE)
@@ -180,6 +186,23 @@ TRAIT UNIQUE PROCS
 
 	return
 
+/datum/component/armour_filtering/proc/is_magedex_dislike()
+	return required_trait == TRAIT_MAGEDEXTERITY && !positive
+
+/datum/component/armour_filtering/proc/magedex_dislike_feedback(mob/living/carbon/human/user, equip)
+	var/list/worn_slots = user.get_magedex_body_slots() + user.get_magedex_free_slots()
+	if(!(parent in worn_slots))
+		return
+	var/penalized = user.is_magedex_piece_penalized(parent)
+	if(equip)
+		if(penalized)
+			to_chat(user, span_red("[parent] is not to my liking. It will impede my spellcasting. ([required_trait])"))
+		else
+			to_chat(user, span_info("[parent] weighs me down, but I can handle it. ([required_trait])"))
+		return
+	if(penalized)
+		to_chat(user, span_info("Free at last of [parent]. ([required_trait])"))
+
 /datum/component/armour_filtering/proc/user_has_required_trait(mob/M)
 	if(required_trait == TRAIT_MAGEDEXTERITY)
 		return M.has_active_magedex()
@@ -201,21 +224,34 @@ TRAIT UNIQUE PROCS
 /mob/proc/get_magedex_penalty_pieces()
 	return 0
 
+/mob/living/carbon/human/proc/get_magedex_body_slots()
+	return list(wear_armor, wear_shirt, wear_pants)
+
+/mob/living/carbon/human/proc/get_magedex_free_slots()
+	return list(head, wear_neck, gloves, wear_wrists, shoes)
+
+/mob/living/carbon/human/proc/count_magedex_disliked(list/slots)
+	. = 0
+	for(var/obj/item/clothing/worn in slots)
+		if(worn.is_magedex_disliked())
+			.++
+
+/mob/living/carbon/human/proc/get_magedex_free_allowance()
+	. = MAGEDEX_FREE_PIECES
+	if(get_skill_level(/datum/skill/magic/arcane) >= SKILL_LEVEL_MASTER)
+		.++
+
+/mob/living/carbon/human/proc/is_magedex_piece_penalized(obj/item/piece)
+	if(piece in get_magedex_body_slots())
+		return TRUE
+	return count_magedex_disliked(get_magedex_free_slots()) > get_magedex_free_allowance()
+
 /mob/living/carbon/human/get_magedex_penalty_pieces()
 	if(!has_active_magedex())
 		return 0
-	var/penalized = 0
-	for(var/obj/item/clothing/worn in list(wear_armor, wear_shirt, wear_pants))
-		if(worn.is_magedex_disliked())
-			penalized++
-	var/free_slot_pieces = 0
-	for(var/obj/item/clothing/worn in list(head, wear_neck, gloves, wear_wrists, shoes))
-		if(worn.is_magedex_disliked())
-			free_slot_pieces++
-	var/free_allowance = MAGEDEX_FREE_PIECES
-	if(get_skill_level(/datum/skill/magic/arcane) >= SKILL_LEVEL_MASTER)
-		free_allowance++
-	return penalized + max(0, free_slot_pieces - free_allowance)
+	var/body_pieces = count_magedex_disliked(get_magedex_body_slots())
+	var/free_slot_pieces = count_magedex_disliked(get_magedex_free_slots())
+	return body_pieces + max(0, free_slot_pieces - get_magedex_free_allowance())
 
 /mob/proc/get_magedex_penalty_mult()
 	return get_magedex_penalty_pieces() * MAGEDEX_PENALTY_PER_PIECE
