@@ -33,7 +33,7 @@
 
 	if(!user)
 		return
-	if(!HAS_TRAIT(user, required_trait))
+	if(!user_has_required_trait(user))
 		return
 
 	if(!isclothing(I))
@@ -62,6 +62,9 @@
 	if(!user)
 		return
 	if(!HAS_TRAIT(user, required_trait))
+		return
+	if(!user_has_required_trait(user))
+		REMOVE_TRAIT(user, positive ? TRAIT_ARMOUR_LIKED : TRAIT_ARMOUR_DISLIKED, TRAIT_GENERIC)
 		return
 
 	handle_boons(user, FALSE)
@@ -94,7 +97,7 @@
 
 /datum/component/armour_filtering/proc/on_obj_examine(datum/source, mob/M, list/examine_list)
 	SIGNAL_HANDLER
-	if(!HAS_TRAIT(M, required_trait))
+	if(!user_has_required_trait(M))
 		return
 	if(positive)
 		examine_list += span_green("[parent] suits me. ([required_trait])")
@@ -177,6 +180,18 @@ TRAIT UNIQUE PROCS
 
 	return
 
+/datum/component/armour_filtering/proc/user_has_required_trait(mob/M)
+	if(required_trait == TRAIT_MAGEDEXTERITY)
+		return M.has_active_magedex()
+	return HAS_TRAIT(M, required_trait)
+
+/mob/proc/has_active_magedex()
+	if(!HAS_TRAIT(src, TRAIT_MAGEDEXTERITY))
+		return FALSE
+	if(mind?.has_aspect(/datum/magic_aspect/ferramancy))
+		return FALSE
+	return TRUE
+
 /obj/item/clothing/proc/is_magedex_disliked()
 	for(var/datum/component/armour_filtering/af_comp in GetComponents(/datum/component/armour_filtering))
 		if(af_comp.required_trait == TRAIT_MAGEDEXTERITY && !af_comp.positive)
@@ -187,7 +202,7 @@ TRAIT UNIQUE PROCS
 	return 0
 
 /mob/living/carbon/human/get_magedex_penalty_pieces()
-	if(!HAS_TRAIT(src, TRAIT_MAGEDEXTERITY))
+	if(!has_active_magedex())
 		return 0
 	var/penalized = 0
 	for(var/obj/item/clothing/worn in list(wear_armor, wear_shirt, wear_pants))
