@@ -908,6 +908,7 @@
 	set desc = ""
 	if(mob)
 		SEND_SOUND(mob, sound(null))
+	tgui_panel?.stop_music()
 
 /client/verb/cmode_strip()
 	set name = "Combat Mode Stripping"
