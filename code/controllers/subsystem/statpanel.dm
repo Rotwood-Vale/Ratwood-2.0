@@ -8,6 +8,7 @@ SUBSYSTEM_DEF(statpanels)
 	priority = FIRE_PRIORITY_STATPANEL
 	runlevels = RUNLEVELS_DEFAULT | RUNLEVEL_LOBBY
 	ss_flags = SS_NO_INIT
+	init_stage = INITSTAGE_EARLY
 	var/list/currentrun = list()
 	var/list/global_data
 	var/list/mc_data
@@ -26,7 +27,11 @@ SUBSYSTEM_DEF(statpanels)
 		num_fires++
 		var/datum/map_config/cached = SSmap_vote.next_map_config
 
-		global_data = list("MAP: [SSmapping.current_map?.map_name || "Loading..."]")
+		global_data = list()
+		if(Master.init_stage_completed < INITSTAGE_MAX)
+			var/datum/controller/subsystem/initializing = Master.current_initializing_subsystem
+			global_data += "Server starting: [initializing ? "initializing [initializing.name]" : "loading"] (stage [Master.init_stage_completed + 1]/[INITSTAGE_MAX])"
+		global_data += "MAP: [SSmapping.current_map?.map_name || "Loading..."]"
 
 		if(cached)
 			global_data += "Next Map: [cached.map_name]"
@@ -93,7 +98,7 @@ SUBSYSTEM_DEF(statpanels)
 			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
 				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets))
 
-			if(can_mc && target.stat_tab == "MC" && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
+			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
 				set_MC_tab(target)
 
 			if(can_tickets && target.stat_tab == "Tickets" && num_fires % default_wait == 0)
@@ -228,7 +233,7 @@ SUBSYSTEM_DEF(statpanels)
 
 	var/can_mc = check_rights_for(target, R_DEBUG)
 
-	if(can_mc && target.stat_tab == "MC")
+	if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX)
 		set_MC_tab(target)
 		return TRUE
 
