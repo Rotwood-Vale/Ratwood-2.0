@@ -1,0 +1,5 @@
+author: "jgDarkWolf"
+delete-after: True
+changes:
+  - rscadd: "Better name to revive spell"
+  - rscadd: "added invocation shout to casting it"
