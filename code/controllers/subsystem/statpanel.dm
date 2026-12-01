@@ -276,33 +276,17 @@ SUBSYSTEM_DEF(statpanels)
 	for(var/image/override_image in images)
 		if(override_image.override && override_image.loc?.loc == T)
 			overrides += override_image.loc
-	var/list/mobs = list()
-	var/list/structures = list()
-	var/list/others = list()
+	. = list()
 	for(var/atom/thing in T)
 		if(thing == mob)
 			continue
-		if(!ismob(thing) && !thing.mouse_opacity)
+		if(!thing.mouse_opacity && !ismob(thing))
 			continue
 		if(thing.invisibility > mob.see_invisible)
 			continue
 		if(length(overrides) && !ismob(thing) && (thing in overrides))
 			continue
-		switch(listedturf_section(thing))
-			if("mob")
-				mobs += thing
-			if("furniture")
-				structures += thing
-			else
-				others += thing
-	return mobs + structures + others
-
-/client/proc/listedturf_section(atom/thing)
-	if(ismob(thing))
-		return "mob"
-	if(isstructure(thing) || istype(thing, /obj/machinery))
-		return "furniture"
-	return "item"
+		. += thing
 
 /client/proc/listedturf_changed(turf/T)
 	if(listedturf_sig != listedturf_signature(T))
@@ -332,12 +316,16 @@ SUBSYSTEM_DEF(statpanels)
 		list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T, old_appearances)),
 	)
 	var/shown = 0
+	var/item_icons = 0
 	for(var/atom/thing as anything in listedturf_things(T))
 		if(shown >= STATBROWSER_TURF_HARD_CAP)
 			data += list(list("...more contents not shown", null, null, FALSE, "item"))
 			break
-		var/thing_icon = (shown < STATBROWSER_TURF_ICON_CAP) ? listedturf_icon(thing, old_appearances) : null
-		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon, FALSE, listedturf_section(thing)))
+		var/section = thing.statpanel_section
+		var/thing_icon
+		if(section != "item" || item_icons++ < STATBROWSER_TURF_ICON_CAP)
+			thing_icon = listedturf_icon(thing, old_appearances)
+		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon, FALSE, section))
 		listedturf_looks += thing.appearance
 		shown++
 	var/datum/hud/our_hud = mob?.hud_used
@@ -378,6 +366,18 @@ SUBSYSTEM_DEF(statpanels)
 		for(var/appearance_key in listedturf_appearances)
 			our_hud.vis_holder.vis_contents -= listedturf_appearances[appearance_key]
 	listedturf_appearances = null
+
+/atom
+	var/statpanel_section = "item"
+	
+/mob
+	statpanel_section = "mob"
+
+/obj/structure
+	statpanel_section = "furniture"
+
+/obj/machinery
+	statpanel_section = "furniture"
 
 /proc/statpanel_strip_article(name)
 	if(findtext(name, "the ") == 1)
