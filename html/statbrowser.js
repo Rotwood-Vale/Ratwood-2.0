@@ -76,6 +76,7 @@ statcontentdiv.addEventListener('mouseover', (e) => {
   );
 });
 var storedimages = [];
+var southedimages = {};
 var split_admin_tabs = false;
 
 function admin_split_name(section) {
@@ -583,7 +584,7 @@ function iconLoad(e) {
     return;
   }
   var src = node.src.replace(/([?&]dir=)\d+/, (match, key) => key + '2');
-  storedimages[node.id] = src;
+  southedimages[node.getAttribute('data-origin')] = src;
   node.src = src;
 }
 
@@ -754,7 +755,8 @@ function draw_listedturf() {
         storedimages[part[1]] = part[2];
       }
       var img = document.createElement('img');
-      img.src = iconsrc;
+      img.setAttribute('data-origin', iconsrc);
+      img.src = southedimages[iconsrc] || iconsrc;
       img.id = part[1];
       img.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
       img.draggable = false;
