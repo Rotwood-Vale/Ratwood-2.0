@@ -289,12 +289,18 @@ class StorageProxy {
       }
 
       if (testHubStorage()) {
-        this.log('warn', 'Falling back to hubStorage (byondstorage)');
+        this.log(
+          Byond.storageCdn ? 'warn' : 'info',
+          'Falling back to hubStorage (byondstorage)',
+        );
         return new HubStorageBackend();
       }
 
       // IFrame hasn't worked out for us, we'll need to enable byondstorage
-      this.log('warn', 'Enabling byondstorage as last resort');
+      this.log(
+        Byond.storageCdn ? 'warn' : 'info',
+        'Enabling byondstorage as last resort',
+      );
       Byond.winset(null, 'browser-options', '+byondstorage');
 
       return new Promise((resolve) => {
