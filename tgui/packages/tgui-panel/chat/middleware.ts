@@ -35,6 +35,7 @@ import { MAX_PERSISTED_MESSAGES, MESSAGE_SAVE_INTERVAL } from './constants';
 import { createMessage, serializeMessage } from './model';
 import { chatRenderer } from './renderer';
 import { selectChat, selectCurrentChatPage } from './selectors';
+import { SequenceTracker } from './sequences';
 
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
@@ -108,8 +109,7 @@ const loadChatFromStorage = async (store: Store) => {
 export const chatMiddleware = (store: Store) => {
   let initialized = false;
   let loaded = false;
-  const sequences: number[] = [];
-  const sequences_requested: number[] = [];
+  const sequences = new SequenceTracker();
   chatRenderer.events.on('batchProcessed', (countByType) => {
     // Use this flag to workaround unread messages caused by
     // loading them from storage. Side effect of that, is that
@@ -142,35 +142,13 @@ export const chatMiddleware = (store: Store) => {
         return;
       }
 
-      const sequence: number = payload_obj.sequence;
-      if (sequences.includes(sequence)) {
-        return;
+      const { show, request } = sequences.receive(payload_obj.sequence);
+      for (const missing of request) {
+        Byond.sendMessage('chat/resend', missing);
       }
-
-      const sequence_count = sequences.length;
-      seq_check: if (sequence_count > 0) {
-        if (sequences_requested.includes(sequence)) {
-          sequences_requested.splice(sequences_requested.indexOf(sequence), 1);
-          // if we are receiving a message we requested, we can stop reliability checks
-          break seq_check;
-        }
-
-        // cannot do reliability if we don't have any messages
-        const expected_sequence = sequences[sequence_count - 1] + 1;
-        if (sequence !== expected_sequence) {
-          for (
-            let requesting = expected_sequence;
-            requesting < sequence;
-            requesting++
-          ) {
-            sequences_requested.push(requesting);
-            Byond.sendMessage('chat/resend', requesting);
-          }
-        }
+      if (show) {
+        chatRenderer.processBatch([payload_obj.content]);
       }
-
-      chatRenderer.processBatch([payload_obj.content]);
-      sequences.push(sequence);
       return;
     }
     if (type === loadChat.type) {
