@@ -605,6 +605,7 @@
 #include "code\datums\skill_holder.dm"
 #include "code\datums\soullink.dm"
 #include "code\datums\sound_token.dm"
+#include "code\datums\spawn_triumph_refund.dm"
 #include "code\datums\spawners_menu.dm"
 #include "code\datums\taxsetter.dm"
 #include "code\datums\verbs.dm"
