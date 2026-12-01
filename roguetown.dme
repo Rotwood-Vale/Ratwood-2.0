@@ -390,7 +390,6 @@
 #include "code\controllers\subsystem\adjacent_air.dm"
 #include "code\controllers\subsystem\aggro.dm"
 #include "code\controllers\subsystem\ai_controller.dm"
-#include "code\controllers\subsystem\alchemy.dm"
 #include "code\controllers\subsystem\asset_loading.dm"
 #include "code\controllers\subsystem\assets.dm"
 #include "code\controllers\subsystem\atoms.dm"

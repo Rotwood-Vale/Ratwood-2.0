@@ -1,21 +1,22 @@
-/datum/alch_brewer
-	var/obj/machinery/owner
-	var/list/ingredients = list()
-	var/max_ingredients = 2
-	var/brewing = 0
-	var/mob/living/carbon/human/lastuser
-	var/allow_rainbow = FALSE
-	var/allow_high_tier = FALSE
-	var/xp_multiplier = 2
-	var/is_lab = FALSE
 
-/datum/alch_brewer/New(obj/machinery/_owner, _max_ing = 2, _allow_rainbow = FALSE, _allow_high_tier = TRUE, _xp_mult = 2, _is_lab = FALSE)
-	owner = _owner
-	max_ingredients = _max_ing
-	allow_rainbow = _allow_rainbow
-	allow_high_tier = _allow_high_tier
-	xp_multiplier = _xp_mult
-	is_lab = _is_lab
+/datum/alch_brewer
+	var/obj/machinery/owner // the person doing the boiling
+	var/list/ingredients = list()
+	var/max_ingredients = 2 // Maximum number of ingredient items allowed at once 2 for cauldron
+	var/brewing = 0 // Current brewing progress step (0 = idle, 1..3 = brewing ticks)
+	var/mob/living/carbon/human/lastuser // The last human mob who interacted with or started brewing.
+	var/allow_rainbow = FALSE // High-tier and rainbow runes are basically the same thing—later on, we can split them so high-tier refers to level 2+ potions
+	var/allow_high_tier = FALSE 
+	var/xp_multiplier = 2 // Multiplier experience gain.
+	var/is_lab = FALSE // Whether this brewer belongs to the Great Alchemical Laboratory.
+
+/datum/alch_brewer/New(obj/machinery/owner, max_ingredients = 2, allow_rainbow = FALSE, allow_high_tier = FALSE, xp_multiplier = 2, is_lab = FALSE)
+	src.owner = owner
+	src.max_ingredients = max_ingredients
+	src.allow_rainbow = allow_rainbow
+	src.allow_high_tier = allow_high_tier
+	src.xp_multiplier = xp_multiplier
+	src.is_lab = is_lab
 
 /datum/alch_brewer/Destroy()
 	QDEL_LIST(ingredients)
@@ -24,14 +25,14 @@
 	return ..()
 
 /datum/alch_brewer/proc/get_current_base_type()
-	var/datum/reagents/R = owner?.reagents
-	if(!R)
+	var/datum/reagents/reagent_holder = owner?.reagents
+	if(!reagent_holder)
 		return null
-	if(R.has_reagent(/datum/reagent/water, 1))
+	if(reagent_holder.has_reagent(/datum/reagent/water, 1))
 		return /datum/reagent/water
-	if(R.has_reagent(/datum/reagent/consumable/ethanol/wine, 1))
+	if(reagent_holder.has_reagent(/datum/reagent/consumable/ethanol/wine, 1))
 		return /datum/reagent/consumable/ethanol/wine
-	if(R.has_reagent(/datum/reagent/consumable/milk, 1))
+	if(reagent_holder.has_reagent(/datum/reagent/consumable/milk, 1))
 		return /datum/reagent/consumable/milk
 	return null
 
@@ -45,22 +46,23 @@
 			return "milk"
 	return "none"
 
-/datum/alch_brewer/proc/try_insert(obj/item/I, mob/user)
-	if(!is_alchemical_ingredient(I))
+/datum/alch_brewer/proc/try_insert(obj/item/item, mob/user)
+	if(!is_alchemical_ingredient(item))
 		return FALSE
-	if(ingredients.len >= max_ingredients)
-		to_chat(user, span_warning("[is_lab ? "All reaction slots on the laboratory are full!" : "Nothing else can fit."]"))
+	if(length(ingredients) >= max_ingredients)
+		var/full_msg = is_lab ? "All reaction slots on the laboratory are full!" : "Nothing else can fit."
+		to_chat(user, span_warning(full_msg))
 		return TRUE
-	if(!isnull(locate(I.type) in ingredients))
-		to_chat(user, span_warning("There is already a [I.name] in [owner]! That would ruin the mixture!"))
+	if(!isnull(locate(item.type) in ingredients))
+		to_chat(user, span_warning("There is already a [item.name] in [owner]! That would ruin the mixture!"))
 		return TRUE
-	if(!user.transferItemToLoc(I, owner))
-		to_chat(user, span_warning("[I] is stuck to your hand!"))
+	if(!user.transferItemToLoc(item, owner))
+		to_chat(user, span_warning("[item] is stuck to your hand!"))
 		return TRUE
 
-	var/add_msg = is_lab ? "You place [I] into the laboratory reaction chamber." : "I add [I] to [owner]."
+	var/add_msg = is_lab ? "You place [item] into the laboratory reaction chamber." : "I add [item] to [owner]."
 	to_chat(user, span_info(add_msg))
-	ingredients += I
+	ingredients += item
 	brewing = 0
 	lastuser = user
 	playsound(owner, "bubbles", 100, TRUE)
@@ -73,35 +75,32 @@
 	if(want_rainbow && !allow_rainbow)
 		return null
 
-	for(var/datum/alch_cauldron_recipe/R in GLOB.alch_cauldron_recipes)
-		if(!R.name)
+	for(var/datum/alch_cauldron_recipe/recipe in GLOB.alch_cauldron_recipes)
+		if(!recipe.name)
 			continue
-		var/list/req = R.required_runes
-		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || R.requires_rainbow)
-		if((!allow_high_tier && is_high_tier) || (!allow_rainbow && R.requires_rainbow))
-			continue
-		var/rec_rainbow = R.requires_rainbow ? TRUE : FALSE
+		var/rec_rainbow = recipe.requires_rainbow ? TRUE : FALSE
 		if(rec_rainbow != want_rainbow)
 			continue
-		if(check_base && R.required_base != cur_base)
+		if(check_base && recipe.required_base != cur_base)
 			continue
 
-		var/r_red   = req[ALCH_RUNE_RED] || 0
-		var/r_green = req[ALCH_RUNE_GREEN] || 0
-		var/r_blue  = req[ALCH_RUNE_BLUE] || 0
+		var/list/req = recipe.required_runes
+		var/req_red = req[ALCH_RUNE_RED] || 0
+		var/req_green = req[ALCH_RUNE_GREEN] || 0
+		var/req_blue = req[ALCH_RUNE_BLUE] || 0
 
-		if(!allow_high_tier && (r_red > 3 || r_green > 3 || r_blue > 3))
+		if(!allow_high_tier && (req_red > 3 || req_green > 3 || req_blue > 3))
 			continue
 
-		if(cauldron_runes[ALCH_RUNE_RED] == r_red && \
-		   cauldron_runes[ALCH_RUNE_GREEN] == r_green && \
-		   cauldron_runes[ALCH_RUNE_BLUE] == r_blue)
-			return R
+		if(cauldron_runes[ALCH_RUNE_RED] == req_red && \
+		   cauldron_runes[ALCH_RUNE_GREEN] == req_green && \
+		   cauldron_runes[ALCH_RUNE_BLUE] == req_blue)
+			return recipe
 
 	return null
 
 /datum/alch_brewer/proc/process_brewing(is_lit)
-	if(!is_lit || !ingredients.len)
+	if(!is_lit || !length(ingredients))
 		return
 
 	var/datum/reagents/reagents = owner.reagents
@@ -113,9 +112,11 @@
 			brewing++
 			if(prob(30))
 				playsound(owner, "bubbles", 100, FALSE)
+			owner.update_icon()
 			SStgui.update_uis(owner)
 		else
 			brewing = 0
+			owner.update_icon()
 			SStgui.update_uis(owner)
 		return
 
@@ -124,6 +125,7 @@
 
 	if(!lastuser)
 		brewing = 0
+		owner.update_icon()
 		SStgui.update_uis(owner)
 		return
 
@@ -134,75 +136,81 @@
 	)
 	var/rainbow_tier = 0
 
-	for(var/obj/item/ing in ingredients)
-		for(var/r in ing.runes)
-			if(r == ALCH_RUNE_RAINBOW)
-				rainbow_tier = max(rainbow_tier, ing.runes[r])
-			else if(r in cauldron_runes)
-				cauldron_runes[r] += ing.runes[r]
+	for(var/obj/item/ingredient in ingredients)
+		for(var/rune_type in ingredient.runes)
+			if(rune_type == ALCH_RUNE_RAINBOW)
+				rainbow_tier = max(rainbow_tier, ingredient.runes[rune_type])
+			else if(rune_type in cauldron_runes)
+				cauldron_runes[rune_type] += ingredient.runes[rune_type]
 
 	if(rainbow_tier > 0 && !allow_rainbow)
 		brewing = 0
-		owner.visible_message(span_warning("A normal cauldron cannot contain prismatic essences."))
+		owner.visible_message(span_warning("A normal cauldron cannot contain prismatic essences! Use the Great Alchemical Laboratory."))
 		playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
+		owner.update_icon()
 		SStgui.update_uis(owner)
 		return
 
 	var/amt2raise = lastuser.STAINT * xp_multiplier
 	var/datum/alch_cauldron_recipe/found_recipe = find_recipe(cauldron_runes, rainbow_tier, cur_base, TRUE)
 
-	if(found_recipe)
-		var/list/req = found_recipe.required_runes
-		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || found_recipe.requires_rainbow)
-		if(is_high_tier && !allow_high_tier)
-			brewing = 0
-			owner.visible_message(span_warning("This recipe is too complex for [owner]."))
-			playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
-			SStgui.update_uis(owner)
-			return
-
-		if(found_recipe.skill_required > lastuser.get_skill_level(/datum/skill/craft/alchemy))
-			brewing = 0
-			owner.visible_message(span_warning("The ingredients curdle into a disgusting mess! A more skilled alchemist is needed."))
-			reagents.clear_reagents()
-			reagents.add_reagent(/datum/reagent/yuck, 60)
-			QDEL_LIST(ingredients)
-			lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
-			SStgui.update_uis(owner)
-			return
-
-		QDEL_LIST(ingredients)
-		reagents.clear_reagents()
-
-		if(found_recipe.output_reagents.len)
-			reagents.add_reagent_list(found_recipe.output_reagents)
-
-		if(rainbow_tier > 0)
-			for(var/reag_path in found_recipe.output_reagents)
-				var/datum/reagent/medicine/mythic/M = reagents.get_reagent(reag_path)
-				if(istype(M))
-					M.potency_tier = rainbow_tier
-					if(!islist(M.data))
-						M.data = list()
-					M.data["potency_tier"] = rainbow_tier
-			owner.visible_message(span_userdanger("The laboratory is illuminated by a prismatic glow! Created [found_recipe.name] (Rank [rainbow_tier])!"))
-		else
-			owner.visible_message(span_info("[owner] finishes brewing with a glorious aroma!"))
-			playsound(owner, "bubbles", 100, TRUE)
-			playsound(owner, 'sound/misc/smelter_fin.ogg', 35, FALSE)
-
-		if(found_recipe.output_items.len)
-			for(var/itempath in found_recipe.output_items)
-				new itempath(get_turf(owner))
-
-		lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
-		brewing = 0
-		SStgui.update_uis(owner)
-	else
+	if(!found_recipe)
 		brewing = 0
 		owner.visible_message(span_info("The ingredients fail to meld together, the essences clash..."))
 		playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
+		owner.update_icon()
 		SStgui.update_uis(owner)
+		return
+
+	var/list/req = found_recipe.required_runes
+	var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || found_recipe.requires_rainbow)
+	if(is_high_tier && !allow_high_tier)
+		brewing = 0
+		owner.visible_message(span_warning("This recipe is too complex for [owner]! Use the Great Alchemical Laboratory."))
+		playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
+		owner.update_icon()
+		SStgui.update_uis(owner)
+		return
+
+	if(found_recipe.skill_required > lastuser.get_skill_level(/datum/skill/craft/alchemy))
+		brewing = 0
+		owner.visible_message(span_warning("The ingredients curdle into a disgusting mess! A more skilled alchemist is needed."))
+		reagents.clear_reagents()
+		reagents.add_reagent(/datum/reagent/yuck, 60)
+		QDEL_LIST(ingredients)
+		lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
+		owner.update_icon()
+		SStgui.update_uis(owner)
+		return
+
+	QDEL_LIST(ingredients)
+	reagents.clear_reagents()
+
+	if(length(found_recipe.output_reagents))
+		reagents.add_reagent_list(found_recipe.output_reagents)
+
+	if(rainbow_tier > 0)
+		for(var/reag_path in found_recipe.output_reagents)
+			var/datum/reagent/medicine/mythic/mythic_reagent = reagents.get_reagent(reag_path)
+			if(istype(mythic_reagent))
+				mythic_reagent.potency_tier = rainbow_tier
+				if(!islist(mythic_reagent.data))
+					mythic_reagent.data = list()
+				mythic_reagent.data["potency_tier"] = rainbow_tier
+		owner.visible_message(span_userdanger("The laboratory is illuminated by a prismatic glow! Created [found_recipe.name] (Rank [rainbow_tier])!"))
+	else
+		owner.visible_message(span_info("[owner] finishes brewing with a glorious aroma!"))
+		playsound(owner, "bubbles", 100, TRUE)
+		playsound(owner, 'sound/misc/smelter_fin.ogg', 35, FALSE)
+
+	if(length(found_recipe.output_items))
+		for(var/itempath in found_recipe.output_items)
+			new itempath(get_turf(owner))
+
+	lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
+	brewing = 0
+	owner.update_icon()
+	SStgui.update_uis(owner)
 
 /datum/alch_brewer/proc/build_ui_data(mob/user, is_lit)
 	var/list/data = list()
@@ -221,12 +229,12 @@
 	var/list/sum_runes = list("red" = 0, "green" = 0, "blue" = 0, "rainbow" = 0)
 	var/list/ui_check_runes = list(ALCH_RUNE_RED = 0, ALCH_RUNE_GREEN = 0, ALCH_RUNE_BLUE = 0)
 
-	for(var/obj/item/ing in ingredients)
+	for(var/obj/item/ingredient in ingredients)
 		var/list/item_runes = list(
-			"red"     = ing.runes[ALCH_RUNE_RED] || 0,
-			"green"   = ing.runes[ALCH_RUNE_GREEN] || 0,
-			"blue"    = ing.runes[ALCH_RUNE_BLUE] || 0,
-			"rainbow" = ing.runes[ALCH_RUNE_RAINBOW] || 0
+			"red"     = ingredient.runes[ALCH_RUNE_RED] || 0,
+			"green"   = ingredient.runes[ALCH_RUNE_GREEN] || 0,
+			"blue"    = ingredient.runes[ALCH_RUNE_BLUE] || 0,
+			"rainbow" = ingredient.runes[ALCH_RUNE_RAINBOW] || 0
 		)
 		sum_runes["red"] += item_runes["red"]
 		sum_runes["green"] += item_runes["green"]
@@ -238,11 +246,11 @@
 		ui_check_runes[ALCH_RUNE_BLUE] += item_runes["blue"]
 
 		ing_data += list(list(
-			"name" = ing.name,
-			"ref" = REF(ing),
+			"name" = ingredient.name,
+			"ref" = REF(ingredient),
 			"runes" = item_runes,
-			"icon" = "[ing.icon]",
-			"icon_state" = ing.icon_state
+			"icon" = "[ingredient.icon]",
+			"icon_state" = ingredient.icon_state
 		))
 
 	data["ingredients"] = ing_data
@@ -259,18 +267,21 @@
 
 	var/alch_skill = user.get_skill_level(/datum/skill/craft/alchemy)
 	var/list/book_recipes = list()
-	for(var/datum/alch_cauldron_recipe/R in GLOB.alch_cauldron_recipes)
-		if(!R.name)
+	for(var/datum/alch_cauldron_recipe/recipe in GLOB.alch_cauldron_recipes)
+		if(!recipe.name)
 			continue
-		var/list/req = R.required_runes
-		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || R.requires_rainbow)
+		var/list/req = recipe.required_runes
+		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || recipe.requires_rainbow)
+		if((!allow_high_tier && is_high_tier) || (!allow_rainbow && recipe.requires_rainbow))
+			continue
+
 		book_recipes += list(list(
-			"name" = R.name,
-			"skill" = SSskills.level_names_plain[R.skill_required],
-			"skill_met" = (alch_skill >= R.skill_required),
-			"base" = get_base_key(R.required_base),
+			"name" = recipe.name,
+			"skill" = SSskills.level_names_plain[recipe.skill_required],
+			"skill_met" = (alch_skill >= recipe.skill_required),
+			"base" = get_base_key(recipe.required_base),
 			"high_tier" = is_high_tier,
-			"requires_rainbow" = R.requires_rainbow ? TRUE : FALSE,
+			"requires_rainbow" = recipe.requires_rainbow ? TRUE : FALSE,
 			"runes" = list(
 				"red"   = req[ALCH_RUNE_RED] || 0,
 				"green" = req[ALCH_RUNE_GREEN] || 0,
@@ -281,26 +292,26 @@
 	data["recipes"] = book_recipes
 
 	var/obj/item/held = user.get_active_held_item()
-	data["user_has_ingredient_in_hand"] = (held && held.runes && held.runes.len > 0)
+	data["user_has_ingredient_in_hand"] = (held && length(held.runes) > 0)
 
 	return data
 
 /datum/alch_brewer/proc/handle_ui_act(action, list/params, mob/user, is_lit)
 	switch(action)
 		if("insert_item")
-			var/obj/item/I = user.get_active_held_item()
-			if(!is_alchemical_ingredient(I))
+			var/obj/item/held_item = user.get_active_held_item()
+			if(!is_alchemical_ingredient(held_item))
 				to_chat(user, span_warning("You don't have an alchemical ingredient in your active hand!"))
 				return TRUE
-			try_insert(I, user)
+			try_insert(held_item, user)
 			return TRUE
 
 		if("remove_item")
 			var/target_ref = params["ref"]
 			var/obj/item/found = null
-			for(var/obj/item/I in ingredients)
-				if(REF(I) == target_ref)
-					found = I
+			for(var/obj/item/ingredient in ingredients)
+				if(REF(ingredient) == target_ref)
+					found = ingredient
 					break
 			if(found)
 				ingredients -= found
@@ -316,7 +327,7 @@
 		if("brew")
 			if(brewing > 0)
 				return TRUE
-			if(ingredients.len < 1)
+			if(!length(ingredients))
 				to_chat(user, span_warning("You need at least 1 ingredient to start brewing!"))
 				return TRUE
 			if(!is_lit)
@@ -333,6 +344,7 @@
 			brewing = 1
 			playsound(owner, "bubbles", 100, TRUE)
 			to_chat(user, span_info("You begin the distillation process..."))
+			owner.update_icon()
 			SStgui.update_uis(owner)
 			return TRUE
 
@@ -348,9 +360,9 @@
 	opacity = FALSE
 	anchored = TRUE
 	max_integrity = 300
-	var/maxingredients = 2
-	var/waterneed = 90
-	var/datum/alch_brewer/brewer
+	var/maxingredients = 2 // Maximum number of ingredient slots supported by this cauldron 2.
+	var/waterneed = 90 // volume of liquid needed for brewing
+	var/datum/alch_brewer/brewer // Shared brewing controller handling recipes and distillation state.
 	fueluse = 20 MINUTES
 	crossfire = FALSE
 
@@ -363,6 +375,10 @@
 	QDEL_NULL(brewer)
 	chem_splash(loc, 2, list(reagents))
 	return ..()
+
+/obj/machinery/light/rogue/cauldron/on_reagent_change(changetype)
+	. = ..()
+	update_icon()
 
 /obj/machinery/light/rogue/cauldron/update_icon()
 	..()
@@ -383,14 +399,14 @@
 	if(brewer)
 		brewer.brewing = 0
 	..()
+	update_icon()
 
 /obj/machinery/light/rogue/cauldron/process()
 	..()
-	update_icon()
 	brewer?.process_brewing(on)
 
-/obj/machinery/light/rogue/cauldron/attackby(obj/item/I, mob/user, params)
-	if(istype(I) && brewer?.try_insert(I, user))
+/obj/machinery/light/rogue/cauldron/attackby(obj/item/item, mob/user, params)
+	if(istype(item) && brewer?.try_insert(item, user))
 		return TRUE
 	return ..()
 
@@ -425,10 +441,10 @@
 		return TRUE
 
 /obj/machinery/light/rogue/cauldron/onkick(mob/user)
-	if(brewer?.ingredients.len)
-		for(var/obj/item/in_caul in brewer.ingredients)
-			brewer.ingredients -= in_caul
-			in_caul.forceMove(get_turf(user))
+	if(length(brewer?.ingredients))
+		for(var/obj/item/in_cauldron in brewer.ingredients)
+			brewer.ingredients -= in_cauldron
+			in_cauldron.forceMove(get_turf(user))
 		brewer.brewing = 0
 	if(reagents)
 		chem_splash(loc, 2, list(reagents))
@@ -437,6 +453,7 @@
 		else
 			user.visible_message("<span class='info'>[user] kicks [src], spilling it's contents!</span>")
 	playsound(src, 'sound/items/beartrap2.ogg', 100, FALSE)
+	update_icon()
 	return ..()
 
 /obj/machinery/light/rogue/cauldron/folding
@@ -467,12 +484,12 @@
 	create_reagents(60, DRAINABLE | AMOUNT_VISIBLE | REFILLABLE)
 	update_icon()
 
-/proc/is_alchemical_ingredient(obj/item/I)
-	if(!istype(I))
+/proc/is_alchemical_ingredient(obj/item/item)
+	if(!istype(item))
 		return FALSE
-	if(I.runes && I.runes.len)
+	if(length(item.runes))
 		return TRUE
-	if(istype(I, /obj/item/reagent_containers/food/snacks))
-		var/obj/item/reagent_containers/food/snacks/S = I
-		return S.runes && S.runes.len > 0
+	if(istype(item, /obj/item/reagent_containers/food/snacks))
+		var/obj/item/reagent_containers/food/snacks/snack = item
+		return length(snack.runes) > 0
 	return FALSE

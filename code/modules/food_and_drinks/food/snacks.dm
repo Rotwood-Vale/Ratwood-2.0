@@ -593,60 +593,59 @@ All foods are distributed among various categories. Use common sense.
 			. += span_smallnotice("It looks great!!")
 	. += span_smallnotice("[rotprocess_to_text()]")
 
-/obj/item/reagent_containers/food/snacks/attackby(obj/item/W, mob/user, params)
+/obj/item/reagent_containers/food/snacks/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/reagent_containers) && !istype(attacking_item, /obj/item/reagent_containers/food/snacks))
+		var/obj/item/reagent_containers/container = attacking_item
 
-	if(istype(W, /obj/item/reagent_containers) && !istype(W, /obj/item/reagent_containers/food/snacks))
-		var/obj/item/reagent_containers/RC = W
-
-		if(!src.can_absorb_liquid())
+		if(!can_absorb_liquid())
 			to_chat(user, span_warning("[src] cannot absorb liquids! It must be a prepared meal or pastry."))
 			return TRUE
 
-		if(!RC.reagents || !RC.reagents.total_volume)
-			to_chat(user, span_warning("[RC] is empty!"))
+		if(!container.reagents || !container.reagents.total_volume)
+			to_chat(user, span_warning("[container] is empty!"))
 			return TRUE
 
-		if(istype(RC, /obj/item/reagent_containers/glass))
-			var/obj/item/reagent_containers/glass/G = RC
-			if(G.closed)
-				to_chat(user, span_warning("[G] is corked! Uncork it first."))
+		if(istype(container, /obj/item/reagent_containers/glass))
+			var/obj/item/reagent_containers/glass/glass_container = container
+			if(glass_container.closed)
+				to_chat(user, span_warning("[glass_container] is corked! Uncork it first."))
 				return TRUE
 
-		if(!src.reagents)
-			src.create_reagents(src.volume || 30)
+		if(!reagents)
+			create_reagents(volume || 30)
 
-		var/max_soak_volume = initial(src.volume) + 15
-		if(src.reagents.maximum_volume < max_soak_volume)
-			src.reagents.maximum_volume = max_soak_volume
+		var/max_soak_volume = initial(volume) + 15
+		if(reagents.maximum_volume < max_soak_volume)
+			reagents.maximum_volume = max_soak_volume
 
-		if(src.reagents.total_volume >= src.reagents.maximum_volume)
+		if(reagents.total_volume >= reagents.maximum_volume)
 			to_chat(user, span_warning("[src] is completely soaked and cannot absorb any more liquid!"))
 			return TRUE
 
-		var/transfer_amount = RC.amount_per_transfer_from_this ? RC.amount_per_transfer_from_this : 5
-		var/space_left = src.reagents.maximum_volume - src.reagents.total_volume
+		var/transfer_amount = container.amount_per_transfer_from_this ? container.amount_per_transfer_from_this : 5
+		var/space_left = reagents.maximum_volume - reagents.total_volume
 		var/actual_transfer = min(transfer_amount, space_left)
 
 		var/sneaking = (user.m_intent == MOVE_INTENT_SNEAK)
 
 		if(sneaking)
-			to_chat(user, span_notice("You discreetly drizzle some liquid from [RC] over [src]..."))
+			to_chat(user, span_notice("You discreetly drizzle some liquid from [container] over [src]..."))
 		else
 			user.visible_message(
-				span_notice("[user] pours a little of [RC] onto [src]."),
-				span_notice("I pour a little of [RC] onto [src].")
+				span_notice("[user] pours a little of [container] onto [src]."),
+				span_notice("I pour a little of [container] onto [src].")
 			)
-			if(RC.poursounds)
-				playsound(src.loc, pick(RC.poursounds), 80, TRUE)
+			if(container.poursounds)
+				playsound(loc, pick(container.poursounds), 80, TRUE)
 
-		RC.reagents.trans_to(src, actual_transfer, transfered_by = user)
+		container.reagents.trans_to(src, actual_transfer, transfered_by = user)
 		return TRUE
 
-	if(istype(W, /obj/item/kitchen/fork))
+	if(istype(attacking_item, /obj/item/kitchen/fork))
 		if(do_after(user, 0.5 SECONDS))
 			attack(user, user, user.zone_selected)
 
-	if(istype(W, /obj/item/storage))
+	if(istype(attacking_item, /obj/item/storage))
 		..() // -> item/attackby()
 		return 0
 

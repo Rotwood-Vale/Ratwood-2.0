@@ -20,7 +20,6 @@ GLOBAL_LIST_INIT(alch_tier_easy, list(
 	/obj/item/alch/rosa,
 	/obj/item/reagent_containers/powder/ozium,
 	/obj/item/reagent_containers/food/snacks/grown/wheat,
-	/obj/item/reagent_containers/powder/ozium,
 	/obj/item/reagent_containers/food/snacks/grown/berries/rogue,
 	/obj/item/reagent_containers/food/snacks/grown/fruit/blackberry,
 	/obj/item/reagent_containers/food/snacks/grown/garlick/rogue,
@@ -61,7 +60,6 @@ GLOBAL_LIST_INIT(alch_tier_medium, list(
 	/obj/item/alch/earthdust,
 	/obj/item/alch/firedust,
 	/obj/item/alch/runedust,
-
 
 	/obj/item/reagent_containers/food/snacks/rogue/meat/chickentender,
 	/obj/item/reagent_containers/powder/moondust,
@@ -104,8 +102,6 @@ GLOBAL_LIST_INIT(alch_tier_complex, list(
 	/obj/item/reagent_containers/food/snacks/rogue/meat/saiga_prime_z
 ))
 
-GLOBAL_LIST_EMPTY(alch_round_runes)
-
 /datum/asset/simple/alchemy_ui
 	assets = list(
 		"alchemy_colb.png"     = 'icons/tgui/colb.png',
@@ -123,11 +119,11 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	var/list/candidates = list()
 	var/list/all_colors = list(ALCH_RUNE_RED, ALCH_RUNE_GREEN, ALCH_RUNE_BLUE)
 
-	for(var/col in all_colors)
-		if((current_item_runes[col] || 0) < 3)
-			candidates += col
+	for(var/rune_color in all_colors)
+		if((current_item_runes[rune_color] || 0) < 3)
+			candidates += rune_color
 
-	if(!candidates.len)
+	if(!length(candidates))
 		return null
 
 	var/total_red = GLOB.alch_generated_red
@@ -136,15 +132,18 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	var/max_gen = max(total_red, total_green, total_blue) + 5
 
 	var/list/weighted_colors = list()
-	for(var/col in candidates)
+	for(var/rune_color in candidates)
 		var/gen_count = 0
-		switch(col)
-			if(ALCH_RUNE_RED) gen_count = total_red
-			if(ALCH_RUNE_GREEN) gen_count = total_green
-			if(ALCH_RUNE_BLUE) gen_count = total_blue
+		switch(rune_color)
+			if(ALCH_RUNE_RED)
+				gen_count = total_red
+			if(ALCH_RUNE_GREEN)
+				gen_count = total_green
+			if(ALCH_RUNE_BLUE)
+				gen_count = total_blue
 
 		var/weight = max_gen - gen_count
-		weighted_colors[col] = weight
+		weighted_colors[rune_color] = weight
 
 	return pickweight(weighted_colors)
 
@@ -153,12 +152,17 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	switch(tier)
 		if(ALCH_TIER_EASY)
 			var/roll = rand(1, 100)
-			if(roll <= 50) target_points = 1
-			else if(roll <= 80) target_points = 2
-			else target_points = 3
+			if(roll <= 50)
+				target_points = 1
+			else if(roll <= 80)
+				target_points = 2
+			else
+				target_points = 3
 		if(ALCH_TIER_MEDIUM)
-			if(prob(70)) target_points = 4
-			else target_points = 5
+			if(prob(70))
+				target_points = 4
+			else
+				target_points = 5
 		if(ALCH_TIER_COMPLEX)
 			target_points = 6
 
@@ -178,26 +182,27 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 		points_left--
 
 		switch(chosen_color)
-			if(ALCH_RUNE_RED) GLOB.alch_generated_red++
-			if(ALCH_RUNE_GREEN) GLOB.alch_generated_green++
-			if(ALCH_RUNE_BLUE) GLOB.alch_generated_blue++
+			if(ALCH_RUNE_RED)
+				GLOB.alch_generated_red++
+			if(ALCH_RUNE_GREEN)
+				GLOB.alch_generated_green++
+			if(ALCH_RUNE_BLUE)
+				GLOB.alch_generated_blue++
 
-	for(var/r in result)
-		if(result[r] <= 0)
-			result -= r
+	for(var/rune_key in result)
+		if(result[rune_key] <= 0)
+			result -= rune_key
 
 	return result
 
 /proc/init_alchemy_runes()
-	var/list/round_runes = GLOB.alch_round_runes
-	round_runes.Cut()
+	var/list/round_runes = list()
 
 	GLOB.alch_generated_red = 0
 	GLOB.alch_generated_green = 0
 	GLOB.alch_generated_blue = 0
 
-	var/list/easy_pool = GLOB.alch_tier_easy.Copy()
-	easy_pool = shuffle(easy_pool)
+	var/list/easy_pool = shuffle(GLOB.alch_tier_easy.Copy())
 
 	var/list/guaranteed_easy = list(
 		list(ALCH_RUNE_RED = 1),
@@ -209,23 +214,25 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	)
 
 	for(var/list/preset in guaranteed_easy)
-		if(!easy_pool.len)
+		if(!length(easy_pool))
 			break
 		var/item_type = easy_pool[1]
 		easy_pool.Cut(1, 2)
 		round_runes[item_type] = preset.Copy()
 
-		for(var/c in preset)
-			switch(c)
-				if(ALCH_RUNE_RED) GLOB.alch_generated_red += preset[c]
-				if(ALCH_RUNE_GREEN) GLOB.alch_generated_green += preset[c]
-				if(ALCH_RUNE_BLUE) GLOB.alch_generated_blue += preset[c]
+		for(var/color_key in preset)
+			switch(color_key)
+				if(ALCH_RUNE_RED)
+					GLOB.alch_generated_red += preset[color_key]
+				if(ALCH_RUNE_GREEN)
+					GLOB.alch_generated_green += preset[color_key]
+				if(ALCH_RUNE_BLUE)
+					GLOB.alch_generated_blue += preset[color_key]
 
 	for(var/item_type in easy_pool)
 		round_runes[item_type] = generate_runes_for_tier(ALCH_TIER_EASY)
 
-	var/list/med_pool = GLOB.alch_tier_medium.Copy()
-	med_pool = shuffle(med_pool)
+	var/list/med_pool = shuffle(GLOB.alch_tier_medium.Copy())
 
 	var/list/guaranteed_med = list(
 		list(ALCH_RUNE_RED = 3, ALCH_RUNE_GREEN = 1),
@@ -234,17 +241,20 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	)
 
 	for(var/list/preset in guaranteed_med)
-		if(!med_pool.len)
+		if(!length(med_pool))
 			break
 		var/item_type = med_pool[1]
 		med_pool.Cut(1, 2)
 		round_runes[item_type] = preset.Copy()
 
-		for(var/c in preset)
-			switch(c)
-				if(ALCH_RUNE_RED) GLOB.alch_generated_red += preset[c]
-				if(ALCH_RUNE_GREEN) GLOB.alch_generated_green += preset[c]
-				if(ALCH_RUNE_BLUE) GLOB.alch_generated_blue += preset[c]
+		for(var/color_key in preset)
+			switch(color_key)
+				if(ALCH_RUNE_RED)
+					GLOB.alch_generated_red += preset[color_key]
+				if(ALCH_RUNE_GREEN)
+					GLOB.alch_generated_green += preset[color_key]
+				if(ALCH_RUNE_BLUE)
+					GLOB.alch_generated_blue += preset[color_key]
 
 	for(var/item_type in med_pool)
 		round_runes[item_type] = generate_runes_for_tier(ALCH_TIER_MEDIUM)
@@ -253,15 +263,17 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	for(var/item_type in complex_pool)
 		round_runes[item_type] = generate_runes_for_tier(ALCH_TIER_COMPLEX)
 
+	return round_runes
+
+GLOBAL_LIST_INIT(alch_round_runes, init_alchemy_runes())
 
 /obj/item/proc/setup_alchemical_runes()
-	if(runes && runes.len)
+	if(runes?.len)
 		return
 
 	var/list/round_runes = GLOB.alch_round_runes
-	if(!round_runes || !round_runes.len)
-		init_alchemy_runes()
-		round_runes = GLOB.alch_round_runes
+	if(!length(round_runes))
+		return
 
 	var/list/base_runes = null
 	if(round_runes[type])
@@ -272,9 +284,9 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 				base_runes = round_runes[parent_type]
 				break
 
-	if(!base_runes || !base_runes.len)
+	if(!length(base_runes))
 		return
-	
+
 	if(prob(1.5))
 		var/rainbow_tier = 1
 		if(type in GLOB.alch_tier_complex)
@@ -282,13 +294,13 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 		else if(type in GLOB.alch_tier_medium)
 			rainbow_tier = 2
 		else
-			for(var/t in GLOB.alch_tier_complex)
-				if(istype(src, t))
+			for(var/tier_type in GLOB.alch_tier_complex)
+				if(istype(src, tier_type))
 					rainbow_tier = 3
 					break
 			if(rainbow_tier == 1)
-				for(var/t in GLOB.alch_tier_medium)
-					if(istype(src, t))
+				for(var/tier_type in GLOB.alch_tier_medium)
+					if(istype(src, tier_type))
 						rainbow_tier = 2
 						break
 
@@ -302,17 +314,17 @@ GLOBAL_VAR_INIT(alch_generated_blue, 0)
 	if(cached_icons[color])
 		return cached_icons[color]
 
-	var/icon/I
+	var/icon/rune_icon
 	switch(color)
 		if(ALCH_RUNE_RED)
-			I = icon('icons/tgui/red.png')
+			rune_icon = icon('icons/tgui/red.png')
 		if(ALCH_RUNE_GREEN)
-			I = icon('icons/tgui/green.png')
+			rune_icon = icon('icons/tgui/green.png')
 		if(ALCH_RUNE_BLUE)
-			I = icon('icons/tgui/blue.png')
+			rune_icon = icon('icons/tgui/blue.png')
 
-	if(I)
-		var/b64 = "data:image/png;base64,[icon2base64(I)]"
+	if(rune_icon)
+		var/b64 = "data:image/png;base64,[icon2base64(rune_icon)]"
 		cached_icons[color] = "<img src='[b64]' style='width:36px;height:36px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;margin-bottom:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.8));'>"
 		return cached_icons[color]
 	return ""

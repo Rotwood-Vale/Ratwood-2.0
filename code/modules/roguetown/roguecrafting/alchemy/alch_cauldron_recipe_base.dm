@@ -1,14 +1,14 @@
-/datum/alch_cauldron_recipe
+/datum/alch_cauldron_recipe //The name of the recipe
 	abstract_type = /datum/alch_cauldron_recipe // This is an abstract type, it should not be instantiated directly.
-	var/name = "" //The name of the recipe, kinda there just in case.
-	var/category = "Potions"
-	var/skill_required = SKILL_LEVEL_APPRENTICE
-	var/list/output_reagents = list() 
-	var/list/output_items = list()
-	var/required_base = /datum/reagent/water
-	var/required_base_amount = 60
-	var/list/required_runes = list()
-	var/requires_rainbow = FALSE
+	var/name = "" // name of the recipe shown in the Alchemist Folio and recipe books.
+	var/category = "Potions" // Recipe book category this recipe belongs to.
+	var/skill_required = SKILL_LEVEL_APPRENTICE // Minimum alchemy skill level required to brew this recipe without spoiling it.
+	var/list/output_reagents = list() // List of reagent paths and amounts produced upon completion, [reagent = amnt].
+	var/list/output_items = list() // List of item paths spawned upon completion, [path = amount].
+	var/required_base = /datum/reagent/water // Liquid base reagent type required in the vessel Water, Wine, or Milk.
+	var/required_base_amount = 60 // Minimum amount of liquid base required to start distillation.
+	var/list/required_runes = list() // Associative list of rune colors and counts required from ingredients.
+	var/requires_rainbow = FALSE 	// Whether this recipe requires a rainbow-mutated ingredient  only in the Grand Laboratory.
 
 /datum/alch_cauldron_recipe/proc/generate_html(mob/user)
 	var/client/client = user
@@ -43,16 +43,16 @@
 		html += "- <span style='color: #ff00ff; font-weight: bold; text-shadow: 0 0 3px #ff00ff;'>+ 1 Rainbow Rune (Any Rank)</span><br>"
 	html += "</div><br>"
 
-	if(output_reagents.len)
+	if(length(output_reagents))
 		html += "<div><strong>Creates:</strong><br>"
 		for(var/path as anything in output_reagents)
 			var/count = output_reagents[path]
 			if(ispath(path, /datum/reagent))
-				var/datum/reagent/R = path
-				html += "[FLOOR(count, 1)] [UNIT_FORM_STRING(FLOOR(count, 1))] of [initial(R.name)]<br>"
+				var/datum/reagent/reagent_type = path
+				html += "[FLOOR(count, 1)] [UNIT_FORM_STRING(FLOOR(count, 1))] of [initial(reagent_type.name)]<br>"
 		html += "</div>"
 
-	if(output_items.len)
+	if(length(output_items))
 		html += "<div><strong>Guaranteed Items:</strong><br>"
 		for(var/path as anything in output_items)
 			var/count = output_items[path]
