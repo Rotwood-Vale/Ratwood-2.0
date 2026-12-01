@@ -244,6 +244,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/newtime = chargetime
 	//skill block
 	newtime = newtime - (chargetime * (user.get_skill_level(associated_skill) * CHARGE_REDUCTION_PER_SKILL))
+	newtime += chargetime * user.get_magedex_penalty_mult()
 	if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE)) // Hastens Charge by 25%.
 		newtime *= 0.75
 	if(newtime > 0)
@@ -265,6 +266,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		newdrain = newdrain + (releasedrain * (diffy * FATIGUE_REDUCTION_PER_INT))
 	if(!user.check_armor_skill())
 		newdrain += UNTRAINED_ARMOR_STAM_PENALTY
+	newdrain += releasedrain * user.get_magedex_penalty_mult()
 	// Armor weight penalty. Trained wearers
 	// still get a bit of a soft penalty
 	if(ishuman(user))
@@ -285,6 +287,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		var/skill_mod = chargetime * skill_level * CHARGE_REDUCTION_PER_SKILL
 		if(skill_mod > 0)
 			breakdown += span_smallgreen("  Skill: -[DisplayTimeText(skill_mod)]")
+	var/magedex_mult = user.get_magedex_penalty_mult()
+	if(magedex_mult > 0)
+		breakdown += span_smallred("  Ill-fitting armor: +[DisplayTimeText(chargetime * magedex_mult)]")
 	if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE))
 		breakdown += span_smallgreen("  <font color='#00e1ff'>Ley Lines (-25%)</font>")
 	return breakdown
@@ -317,6 +322,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		breakdown += span_smallred("  Intelligence: +[int_mod]")
 	if(!user.check_armor_skill())
 		breakdown += span_smallred("  Untrained armor: +[UNTRAINED_ARMOR_STAM_PENALTY]")
+	var/magedex_mult = user.get_magedex_penalty_mult()
+	if(magedex_mult > 0)
+		breakdown += span_smallred("  Ill-fitting armor: +[releasedrain * magedex_mult]")
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		var/ac = H.highest_ac_worn()

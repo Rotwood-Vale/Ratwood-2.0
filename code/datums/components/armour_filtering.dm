@@ -84,23 +84,25 @@
 				continue
 			if(af_comp.positive != positive)
 				continue
-			if(!af_comp.additive)
-				handle_boons(user, TRUE)
-				return
 			if(af_comp.positive)
 				ADD_TRAIT(user, TRAIT_ARMOUR_LIKED, TRAIT_GENERIC)
 			else
 				ADD_TRAIT(user, TRAIT_ARMOUR_DISLIKED, TRAIT_GENERIC)
+			return
 
 	return
 
-/datum/component/armour_filtering/proc/on_obj_examine(datum/source, mob/M)
+/datum/component/armour_filtering/proc/on_obj_examine(datum/source, mob/M, list/examine_list)
+	SIGNAL_HANDLER
 	if(!HAS_TRAIT(M, required_trait))
 		return
 	if(positive)
-		to_chat(M, span_green("[parent] suits me. ([required_trait])"))
+		examine_list += span_green("[parent] suits me. ([required_trait])")
 		return
-	to_chat(M, span_red("[parent] does not suit me. ([required_trait])"))
+	if(required_trait == TRAIT_MAGEDEXTERITY)
+		examine_list += span_red("Tough and unruly. This will impede my spellcasting. ([required_trait])")
+		return
+	examine_list += span_red("[parent] does not suit me. ([required_trait])")
 
 /datum/component/armour_filtering/proc/handle_boons(mob/living/carbon/human/user, equip)
 	if(equip)
@@ -139,11 +141,11 @@ TRAIT UNIQUE PROCS
 
 
 /datum/component/armour_filtering/proc/trait_boon_equip(mob/living/carbon/human/user, id)
-	// Dexterity users reject disliked armour; liked armour must still reach the id-specific boons below.
-	if(!positive && (HAS_TRAIT(user, TRAIT_FENCERDEXTERITY) || HAS_TRAIT(user, TRAIT_MAGEDEXTERITY)))
-		user.dropItemToGround(parent, TRUE, TRUE)
-		if(HAS_TRAIT(user, TRAIT_ARMOUR_DISLIKED))
-			REMOVE_TRAIT(user, TRAIT_ARMOUR_DISLIKED, TRAIT_GENERIC)
+	if(!positive)
+		if(required_trait == TRAIT_FENCERDEXTERITY)
+			user.dropItemToGround(parent, TRUE, TRUE)
+			if(HAS_TRAIT(user, TRAIT_ARMOUR_DISLIKED))
+				REMOVE_TRAIT(user, TRAIT_ARMOUR_DISLIKED, TRAIT_GENERIC)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_PSYDONIAN_GRIT) && id == "ornate_plate")
@@ -174,3 +176,28 @@ TRAIT UNIQUE PROCS
 		return
 
 	return
+
+/obj/item/clothing/proc/is_magedex_disliked()
+	for(var/datum/component/armour_filtering/af_comp in GetComponents(/datum/component/armour_filtering))
+		if(af_comp.required_trait == TRAIT_MAGEDEXTERITY && !af_comp.positive)
+			return TRUE
+	return FALSE
+
+/mob/proc/get_magedex_penalty_pieces()
+	return 0
+
+/mob/living/carbon/human/get_magedex_penalty_pieces()
+	if(!HAS_TRAIT(src, TRAIT_MAGEDEXTERITY))
+		return 0
+	var/penalized = 0
+	for(var/obj/item/clothing/worn in list(wear_armor, wear_shirt, wear_pants))
+		if(worn.is_magedex_disliked())
+			penalized++
+	var/free_slot_pieces = 0
+	for(var/obj/item/clothing/worn in list(head, wear_neck, gloves, wear_wrists, shoes))
+		if(worn.is_magedex_disliked())
+			free_slot_pieces++
+	return penalized + max(0, free_slot_pieces - MAGEDEX_FREE_PIECES)
+
+/mob/proc/get_magedex_penalty_mult()
+	return get_magedex_penalty_pieces() * MAGEDEX_PENALTY_PER_PIECE
