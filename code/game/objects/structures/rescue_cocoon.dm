@@ -7,15 +7,25 @@
 	max_integrity = 40
 	resistance_flags = FLAMMABLE
 	static_debris = list(/obj/item/natural/silk = 1)
+	/// Patient enclosed by this cocoon; retained as a corpse if they die inside.
 	var/mob/living/occupant
+	/// Whether the cocoon has become a spent shell and no longer contains a patient.
 	var/opened = FALSE
+	/// Prevents overlapping escape attempts by the occupant.
 	var/struggling = FALSE
-	var/next_treatment = 0
-	var/next_sensation = 0
+	/// Interval between the occupant's two-second treatment ticks.
+	COOLDOWN_DECLARE(treatment_cooldown)
+	/// Limits healing sensations to at most one message every 45 seconds.
+	COOLDOWN_DECLARE(sensation_cooldown)
+	/// Groups extinguishing notices from several fire effects igniting together.
+	COOLDOWN_DECLARE(smother_notice_cooldown)
+	/// Tracks consciousness transitions so regaining awareness has its own message.
 	var/was_conscious = FALSE
-	/// Provisional rescue balance: six brute/burn damage and sixty blood per minute.
+	/// Brute and burn healing per treatment tick: six of each per minute.
 	var/healing_amount = 0.2
+	/// Blood restored per treatment tick: sixty blood per minute.
 	var/blood_recovery = 2
+	/// Oxygen damage removed per treatment tick.
 	var/oxygen_recovery = 4
 
 /obj/structure/spider/rescue_cocoon/proc/enclose(mob/living/patient)
@@ -34,14 +44,13 @@
 	ADD_TRAIT(patient, TRAIT_SILK_COMPRESSION, REF(src))
 	if(patient.get_bleed_rate())
 		to_chat(patient, span_notice("The silk presses firmly around your wounds, stemming the flow of blood without closing them."))
-	next_treatment = world.time + 2 SECONDS
+	COOLDOWN_START(src, treatment_cooldown, 2 SECONDS)
 	START_PROCESSING(SSobj, src)
 	return TRUE
 
 /obj/structure/spider/rescue_cocoon/proc/on_patient_ignited()
 	SIGNAL_HANDLER
-	// Let the fire handler finish igniting before removing its status effects.
-	addtimer(CALLBACK(src, PROC_REF(smother_flames)), 0, TIMER_UNIQUE)
+	INVOKE_ASYNC(src, PROC_REF(smother_flames))
 
 /obj/structure/spider/rescue_cocoon/proc/smother_flames()
 	if(QDELETED(src) || opened || QDELETED(occupant) || occupant.loc != src || !occupant.on_fire)
@@ -52,7 +61,9 @@
 		to_chat(occupant, span_warning("The flames resist the enclosing silk, tearing the cocoon open."))
 		open_cocoon("smashed")
 		return FALSE
-	to_chat(occupant, span_notice("The silk wrapping that encloses you snuffs out the flames covering your body."))
+	if(!COOLDOWN_TIMELEFT(src, smother_notice_cooldown))
+		COOLDOWN_START(src, smother_notice_cooldown, 1 SECONDS)
+		to_chat(occupant, span_notice("The silk wrapping that encloses you snuffs out the flames covering your body."))
 	return TRUE
 
 /obj/structure/spider/rescue_cocoon/proc/on_patient_death()
@@ -93,9 +104,9 @@
 	if(occupant.stat == DEAD)
 		on_patient_death()
 		return
-	if(world.time < next_treatment)
+	if(COOLDOWN_TIMELEFT(src, treatment_cooldown))
 		return
-	next_treatment = world.time + 2 SECONDS
+	COOLDOWN_START(src, treatment_cooldown, 2 SECONDS)
 	if(occupant.stat == CONSCIOUS && !was_conscious)
 		to_chat(occupant, span_notice("Awareness returns to the close embrace of silk. Woven layers support your body, shifting slightly with each breath."))
 	was_conscious = occupant.stat == CONSCIOUS
@@ -110,7 +121,7 @@
 		var/mob/living/carbon/patient = occupant
 		if(!(NOBLOOD in patient.dna?.species?.species_traits) && patient.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			patient.set_blood_volume(min(BLOOD_VOLUME_NORMAL, patient.get_blood_volume() + blood_recovery))
-	if(world.time < next_sensation)
+	if(COOLDOWN_TIMELEFT(src, sensation_cooldown))
 		return
 	var/list/sensations = list()
 	if(occupant.getBruteLoss() < brute_before)
@@ -119,7 +130,7 @@
 		sensations += "A faint coolness settles over your burns beneath the silk, soothing their raw sting."
 	if(length(sensations))
 		to_chat(occupant, span_notice(pick(sensations)))
-		next_sensation = world.time + 45 SECONDS
+		COOLDOWN_START(src, sensation_cooldown, 45 SECONDS)
 
 /obj/structure/spider/rescue_cocoon/proc/escape_time(mob/living/patient)
 	return max(0, 30 SECONDS * (1 - max(0, patient.STASTR - 10) * 0.1))

@@ -5,6 +5,10 @@
 	TEST_ASSERT_NULL(bed.web_foreground, "First weave must only cover the ground.")
 	TEST_ASSERT(bed.layer < OBJ_LAYER, "Ground silk must sit below dropped objects.")
 	TEST_ASSERT_NULL(bed.GetComponent(/datum/component/hiding_spot), "The bed must not hide occupants inside itself.")
+	TEST_ASSERT(bed.GetComponent(/datum/component/simple_rotation), "Silk bedding must retain bed rotation.")
+	var/obj/structure/bed/rogue/ordinary_bed = allocate(/obj/structure/bed/rogue, get_step(center, NORTH))
+	TEST_ASSERT(ordinary_bed.GetComponent(/datum/component/hiding_spot), "Ordinary beds must retain their hiding spot.")
+	TEST_ASSERT(ordinary_bed.GetComponent(/datum/component/simple_rotation), "Ordinary beds must retain rotation.")
 	var/mob/living/carbon/human/consistent/sleeper = allocate(/mob/living/carbon/human/consistent, center)
 	TEST_ASSERT(bed.buckle_mob(sleeper, force = TRUE), "Floor silk must accept a sleeper.")
 	TEST_ASSERT(bed.upgrade(), "The second weave must upgrade the existing bed.")
@@ -223,11 +227,17 @@
 	var/brute = patient.getBruteLoss()
 	var/burn = patient.getFireLoss()
 	var/oxygen = patient.getOxyLoss()
-	cocoon.next_treatment = world.time
+	cocoon.process()
+	TEST_ASSERT_EQUAL(patient.get_blood_volume(), 300, "Treatment must wait for its two-second cooldown.")
+	// At an exact deadline SSobj must treat now, rather than skipping another two-second tick.
+	COOLDOWN_START(cocoon, treatment_cooldown, 0)
 	cocoon.process()
 	TEST_ASSERT(patient.getBruteLoss() < brute && patient.getFireLoss() < burn, "Treatment must slowly heal brute and burns.")
 	TEST_ASSERT(patient.getOxyLoss() < oxygen, "Treatment must support oxygen recovery.")
 	TEST_ASSERT_EQUAL(patient.get_blood_volume(), 302, "Blood recovery must use the deliberately slow rate.")
+	TEST_ASSERT(COOLDOWN_STARTED(cocoon, sensation_cooldown), "A healing sensation must start its message cooldown.")
+	cocoon.process()
+	TEST_ASSERT_EQUAL(patient.get_blood_volume(), 302, "Repeated processing must not bypass the treatment interval.")
 	TEST_ASSERT_EQUAL(wound.bleed_rate, wound_bleeding, "Compression must not cure or rewrite bleeding wounds.")
 	cocoon.open_cocoon("snipped")
 	TEST_ASSERT(patient.bleedsuppress, "Release must preserve another treatment's suppression flag.")
@@ -243,7 +253,7 @@
 	TEST_ASSERT_EQUAL(patient.loc, cocoon, "Death must leave the corpse inside.")
 	TEST_ASSERT(!HAS_TRAIT(patient, TRAIT_SILK_COMPRESSION), "Death must stop restorative compression.")
 	var/blood = patient.get_blood_volume()
-	cocoon.next_treatment = world.time
+	COOLDOWN_RESET(cocoon, treatment_cooldown)
 	cocoon.process()
 	TEST_ASSERT_EQUAL(patient.get_blood_volume(), blood, "A corpse must receive no healing.")
 	cocoon.open_cocoon("snipped")
@@ -319,7 +329,7 @@
 	TEST_ASSERT(istype(cocoon), "Successful cast must contain the target.")
 	allocated += cocoon
 	TEST_ASSERT_EQUAL(spell.charge_counter, 2, "Successful wrapping must consume exactly one charge.")
-	TEST_ASSERT_EQUAL(length(spell.charge_returns), 1, "Successful wrapping must schedule its own return.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 1, "Successful wrapping must schedule its own return.")
 	cocoon.open_cocoon("snipped")
 	TEST_ASSERT(spell.cast(list(weaver), weaver), "Self cocooning must use the same validated cast.")
 	allocated += weaver.loc
@@ -330,27 +340,45 @@
 	TEST_ASSERT(!(locate(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon) in weaver.mob_spell_list), "Species loss must remove the racial ability.")
 
 /datum/unit_test/arachnid_cocoon_charges/Run()
-	var/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/spell = allocate(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
+	var/turf/center = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent, center)
+	user.set_species(/datum/species/arachnid)
+	user.notransform = TRUE
+	var/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/spell = locate() in user.mob_spell_list
+	TEST_ASSERT_EQUAL(spell.charge_delay, 5 MINUTES, "Each charge must normally take five minutes to return.")
 	spell.charge_counter = 0
-	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	TEST_ASSERT(!spell.charge_check(user), "An empty ability must reject casting with safe feedback.")
 	spell.charge_counter = 3
 	spell.weaving = TRUE
 	TEST_ASSERT(!spell.charge_check(user), "A busy ability must reject reentrant casts with safe feedback.")
 	spell.weaving = FALSE
-	spell.charge_counter = 0
-	spell.charge_returns = list(world.time - 1, world.time + 1 MINUTES, world.time + 2 MINUTES)
-	spell.process()
-	TEST_ASSERT_EQUAL(spell.charge_counter, 1, "Only the due charge must recover.")
-	TEST_ASSERT_EQUAL(length(spell.charge_returns), 2, "Later charges must retain their original deadlines.")
-	spell.charge_returns[1] = world.time
-	spell.process()
-	TEST_ASSERT_EQUAL(spell.charge_counter, 2, "A second charge must return independently.")
-	TEST_ASSERT_EQUAL(spell.charge_returns[1], world.time + 2 MINUTES, "Returning a charge must not restart the last deadline.")
-	spell.charge_returns[1] = world.time
-	spell.process()
-	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "All recovered charges must restore full capacity.")
-	TEST_ASSERT_EQUAL(length(spell.charge_returns), 0, "No recharge deadlines should remain at full capacity.")
+	spell.weave_time = 0
+	// Use real successful casts and staggered timers; do not call the return callback manually.
+	for(var/use in 1 to 3)
+		spell.charge_delay = use * 2 SECONDS
+		TEST_ASSERT(spell.cast(list(user), user), "Each available charge must permit wrapping.")
+		var/obj/structure/spider/rescue_cocoon/cocoon = user.loc
+		allocated += cocoon
+		cocoon.open_cocoon("snipped")
+	TEST_ASSERT_EQUAL(spell.charge_counter, 0, "Three successful casts must spend all charges.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 3, "Each successful cast must schedule a separate return.")
+	TEST_ASSERT(!(spell in SSfastprocess.processing), "Charge returns must not poll the fast processing subsystem.")
+	sleep(3 SECONDS)
+	TEST_ASSERT_EQUAL(spell.charge_counter, 1, "Only the first due charge must recover.")
+	sleep(2 SECONDS)
+	TEST_ASSERT_EQUAL(spell.charge_counter, 2, "The second charge must return on its own deadline.")
+	sleep(2 SECONDS)
+	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "Returning earlier charges must not restart the last deadline.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 0, "Full recovery must leave no pending return timers.")
+	spell.restore_charge()
+	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "Charge recovery must never exceed capacity.")
+	TEST_ASSERT(spell.cast(list(user), user), "Recovered charges must be usable again.")
+	allocated += user.loc
+	var/obj/structure/spider/rescue_cocoon/last_cocoon = user.loc
+	last_cocoon.open_cocoon("snipped")
+	var/datum/timedevent/pending_return = spell.active_timers[1]
+	qdel(spell)
+	TEST_ASSERT(QDELETED(pending_return), "Deleting the spell must cancel its pending charge return.")
 
 /datum/unit_test/arachnid_cocoon_snipping/Run()
 	var/turf/center = run_loc_floor_bottom_left
@@ -400,9 +428,8 @@
 	weaver.doing = FALSE
 	spell.revert_cast(weaver)
 	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "A failed framework cast must neither spend nor refund an unreserved charge.")
-	TEST_ASSERT_EQUAL(length(spell.charge_returns), 0, "Failed casts must not schedule a recharge.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 0, "Failed casts must not schedule a recharge.")
 	TEST_ASSERT(!spell.weaving && spell.action.IsAvailable(), "Failed casting must leave the ability usable.")
-	world.log << "LIVE INITIAL: count=[spell.charge_counter], type=[spell.charge_type], available=[spell.action.IsAvailable()]"
 	for(var/use in 1 to 3)
 		TEST_ASSERT(spell.cast_check(FALSE, weaver), "Framework cast_check must accept remaining charges.")
 		TEST_ASSERT(spell.perform(list(patient), user = weaver), "Full framework casting must succeed.")
@@ -410,21 +437,14 @@
 		TEST_ASSERT(istype(cocoon), "Full casting must create a cocoon.")
 		allocated += cocoon
 		cocoon.open_cocoon("snipped")
-		world.log << "LIVE USE [use]: count=[spell.charge_counter], deadlines=[json_encode(spell.charge_returns)], time=[world.time], queued=[spell in SSfastprocess.processing], available=[spell.action.IsAvailable()], name=[spell.action.name]"
 		TEST_ASSERT_EQUAL(spell.charge_counter, 3 - use, "Each full cast must spend exactly one charge.")
 		TEST_ASSERT_EQUAL(spell.action.IsAvailable(), use < 3, "Button must remain usable until all three uses are spent.")
-	world.log << "LIVE WAIT: observing [DisplayTimeText(spell.charge_delay)] deadline recovery, without manually calling process()."
-	var/timeout = world.time + spell.charge_delay + 10 SECONDS
-	var/next_report = world.time
-	while(world.time < timeout && spell.charge_counter < 3)
-		if(world.time >= next_report)
-			world.log << "LIVE WATCH: count=[spell.charge_counter], time=[world.time], queued=[spell in SSfastprocess.processing], deadlines=[json_encode(spell.charge_returns)]"
-			next_report = world.time + 30 SECONDS
-		sleep(1 SECONDS)
-	world.log << "LIVE FINAL: count=[spell.charge_counter], stat=[weaver.stat], health=[weaver.health], listed=[spell in weaver.mob_spell_list], weaving=[spell.weaving], available=[spell.action.IsAvailable()]"
-	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "All charges must return through real subsystem processing after their independent five-minute deadlines.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 3, "Framework recharge must not schedule duplicate returns.")
+	TEST_ASSERT(!(spell in SSfastprocess.processing), "Framework casting must not enable the base recharge loop.")
+	sleep(spell.charge_delay + 1 SECONDS)
+	TEST_ASSERT_EQUAL(spell.charge_counter, 3, "All charges must return through real timers after their independent deadlines.")
 	TEST_ASSERT(spell.action.IsAvailable(), "Button must become usable after live recovery.")
-	TEST_ASSERT_EQUAL(length(spell.charge_returns), 0, "Full live recovery must clear all pending deadlines.")
+	TEST_ASSERT_EQUAL(length(spell.active_timers), 0, "Full live recovery must clear all pending return timers.")
 
 /datum/unit_test/arachnid_cocoon_other_arachnid
 	var/datum/mind/test_mind
@@ -492,13 +512,24 @@
 	var/obj/structure/spider/rescue_cocoon/cocoon = allocate(/obj/structure/spider/rescue_cocoon, center)
 	cocoon.enclose(patient)
 	patient.adjust_fire_stacks(5)
+	patient.adjust_fire_stacks(5, /datum/status_effect/fire_handler/fire_stacks/divine)
+	patient.adjust_fire_stacks(5, /datum/status_effect/fire_handler/fire_stacks/sunder)
+	patient.adjust_fire_stacks(5, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
+	for(var/fire_type in list(/datum/status_effect/fire_handler/fire_stacks, /datum/status_effect/fire_handler/fire_stacks/divine, /datum/status_effect/fire_handler/fire_stacks/sunder, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		TEST_ASSERT(patient.has_status_effect(fire_type), "All four fire effects must exist before the multi-effect ignition test.")
 	patient.ignite_mob(TRUE)
-	stoplag(1)
-	TEST_ASSERT(!patient.on_fire, "Ignition while enclosed must be smothered after the ignition callback finishes.")
+	TEST_ASSERT(!patient.on_fire, "Ignition while enclosed must be smothered before returning to the caller.")
+	for(var/fire_type in list(/datum/status_effect/fire_handler/fire_stacks, /datum/status_effect/fire_handler/fire_stacks/divine, /datum/status_effect/fire_handler/fire_stacks/sunder, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		TEST_ASSERT(!patient.has_status_effect(fire_type), "Each concurrent fire effect must be removed safely.")
+	TEST_ASSERT_EQUAL(length(cocoon.active_timers), 0, "Automatic smothering must not schedule a timer.")
+	TEST_ASSERT(COOLDOWN_TIMELEFT(cocoon, smother_notice_cooldown), "An extinguishing notice must suppress repeated feedback from the same ignition burst.")
+	patient.adjust_fire_stacks(5)
+	patient.ignite_mob(TRUE)
+	TEST_ASSERT(!patient.on_fire, "Suppressing repeated notices must not prevent further extinguishing.")
 	cocoon.open_cocoon("snipped")
 	patient.adjust_fire_stacks(5)
 	patient.ignite_mob(TRUE)
-	stoplag(1)
+	sleep(1 SECONDS)
 	TEST_ASSERT(patient.on_fire, "Opening must unregister automatic smothering.")
 	patient.extinguish_mob()
 	var/obj/structure/spider/rescue_cocoon/moved = allocate(/obj/structure/spider/rescue_cocoon, center)
@@ -506,16 +537,19 @@
 	patient.forceMove(get_step(center, EAST))
 	patient.adjust_fire_stacks(5)
 	patient.ignite_mob(TRUE)
-	stoplag(1)
+	sleep(1 SECONDS)
 	TEST_ASSERT(patient.on_fire, "Forced exit must unregister automatic smothering.")
 	patient.extinguish_mob()
 	var/obj/structure/spider/rescue_cocoon/deleted = allocate(/obj/structure/spider/rescue_cocoon, get_turf(patient))
 	deleted.enclose(patient)
 	patient.adjust_fire_stacks(5)
 	patient.ignite_mob(TRUE)
+	TEST_ASSERT(!patient.on_fire, "An intact cocoon must smother ignition before deletion.")
 	qdel(deleted)
-	stoplag(1)
-	TEST_ASSERT(patient.on_fire, "A queued callback must not extinguish someone after their cocoon is deleted.")
+	patient.adjust_fire_stacks(5)
+	patient.ignite_mob(TRUE)
+	sleep(1 SECONDS)
+	TEST_ASSERT(patient.on_fire, "Deleting a cocoon must unregister automatic smothering.")
 	patient.extinguish_mob()
 
 /datum/unit_test/arachnid_cocoon_fire_exception/Run()
@@ -536,7 +570,7 @@
 	ADD_TRAIT(patient, TRAIT_NO_EXTINGUISH, TRAIT_SOURCE_UNIT_TESTS)
 	patient.adjust_fire_stacks(5)
 	patient.ignite_mob(TRUE)
-	stoplag(1)
+	sleep(1 SECONDS)
 	TEST_ASSERT_EQUAL(patient.loc, center, "Unsmotherable ignition inside must release the patient.")
 	TEST_ASSERT(reignited.opened, "Unsmotherable ignition must open the silk.")
 	TEST_ASSERT(!HAS_TRAIT(patient, TRAIT_SILK_COMPRESSION), "Emergency opening must clean up treatment.")

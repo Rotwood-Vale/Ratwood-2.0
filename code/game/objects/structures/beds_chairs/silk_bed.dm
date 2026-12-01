@@ -12,16 +12,18 @@
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	/// A second weave adds the overhead silk veil and ordinary-bed comfort.
 	var/upgraded = FALSE
+	/// Translucent silk rendered above occupants after the second weave.
 	var/mutable_appearance/web_foreground
 
 /obj/structure/bed/rogue/silk/Initialize(mapload)
 	. = ..()
-	var/datum/component/hiding_spot/hiding = GetComponent(/datum/component/hiding_spot)
-	if(hiding)
-		qdel(hiding)
 	if(prob(50))
 		static_debris = list(/obj/item/natural/silk = 1)
 	refresh_silk_appearance()
+
+/obj/structure/bed/rogue/silk/ComponentInitialize()
+	// Keep bed rotation without the parent bed's under-bed hiding spot.
+	AddComponent(/datum/component/simple_rotation, ROTATION_ALTCLICK | ROTATION_CLOCKWISE, CALLBACK(src, PROC_REF(can_user_rotate)), CALLBACK(src, PROC_REF(can_be_rotated)), null)
 
 /obj/structure/bed/rogue/silk/proc/upgrade()
 	if(upgraded)

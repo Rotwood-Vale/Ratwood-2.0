@@ -253,18 +253,23 @@
 	ignore_cockblock = TRUE
 	charge_type = "charges"
 	recharge_time = 3
-	var/list/charge_returns = list()
+	/// Prevents another cast while the current wrapping action is in progress.
 	var/weaving = FALSE
+	/// Time needed to finish wrapping a stationary target.
 	var/weave_time = 5 SECONDS
+	/// Each successfully spent charge returns independently after this delay.
 	var/charge_delay = 5 MINUTES
 
 /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/Initialize(mapload)
 	. = ..()
+	STOP_PROCESSING(SSfastprocess, src)
 	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/cast_check(skipcharge, mob/user = usr)
 	// cast_check uses its argument, not the spell's skipcharge field. Spend only after wrapping succeeds.
-	return ..(TRUE, user)
+	. = ..(TRUE, user)
+	// Parent cast_check also starts time-based recharging, even when charge reservation is skipped.
+	STOP_PROCESSING(SSfastprocess, src)
 
 /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/charge_check(mob/user, silent = FALSE)
 	if(!weaving && charge_counter > 0)
@@ -309,8 +314,7 @@
 		qdel(cocoon)
 		return FALSE
 	charge_counter--
-	charge_returns += world.time + charge_delay
-	START_PROCESSING(SSfastprocess, src)
+	addtimer(CALLBACK(src, PROC_REF(restore_charge)), charge_delay)
 	cocoon.visible_message(span_notice("[user] draws the final strands into place, enclosing [patient] in a cocoon of layered silk."), ignored_mobs = list(patient))
 	if(patient == user)
 		to_chat(patient, span_notice("You settle within your finished cocoon, supported by the silk you have drawn around yourself."))
@@ -325,16 +329,20 @@
 	// The framework can cancel targeting without a successful cast; no charge was reserved.
 	user?.stop_attack()
 
-/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/start_recharge()
-	START_PROCESSING(SSfastprocess, src)
+/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/after_cast(list/targets, mob/user = usr)
+	. = ..()
+	// Retain normal cast cleanup, but not its unconditional time-based recharge registration.
+	STOP_PROCESSING(SSfastprocess, src)
 
-/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/process()
-	while(length(charge_returns) && charge_returns[1] <= world.time)
-		charge_returns.Cut(1, 2)
-		charge_counter = min(initial(recharge_time), charge_counter + 1)
-		update_icon()
-	if(!length(charge_returns))
-		STOP_PROCESSING(SSfastprocess, src)
+/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/start_recharge()
+	// The base recharge loop treats recharge_time as elapsed time, not a charge capacity.
+	// Successful casts already schedule their own independent return timer.
+	STOP_PROCESSING(SSfastprocess, src)
+
+/// Return one spent charge; datum destruction cancels any remaining return timers.
+/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/proc/restore_charge()
+	charge_counter = min(initial(recharge_time), charge_counter + 1)
+	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon/update_icon()
 	if(!action)
