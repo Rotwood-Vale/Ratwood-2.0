@@ -556,8 +556,8 @@ img {
 }
 
 .turf-icon.turf-big-icon {
-	width: 64px;
-	height: 64px;
+	width: 4rem;
+	height: 4rem;
 	cursor: crosshair;
 }
 
