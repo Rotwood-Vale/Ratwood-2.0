@@ -7453,6 +7453,10 @@
 /mob/living/carbon/human/species/elf/dark/drowraider,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"bzh" = (
+/obj/structure/roguemachine/vendor/stablemaster,
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/rtfield/rockhill)
 "bzj" = (
 /obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/grass,
@@ -26345,6 +26349,15 @@
 /obj/item/grown/log/tree/stick,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/dungeon/oldgoblincamp)
+"fiq" = (
+/obj/structure/mineral_door/swing_door{
+	keylock = 1;
+	locked = 1;
+	lockid = "stable_master_3";
+	name = "stables iii"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "fit" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_x = -17;
@@ -32786,6 +32799,10 @@
 "gyx" = (
 /turf/open/floor/rogue/blocks/green,
 /area/rogue/under/dungeon/inferno)
+"gyC" = (
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/rtfield/rockhill)
 "gyE" = (
 /obj/structure/stairs{
 	dir = 1
@@ -35841,6 +35858,10 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"hed" = (
+/obj/structure/roguemachine/scomm/receive_only/r,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/rtfield/rockhill)
 "heg" = (
 /obj/structure/stairs,
 /turf/open/floor/rogue/cobble,
@@ -39742,6 +39763,15 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/dungeon/wizarddungeon)
+"hSB" = (
+/obj/structure/mineral_door/swing_door{
+	keylock = 1;
+	locked = 1;
+	lockid = "stable_master_4";
+	name = "stables iv"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "hSD" = (
 /obj/structure/bed/rogue/inn/double{
 	dir = 1
@@ -50608,6 +50638,10 @@
 "kdw" = (
 /turf/open/floor/rogue/tile/harem2,
 /area/rogue/indoors/town/bath)
+"kdx" = (
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/vertical,
+/area/rogue/outdoors/rtfield/rockhill)
 "kdz" = (
 /mob/living/carbon/human/species/orc/npc/warlord,
 /turf/open/floor/rogue/cobble,
@@ -67035,6 +67069,11 @@
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/engineerworkshop)
+"npE" = (
+/obj/structure/fluff/walldeco/vinez,
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/area/rogue/outdoors/rtfield/rockhill)
 "npI" = (
 /obj/structure/closet/crate/chest/wicker,
 /obj/item/seeds/random,
@@ -68270,6 +68309,12 @@
 	},
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors/town/manor/rockhill)
+"nDn" = (
+/obj/structure/bars{
+	layer = 2
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "nDo" = (
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/rogue/ruinedwood/turned,
@@ -72592,6 +72637,12 @@
 /obj/structure/bars,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/cave)
+"owR" = (
+/obj/structure/fluff/walldeco/vinez,
+/obj/structure/fluff/walldeco/vinez,
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/window,
+/area/rogue/outdoors/rtfield/rockhill)
 "oxb" = (
 /obj/machinery/light/rogue/candle/blue/r{
 	pixel_x = 0;
@@ -73808,6 +73859,10 @@
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/church)
+"oLR" = (
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/area/rogue/outdoors/rtfield/rockhill)
 "oLV" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/cobble,
@@ -75542,6 +75597,12 @@
 	},
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors)
+"pcq" = (
+/obj/machinery/light/rogue/torchholder/c,
+/obj/structure/flora/roguegrass,
+/obj/structure/flora/roguegrass/herb/random,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/rtfield/rockhill)
 "pcs" = (
 /obj/structure/fluff/railing/border{
 	dir = 10
@@ -82462,6 +82523,11 @@
 /obj/effect/wisp,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
+"qyv" = (
+/obj/structure/fluff/walldeco/vinez,
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/window,
+/area/rogue/outdoors/rtfield/rockhill)
 "qyx" = (
 /obj/effect/decal/cobbleedge{
 	icon_state = "borderfall";
@@ -94403,6 +94469,13 @@
 "sVk" = (
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/beach/harbor)
+"sVl" = (
+/obj/machinery/light/rogue/torchholder/c,
+/obj/structure/fluff/customsign{
+	name = "STABLES"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
 "sVo" = (
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
@@ -98428,6 +98501,15 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/church/chapel)
+"tKB" = (
+/obj/structure/mineral_door/swing_door{
+	keylock = 1;
+	locked = 1;
+	lockid = "stable_master_2";
+	name = "stables ii"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "tKI" = (
 /obj/machinery/light/rogue/candle,
 /turf/open/transparent/openspace,
@@ -99790,6 +99872,10 @@
 /obj/item/clothing/cloak/citywatch,
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/garrison)
+"tYH" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/saiga/saigabuck/tame/saddled,
+/turf/open/floor/rogue/hay,
+/area/rogue/outdoors/rtfield/rockhill)
 "tYJ" = (
 /obj/machinery/light/rogue/hearth{
 	pixel_y = 5
@@ -103689,6 +103775,15 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/manor/rockhill)
+"uQB" = (
+/obj/structure/mineral_door/swing_door{
+	keylock = 1;
+	locked = 1;
+	lockid = "stable_master_1";
+	name = "stables i"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "uQD" = (
 /obj/structure/fluff/walldeco/artificerflag{
 	desc = "Golden tools gleam against the blue of the oceans these craftsmen cross in their trade and works. The proud flag of the tailoring guild, a collection of artisans and craftsmen who work together for shared profit and protection. In some cities their legal rights rival that of the petty nobility.";
@@ -108471,6 +108566,10 @@
 	},
 /turf/open/water/cleanshallow,
 /area/rogue/indoors/town/church/basement)
+"vOX" = (
+/obj/structure/fluff/walldeco/vinez,
+/turf/closed/wall/mineral/rogue/wooddark/window,
+/area/rogue/outdoors/rtfield/rockhill)
 "vPd" = (
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/cobble/mossy,
@@ -119338,6 +119437,11 @@
 /obj/structure/stairs/stone,
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/town/rockhill)
+"xVC" = (
+/obj/machinery/light/rogue/torchholder/c,
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "xVF" = (
 /obj/structure/bars,
 /turf/open/water/river{
@@ -119920,9 +120024,8 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/rockhill)
 "ybV" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/flora/roguegrass/water/reeds,
-/turf/open/floor/rogue/cobble/mossy,
+/obj/machinery/light/rogue/torchholder/c,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/rtfield/rockhill)
 "ybW" = (
 /obj/structure/hotspring/border/two,
@@ -298652,20 +298755,20 @@ uaL
 fxx
 uaL
 qvR
-eqC
-gIw
+gyC
+oLR
+qyv
+oLR
+owR
+sXg
+cWD
+pcq
 uaL
 qvR
-uaL
-qvR
-wSn
-wSn
-uaL
-spp
 uaL
 qvR
 fxx
-uuh
+fxx
 fxx
 uuh
 uuh
@@ -299084,20 +299187,20 @@ fxx
 fxx
 qvR
 uaL
-qGJ
-xJC
-gIw
-spp
-qvR
-qvR
-spp
-qvR
-qvR
-qvR
-qvR
-spp
+vOX
+tYH
+rfq
+cwP
+tYH
+rfq
+cWW
 wSn
-wSn
+qvR
+qvR
+qvR
+qvR
+fxx
+fxx
 wSn
 qvR
 xvN
@@ -299516,20 +299619,20 @@ uaL
 uaL
 qvR
 wSn
-gIw
-hVU
-gIw
-uHW
+kdx
+ybV
 uaL
+cwP
+ybV
 uaL
+cwP
+sVl
 qvR
-qvR
-spp
 uaL
 xvN
-uaL
-spp
-qvR
+fxx
+fxx
+fxx
 xvN
 spp
 xvN
@@ -299948,19 +300051,19 @@ fxx
 qvR
 sjP
 spp
-xrY
-hVU
-gIw
-qGJ
-qvR
-uaL
-qQZ
+kdx
+tKB
+nDn
+cWD
+uQB
+nDn
+cWD
+cWD
 wSn
-wSn
-qvR
-qvR
-qvR
-qvR
+fxx
+fxx
+fxx
+fxx
 wSn
 spp
 qvR
@@ -300380,18 +300483,18 @@ fxx
 fxx
 fxx
 qvR
-wSn
-tBZ
-hVU
-kSn
-qvR
-wSn
+cWW
 uaL
-wSn
-kPB
-spp
-qvR
-spp
+sjP
+sjP
+sjP
+sjP
+uaL
+sjP
+fxx
+fxx
+fxx
+fxx
 qvR
 qvR
 uaL
@@ -300812,16 +300915,16 @@ xHz
 fxx
 fxx
 wSn
-bdM
-gIw
-jfk
-hVU
-eYY
-wSn
-qvR
-wSn
+cWW
 uaL
-wSn
+sjP
+hed
+uaL
+sjP
+sjP
+sjP
+fxx
+fxx
 qvR
 qvR
 xvN
@@ -301244,15 +301347,15 @@ pqg
 sjP
 aJE
 wSn
-tBZ
-gIw
-hVU
-hVU
-gIw
+cwP
+fiq
+nDn
+cWD
+hSB
+nDn
+cWD
+bzh
 wSn
-uaL
-xvN
-qQZ
 wSn
 wSn
 wSn
@@ -301676,17 +301779,17 @@ cEh
 fxx
 sjP
 wSn
+cwP
 ybV
-hVU
-hVU
-jfk
-hVU
-wSn
-spp
-qvR
+uaL
+cwP
+ybV
+uaL
+cwP
+ybV
 uaL
 qvR
-iNT
+qvR
 uaL
 uaL
 qvR
@@ -302108,14 +302211,14 @@ fxx
 sjP
 fxx
 uaL
+vOX
+tYH
+rfq
+cwP
+tYH
+rfq
+cWW
 uaL
-tBZ
-hVU
-hVU
-uHW
-qvR
-qvR
-qvR
 uaL
 wSn
 wSn
@@ -302540,14 +302643,14 @@ fxx
 fxx
 fxx
 xvN
-xvN
-qvR
-qvR
-wSn
-lgA
-qvR
-qvR
-lgA
+gyC
+npE
+vOX
+oLR
+cWW
+sXg
+cWD
+xVC
 xvN
 lgA
 uaL
@@ -408813,13 +408916,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -409245,13 +409348,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -409677,13 +409780,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -410109,14 +410212,14 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -410541,14 +410644,14 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -410973,14 +411076,14 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -411405,14 +411508,14 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -411837,13 +411940,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -412269,13 +412372,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
@@ -412701,13 +412804,13 @@ xlA
 xlA
 xlA
 xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
-xlA
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
+cbu
 xlA
 xlA
 xlA
