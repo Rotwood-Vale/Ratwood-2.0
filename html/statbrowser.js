@@ -62,7 +62,7 @@ var permanent_tabs = []; // tabs that won't be cleared by wipes
 var turfcontents = [];
 var turfname = '';
 var imageRetryDelay = 500;
-var imageRetryLimit = 50;
+var imageRetryLimit = 10;
 var menu = document.getElementById('menu');
 var statcontentdiv = document.getElementById('statcontent');
 statcontentdiv.addEventListener('mouseover', (e) => {
@@ -569,9 +569,10 @@ function iconError(e) {
     if (current_attempts > imageRetryLimit) {
       return;
     }
-    var src = node.src.split('#')[0];
+    var src = node.src.split('#')[0].replace(/[?&]r=\d+$/, '');
     node.src = null;
-    node.src = src + '#' + current_attempts;
+    node.src =
+      src + (src.indexOf('?') == -1 ? '?' : '&') + 'r=' + current_attempts;
     node.setAttribute('data-attempts', current_attempts + 1);
   }, imageRetryDelay);
 }
