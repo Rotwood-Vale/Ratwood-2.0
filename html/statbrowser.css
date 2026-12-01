@@ -549,12 +549,6 @@ img {
 	background: var(--line-border);
 }
 
-.turf-self {
-	grid-column: 1 / -1;
-	margin-bottom: 0.25rem;
-	border-bottom: 1px solid var(--line-border);
-}
-
 .turf-dragging,
 .turf-dragging .turf-entry {
 	cursor: grabbing;
