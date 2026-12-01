@@ -1,7 +1,0 @@
-author: "Kaolin1234"
-delete-after: True
-changes:
-  - rscadd: "Arachnids can weave silk bedding and upgrade it with a second weave for better comfort and a translucent veil."
-  - rscadd: "Arachnids can weave rescue cocoons that suppress bleeding, support slow recovery, and smother flames on the occupant."
-  - rscadd: "Opened cocoons leave cut or broken shells that can be harvested for silk."
-  - qol: "Weave Web lays thin webbing and continues into a second pass to reinforce it."

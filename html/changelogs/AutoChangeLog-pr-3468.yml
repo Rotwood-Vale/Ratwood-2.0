@@ -1,5 +1,0 @@
-author: "AlucardHellsingChapel"
-delete-after: True
-changes:
-  - rscadd: "Added scroll of mirror transformation"
-  - bugfix: "Fixed hairpin stab"
