@@ -32,6 +32,24 @@ type RecipeData = {
   runes: Record<string, number>;
 };
 
+type SynthReagentReq = {
+  name: string;
+  vol: number;
+  color: string;
+};
+
+type SynthesisRecipeData = {
+  name: string;
+  desc: string;
+  skill: string;
+  skill_met: boolean;
+  req_item: string | null;
+  req_v1: SynthReagentReq[];
+  req_v2: SynthReagentReq[];
+  result_item: string | null;
+  result_reagents: SynthReagentReq[];
+};
+
 type VesselContent = {
   name: string;
   vol: number;
@@ -72,6 +90,7 @@ type Data = {
   synth_result: { name: string; icon: string; icon_state: string } | null;
   matched_synth_recipe: string | null;
   matched_synth_desc: string | null;
+  synth_recipes: SynthesisRecipeData[];
 };
 
 const RUNE_COLORS: Record<string, { bg: string; border: string; text: string; label: string }> = {
@@ -703,83 +722,280 @@ const ResultSlot = ({
   );
 };
 
-const SynthesisView = () => {
-  const { act, data } = useBackend<Data>();
-
+const SynthesisRecipeCard = ({
+  recipe,
+  isMatch,
+}: {
+  recipe: SynthesisRecipeData;
+  isMatch: boolean;
+}) => {
   return (
-    <Section title="Alchemical Synthesis & Infusion" fill style={{ backgroundColor: '#130f0c', border: '1px solid #38291a' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-        <Box textAlign="center" color="#9c8052" fontSize="0.92em" bold mb={1}>
-          COMBINE MATTER AND DISTILLED ELIXIRS
-        </Box>
+    <div
+      style={{
+        width: '100%',
+        boxSizing: 'border-box',
+        padding: '8px 12px',
+        backgroundColor: isMatch ? 'rgba(46, 82, 51, 0.22)' : 'rgba(12, 10, 8, 0.75)',
+        border: isMatch ? '1px solid #4a7550' : '1px solid #2b2014',
+        borderRadius: '4px',
+        boxShadow: isMatch ? '0 0 6px rgba(59, 107, 65, 0.25)' : 'none',
+        marginBottom: '8px',
+        flexShrink: 0,
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '6px', flexWrap: 'wrap' }}>
+        <span style={{ fontWeight: 'bold', color: isMatch ? '#6fa374' : '#c2a15f', fontSize: '0.92em' }}>
+          {recipe.name}
+        </span>
+        <span style={{ fontSize: '0.72em', color: recipe.skill_met ? '#666' : '#8a3333' }}>
+          {recipe.skill}
+        </span>
+      </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', margin: 'auto 0' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '28px', width: '100%' }}>
-            <VesselSlot
-              num="1"
-              vessel={data.synth_vessel_1}
-              onInsert={() => act('insert_synth_vessel', { slot: '1' })}
-              onRemove={() => act('remove_synth_vessel', { slot: '1' })}
-            />
-
-            <CoreItemSlot
-              item={data.synth_item}
-              onInsert={() => act('insert_synth_item')}
-              onRemove={() => act('remove_synth_item')}
-            />
-
-            <VesselSlot
-              num="2"
-              vessel={data.synth_vessel_2}
-              onInsert={() => act('insert_synth_vessel', { slot: '2' })}
-              onRemove={() => act('remove_synth_vessel', { slot: '2' })}
-            />
-          </div>
-
-          <div style={{ margin: '14px 0' }}>
-            <Icon name="chevron-down" size={2} color="#856b45" style={{ filter: 'drop-shadow(0 0 4px #856b45)' }} />
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
-            <ResultSlot item={data.synth_result} onTake={() => act('take_synth_result')} />
-          </div>
+      {Boolean(recipe.desc) && (
+        <div style={{ fontSize: '0.76em', color: '#8a8275', marginBottom: '6px', lineHeight: '1.25em' }}>
+          {recipe.desc}
         </div>
+      )}
 
-        <Box p={1.5} style={{ backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: '4px', border: '1px solid #2e2217' }}>
-          {data.matched_synth_recipe ? (
-            <Box textAlign="center">
-              <Box bold fontSize="1.05em" color="#598c60" mb={0.2}>
-                Synthesis Discovered: {data.matched_synth_recipe}
-              </Box>
-              <Box fontSize="0.8em" color="#999">
-                {data.matched_synth_desc}
-              </Box>
-            </Box>
-          ) : (
-            <Box textAlign="center" color="#777" italic fontSize="0.85em">
-              Place matching components to discover a synthesis reaction...
-            </Box>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '6px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', flex: '1 1 auto' }}>
+          {Boolean(recipe.req_item) && (
+            <span
+              style={{
+                padding: '2px 6px',
+                borderRadius: '2px',
+                backgroundColor: 'rgba(194, 161, 95, 0.12)',
+                border: '1px solid #6b5632',
+                color: '#c2a15f',
+                fontSize: '0.74em',
+                fontWeight: 'bold',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Icon name="cube" size={0.85} />
+              {recipe.req_item}
+            </span>
           )}
 
-          <Button
-            fluid
-            mt={1}
-            disabled={!data.matched_synth_recipe || !!data.synth_result}
-            onClick={() => act('do_synthesis')}
-            style={{
-              height: '40px',
-              fontSize: '1.05em',
-              fontWeight: 'bold',
-              backgroundColor: data.matched_synth_recipe && !data.synth_result ? '#305436' : '#2b231b',
-              borderColor: data.matched_synth_recipe && !data.synth_result ? '#47784f' : '#453526',
-              color: data.matched_synth_recipe && !data.synth_result ? '#c7dfc9' : '#574e44',
-            }}
-          >
-            {data.synth_result ? 'Take result item first.' : 'Synthesize Transmutation'}
-          </Button>
-        </Box>
+          {recipe.req_v1.map((r, idx) => (
+            <span
+              key={`v1-${idx}`}
+              style={{
+                padding: '2px 6px',
+                borderRadius: '2px',
+                backgroundColor: 'rgba(20, 26, 33, 0.85)',
+                border: '1px solid #344f6e',
+                color: '#cfd6de',
+                fontSize: '0.74em',
+                fontWeight: 'bold',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Icon name="flask" size={0.85} color={r.color} />
+              {r.vol} oz {r.name}
+            </span>
+          ))}
+
+          {recipe.req_v2.map((r, idx) => (
+            <span
+              key={`v2-${idx}`}
+              style={{
+                padding: '2px 6px',
+                borderRadius: '2px',
+                backgroundColor: 'rgba(20, 26, 33, 0.85)',
+                border: '1px solid #344f6e',
+                color: '#cfd6de',
+                fontSize: '0.74em',
+                fontWeight: 'bold',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Icon name="flask" size={0.85} color={r.color} />
+              {r.vol} oz {r.name}
+            </span>
+          ))}
+        </div>
+
+        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', flexShrink: 0 }}>
+          {Boolean(recipe.result_item) && (
+            <span
+              style={{
+                padding: '2px 6px',
+                borderRadius: '2px',
+                backgroundColor: 'rgba(48, 84, 54, 0.28)',
+                border: '1px solid #47784f',
+                color: '#7ec487',
+                fontSize: '0.72em',
+                fontWeight: 'bold',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Icon name="arrow-right" size={0.8} />
+              {recipe.result_item}
+            </span>
+          )}
+
+          {recipe.result_reagents.map((r, idx) => (
+            <span
+              key={`res-${idx}`}
+              style={{
+                padding: '2px 6px',
+                borderRadius: '2px',
+                backgroundColor: 'rgba(48, 84, 54, 0.28)',
+                border: '1px solid #47784f',
+                color: '#7ec487',
+                fontSize: '0.72em',
+                fontWeight: 'bold',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <Icon name="arrow-right" size={0.8} />
+              {r.vol} oz {r.name}
+            </span>
+          ))}
+        </div>
       </div>
-    </Section>
+    </div>
+  );
+};
+
+const SynthesisView = () => {
+  const { act, data } = useBackend<Data>();
+  const [synthSearch, setSynthSearch] = useState('');
+
+  const filteredSynthRecipes = (data.synth_recipes || []).filter((r) =>
+    r.name.toLowerCase().includes(synthSearch.toLowerCase())
+  );
+
+  return (
+    <div style={{ display: 'flex', width: '100%', height: '100%', gap: '10px' }}>
+      <div style={{ flex: '1 1 auto', height: '100%', minWidth: '450px', minHeight: 0 }}>
+        <Section title="Alchemical Synthesis & Infusion" fill style={{ backgroundColor: '#130f0c', border: '1px solid #38291a' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+            <Box textAlign="center" color="#9c8052" fontSize="0.92em" bold mb={1}>
+              COMBINE MATTER AND DISTILLED ELIXIRS
+            </Box>
+
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', margin: 'auto 0' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px', width: '100%' }}>
+                <VesselSlot
+                  num="1"
+                  vessel={data.synth_vessel_1}
+                  onInsert={() => act('insert_synth_vessel', { slot: '1' })}
+                  onRemove={() => act('remove_synth_vessel', { slot: '1' })}
+                />
+
+                <CoreItemSlot
+                  item={data.synth_item}
+                  onInsert={() => act('insert_synth_item')}
+                  onRemove={() => act('remove_synth_item')}
+                />
+
+                <VesselSlot
+                  num="2"
+                  vessel={data.synth_vessel_2}
+                  onInsert={() => act('insert_synth_vessel', { slot: '2' })}
+                  onRemove={() => act('remove_synth_vessel', { slot: '2' })}
+                />
+              </div>
+
+              <div style={{ margin: '14px 0' }}>
+                <Icon name="chevron-down" size={2} color="#856b45" style={{ filter: 'drop-shadow(0 0 4px #856b45)' }} />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%' }}>
+                <ResultSlot item={data.synth_result} onTake={() => act('take_synth_result')} />
+              </div>
+            </div>
+
+            <Box p={1.5} style={{ backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: '4px', border: '1px solid #2e2217' }}>
+              {data.matched_synth_recipe ? (
+                <Box textAlign="center">
+                  <Box bold fontSize="1.05em" color="#598c60" mb={0.2}>
+                    Synthesis Discovered: {data.matched_synth_recipe}
+                  </Box>
+                  <Box fontSize="0.8em" color="#999">
+                    {data.matched_synth_desc}
+                  </Box>
+                </Box>
+              ) : (
+                <Box textAlign="center" color="#777" italic fontSize="0.85em">
+                  Place matching components to discover a synthesis reaction...
+                </Box>
+              )}
+
+              <Button
+                fluid
+                mt={1}
+                disabled={!data.matched_synth_recipe || !!data.synth_result}
+                onClick={() => act('do_synthesis')}
+                style={{
+                  height: '40px',
+                  fontSize: '1.05em',
+                  fontWeight: 'bold',
+                  backgroundColor: data.matched_synth_recipe && !data.synth_result ? '#305436' : '#2b231b',
+                  borderColor: data.matched_synth_recipe && !data.synth_result ? '#47784f' : '#453526',
+                  color: data.matched_synth_recipe && !data.synth_result ? '#c7dfc9' : '#574e44',
+                }}
+              >
+                {data.synth_result ? 'Take result item first.' : 'Synthesize Transmutation'}
+              </Button>
+            </Box>
+          </div>
+        </Section>
+      </div>
+
+      <div style={{ flex: '0 0 30%', minWidth: '300px', height: '100%', minHeight: 0, overflow: 'hidden' }}>
+        <Section
+          title="Synthesis Folio"
+          fill
+          style={{ backgroundColor: 'rgba(19, 15, 12, 0.85)', border: '1px solid #38291a' }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            <div style={{ marginBottom: '10px', flexShrink: 0 }}>
+              <Input
+                fluid
+                placeholder="Search synthesis recipes..."
+                value={synthSearch}
+                onChange={(val: string) => setSynthSearch(val)}
+              />
+            </div>
+
+            <div
+              className="alchemy-scroll-area"
+              style={{
+                height: 'calc(100vh - 190px)',
+                overflowY: 'scroll',
+                overflowX: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                paddingRight: '6px',
+                boxSizing: 'border-box',
+              }}
+            >
+              {filteredSynthRecipes.map((r, i) => (
+                <SynthesisRecipeCard
+                  key={i}
+                  recipe={r}
+                  isMatch={data.matched_synth_recipe === r.name}
+                />
+              ))}
+            </div>
+          </div>
+        </Section>
+      </div>
+    </div>
   );
 };
 
@@ -799,12 +1015,12 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
         flexShrink: 0,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '6px', flexWrap: 'wrap' }}>
         <span style={{ fontWeight: 'bold', color: isMatch ? '#6fa374' : '#c2a15f', fontSize: '0.92em' }}>
           {recipe.name}
         </span>
         <div>
-          {recipe.high_tier && (
+          {Boolean(recipe.high_tier) && (
             <span style={{ color: '#ad722f', fontSize: '0.7em', fontWeight: 'bold', marginRight: '6px' }}>
               ★ Lab Only
             </span>
@@ -815,7 +1031,7 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
         </div>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
           {['red', 'green', 'blue'].map((color) => {
             const amt = recipe.runes[color];
@@ -839,7 +1055,7 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
             );
           })}
 
-          {recipe.requires_rainbow && (
+          {Boolean(recipe.requires_rainbow) && (
             <span
               style={{
                 padding: '2px 5px',
@@ -933,12 +1149,12 @@ export const AlchemyWorkbench = () => {
             </Tabs>
           </Stack.Item>
 
-          <Stack.Item grow>
+          <Stack.Item grow style={{ minHeight: 0, overflow: 'hidden' }}>
             {tab === 'synth' ? (
               <SynthesisView />
             ) : (
               <div style={{ display: 'flex', width: '100%', height: '100%', gap: '10px' }}>
-                <div style={{ width: '510px', height: '100%', flexShrink: 0 }}>
+                <div style={{ flex: '1 1 auto', height: '100%', minWidth: '450px', minHeight: 0 }}>
                   <Section
                     title="Grand Distillation Workstation"
                     fill
@@ -1081,7 +1297,7 @@ export const AlchemyWorkbench = () => {
                   </Section>
                 </div>
 
-                <div style={{ flex: '1 1 auto', height: '100%', minWidth: 0, overflow: 'hidden' }}>
+                <div style={{ flex: '0 0 30%', minWidth: '300px', height: '100%', minHeight: 0, overflow: 'hidden' }}>
                   <Section
                     title="Alchemist Folio"
                     fill
@@ -1100,7 +1316,7 @@ export const AlchemyWorkbench = () => {
                       <div
                         className="alchemy-scroll-area"
                         style={{
-                          height: '530px',
+                          height: 'calc(100vh - 190px)',
                           overflowY: 'scroll',
                           overflowX: 'hidden',
                           display: 'flex',

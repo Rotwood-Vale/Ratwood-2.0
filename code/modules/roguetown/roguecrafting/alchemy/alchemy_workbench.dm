@@ -153,6 +153,33 @@
 	data["matched_synth_recipe"] = SR ? SR.name : null
 	data["matched_synth_desc"] = SR ? SR.desc : null
 
+	var/alch_skill = user.get_skill_level(/datum/skill/craft/alchemy)
+	var/list/synth_recipes_data = list()
+	for(var/datum/alch_synthesis_recipe/R in GLOB.alch_synthesis_recipes)
+		if(!R.name || (!R.result_item && !length(R.result_reagents)))
+			continue
+		var/req_item_name = null
+		if(R.req_item)
+			var/obj/item/req_proto = R.req_item
+			req_item_name = initial(req_proto.name)
+		var/res_item_name = null
+		if(R.result_item)
+			var/obj/item/res_proto = R.result_item
+			res_item_name = initial(res_proto.name)
+
+		synth_recipes_data += list(list(
+			"name" = R.name,
+			"desc" = R.desc,
+			"skill" = SSskills.level_names_plain[R.skill_required],
+			"skill_met" = (alch_skill >= R.skill_required),
+			"req_item" = req_item_name,
+			"req_v1" = format_reagent_reqs(R.req_reagents_1),
+			"req_v2" = format_reagent_reqs(R.req_reagents_2),
+			"result_item" = res_item_name,
+			"result_reagents" = format_reagent_reqs(R.result_reagents)
+		))
+	data["synth_recipes"] = synth_recipes_data
+	
 	return data
 
 /obj/machinery/alch_workbench/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -263,3 +290,19 @@
 			user.visible_message(span_notice("[user] successfully completes the alchemical synthesis: [R.name]"))
 			update_icon()
 			return TRUE
+
+/obj/machinery/alch_workbench/proc/format_reagent_reqs(list/req_list)
+	var/list/out = list()
+	if(!req_list || !req_list.len)
+		return out
+	for(var/reag_path in req_list)
+		var/datum/reagent/R = reag_path
+		var/datum/reagent/proto = GLOB.chemical_reagents_list ? GLOB.chemical_reagents_list[reag_path] : null
+		var/r_name = proto ? proto.name : initial(R.name)
+		var/r_color = (proto ? proto.color : initial(R.color)) || "#527494"
+		out += list(list(
+			"name" = r_name,
+			"vol" = req_list[reag_path],
+			"color" = r_color
+		))
+	return out

@@ -447,12 +447,6 @@ const RuneFlasks = ({ totalRunes }: { totalRunes: Record<string, number> }) => {
 
 const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean }) => {
   const bInfo = BASE_INFO[recipe.base] || BASE_INFO.water;
-  const isHighTier =
-    recipe.high_tier ||
-    recipe.requires_rainbow ||
-    (recipe.runes.red || 0) > 3 ||
-    (recipe.runes.green || 0) > 3 ||
-    (recipe.runes.blue || 0) > 3;
 
   return (
     <div
@@ -466,26 +460,18 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
         boxShadow: isMatch ? '0 0 6px rgba(59, 107, 65, 0.25)' : 'none',
         marginBottom: '8px',
         flexShrink: 0,
-        opacity: isHighTier ? 0.6 : 1,
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '6px', flexWrap: 'wrap' }}>
         <span style={{ fontWeight: 'bold', color: isMatch ? '#6fa374' : '#c2a15f', fontSize: '0.92em' }}>
           {recipe.name}
         </span>
-        <div>
-          {isHighTier && (
-            <span style={{ color: '#ad722f', fontSize: '0.7em', fontWeight: 'bold', marginRight: '6px' }}>
-              ★ Lab Only
-            </span>
-          )}
-          <span style={{ fontSize: '0.72em', color: recipe.skill_met ? '#666' : '#8a3333' }}>
-            {recipe.skill}
-          </span>
-        </div>
+        <span style={{ fontSize: '0.72em', color: recipe.skill_met ? '#666' : '#8a3333' }}>
+          {recipe.skill}
+        </span>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
           {['red', 'green', 'blue'].map((color) => {
             const amt = recipe.runes[color];
@@ -508,22 +494,6 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
               </span>
             );
           })}
-
-          {recipe.requires_rainbow && (
-            <span
-              style={{
-                padding: '2px 5px',
-                borderRadius: '2px',
-                background: 'linear-gradient(135deg, rgba(82,34,34,0.35), rgba(34,61,38,0.35), rgba(35,51,77,0.35))',
-                border: '1px solid #734e78',
-                color: '#b094b5',
-                fontSize: '0.75em',
-                fontWeight: 'bold',
-              }}
-            >
-              + ★ Rainbow
-            </span>
-          )}
         </div>
 
         <span
@@ -561,9 +531,16 @@ export const AlchemyCauldron = () => {
 
   const isReadyToBrew = ingredients.length >= 1 && hasBase && data.on && data.brewing === 0 && !isOverloaded;
 
-  const filteredRecipes = (data.recipes || []).filter((r) =>
-    r.name.toLowerCase().includes(recipeSearch.toLowerCase())
-  );
+  const filteredRecipes = (data.recipes || []).filter((r) => {
+    const isUnbrewable =
+      Boolean(r.high_tier) ||
+      Boolean(r.requires_rainbow) ||
+      (r.runes.red || 0) > 3 ||
+      (r.runes.green || 0) > 3 ||
+      (r.runes.blue || 0) > 3;
+    if (isUnbrewable) return false;
+    return r.name.toLowerCase().includes(recipeSearch.toLowerCase());
+  });
 
   return (
     <Window title="Alchemy Laboratory (Cauldron)" width={1024} height={720}>
@@ -593,8 +570,8 @@ export const AlchemyCauldron = () => {
           `}
         </style>
 
-        <div style={{ display: 'flex', width: '100%', height: '100%', gap: '10px' }}>
-          <div style={{ width: '490px', height: '100%', flexShrink: 0 }}>
+        <div style={{ display: 'flex', width: '100%', height: '100%', gap: '10px', minHeight: 0, overflow: 'hidden' }}>
+          <div style={{ flex: '1 1 auto', height: '100%', minWidth: '450px', minHeight: 0 }}>
             <Section
               title="Distillation Workshop"
               fill
@@ -743,7 +720,7 @@ export const AlchemyCauldron = () => {
             </Section>
           </div>
 
-          <div style={{ flex: '1 1 auto', height: '100%', minWidth: 0, overflow: 'hidden' }}>
+          <div style={{ flex: '0 0 30%', minWidth: '300px', height: '100%', minHeight: 0, overflow: 'hidden' }}>
             <Section
               title="Alchemist Folio"
               fill
@@ -762,7 +739,7 @@ export const AlchemyCauldron = () => {
                 <div
                   className="alchemy-scroll-area"
                   style={{
-                    height: '530px',
+                    height: 'calc(100vh - 160px)',
                     overflowY: 'scroll',
                     overflowX: 'hidden',
                     display: 'flex',

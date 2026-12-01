@@ -76,16 +76,26 @@
 	for(var/datum/alch_cauldron_recipe/R in GLOB.alch_cauldron_recipes)
 		if(!R.name)
 			continue
+		var/list/req = R.required_runes
+		var/is_high_tier = (req[ALCH_RUNE_RED] > 3 || req[ALCH_RUNE_GREEN] > 3 || req[ALCH_RUNE_BLUE] > 3 || R.requires_rainbow)
+		if((!allow_high_tier && is_high_tier) || (!allow_rainbow && R.requires_rainbow))
+			continue
 		var/rec_rainbow = R.requires_rainbow ? TRUE : FALSE
 		if(rec_rainbow != want_rainbow)
 			continue
 		if(check_base && R.required_base != cur_base)
 			continue
 
-		var/list/req = R.required_runes
-		if(cauldron_runes[ALCH_RUNE_RED] == (req[ALCH_RUNE_RED] || 0) && \
-		   cauldron_runes[ALCH_RUNE_GREEN] == (req[ALCH_RUNE_GREEN] || 0) && \
-		   cauldron_runes[ALCH_RUNE_BLUE] == (req[ALCH_RUNE_BLUE] || 0))
+		var/r_red   = req[ALCH_RUNE_RED] || 0
+		var/r_green = req[ALCH_RUNE_GREEN] || 0
+		var/r_blue  = req[ALCH_RUNE_BLUE] || 0
+
+		if(!allow_high_tier && (r_red > 3 || r_green > 3 || r_blue > 3))
+			continue
+
+		if(cauldron_runes[ALCH_RUNE_RED] == r_red && \
+		   cauldron_runes[ALCH_RUNE_GREEN] == r_green && \
+		   cauldron_runes[ALCH_RUNE_BLUE] == r_blue)
 			return R
 
 	return null
@@ -346,7 +356,7 @@
 
 /obj/machinery/light/rogue/cauldron/Initialize(mapload)
 	create_reagents(500, DRAINABLE | AMOUNT_VISIBLE | REFILLABLE)
-	brewer = new(src, maxingredients, FALSE, TRUE, 2, FALSE)
+	brewer = new(src, maxingredients, FALSE, FALSE, 2, FALSE)
 	. = ..()
 
 /obj/machinery/light/rogue/cauldron/Destroy()
