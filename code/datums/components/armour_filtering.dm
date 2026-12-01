@@ -212,7 +212,10 @@ TRAIT UNIQUE PROCS
 	for(var/obj/item/clothing/worn in list(head, wear_neck, gloves, wear_wrists, shoes))
 		if(worn.is_magedex_disliked())
 			free_slot_pieces++
-	return penalized + max(0, free_slot_pieces - MAGEDEX_FREE_PIECES)
+	var/free_allowance = MAGEDEX_FREE_PIECES
+	if(get_skill_level(/datum/skill/magic/arcane) >= SKILL_LEVEL_MASTER)
+		free_allowance++
+	return penalized + max(0, free_slot_pieces - free_allowance)
 
 /mob/proc/get_magedex_penalty_mult()
 	return get_magedex_penalty_pieces() * MAGEDEX_PENALTY_PER_PIECE
