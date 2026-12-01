@@ -424,17 +424,17 @@ function draw_status() {
       table.appendChild(div);
       continue;
     }
-    if (base === 'load') {
+    if (base === 'load' || base === 'god') {
       div = document.createElement('div');
       lastdiv = div;
       if (part[3] !== undefined) {
         div.appendChild(document.createTextNode(part[2]));
         const loadSpan = document.createElement('span');
-        loadSpan.className = 'load-' + part[1];
+        loadSpan.className = base + '-' + part[1];
         loadSpan.textContent = part[3];
         div.appendChild(loadSpan);
       } else {
-        div.className = 'load-' + part[1];
+        div.className = base + '-' + part[1];
         div.textContent = part[2];
       }
       table.appendChild(div);
