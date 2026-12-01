@@ -39,6 +39,28 @@ import { selectChat, selectCurrentChatPage } from './selectors';
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 
+function showStorageProblem(message: string): void {
+  const title = document.createElement('b');
+  title.textContent = 'Chat storage problem';
+
+  const box = document.createElement('span');
+  box.className = 'warning';
+  box.append(title, document.createElement('br'), message);
+
+  chatRenderer.processBatch([
+    createMessage({
+      type: 'internal/storage',
+      html: box.outerHTML,
+    }),
+  ]);
+}
+
+storage.subscribe((diagnostic) => {
+  if (diagnostic.level !== 'info') {
+    showStorageProblem(diagnostic.message);
+  }
+});
+
 const saveChatToStorage = async (store: Store) => {
   const state = selectChat(store.getState());
   const fromIndex = Math.max(
