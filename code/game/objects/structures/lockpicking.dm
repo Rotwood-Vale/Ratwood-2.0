@@ -185,7 +185,7 @@
 	var/obj/linked_pick
 	var/obj/linked_wedge
 
-/atom/movable/screen/movable/snap/lockpick_ui/Initialize()
+/atom/movable/screen/movable/snap/lockpick_ui/Initialize(mapload)
 	. = ..()
 	sweet_spot = rand(1, 179)
 
