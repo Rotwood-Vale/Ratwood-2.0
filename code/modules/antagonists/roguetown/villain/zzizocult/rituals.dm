@@ -931,7 +931,6 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		fed_from = user
 	ADD_TRAIT(user, TRAIT_MUTE, "silencer_leech")
 	to_chat(user, span_userdanger("MY VOICE GOES STILL!"))
-	addtimer(CALLBACK(src, PROC_REF(fall_off)), 2 MINUTES)
 
 /obj/item/natural/worms/leech/silencer/forceMove(atom/newloc)
 	. = ..()
