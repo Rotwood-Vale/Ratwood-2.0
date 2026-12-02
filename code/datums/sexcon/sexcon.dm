@@ -407,6 +407,7 @@
 /datum/sex_controller/proc/adjust_force(amt)
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_FORCE_MAX : SEX_FORCE_MAX - 1
 	force = clamp(force + amt, SEX_FORCE_MIN, max_setting)
+
 /datum/sex_controller/proc/adjust_arousal_manual(amt)
 	manual_arousal = clamp(manual_arousal + amt, SEX_MANUAL_AROUSAL_MIN, SEX_MANUAL_AROUSAL_MAX)
 
@@ -1742,6 +1743,8 @@
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.6
 		if(SEX_SPEED_LOW)
 			return 1.0
 		if(SEX_SPEED_MID)
@@ -1809,6 +1812,8 @@
 
 /datum/sex_controller/proc/get_speed_pain_multiplier(passed_speed)
 	switch(passed_speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.4
 		if(SEX_SPEED_LOW)
 			return 0.8
 		if(SEX_SPEED_MID)
@@ -1832,8 +1837,11 @@
 			return "<font color='#d146f5'>BRUTAL</font>"
 		if(SEX_FORCE_LUDICROUS)
 			return "<font color='#d61a43'>FERAL</font>"
+
 /datum/sex_controller/proc/get_speed_string()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return "<font color='#ece2e9'>LETHARGIC</font>"
 		if(SEX_SPEED_LOW)
 			return "<font color='#eac8de'>SLOW</font>"
 		if(SEX_SPEED_MID)
@@ -1844,6 +1852,7 @@
 			return "<font color='#d146f5'>UNRELENTING</font>"
 		if(SEX_SPEED_LUDICROUS)
 			return "<font color='#d61a43'>FURIOUS</font>"
+
 /datum/sex_controller/proc/get_manual_arousal_string()
 	switch(manual_arousal)
 		if(SEX_MANUAL_AROUSAL_DEFAULT)
