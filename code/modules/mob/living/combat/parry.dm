@@ -408,8 +408,9 @@
 					sharp_loss += STRONG_SHP_BONUS
 					intdam += STRONG_INTG_BONUS
 
-				if(istype(used_weapon, /obj/item/rogueweapon/shield) && intenty)
-					intdam *= intenty.intent_intdamage_factor
+			if(istype(used_weapon, /obj/item/rogueweapon/shield) && intenty)
+				intdam *= intenty.intent_intdamage_factor
+			if(used_weapon)
 				used_weapon.take_damage(intdam, BRUTE, used_weapon.d_type)
 				used_weapon.remove_bintegrity(sharp_loss, attacker)
 		flash_fullscreen("blackflash2")

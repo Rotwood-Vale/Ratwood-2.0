@@ -399,8 +399,8 @@
 	icon_state = "zizogsw"
 	force = 20
 	force_wielded = 40
-	max_blade_int = 500
-	max_integrity = 500
+	max_blade_int = 350
+	max_integrity = 400
 
 /obj/item/rogueweapon/greatsword/avantyne/Initialize(mapload)
 	. = ..()
@@ -577,8 +577,8 @@
 	if(attack_type == THROWN_PROJECTILE_ATTACK)
 		if(istype(hitby, /obj/item))
 			I = hitby
-		if(I?.thrownby)
-			attacker = I.thrownby
+		if(I?.get_thrownby())
+			attacker = I.get_thrownby()
 	if(attack_type == PROJECTILE_ATTACK)
 		var/obj/projectile/P = hitby
 		if(P?.firer)
