@@ -1,0 +1,4 @@
+author: "Nightily"
+delete-after: True
+changes:
+  - rscadd: "Revenants can now select the Zorgoia tail during character creation."

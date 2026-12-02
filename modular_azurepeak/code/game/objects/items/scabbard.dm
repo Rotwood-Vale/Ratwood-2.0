@@ -30,9 +30,9 @@
 	/// Weapon path and its children that are allowed
 	var/obj/item/rogueweapon/valid_blade
 	/// Specific weapons that are allowed. Bypasses valid_blade
-	var/list/obj/item/rogueweapon/valid_blades
+	var/list/obj/item/rogueweapon/valid_blades = list()
 	/// Specific weapons that are not allowed. Bypassed valid_blade
-	var/list/obj/item/rogueweapon/invalid_blades
+	var/list/obj/item/rogueweapon/invalid_blades = list()
 
 
 	var/holster_type = /datum/component/holster
@@ -43,26 +43,12 @@
 
 	var/sheathe_time = 0.1 SECONDS
 
-/obj/item/rogueweapon/scabbard/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/ComponentInitialize()
 	. = ..()
-	hol_comp = AddComponent(holster_type, valid_blade, valid_blades, invalid_blades, sheathe_time)
-
-/obj/item/rogueweapon/scabbard/Destroy()
-	hol_comp = null
-	return ..()
+	hol_comp = AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null))
 
 /obj/item/rogueweapon/scabbard/attack_obj(obj/O, mob/living/user)
 	return FALSE
-
-
-/obj/item/rogueweapon/scabbard/attack_turf(turf/T, mob/living/user)
-	to_chat(user, span_notice("I search for my sword..."))
-	for(var/obj/item/rogueweapon/sword/sword in T.contents)
-		if(hol_comp.eat_sword(user, sword))
-			break
-
-	..()
-
 
 /obj/item/rogueweapon/scabbard/MouseDrop(atom/over)
 	..()
@@ -81,6 +67,22 @@
 		return hol_comp.puke_sword(user)
 
 	..()
+
+
+/obj/item/rogueweapon/scabbard/proc/weapon_check(mob/living/user, obj/item/I)
+	if(!I || !istype(I, /obj/item/rogueweapon))
+		return FALSE
+	if(I.type in invalid_blades)
+		return FALSE
+	if(I.type in valid_blades)
+		return TRUE
+	return valid_blade && istype(I, valid_blade)
+
+/obj/item/rogueweapon/scabbard/proc/eat_sword(mob/living/user, obj/item/I)
+	return hol_comp?.eat_sword(user, I)
+
+/obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
+	return hol_comp?.puke_sword(user)
 
 
 /obj/item/rogueweapon/scabbard/attackby(obj/item/I, mob/user, params)
@@ -300,14 +302,13 @@
 				)
 
 
-/*
-	GREATWEAPON STRAPS
-*/
-
+///////////////////////
+//	GREATWEP. STRAPS //
+///////////////////////
 
 /obj/item/rogueweapon/scabbard/gwstrap
 	name = "greatweapon strap"
-	desc = ""
+	desc = "A buckled sling that can support the weight of weapons too weighty for one's belt. Be mindful, as it takes a couple seconds to properly unfasten-and-refasten the latches."
 
 	icon_state = "gws0"
 	item_state = "gwstrap"
@@ -324,6 +325,7 @@
 	resistance_flags = NONE
 	experimental_onback = FALSE
 	bigboy = TRUE
+	sewrepair = TRUE
 
 	equip_delay_self = 5 SECONDS
 	unequip_delay_self = 5 SECONDS
@@ -332,24 +334,10 @@
 	holster_type = /datum/component/holster/gwstrap
 
 	max_integrity = 0
+	sellprice = 15
 
-/obj/item/rogueweapon/scabbard/gwstrap/update_icon(mob/living/user)
-	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
-	if(sheathed)
-		worn_x_dimension = 64
-		worn_y_dimension = 64
-		icon = sheathed.icon
-		icon_state = sheathed.icon_state
-		experimental_onback = TRUE
-	else
-		icon = initial(icon)
-		icon_state = initial(icon_state)
-		worn_x_dimension = initial(worn_x_dimension)
-		worn_y_dimension = initial(worn_y_dimension)
-		experimental_onback = FALSE
-
-	if(user)
-		user.update_inv_back()
+/obj/item/rogueweapon/scabbard/gwstrap/ComponentInitialize()
+	hol_comp = AddComponent(/datum/component/holster/gwstrap, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null), sheathe_time)
 
 /obj/item/rogueweapon/scabbard/gwstrap/getonmobprop(tag)
 	..()
@@ -523,7 +511,6 @@
 
 	force = 7
 	max_integrity = 750
-
 
 /obj/item/rogueweapon/scabbard/sword/noble
 	name = "silver-decorated scabbard"
