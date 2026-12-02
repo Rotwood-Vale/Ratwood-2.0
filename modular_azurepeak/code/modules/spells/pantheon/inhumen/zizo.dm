@@ -121,7 +121,7 @@
 
 /obj/effect/proc_holder/spell/invoked/tame_undead/miracle
 	miracle = TRUE
-	devotion_cost = 100
+	devotion_cost = 75
 
 // T3 Lacrima (plunge your hand into someone's ribs to rip out their impure lux for your diabolical uses)
 

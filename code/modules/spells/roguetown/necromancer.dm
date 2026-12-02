@@ -286,9 +286,9 @@
 	overlay_state = "deadite_tame"
 	range = 4
 	warnie = "sydwarning"
-	recharge_time = 60 SECONDS
+	recharge_time = 45 SECONDS
 	releasedrain = 40
-	chargetime = 5 SECONDS
+	chargetime = 3 SECONDS
 	charging_slowdown = 1
 	gesture_required = TRUE
 	chargedloop = /datum/looping_sound/invokegen
