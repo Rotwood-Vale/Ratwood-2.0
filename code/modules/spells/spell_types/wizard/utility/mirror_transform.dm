@@ -632,10 +632,13 @@
 						should_update = TRUE
 				else
 					var/obj/item/organ/tail/tail = user.getorganslot(ORGAN_SLOT_TAIL)
-					if(!tail)
-						tail = new /obj/item/organ/tail/anthro()
+					var/new_accessory_type = valid_tails[new_style]
+					var/wants_tail_maw = new_accessory_type == /datum/sprite_accessory/tail/manticore || (new_accessory_type in GLOB.manticore_plain_tailmaw_accessories)
+					if(!tail || wants_tail_maw != istype(tail, /obj/item/organ/tail/manticore))
+						var/new_tail_type = wants_tail_maw ? /obj/item/organ/tail/manticore : /obj/item/organ/tail/anthro
+						tail = new new_tail_type()
 						tail.Insert(user, TRUE, FALSE)
-					tail.accessory_type = valid_tails[new_style]
+					tail.accessory_type = new_accessory_type
 					var/datum/sprite_accessory/tail/tail_type = SPRITE_ACCESSORY(tail.accessory_type)
 					tail.accessory_colors = tail_type.get_default_colors(color_key_source_list_from_carbon(user))
 					user.update_body()
