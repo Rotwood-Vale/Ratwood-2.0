@@ -332,7 +332,7 @@
 	var/broken_percentage = 0
 	var/broken_rate = 1.0
 
-/obj/structure/bed/rogue/Initialize(mapload)
+/obj/structure/bed/rogue/ComponentInitialize()
 	. = ..()
 	AddComponent(/datum/component/hiding_spot, \
 		"Someone is already hiding under %LOCATION!", \

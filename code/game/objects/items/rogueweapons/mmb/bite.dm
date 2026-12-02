@@ -142,6 +142,7 @@
 	next_attack_msg.Cut()
 
 	user.do_attack_animation_simple(src, ATTACK_EFFECT_BITE)
+	got_attacked_effects(null, user)
 	playsound(user, 'sound/gore/flesh_eat_01.ogg', 100)
 	var/nodmg = FALSE
 	var/dam2do = 10*(user.STASTR/20)
@@ -319,6 +320,7 @@
 
 	C.next_attack_msg.Cut()
 	user.do_attack_animation_simple(C, ATTACK_EFFECT_BITE)
+	C.got_attacked_effects(null, user)
 	if(C.apply_damage(damage, BRUTE, limb_grabbed, armor_block))
 		playsound(C.loc, "smallslash", 100, FALSE, -1)
 		var/datum/wound/caused_wound = limb_grabbed.bodypart_attacked_by(BCLASS_BITE, damage, user, sublimb_grabbed, crit_message = TRUE)

@@ -58,6 +58,7 @@
 		REMOVE_TRAIT(M, trait, "zizocultist")
 	REMOVE_TRAIT(M, TRAIT_RESISTCOLD, "zizocultist")
 	REMOVE_TRAIT(M, TRAIT_NOHUNGER, "zizocultist")
+	REMOVE_TRAIT(M, TRAIT_CRITICAL_RESISTANCE, "zizocultist")
 	M.remove_status_effect(/datum/status_effect/buff/zizo_gate_sense)
 	M.remove_status_effect(/datum/status_effect/buff/zizo_gate_pull)
 	M.faction -= "zizo_cult"
@@ -75,15 +76,13 @@
 	H.verbs |= /mob/living/carbon/human/proc/zizo_targets_list
 	H.purity = FALSE
 
-	H.adjust_skillrank_up_to(/datum/skill/misc/reading, SKILL_LEVEL_JOURNEYMAN)
-
 	owner.special_role = ROLE_ZIZOIDCULTIST
 	add_objective(/datum/objective/zizo)
-	H.verbs |= /mob/living/carbon/human/proc/release_minion
-	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT)
+	if(!islesser)
+		H.verbs |= /mob/living/carbon/human/proc/release_minion
 	H.grant_language(/datum/language/undead)
 	owner.zizo_points += start_points
-	new /datum/antag_setup(owner.current, start_budget)
+	new /datum/antag_setup(owner.current, start_budget, "https://github.com/Rotwood-Vale/Ratwood-2.0/wiki/Zizo-Cult-Guide")
 	add_antag_hud(antag_hud_type, antag_hud_name, owner.current)
 	greet()
 
@@ -102,12 +101,15 @@
 		H.verbs -= /mob/living/carbon/human/proc/release_minion
 		for(var/key in owner.antag_setup_stats)
 			H.change_stat(key, -owner.antag_setup_stats[key])
+		for(var/skill in owner.antag_setup_skills)
+			H.adjust_skillrank(skill, -owner.antag_setup_skills[skill], TRUE)
 		if(owner.antag_setup_trait)
 			REMOVE_TRAIT(H, owner.antag_setup_trait, TRAIT_GENERIC)
 		for(var/datum/antag_setup/S in GLOB.antag_setups)
 			if(S.user == H)
 				qdel(S)
 	owner.antag_setup_stats = null
+	owner.antag_setup_skills = null
 	owner.antag_setup_trait = null
 	return ..()
 
@@ -120,7 +122,8 @@
 	owner.announce_objectives()
 
 /datum/antagonist/zizocultist/examine_friendorfoe(datum/antagonist/examined_datum, mob/examiner, mob/examined)
-	if(istype(examined_datum, /datum/antagonist/zizocultist/leader))
+	var/datum/antagonist/zizocultist/Z = examined_datum
+	if(istype(Z) && !Z.islesser)
 		return span_boldnotice("OUR LEADER!")
 	if(istype(examined_datum, /datum/antagonist/zizocultist))
 		return span_boldnotice("A cultist of ZIZO.")
@@ -137,6 +140,39 @@
 
 /datum/antagonist/zizocultist/proc/add_cultist(datum/mind/cult_mind)
 	cult_mind.add_antag_datum(/datum/antagonist/zizocultist)
+	for(var/datum/mind/M in SSmapping.retainer.cultists)
+		to_chat(M, span_boldnotice("[cult_mind.name] HAS JOINED THE CULT."))
+
+#define ZIZOCULTIST (1<<8)
+
+/datum/job/roguetown/zizocultist
+	title = "Cultist"
+	flag = ZIZOCULTIST
+	department_flag = WANDERERS
+	faction = "Station"
+	total_positions = 0
+	spawn_positions = 0
+	antag_job = TRUE
+	allowed_races = RACES_ALL_KINDS
+	tutorial = "ASSIST THE CULT."
+	class_categories = TRUE
+	outfit = null
+	outfit_female = null
+	obsfuscated_job = TRUE
+	display_order = 30.8
+	announce_latejoin = FALSE
+	min_pq = 0
+	max_pq = null
+	advclass_cat_rolls = list(CTAG_ADVENTURER = 20)
+	PQ_boost_divider = 10
+	wanderer_examine = TRUE
+	advjob_examine = TRUE
+	always_show_on_latechoices = FALSE
+	job_reopens_slots_on_death = FALSE
+
+/datum/job/roguetown/zizocultist/after_spawn(mob/living/L, mob/M, latejoin = TRUE)
+	..()
+	L.mind?.add_antag_datum(/datum/antagonist/zizocultist)
 
 /datum/antagonist/zizocultist/proc/add_objective(datum/objective/O)
 	objectives += new O
@@ -186,18 +222,28 @@
 			to_chat(src, "<B>[gl.name]:</B> [gl.desc]<BR><B>[gl.reward] SECRETS.</B><BR>")
 
 /mob/living/carbon/human/proc/zizo_targets_list()
-	set name = "Secrets"
+	set name = "Cult Objectives"
 	set category = "ZIZO"
 
-	var/list/lines = list("<B>ANYONE CAN BE SACRIFICED OR CONVERTED</B>, except fellow cultists + bandits & wretches. The ruler may ONLY be sacrificed during the final ascension ritual.")
+	var/datum/ritual/servantry/aspect/gate = GLOB.ritualslist["Open Gate"]
+	var/step = "ASCEND!"
+	if(gate.gate_count == 0)
+		step = "Open first gate"
+	if(gate.gate_count == 1)
+		step = "Open second gate"
+	if(gate.gate_count == 2)
+		step = "Open third gate"
+	var/list/lines = list("<B>Next Step:</B> [step]", "<a href='https://github.com/Rotwood-Vale/Ratwood-2.0/wiki/Zizo-Cult-Guide'>Open Guide</a>")
 	if(length(GLOB.gate_targets))
 		lines += "<B>GATE TARGETS:</B>"
 		for(var/mob/living/carbon/human/T in GLOB.gate_targets)
 			lines += "- [T.real_name] ([T.mind?.assigned_role])"
-		for(var/atype in GLOB.zizo_bestow_areas)
-			var/area/A = atype
-			lines += "GATE RITE LOCATION: [initial(A.name)]"
-	lines += "<B>GUIDE:</B> Place the sacrifice in the center of a servantry sigil. Sacrifice requires a fellow cultist holding a knife & standing upon the sigil. Conversion requires a fellow cultist on the sigil, if there is more than 3 members in the cult. Gate targets have a dark eye above them. Use heartaches to seek them."
+	for(var/atype in GLOB.zizo_bestow_areas)
+		var/area/A = atype
+		lines += "GATE RITE LOCATION: [initial(A.name)]"
+	lines += "<B>CULT MEMBERS:</B>"
+	for(var/datum/mind/M in SSmapping.retainer.cultists)
+		lines += "- [M.name] ([M.assigned_role])"
 	to_chat(src, jointext(lines, "<BR>"))
 
 /mob/living/carbon/human/proc/communicate()
@@ -231,7 +277,7 @@
 
 	var/list/mob/living/carbon/human/possible = list()
 	for(var/datum/mind/V in SSmapping.retainer.cultists)
-		if(V.special_role == "Zizoid Lackey")
+		if(is_zizolackey(V))
 			possible |= V.current
 
 	var/mob/living/carbon/human/choice = input(src, "Whom do you no longer have use for?", "ZIZO") as null|anything in possible
