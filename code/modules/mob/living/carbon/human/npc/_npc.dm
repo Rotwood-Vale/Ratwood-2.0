@@ -116,7 +116,7 @@
 		resisting = TRUE
 		walk_to(src,0)
 		NPC_THINK("Starting to resist!")
-		resist()
+		execute_resist()
 		resisting = FALSE
 		return // Resisting passes your turn, you can't attack.
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
