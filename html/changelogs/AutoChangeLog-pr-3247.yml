@@ -1,0 +1,6 @@
+author: "wikimody"
+delete-after: True
+changes:
+  - rscadd: "Pestrian cure rot miracle now also heal tox damage and purgess all chems from the target (its aslo bit cheaper to cast)"
+  - balance: "Bishop version doesnt do that and now deal minor burn damage on succesfull removal (Astarta is not a plesant goddes)"
+  - qol: "Pestra denies all conotetions to light and leaves mass flashbanging people to Astarta"
