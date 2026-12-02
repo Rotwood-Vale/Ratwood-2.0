@@ -53732,6 +53732,7 @@
 /obj/item/reagent_containers/glass/bucket,
 /obj/item/kitchen/rollingpin,
 /obj/item/rogueweapon/huntingknife/chefknife,
+/obj/item/cooking/pan,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/inq)
 "kHK" = (
