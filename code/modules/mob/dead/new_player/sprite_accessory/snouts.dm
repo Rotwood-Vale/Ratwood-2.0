@@ -264,6 +264,10 @@
 	color_keys = 2
 	color_key_names = list("Snout", "Inner")
 
+/datum/sprite_accessory/snout/skull
+	name = "Dog Skull"
+	icon_state = "skull"
+
 /datum/sprite_accessory/snout/hanubus
 	name = "Anubus"
 	icon_state = "hanubus"
