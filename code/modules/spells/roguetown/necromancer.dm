@@ -315,6 +315,11 @@
 
 	target.faction = list("[user.mind.current.real_name]_faction") //only user faction
 	target.visible_message(span_notice("[target] turns its head to pay heed to [user]!"))
+	if(ishuman(target))
+		// Human NPCs remember everyone they've aggroed on, and that list overrides faction, forget the caster and calm down.
+		var/mob/living/carbon/human/human_target = target
+		human_target.clear_enemies()
+		human_target.back_to_idle()
 	if(issimple(target))
 		var/mob/living/simple_animal/simple_target = target
 		simple_target.tamed()
