@@ -1680,7 +1680,7 @@
 	id = "journey_river_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
 	effectedstats = list(STATKEY_INT = 2, STATKEY_SPD = 3, STATKEY_WIL = 3)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their movements seem quicker!</font>"
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their movements are even quicker!</font>"
 	duration = -1
 
 /datum/status_effect/buff/journey_river_final //takes ages for them to die to bloodloss, but they *do* die to it
@@ -1694,7 +1694,7 @@
 	id = "journey_rock_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
 	effectedstats = list(STATKEY_STR = 2, STATKEY_CON = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be stronger..</font>"
 	duration = -1
 
 /datum/status_effect/buff/journey_rock_end
@@ -1715,21 +1715,21 @@
 	id = "journey_forest_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
 	effectedstats = list(STATKEY_PER = 2, STATKEY_INT = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. There is an odd glint in their eye..</font>"
 	duration = -1
 
 /datum/status_effect/buff/journey_forest_end
 	id = "journey_forest_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
 	effectedstats = list(STATKEY_PER = 3, STATKEY_INT = 3, STATKEY_STR = 1)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their movements are more percise!</font>"
 	duration = -1
 
 /datum/status_effect/buff/journey_forest_final //takes ages for them to die to bloodloss, but they *do* die to it
 	id = "journey_forest_final"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
 	effectedstats = list(STATKEY_PER = 5, STATKEY_INT = 5, STATKEY_STR = 3, STATKEY_WIL = 3)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! Their percision and intellect are unmatched!</font>"
 	duration = -1
 
 /datum/status_effect/buff/journey_river_final/on_apply()
