@@ -95,7 +95,7 @@
 				host.simple_remove_embedded_object(src)
 			return TRUE
 	else
-		if(HAS_TRAIT(host, TRAIT_JOURNEYS_END))
+		if(HAS_TRAIT(host, TRAIT_RIVER_JOURNEY) || HAS_TRAIT(host, TRAIT_MOUNTAIN_JOURNEY) || HAS_TRAIT(host, TRAIT_FOREST_JOURNEY))
 			return FALSE
 
 		var/blood_extracted = min(blood_maximum - blood_storage, host.get_blood_volume(), blood_sucking)
@@ -126,7 +126,7 @@
 				user.simple_remove_embedded_object(src)
 			return TRUE
 	else
-		if(HAS_TRAIT(user, TRAIT_JOURNEYS_END))
+		if(HAS_TRAIT(user, TRAIT_RIVER_JOURNEY) || HAS_TRAIT(user, TRAIT_MOUNTAIN_JOURNEY) || HAS_TRAIT(user, TRAIT_FOREST_JOURNEY))
 			return FALSE
 
 		var/blood_extracted = min(blood_maximum - blood_storage, user.get_blood_volume(), blood_sucking)

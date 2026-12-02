@@ -8,12 +8,12 @@
 	subclass_languages = list(/datum/language/kazengunese)
 	class_select_category = CLASS_CAT_WARRIOR
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_NOPAINSTUN, TRAIT_BLOOD_RESISTANCE, TRAIT_JOURNEYS_END, TRAIT_OVERTHERETIC) //no armour, literally made to bleed
+	traits_applied = list(TRAIT_NOPAINSTUN, TRAIT_BLOOD_RESISTANCE, TRAIT_OVERTHERETIC) //no armour, literally made to bleed
 	maximum_possible_slots = 2 //you probably don't want many of these
 
 	cmode_music = 'sound/music/combat_Kazengun_Firestorm.ogg'
 	subclass_stats = list(
-		STATKEY_STR = 2, 
+		STATKEY_STR = 1, 
 		STATKEY_CON = 2,
 		STATKEY_WIL = 1,
 		STATKEY_SPD = 1,
@@ -65,8 +65,10 @@
 	if(H.mind)
 		var/armor_options = list("Ceremonial Robes", "Enchanted Inks")
 		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armor_options
-		var/weapons = list("Ssangsudo +2 CON", "Kanabo +1 STR", "Naginata +2 PER", "Hwando +2 INT", "Kodachi +1 SPD", "Nodachi +2 PER")
+		var/weapons = list("Ssangsudo +2 CON", "Kanabo +2 STR", "Naginata +2 PER", "Hwando +2 INT", "Kodachi +1 SPD", "Nodachi +2 STR")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/shrine_options = list("On the mountains. (ENDURING)", "By the riverside. (SWIFTNESS)", "In the dense forests. (PERCEPTION)")
+		var/shrine_choice = input(H, "Choose your home.", "WHERE DID YOU FAIL?") as anything in shrine_options
 		H.set_blindness(0)
 		switch(armor_choice)
 			if("Ceremonial Robes")
@@ -103,12 +105,12 @@
 				r_hand = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
 				H.change_stat(STATKEY_CON, 2)
-			if("Kanabo +1 STR")
+			if("Kanabo +2 STR")
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/mace/goden/kanabo
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
-				H.change_stat(STATKEY_STR, 1)
-			if("Naginata +2 PER")
+				H.change_stat(STATKEY_STR, 2)
+		 if("Naginata +2 PER")
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/spear/naginata
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
@@ -123,11 +125,25 @@
 				r_hand = /obj/item/rogueweapon/sword/short/kazengun
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 				H.change_stat(STATKEY_SPD, 1)
-			if("Nodachi +2 PER")
+			if("Nodachi +2 STR")
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/greatsword/nodachi
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
-				H.change_stat(STATKEY_PER, 2)
+				H.change_stat(STATKEY_STR, 2)
+		switch(shrine_choice)
+			if("On the mountains. (ENDURING)")
+				ADD_TRAIT(H, TRAIT_MOUNTAIN_JOURNEY, TRAIT_GENERIC)
+				H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+				H.change_stat(STATKEY_SPD, -2)
+				H.change_stat(STATKEY_INT, -1)
+			if("By the riverside. (SWIFTNESS)")
+				ADD_TRAIT(H, TRAIT_RIVER_JOURNEY, TRAIT_GENERIC)
+				H.change_stat(STATKEY_STR, -1)
+				H.change_stat(STATKEY_CON, -2)
+			if("In the dense forests. (PERCEPTION)")
+				H.change_stat(STATKEY_SPD, -1)
+				H.change_stat(STATKEY_CON, -2)
+				ADD_TRAIT(H, TRAIT_FOREST_JOURNEY, TRAIT_GENERIC)
 		wretch_select_bounty(H)
 
 /obj/effect/proc_holder/spell/self/bloodlet

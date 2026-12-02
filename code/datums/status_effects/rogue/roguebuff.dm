@@ -1653,7 +1653,7 @@
 
 	L.AdjustKnockdown(2)
 
-// escalating buffs applied on bleed out tied to TRAIT_JOURNEYS_END, currently only used by mistwalker
+// escalating buffs applied on bleed out tied to TRAIT_RIVER / MOUNTAIN / FOREST_END, currently only used by mistwalker
 /atom/movable/screen/alert/status_effect/buff/journey_ending
 	name = "An end in sight..."
 	desc = "Is this to be my story?"
@@ -1669,42 +1669,131 @@
 	desc = "A death worthy of song!"
 	icon_state = "buff"
 
-/datum/status_effect/buff/journey_ending
-	id = "journey_ending"
+/datum/status_effect/buff/journey_river_ending
+	id = "journey_river_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
 	effectedstats = list(STATKEY_SPD = 2, STATKEY_WIL = 2)
 	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
 	duration = -1
 
-/datum/status_effect/buff/journey_end
-	id = "journey_end"
+/datum/status_effect/buff/journey_river_end
+	id = "journey_river_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
-	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 3, STATKEY_WIL = 2, STATKEY_CON = 2)
+	effectedstats = list(STATKEY_INT = 2, STATKEY_SPD = 3, STATKEY_WIL = 3)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their movements seem quicker!</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_river_final //takes ages for them to die to bloodloss, but they *do* die to it
+	id = "journey_river_final"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
+	effectedstats = list(STATKEY_INT = 3, STATKEY_SPD = 6, STATKEY_WIL = 4)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of determination! Their movements are practically unreadable!..</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_rock_ending
+	id = "journey_rock_ending"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
+	effectedstats = list(STATKEY_STR = 2, STATKEY_CON = 2)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_rock_end
+	id = "journey_rock_end"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
+	effectedstats = list(STATKEY_STR = 3, STATKEY_WIL = 3, STATKEY_CON = 3)
 	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
 	duration = -1
 
-/datum/status_effect/buff/journey_end_final //takes ages for them to die to bloodloss, but they *do* die to it
-	id = "journey_end_final"
+/datum/status_effect/buff/journey_rock_final //takes ages for them to die to bloodloss, but they *do* die to it
+	id = "journey_rock_final"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
-	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 4, STATKEY_WIL = 4, STATKEY_CON = 4)
+	effectedstats = list(STATKEY_STR = 5, STATKEY_WIL = 5, STATKEY_CON = 5)
 	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
 	duration = -1
 
-/datum/status_effect/buff/journey_end_final/on_apply()
+/datum/status_effect/buff/journey_forest_ending
+	id = "journey_forest_ending"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
+	effectedstats = list(STATKEY_PER = 2, STATKEY_INT = 2)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_forest_end
+	id = "journey_forest_end"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
+	effectedstats = list(STATKEY_PER = 3, STATKEY_INT = 3, STATKEY_STR = 1)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_forest_final //takes ages for them to die to bloodloss, but they *do* die to it
+	id = "journey_forest_final"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
+	effectedstats = list(STATKEY_PER = 5, STATKEY_INT = 5, STATKEY_STR = 3, STATKEY_WIL = 3)
+	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
+	duration = -1
+
+/datum/status_effect/buff/journey_river_final/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_DECEIVING_MEEKNESS, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_LONGSTRIDER, TRAIT_STATUS_EFFECT(id))
 	to_chat(owner, span_warning("You feel a wave of calming tides throughout your body... Are you truly free?"))
 
-/datum/status_effect/buff/journey_end_final/on_remove()
+/datum/status_effect/buff/journey_river_final/on_remove()
 	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_DECEIVING_MEEKNESS, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_LONGSTRIDER, TRAIT_STATUS_EFFECT(id))
 	to_chat(owner, span_warning("The tides of your failures were too strong.. It seems your freedom will have to wait another dae.."))
 
-/datum/status_effect/buff/journey_end/on_apply()
+/datum/status_effect/buff/journey_river_end/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("You feel the raging currents coursing through your veins.."))
 
-/datum/status_effect/buff/journey_ending/on_apply()
+/datum/status_effect/buff/journey_river_ending/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("You feel the lake of guilt swallowing you whole."))
+
+/datum/status_effect/buff/journey_rock_final/on_apply()
+	. = ..()
+	ADD_TRAIT(owner, TRAIT_STRENGTH_UNCAPPED, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_BIGGUY, TRAIT_STATUS_EFFECT(id))
+	to_chat(owner, span_warning("You feel the world quake with your every step... Will you finally crumble?"))
+
+/datum/status_effect/buff/journey_rock_final/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_STRENGTH_UNCAPPED, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_BIGGUY, TRAIT_STATUS_EFFECT(id))
+	to_chat(owner, span_warning("Even a mountain couldn't hold your failures.. A rocky road still lies ahead.."))
+
+/datum/status_effect/buff/journey_rock_end/on_apply()
+	. = ..()
+	to_chat(owner, span_warning("You feel the cold winds of the mountain piercing through you.."))
+
+/datum/status_effect/buff/journey_rock_ending/on_apply()
+	. = ..()
+	to_chat(owner, span_warning("You feel your body harden with the weight of your failures."))
+
+/datum/status_effect/buff/journey_forest_final/on_apply()
+	. = ..()
+	ADD_TRAIT(owner, TRAIT_WOODWALKER, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_KNEESTINGER_IMMUNITY, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_WILDERNESSGUIDE, TRAIT_STATUS_EFFECT(id))
+	to_chat(owner, span_warning("Your body lightens like the falling leaves off a tree... Are you finally free from your burdens..?"))
+
+/datum/status_effect/buff/journey_forest_final/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_WOODWALKER, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_KNEESTINGER_IMMUNITY, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_WILDERNESSGUIDE, TRAIT_STATUS_EFFECT(id))
+	to_chat(owner, span_warning("Your failures hold you back from achieving true freedom.. Will you ever find salvation..?"))
+
+/datum/status_effect/buff/journey_forest_end/on_apply()
+	. = ..()
+	to_chat(owner, span_warning("You feel as free as the trees swaying in the wind..."))
+
+/datum/status_effect/buff/journey_forest_ending/on_apply()
+	. = ..()
+	to_chat(owner, span_warning("The calming sounds of the forest sharpen your mind... It feels amazing.."))
+
 
 /datum/status_effect/buff/stagehands_silence
 	id = "Stagehand"
