@@ -732,3 +732,12 @@
   - bugfix: revenant soul no longer disappears when you take your head off a second
       time
   - bugfix: revenant soul sprite now goes out when they die headless
+2026-11-30:
+  AlucardHellsingChapel:
+  - bugfix: fixed revenant head verbs!
+  Useroth:
+  - bugfix: certain characters now render correctly in the mouserover text and item
+      description tooltips
+  Xander3359:
+  - qol: Dust runner / Drug supply now grant their package when the cycle advances
+      rather than only after you sleep
