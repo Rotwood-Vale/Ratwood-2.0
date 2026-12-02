@@ -280,6 +280,8 @@
 
 /obj/examine(mob/user)
 	. = ..()
+	if(lockpick_obstructed && user && in_range(user, src))
+		. += span_notice("[src] has been tampered.")
 //	if(obj_flags & UNIQUE_RENAME)
 //		. += "<span class='notice'>Use a pen on it to rename it or change its description.</span>"
 	if(unique_reskin && !current_skin)
