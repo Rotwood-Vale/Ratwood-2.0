@@ -1188,17 +1188,15 @@ if (!current_tab) {
   tab_change(defaultTab);
 }
 
-window.onload = () => {
+Byond.sendMessage('Update-Verbs');
+var verbRetries = 0;
+var verbRetryTimer = setInterval(() => {
+  if (verbsReceived || ++verbRetries > 10) {
+    clearInterval(verbRetryTimer);
+    return;
+  }
   Byond.sendMessage('Update-Verbs');
-  var verbRetries = 0;
-  var verbRetryTimer = setInterval(() => {
-    if (verbsReceived || ++verbRetries > 10) {
-      clearInterval(verbRetryTimer);
-      return;
-    }
-    Byond.sendMessage('Update-Verbs');
-  }, 3000);
-};
+}, 3000);
 
 Byond.subscribeTo('remove_verb_list', (v) => {
   var to_remove = v;

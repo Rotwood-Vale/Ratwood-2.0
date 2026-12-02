@@ -119,7 +119,7 @@ SUBSYSTEM_DEF(statpanels)
 			return "dae"
 		if("night")
 			return "nite"
-	return GLOB.tod
+	return GLOB.tod || ""
 
 /datum/controller/subsystem/statpanels/proc/weekday_name()
 	switch(GLOB.dayspassed)
