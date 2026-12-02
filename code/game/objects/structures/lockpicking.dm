@@ -1,9 +1,17 @@
 /obj
 	var/being_picked = FALSE
 	var/lockpick_obstructed = FALSE
+	var/lockpick_tamper_count = 0
+	var/lockpick_tamper_time = 0
+	var/lockpick_tamper_tool
 
 /obj/item
 	var/can_break_while_lockpicking = FALSE
+
+/obj/proc/record_lockpick_tampering(obj/item/pick)
+	lockpick_tamper_count++
+	lockpick_tamper_time = world.time
+	lockpick_tamper_tool = pick?.name
 
 /atom/proc/can_be_picked(mob/living/user)
 	return FALSE
@@ -107,6 +115,7 @@
 
 	var/pick_skill = get_skill_level(/datum/skill/misc/lockpicking)
 	log_message("attempting to lockpick [target].", LOG_ATTACK)
+	target.record_lockpick_tampering(pick)
 	target.being_picked = TRUE
 	visible_message(
 		span_warning("[src] starts picking the lock of [target]!"),
@@ -323,7 +332,7 @@
 
 	var/completion = lock_angle / 90
 	var/angle_distance = abs(sweet_spot - pick_angle)
-	var/is_failing = (angle_distance * completion) > (difficulty + skill_level)
+	var/is_failing = (angle_distance * completion) > (difficulty + (skill_level * 2))
 	var/matrix/lock_transform = matrix()
 	lock_transform.Turn(lock_angle)
 	linked_lock.transform = lock_transform
@@ -338,7 +347,7 @@
 
 	if(is_failing)
 		if(last_break_check <= world.time)
-			var/break_chance = clamp(10 - skill_level + (6 - difficulty) * 2, 0, 100)
+			var/break_chance = clamp(25 - (skill_level * 4) + (6 - difficulty) * 3, 5, 60)
 			if(lockpick.can_break_while_lockpicking && prob(break_chance))
 				var/pick_name = lockpick.name
 				breaking_pick = TRUE
