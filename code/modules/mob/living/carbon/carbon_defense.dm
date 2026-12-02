@@ -219,6 +219,7 @@
 	SEND_SIGNAL(I, COMSIG_ITEM_ATTACK_ZONE, src, user, affecting)
 	user.mob_timers[MT_SNEAKATTACK] = world.time //Stops you from sneaking after hitting someone else.
 	I.funny_attack_effects(src, user)
+	got_attacked_effects(I, user)
 	var/statforce = get_complex_damage(I, user)
 	if(statforce)
 		next_attack_msg.Cut()
@@ -256,7 +257,8 @@
 		var/probability = I.get_dismemberment_chance(affecting, user, useder)
 
 		if(prob(probability) && affecting.dismember(I.damtype, user.used_intent?.blade_class, user, user.zone_selected, vorpal = I.vorpal))
-			I.add_mob_blood(src)
+			if(affecting.is_organic_limb())
+				I.add_mob_blood(src)
 			playsound(get_turf(src), I.get_dismember_sound(), 80, TRUE)
 		return TRUE //successful attack
 

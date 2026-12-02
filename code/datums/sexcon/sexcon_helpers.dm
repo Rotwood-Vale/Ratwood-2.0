@@ -126,7 +126,7 @@
 			volume_layer = 2
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			volume_layer = 3
-	volume_layer *= speed // speed is always between 1-5 (SEX_SPEED_MIN-SEX_SPEED_MAX)
+	volume_layer *= speed // speed is always between 1-6 (SEX_SPEED_MIN-SEX_SPEED_MAX)
 	playsound_erp(target, pick('sound/misc/mat/saliva (1).ogg','sound/misc/mat/saliva (2).ogg','sound/misc/mat/saliva (3).ogg'), volume_layer, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/try_do_pain_scream(mob/living/carbon/human/action_target, pain_amt) // for spiked chastity and other high-pain actions, try to make the target scream in pain. Chance increases with pain amount and action force.
@@ -153,7 +153,7 @@
 	
 /mob/living/carbon/human/proc/try_impregnate(mob/living/carbon/human/wife, orifice = SEX_PART_CUNT)
 	var/obj/item/organ/testicles/testes = getorganslot(ORGAN_SLOT_TESTICLES)
-	if(!testes || !wife || !is_virile())
+	if(!testes || !wife || !is_virile() || HAS_TRAIT(src, TRAIT_OVIPOSITOR))
 		return
 	if(orifice & SEX_PART_TAIL_MAW)
 		var/obj/item/organ/tail/manticore/tail = get_manticore_tail(wife)
@@ -206,6 +206,21 @@
 	breasts.lactating = TRUE
 	to_chat(src, span_love("My breasts feel tender and heavy..."))
 
+/// Charges triumphs for a massive pintle if the buyer's prefs ask for one. Only called on lobby spawns.
+/// The body keeps TRAIT_MASSIVE_PINTLE, so organ rebuilds later this life stay massive.
+/mob/living/carbon/human/proc/try_buy_massive_pintle(client/buyer)
+	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	if(!penis?.can_be_massive() || !buyer?.prefs?.wants_massive_pintle())
+		return
+	if(SStriumphs.get_triumphs(buyer.ckey) < MASSIVE_PENIS_TRIUMPH_COST)
+		to_chat(buyer, span_warning("I don't have enough TRIUMPH ([MASSIVE_PENIS_TRIUMPH_COST] TRI) to support my great endowment. I'll have to settle for being merely large."))
+		return
+	buyer.adjust_triumphs(-MASSIVE_PENIS_TRIUMPH_COST, FALSE)
+	SStriumphs.record_triumph_sink(TRIUMPH_SINK_MASSIVE_PINTLE, MASSIVE_PENIS_TRIUMPH_COST)
+	ADD_TRAIT(src, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
+	penis.set_massive(TRUE)
+	update_body_parts(TRUE)
+
 /mob/living/carbon/human/proc/get_highest_grab_state_on(mob/living/carbon/human/victim)
 	var/grabstate = null
 	if(r_grab && r_grab.grabbed == victim)
@@ -240,9 +255,12 @@
 	return "breasts"
 
 /datum/sex_controller/proc/Adjacent_Or_Closet(atom/neighbor)
-	if(istype(user.loc, /obj/structure/closet) || istype(user.loc, /obj/structure/handcart) || istype(neighbor.loc, /obj/structure/closet) || istype(neighbor.loc, /obj/structure/handcart)) // within container
-		return user.loc == neighbor.loc
-	return user.Adjacent(neighbor)
+	var/atom/origin = user.get_head_reach_atom()
+	if(origin == neighbor)
+		return TRUE
+	if(istype(origin.loc, /obj/structure/closet) || istype(origin.loc, /obj/structure/handcart) || istype(neighbor.loc, /obj/structure/closet) || istype(neighbor.loc, /obj/structure/handcart)) // within container
+		return origin.loc == neighbor.loc
+	return origin.Adjacent(neighbor)
 
 /proc/add_cum_floor(turfu, do_big_puddle = FALSE)
 	if(!turfu || !isturf(turfu))

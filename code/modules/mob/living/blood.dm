@@ -283,6 +283,8 @@
 
 //Makes a blood drop, leaking amt units of blood from the mob
 /mob/living/proc/bleed(amt)
+	if(HAS_TRAIT(src, TRAIT_SILK_COMPRESSION))
+		return FALSE
 	if(!blood_volume)
 		return FALSE
 	if(!iscarbon(src) && !HAS_TRAIT(src, TRAIT_SIMPLE_WOUNDS))
@@ -290,6 +292,8 @@
 
 	if(bodytemperature <= TCRYO) //cold blood is viscous, bleeds slower
 		amt *= 0.5
+	if(has_world_trait(/datum/world_trait/zizo_blood) && !is_zizo(src))
+		amt *= 1.25
 
 	//For each CON above 10, we bleed slower.
 	//Consequently, for each CON under 10 we bleed faster.
@@ -328,6 +332,24 @@
 		playsound(get_turf(src), vol2use, 100, FALSE)
 
 	return TRUE
+
+/mob/living/carbon/human/handle_blood()
+	. = ..()
+	drain_blood_for_massive_pintle()
+
+/// A massive pintle draws blood while erect. Low constitution can drain you into blood loss.
+/mob/living/carbon/human/proc/drain_blood_for_massive_pintle()
+	if(stat == DEAD || HAS_TRAIT(src, TRAIT_HUSK) || HAS_TRAIT(src, TRAIT_JOURNEYS_END) || bodytemperature <= TCRYO)
+		return
+	if(NOBLOOD in dna?.species?.species_traits)
+		return
+	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	if(!penis?.is_massive_and_erect())
+		return
+	var/blood_floor = MASSIVE_PENIS_BLOOD_FLOOR_BASE + (STACON * MASSIVE_PENIS_BLOOD_FLOOR_PER_CON)
+	var/blood_extracted = min(blood_volume - blood_floor, MASSIVE_PENIS_BLOOD_DRAIN)
+	if(blood_extracted > 0)
+		set_blood_volume(blood_volume - blood_extracted)
 
 /mob/living/carbon/human/bleed(amt)
 	amt *= physiology.bleed_mod
@@ -472,6 +494,8 @@
 		W.update_icon()
 		return
 	new /obj/effect/decal/cleanable/blood/splatter(T)
+	for(var/obj/effect/decal/cleanable/blood/B in T)
+		B.add_blood_DNA(get_blood_dna_list())
 	T?.pollute_turf(/datum/pollutant/metallic_scent, 30)
 
 
@@ -527,6 +551,8 @@
 			D.update_icon()
 		else
 			new /obj/effect/decal/cleanable/blood/drip(T)
+	for(var/obj/effect/decal/cleanable/blood/B in T)
+		B.add_blood_DNA(get_blood_dna_list())
 
 //OV edit
 /mob/living/carbon/human/add_drip_floor(turf/T, amt)

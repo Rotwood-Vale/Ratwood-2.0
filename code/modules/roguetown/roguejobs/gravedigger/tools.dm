@@ -614,17 +614,16 @@
 	name = "Saperka"
 	desc = "A compact, steel-headed spade favored by pioneers. \
 	Scarred by a hundred fieldworks, its socket is nicked from prying and the edge has been honed to bite through roots-or armor-in a pinch."
-	force = 12//It has a gripped state. USE IT!!!!!
-	force_wielded = 28//It's not just a better battleaxe, now. God I hate this thing.
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/mace/smash, /datum/intent/shovelscoop)
-	gripped_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/mace/smash)
-	icon_state = "saperka"//Temp sprite. Why was this just the shovel icon? I HATE YOU!!!!
+	force = 24
+	force_wielded = 28
+	possible_item_intents = list(/datum/intent/axe/cut/demolition, /datum/intent/axe/chop/demolition, /datum/intent/mace/smash, /datum/intent/shovelscoop)
+	gripped_intents = list(/datum/intent/axe/cut/demolition, /datum/intent/axe/chop/demolition, /datum/intent/mace/smash, /datum/intent/pick/demolition)
+	icon_state = "saperka"
 	icon = 'icons/roguetown/weapons/tools.dmi'
-	sharpness = 100
-	max_blade_int = 260
-	blade_dulling = DULLING_SHAFT_WOOD
+	sharpness = IS_SHARP
+	max_blade_int = 500
+	max_integrity = 500
 	wlength = WLENGTH_SHORT
-	gripped_intents = null
 	slot_flags = ITEM_SLOT_BACK
 	w_class = WEIGHT_CLASS_NORMAL
 	smeltresult = /obj/item/ingot/steel
@@ -632,8 +631,16 @@
 	wdefense = 5
 	swingsound = BLADEWOOSH_MED
 	associated_skill = /datum/skill/combat/axes
-	resistance_flags = FLAMMABLE
 	pickup_sound = 'modular_helmsguard/sound/sheath_sounds/draw_polearm.ogg'
+
+/datum/intent/axe/cut/demolition
+	demolition_mod = 7
+
+/datum/intent/axe/chop/demolition // special intends for anti building specialised
+	demolition_mod = 7
+
+/datum/intent/pick/demolition
+	demolition_mod = 4
 
 /obj/item/rogueweapon/shovel/saperka/getonmobprop(tag)
 	. = ..()
@@ -693,9 +700,9 @@
 	As with standard Necran practice in the many sects, it has been anointed in censer soot, permitting it to act as a focus."
 	force = 16//Iron quarterstaff level.
 	force_wielded = 22//See above.
-	possible_item_intents = list(SPEAR_BASH, /datum/intent/special/magicarc)//One hand lets you arc divine blast and such.
+	possible_item_intents = list(SPEAR_BASH, /datum/intent/special/magicarc, /datum/intent/shovelscoop)//One hand lets you arc divine blast and such.
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff,
-	/datum/intent/axe/chop/stone, /datum/intent/shovelscoop)//Two hands to let you shovel and chop.
+	/datum/intent/shovelscoop, /datum/intent/axe/chop/stone)//Two hands to let you shovel and chop.
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "mortstaff"//Temp sprite.
 	associated_skill = /datum/skill/combat/polearms
