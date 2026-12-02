@@ -407,7 +407,11 @@ GLOBAL_LIST_INIT(ritualslist, build_zizo_rituals())
 	desc = "Call for the aid of new cultists! A new cult member will be drawn to the land. Requires a dark crystal, and extra if your cult has over 3 members."
 
 /datum/ritual/servantry/offering/invoke(mob/living/user, turf/center)
-	var/cost = max(length(SSmapping.retainer.cultists) - 3, 0) + 1
+	var/living_cultists = 0
+	for(var/datum/mind/M in SSmapping.retainer.cultists)
+		if(M.current && M.current.stat != DEAD)
+			living_cultists++
+	var/cost = round(max(living_cultists - 3, 0) / 2) + 1
 	var/list/crystals = list()
 	for(var/obj/item/necro_relics/necro_crystal/C in center)
 		crystals += C
