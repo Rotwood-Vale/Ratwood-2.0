@@ -1,0 +1,4 @@
+author: "chemistrymain3"
+delete-after: True
+changes:
+  - rscadd: "You can now cure werewolves/.vampires without bloodied fyritius flowers or silver dust. Only one of the two is needed."
