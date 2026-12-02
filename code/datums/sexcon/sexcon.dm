@@ -1841,7 +1841,7 @@
 /datum/sex_controller/proc/get_speed_string()
 	switch(speed)
 		if(SEX_SPEED_SLUGGISH)
-			return "<font color='#ece2e9'>LETHARGIC</font>"
+			return "<font color='#ece2e9'>TANTRIC</font>"
 		if(SEX_SPEED_LOW)
 			return "<font color='#eac8de'>SLOW</font>"
 		if(SEX_SPEED_MID)
