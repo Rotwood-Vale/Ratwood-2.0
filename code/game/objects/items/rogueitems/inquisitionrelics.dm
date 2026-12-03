@@ -731,7 +731,7 @@ Inquisitorial armory down here
 	intdamage_factor = 0
 	embedding = null
 	var/obj/item/reagent_containers/food/snacks/tallow/loaded_tallow
-	var/remaining
+	var/remaining_tallow
 	var/heatedup
 	var/messageshown = 1
 	sellprice = 0
@@ -748,12 +748,11 @@ Inquisitorial armory down here
 /obj/item/inqarticles/tallowpot/process()
 	if(loaded_tallow && QDELETED(loaded_tallow))
 		loaded_tallow = null
-		remaining = 0
+		remaining_tallow = 0
 		update_icon()
 
 	if(heatedup > 0)
 		heatedup -= 4
-		remaining = max(remaining - -20, 0)
 		messageshown = 0
 	else
 		if(loaded_tallow)
@@ -761,7 +760,7 @@ Inquisitorial armory down here
 				visible_message(span_info("The [loaded_tallow] in [src] hardens again."))
 				messageshown = 1
 			update_icon()
-	if(remaining == 0)
+	if(remaining_tallow == 0)
 		if(loaded_tallow && !QDELETED(loaded_tallow))
 			QDEL_NULL(loaded_tallow)
 		else
@@ -770,7 +769,7 @@ Inquisitorial armory down here
 
 /obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/T)
 	loaded_tallow = T
-	remaining = 300
+	remaining_tallow = 300
 	update_icon()
 
 /obj/item/inqarticles/tallowpot/attacked_by(obj/item/I, mob/living/user)
@@ -782,12 +781,7 @@ Inquisitorial armory down here
 		else
 			to_chat(user, span_info("The [src] already has [loaded_tallow] in it."))
 
-	if(istype(I, /obj/item/flashlight/flare/torch/))
-		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
-		update_icon()
-
-	if(istype(I, /obj/item/candle/)) //Could optimize this, probably. Allows candles to be used in lighting up the tallow, too.	Remove if torches and lampterns suddenly stop working for this.
+	if(istype(I, /obj/item/flashlight/flare/torch/) || istype(I, /obj/item/candle/))
 		heatedup = 28
 		visible_message(span_info("[user] warms [src] with [I]."))
 		update_icon()
@@ -797,12 +791,14 @@ Inquisitorial armory down here
 			to_chat(user, span_warning("I must use Inquisitorial tallow for official missives."))
 			return
 		if(heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/clothing/ring/signet/ring = I
 			ring.tallowed = TRUE
 			ring.update_icon()
 
 	if(istype(I, /obj/item/seal))
 		if(loaded_tallow && heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/seal/seal = I
 			seal.tallowed = TRUE
 			seal.update_icon()
