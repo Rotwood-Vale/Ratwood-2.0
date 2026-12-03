@@ -7,14 +7,6 @@
 	var/received_jump_cost
 	var/relax_message_invisibility
 
-/mob/living/carbon/human/mountable_pilot_test/Destroy()
-	received_direction = null
-	received_jump_range = null
-	received_jump_cost = null
-	relax_message_invisibility = null
-	return ..()
-
-
 /mob/living/carbon/human/mountable_pilot_test/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null)
 	if(findtext(message, "relax their posture again"))
 		relax_message_invisibility = invisibility
