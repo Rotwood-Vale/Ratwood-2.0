@@ -2194,10 +2194,9 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		if(A.light_on && A.light_outer_range)
 			zizo_flicker(A)
 	if(stage == 3)
-		if(HAS_TRAIT(target, TRAIT_WARLOCK))
-			grant_poke_spell_zizo_warlock(target)
-		else
-			grant_poke_spell_zizo(target)
+		grant_poke_spell_zizo_warlock(target)
+	else if(stage == 2)
+		grant_poke_spell_zizo(target)
 
 /datum/ritual/fleshcrafting/immortality
 	lesser = TRUE
