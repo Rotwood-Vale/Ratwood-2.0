@@ -731,7 +731,6 @@ Inquisitorial armory down here
 	intdamage_factor = 0
 	embedding = null
 	var/obj/item/reagent_containers/food/snacks/tallow/loaded_tallow
-	var/loaded_inquisitorial_tallow = FALSE
 	var/remaining
 	var/heatedup
 	var/messageshown = 1
@@ -749,7 +748,6 @@ Inquisitorial armory down here
 /obj/item/inqarticles/tallowpot/process()
 	if(loaded_tallow && QDELETED(loaded_tallow))
 		loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
 		remaining = 0
 		update_icon()
 
@@ -768,12 +766,10 @@ Inquisitorial armory down here
 			QDEL_NULL(loaded_tallow)
 		else
 			loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
 		update_icon()
 
 /obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/T)
 	loaded_tallow = T
-	loaded_inquisitorial_tallow = istype(T, /obj/item/reagent_containers/food/snacks/tallow/red)
 	remaining = 300
 	update_icon()
 
@@ -797,8 +793,8 @@ Inquisitorial armory down here
 		update_icon()
 
 	if(istype(I, /obj/item/clothing/ring/signet))
-		if(loaded_tallow && !loaded_inquisitorial_tallow)
-			to_chat(user, span_warning("I must use Inquisitorial Tallow for official missives."))
+		if(loaded_tallow && !istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/red))
+			to_chat(user, span_warning("I must use Inquisitorial tallow for official missives."))
 			return
 		if(heatedup)
 			var/obj/item/clothing/ring/signet/ring = I
@@ -816,8 +812,8 @@ Inquisitorial armory down here
 	if(!loaded_tallow || QDELETED(loaded_tallow))
 		. += span_info("It is empty.")
 		return
-	if(loaded_inquisitorial_tallow)
-		. += span_info("It currently contains Inquisitorial Tallow.")
+	if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/red))
+		. += span_info("It currently contains Inquisitorial tallow.")
 	else if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/soft))
 		. += span_info("It currently contains soft tallow.")
 	else
