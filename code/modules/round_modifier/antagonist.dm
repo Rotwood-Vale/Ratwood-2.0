@@ -1,18 +1,18 @@
-///datum/round_modifier/low_bandits
-//	name = "Low Bandits"
-//	desc = "Some free men have come."
-//	cost = 1
-//	min_chaos = 1
-//	job_slots = list("Bandit" = 4)
+/datum/round_modifier/low_bandits
+	name = "Low Bandits"
+	desc = "Some free men have come."
+	cost = 1
+	min_chaos = 1
+	job_slots = list("Bandit" = 3)
 
-///datum/round_modifier/medium_bandits
-//	name = "Medium Bandits"
-//	desc = "The free men have come."
-//	cost = 2
-//	weight = 30
-//	min_chaos = 2
-//	incompatible = list(/datum/round_modifier/low_bandits)
-//	job_slots = list("Bandit" = 7)
+/datum/round_modifier/medium_bandits
+	name = "Medium Bandits"
+	desc = "The free men have come."
+	cost = 2
+	weight = 30
+	min_chaos = 2
+	incompatible = list(/datum/round_modifier/low_bandits)
+	job_slots = list("Bandit" = 5)
 
 /datum/round_modifier/low_gnolls
 	name = "Low Gnolls"
@@ -44,14 +44,14 @@
 //	min_chaos = 3
 //	job_slots = list("Wretch" = 5)
 
-///datum/round_modifier/high_bandits
-//	name = "High Bandits"
-//	desc = "The free men have come in force."
-//	cost = 4
-//	weight = 15
-//	min_chaos = 3
-//	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
-//	job_slots = list("Bandit" = 10)
+/datum/round_modifier/high_bandits
+	name = "High Bandits"
+	desc = "The free men have come in force."
+	cost = 4
+	weight = 15
+	min_chaos = 3
+	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
+	job_slots = list("Bandit" = 7)
 
 /*
 /datum/round_modifier/werewolf
@@ -106,7 +106,7 @@
 	cost = 8
 	min_chaos = 2
 	weight = 5
-	incompatible = list(/datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
+	incompatible = list(/datum/round_modifier/high_bandits, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
 
 /*
