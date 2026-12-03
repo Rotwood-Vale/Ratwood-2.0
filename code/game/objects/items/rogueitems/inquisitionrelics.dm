@@ -771,7 +771,7 @@ Inquisitorial armory down here
 		loaded_inquisitorial_tallow = FALSE
 		update_icon()
 
-/obj/item/inqarticles/tallowpot/proc/load_tallow(var/obj/item/reagent_containers/food/snacks/tallow/T)
+/obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/T)
 	loaded_tallow = T
 	loaded_inquisitorial_tallow = istype(T, /obj/item/reagent_containers/food/snacks/tallow/red)
 	remaining = 300
