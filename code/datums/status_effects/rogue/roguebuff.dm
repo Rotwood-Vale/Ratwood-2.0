@@ -1692,7 +1692,7 @@
 	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
 	ADD_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC) //your final moment, budget master skill without feint bonus
 	ADD_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
-	owner.balloon_alert_to_viewers("TEMPESTROUS.", "TEMPESTROUS.")
+	owner.balloon_alert_to_viewers("TEMPESTUOUS.", "TEMPESTUOUS.")
 	to_chat(owner, span_warning("You feel a wave of calming tides throughout your body... Are you truly free?"))
 	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_are(FALSE)] drawing from [owner.p_their(FALSE)] final reserves, pushing the body to its limits!</font>"
 
