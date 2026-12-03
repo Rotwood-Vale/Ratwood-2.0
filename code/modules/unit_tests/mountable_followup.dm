@@ -3,6 +3,9 @@
 	parent_type = /mob/living/carbon/human/consistent
 	var/plant_contacts = 0
 
+/mob/living/carbon/human/mountable_test/Destroy()
+	return ..()
+
 /mob/living/carbon/human/mountable_test/consider_ambush(always, ignore_cooldown, min_dist, max_dist, silent)
 	plant_contacts++
 
