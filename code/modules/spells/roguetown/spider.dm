@@ -126,7 +126,7 @@
 	var/stamina_cost = 60
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/proc/can_place(turf/T)
-	if(!can_support_silk_bed(T))
+	if(!T?.can_support_silk_bed())
 		return FALSE
 	var/beds = 0
 	var/webs = 0

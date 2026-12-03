@@ -1,12 +1,12 @@
 /// Silk bedding needs solid ground or a real tree platform; leaves alone cannot anchor it.
-/proc/can_support_silk_bed(turf/T)
-	if(!isopenturf(T) || T.density)
+/turf/proc/can_support_silk_bed()
+	if(!isopenturf(src) || density)
 		return FALSE
-	if(isfloorturf(T))
+	if(isfloorturf(src))
 		return TRUE
-	if(!istype(T, /turf/open/transparent/openspace))
+	if(!istype(src, /turf/open/transparent/openspace))
 		return FALSE
-	for(var/obj/structure/flora/support in T)
+	for(var/obj/structure/flora/support in src)
 		if(QDELETED(support) || !(support.obj_flags & BLOCK_Z_OUT_DOWN))
 			continue
 		if(istype(support, /obj/structure/flora/newbranch) || istype(support, /obj/structure/flora/newbranchalt) || istype(support, /obj/structure/flora/newtree) || istype(support, /obj/structure/flora/newtreealt))
@@ -49,7 +49,7 @@
 /// Tear down unsupported suspended bedding and let its released sleepers fall normally.
 /obj/structure/bed/rogue/silk/proc/check_tree_support()
 	var/turf/T = get_turf(src)
-	if(!T || can_support_silk_bed(T))
+	if(!T || T.can_support_silk_bed())
 		return
 	var/list/sleepers = buckled_mobs?.Copy()
 	visible_message(span_warning("The silk bed tears loose as its support gives way!"))
