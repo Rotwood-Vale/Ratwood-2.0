@@ -11,7 +11,7 @@
 	subclass_stats = list(
 		STATKEY_INT = 4,
 		STATKEY_SPD = 3,
-		STATKEY_LCK = 3
+		STATKEY_PER = 3
 	)
 	subclass_skills = list(
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
@@ -26,7 +26,7 @@
 		/datum/skill/misc/sneaking = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/medicine = SKILL_LEVEL_LEGENDARY,
 		/datum/skill/craft/sewing = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_LEGENDARY,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 	)
 
