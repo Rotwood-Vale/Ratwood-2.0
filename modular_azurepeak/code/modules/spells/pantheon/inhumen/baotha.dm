@@ -44,17 +44,17 @@
 	action_icon = 'icons/mob/actions/baothamiracles.dmi'
 	overlay_state = "powder"
 	clothes_req = FALSE
-	range = 3	//It's literally blowing coke in their face, basically.
+	range = 1	//It's literally blowing coke in their face, basically.
 	associated_skill = /datum/skill/magic/holy
 	projectile_type = /obj/projectile/magic/blowingdust
 	chargedloop = /datum/looping_sound/invokeholy
 	releasedrain = 30
 	chargedrain = 0
-	chargetime = 15
-	recharge_time = 10 SECONDS
+	chargetime = 30
+	recharge_time = 30 SECONDS
 	invocation_type = "whisper"
 	invocations = list("Have a taste of the maiden's pure-bliss...")
-	devotion_cost = 30
+	devotion_cost = 70
 
 /obj/projectile/magic/blowingdust
 	name = "unholy dust"
