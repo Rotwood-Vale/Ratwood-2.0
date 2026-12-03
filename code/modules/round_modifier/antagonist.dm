@@ -105,7 +105,7 @@
 	desc = "Vile heretics steal the power of gods!"
 	cost = 5
 	min_chaos = 2
-	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
+	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord, /datum/round_modifier/high_bandits)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
 
 /*
