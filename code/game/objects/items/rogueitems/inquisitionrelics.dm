@@ -757,7 +757,7 @@ Inquisitorial armory down here
 	else
 		if(loaded_tallow)
 			if(!messageshown)
-				visible_message(span_info("The [loaded_tallow] in [src] hardens again."))
+				visible_message(span_info("The [loaded_tallow.name] in the [src.name] hardens again."))
 				messageshown = 1
 			update_icon()
 	if(remaining_tallow == 0)
@@ -779,11 +779,11 @@ Inquisitorial armory down here
 			if(user.transferItemToLoc(I, src, TRUE))
 				load_tallow(I)
 		else
-			to_chat(user, span_info("The [src] already has [loaded_tallow] in it."))
+			to_chat(user, span_info("The [src.name] already has [loaded_tallow.name] in it."))
 
 	if(istype(I, /obj/item/flashlight/flare/torch/) || istype(I, /obj/item/candle/))
 		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
+		visible_message(span_info("[user] warms the [src.name] with [I]."))
 		update_icon()
 
 	if(istype(I, /obj/item/clothing/ring/signet))
@@ -808,12 +808,8 @@ Inquisitorial armory down here
 	if(!loaded_tallow || QDELETED(loaded_tallow))
 		. += span_info("It is empty.")
 		return
-	if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/red))
-		. += span_info("It currently contains Inquisitorial tallow.")
-	else if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/soft))
-		. += span_info("It currently contains soft tallow.")
 	else
-		. += span_info("It currently contains tallow.")
+		. += span_info("It currently contains [loaded_tallow.name].")
 	if(heatedup)
 		. += span_notice("The tallow is melted and ready for stamping.")
 	else
