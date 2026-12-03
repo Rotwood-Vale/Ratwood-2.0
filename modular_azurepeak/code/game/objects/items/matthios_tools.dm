@@ -312,7 +312,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(HAS_TRAIT(target, TRAIT_NOSLEEP))
 		to_chat(user, span_warning("[target] resists the effects entirely."))
 		return TRUE
-	if(!do_mob(user, target, 12 SECONDS))
+	if(!do_after(user, 12 SECONDS, target = target))
 		return TRUE
 	if(QDELETED(target))
 		return TRUE
