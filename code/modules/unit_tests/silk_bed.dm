@@ -162,7 +162,7 @@
 	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Cooldown must begin from zero after the chain ends.")
 	TEST_ASSERT(!weaver.doing, "Interrupting reinforcement must release the timed-action state.")
 	web_spell.start_recharge()
-	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Starting recharge must retain the full cooldown after partial completion.")
+	TEST_ASSERT_EQUAL(web_spell.charge_counter, web_spell.recharge_time / 2, "Thin-only weaving must refund half the adjusted cooldown after weaving ends.")
 	weaver.forceMove(center)
 	passes_started = 0
 	cancel_mode = null
@@ -170,6 +170,8 @@
 	TEST_ASSERT_EQUAL(passes_started, 1, "Resuming thin webbing must take only the remaining dense pass.")
 	var/obj/structure/spider/stickyweb/thick/dense = locate() in center
 	TEST_ASSERT(dense, "Resuming must create dense webbing.")
+	web_spell.start_recharge()
+	TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Reinforcing an existing thin web must retain the normal cooldown.")
 	allocated += dense
 	qdel(dense)
 	for(var/mode in list("cancel", "delete"))
@@ -177,7 +179,9 @@
 		cancel_mode = mode
 		TEST_ASSERT(web_spell.cast(weaver), "An interrupted reinforcement must preserve first-pass success.")
 		TEST_ASSERT(!weaver.doing, "Cancellation must release timed-action state.")
-		TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Interrupted reinforcement must leave a full cooldown to run.")
+		TEST_ASSERT_EQUAL(web_spell.charge_counter, 0, "Recharge must remain held until weaving ends.")
+		web_spell.start_recharge()
+		TEST_ASSERT_EQUAL(web_spell.charge_counter, web_spell.recharge_time / 2, "Completing only the thin pass must halve the adjusted cooldown.")
 		thin = locate() in center
 		if(mode == "cancel")
 			TEST_ASSERT(thin, "Canceling must leave thin webbing intact.")
@@ -604,3 +608,155 @@
 	TEST_ASSERT(world.time >= start + 2 SECONDS, "Removing Spider Speak must restore the ordinary Strength-scaled struggle.")
 	TEST_ASSERT_EQUAL(patient.loc, center, "The ordinary struggle must still release the patient.")
 	TEST_ASSERT(!patient.doing && !second.struggling, "Completed ordinary escape must clear its action locks.")
+
+/datum/unit_test/silk_bed_tree_support
+	var/list/changed_turfs = list()
+
+/datum/unit_test/silk_bed_tree_support/Destroy()
+	for(var/turf/T as anything in changed_turfs)
+		T.ChangeTurf(/turf/closed/void)
+	return ..()
+
+/datum/unit_test/silk_bed_tree_support/Run()
+	var/datum/space_level/lower = SSmapping.add_new_zlevel("Silk bed branch test ground", list(ZTRAIT_UP = TRUE))
+	var/datum/space_level/upper = SSmapping.add_new_zlevel("Silk bed branch test canopy", list(ZTRAIT_DOWN = TRUE))
+	for(var/x_value in 10 to 13)
+		var/turf/ground = locate(x_value, 10, lower.z_value)
+		var/turf/air = locate(x_value, 10, upper.z_value)
+		changed_turfs += ground.ChangeTurf(/turf/open/floor/rogue/naturalstone)
+		changed_turfs += air.ChangeTurf(/turf/open/transparent/openspace)
+	var/obj/effect/proc_holder/spell/self/spin_silk_bed/probe = allocate(/obj/effect/proc_holder/spell/self/spin_silk_bed)
+	var/x_value = 10
+	for(var/branch_type in list(/obj/structure/flora/newbranch, /obj/structure/flora/newbranchalt))
+		var/turf/site = locate(x_value, 10, upper.z_value)
+		var/turf/landing = locate(x_value, 10, lower.z_value)
+		TEST_ASSERT_EQUAL(get_step_multiz(site, DOWN), landing, "Branch and landing levels must connect.")
+		TEST_ASSERT(!probe.can_place(site), "Silk beds must not be woven in unsupported air.")
+		var/obj/structure/flora/newleaf/leaves = allocate(/obj/structure/flora/newleaf, site)
+		TEST_ASSERT(!probe.can_place(site), "Leaves without a supporting branch must not anchor bedding.")
+		qdel(leaves)
+		var/obj/structure/flora/branch = allocate(branch_type, site)
+		TEST_ASSERT(probe.can_place(site), "Both normal and alternate branches must support a silk bed.")
+		var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, site)
+		weaver.set_species(/datum/species/arachnid)
+		weaver.physiology.do_after_speed = 0.05
+		ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+		var/obj/effect/proc_holder/spell/self/spin_web/web_spell = locate() in weaver.mob_spell_list
+		TEST_ASSERT(!web_spell.can_place(site), "The silk-bed exception must not broaden ordinary web placement.")
+		var/obj/item/bedroll/roll = allocate(/obj/item/bedroll, weaver)
+		roll.attack_self(weaver)
+		TEST_ASSERT(!QDELETED(roll) && !(locate(/obj/structure/bed/rogue/bedroll) in site), "Bedrolls must remain ground-only.")
+		var/obj/effect/proc_holder/spell/self/spin_silk_bed/spell = locate() in weaver.mob_spell_list
+		TEST_ASSERT(spell.cast(weaver), "First bed weave must complete on a supporting branch.")
+		var/obj/structure/bed/rogue/silk/bed = locate() in site
+		TEST_ASSERT(bed && !bed.upgraded, "First branch weave must create basic bedding.")
+		allocated += bed
+		TEST_ASSERT(spell.cast(weaver), "A supported branch bed must accept its canopy upgrade.")
+		TEST_ASSERT(bed.upgraded && !spell.can_place(site), "The second branch weave must complete the bed and prevent duplicates.")
+		weaver.forceMove(landing)
+		var/mob/living/carbon/human/consistent/sleeper = allocate(/mob/living/carbon/human/consistent, site)
+		TEST_ASSERT(bed.buckle_mob(sleeper, force = TRUE), "Suspended bedding must accept a sleeper.")
+		var/obj/structure/flora/newbranch/replacement = allocate(/obj/structure/flora/newbranch, site)
+		branch.set_is_platform(FALSE)
+		branch.obj_destruction()
+		sleep(3)
+		TEST_ASSERT(!QDELETED(bed) && sleeper.buckled == bed, "Another valid branch must preserve the bed after one support is cut.")
+		if(x_value == 10)
+			replacement.forceMove(locate(13, 10, upper.z_value))
+		else
+			replacement.set_is_platform(FALSE)
+			replacement.obj_destruction()
+		sleep(3)
+		TEST_ASSERT(QDELETED(bed), "Removing or moving the final support must collapse its bed.")
+		TEST_ASSERT_NULL(sleeper.buckled, "A collapsing branch bed must release its sleeper.")
+		TEST_ASSERT_EQUAL(sleeper.loc, landing, "The released sleeper must fall to the ground below.")
+		x_value++
+	var/turf/race_site = locate(12, 10, upper.z_value)
+	var/obj/structure/flora/newbranch/vanishing_branch = allocate(/obj/structure/flora/newbranch, race_site)
+	var/mob/living/carbon/human/consistent/late_weaver = allocate(/mob/living/carbon/human/consistent, race_site)
+	late_weaver.set_species(/datum/species/arachnid)
+	late_weaver.physiology.do_after_speed = 0.05
+	ADD_TRAIT(late_weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	var/obj/effect/proc_holder/spell/self/spin_silk_bed/late_spell = locate() in late_weaver.mob_spell_list
+	var/start_stamina = late_weaver.stamina
+	QDEL_IN(vanishing_branch, 1)
+	TEST_ASSERT(!late_spell.cast(late_weaver), "Losing the supporting branch during weaving must cancel construction.")
+	TEST_ASSERT(!(locate(/obj/structure/bed/rogue/silk) in race_site), "A vanished branch must not leave a new floating bed.")
+	TEST_ASSERT_EQUAL(late_weaver.stamina, start_stamina, "Cancelled unsupported weaving must not consume stamina.")
+
+/datum/unit_test/arachnid_web_chain/cooldown
+	/// Mind used for full casting and button-availability checks.
+	var/datum/mind/test_mind
+
+/datum/unit_test/arachnid_web_chain/cooldown/Destroy()
+	QDEL_NULL(test_mind)
+	return ..()
+
+/datum/unit_test/arachnid_web_chain/cooldown/Run()
+	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
+	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
+	weaver.set_species(/datum/species/arachnid)
+	weaver.mind_initialize()
+	test_mind = weaver.mind
+	weaver.notransform = TRUE
+	weaver.STAINT = SPELL_SCALING_THRESHOLD
+	ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	web_spell = locate() in weaver.mob_spell_list
+	web_spell.spin_time = 3
+	RegisterSignal(weaver, COMSIG_DO_AFTER_BEGAN, PROC_REF(on_pass_started))
+	cancel_mode = "cancel"
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Framework must allow a fresh web cast.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "A thin-only cast must succeed through the full spell framework.")
+	var/obj/structure/spider/stickyweb/thin/thin = locate() in center
+	TEST_ASSERT(thin && cooldown_held, "The first pass must leave a thin web and hold recharge during weaving.")
+	allocated += thin
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 15 SECONDS, "Thin-only weaving must leave a fifteen-second base cooldown.")
+	TEST_ASSERT(!web_spell.halve_next_cooldown, "The cooldown refund must be consumed once.")
+	TEST_ASSERT(web_spell in SSfastprocess.processing, "Partial casting must resume the actual recharge subsystem.")
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "The button must remain unavailable during the shortened cooldown.")
+	sleep(14 SECONDS)
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "Thin-only weaving must not recover before fifteen seconds.")
+	sleep(2 SECONDS)
+	TEST_ASSERT(web_spell.action.IsAvailable(), "The actual subsystem must restore thin-only weaving after fifteen seconds.")
+	passes_started = 0
+	cancel_mode = null
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "The recovered ability must permit reinforcement.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "Existing thin webbing must reinforce through the framework.")
+	var/obj/structure/spider/stickyweb/thick/dense = locate() in center
+	TEST_ASSERT(dense, "Reinforcement must produce dense silk.")
+	allocated += dense
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 30 SECONDS, "Reinforcement must not inherit the earlier partial refund.")
+	sleep(16 SECONDS)
+	TEST_ASSERT(!web_spell.action.IsAvailable(), "Dense weaving must still be cooling down after fifteen seconds.")
+	sleep(15 SECONDS)
+	TEST_ASSERT(web_spell.action.IsAvailable(), "Dense weaving must recover through the normal thirty-second cooldown.")
+	qdel(dense)
+	passes_started = 0
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "A recovered full weave must be available.")
+	TEST_ASSERT(web_spell.perform(null, user = weaver), "Both passes must complete through the framework.")
+	dense = locate() in center
+	TEST_ASSERT(dense, "Completing both passes must create dense webbing.")
+	allocated += dense
+	TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, 30 SECONDS, "Completing both passes must keep the normal cooldown.")
+	qdel(dense)
+	web_spell.finish_recharge()
+	weaver.doing = TRUE
+	TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Failed construction must still pass through framework reservation.")
+	TEST_ASSERT(!web_spell.perform(null, user = weaver), "A busy caster must not complete a first pass.")
+	weaver.doing = FALSE
+	TEST_ASSERT(web_spell.action.IsAvailable(), "An attempt that creates no web must remain fully refunded.")
+	for(var/hasted in list(FALSE, TRUE))
+		web_spell.finish_recharge()
+		weaver.STAINT = SPELL_SCALING_THRESHOLD + 2
+		if(hasted)
+			ADD_TRAIT(weaver, TRAIT_LEYLINE_HASTE, TRAIT_GENERIC)
+		passes_started = 0
+		cancel_mode = "cancel"
+		TEST_ASSERT(web_spell.cast_check(FALSE, weaver), "Adjusted casting must reserve normally.")
+		TEST_ASSERT(web_spell.perform(null, user = weaver), "Adjusted partial weaving must complete its first pass.")
+		thin = locate() in center
+		TEST_ASSERT(thin, "Adjusted partial weaving must leave thin silk.")
+		allocated += thin
+		TEST_ASSERT_EQUAL(web_spell.recharge_time - web_spell.charge_counter, web_spell.calculate_cooldown(weaver) / 2, "Intelligence and haste must apply before the one-time half-cooldown refund.")
+		qdel(thin)
+	UnregisterSignal(weaver, COMSIG_DO_AFTER_BEGAN)

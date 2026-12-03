@@ -30,7 +30,7 @@
 
 /obj/effect/proc_holder/spell/self/spin_web
 	name = "Weave Web"
-	desc = "Spin thin webbing, then automatically reinforce it. Move or cancel during reinforcement to leave a thin web. Cooldown begins when weaving ends."
+	desc = "Spin thin webbing, then automatically reinforce it. Move or cancel during reinforcement to leave a thin web. Cooldown begins when weaving ends; stopping after thin webbing halves the normal cooldown."
 	overlay_state = "webthin"
 	recharge_time = 30 SECONDS
 	antimagic_allowed = TRUE
@@ -39,6 +39,8 @@
 	action_icon = 'icons/mob/actions/arachnid_weaving.dmi'
 	var/spin_time = 4 SECONDS
 	var/stamina_cost = 30
+	/// Refund half the next cooldown when only the new thin-web pass completed.
+	var/halve_next_cooldown = FALSE
 
 /obj/effect/proc_holder/spell/self/spin_web/proc/can_place(turf/T)
 	if(!isfloorturf(T) || T.density || (locate(/obj/structure/bed/rogue/silk) in T))
@@ -53,6 +55,7 @@
 	return web_count <= 1
 
 /obj/effect/proc_holder/spell/self/spin_web/cast(mob/living/user)
+	halve_next_cooldown = FALSE
 	var/turf/web_turf = get_turf(user)
 	if(user.loc != web_turf || !can_place(web_turf))
 		to_chat(user, span_warning("I need bare floor or thin webbing that I can reinforce."))
@@ -98,15 +101,22 @@
 	if(!completed)
 		revert_cast(user)
 		return FALSE
+	halve_next_cooldown = passes == 2 && completed == 1
 	charge_counter = 0
 	// A completed first pass is a successful cast even when reinforcement is interrupted.
 	// perform() starts the normal recharge after this proc returns.
 	return TRUE
 
+/obj/effect/proc_holder/spell/self/spin_web/start_recharge()
+	. = ..()
+	if(halve_next_cooldown)
+		charge_counter = recharge_time / 2
+		halve_next_cooldown = FALSE
+
 /obj/effect/proc_holder/spell/self/spin_silk_bed
 	name = "Spin Silk Bed"
 	action_icon = 'icons/mob/actions/arachnid_weaving.dmi'
-	desc = "Spread bedroll-soft silk bedding on clear floor. Weave here again to add an overhead veil and ordinary-bed comfort."
+	desc = "Weave bedroll-soft silk bedding on the ground or a stable tree branch. Weave here again to add an overhead veil and ordinary-bed comfort."
 	antimagic_allowed = TRUE
 	ignore_cockblock = TRUE
 	sound = 'sound/misc/nutriment.ogg'
@@ -116,9 +126,10 @@
 	var/stamina_cost = 60
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/proc/can_place(turf/T)
-	if(!isfloorturf(T) || T.density)
+	if(!T?.can_support_silk_bed())
 		return FALSE
 	var/beds = 0
+	var/webs = 0
 	for(var/obj/O in T)
 		if(QDELETED(O))
 			continue
@@ -129,14 +140,16 @@
 			beds++
 			if(beds > 1)
 				return FALSE
-		else if(istype(O, /obj/structure) || O.density)
-			return FALSE
-	return TRUE
+		else if(istype(O, /obj/structure/spider/stickyweb))
+			if(!istype(O, /obj/structure/spider/stickyweb/thin))
+				return FALSE
+			webs++
+	return webs <= 1
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/cast(mob/living/user)
 	var/turf/T = get_turf(user)
 	if(user.loc != T || !can_place(T))
-		to_chat(user, span_warning("I need clear floor space or unfinished silk bedding."))
+		to_chat(user, span_warning("I need ground or a stable tree branch without dense webbing or completed silk bedding."))
 		revert_cast(user)
 		return FALSE
 	if(!HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && user.stamina + stamina_cost > user.max_stamina)
