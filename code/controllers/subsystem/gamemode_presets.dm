@@ -64,14 +64,6 @@
 		fdel(GAMEMODE_HISTORY_FILE)
 	text2file(json_encode(history), GAMEMODE_HISTORY_FILE)
 
-// Pool of the preset that ran last round, or null.
-/datum/controller/subsystem/gamemode/proc/load_last_gamemode_pool()
-	var/list/history = load_gamemode_history()
-	if(!length(history))
-		return null
-	var/datum/gamemode_preset/last = get_gamemode_preset_by_name(history[length(history)])
-	return last?.pool
-
 // How many of the recent rounds ran this preset. More of the same game mode being selected weakens its chance to be voted next round
 /datum/controller/subsystem/gamemode/proc/gamemode_recent_wins(preset_name)
 	. = 0
@@ -83,24 +75,14 @@
 	var/wins = gamemode_recent_wins(preset_name)
 	return max(GAMEMODE_WEARINESS_FLOOR, 1 - (wins * GAMEMODE_WEARINESS_PER_WIN))
 
-/// Votable preset names, minus the pool that won last round (as long as another pool remains).
+// Every votable preset name. Nothing is hidden; weariness discourages repeats instead.
 /datum/controller/subsystem/gamemode/proc/gamemode_vote_choices()
 	var/list/presets = get_gamemode_presets()
-	var/last_pool = load_last_gamemode_pool()
-	var/list/pools = list()
-	for(var/preset_type in presets)
-		var/datum/gamemode_preset/preset = presets[preset_type]
-		if(preset.votable)
-			pools[preset.pool] = TRUE
-	var/exclude_last = last_pool && pools[last_pool] && length(pools) > 1
 	var/list/choices = list()
 	for(var/preset_type in presets)
 		var/datum/gamemode_preset/preset = presets[preset_type]
-		if(!preset.votable)
-			continue
-		if(exclude_last && preset.pool == last_pool)
-			continue
-		choices += preset.name
+		if(preset.votable)
+			choices += preset.name
 	return choices
 
 /datum/controller/subsystem/gamemode/proc/gamemode_vote_result(winner_name)

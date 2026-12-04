@@ -45,28 +45,6 @@
 /datum/gamemode_preset/proc/on_lock()
 	return null
 
-// Short text listing what the preset can spawn, used in the vote announcement.
-/datum/gamemode_preset/proc/get_summary()
-	var/list/parts = list()
-	if(guaranteed_hard)
-		parts += "one guaranteed greater villain"
-	else if(length(greater_bonus_events))
-		parts += "a chance of a greater villain"
-	for(var/title in soft_caps)
-		if(soft_caps[title] > 0)
-			parts += "[title] up to [soft_caps[title]]"
-	// Bonus events are not named here so players only learn the intensity, not the specific antagonists.
-	if(length(bonus_events))
-		parts += "a chance of other villains"
-	if(adventurer_bonus)
-		parts += "+[adventurer_bonus] adventurer slots"
-	if(!length(parts))
-		return "No villains."
-	var/text = english_list(parts)
-	if(soft_total_cap > 0)
-		text += ". Lesser villains scale with the garrison, at most [soft_total_cap] in total"
-	return "[text]."
-
 // Extended round option: The resident ERP round option /j
 /datum/gamemode_preset/peaceful
 	name = "Peaceful"
@@ -138,7 +116,7 @@
 // FAFO Option: This is the old "Chaos" option, the lesser antags still scale with the garrison/fighter count
 /datum/gamemode_preset/pure_random
 	name = "Pure Random"
-	vote_desc = "Anything goes. Pray the garrison is ready."
+	vote_desc = "Fuck around and find out. Anything goes. Pray the garrison is ready."
 	pool = GAMEMODE_POOL_CHAOS
 	soft_base = 2
 	soft_per_combatant = 1
@@ -155,9 +133,6 @@
 		/datum/round_event_control/antagonist/solo/assassins = 50,
 		/datum/round_event_control/antagonist/solo/dreamwalker = 50,
 	)
-
-/datum/gamemode_preset/pure_random/get_summary()
-	return "One or two greater villains and a random mix of lesser villains. Fuck around and find out. Lesser villains still scale with the garrison."
 
 /datum/gamemode_preset/pure_random/on_lock()
 	soft_base = rand(1, 4)

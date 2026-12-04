@@ -1,6 +1,6 @@
 // Pre-round gamemode vote. Votes are summed per pool first, then the top option inside the winning pool wins
-// so two similar preesets do not split each other's votes. The pool that won last round is left out.
-// Presets that won often in recent rounds are worn down: their votes count for less (see gamemode_vote_weight).
+// so two similar presets do not split each other's votes. Every game mode can be voted for.
+// Game modes that won often in recent rounds are worn down aka their votes count for less (see gamemode_vote_weight).
 /datum/vote/gamemode
 	name = GAMEMODE_VOTE
 	override_question = "Gamemode"
@@ -37,7 +37,7 @@
 		var/weight = SSgamemode.gamemode_vote_weight(preset_name)
 		if(weight < 1)
 			weariness = " <i>(Wearied: won [SSgamemode.gamemode_recent_wins(preset_name)] of the last [GAMEMODE_HISTORY_LENGTH] rounds, votes count [round(weight * 100)]%.)</i>"
-		to_chat(world, span_notice("<b>[preset.name]</b>: [preset.vote_desc] [preset.get_summary()][weariness]"))
+		to_chat(world, span_notice("<b>[preset.name]</b>: [preset.vote_desc][weariness]"))
 
 // Votes for an option after weariness is applied.
 /datum/vote/gamemode/proc/weighted_votes(option)

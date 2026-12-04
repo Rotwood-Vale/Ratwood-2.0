@@ -134,7 +134,7 @@
 #define GAMEMODE_POOL_UNREST "UNREST"
 #define GAMEMODE_POOL_STRIFE "STRIFE"
 #define GAMEMODE_POOL_CHAOS "CHAOS"
-// Recent round presets, used to exclude last round's pool. This makes it more difficult for the same gamemode to win multiple times.
+// Recent round presets, used for weariness. This makes it more difficult for the same gamemode to win multiple times.
 #define GAMEMODE_HISTORY_FILE "data/last_round/gamemode_history.json"
 // How many past rounds count towards making a game mode less likely
 #define GAMEMODE_HISTORY_LENGTH 8

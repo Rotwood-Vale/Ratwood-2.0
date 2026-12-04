@@ -494,13 +494,21 @@ SUBSYSTEM_DEF(gamemode)
 			continue
 		active_players++
 		if(player_mob.mind?.assigned_role)
-			if(player_mob.mind.job_bitflag & BITFLAG_ROYALTY)
+			var/flags = player_mob.mind.job_bitflag
+			// Roundstart outfits are equipped before the player is moved into the body, so post_equip skips
+			// setting job_bitflag. Fall back to the flag on the job's default outfit so they still count.
+			if(!flags)
+				var/datum/job/assigned_job = SSjob.GetJob(player_mob.mind.assigned_role)
+				var/datum/outfit/job/roguetown/job_outfit = assigned_job?.outfit
+				if(ispath(job_outfit, /datum/outfit/job/roguetown))
+					flags = initial(job_outfit.job_bitflag)
+			if(flags & BITFLAG_ROYALTY)
 				royalty++
-			if(player_mob.mind.job_bitflag & BITFLAG_CONSTRUCTOR)
+			if(flags & BITFLAG_CONSTRUCTOR)
 				constructor++
-			if(player_mob.mind.job_bitflag & BITFLAG_HOLY_WARRIOR)
+			if(flags & BITFLAG_HOLY_WARRIOR)
 				holy_warrior++
-			if(player_mob.mind.job_bitflag & BITFLAG_GARRISON)
+			if(flags & BITFLAG_GARRISON)
 				garrison++
 	update_pop_scaling()
 
