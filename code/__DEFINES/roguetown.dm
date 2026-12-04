@@ -371,6 +371,26 @@ GLOBAL_LIST_EMPTY(accused)
 GLOBAL_LIST_EMPTY(confessors)
 
 GLOBAL_LIST_EMPTY(head_bounties)
+
+// Bounty factions: who posted a bounty, which Castifico claims it, and whose collar it leaves.
+#define BOUNTY_FACTION_CROWN "crown"
+#define BOUNTY_FACTION_CHURCH "church"
+#define BOUNTY_FACTION_INQUISITION "inquisition"
+
+// How much of a bounty target's identity the Excidium shows.
+#define BOUNTY_NAMED "named"
+/// No name; the full description.
+#define BOUNTY_NOFACE "noface"
+/// No name and no voice.
+#define BOUNTY_OBSCURE "obscure"
+
+/// Smallest new bounty a faction leader may post. Top-ups may be any positive amount.
+#define BOUNTY_MIN_NEW 100
+/// Most one faction's bounty on one target can total.
+#define BOUNTY_MAX_TOTAL 1000
+/// Bounties above this pacify the collared target instead of weakening them.
+#define CASTIFICO_PACIFY_ABOVE 500
+
 GLOBAL_LIST_EMPTY(job_respawn_delays)
 GLOBAL_LIST_EMPTY(round_join_times)
 

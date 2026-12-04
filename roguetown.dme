@@ -1723,6 +1723,7 @@
 #include "code\modules\cargo\packsrogue\blackmarket\blackmarket_exotics.dm"
 #include "code\modules\cargo\packsrogue\blackmarket\blackmarket_potions.dm"
 #include "code\modules\cargo\packsrogue\blackmarket\blackmarket_tools.dm"
+#include "code\modules\cargo\packsrogue\copperface\outlaw_goods.dm"
 #include "code\modules\cargo\packsrogue\merchant\adventure_supplies.dm"
 #include "code\modules\cargo\packsrogue\merchant\alcohols.dm"
 #include "code\modules\cargo\packsrogue\merchant\apparel.dm"

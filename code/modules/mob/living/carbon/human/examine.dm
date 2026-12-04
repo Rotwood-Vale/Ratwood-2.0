@@ -1203,6 +1203,10 @@
 		if(name in GLOB.outlawed_players)
 			. += span_userdanger("OUTLAW!")
 
+		var/obj/item/clothing/neck/roguetown/collar/prisoner/castifico_collar = wear_neck
+		if(istype(castifico_collar) && castifico_collar.issuing_faction)
+			. += span_greentext("[m1] wearing a castifico collar with markings belonging to [get_bounty_faction_issuer(castifico_collar.issuing_faction)]!")
+
 		if(HAS_TRAIT(user, TRAIT_JUSTICARSIGHT) && !HAS_TRAIT(src, TRAIT_GUARD_RAISED))
 			for(var/datum/bounty/b in GLOB.head_bounties) //I hate this.
 				if(b.target == real_name)

@@ -72,7 +72,7 @@
 		if("Horrific atrocities")
 			bounty_total = rand(150, 200)
 	var/poster_name = poster_options()[bounty_poster]
-	add_bounty(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, FALSE, my_crime || "crimes against the Crown", poster_name)
+	add_bounty(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, my_crime || "crimes against the Crown", poster_name, null, TRUE)
 	if(HAS_TRAIT(H, TRAIT_NOBLE))
 		REMOVE_TRAIT(H, TRAIT_NOBLE, JOB_TRAIT)
 		REMOVE_TRAIT(H, TRAIT_NOBLE, TRAIT_GENERIC)
