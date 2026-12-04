@@ -371,6 +371,19 @@
 	skillcraft = /datum/skill/craft/carpentry
 	craftdiff = 4
 
+/datum/crafting_recipe/roguetown/survival/pavise
+	name = "pavise shield"
+	category = "Tools"
+	result = /obj/item/rogueweapon/shield/tower/pavise
+	reqs = list(
+		/obj/item/natural/wood/plank = 6,
+		/obj/item/ingot/iron = 1,
+		/obj/item/natural/hide/cured = 2,
+		/obj/item/paper = 1,
+	)
+	skillcraft = /datum/skill/craft/blacksmithing
+	craftdiff = SKILL_LEVEL_MASTER
+
 /obj/item/rogueweapon/shield/heater/crafted
 	sellprice = 6
 
