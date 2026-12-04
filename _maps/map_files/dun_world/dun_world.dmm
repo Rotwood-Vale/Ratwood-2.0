@@ -70065,23 +70065,12 @@
 /area/rogue/indoors/town/manor)
 "myc" = (
 /obj/structure/closet/crate/roguecloset,
-/obj/item/kitchen/spoon,
-/obj/item/kitchen/spoon,
-/obj/item/kitchen/spoon,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/cooking/platter,
-/obj/item/cooking/platter,
-/obj/item/cooking/platter,
-/obj/item/cooking/platter,
-/obj/item/cooking/platter,
 /obj/item/rogueweapon/huntingknife/chefknife,
 /obj/item/reagent_containers/glass/bucket,
 /obj/item/reagent_containers/glass/bucket,
 /obj/machinery/light/rogue/candle/l,
 /obj/item/reagent_containers/glass/bucket/pot,
+/obj/item/cooking/pan,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/inq)
 "mye" = (
@@ -104587,7 +104576,7 @@
 	pixel_y = -32
 	},
 /obj/structure/roguemachine/atm{
-	location_tag = "Bathhouse External";
+	location_tag = "Inquisition Manor";
 	mammonsiphoned = 250;
 	pixel_x = 32;
 	pixel_y = 0
@@ -109021,6 +109010,29 @@
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/underdark/north)
+"tro" = (
+/obj/effect/decal/edge{
+	color = "#3f3f3f"
+	},
+/obj/structure/closet/crate/roguecloset,
+/obj/item/cooking/platter/silver,
+/obj/item/cooking/platter/silver,
+/obj/item/cooking/platter/silver,
+/obj/item/cooking/platter/silver,
+/obj/item/reagent_containers/glass/bowl/silver,
+/obj/item/reagent_containers/glass/bowl/silver,
+/obj/item/reagent_containers/glass/bowl/silver,
+/obj/item/reagent_containers/glass/bowl/silver,
+/obj/item/kitchen/fork/silver,
+/obj/item/kitchen/fork/silver,
+/obj/item/kitchen/fork/silver,
+/obj/item/kitchen/fork/silver,
+/obj/item/kitchen/spoon/silver,
+/obj/item/kitchen/spoon/silver,
+/obj/item/kitchen/spoon/silver,
+/obj/item/kitchen/spoon/silver,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/inq)
 "trq" = (
 /obj/structure/bars/passage{
 	density = 0;
@@ -302772,7 +302784,7 @@ dTp
 cRa
 vrL
 aql
-ybj
+tro
 myc
 fii
 tnJ

@@ -125,19 +125,30 @@
 		if(self && !is_part_self_accessible(actor, SEX_PART_JAWS))
 			return FALSE
 	if((parts_to_check & SEX_PART_CUNT))
+		if(ORGAN_SLOT_VAGINA in actor.sexcon.hidden_genitals)
+			return FALSE
 		if(!actor.getorganslot(ORGAN_SLOT_VAGINA))
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_vagina())
 			return FALSE
-	if((parts_to_check & SEX_PART_BALLS) && !actor.getorganslot(ORGAN_SLOT_TESTICLES))
-		return FALSE
+	if((parts_to_check & SEX_PART_BALLS))
+		if(ORGAN_SLOT_TESTICLES in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!actor.getorganslot(ORGAN_SLOT_TESTICLES))
+			return FALSE
 	var/obj/item/organ/penis/penis = actor.getorganslot(ORGAN_SLOT_PENIS)
 	if(parts_to_check & SEX_PART_SLIT_SHEATH)
+		if(ORGAN_SLOT_PENIS in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!penis)
+			return FALSE
 		if(penis?.sheath_type != SHEATH_TYPE_SLIT)
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_penis())
 			return FALSE
 	if(parts_to_check & SEX_PART_COCK)
+		if(ORGAN_SLOT_PENIS in actor.sexcon.hidden_genitals)
+			return FALSE
 		if(!penis)
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_penis())

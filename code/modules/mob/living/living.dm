@@ -261,7 +261,7 @@
 			if(L.apply_damage(15, BRUTE, "chest", L.run_armor_check("chest", "blunt", damage = 10)))
 				playsound = TRUE
 			if(instafail)
-				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20)))
+				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20, no_debuff = TRUE)))
 					playsound = TRUE
 			if(playsound)
 				playsound(src, "genblunt", 100, TRUE)

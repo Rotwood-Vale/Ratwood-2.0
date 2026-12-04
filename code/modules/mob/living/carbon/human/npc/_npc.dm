@@ -1002,7 +1002,8 @@
 		target = L
 		if(pathfinding_target != target)
 			clear_path() // Cancel pathfinding so that we can pursue our new enemy.
-		add_enemy(L)
+		if(faction_check_mob(L)) // only remember allies that attacked us, anyone outside our faction is already a target
+			add_enemy(L)
 
 
 /mob/living/carbon/human/attackby(obj/item/W, mob/user, params)

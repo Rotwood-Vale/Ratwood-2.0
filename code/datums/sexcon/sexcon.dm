@@ -407,6 +407,7 @@
 /datum/sex_controller/proc/adjust_force(amt)
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_FORCE_MAX : SEX_FORCE_MAX - 1
 	force = clamp(force + amt, SEX_FORCE_MIN, max_setting)
+
 /datum/sex_controller/proc/adjust_arousal_manual(amt)
 	manual_arousal = clamp(manual_arousal + amt, SEX_MANUAL_AROUSAL_MIN, SEX_MANUAL_AROUSAL_MAX)
 
@@ -1372,12 +1373,12 @@
 	var/obj/item/organ/penis/got_cock = user.getorganslot(ORGAN_SLOT_PENIS)
 	var/obj/item/organ/vagina/got_pussy = user.getorganslot(ORGAN_SLOT_VAGINA)
 	dat += "<center><a href='?src=[REF(src)];task=speed_down'>\<</a> [speed_name] <a href='?src=[REF(src)];task=speed_up'>\></a> ~|~ <a href='?src=[REF(src)];task=force_down'>\<</a> [force_name] <a href='?src=[REF(src)];task=force_up'>\></a>"
-	if(got_cock)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals))
 		dat += " ~|~ <a href='?src=[REF(src)];task=manual_arousal_down'>\<</a> [manual_arousal_name] <a href='?src=[REF(src)];task=manual_arousal_up'>\></a>"
 	dat += "</center><center><a href='?src=[REF(src)];task=toggle_finished'>[do_until_finished ? "UNTIL IM FINISHED" : "UNTIL I STOP"]</a>"
-	if(got_cock && !got_pussy)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals) && !got_pussy)
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PINTLE EXPOSED" : "PINTLE CONCEALED"]</a>"
-	else if(!got_cock && got_pussy)
+	else if(!got_cock && got_pussy && !(ORGAN_SLOT_VAGINA in hidden_genitals))
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PUSSY EXPOSED" : "PUSSY CONCEALED"]</a>"
 	else
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "CROTCH EXPOSED" : "CROTCH CONCEALED"]</a>"
@@ -1742,6 +1743,8 @@
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.6
 		if(SEX_SPEED_LOW)
 			return 1.0
 		if(SEX_SPEED_MID)
@@ -1809,6 +1812,8 @@
 
 /datum/sex_controller/proc/get_speed_pain_multiplier(passed_speed)
 	switch(passed_speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.4
 		if(SEX_SPEED_LOW)
 			return 0.8
 		if(SEX_SPEED_MID)
@@ -1832,8 +1837,11 @@
 			return "<font color='#d146f5'>BRUTAL</font>"
 		if(SEX_FORCE_LUDICROUS)
 			return "<font color='#d61a43'>FERAL</font>"
+
 /datum/sex_controller/proc/get_speed_string()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return "<font color='#ece2e9'>TANTRIC</font>"
 		if(SEX_SPEED_LOW)
 			return "<font color='#eac8de'>SLOW</font>"
 		if(SEX_SPEED_MID)
@@ -1844,6 +1852,7 @@
 			return "<font color='#d146f5'>UNRELENTING</font>"
 		if(SEX_SPEED_LUDICROUS)
 			return "<font color='#d61a43'>FURIOUS</font>"
+
 /datum/sex_controller/proc/get_manual_arousal_string()
 	switch(manual_arousal)
 		if(SEX_MANUAL_AROUSAL_DEFAULT)
