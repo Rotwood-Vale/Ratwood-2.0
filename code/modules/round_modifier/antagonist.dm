@@ -82,7 +82,7 @@
 	name = "Ashen Host"
 	desc = "The Ashen Host gathers beneath the Legate's banner."
 	cost = 8
-	weight = 5
+	weight = 10 //For the testing purposes, may stay like this if VL and Cult also become weight 10
 	min_chaos = 3
 	incompatible = list(
 		/datum/round_modifier/high_wretches,
