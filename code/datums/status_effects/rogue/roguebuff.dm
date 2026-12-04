@@ -1669,42 +1669,54 @@
 	desc = "A death worthy of song!"
 	icon_state = "buff"
 
-/datum/status_effect/buff/journey_ending
+/datum/status_effect/buff/journey_ending //stage 1, self inflictable - 3 weighted
 	id = "journey_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
-	effectedstats = list(STATKEY_SPD = 2, STATKEY_WIL = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	effectedstats = list(STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end
+/datum/status_effect/buff/journey_end //stage 2, strongest in relative terms - 7 weighted + fortitude
 	id = "journey_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
-	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 3, STATKEY_WIL = 2, STATKEY_CON = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
+	effectedstats = list(STATKEY_STR = 1, STATKEY_SPD = 1, STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end_final //takes ages for them to die to bloodloss, but they *do* die to it
+/datum/status_effect/buff/journey_end_final //stage 3, win now or die soon - 11 weighted + fortitude + guidance
 	id = "journey_end_final"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
-	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 4, STATKEY_WIL = 4, STATKEY_CON = 4)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
+	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 2, STATKEY_CON = 3)
 	duration = -1
 
 /datum/status_effect/buff/journey_end_final/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	ADD_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC) //your final moment, budget master skill without feint bonus
+	ADD_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
+	owner.balloon_alert_to_viewers("TEMPESTUOUS.", "TEMPESTUOUS.")
 	to_chat(owner, span_warning("You feel a wave of calming tides throughout your body... Are you truly free?"))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_are(FALSE)] drawing from [owner.p_their(FALSE)] final reserves, pushing the body to its limits!</font>"
 
 /datum/status_effect/buff/journey_end_final/on_remove()
 	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
 	to_chat(owner, span_warning("The tides of your failures were too strong.. It seems your freedom will have to wait another dae.."))
 
 /datum/status_effect/buff/journey_end/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC) //strike hard, strike fast
+	owner.balloon_alert_to_viewers("RISING.", "RISING.")
 	to_chat(owner, span_warning("You feel the raging currents coursing through your veins.."))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_have(FALSE)] steadied [owner.p_their(FALSE)] resolve, clinging to fading embers!</font>"
 
 /datum/status_effect/buff/journey_ending/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("You feel the lake of guilt swallowing you whole."))
+
+/datum/status_effect/buff/journey_end/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
 
 /datum/status_effect/buff/stagehands_silence
 	id = "Stagehand"

@@ -419,8 +419,10 @@
 		to_chat(user, span_warning("I need ground to plant this on!"))
 		return
 	for(var/obj/A in T)
-		if(istype(A, /obj/structure))
-			to_chat(user, span_warning("I need some free space to deploy a [src] here!"))
+		if(QDELETED(A))
+			continue
+		if(istype(A, /obj/structure/bed))
+			to_chat(user, span_warning("There is already bedding here!"))
 			return
 		if(A.density && !(A.flags_1 & ON_BORDER_1))
 			to_chat(user, span_warning("There is already something here!</span>"))
