@@ -306,13 +306,23 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	w_class = WEIGHT_CLASS_TINY
 
 /obj/item/alchserum/matthios_goodnite/attack(mob/living/target, mob/user)
+	if(target.is_mouth_covered())
+		to_chat(user, span_warning("I have to remove [target == user ? "my" : "[target.p_their()]" ] face covering first!"))
+		return TRUE
 	if(HAS_TRAIT(target, TRAIT_NOSLEEP))
 		to_chat(user, span_warning("[target] resists the effects entirely."))
 		return TRUE
-	if(!do_after(user, 6 SECONDS, target))
+	if(!do_after(user, 12 SECONDS, target = target))
+		return TRUE
+	if(QDELETED(target))
+		return TRUE
+	if(tgui_alert(target, "[user] offers you a draught of restorative sleep. Will you accept?", "Vial of Goodnite", list("Accept", "Refuse")) != "Accept")
+		to_chat(user, span_warning("[target] refuses the draught."))
+		return TRUE
+	if(QDELETED(target))
 		return TRUE
 	to_chat(target, span_notice("A heavy calm overtakes your body."))
-	target.SetSleeping(600)
+	target.SetSleeping(120)
 	target.SetUnconscious(0)
 	target.apply_status_effect(/datum/status_effect/buff/matthios_restful_sleep)
 	qdel(src)
