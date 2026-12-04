@@ -166,8 +166,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 //Admin dismember - bypasses armor checks but otherwise functions like normal dismember
@@ -289,8 +289,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 /obj/item/bodypart/chest/dismember(dam_type = BRUTE, bclass = BCLASS_CUT, mob/living/user, zone_precise = src.body_zone, damage = 0, vorpal = FALSE)
