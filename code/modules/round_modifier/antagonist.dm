@@ -73,8 +73,8 @@
 /datum/round_modifier/vampirelord
 	name = "Vampyre Lord"
 	desc = "Hail! Hail! Kneel before the bastard tyrant!"
-	cost = 8
-	weight = 5
+	cost = 5
+	weight = 10
 	min_chaos = 3
 	villain_events = list(/datum/round_event_control/antagonist/solo/vampires)
 
@@ -103,9 +103,9 @@
 /datum/round_modifier/zizocult
 	name = "Cultists"
 	desc = "Vile heretics steal the power of gods!"
-	cost = 8
+	cost = 5
 	min_chaos = 2
-	weight = 5
+	weight = 10
 	incompatible = list(/datum/round_modifier/high_bandits, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
 
