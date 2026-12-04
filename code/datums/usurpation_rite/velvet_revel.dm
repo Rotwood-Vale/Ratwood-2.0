@@ -33,7 +33,13 @@
 		"and the bedchamber doors of the keep are rarely closed. " + \
 		"But Baotha knows better than any what follows a feast. " + \
 		"Every revel ends, every lover leaves, and the ache always returns. " + \
-		"It will never be enough. It was never meant to be."
+		"It will never be enough. It was never meant to be." + \
+		"\n\n" + \
+		"And this revel will end sooner than most. The Vale is a fief of Ferentia, " + \
+		"and twenty years ago Queen Alexia the Righteous burned her own father on a cross " + \
+		"for falling to a Baothan succubus. " + \
+		"She will not be gentler with a vassal's court. " + \
+		"In Kingsfield, the pyres are already being built."
 
 /// Any follower of Baotha may invoke.
 /datum/usurpation_rite/velvet_revel/can_invoke(mob/living/carbon/human/user)

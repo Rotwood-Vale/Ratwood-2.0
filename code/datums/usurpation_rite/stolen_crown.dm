@@ -31,7 +31,11 @@
 		"The free men now sit where the nobility once did, and the coffers of the keep feed the idol of Matthios. " + \
 		"Some say the Manyfaced One laughed to see a thief upon the throne. " + \
 		"But a crown taken by hand can be taken again, " + \
-		"and there is no honor among thieves."
+		"and there is no honor among thieves." + \
+		"\n\n" + \
+		"Worse for the thief, the Vale is a fief of Ferentia, and its true crown sits on Queen Alexia's head, not theirs. " + \
+		"The Queen the Righteous has hanged highwaymen for far less than stealing one of her vassals' thrones. " + \
+		"From Kingsfield, a noose and an army are already on the road."
 	/// The crown being watched; the rite fails the instant it leaves the invoker.
 	var/obj/item/watched_crown
 	/// Guards against failing more than once from a burst of crown movements.

@@ -29,13 +29,14 @@
 		"Is this truly Astrata's will? To mix temporal and spiritual power in one ruler? " + \
 		"The Sun Goddess is silent, or perhaps she has acquiesced to this new order." + \
 		"\n\n" + \
-		"To the west, the smoke of a signal fire rises. " + \
-		"Through this takeover, the Church has broken the balance of power that kept the realm sovereign. " + \
-		"The Ten, the faith of the majority. Psydon, the faith of a minority. " + \
-		"Each tolerated the other and kept each other in check. " + \
-		"The ruler may believe themselves sovereign, " + \
-		"but Otava believes Grenzelhoft have won a battle, and will not let them win the war. " + \
-		"War is coming."
+		"But the Vale is a fief of Ferentia, and its Queen is as devout an Astratan as any priest. " + \
+		"In Kingsfield, Queen Alexia the Righteous is torn. " + \
+		"Her faith tells her that Astrata's servants have restored order where her vassal could not. " + \
+		"Her crown tells her that a priest has taken a throne that was hers to grant. " + \
+		"The Holy See of Grenzelhoft will press her to bless the new reign, " + \
+		"and Otava will watch a Tennite Church grow bolder with every throne it takes. " + \
+		"The new ruler may believe themselves answerable only to Astrata. " + \
+		"The Queen, who kneels to the same goddess, will decide whether that is piety, or pride."
 
 /// Any member of the Church of the Ten with a divine patron. No outlaws or undead.
 /datum/usurpation_rite/sacred_supercession/can_invoke(mob/living/carbon/human/user)

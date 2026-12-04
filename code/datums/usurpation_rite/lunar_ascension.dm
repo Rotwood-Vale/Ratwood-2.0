@@ -5,16 +5,18 @@
 
  * Design intent: Makes the university a threat and give mage a unique path to usurp the throne without nobility. It requires six mages total (The invoker + 5 more to assent). So technically a full house university plus one can initiate a coup but good luck holding it. Its  existence and implicit threat may lend some weight to displeasing the university, and perhaps encourage in town conflict over magical law as couping to declare a magocracy is now a theoretical possibility in response to excessive restrictions on magic, especially with outsider / adventurer mage help.
 
+ * Noc is also the god of Knowledge, so scholars with Master-level Reading or higher may assent alongside mages.
+
  * Accessible to outlaws and undead, technically.
  
  */
 /datum/usurpation_rite/lunar_ascension
 	name = "Rite of Lunar Ascension"
-	desc = "The rule of the ignorant must end! Only those who are truly enlightened in the way of the arcyne arts shall rule!"
+	desc = "The rule of the ignorant must end! Only those truly enlightened, in the arcyne arts and in learning, shall rule!"
 	explanation = {"<p>A mage of sufficient power may claim the throne through appeal to arcane powers, overthrowing the old ways of divine kingship.</p>\
 <p><b>Who may invoke:</b> Any mage with Apprentice-level Arcyne Training (The trait) or higher.</p>\
-<p><b>How it works:</b> Mages trained in the Arcyne arts must gather near the throne and speak the words 'I assent' to support your claim. Any level of Arcyne Training is sufficient to assent.</p>\
-<p><b>Completion condition:</b> <b>5</b> mages must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>How it works:</b> Mages trained in the Arcyne arts, and scholars with Master-level Reading or higher, must gather near the throne and speak the words 'I assent' to support your claim. Any level of Arcyne Training, or Master-level Reading, is sufficient to assent.</p>\
+<p><b>Completion condition:</b> <b>5</b> mages or scholars must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Realm type if successful:</b> Magocracy, ruled by an Archmagos.</p>"}
 	new_ruler_title = "Archmagos"
 	new_ruler_title_f = "Archmagos"
@@ -22,10 +24,13 @@
 	new_realm_type_short = "Magocracy"
 	roundend_epilogue = "For the first time in centuries, " + \
 		"an Archmagos rules openly without the assent of Astrata or the pretensions of wealth. " + \
-		"They say their rule is enlightened, but foreign rulers only see the vestige of the Celestial Empire. " + \
-		"Hubris, heresy. " + \
+		"They say their rule is enlightened, but the pious only see hubris, and heresy. " + \
 		"Will the rule of mages bring about a new golden age, " + \
-		"or will it be a brief, shining moment before the realm burns in arcane fire?"
+		"or will it be a brief, shining moment before the realm burns in arcane fire?" + \
+		"\n\n" + \
+		"The Vale is a fief of Ferentia, and its Queen has burned heretics before, her own father among them. " + \
+		"Queen Alexia the Righteous keeps magicians of her own, and knows exactly what one can do. " + \
+		"She will not long abide an Archmagos on a throne that answers to her."
 
 /// Any mage with T2+ arcyne training can invoke, no noble blood required.
 /datum/usurpation_rite/lunar_ascension/can_invoke(mob/living/carbon/human/user)
@@ -36,13 +41,13 @@
 	return TRUE
 
 /datum/usurpation_rite/lunar_ascension/on_gathering_started()
-	to_chat(invoker, span_notice("The rite has begun. Those trained in the arcyne arts must now speak 'I assent' near the throne. You require [LUNAR_REQUIRED_MAGES] mage voice(s) within [RITE_GATHERING_DURATION / (1 MINUTES)] minutes. Alternatively, the current ruler may say 'I abdicate' near the throne to yield."))
+	to_chat(invoker, span_notice("The rite has begun. Those trained in the arcyne arts, and scholars with Master-level Reading or higher, must now speak 'I assent' near the throne. You require [LUNAR_REQUIRED_MAGES] voice(s) within [RITE_GATHERING_DURATION / (1 MINUTES)] minutes. Alternatively, the current ruler may say 'I abdicate' near the throne to yield."))
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(on_gathering_timeout)), RITE_GATHERING_DURATION, TIMER_STOPPABLE)
 
 /datum/usurpation_rite/lunar_ascension/on_gathering_timeout()
-	fail("The mages of the realm did not grant sufficient assent.")
+	fail("The mages and scholars of the realm did not grant sufficient assent.")
 
-/// Override: mages assent, not nobles. Check arcyne training instead of TRAIT_NOBLE.
+/// Override: mages and scholars assent, not nobles. Any arcyne training, or Master-level Reading, qualifies.
 /datum/usurpation_rite/lunar_ascension/try_assent(mob/living/carbon/human/mage)
 	if(stage != RITE_STAGE_GATHERING)
 		return FALSE
@@ -53,8 +58,8 @@
 	if(mage == invoker)
 		to_chat(mage, span_warning("You cannot assent to your own claim."))
 		return FALSE
-	if(get_user_spell_tier(mage) < 1)
-		to_chat(mage, span_warning("Only those trained in the Arcyne arts may speak assent to this rite."))
+	if(get_user_spell_tier(mage) < 1 && mage.get_skill_level(/datum/skill/misc/reading) < SKILL_LEVEL_MASTER)
+		to_chat(mage, span_warning("Only those trained in the Arcyne arts, or scholars of Master-level learning, may speak assent to this rite."))
 		return FALSE
 	if(assenters[mage])
 		to_chat(mage, span_warning("You have already spoken your assent."))
@@ -79,12 +84,12 @@
 /datum/usurpation_rite/lunar_ascension/on_contesting_started()
 	priority_announce( \
 		"[invoker.real_name] has invoked the Rite of Lunar Ascension!\n\n" + \
-		"In the name of Noc, God of Magic, a claim is made upon the throne of [SSticker.realm_name], to bring enlightened rule to the realm.\n\n" + \
-		"A Council of Magos has affirmed this claim.\n\n" + \
+		"In the name of Noc, God of Knowledge and Magic, a claim is made upon the throne of [SSticker.realm_name], to bring enlightened rule to the realm.\n\n" + \
+		"A Council of Magos and Scholars has affirmed this claim.\n\n" + \
 		"The Moon's judgment shall fall in [RITE_CONTEST_DURATION / (1 MINUTES)] minutes, unless the claim is extinguished.",
 		"Rite of Lunar Ascension", \
 		sound_contesting)
-	to_chat(invoker, span_notice("The mages have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
+	to_chat(invoker, span_notice("The learned have spoken. The realm has been alerted. Stay near the throne for [RITE_CONTEST_DURATION / (1 MINUTES)] minutes and the succession is yours. You may move freely, but do not stray too far."))
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(complete)), RITE_CONTEST_DURATION, TIMER_STOPPABLE)
 
 /datum/usurpation_rite/lunar_ascension/on_complete()
@@ -93,7 +98,7 @@
 	..()
 	priority_announce( \
 		"Noc granted us the arcyne arts so humen may seize their own destiny.\n\n" + \
-		"A Council of Magos, under Noc's watchful gaze, declares [invoker.real_name] the rightful [SSticker.rulertype] of [SSticker.realm_name], establishing a rule of true enlightenment.\n\n" + \
+		"A Council of Magos and Scholars, under Noc's watchful gaze, declares [invoker.real_name] the rightful [SSticker.rulertype] of [SSticker.realm_name], establishing a rule of true enlightenment.\n\n" + \
 		"[old_ruler_name], unable to contest this succession, has been found wanting in wisdom, " + \
 		"and their claim to rulership fades like starlight at dawn.\n\n" + \
 		"Long live [invoker.real_name], [SSticker.rulertype] of [SSticker.realm_name]!", \
@@ -114,15 +119,15 @@
 /datum/usurpation_rite/lunar_ascension/get_status_text()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "The Rite of Lunar Ascension is underway. [length(assenters)]/[LUNAR_REQUIRED_MAGES] mages have spoken their assent."
+			return "The Rite of Lunar Ascension is underway. [length(assenters)]/[LUNAR_REQUIRED_MAGES] mages and scholars have spoken their assent."
 		if(RITE_STAGE_CONTESTING)
-			return "The Council of Magos has affirmed [invoker?.real_name]'s claim. The moon's judgment approaches."
+			return "The Council of Magos and Scholars has affirmed [invoker?.real_name]'s claim. The moon's judgment approaches."
 	return null
 
 /datum/usurpation_rite/lunar_ascension/get_periodic_announcement()
 	switch(stage)
 		if(RITE_STAGE_GATHERING)
-			return "[invoker?.real_name] claims the throne by Noc's wisdom. Mages, speak your assent, or stop them. ([length(assenters)]/[LUNAR_REQUIRED_MAGES] voices)"
+			return "[invoker?.real_name] claims the throne by Noc's wisdom. Mages and scholars, speak your assent, or stop them. ([length(assenters)]/[LUNAR_REQUIRED_MAGES] voices)"
 		if(RITE_STAGE_CONTESTING)
 			var/remaining = ""
 			if(contest_time_remaining > 0)
@@ -131,5 +136,5 @@
 				remaining = "[round(left / (1 SECONDS))] seconds"
 			else
 				remaining = "moments"
-			return "The Council of Magos has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
+			return "The Council of Magos and Scholars has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null

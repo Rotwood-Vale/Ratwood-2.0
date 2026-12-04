@@ -26,7 +26,11 @@
 		"who won the throne through conquest and bled to keep it. " + \
 		"But will this new Grand Master be able to defend the realm against its enemies, " + \
 		"both foreign and domestic? " + \
-		"Only time will tell if their rule will be marked by glory, tyranny or obscurity."
+		"Only time will tell if their rule will be marked by glory, tyranny or obscurity." + \
+		"\n\n" + \
+		"The Vale is a fief of Ferentia, and its garrison was sworn to the Queen long before it was sworn to the Grand Master. " + \
+		"Queen Alexia the Righteous rose to power by rebellion herself, and she knows the scent of it. " + \
+		"In Kingsfield, her own knights are already sharpening their swords."
 
 /// Retinue and senior garrison can invoke. No outlaws or undead.
 /datum/usurpation_rite/martial_supercession/can_invoke(mob/living/carbon/human/user)

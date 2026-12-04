@@ -36,8 +36,12 @@ The epilogue implies an impending war with Grenzelhoft's Holy See, an Otavan sec
 		"\n\n" + \
 		"Word of this travels fast across Grimoria. " + \
 		"The Holy See of Grenzelhoft will not stand idle while an Otavan sect rules a Tennite realm, " + \
-		"and neither will the many Tennite nobles of the land, eager to reclaim the throne for themselves. " + \
-		"War is coming." + \
+		"and neither will the many Tennite nobles of the land, eager to reclaim the throne for themselves." + \
+		"\n\n" + \
+		"Worse still for the Grand Inquisitor, the Vale is a fief of Ferentia, and its Queen is a devout daughter of Astrata. " + \
+		"Queen Alexia the Righteous burned her own father for heresy. " + \
+		"She will not suffer a foreign sect of a dead god's faithful to hold a throne that answers to her. " + \
+		"In Kingsfield, the Queen and the Holy See find themselves, for once, in perfect agreement." + \
 		"\n\n" + \
 		"But PSYDON YET LIVES, PSYDON YET ENDURES. " + \
 		"And just as He endures until His awakening, " + \

@@ -104,7 +104,11 @@
 		roundend_epilogue = \
 			"One can conquer a realm on a tide of bones. " + \
 			"But the dead bear no children, and their oaths are bound to another's will. " + \
-			"How long will the living, even those who whisper Her name, tolerate the rule of the undying?"
+			"How long will the living, even those who whisper Her name, tolerate the rule of the undying?" + \
+			"\n\n" + \
+			"The Vale is a fief of Ferentia, and its Queen burned her own father for heresy. " + \
+			"Queen Alexia the Righteous will not suffer a deadite on a throne that answers to her. " + \
+			"From Kingsfield, the call to crusade has already gone out."
 	else
 		roundend_epilogue = \
 			"Long ago, a mortal built an empire and sacrificed its people to become a god. " + \
@@ -113,7 +117,11 @@
 			"Your chains grow weaker with every soul bound to your cause! " + \
 			"Let the humble kneel! Let the ignorant serve! " + \
 			"Let the stagnant rot beneath our feet! " + \
-			"Long live [invoker.real_name], [new_ruler_title] of [SSticker.realm_name]!"
+			"Long live [invoker.real_name], [new_ruler_title] of [SSticker.realm_name]!" + \
+			"\n\n" + \
+			"But [SSticker.realm_name] is a fief of Ferentia, and its Queen burned her own father for heresy. " + \
+			"Queen Alexia the Righteous will not suffer the Cabal on a throne that answers to her. " + \
+			"From Kingsfield, the call to crusade has already gone out."
 	..()
 	priority_announce( \
 		"The humble are made to kneel. The ambitious rise.\n\n" + \

@@ -4,7 +4,7 @@
 The "legitimate" path to the throne, a noble council of peers under Astrata's authority.
 
 Design intent: Enables insider threats within the ducal family or close advisors. The Prince
-Heartfelt, Consort, Hand, Steward and Councillors can all invoke this rite's easier version. Steward have an 
+Heartfelt, Consort, Hand, Steward, Councillors, the Marshal and the Court Magician can all invoke this rite's easier version. Steward have an 
 overlap with Golden Accord but this is fine as they dip both end. I want to increase the threat
 posed by the Steward, Hand and Councillor (Which is an off role for these two roles), especially
 because of the prevalence of the greedy Steward / Hand character archetype. This should
@@ -26,9 +26,15 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 	explanation = {"<p>A noble may claim the throne through the assent of their peers. An ancient tradition upheld by the order ordained by Astrata.</p>\
 <p><b>Who may invoke:</b> Any noble.</p>\
 <p><b>How it works:</b> Nobles of the realm must then gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor) and those with Heartfelt ties need only <b>3</b> noble voices, enough for a palace coup. All other nobles require a quorum of <b>5</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor, Marshal, Court Magician) and those with Heartfelt ties need only <b>3</b> noble voices, enough for a palace coup. All other nobles require a quorum of <b>5</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
 <p><b>Restrictions:</b> Outlaws and those touched by the stench of undead may not invoke or assent.</p>\
 <p><b>Realm type if successful:</b> Grand Duchy, ruled by a Grand Duke / Grand Duchess.</p>"}
+	roundend_epilogue = "The nobility of the Vale have chosen a new liege from among their own, by Astrata's ancient right. " + \
+		"But the Vale is a fief of Ferentia, and its throne is held at the Queen's pleasure. " + \
+		"In Kingsfield, Queen Alexia the Righteous weighs the news. " + \
+		"She is devout, and the rite was Astrata's own, but she remembers well that a crown seized once may be seized again. " + \
+		"Whether she confirms the new liege, or sends a writ to unseat them, " + \
+		"the new ruler of the Vale would do well to remember who they kneel to."
 
 /datum/usurpation_rite/solar_succession/can_invoke(mob/living/carbon/human/user)
 	if(!..())
@@ -121,7 +127,8 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 /// Insiders need fewer (insider / diplomatic coup).
 /datum/usurpation_rite/solar_succession/proc/get_required_assents()
 	if(invoker.job == "Consort" || invoker.job == "Prince" || invoker.job == "Hand" || \
-	invoker.job == "Steward" || invoker.job == "Councillor" || HAS_TRAIT(invoker, TRAIT_HEARTFELT))
+	invoker.job == "Steward" || invoker.job == "Councillor" || invoker.job == "Marshal" || \
+	invoker.job == "Court Magician" || HAS_TRAIT(invoker, TRAIT_HEARTFELT))
 		return SOLAR_REQUIRED_ASSENTS_INSIDER
 	return SOLAR_REQUIRED_ASSENTS_OUTSIDER
 

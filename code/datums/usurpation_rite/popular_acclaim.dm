@@ -28,10 +28,15 @@ The dead has no voice in this. The world is not progressive enough for that.
 	roundend_epilogue = "The people have spoken, and the old order has crumbled. " + \
 		"The realm is ruled by the people, for the people! " + \
 		"The voice of the people is the voice of the gods! " + \
-		"Foreign rulers may claim this to be a Matthiosite plot, " + \
+		"The nobility may claim this to be a Matthiosite plot, " + \
 		"but the people know the truth, " + \
 		"that power belongs to those who have the courage to seize it, " + \
-		"and the people to support it!"
+		"and the people to support it!" + \
+		"\n\n" + \
+		"But the Vale is a fief of Ferentia, and the Queen did not ask the people's opinion. " + \
+		"In Kingsfield, Queen Alexia the Righteous reads of a Tribune where her vassal once sat, and her face does not move. " + \
+		"Ferentia's grain, Ferentia's roads and Ferentia's knights all run through her demesne. " + \
+		"The people have spoken. Soon, the Crown will answer."
 
 /// Bandits, outlaws (including outlawed nobles), peasants, or sidefolk can invoke. No undead.
 /datum/usurpation_rite/popular_acclaim/can_invoke(mob/living/carbon/human/user)

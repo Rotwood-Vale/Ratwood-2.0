@@ -27,9 +27,14 @@
 		"The old order has been overthrown, replaced by a democratic, prosperous republic, " + \
 		"where only worthy burghers with coin earned by their own merit can claim the throne, " + \
 		"elected by a Council of their peers. " + \
-		"Foreign rulers whisper of heresy, of Matthiosite plots, " + \
-		"but the people know the truth, " + \
-		"that power belongs to those who bring prosperity to the realm!"
+		"Whispers of heresy, of Matthiosite plots, follow the Chancellor everywhere, " + \
+		"but the burghers know the truth, " + \
+		"that power belongs to those who bring prosperity to the realm!" + \
+		"\n\n" + \
+		"Yet the Vale is a fief of Ferentia, and a fief cannot vote itself free of its Queen. " + \
+		"In Kingsfield, Queen Alexia the Righteous has not yet decided whether this is rebellion. " + \
+		"Coin speaks loudly in her court, and a Vale that pays its tithe on time is a Vale she can tolerate. " + \
+		"For now."
 
 /// Steward, Merchant, Guildmaster, or Bathmaster with 200+ mammon. No outlaws or undead.
 /datum/usurpation_rite/golden_accord/can_invoke(mob/living/carbon/human/user)
