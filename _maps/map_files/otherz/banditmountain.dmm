@@ -36,10 +36,6 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/banditcamp)
-"aC" = (
-/obj/item/roguegem/random,
-/turf/closed/void,
-/area/rogue)
 "aI" = (
 /obj/structure/fluff/brigand_standard,
 /turf/open/floor/rogue/grasscold,
@@ -224,7 +220,9 @@
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/banditcamp)
 "dK" = (
-/obj/item/gun/ballistic/firearm/arquebus,
+/obj/structure/fluff/psycross/matthios/decorated{
+	pixel_y = -24
+	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp/hoard)
 "dL" = (
@@ -681,11 +679,6 @@
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
-"iR" = (
-/obj/effect/decal/remains/human,
-/obj/item/clothing/head/roguetown/nyle/consortcrown,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
 "iS" = (
 /obj/structure/fluff/walldeco/chains{
 	pixel_x = 15
@@ -815,6 +808,10 @@
 /obj/structure/fluff/railing/wood/west,
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
+"kF" = (
+/obj/structure/ritualcircle/matthios,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp/hoard)
 "kS" = (
 /obj/structure/roguemachine/scomm/receive_only/l,
 /turf/open/floor/rogue/cobble,
@@ -1406,9 +1403,6 @@
 	first_time_text = "Murder Pass";
 	name = "Bandit Woods"
 	})
-"te" = (
-/turf/closed/mineral/random/rogue/boglava/med,
-/area/rogue)
 "th" = (
 /obj/structure/closet/crate/chest/gold,
 /turf/open/floor/rogue/hexstone,
@@ -1475,6 +1469,10 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
+"tx" = (
+/obj/structure/barricade/mineshaft,
+/turf/closed/mineral/random/rogue/boglava/med,
+/area/rogue/under/cave)
 "tF" = (
 /obj/structure/fluff/railing/border/north{
 	pixel_x = -6
@@ -1671,9 +1669,6 @@
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
-"wh" = (
-/turf/closed/mineral/random/rogue/boglava/high,
-/area/rogue)
 "wk" = (
 /obj/structure/bearpelt{
 	pixel_y = -21;
@@ -2248,9 +2243,6 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"Et" = (
-/turf/closed/mineral/random/rogue/boglava,
-/area/rogue)
 "EC" = (
 /obj/structure/table/finestone,
 /turf/open/floor/rogue/hexstone,
@@ -2292,10 +2284,6 @@
 	first_time_text = "Murder Pass";
 	name = "Bandit Woods"
 	})
-"Fk" = (
-/obj/item/roguecoin/gold/pile,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
 "Fl" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/outdoors/banditcamp)
@@ -2411,6 +2399,10 @@
 	},
 /turf/open/floor/rogue/blocks/paving,
 /area/rogue/indoors/banditcamp)
+"GV" = (
+/obj/structure/barricade/mineshaft,
+/turf/closed/mineral/random/rogue/boglava/high,
+/area/rogue/under/cave)
 "GX" = (
 /obj/structure/fluff/walldeco/chains{
 	pixel_x = 2
@@ -2821,10 +2813,6 @@
 /obj/item/bedroll,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/banditcamp)
-"Ml" = (
-/obj/item/lockpick/goldpin,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
 "Mm" = (
 /turf/open/floor/carpet/purple,
 /area/rogue/indoors/banditcamp)
@@ -3386,6 +3374,10 @@
 	},
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/banditcamp)
+"SG" = (
+/obj/structure/barricade/mineshaft,
+/turf/closed/mineral/random/rogue/boglava,
+/area/rogue/under/cave)
 "SL" = (
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/herringbone,
@@ -3438,6 +3430,10 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "Uc" = (
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp/hoard)
+"UA" = (
+/obj/effect/decal/remains/human,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp/hoard)
 "UB" = (
@@ -5883,40 +5879,40 @@ Oz
 Oz
 Oz
 Oz
+GV
 Oz
 Oz
 Oz
-Oz
-Oz
+GV
 Oz
 Oz
 QI
 QI
-QI
+tx
 QI
 QI
 kg
+tx
 QI
 QI
 QI
 QI
 QI
+Oz
+Oz
+GV
+Oz
+Oz
+Oz
+Oz
+Oz
+GV
+Oz
+QI
 QI
 Oz
 Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-Oz
-Oz
-Oz
+GV
 Oz
 Oz
 Oz
@@ -6183,7 +6179,7 @@ QI
 QI
 QI
 QI
-QI
+tx
 QI
 QI
 QI
@@ -6239,44 +6235,44 @@ AE
 AE
 he
 QI
+GV
 Oz
 Oz
 Oz
+GV
 Oz
 Oz
-Oz
-Oz
+QI
+tx
 QI
 QI
 QI
 QI
-QI
-QI
-QI
+tx
 QI
 Ra
 LD
 Ra
 Ra
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
+tx
 QI
 QI
 Oz
 Oz
 Oz
+GV
+Oz
+Oz
+Oz
+QI
+QI
+tx
+QI
+QI
+QI
+Oz
+Oz
+GV
 Oz
 Oz
 Oz
@@ -6468,7 +6464,7 @@ Oz
 Oz
 QI
 QI
-Ra
+SG
 LD
 LD
 pm
@@ -6540,7 +6536,7 @@ Oz
 Oz
 Oz
 QI
-Ra
+SG
 aK
 LD
 pm
@@ -6690,25 +6686,25 @@ aK
 LD
 aK
 LD
-Ra
+SG
 QI
 QI
 QI
 Oz
 Oz
+GV
 Oz
 Oz
 Oz
 Oz
 Oz
+GV
 Oz
 Oz
 Oz
 Oz
 Oz
-Oz
-Oz
-Oz
+GV
 Oz
 Oz
 Oz
@@ -6743,23 +6739,23 @@ AE
 AE
 he
 QI
+tx
+QI
+Oz
+Oz
+GV
+Oz
+Oz
+Oz
+GV
+Oz
+Oz
+Oz
+QI
+tx
 QI
 QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
+LD
 Ra
 Ra
 Ra
@@ -6831,7 +6827,7 @@ QI
 QI
 QI
 QI
-QI
+tx
 QI
 QI
 QI
@@ -7107,20 +7103,20 @@ he
 he
 QI
 QI
+tx
 QI
 QI
 QI
-QI
-QI
+tx
 QI
 kg
 QI
 QI
-Oz
+GV
 Oz
 Oz
 QI
-QI
+tx
 QI
 he
 he
@@ -7247,7 +7243,7 @@ AE
 AE
 AE
 AE
-Et
+AE
 AE
 AE
 AE
@@ -7318,9 +7314,9 @@ AE
 (49,1,1) = {"
 AE
 AE
-te
-wh
-aC
+AE
+AE
+AE
 AE
 AE
 AE
@@ -8906,7 +8902,7 @@ he
 he
 Fo
 Uc
-Fk
+Uc
 ky
 ky
 LM
@@ -8976,7 +8972,7 @@ AE
 AE
 he
 Uc
-iR
+UA
 Uc
 Uc
 Fo
@@ -9051,7 +9047,7 @@ th
 Uc
 Uc
 Uc
-Fk
+Uc
 ky
 xB
 gG
@@ -9121,7 +9117,7 @@ AE
 he
 dK
 Uc
-Uc
+kF
 Uc
 Uc
 ky
@@ -9263,10 +9259,10 @@ AE
 (26,1,2) = {"
 AE
 he
-Fk
-Ml
 Uc
 Uc
+Uc
+UA
 Fo
 ky
 cR
@@ -9337,7 +9333,7 @@ AE
 he
 he
 Fo
-Fk
+Uc
 Uc
 ky
 ky
