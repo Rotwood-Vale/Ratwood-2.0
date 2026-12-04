@@ -388,6 +388,10 @@ GLOBAL_LIST_EMPTY(head_bounties)
 #define BOUNTY_MIN_NEW 100
 /// Most one faction's bounty on one target can total.
 #define BOUNTY_MAX_TOTAL 1000
+/// Bounties above this get the tier 2 collar debuff.
+#define CASTIFICO_TIER2_ABOVE 250
+/// Bounties above this get the tier 3 collar debuff.
+#define CASTIFICO_TIER3_ABOVE 400
 /// Bounties above this pacify the collared target instead of weakening them.
 #define CASTIFICO_PACIFY_ABOVE 500
 

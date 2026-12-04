@@ -21,7 +21,13 @@ import {
   titleStyle,
 } from './common/parchment';
 
-type BountyFaction = 'crown' | 'church' | 'inquisition';
+// A BOUNTY_FACTION_* id. The server sends the factions and their labels.
+type BountyFaction = string;
+
+type FactionTab = {
+  id: BountyFaction;
+  label: string;
+};
 
 type BountyEntry = {
   ref: string;
@@ -41,6 +47,7 @@ type BountyEntry = {
 
 type Data = {
   bounties: BountyEntry[];
+  factions: FactionTab[];
   can_manage: BooleanLike;
   manage_faction: BountyFaction | '';
   min_new: number;
@@ -49,12 +56,6 @@ type Data = {
   balance: number;
   has_account: BooleanLike;
 };
-
-const FACTION_TABS: { id: BountyFaction; label: string }[] = [
-  { id: 'crown', label: 'The Crown' },
-  { id: 'church', label: 'The Church' },
-  { id: 'inquisition', label: 'The Inquisition' },
-];
 
 const describe = (bounty: BountyEntry) => {
   const parts = [
@@ -71,9 +72,9 @@ const describe = (bounty: BountyEntry) => {
 
 export const Bounty = () => {
   const { act, data } = useBackend<Data>();
-  const { bounties, min_new, max_total } = data;
+  const { bounties, factions, min_new, max_total } = data;
   const [faction, setFaction] = useState<BountyFaction>(
-    data.manage_faction || 'crown',
+    data.manage_faction || factions[0]?.id || '',
   );
   const [target, setTarget] = useState('');
   const [amount, setAmount] = useState(String(min_new));
@@ -113,7 +114,7 @@ export const Bounty = () => {
           <div style={titleStyle}>Wanted by the Excidium</div>
           <div style={rulerStyle} />
           <div style={tabBarStyle}>
-            {FACTION_TABS.map((tab) => (
+            {factions.map((tab) => (
               <button
                 type="button"
                 key={tab.id}
@@ -237,7 +238,7 @@ export const Bounty = () => {
                 }}
               >
                 Create a bounty on behalf of{' '}
-                {FACTION_TABS.find((tab) => tab.id === faction)?.label}
+                {factions.find((tab) => tab.id === faction)?.label}
               </div>
               <div
                 style={{

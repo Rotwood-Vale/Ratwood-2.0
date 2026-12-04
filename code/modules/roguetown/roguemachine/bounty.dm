@@ -75,10 +75,7 @@
 	return GLOB.human_adjacent_state
 
 /obj/structure/roguemachine/bounty/ui_interact(mob/user, datum/tgui/ui)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "Bounty", "Active Bounties")
-		ui.open()
+	open_bounty_ui(src, user, ui)
 
 /obj/structure/roguemachine/bounty/ui_data(mob/user)
 	return get_bounty_tgui_data(user, TRUE)
@@ -87,7 +84,14 @@
 	. = ..()
 	if(.)
 		return
-	return handle_bounty_ui_action(src, action, params, usr)
+	return handle_bounty_ui_action(action, params, usr)
+
+/// Opens or refreshes the Bounty TGUI for any of its hosts (the Excidium and the bounty scroll).
+/proc/open_bounty_ui(datum/host, mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, host, ui)
+	if(!ui)
+		ui = new(user, host, "Bounty", "Active Bounties")
+		ui.open()
 
 /// Data for the Bounty TGUI. Hidden-identity bounties never send the target's name.
 /proc/get_bounty_tgui_data(mob/user, can_manage)
@@ -112,6 +116,11 @@
 			"voice" = saved_bounty.visibility == BOUNTY_OBSCURE ? "" : saved_bounty.target_voice_prefix,
 		))
 	data["bounties"] = bounties
+	var/list/factions = list()
+	for(var/id in GLOB.bounty_factions)
+		var/datum/bounty_faction/listed_faction = GLOB.bounty_factions[id]
+		factions += list(list("id" = id, "label" = listed_faction.name))
+	data["factions"] = factions
 	var/faction = can_manage ? get_bounty_faction_for_user(user) : null
 	data["can_manage"] = !!faction
 	data["manage_faction"] = faction || ""
@@ -120,83 +129,24 @@
 	var/list/known_targets = list()
 	data["balance"] = 0
 	data["has_account"] = FALSE
-	if(faction && ishuman(user))
+	if(faction)
 		var/mob/living/carbon/human/H = user
-		if(length(H.mind?.known_people))
-			for(var/mob/living/carbon/human/known_person in GLOB.human_list)
-				if(known_person.real_name in H.mind.known_people)
-					known_targets |= known_person.real_name
+		for(var/target_name in get_known_bounty_targets(H))
+			known_targets += target_name
 		data["has_account"] = SStreasury.has_account(H)
 		if(data["has_account"])
 			data["balance"] = SStreasury.get_balance(H)
 	data["known_targets"] = known_targets
 	return data
 
-/// The faction this person may manage bounties for, or null.
-/proc/get_bounty_faction_for_user(mob/user)
-	if(!ishuman(user))
-		return null
-	if(user == SSticker.rulermob || user == SSticker.regentmob)
-		return BOUNTY_FACTION_CROWN
-	switch(user.job)
-		if("Marshal", "Hand", "Knight Captain", "Steward")
-			return BOUNTY_FACTION_CROWN
-		if("Bishop", "Martyr")
-			return BOUNTY_FACTION_CHURCH
-		if("Templar")
-			if(!bounty_faction_has_primary_leader(list("Bishop", "Martyr")))
-				return BOUNTY_FACTION_CHURCH
-		if("Inquisitor", "Absolver")
-			return BOUNTY_FACTION_INQUISITION
-		if("Orthodoxist")
-			if(!bounty_faction_has_primary_leader(list("Inquisitor", "Absolver")))
-				return BOUNTY_FACTION_INQUISITION
-	return null
-
-/// Whether someone holding one of these jobs is alive and played right now.
-/proc/bounty_faction_has_primary_leader(list/primary_jobs)
-	for(var/mob/living/carbon/human/leader as anything in GLOB.human_list)
-		if(!(leader.job in primary_jobs))
-			continue
-		if(leader.stat == DEAD || !leader.client)
-			continue
-		return TRUE
-	return FALSE
-
-/// The faction behind a roundstart bounty's employer, or null for anyone else.
-/proc/get_bounty_faction_for_employer(employer)
-	if(!istext(employer))
-		return null
-	if(findtext(employer, "The Justiciary of ") == 1)
-		return BOUNTY_FACTION_CROWN
-	switch(employer)
-		if("The Grenzelhoftian Holy See")
-			return BOUNTY_FACTION_CHURCH
-		if("The Otavan Orthodoxy")
-			return BOUNTY_FACTION_INQUISITION
-	return null
-
-/// Short faction name for the Excidium and announcements.
-/proc/get_bounty_faction_name(faction)
-	switch(faction)
-		if(BOUNTY_FACTION_CROWN)
-			return "The Crown"
-		if(BOUNTY_FACTION_CHURCH)
-			return "The Church"
-		if(BOUNTY_FACTION_INQUISITION)
-			return "The Inquisition"
-	return "an unknown power"
-
-/// The faction's issuing body, as written on wanted posters and collar markings.
-/proc/get_bounty_faction_issuer(faction)
-	switch(faction)
-		if(BOUNTY_FACTION_CROWN)
-			return "the Justiciary of [SSmapping.map_adjustment?.realm_name]"
-		if(BOUNTY_FACTION_CHURCH)
-			return "the Grenzelhoftian Holy See"
-		if(BOUNTY_FACTION_INQUISITION)
-			return "the Otavan Orthodoxy"
-	return "an unknown power"
+/// Real name to mob for every living character this person knows, the people they may post bounties on.
+/proc/get_known_bounty_targets(mob/living/carbon/human/H)
+	. = list()
+	if(!length(H.mind?.known_people))
+		return
+	for(var/mob/living/carbon/human/known_person in GLOB.human_list)
+		if((known_person.real_name in H.mind.known_people) && !.[known_person.real_name])
+			.[known_person.real_name] = known_person
 
 /// The faction's existing bounty on this person, named or hidden.
 /proc/get_bounty_for_target_faction(target_name, faction)
@@ -205,7 +155,7 @@
 			return saved_bounty
 	return null
 
-/proc/handle_bounty_ui_action(atom/movable/source, action, list/params, mob/user)
+/obj/structure/roguemachine/bounty/proc/handle_bounty_ui_action(action, list/params, mob/user)
 	if(!ishuman(user))
 		return FALSE
 	var/mob/living/carbon/human/H = user
@@ -213,21 +163,13 @@
 	if(!faction)
 		to_chat(user, span_warning("You are not authorized to manage bounties."))
 		return TRUE
-	var/faction_name = get_bounty_faction_name(faction)
+	var/faction_name = get_bounty_faction(faction).name
 
 	switch(action)
 		if("set_bounty")
-			var/target_name = params["target"]
-			if(!H.mind || !(target_name in H.mind.known_people))
-				to_chat(user, span_warning("You may only set bounties on people you know."))
-				return TRUE
-			var/mob/living/carbon/human/target
-			for(var/mob/living/carbon/human/known_person in GLOB.human_list)
-				if(known_person.real_name == target_name)
-					target = known_person
-					break
+			var/mob/living/carbon/human/target = get_known_bounty_targets(H)[params["target"]]
 			if(!target)
-				to_chat(user, span_warning("That target is no longer available."))
+				to_chat(user, span_warning("You may only set bounties on people you know."))
 				return TRUE
 
 			var/datum/bounty/existing_bounty = get_bounty_for_target_faction(target.real_name, faction)
@@ -249,20 +191,12 @@
 				to_chat(user, span_warning("A reason is required."))
 				return TRUE
 
-			if(!SStreasury.has_account(H))
-				to_chat(user, span_warning("You have no bank account."))
-				return TRUE
-			if(!SStreasury.burn(SStreasury.get_account(H), amount, "bounty placement - [target.real_name]"))
-				to_chat(user, span_warning("Insufficient funds."))
+			if(!charge_account(H, amount, null, "bounty placement - [target.real_name]"))
 				return TRUE
 
-			var/list/d_list = target.get_mob_descriptors()
-			var/descriptor_height = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
-			var/descriptor_body = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
-			var/descriptor_voice = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-			var/datum/bounty/posted = add_bounty(target.real_name, target.dna.species, target.gender, descriptor_height, descriptor_body, descriptor_voice, amount, reason, H.real_name, faction)
-			playsound(source, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
-			source.say("The Excidium hungers for [target.real_name].")
+			var/datum/bounty/posted = add_bounty(target, amount, reason, H.real_name, faction)
+			playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
+			say("The Excidium hungers for [target.real_name].")
 			if(existing_bounty)
 				scom_announce("[faction_name]'s bounty on [target.real_name] has increased by [amount] mammon to [posted.amount] mammon.")
 			else
@@ -293,13 +227,15 @@
 	return FALSE
 
 /**
- * Posts a bounty, or tops up the faction's existing one on the same person.
+ * Posts a bounty on target, or tops up the faction's existing one on them.
+ * The poster's description (race, height, build, voice) is read from target as they are now.
  *
  * bounty_faction defaults to the faction behind employer_name. A top-up adds to the amount (up to BOUNTY_MAX_TOTAL),
  * appends the reason, and names a hidden-identity target when the new bounty is named.
  * Returns the bounty posted or topped up.
  */
-/proc/add_bounty(target_realname, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, reason, employer_name, bounty_faction = null, unremovable = FALSE, visibility = BOUNTY_NAMED)
+/proc/add_bounty(mob/living/carbon/human/target, amount, reason, employer_name, bounty_faction = null, unremovable = FALSE, visibility = BOUNTY_NAMED)
+	var/target_realname = target.real_name
 	var/resolved_faction = bounty_faction || get_bounty_faction_for_employer(employer_name)
 	var/datum/bounty/existing_bounty = get_bounty_for_target_faction(target_realname, resolved_faction)
 	if(existing_bounty)
@@ -324,33 +260,25 @@
 	new_bounty.employer = employer_name
 	new_bounty.faction = resolved_faction
 	new_bounty.unremovable = unremovable
-	new_bounty.target_race = race
+	var/list/d_list = target.get_mob_descriptors()
+	var/descriptor_height = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
+	var/descriptor_body = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
+	var/descriptor_voice = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
+	new_bounty.target_race = target.dna.species
 	new_bounty.target_height = LOWER_TEXT(descriptor_height)
 	new_bounty.target_body = LOWER_TEXT(descriptor_body)
 	new_bounty.target_body_prefix = LOWER_TEXT("[(descriptor_body == "Average" || descriptor_body == "Athletic") ? "an" : "a"] [descriptor_body]")
 	new_bounty.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty.target_voice_prefix = LOWER_TEXT("[(descriptor_voice == "Ordinary" || descriptor_voice == "Androgynous") ? "an" : "a"] [descriptor_voice]")
-	if(gender == MALE)
+	if(target.gender == MALE)
 		new_bounty.target_body_type = "masculine"
 	else
 		new_bounty.target_body_type = "feminine"
 	compose_bounty_banner(new_bounty)
 	GLOB.head_bounties += new_bounty
-	queue_bounty_portrait(target_realname)
+	// Makes sure the target has a wanted-poster portrait, even if their job isn't in the credits.
+	SScrediticons.queue_wanted_capture(target)
 	return new_bounty
-
-/// Makes sure a bounty target has a wanted-poster portrait, even if their job isn't in the credits.
-/// Bounties only record a name, so a player-controlled match is preferred over an NPC namesake.
-/proc/queue_bounty_portrait(target_realname)
-	var/mob/living/carbon/human/match
-	for(var/mob/living/carbon/human/target in GLOB.human_list)
-		if(target.real_name != target_realname)
-			continue
-		match = target
-		if(target.mind?.key)
-			break
-	if(match)
-		SScrediticons.queue_wanted_capture(match)
 
 /// Rebuilds a bounty's banner (used by the admin bounty list) for its current visibility.
 /proc/compose_bounty_banner(datum/bounty/bounty)
@@ -417,16 +345,7 @@
 	if(choice != "Yes")
 		return
 
-	if(!SStreasury.has_account(user))
-		say("You have no bank account.")
-		return
-
-	if(SStreasury.get_balance(user) < cost)
-		say("Insufficient funds in account. [cost] mammons required.")
-		return
-
-	if(!SStreasury.transfer(SStreasury.get_account(user), SStreasury.discretionary_fund, cost, "bounty scroll fee"))
-		say("The payment could not be processed.")
+	if(!charge_account(user, cost, SStreasury.discretionary_fund, "bounty scroll fee"))
 		return
 
 	new /obj/item/bountyscroll(get_turf(src))
@@ -446,24 +365,7 @@
 	if(choice != "Yes" || !Adjacent(user))
 		return
 
-	if(!SStreasury.has_account(user))
-		say("You have no bank account.")
-		return
-
-	var/datum/fund/user_account = SStreasury.get_account(user)
-	if(SStreasury.get_balance(user) < cost)
-		say("Insufficient funds in account. [cost] mammons required.")
-		return
-	var/paid
-	switch(faction)
-		if(BOUNTY_FACTION_CROWN)
-			paid = SStreasury.transfer(user_account, SStreasury.discretionary_fund, cost, "castifico key fee")
-		if(BOUNTY_FACTION_CHURCH)
-			paid = SStreasury.transfer(user_account, SStreasury.church_fund, cost, "castifico key fee")
-		else
-			paid = SStreasury.burn(user_account, cost, "castifico key fee")
-	if(!paid)
-		say("The payment could not be processed.")
+	if(!charge_account(user, cost, get_bounty_faction(faction).get_fee_fund(), "castifico key fee"))
 		return
 
 	var/obj/item/castifico_key/key = new(get_turf(src))
@@ -471,6 +373,21 @@
 	playsound(src, 'sound/items/scroll_open.ogg', 100, TRUE)
 	visible_message(span_notice("The [src] produces a key of absolution."))
 	say("Your key is ready.")
+
+/// Takes cost from the user's bank account into destination, or burns it with no destination. Says why on failure.
+/obj/structure/roguemachine/bounty/proc/charge_account(mob/living/carbon/human/user, cost, datum/fund/destination, reason)
+	if(!SStreasury.has_account(user))
+		say("You have no bank account.")
+		return FALSE
+	if(SStreasury.get_balance(user) < cost)
+		say("Insufficient funds in account. [cost] mammons required.")
+		return FALSE
+	var/datum/fund/user_account = SStreasury.get_account(user)
+	var/paid = destination ? SStreasury.transfer(user_account, destination, cost, reason) : SStreasury.burn(user_account, cost, reason)
+	if(!paid)
+		say("The payment could not be processed.")
+		return FALSE
+	return TRUE
 
 /// A scroll that shows the Excidium's bounties, kept up to date. Read-only.
 /obj/item/bountyscroll
@@ -511,10 +428,7 @@
 	return GLOB.hold_or_view_state
 
 /obj/item/bountyscroll/ui_interact(mob/user, datum/tgui/ui)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "Bounty", "Active Bounties")
-		ui.open()
+	open_bounty_ui(src, user, ui)
 
 /obj/item/bountyscroll/ui_data(mob/user)
 	return get_bounty_tgui_data(user, FALSE)
@@ -638,7 +552,7 @@
 		. += span_warning("This CASTIFICO is bound to no faction, and claims no bounties.")
 		return
 	. += span_info("Buckle a bounty target to the chair, then right-click to process them.")
-	. += span_info("This CASTIFICO only claims bounties posted by [get_bounty_faction_name(bounty_faction)].")
+	. += span_info("This CASTIFICO only claims bounties posted by [get_bounty_faction(bounty_faction).name].")
 	. += span_info("If they have an active bounty, they will be fitted with a castifico collar whose effects scale with their bounty, and you will receive a reward.")
 	. += span_info("The target can submit or resist. Resisting is fatal.")
 	. += span_info("Outlaws cannot operate this machine.")
@@ -734,7 +648,7 @@
 		var/obj/item/clothing/neck/roguetown/collar/prisoner/prisonmask = new(get_turf(M))
 		prisonmask.issuing_faction = bounty_faction
 		prisonmask.bounty_amount = collar_bounty_amount
-		prisonmask.name = "[bounty_faction] castifico collar"
+		prisonmask.desc += " It bears the markings of [get_bounty_faction(bounty_faction).get_issuer()]."
 		M.equip_to_slot_or_del(prisonmask, SLOT_NECK, TRUE)
 		playsound(src.loc, 'sound/items/beartrap.ogg', 100, TRUE, -1)
 	else
@@ -833,7 +747,7 @@
 
 /obj/item/castifico_key/proc/set_faction(new_faction)
 	faction = new_faction
-	desc = "A key issued by [get_bounty_faction_issuer(faction)], made to unlock castifico collars bearing its markings."
+	desc = "A key issued by [get_bounty_faction(faction).get_issuer()], made to unlock castifico collars bearing its markings."
 
 /obj/item/castifico_key/get_mechanics_examine(mob/user)
 	. = ..()
@@ -841,7 +755,7 @@
 
 /// Mechanics lines describing which collars this key opens.
 /obj/item/castifico_key/proc/unlock_info()
-	return list(span_info("A single-use key for removing castifico collars. Use it on someone wearing a collar issued by [faction ? get_bounty_faction_issuer(faction) : "its faction"]."))
+	return list(span_info("A single-use key for removing castifico collars. Use it on someone wearing a collar issued by [faction ? get_bounty_faction(faction).get_issuer() : "its faction"]."))
 
 /obj/item/castifico_key/proc/can_unlock_collar(obj/item/clothing/neck/roguetown/collar/prisoner/collar)
 	return faction && collar.issuing_faction == faction

@@ -958,28 +958,33 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	set name = "Remove Bounty"
 	if(!holder)
 		return
+	// One entry per bounty: a person can be wanted by several factions (one bounty each), and hidden bounties only have target_hidden.
 	var/list/bounty_list = list()
-
-	for(var/datum/bounty/removable_bounties in GLOB.head_bounties)
-		bounty_list += removable_bounties.target
+	for(var/datum/bounty/removable_bounty as anything in GLOB.head_bounties)
+		var/real_name = removable_bounty.target || removable_bounty.target_hidden
+		var/datum/bounty_faction/faction = get_bounty_faction(removable_bounty.faction)
+		var/entry = "[real_name][removable_bounty.target ? "" : " (hidden)"]: [faction?.name || "no faction"], [removable_bounty.amount] mammon"
+		bounty_list[entry] = removable_bounty
 
 	if(!bounty_list.len)
 		to_chat(src, "There are no active bounties to remove.")
 		return
 
-	var/target_name = input(src, "Whose name shall be struck from the wanted list?", src) as null|anything in bounty_list
-	if(!target_name)
+	var/choice = input(src, "Which bounty shall be struck from the wanted list?", src) as null|anything in bounty_list
+	if(!choice)
 		return
 
-	to_chat(src,"Removing [target_name] from bounty list...")
+	var/datum/bounty/removing_bounty = bounty_list[choice]
+	if(!(removing_bounty in GLOB.head_bounties))
+		to_chat(src, "Error. Bounty no longer active.")
+		return
 
-	for(var/datum/bounty/removing_bounty in GLOB.head_bounties)
-		if(removing_bounty.target == target_name)
-			GLOB.head_bounties -= removing_bounty
-			scom_announce("An unknown force has erased the bounty on [target_name]. The gods are displeased.")
-			message_admins("[ADMIN_LOOKUPFLW(src)] has removed the bounty on [ADMIN_LOOKUPFLW(target_name)]")
-			return
-	to_chat(src, "Error. Bounty no longer active.")
+	var/real_name = removing_bounty.target || removing_bounty.target_hidden
+	var/faction_name = get_bounty_faction(removing_bounty.faction)?.name || "no faction"
+	GLOB.head_bounties -= removing_bounty
+	scom_announce("An unknown force has erased the bounty on [removing_bounty.target || "an unnamed outlaw"]. The gods are displeased.")
+	message_admins("[ADMIN_LOOKUPFLW(src)] has removed [faction_name]'s bounty on [real_name].")
+	log_admin("[key_name(src)] removed [faction_name]'s bounty on [real_name].")
 
 /client/proc/enable_browser_debug()
 	set category = "Debug"

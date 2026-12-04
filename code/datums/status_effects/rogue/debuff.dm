@@ -274,7 +274,7 @@
 	desc = "My heart beats with arrhythmic fright, as an otherworldly chill rolls through my very spirit. Should I perish before it passes, nothing will be able to bring me back."
 	icon_state = "permadeath"
 
-/// Castifico collar debuffs, picked by castifico_debuff_for_bounty(). Bounties over 500 pacify instead.
+/// Castifico collar debuffs, picked by castifico_debuff_for_bounty(). Bounties over CASTIFICO_PACIFY_ABOVE pacify instead.
 /datum/status_effect/debuff/castifico
 	id = "castifico"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/castifico
@@ -297,9 +297,9 @@
 /proc/castifico_debuff_for_bounty(amount)
 	if(amount > CASTIFICO_PACIFY_ABOVE)
 		return null
-	if(amount > 400)
+	if(amount > CASTIFICO_TIER3_ABOVE)
 		return /datum/status_effect/debuff/castifico/tier3
-	if(amount > 250)
+	if(amount > CASTIFICO_TIER2_ABOVE)
 		return /datum/status_effect/debuff/castifico/tier2
 	return /datum/status_effect/debuff/castifico
 
