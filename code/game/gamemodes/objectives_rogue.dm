@@ -13,7 +13,7 @@
 	return SSmapping.retainer.bandit_contribute >= target_amount
 
 /datum/objective/bandit_hoard/update_explanation_text()
-	explanation_text = "[tier_name]: offer [target_amount] mammons' worth of loot to Matthios's idol."
+	explanation_text = "[tier_name]: offer [target_amount] mammons in coin to Matthios's idol."
 
 /datum/objective/bandit_hoard/small
 	tier_name = "Small Haul"

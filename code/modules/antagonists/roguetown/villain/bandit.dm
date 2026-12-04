@@ -13,7 +13,7 @@
 	rogue_enabled = TRUE
 	briefing_title = "You are a BANDIT"
 	briefing_flavour = "At some point in your lyfe, you fell to the wrong side of the carriage. Whether by butchery or finesse, your face now hangs on the wall of the local inn, one of many told of in hushed tavern tales. You lyve among the Freefolk in a hidden camp, beyond the reach of the realm's laws, in reverence to MATTHIOS, the Transactor, who teaches that what the few hoard belongs to all."
-	briefing_explanation = "The idol of Matthios in your camp hungers for the treasures of the civilized wretches: coin, gems, metals and finery. Every offering grants favour to the whole band, which the Hoardmaster trades for arms, armour and supplies. What the idol swallows counts toward the brigand gang's hoard, and spending favour never takes it away. Rob, ambush, extort and raid. Make the realm feel your presence."
+	briefing_explanation = "The idol of Matthios in your camp hungers for the coin of the civilized wretches: zennies, ziliquae and zenarii, nothing else. Whatever loot you take must be sold for mammons before Matthios will have it. Every offering grants favour to the whole band, which the Hoardmaster trades for arms, armour and supplies. What the idol swallows counts toward the brigand gang's hoard, and spending favour never takes it away. Rob, ambush, extort and raid. Make the realm feel your presence."
 	briefing_live_goals = TRUE
 	/// Spendable at the Hoardmaster. Every offering by any bandit credits every connected bandit.
 	var/favor = 150
