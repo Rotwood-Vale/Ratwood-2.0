@@ -113,8 +113,7 @@
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	
 	to_chat(H, span_notice("I remain on the old path of devotion."))
 
@@ -133,8 +132,7 @@
 	H.church_favor += 1600
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	
 	to_chat(H, span_notice("I embrace the radical path."))
 
