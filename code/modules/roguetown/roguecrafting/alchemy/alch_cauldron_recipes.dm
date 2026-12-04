@@ -245,11 +245,11 @@
 	requires_rainbow = TRUE
 	output_reagents = list(/datum/reagent/medicine/mythic/fire_resist = 40)
 
-/datum/alch_cauldron_recipe/mythic_poison
-	name = "Venom of the Void III"
-	skill_required = SKILL_LEVEL_MASTER
-	required_base = /datum/reagent/consumable/ethanol/wine
-	required_runes = list(ALCH_RUNE_RED = 3, ALCH_RUNE_GREEN = 3)
-	requires_rainbow = TRUE
-	output_reagents = list(/datum/reagent/medicine/mythic/strong_poison = 60)
+// /datum/alch_cauldron_recipe/mythic_poison
+// 	name = "Venom of the Void III"
+// 	skill_required = SKILL_LEVEL_MASTER
+// 	required_base = /datum/reagent/consumable/ethanol/wine
+// 	required_runes = list(ALCH_RUNE_RED = 3, ALCH_RUNE_GREEN = 3)
+// 	requires_rainbow = TRUE
+// 	output_reagents = list(/datum/reagent/medicine/mythic/strong_poison = 60)
 

@@ -1,14 +1,21 @@
 
 /datum/alch_brewer
-	var/obj/machinery/owner // the person doing the boiling
+	/// the person doing the boiling
+	var/obj/machinery/owner
 	var/list/ingredients = list()
-	var/max_ingredients = 2 // Maximum number of ingredient items allowed at once 2 for cauldron
-	var/brewing = 0 // Current brewing progress step (0 = idle, 1..3 = brewing ticks)
-	var/mob/living/carbon/human/lastuser // The last human mob who interacted with or started brewing.
-	var/allow_rainbow = FALSE // High-tier and rainbow runes are basically the same thing—later on, we can split them so high-tier refers to level 2+ potions
+	/// Maximum number of ingredient items allowed at once 2 for cauldron
+	var/max_ingredients = 2
+	/// Current brewing progress step (0 = idle, 1..3 = brewing ticks)
+	var/brewing = 0
+	/// The last human mob who interacted with or started brewing.
+	var/mob/living/carbon/human/lastuser
+	///High-tier and rainbow runes are basically the same thing—later on, we can split them so high-tier refers to level 2+ potions
+	var/allow_rainbow = FALSE
 	var/allow_high_tier = FALSE 
-	var/xp_multiplier = 2 // Multiplier experience gain.
-	var/is_lab = FALSE // Whether this brewer belongs to the Great Alchemical Laboratory.
+	///Multiplier experience gain.
+	var/xp_multiplier = 2
+	/// Whether this brewer belongs to the Great Alchemical Laboratory.
+	var/is_lab = FALSE
 
 /datum/alch_brewer/New(obj/machinery/owner, max_ingredients = 2, allow_rainbow = FALSE, allow_high_tier = FALSE, xp_multiplier = 2, is_lab = FALSE)
 	src.owner = owner
@@ -360,9 +367,12 @@
 	opacity = FALSE
 	anchored = TRUE
 	max_integrity = 300
-	var/maxingredients = 2 // Maximum number of ingredient slots supported by this cauldron 2.
-	var/waterneed = 90 // volume of liquid needed for brewing
-	var/datum/alch_brewer/brewer // Shared brewing controller handling recipes and distillation state.
+	/// Maximum number of ingredient slots supported by this cauldron 2.
+	var/maxingredients = 2
+	/// volume of liquid needed for brewing
+	var/waterneed = 90
+	/// Shared brewing controller handling recipes and distillation state.
+	var/datum/alch_brewer/brewer
 	fueluse = 20 MINUTES
 	crossfire = FALSE
 

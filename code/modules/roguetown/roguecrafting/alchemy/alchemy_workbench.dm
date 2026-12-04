@@ -12,7 +12,8 @@
 	skillcraft = /datum/skill/craft/alchemy
 	craftdiff = 3
 
-/obj/machinery/alch_workbench // Advanced alchemical workstation supporting high-tier potion, rainbow mutations, and synthesis recipes.
+/// Advanced alchemical workstation supporting high-tier potion, rainbow mutations, and synthesis recipes.
+/obj/machinery/alch_workbench
 	name = "Great Alchemical Laboratory"
 	desc = "A massive professional workstation for advanced distillation and high-tier alchemy."
 	icon = 'icons/roguetown/misc/workbench.dmi'
@@ -27,14 +28,20 @@
 	bound_y = 0
 	pixel_x = 0
 	pixel_y = -16
-
-	var/on = TRUE // Whether the laboratory heating burners are currently active.
-	var/maxingredients = 3 // Maximum number of ingredient items allowed
-	var/datum/alch_brewer/brewer // Shared brewing controller handling recipes and distillation state.
-	var/obj/item/synth_item = null // Core catalyst item inserted into the synthesis slot.
-	var/obj/item/reagent_containers/synth_vessel_1 = null // First reagent container inserted into the synthesis infusion slot.
-	var/obj/item/reagent_containers/synth_vessel_2 = null // Second reagent container inserted into the synthesis infusion slot.
-	var/obj/item/synth_result_item = null // Finished item produced by synthesis waiting to be claimed.
+	/// Whether the laboratory heating burners are currently active.
+	var/on = TRUE
+	/// Maximum number of ingredient items allowed
+	var/maxingredients = 3
+	/// Shared brewing controller handling recipes and distillation state.
+	var/datum/alch_brewer/brewer
+	/// Core catalyst item inserted into the synthesis slot.
+	var/obj/item/synth_item = null
+	/// First reagent container inserted into the synthesis infusion slot.
+	var/obj/item/reagent_containers/synth_vessel_1 = null
+	/// Second reagent container inserted into the synthesis infusion slot.
+	var/obj/item/reagent_containers/synth_vessel_2 = null
+	/// Finished item produced by synthesis waiting to be claimed.
+	var/obj/item/synth_result_item = null
 
 /obj/machinery/alch_workbench/Initialize(mapload)
 	. = ..()

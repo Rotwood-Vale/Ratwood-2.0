@@ -1,11 +1,12 @@
 GLOBAL_LIST_EMPTY(recall_anchors)
 GLOBAL_LIST_EMPTY(recall_cooldowns)
-
-/datum/reagent/medicine/mythic // Base reagent type for high-tier rainbow-distilled potions with rank-based scaling
+/// Base reagent type for high-tier rainbow-distilled potions with rank-based scaling
+/datum/reagent/medicine/mythic
 	name = "Mythic Concoction"
 	reagent_state = LIQUID
 	metabolization_rate = REAGENTS_METABOLISM * 0.1
-	var/potency_tier = 1 // Potency rank (1-3) inherited from the rainbow rune
+	/// Potency rank (1-3) inherited from the rainbow rune
+	var/potency_tier = 1
 
 /datum/reagent/medicine/mythic/New()
 	..()
@@ -34,7 +35,8 @@ GLOBAL_LIST_EMPTY(recall_cooldowns)
 	description = "A mythical panacea shimmering with prismatic light. Legend says it can knit flesh, blood, and severed limbs."
 	color = "#ff007f"
 	taste_description = "pure revitalizing warmth"
-	var/next_limb_regen = 0 // World time threshold controlling the cooldown between limb regenerations.
+	/// World time threshold controlling the cooldown between limb regenerations.
+	var/next_limb_regen = 0
 
 /datum/reagent/medicine/mythic/health/on_mob_life(mob/living/carbon/carbon_mob)
 	if(volume <= 0.05)
