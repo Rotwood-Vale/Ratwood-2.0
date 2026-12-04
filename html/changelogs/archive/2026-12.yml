@@ -76,3 +76,28 @@
   wikimody:
   - balance: Sawbones is no longer luckiest man in the duthy, instead they can actualy
       aim with their rapier
+2026-12-02:
+  IronDragoon:
+  - rscadd: Adds a quirk providing a custom seal, tallow pot and lump of soft tallow.
+      Also adds these items to the intellectual virtue
+  Nightily:
+  - rscadd: Revenants can now select the Zorgoia tail during character creation.
+  SirSwagmeyer:
+  - bugfix: fixed STR not scaling with swift balance as intended.
+  Xander3359:
+  - rscadd: Added a slower option than slow for the ERP panel
+  chemistrymain3:
+  - rscadd: You can now cure werewolves/.vampires without bloodied fyritius flowers
+      or silver dust. Only one of the two is needed.
+  envoyin:
+  - balance: sawbones has legendary alchemy, from jman
+  - balance: sawbones can now buy medium armor
+  jgDarkWolf:
+  - bugfix: fixed tame deadite + adjusted casttime and cooldown
+  wikimody:
+  - rscadd: Pestrian cure rot miracle now also heal tox damage and purgess all chems
+      from the target (its aslo bit cheaper to cast)
+  - balance: Bishop version doesnt do that and now deal minor burn damage on succesfull
+      removal (Astarta is not a plesant goddes)
+  - qol: Pestra denies all conotetions to light and leaves mass flashbanging people
+      to Astarta

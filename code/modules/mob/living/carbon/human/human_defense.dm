@@ -321,7 +321,8 @@
 /mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
-	retaliate(user)
+	if(!faction_check_mob(user)) // grabbing an ally shouldn't make them hostile
+		retaliate(user)
 	..()
 
 
@@ -365,7 +366,8 @@
 
 	if(..())	//to allow surgery to return properly.
 		return
-	retaliate(user)
+	if(!faction_check_mob(user)) // same for touching them, actual punches still retaliate in species code
+		retaliate(user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		dna.species.spec_attack_hand(H, src)
