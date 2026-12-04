@@ -124,7 +124,7 @@
 	soft_per_combatant = 1.9
 	soft_total_cap = 22
 	soft_caps = list("Wretch" = 8, "Gnoll" = 7, "Bandit" = 7)
-	guaranteed_hard = TRUE.
+	guaranteed_hard = TRUE
 	hard_events = list(
 		/datum/round_event_control/antagonist/solo/masquerade = 10,
 		/datum/round_event_control/antagonist/solo/vampires = 4,
