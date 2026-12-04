@@ -266,6 +266,9 @@ SUBSYSTEM_DEF(gamemode)
 			sch_event.alerted_admins = TRUE
 			message_admins("Scheduled Event: [sch_event.event] will run in [(sch_event.start_time - world.time) / 10] seconds. (<a href='byond://?src=[REF(sch_event)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(sch_event)];action=refund'>REFUND</a>)")
 
+	if(gamemode_preset && SSticker.HasRoundStarted() && next_soft_antag_update <= world.time)
+		update_soft_antag_slots()
+
 	if(!halted_storyteller && next_storyteller_process <= world.time && current_storyteller)
 		// We update crew information here to adjust population scalling and event thresholds for the storyteller.
 		update_crew_infos()
@@ -546,6 +549,8 @@ SUBSYSTEM_DEF(gamemode)
 			to_chat(world, "<br>")
 
 	pick_most_influential(TRUE)
+	// Close the gamemode vote and lock the preset before jobs are divided, so villain queueing uses its slots.
+	lock_gamemode_preset()
 	calculate_ready_players()
 	roll_pre_setup_points()
 	//handle_pre_setup_roundstart_events()
@@ -729,13 +734,15 @@ SUBSYSTEM_DEF(gamemode)
 	dat += "<BR>Active Players: [active_players]   (Royalty: [royalty], Garrison: [garrison], Town Workers: [constructor], Holy Warriors: [holy_warrior])"
 	dat += "<BR>Effective Population: [effective_pop] (Total: [active_players] + Garrison Bonus: [garrison * 2] + Holy Warrior Bonus: [holy_warrior * 2])"
 	dat += "<BR>Antagonist Count vs Maximum: [get_antag_count()] / [get_antag_cap()]"
-	var/chaos_name = "Medium"
-	switch(level)
-		if(1)
-			chaos_name = "Low"
-		if(3)
-			chaos_name = "High"
-	dat += "<BR>Chaos Level: [chaos_name]"
+	var/datum/gamemode_preset/preset = active_gamemode_preset()
+	dat += "<BR>Gamemode: [preset ? preset.name : "None"][gamemode_preset ? "" : " (lobby, can change)"]"
+	if(!gamemode_preset)
+		dat += " <a href='byond://?src=[REF(src)];panel=main;action=set_gamemode_preset'>Set Gamemode</a>"
+	dat += "<BR>Greater Villain: [preset_hard_event ? preset_hard_event.name : "None"]"
+	var/list/allocation_text = list()
+	for(var/title in soft_antag_allocation)
+		allocation_text += "[title] [soft_antag_allocation[title]]"
+	dat += "<BR>Lesser Villain Budget: [soft_antag_budget] from [garrison + holy_warrior] fighters ([length(allocation_text) ? allocation_text.Join(", ") : "not rolled yet"])"
 	var/list/modifier_names = list()
 	for(var/datum/round_modifier/M in active_modifiers)
 		modifier_names += "[M.name][M.hidden ? " (hidden)" : ""]"
@@ -959,6 +966,23 @@ SUBSYSTEM_DEF(gamemode)
 					message_admins("[key_name_admin(usr)] has chosen [new_storyteller_name] as the new Storyteller.")
 					var/new_storyteller_type = name_list[new_storyteller_name]
 					set_storyteller(new_storyteller_type)
+				if("set_gamemode_preset")
+					if(gamemode_preset)
+						to_chat(usr, span_warning("The gamemode is locked once the round starts."))
+						return
+					var/list/name_list = list()
+					var/list/presets = get_gamemode_presets()
+					for(var/preset_type in presets)
+						var/datum/gamemode_preset/option = presets[preset_type]
+						name_list[option.name] = preset_type
+					var/new_preset_name = input(usr, "Choose the gamemode (overrides the vote):", "Gamemode") as null|anything in name_list
+					if(!new_preset_name || gamemode_preset)
+						return
+					if(istype(SSvote.current_vote, /datum/vote/gamemode))
+						SSvote.reset()
+					select_gamemode_preset(name_list[new_preset_name])
+					message_admins("[key_name_admin(usr)] set the gamemode to [new_preset_name].")
+					log_admin("[key_name(usr)] set the gamemode to [new_preset_name].")
 				if("halt_storyteller")
 					halted_storyteller = !halted_storyteller
 					message_admins("[key_name_admin(usr)] has [halted_storyteller ? "HALTED" : "un-halted"] the Storyteller.")

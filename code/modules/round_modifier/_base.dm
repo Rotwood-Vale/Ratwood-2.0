@@ -3,32 +3,10 @@
 	var/desc
 	var/cost = 1
 	var/weight = 10
-	var/min_chaos = 1
-	var/max_chaos = 3
 	var/hidden = FALSE
 	var/list/incompatible
-	var/list/villain_events
 	var/list/trigger_events
-	var/list/job_slots
 	var/list/weather_weights
-
-/datum/round_modifier/adventure
-	name = "Adventure"
-	desc = "Wanderers flock to these lands."
-	min_chaos = 99
-	job_slots = list("Adventurer" = 20)
-
-/datum/round_modifier/nowretch
-	name = "No Villains"
-	desc = "The land is peaceful, and its inhabitants calm."
-	min_chaos = 99
-	job_slots = list("Wretch" = -9)
-
-/datum/round_modifier/lesswretch
-	name = "Low Wretches"
-	desc = "The land is almost clean of heresy."
-	min_chaos = 99
-	job_slots = list("Wretch" = -4)
 
 /*
 /datum/round_modifier/lightsout

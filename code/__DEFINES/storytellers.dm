@@ -128,6 +128,29 @@
 
 #define STORYTELLER_VOTE "storyteller"
 
+#define GAMEMODE_VOTE "gamemode"
+// Gamemode vote pools. Votes are summed per pool first, then the top option inside the winning pool wins.
+#define GAMEMODE_POOL_PEACE "PEACE"
+#define GAMEMODE_POOL_UNREST "UNREST"
+#define GAMEMODE_POOL_STRIFE "STRIFE"
+#define GAMEMODE_POOL_CHAOS "CHAOS"
+// Recent round presets, used to exclude last round's pool. This makes it more difficult for the same gamemode to win multiple times.
+#define GAMEMODE_HISTORY_FILE "data/last_round/gamemode_history.json"
+// How many past rounds count towards making a game mode less likely
+#define GAMEMODE_HISTORY_LENGTH 8
+// Each recent win cuts a game modes's vote weight by this much.
+#define GAMEMODE_WEARINESS_PER_WIN 0.15
+// A game mode'ss votes never count for less than this.
+#define GAMEMODE_WEARINESS_FLOOR 0.25
+// Active players needed at roundstart for the game mode to spawn high antags (Cult)
+#define GAMEMODE_HARD_ANTAG_MIN_POP 30
+// How often soft antag slots are recalculated from the living during the round. If fighters go up so do low antag (wretch, etc) slots
+#define GAMEMODE_SOFT_ANTAG_UPDATE_INTERVAL (5 MINUTES)
+// How much each fighter counts to the buudget
+#define GAMEMODE_FIGHTER_EFFECTIVENESS 0.5
+// The antags that the fighter count scales
+#define GAMEMODE_SOFT_ANTAG_JOBS list("Wretch", "Gnoll", "Bandit")
+
 #define EVENT_TRACKS list(EVENT_TRACK_MUNDANE, EVENT_TRACK_PERSONAL, EVENT_TRACK_MODERATE, EVENT_TRACK_INTERVENTION, EVENT_TRACK_CHARACTER_INJECTION, EVENT_TRACK_OMENS, EVENT_TRACK_RAIDS)
 #define EVENT_PANEL_TRACKS list(EVENT_TRACK_MUNDANE, EVENT_TRACK_PERSONAL, EVENT_TRACK_MODERATE, EVENT_TRACK_INTERVENTION, EVENT_TRACK_CHARACTER_INJECTION, EVENT_TRACK_OMENS, EVENT_TRACK_RAIDS, UNCATEGORIZED_EVENTS, ALL_EVENTS)
 
