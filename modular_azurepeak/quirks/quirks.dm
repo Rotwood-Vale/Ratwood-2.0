@@ -112,7 +112,7 @@
 	desc = "My species reproduces via egg-laying. Getting pregnant will fill me with eggs. If I have a penis, I shall deposit eggs inside my partner during climax."
 	point_cost = 0
 	added_traits = list(TRAIT_OVIPOSITOR) 
-	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth, /datum/species/demihuman)
+	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth, /datum/species/demihuman, /datum/species/dracon, /datum/species/lizardfolk)
 
 /datum/quirk/linguist
 	name = "Trilingual"
