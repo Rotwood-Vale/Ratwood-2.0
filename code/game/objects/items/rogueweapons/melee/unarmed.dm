@@ -155,9 +155,9 @@
 //Claws. God, I hate these.
 /obj/item/rogueweapon/handclaw
 	slot_flags = ITEM_SLOT_HIP
-	name = "Iron Hound Claws"
+	name = "iron hound claws"
 	desc = "A pair of heavily curved claws, styled after beasts of the wilds for rending bare flesh, \
-			A show of the continual worship and veneration of beasts of strength in Gronn."
+			A show of the continual worship and veneration of beasts of strength in Hammerhold."
 	icon_state = "ironclaws"
 	icon = 'icons/roguetown/weapons/unarmed32.dmi'
 	wdefense = 5
@@ -182,8 +182,8 @@
 	grid_width = 32
 
 /obj/item/rogueweapon/handclaw/steel
-	name = "Steel Mantis Claws"
-	desc = "A pair of steel claws, An uncommon sight in Gronn as they do not forge their own steel, \
+	name = "steel mantis claws"
+	desc = "A pair of steel claws, An uncommon sight in Hammerhold as they do not forge their own steel, \
 			Their longer blades offer a superior defence option but their added weight slows them down."
 	icon_state = "steelclaws"
 	icon = 'icons/roguetown/weapons/unarmed32.dmi'
@@ -196,16 +196,16 @@
 	smeltresult = /obj/item/ingot/steel
 	sharpness_mod = 2
 
-/obj/item/rogueweapon/handclaw/gronn
-	name = "Gronn Beast Claws"
+/obj/item/rogueweapon/handclaw/hammerhold
+	name = "ravager beast claws"
 	desc = "A pair of uniquely reinforced iron claws forged with the addition of bone by the Zayran shamans of the Northern Empty. \
 			Their unique design aids them in slipping between the plates in armor and their light weight supports rapid aggressive slashes. \
 			'To see the claws of the four, Is to see the true danger of the north. Not man, Not land but beast. We are all prey in their eyes.'"
-	icon_state = "gronnclaws"
+	icon_state = "hammerholdclaws"
 	icon = 'icons/roguetown/weapons/unarmed32.dmi'
 	wdefense = 3
 	force = 25
-	possible_item_intents = list(/datum/intent/claw/cut/gronn, /datum/intent/claw/lunge/gronn, /datum/intent/claw/rend)
+	possible_item_intents = list(/datum/intent/claw/cut/hammerhold, /datum/intent/claw/lunge/hammerhold, /datum/intent/claw/rend)
 	wbalance = WBALANCE_SWIFT
 	max_blade_int = 200
 	max_integrity = 200
@@ -229,7 +229,7 @@
 	icon = 'icons/roguetown/weapons/unarmed32.dmi'
 	wdefense = 8
 	force = 35
-	possible_item_intents = list(/datum/intent/claw/cut/gronn, /datum/intent/claw/lunge/gronn, /datum/intent/claw/rend)
+	possible_item_intents = list(/datum/intent/claw/cut/hammerhold, /datum/intent/claw/lunge/hammerhold, /datum/intent/claw/rend)
 	wbalance = WBALANCE_HEAVY
 	max_blade_int = 350
 	smeltresult = /obj/item/ingot/blacksteel
@@ -255,7 +255,7 @@
 	clickcd = CLICK_CD_HEAVY
 	penfactor = PEN_MEDIUM
 
-/datum/intent/claw/lunge/gronn
+/datum/intent/claw/lunge/hammerhold
 	damfactor = 1.1
 	swingdelay = 5
 	clickcd = 10
@@ -283,7 +283,7 @@
 	damfactor = 1.3
 	clickcd = CLICK_CD_HEAVY
 
-/datum/intent/claw/cut/gronn
+/datum/intent/claw/cut/hammerhold
 	penfactor = PEN_LIGHT
 	swingdelay = 0
 	damfactor = 1.1
@@ -308,3 +308,28 @@
 
 /datum/intent/claw/rend/steel
 	damfactor = 3
+
+/obj/item/rogueweapon/katar/drakkyrmaw
+	name = "DRAKKYRMAW"
+	desc = "Goldmaw. Infinite teeth. You know what this is. <br> <br>Do you remember your first mammon?; the becoming of the -self tied to the wealthpulse of the world. In that moment, when you became part of the living beast of economy, did you realize its weight? Do you even remember it? Or has it been yet drowned out? No matter what, there is, of course, only one way to stay as part of the beast instead of its feed. Kill. Trade or tax or blade- kill."
+	icon_state = "drakkyrfist"
+	possible_item_intents = list(/datum/intent/katar/cut, /datum/intent/katar/thrust, /datum/intent/katar/lirvasbite)
+	wdefense = 6 //lil boost
+	special = /datum/special_intent/drakkyrmaw_bite
+	max_blade_int = 300
+	max_integrity = 300
+	force = 27
+	unenchantable = TRUE
+	
+/datum/intent/katar/lirvasbite //snowflake intent
+	name = "gouge"
+	icon_state = "instrike"
+	attack_verb = list("gouges", "bites into")
+	animname = "bite"
+	blade_class = BCLASS_BITE //i really hope this shit's going to work well
+	hitsound = list('sound/combat/hits/bladed/smallslash (1).ogg', 'sound/combat/hits/bladed/smallslash (2).ogg', 'sound/combat/hits/bladed/smallslash (3).ogg')
+	penfactor = 25
+	swingdelay = 1 SECONDS
+	damfactor = 1.5 //bites you bites you bites yo
+	clickcd = CLICK_CD_MASSIVE
+	item_d_type = "stab"

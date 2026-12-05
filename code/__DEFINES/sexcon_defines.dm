@@ -20,14 +20,15 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define MOAN_COOLDOWN 3 SECONDS
 #define PAIN_COOLDOWN 6 SECONDS
 
-#define SEX_SPEED_LOW 1
-#define SEX_SPEED_MID 2
-#define SEX_SPEED_HIGH 3
-#define SEX_SPEED_EXTREME 4
-#define SEX_SPEED_LUDICROUS 5
+#define SEX_SPEED_SLUGGISH 1
+#define SEX_SPEED_LOW 2
+#define SEX_SPEED_MID 3
+#define SEX_SPEED_HIGH 4
+#define SEX_SPEED_EXTREME 5
+#define SEX_SPEED_LUDICROUS 6
 
 #define SEX_SPEED_MIN 1
-#define SEX_SPEED_MAX 5
+#define SEX_SPEED_MAX 6
 
 #define SEX_FORCE_LOW 1
 #define SEX_FORCE_MID 2

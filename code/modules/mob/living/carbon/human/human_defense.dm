@@ -271,11 +271,11 @@
 	if(istype(AM, /obj/item))
 		I = AM
 		throwpower = throwingdatum ? throwingdatum.get_effective_throwforce() : I.throwforce
-		if(I.thrownby == src) //No throwing stuff at myself to trigger hit reactions
+		if(I.get_thrownby() == src) //No throwing stuff at myself to trigger hit reactions
 			return ..()
 		else
-			if(ismob(I.thrownby))
-				retaliate(I.thrownby)
+			if(ismob(I.get_thrownby()))
+				retaliate(I.get_thrownby())
 	if(check_shields(AM, throwpower, "\the [AM.name]", THROWN_PROJECTILE_ATTACK))
 		hitpush = FALSE
 		skipcatch = TRUE
@@ -301,7 +301,8 @@
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
 				var/obj/item/bodypart/L = pick(bodyparts)
 				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE)
-				emote("embed")
+				if(L.is_organic_limb())
+					emote("embed")
 				L.receive_damage(I.w_class*I.embedding.embedded_impact_pain_multiplier)
 //					visible_message("<span class='danger'>[I] embeds itself in [src]'s [L.name]!</span>","<span class='danger'>[I] embeds itself in my [L.name]!</span>")
 				hitpush = FALSE
@@ -312,7 +313,8 @@
 /mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
-	retaliate(user)
+	if(!faction_check_mob(user)) // grabbing an ally shouldn't make them hostile
+		retaliate(user)
 	..()
 
 
@@ -356,7 +358,8 @@
 
 	if(..())	//to allow surgery to return properly.
 		return
-	retaliate(user)
+	if(!faction_check_mob(user)) // same for touching them, actual punches still retaliate in species code
+		retaliate(user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		dna.species.spec_attack_hand(H, src)

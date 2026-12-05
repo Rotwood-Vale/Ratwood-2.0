@@ -301,6 +301,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 	S["default_slot"]		>> default_slot
+	S["family_blocks"]		>> family_blocks
+	family_blocks = SANITIZE_LIST(family_blocks)
 	S["chat_toggles"]		>> chat_toggles
 	S["toggles"]			>> toggles
 	S["floating_text_toggles"]>> floating_text_toggles
@@ -317,6 +319,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["inquisitive_ghost"]	>> inquisitive_ghost
 	S["uses_glasses_colour"]>> uses_glasses_colour
 	S["clientfps"]			>> clientfps
+	load_emote_favourites(S)
 	S["parallax"]			>> parallax
 	S["ambientocclusion"]	>> ambientocclusion
 	S["auto_fit_viewport"]	>> auto_fit_viewport
@@ -524,6 +527,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["buttons_locked"], buttons_locked)
 	WRITE_FILE(S["windowflash"], windowflashing)
 	WRITE_FILE(S["default_slot"], default_slot)
+	WRITE_FILE(S["family_blocks"], family_blocks)
 	WRITE_FILE(S["toggles"], toggles)
 	WRITE_FILE(S["chat_toggles"], chat_toggles)
 	WRITE_FILE(S["floating_text_toggles"], floating_text_toggles)
@@ -541,6 +545,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["inquisitive_ghost"], inquisitive_ghost)
 	WRITE_FILE(S["uses_glasses_colour"], uses_glasses_colour)
 	WRITE_FILE(S["clientfps"], clientfps)
+	save_emote_favourites(S)
 	WRITE_FILE(S["parallax"], parallax)
 	WRITE_FILE(S["ambientocclusion"], ambientocclusion)
 	WRITE_FILE(S["auto_fit_viewport"], auto_fit_viewport)
@@ -873,6 +878,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["take_house_name"]	>> take_house_name
 	S["species_filter"]		>> species_filter
 	S["species_blacklist"]	>> species_blacklist
+	S["family_links"]		>> family_links
+	S["family_ad"]			>> family_ad
 	S["extra_language"]		>> extra_language
 	S["origin"]				>> origin
 	S["selected_title"]		>> selected_title
@@ -900,6 +907,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["nickname"]			>> nickname
 	S["highlight_color"]	>> highlight_color
 	S["taur_type"]			>> taur_type
+	S["standard_penis"]		>> features["standard_penis"]
+	S["standard_testicles"]	>> features["standard_testicles"]
 	S["taur_color"]			>> taur_color
 	S["taur_markings"]		>> taur_markings
 	S["taur_tertiary"]		>> taur_tertiary
@@ -1086,6 +1095,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(isnull(species_blacklist))
 		species_blacklist = TRUE
 	species_filter 	= SANITIZE_LIST(species_filter)
+	family_links = SANITIZE_LIST(family_links)
+	for(var/link in family_links.Copy())
+		if(!islist(link) || length(link) < 5)
+			family_links -= list(link)
+	if(!islist(family_ad))
+		family_ad = null
 	extra_language  = string_to_typepath(extra_language) || "None"
 	selected_title  = selected_title
 	voice_color		= voice_color
@@ -1107,6 +1122,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	taur_color = sanitize_hexcolor(taur_color, 6, 0)
 	taur_markings = sanitize_hexcolor(taur_markings, 6, 0)
 	taur_tertiary = sanitize_hexcolor(taur_tertiary, 6, 0)
+	features["standard_penis"] = sanitize_integer(features["standard_penis"], FALSE, TRUE, FALSE)
+	features["standard_testicles"] = sanitize_integer(features["standard_testicles"], FALSE, TRUE, FALSE)
 
 	S["body_markings"] >> body_markings
 	body_markings = SANITIZE_LIST(body_markings)
@@ -1159,6 +1176,19 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	finish_gallery_load(gnoll_gallery_loaded)
 	return TRUE
 
+/datum/preferences/proc/save_family_data()
+	if(!path || !fexists(path))
+		return FALSE
+	var/savefile/S = new /savefile(path)
+	S.cd = "/"
+	WRITE_FILE(S["family_blocks"], family_blocks)
+	if(!("character[default_slot]" in S.dir))
+		return FALSE
+	S.cd = "/character[default_slot]"
+	WRITE_FILE(S["family_links"], family_links)
+	WRITE_FILE(S["family_ad"], family_ad)
+	return TRUE
+
 /datum/preferences/proc/save_character()
 	if(!path)
 		return FALSE
@@ -1204,6 +1234,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["take_house_name"], take_house_name)
 	WRITE_FILE(S["species_filter"], species_filter)
 	WRITE_FILE(S["species_blacklist"], species_blacklist)
+	WRITE_FILE(S["family_links"], family_links)
+	WRITE_FILE(S["family_ad"], family_ad)
 	// Save new vice system
 	WRITE_FILE(S["vice1"], preferences_typepath_or_null(vice1))
 	WRITE_FILE(S["vice2"], preferences_typepath_or_null(vice2))
@@ -1219,6 +1251,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["nickname"]			, nickname)
 	WRITE_FILE(S["highlight_color"]		, highlight_color)
 	WRITE_FILE(S["taur_type"]			, taur_type)
+	WRITE_FILE(S["standard_penis"]		, features["standard_penis"])
+	WRITE_FILE(S["standard_testicles"]	, features["standard_testicles"])
 	WRITE_FILE(S["taur_color"]			, taur_color)
 	WRITE_FILE(S["taur_markings"]		, taur_markings)
 	WRITE_FILE(S["taur_tertiary"]		, taur_tertiary)
@@ -1386,3 +1420,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S.ImportText("/",file("[path].txt"))
 
 #endif
+
+/datum/preferences/proc/load_emote_favourites(savefile/preferences_file)
+	var/list/saved
+	preferences_file["emote_favourites"] >> saved
+	emote_favourites = list()
+	if(!islist(saved))
+		return
+	for(var/name in saved)
+		if(istext(name) && length_char(name) && length_char(name) <= MAX_NAME_LEN)
+			emote_favourites |= name
+			if(length(emote_favourites) >= 200)
+				break
+
+/datum/preferences/proc/save_emote_favourites(savefile/preferences_file)
+	WRITE_FILE(preferences_file["emote_favourites"], emote_favourites)

@@ -21,7 +21,7 @@
 	if(istype(pointed_atom, /obj/effect/temp_visual/point))
 		return FALSE
 
-	linepoint(pointed_atom)
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(linepoint), pointed_atom))
 
 /mob/proc/linepoint(atom/pointed_atom as mob|obj|turf in view())
 	if(world.time < lastpoint + POINT_TIME)
