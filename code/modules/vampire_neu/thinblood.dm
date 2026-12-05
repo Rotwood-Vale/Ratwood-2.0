@@ -109,7 +109,7 @@
 /datum/status_effect/debuff/vitae_starved
 	id = "vitae_starved"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/vitae_starved
-	effectedstats = list(STATKEY_STR = -5, STATKEY_PER = -5, STATKEY_INT = -5, STATKEY_CON = -5, STATKEY_WIL = -5, STATKEY_SPD = -5, STATKEY_LCK = -5)
+	effectedstats = list(STATKEY_STR = -5, STATKEY_PER = -5, STATKEY_INT = -5, STATKEY_SPD = -5, STATKEY_LCK = -5)
 	duration = -1
 
 /atom/movable/screen/alert/status_effect/debuff/vitae_starved

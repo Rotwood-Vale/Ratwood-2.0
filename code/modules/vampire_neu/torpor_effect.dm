@@ -52,6 +52,10 @@
 	vampire.SetSleeping(0)
 	ADD_TRAIT(vampire, TRAIT_NO_BLEEDING, id)
 	ADD_TRAIT(vampire, TRAIT_NO_BLOODLOSS_EFFECTS, id)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleeding)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+	vampire.bleeding_tier = 0
 	RegisterSignal(vampire, COMSIG_PARENT_EXAMINE, PROC_REF(on_examine))
 	RegisterSignal(vampire, COMSIG_LIVING_TRY_OPEN_EYES, PROC_REF(on_try_open_eyes))
 	RegisterSignal(vampire, COMSIG_LIVING_REVIVE, PROC_REF(on_revive))
@@ -481,7 +485,7 @@
 	var/datum/wound/crippling = get_crippling_wound()
 	if(crippling)
 		return "My [crippling.name] must close before I can rise."
-	if(vampire.get_blood_volume() <= BLOOD_VOLUME_BAD)
+	if(torpor_comp.lacks_blood(vampire, BLOOD_VOLUME_BAD))
 		return "My veins are still too empty to rise."
 	return null
 
@@ -495,7 +499,7 @@
 
 /datum/status_effect/vampire_torpor/proc/can_rise()
 	var/mob/living/carbon/human/vampire = owner
-	if(is_missing_vitals() || get_crippling_wound() || vampire.get_blood_volume() <= BLOOD_VOLUME_BAD)
+	if(is_missing_vitals() || get_crippling_wound() || torpor_comp.lacks_blood(vampire, BLOOD_VOLUME_BAD))
 		return FALSE
 	return vampire.health > vampire.crit_threshold
 

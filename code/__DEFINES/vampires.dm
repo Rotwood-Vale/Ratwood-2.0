@@ -75,6 +75,8 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 	TRAIT_VAMPBITE,\
 	TRAIT_NOHUNGER,\
 	TRAIT_SILVER_WEAK,\
+	TRAIT_ZOMBIE_IMMUNE,\
+	TRAIT_NOWW,\
 )
 /// What becoming a vampire adds to the vitae cap
 #define VAMPIRISM_VITAE_CAP_BONUS 2000
