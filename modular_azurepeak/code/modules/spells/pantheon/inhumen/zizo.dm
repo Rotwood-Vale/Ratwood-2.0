@@ -121,7 +121,7 @@
 
 /obj/effect/proc_holder/spell/invoked/tame_undead/miracle
 	miracle = TRUE
-	devotion_cost = 100
+	devotion_cost = 75
 
 // T3 Lacrima (plunge your hand into someone's ribs to rip out their impure lux for your diabolical uses)
 
@@ -737,3 +737,56 @@
 		playsound(user, 'sound/magic/churn.ogg', 100, TRUE)
 		explosion(get_turf(target), heavy_impact_range = 2, light_impact_range = 3, flame_range = 4, smoke = FALSE)
 		return TRUE
+
+
+/// - ZIZO REVIVAL - ///
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo
+	name = "Vita Exanimis"
+	invocations = list("Surge, vita exanimis! Domina vocat!")
+	invocation_type = "shout"
+	desc = "Death is not the end of ambition. Place a BONE upon a fallen mortal beside her cross and return them to her service. \
+	She keeps a little of the flesh as payment, one of their limbs will be stripped to bare bone... Revived too much and all that will remain is bone."
+	debuff_type = null // The limb is the price.
+	required_items = list(/obj/item/natural/bone = 1)
+	alt_required_items = list(/obj/item/natural/bone = 1)
+	recharge_time = 5 MINUTES
+	sound = 'sound/magic/zizo_snuff.ogg'
+	chargedloop = /datum/looping_sound/invokeascendant
+	harms_undead = FALSE
+	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
+	overlay_state = "revivalevil"
+	action_icon = 'icons/mob/actions/zizomiracles.dmi'
+	action_icon_state = "revivalevil"
+	required_structure = /obj/structure/fluff/psycross/zizocross
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/cast(list/targets, mob/living/user)
+	. = ..()
+	if(!.)
+		return
+	var/mob/living/carbon/human/target = targets[1]
+	if(!ishuman(target) || target.stat == DEAD)
+		return
+	claim_limb(target)
+
+/// Strips one random arm or leg to bone. Sets MOB_UNDEAD so the bone limb stays usable (see bodypart is_disabled()).
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/proc/claim_limb(mob/living/carbon/human/target)
+	target.mob_biotypes |= MOB_UNDEAD
+	var/list/candidates = list()
+	for(var/obj/item/bodypart/part as anything in target.bodyparts)
+		if(part.skeletonized)
+			continue
+		if(part.body_zone == BODY_ZONE_HEAD || part.body_zone == BODY_ZONE_CHEST)
+			continue
+		candidates += part
+	if(!length(candidates))
+		to_chat(target, span_warning("There is no flesh left on my limbs for Her to take."))
+		return
+	var/obj/item/bodypart/claimed = pick(candidates)
+	claimed.skeletonize(FALSE)
+	target.update_body_parts()
+	playsound(target.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+	target.visible_message(
+		span_danger("The flesh sloughs from [target]'s [claimed.name], leaving only bone!"),
+		span_userdanger("My [claimed.name] is bare bone. She has taken Her due.")
+	)
