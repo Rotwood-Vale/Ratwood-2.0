@@ -50,18 +50,8 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/gravemark)
 		H.verbs |= /mob/living/carbon/human/proc/completesermon_evil // Inhumen Sermon, same as the Heresiarch
 		ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
-	var/list/helmets = list("BARBUTE - VISORED", "FROGMOUTH - NECK PROTECTION", "BASCINET", "VOLF-FACE - VISORED")
-	var/helmet_choice = input(H, "Choose your helmet.", "PROTECTION FROM THE LADY") as anything in helmets
-	switch(helmet_choice)
-		if("BARBUTE - VISORED")
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/zizo
-		if("FROGMOUTH - NECK PROTECTION")
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth/zizo
-		if("BASCINET")
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/knight/zizo
-		if("VOLF-FACE - VISORED")
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/zizo
-
+		
+	head = /obj/item/clothing/head/roguetown/vampire
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/fluted/zizo
 	pants = /obj/item/clothing/under/roguetown/platelegs/medium/zizo
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/avantyne/zizo
