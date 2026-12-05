@@ -133,6 +133,7 @@ GLOBAL_LIST_EMPTY(last_words)
 
 	. = ..()
 
+	mind?.forfeit_spawn_triumph_refund()
 	SEND_SIGNAL(src, COMSIG_LIVING_DEATH, gibbed) 
 	if(client)
 		client.move_delay = initial(client.move_delay)
