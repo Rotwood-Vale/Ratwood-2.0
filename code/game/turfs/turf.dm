@@ -2,6 +2,8 @@
 	icon = 'icons/turf/floors.dmi'
 	level = 1
 
+	var/list/panel_listeners
+
 	///what /mob/oranges_ear instance is already assigned to us as there should only ever be one.
 	///used for guaranteeing there is only one oranges_ear per turf when assigned, speeds up view() iteration
 	var/mob/oranges_ear/assigned_oranges_ear
@@ -424,6 +426,8 @@
 	..()
 	SEND_SIGNAL(src, COMSIG_TURF_ENTERED, entered_movable)
 	SEND_SIGNAL(entered_movable, COMSIG_MOVABLE_TURF_ENTERED, src)
+	if(LAZYLEN(panel_listeners))
+		notify_listed_turf_viewers()
 	if(explosion_level && entered_movable.ex_check(explosion_id))
 		entered_movable.ex_act(explosion_level)
 	// If an opaque movable atom moves around we need to potentially update visibility.
@@ -451,6 +455,8 @@
 		return
 	SEND_SIGNAL(src, COMSIG_TURF_EXITED, gone, newloc)
 	SEND_SIGNAL(gone, COMSIG_MOVABLE_TURF_EXITED, src, newloc)
+	if(LAZYLEN(panel_listeners))
+		notify_listed_turf_viewers()
 	if (gone?.opacity)
 		opaque_atom_count-- // Make sure to do this before reconsider_lights(), incase we're on instant updates.
 		reconsider_lights()
@@ -469,6 +475,13 @@
 			climbable_atom_count -= 1
 		if(exited_structure.obj_flags & BLOCK_Z_OUT_DOWN)
 			platform_atom_count -= 1
+
+/turf/proc/notify_listed_turf_viewers()
+	for(var/client/C as anything in panel_listeners)
+		if(QDELETED(C) || C.mob?.listed_turf != src)
+			LAZYREMOVE(panel_listeners, C)
+			continue
+		C.listedturf_dirty = TRUE
 
 /**
  * Recounts sound doors on this turf, excluding an optional departing object.

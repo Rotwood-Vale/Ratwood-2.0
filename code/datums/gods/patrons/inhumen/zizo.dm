@@ -5,7 +5,7 @@
 	worshippers = "Necromancers, the undead, secretive cabals, conquerors and madmen."
 	virtues = "Ambition, Domination, Undeath"
 	sins = "Humility, Ignorance, Stagnation"
-	mob_traits = list(TRAIT_CABAL)
+	mob_traits = list(TRAIT_CABAL, TRAIT_GRAVEROBBER)
 	added_verbs = list(/mob/living/carbon/human/proc/draw_sigil, /mob/living/carbon/human/proc/praise, /mob/living/carbon/human/proc/zizo_lore, /mob/living/carbon/human/proc/zizo_objectives)
 	miracles = list(/obj/effect/proc_holder/spell/targeted/touch/orison					= CLERIC_ORI,
 					/obj/effect/proc_holder/spell/self/zizo_snuff						= CLERIC_T0,
@@ -20,6 +20,7 @@
 					/datum/action/cooldown/spell/zizo/rituos							= CLERIC_T3,
 					/obj/effect/proc_holder/spell/targeted/touch/lacrima				= CLERIC_T3,
 					/obj/effect/proc_holder/spell/invoked/cascade						= CLERIC_T4,
+					/obj/effect/proc_holder/spell/invoked/resurrect/zizo				= CLERIC_T4,
 	)
 	energy_color = COLOR_PATRON_ZIZO
 	confess_lines = list(

@@ -27,7 +27,12 @@
 	if(departing_mob.stat == DEAD && !departing_mob.client) //died and respawned or disconnected, no free slots for far-traveling someone that already opened a slot
 		to_chat(user, "<span class='warning'>This one is long dead and has passed unto another place. They have already left.</span>")
 		return
-	if(alert("Are you sure you want to [departing_mob == user ? "depart the round for good (you" : "send this person away (they"] will be removed from the current round, the job slot freed)?", "Departing", "Confirm", "Cancel") != "Confirm")
+	var/refund_notice = ""
+	if(departing_mob == user)
+		var/refund = departing_mob.mind?.get_spawn_triumph_refund(departing_mob)
+		if(refund)
+			refund_notice = "\nIf you finish departing before your five-minute window expires, [refund] character-creation triumphs will be refunded, provided you do not retrieve any stash items."
+	if(alert("Are you sure you want to [departing_mob == user ? "depart the round for good (you" : "send this person away (they"] will be removed from the current round, the job slot freed)?[refund_notice]", "Departing", "Confirm", "Cancel") != "Confirm")
 		return
 	if(user.incapacitated() || QDELETED(departing_mob) || (departing_mob != user && departing_mob.client) || get_dist(src, dropping) > 2 || get_dist(src, user) > 2)
 		return //Things have changed since the alert happened.
@@ -74,6 +79,8 @@
 		departing_mob.visible_message("<span class='notice'>[user] sends the body of [departing_mob] away. They're someone else's problem now.</span>")
 	else
 		departing_mob.visible_message("<span class='notice'>[departing_mob == user ? "Out of their own volition, " : "Ushered by [user], "][departing_mob] leaves [SSmapping.map_adjustment.realm_name].</span>")
+	if(departing_mob == user && departing_mob.client)
+		departing_mob.mind?.refund_spawn_triumphs(departing_mob)
 	departing_mob.far_travel_cleanup(departing_mob.mind, departing_mob.ckey)
 	if(departing_mob.client)
 		// Move players to lobby/new_player so they can choose if they want to spectate. For potential latency reduction

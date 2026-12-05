@@ -69,8 +69,8 @@
 	ADD_TRAIT(src, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
 	AddComponent(/datum/component/footstep, footstep_type)
 	if(flight_capable)
-		verbs += list(/mob/living/simple_animal/pet/familiar/proc/fly_up,
-		/mob/living/simple_animal/pet/familiar/proc/fly_down)
+		add_verb(src, list(/mob/living/simple_animal/pet/familiar/proc/fly_up,
+		/mob/living/simple_animal/pet/familiar/proc/fly_down))
 
 /mob/living/simple_animal/pet/familiar/proc/fly_up()
 	set category = "Flight"

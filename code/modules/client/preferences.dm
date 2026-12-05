@@ -202,7 +202,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/lowest = 1
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice)
+		if(vice && vice.fits_preferences(src))
 			points += vice.point_value
 			lowest = min(lowest, vice.point_value)
 	return max(points - lowest, 0)
@@ -265,6 +265,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/ignoring = list()
 
 	var/clientfps = 100//0 is sync
+
+	var/list/emote_favourites = list()
 
 	var/parallax
 
@@ -2925,6 +2927,13 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			qdel(O)
 		character.regenerate_limb(BODY_ZONE_R_ARM)
 		character.regenerate_limb(BODY_ZONE_L_ARM)
+		if(!character.get_taur_tail())
+			for(var/leg_zone in list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
+				O = character.get_bodypart(leg_zone)
+				if(O)
+					O.drop_limb(TRUE)
+					qdel(O)
+				character.regenerate_limb(leg_zone)
 
 	var/datum/species/chosen_species
 	chosen_species = pref_species.type

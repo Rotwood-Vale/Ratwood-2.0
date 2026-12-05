@@ -421,7 +421,8 @@
 			var/slot = chosen == "Penis" ? ORGAN_SLOT_PENIS : ORGAN_SLOT_TESTICLES
 			var/obj/item/bodypart/taur/body = user.get_bodypart(BODY_ZONE_TAUR)
 			var/body_type = body?.type
-			var/list/options = get_mirror_genital_options(slot, body_type)
+			var/standard_sprites = H.dna.features["standard_[slot]"]
+			var/list/options = get_mirror_genital_options(slot, body_type, standard_sprites)
 			var/list/labels = list("none")
 			var/list/label_counts = list()
 			for(var/list/option in options)

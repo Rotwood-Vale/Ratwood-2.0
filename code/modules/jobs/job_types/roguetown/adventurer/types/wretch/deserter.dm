@@ -49,7 +49,7 @@
 	..()
 	to_chat(H, span_warning("You were once a venerated and revered knight - now, a traitor who abandoned your liege. You lyve the lyfe of an outlaw, shunned and looked down upon by society."))
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-	H.verbs |= list(/mob/living/carbon/human/mind/proc/setorderswretch)
+	add_verb(H, list(/mob/living/carbon/human/mind/proc/setorderswretch))
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -291,8 +291,8 @@
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				beltr = /obj/item/quiver/heavybluntbolts
 
-	H.verbs += /mob/proc/haltyell //Ex-Garrisoner
-	H.verbs += /mob/living/carbon/human/mind/proc/setorders //Kill if problematic
+	add_verb(H, /mob/proc/haltyell) //Ex-Garrisoner
+	add_verb(H, /mob/living/carbon/human/mind/proc/setorders) //Kill if problematic
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -560,7 +560,7 @@
 
 /mob/living/carbon/human/mind/proc/setorderswretch()
 	set name = "Rehearse Orders"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 	mind.retreattext = input("Send a message.", "Tactical Retreat!!") as text|null
 	if(!mind.retreattext)
 		to_chat(src, "I must rehearse something for this order...")

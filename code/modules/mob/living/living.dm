@@ -53,6 +53,9 @@
 	sharedSoullinks = null
 	if(craftingthing)
 		QDEL_NULL(craftingthing)
+	if(simple_wounds)
+		for(var/datum/wound/wound as anything in simple_wounds.Copy())
+			qdel(wound)
 	clear_enemies()
 	enemies = null
 	return ..()
@@ -62,7 +65,7 @@
 	if(!new_enemy || new_enemy == src || (new_enemy in enemies))
 		return
 	LAZYSET(enemies, new_enemy, null)
-	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed), override = TRUE)
 
 /// As add_enemy, but stores an associated value against the mob.
 /mob/living/proc/set_enemy(mob/living/new_enemy, value)
@@ -75,13 +78,25 @@
 	for(var/mob/living/new_enemy as anything in new_enemies)
 		add_enemy(new_enemy)
 
+/// Also drops AI targets, since one QDELETING registration per atom has to serve both
 /mob/living/proc/on_enemy_destroyed(datum/source)
 	SIGNAL_HANDLER
-	enemies -= source
+	if(enemies)
+		enemies -= source
+
+/// Drops our AI target reference if the target is ever destroyed, even while our AI is asleep.
+/mob/living/proc/watch_target(atom/new_target)
+	if(isatom(new_target) && !isturf(new_target) && new_target != src)
+		RegisterSignal(new_target, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed), override = TRUE)
+
+/// Whether on_enemy_destroyed still needs to hear about this atom for a non-enemy reason.
+/mob/living/proc/is_watched_target(datum/thing)
+	return FALSE
 
 /mob/living/proc/clear_enemies()
 	for(var/mob/living/enemy as anything in enemies)
-		UnregisterSignal(enemy, COMSIG_QDELETING)
+		if(!is_watched_target(enemy))
+			UnregisterSignal(enemy, COMSIG_QDELETING)
 	enemies = list()
 
 /mob/living/onZImpact(turf/T, levels)
@@ -261,7 +276,7 @@
 			if(L.apply_damage(15, BRUTE, "chest", L.run_armor_check("chest", "blunt", damage = 10)))
 				playsound = TRUE
 			if(instafail)
-				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20)))
+				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20, no_debuff = TRUE)))
 					playsound = TRUE
 			if(playsound)
 				playsound(src, "genblunt", 100, TRUE)
@@ -687,7 +702,6 @@
 
 /mob/living/verb/stop_pulling1()
 	set name = "Stop Pulling"
-	set category = "IC"
 	set hidden = 1
 	stop_pulling()
 
@@ -755,7 +769,6 @@
 
 /mob/living/proc/mob_sleep()
 	set name = "Sleep"
-	set category = "IC"
 	set hidden = 1
 	if(IsSleeping())
 		to_chat(src, span_warning("I am already sleeping!"))
@@ -771,7 +784,6 @@
 
 /mob/living/proc/lay_down()
 	set name = "Lay down"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -783,7 +795,6 @@
 
 /mob/living/proc/stand_up()
 	set name = "Stand up"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -802,7 +813,6 @@
 
 /mob/living/proc/toggle_rest()
 	set name = "Rest/Stand"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -1179,8 +1189,12 @@
 
 /mob/living/verb/resist()
 	set name = "Resist"
-	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
+
+///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
+/mob/living/proc/execute_resist()
 	//giving up on a struggle must not wait on the breakout cooldown that same struggle charged up front
 	if(cancel_restraint_struggle())
 		return
@@ -1233,7 +1247,6 @@
 
 /mob/living/proc/submit(instant = FALSE)
 	set name = "Yield"
-	set category = "IC"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
 		return
@@ -1267,7 +1280,6 @@
 
 /mob/living/proc/toggle_compliance()
 	set name = "Toggle Compliance"
-	set category = "IC"
 	set hidden = 1
 
 	var/notifyme = TRUE
@@ -2024,10 +2036,6 @@
 	A.on_lose(src)
 	if(A.action)
 		A.action.Remove(src)
-
-/mob/living/proc/add_abilities_to_panel()
-	for(var/obj/effect/proc_holder/A in abilities)
-		statpanel("[A.panel]",A.get_panel_text(),A)
 
 /mob/living/lingcheck()
 	return LINGHIVE_NONE

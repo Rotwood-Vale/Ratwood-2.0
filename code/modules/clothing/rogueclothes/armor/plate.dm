@@ -315,9 +315,12 @@
 	allowed_race = NON_DWARVEN_RACE_TYPES
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/ornate/ordinator
-	name = "inquisitorial ordinator's plate"
-	desc = "A relic that is said to have survived the Grenzelhoft-Otavan war, refurbished and repurposed to slay the arch-enemy in the name of Psydon. <br> A fluted cuirass that has been reinforced with thick padding and an additional shoulder piece. You will endure."
+	name = "ordinator's blessed plate"
+	desc = "Blessed silver flutings trace across steel plate-and-maille, while the undercarriage lies heavily padded. Few \
+	could hope to pierce this mantle; fewer could truly be seen as worthy enough to don it. <br> These relics are oft-purported \
+	to have survived the Grenzelhoft-Otavan wars of yore - now, refurbished and repurposed to be worn against the Archenemy in His name."
 	icon_state = "ordinatorplate"
+	is_silver = TRUE
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/matthios
 	name = "gilded fullplate"
@@ -851,3 +854,34 @@
 	desc = "Heavy, well worn armour featuring simple greys. Justice is impartial. Are you?"
 	ducal_color = FALSE
 	detail_color = "#36454F"
+
+/obj/item/clothing/suit/roguetown/armor/plate/iron/banded
+	name = "banded iron armor"
+	desc = "An iron chestplate, pauldrons and tassets worn over a fur vest and padded with heavy leathers. It's primarily worn in \
+	the cold north, where armor has to sometimes be cobbled together due to logistical shortages. It leaves the stomach exposed for \
+	maneuverability."
+	max_integrity = ARMOR_INT_CHEST_PLATE_IRON + 25
+	icon_state = "ibandedarmor"
+	item_state = "ibandedarmor"
+	armor_class = ARMOR_CLASS_HEAVY
+	body_parts_covered = CHEST | ARMS | LEGS | GROIN
+	smelt_bar_num = 1
+	drop_sound = 'sound/foley/dropsound/scrap_drop.ogg'
+	pickup_sound = 'sound/foley/equip/scrap_equip.ogg'
+	equip_sound = 'sound/foley/equip/scrap_equip.ogg'
+	min_cold_protection_temperature = 100
+
+/obj/item/clothing/suit/roguetown/armor/plate/iron/stolen
+	name = "foreign half-plate"
+	desc = "A magnificent iron cuirass, lightweight enough to be worn by an untrained soldier. The intricate fluting \
+	and interlocked plates are clear signs of its Hammerholdian heritage; there's no way that the wearer could afford \
+	such a masterful work of armor... right?"
+	item_state = "ighalfplate"
+	icon_state = "ighalfplate"
+	max_integrity = ARMOR_INT_CHEST_PLATE_IRON
+	armor_class = ARMOR_CLASS_MEDIUM
+	body_parts_covered = COVERAGE_ALL_BUT_ARMFEET
+	smelt_bar_num = 1
+	drop_sound = 'sound/foley/dropsound/scrap_drop.ogg'
+	pickup_sound = 'sound/foley/equip/scrap_equip.ogg'
+	equip_sound = 'sound/foley/equip/scrap_equip.ogg'
