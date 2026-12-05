@@ -393,20 +393,18 @@
 					mind?.add_sleep_experience(/datum/skill/combat/unarmed, max(round(STAINT*exp_multi), 0), FALSE)
 
 		if(!chained_parry) // free chained parries cost no bracer, knuckle, bandage or weapon wear
+			var/intdam = INTEG_PARRY_DECAY_UNARMED
+			var/sharp_loss = SHARPNESS_ONHIT_DECAY
+
 			if(unarmed_bracers)
 				unarmed_bracers.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 			else if(unarmed_knuckles)
 				unarmed_knuckles.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE)
 			else if(unarmed_bandages)
 				unarmed_bandages.take_damage(INTEG_PARRY_DECAY_NOSHARP, "slash", armor_penetration = 100)
-			else
-				// Unarmed attacker
-				var/intdam = INTEG_PARRY_DECAY_UNARMED
-				var/sharp_loss = SHARPNESS_ONHIT_DECAY
-
-				if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
-					sharp_loss += STRONG_SHP_BONUS
-					intdam += STRONG_INTG_BONUS
+			else if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
+				sharp_loss += STRONG_SHP_BONUS
+				intdam += STRONG_INTG_BONUS
 
 			if(istype(used_weapon, /obj/item/rogueweapon/shield) && intenty)
 				intdam *= intenty.intent_intdamage_factor
