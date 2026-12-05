@@ -1545,7 +1545,7 @@
 	icon_state = "naginata"
 	icon = 'icons/roguetown/weapons/64.dmi'
 	minstr = 7
-	max_blade_int = 200 //Nippon suteeru (dogshit)
+	max_blade_int = 200
 	wdefense = 5
 	throwforce = 12	//Not a throwing weapon.
 	icon_angle_wielded = 50
