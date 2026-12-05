@@ -46,7 +46,7 @@
 	. = ..()
 	if(!ishuman(L) || !L.mind)
 		return
-	for(var/datum/round_modifier/ashen_host/host_modifier as anything in SSgamemode.active_modifiers)
+	for(var/datum/round_modifier/ashen_host/host_modifier in SSgamemode.active_modifiers)
 		if(!host_modifier.army_march_announced)
 			host_modifier.army_march_announced = TRUE
 			priority_announce("An army is marching towards the Realm!", "A Distant March", 'sound/misc/evilevent.ogg')
@@ -56,6 +56,7 @@
 	H.faction += "Ashen Host"
 	RegisterSignal(H, COMSIG_PARENT_EXAMINE, PROC_REF(ashen_host_examine))
 	H.apply_status_effect(/datum/status_effect/buff/ashen_host_omen_delay)
+	H.apply_status_effect(/datum/status_effect/buff/ashen_host_reawakening)
 	ADD_TRAIT(H, TRAIT_LICHLAIR, TRAIT_GENERIC)
 	if(!H.mind.has_antag_datum(/datum/antagonist/ashen_host))
 		H.mind.add_antag_datum(new /datum/antagonist/ashen_host())
@@ -75,7 +76,7 @@
 	. = ..()
 	if(duration > world.time)
 		return
-	for(var/datum/round_modifier/ashen_host/host_modifier as anything in SSgamemode.active_modifiers)
+	for(var/datum/round_modifier/ashen_host/host_modifier in SSgamemode.active_modifiers)
 		if(host_modifier.arrival_announced)
 			return
 		host_modifier.arrival_announced = TRUE
@@ -83,32 +84,28 @@
 		SSParticleWeather.run_weather(/datum/particle_weather/blood_rain_gentle, TRUE)
 		break
 
-/obj/structure/ashen_fog_gate
-	name = "ashen fog gate"
-	desc = "A dense wall of ash and mist bars the way."
-	icon = 'icons/effects/effects.dmi'
-	icon_state = "arcynewall"
-	density = TRUE
-	anchored = TRUE
-	opacity = FALSE
-	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
-	var/deletion_time = 30 MINUTES
+/atom/movable/screen/alert/status_effect/buff/ashen_host_reawakening
+	name = "Manifesting Spite"
+	desc = "As I am roused for battle, my form is little more than the firmaments of a wraith, barely clinging to mortality. Astrata has hollowed my bones, it will take time for the Pale Lady to fill me with her Profane Lux."
+	icon_state = "buff"
 
-/obj/structure/ashen_fog_gate/Initialize(mapload)
+/datum/status_effect/buff/ashen_host_reawakening
+	id = "ashen_host_reawakening"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/ashen_host_reawakening
+	duration = 30 MINUTES
+	tick_interval = 6 MINUTES
+	effectedstats = list(STATKEY_SPD = 5, STATKEY_STR = -5, STATKEY_CON = -5, STATKEY_WIL = -5, STATKEY_PER = -5)
+
+/datum/status_effect/buff/ashen_host_reawakening/tick()
 	. = ..()
-	if(SSticker.current_state == GAME_STATE_PLAYING)
-		QDEL_IN(src, deletion_time)
-	else
-		addtimer(CALLBACK(src, PROC_REF(start_lifetime_when_round_begins)), 1 SECONDS)
-
-
-/obj/structure/ashen_fog_gate/proc/start_lifetime_when_round_begins()
-	if(QDELETED(src))
-		return
-	if(SSticker.current_state != GAME_STATE_PLAYING)
-		addtimer(CALLBACK(src, PROC_REF(start_lifetime_when_round_begins)), 1 SECONDS)
-		return
-	QDEL_IN(src, deletion_time)
+	for(var/stat in effectedstats)
+		var/current_adjustment = effectedstats[stat]
+		if(current_adjustment > 0)
+			owner.change_stat(stat, -1)
+			effectedstats[stat]--
+		else if(current_adjustment < 0)
+			owner.change_stat(stat, 1)
+			effectedstats[stat]++
 
 /datum/job/roguetown/ashen_host/proc/ashen_host_examine(mob/living/carbon/human/target, mob/user, list/examine_list)
 	SIGNAL_HANDLER
