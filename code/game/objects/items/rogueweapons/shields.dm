@@ -100,6 +100,16 @@
 /datum/intent/shield/block/metal
 	hitsound = list('sound/combat/parry/shield/metalshield (1).ogg')
 
+/datum/intent/shield/deploy
+	name = "indeploy"
+	desc = "Plant the pavise on the turf you are standing on or the turf directly in front of you to create a protective barrier."
+	icon = 'icons/mob/rogueintents.dmi'
+	icon_state = "indeploy"
+	no_attack = TRUE
+	noaa = TRUE
+	dodgeable_intent = FALSE
+	misscost = 0
+
 /datum/intent/mace/smash/shield
 	hitsound = list('sound/combat/shieldbash_wood.ogg')
 
@@ -218,6 +228,182 @@
 				return list("shrink" = 0.6,"sx" = -5,"sy" = -1,"nx" = 6,"ny" = -1,"wx" = 0,"wy" = -2,"ex" = 0,"ey" = -2,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0)
 			if("onback")
 				return list("shrink" = 0.6,"sx" = 1,"sy" = 4,"nx" = 1,"ny" = 2,"wx" = 3,"wy" = 3,"ex" = 0,"ey" = 2,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 8,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)
+
+/obj/item/rogueweapon/shield/tower/pavise
+	name = "pavise shield"
+	desc = "An imposing rectangular shield crafted from thick ash planks reinforced with wrought-iron bands. A prominent central ridge runs down its front, while the face is wrapped in boiled leather."
+	icon_state = "pavise_basic_icon"
+	item_state = "pavise_basic_icon"
+	icon = 'icons/roguetown/weapons/pavise_shield.dmi'
+	lefthand_file = 'icons/roguetown/weapons/pavise_shield.dmi'
+	righthand_file = 'icons/roguetown/weapons/pavise_shield.dmi'
+	experimental_inhand = FALSE
+	experimental_onback = FALSE
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH, /datum/intent/shield/deploy)
+	coverage = 80
+	max_integrity = 320
+	parrysound = list('sound/combat/parry/shield/towershield (1).ogg','sound/combat/parry/shield/towershield (2).ogg','sound/combat/parry/shield/towershield (3).ogg')
+	attacked_sound = list('sound/combat/parry/shield/towershield (1).ogg','sound/combat/parry/shield/towershield (2).ogg','sound/combat/parry/shield/towershield (3).ogg')
+	anvilrepair = /datum/skill/craft/weaponsmithing
+	resistance_flags = FLAMMABLE
+	smeltresult = /obj/item/rogueore/coal
+	var/heraldry = "basic"
+	var/heraldry_changed = FALSE
+
+/obj/item/rogueweapon/shield/tower/pavise/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/item/rogueweapon/shield/tower/pavise/update_icon()
+	icon_state = "pavise_[heraldry]_icon"
+	item_state = icon_state
+	return ..()
+
+/proc/pick_pavise_heraldry(mob/user)
+	var/choice = input(user, "Choose the pavise heraldry", "ROGUETOWN") as null|anything in list("White", "Yellow", "Red", "Army")
+	switch(choice)
+		if("White")
+			return "basic"
+		if("Yellow")
+			return "yellow"
+		if("Red")
+			return "red"
+		if("Army")
+			return "army"
+
+/obj/item/rogueweapon/shield/tower/pavise/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
+	if(isinhands && isliving(loc))
+		var/mob/living/holder = loc
+		var/held_index = holder.get_held_index_of_item(src)
+		if(held_index)
+			override_state = "pavise_[heraldry]_in_[held_index % 2 ? "left" : "right"]"
+	else
+		default_icon_file = icon
+		override_state = "pavise_[heraldry]_back"
+	return ..(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
+
+/obj/item/rogueweapon/shield/tower/pavise/attack_right(mob/user)
+	if(!user || user.incapacitated())
+		return
+	if(heraldry_changed)
+		to_chat(user, span_warning("The pavise's heraldry can only be changed once."))
+		return
+
+	var/new_heraldry = pick_pavise_heraldry(user)
+	if(isnull(new_heraldry) || QDELETED(src))
+		return
+
+	heraldry = new_heraldry
+	heraldry_changed = TRUE
+	update_icon()
+	if(iscarbon(user))
+		var/mob/living/carbon/carbon_user = user
+		carbon_user.update_inv_hands()
+		carbon_user.update_inv_back()
+
+/obj/item/rogueweapon/shield/tower/pavise/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	. = ..()
+	if(!proximity_flag || !isturf(target) || user.used_intent?.type != /datum/intent/shield/deploy)
+		return
+
+	var/turf/user_turf = get_turf(user)
+	var/turf/front_turf = get_step(user, user.dir)
+	var/turf/deploy_turf
+	if(target == user_turf)
+		deploy_turf = user_turf
+	else if(target == front_turf)
+		deploy_turf = front_turf
+	else
+		return
+	var/exclude_mobs = deploy_turf == user_turf
+	if(!isopenturf(deploy_turf) || istype(deploy_turf, /turf/open/water) || istype(deploy_turf, /turf/open/transparent/openspace) || deploy_turf.is_blocked_turf(exclude_mobs = exclude_mobs))
+		to_chat(user, span_warning("There isn't enough room to deploy the pavise."))
+		return
+	if(!do_after(user, 2 SECONDS, target = deploy_turf, same_direction = TRUE))
+		return
+	if(QDELETED(src) || !user.is_holding(src) || get_turf(user) != user_turf)
+		return
+	if(deploy_turf == front_turf && get_step(user, user.dir) != deploy_turf)
+		return
+	if(!isopenturf(deploy_turf) || istype(deploy_turf, /turf/open/water) || istype(deploy_turf, /turf/open/transparent/openspace) || deploy_turf.is_blocked_turf(exclude_mobs = exclude_mobs))
+		return
+
+	var/obj/structure/fluff/railing/pavise/deployed = new(deploy_turf)
+	deployed.dir = user.dir
+	deployed.getwlayer(deployed.dir)
+	deployed.heraldry = heraldry
+	deployed.heraldry_changed = heraldry_changed
+	deployed.update_icon()
+	deployed.max_integrity = max_integrity
+	deployed.obj_integrity = obj_integrity
+	qdel(src)
+
+/obj/structure/fluff/railing/pavise
+	name = "deployed pavise shield"
+	desc = "A pavise shield planted firmly in the ground, serving as a protective barrier."
+	icon = 'icons/roguetown/weapons/pavise_shield.dmi'
+	icon_state = "pavise_basic_ground"
+	anchored = TRUE
+	density = TRUE
+	opacity = TRUE
+	climbable = FALSE
+	pass_crawl = FALSE
+	max_integrity = 320
+	resistance_flags = FLAMMABLE
+	var/heraldry = "basic"
+	var/heraldry_changed = FALSE
+
+/obj/structure/fluff/railing/pavise/getwlayer(dirin)
+	. = ..()
+	if(dirin == WEST || dirin == EAST)
+		layer = ABOVE_MOB_LAYER
+	if(dirin == SOUTH)
+		plane = GAME_PLANE_UPPER
+	else
+		plane = GAME_PLANE
+
+/obj/structure/fluff/railing/pavise/update_icon()
+	icon_state = "pavise_[heraldry]_ground"
+	return ..()
+
+/obj/structure/fluff/railing/pavise/attack_right(mob/user)
+	if(!user || user.incapacitated())
+		return
+	if(!user.get_active_held_item() && get_turf(user) == get_turf(src))
+		setDir(turn(dir, -90))
+		getwlayer(dir)
+		return
+	if(heraldry_changed)
+		to_chat(user, span_warning("The pavise's heraldry can only be changed once."))
+		return
+
+	var/new_heraldry = pick_pavise_heraldry(user)
+	if(isnull(new_heraldry) || QDELETED(src))
+		return
+
+	heraldry = new_heraldry
+	heraldry_changed = TRUE
+	update_icon()
+
+/obj/structure/fluff/railing/pavise/attack_hand(mob/living/user)
+	. = ..()
+	if(.)
+		return
+	if(!user || user.incapacitated())
+		return
+	if(!do_after(user, 3 SECONDS, needhand = FALSE, target = src, same_direction = TRUE))
+		return
+	if(QDELETED(src))
+		return
+
+	var/obj/item/rogueweapon/shield/tower/pavise/picked_up = new(get_turf(src))
+	picked_up.heraldry = heraldry
+	picked_up.heraldry_changed = heraldry_changed
+	picked_up.update_icon()
+	picked_up.max_integrity = max_integrity
+	picked_up.obj_integrity = obj_integrity
+	user.put_in_hands(picked_up)
+	qdel(src)
 
 /obj/item/rogueweapon/shield/tower/metal
 	name = "kite shield"
