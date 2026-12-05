@@ -758,7 +758,7 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 			var/datum/antagonist/zizocultist/Z = user.mind.has_antag_datum(/datum/antagonist/zizocultist)
 			Z.islesser = FALSE
 			ADD_TRAIT(user, TRAIT_CRITICAL_RESISTANCE, "zizocultist")
-			user.verbs |= /mob/living/carbon/human/proc/release_minion
+			add_verb(user, /mob/living/carbon/human/proc/release_minion)
 			leader = user.mind
 			to_chat(user, span_boldnotice("I SHALL BE THE ONE TO ASCEND!"))
 

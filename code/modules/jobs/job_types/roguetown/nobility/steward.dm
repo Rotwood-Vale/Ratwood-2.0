@@ -83,12 +83,12 @@
 		// shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/red//actually dress under overshirt doesn't look too bad
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
-	H.verbs |= /mob/living/carbon/human/proc/adjust_taxes
+	add_verb(H, /mob/living/carbon/human/proc/adjust_taxes)
 
 GLOBAL_VAR_INIT(steward_tax_cooldown, -50000) // Antispam
 /mob/living/carbon/human/proc/adjust_taxes()
 	set name = "Adjust Taxes"
-	set category = "Stewardry"
+	set category = "RoleUnique.Stewardry"
 	if(stat)
 		return
 	if(world.time < GLOB.steward_tax_cooldown + 600 SECONDS)

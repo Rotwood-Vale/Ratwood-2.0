@@ -319,6 +319,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["inquisitive_ghost"]	>> inquisitive_ghost
 	S["uses_glasses_colour"]>> uses_glasses_colour
 	S["clientfps"]			>> clientfps
+	load_emote_favourites(S)
 	S["parallax"]			>> parallax
 	S["ambientocclusion"]	>> ambientocclusion
 	S["auto_fit_viewport"]	>> auto_fit_viewport
@@ -544,6 +545,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["inquisitive_ghost"], inquisitive_ghost)
 	WRITE_FILE(S["uses_glasses_colour"], uses_glasses_colour)
 	WRITE_FILE(S["clientfps"], clientfps)
+	save_emote_favourites(S)
 	WRITE_FILE(S["parallax"], parallax)
 	WRITE_FILE(S["ambientocclusion"], ambientocclusion)
 	WRITE_FILE(S["auto_fit_viewport"], auto_fit_viewport)
@@ -1412,3 +1414,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S.ImportText("/",file("[path].txt"))
 
 #endif
+
+/datum/preferences/proc/load_emote_favourites(savefile/preferences_file)
+	var/list/saved
+	preferences_file["emote_favourites"] >> saved
+	emote_favourites = list()
+	if(!islist(saved))
+		return
+	for(var/name in saved)
+		if(istext(name) && length_char(name) && length_char(name) <= MAX_NAME_LEN)
+			emote_favourites |= name
+			if(length(emote_favourites) >= 200)
+				break
+
+/datum/preferences/proc/save_emote_favourites(savefile/preferences_file)
+	WRITE_FILE(preferences_file["emote_favourites"], emote_favourites)

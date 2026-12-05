@@ -152,9 +152,9 @@
 		/mob/living/carbon/human/proc/dismount_rider,
 	)
 	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
-		verbs |= mount_verbs
+		add_verb(src, mount_verbs)
 	else
-		verbs -= mount_verbs
+		remove_verb(src, mount_verbs)
 
 /mob/living/carbon/human/proc/toggle_rider_steering()
 	set name = "Allow Rider Steering"

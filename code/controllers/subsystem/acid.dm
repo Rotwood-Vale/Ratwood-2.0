@@ -7,8 +7,8 @@ SUBSYSTEM_DEF(acid)
 	var/list/currentrun = list()
 	var/list/processing = list()
 
-/datum/controller/subsystem/acid/stat_entry()
-	..("P:[processing.len]")
+/datum/controller/subsystem/acid/stat_entry(msg)
+	return ..("P:[processing.len]")
 
 
 /datum/controller/subsystem/acid/fire(resumed = 0)
