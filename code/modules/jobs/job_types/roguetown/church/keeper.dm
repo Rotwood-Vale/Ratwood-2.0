@@ -132,6 +132,7 @@ Wrestling and Fistfighting start at level 2."}, "Keeper Doctrine", "Loyalist", "
 							/obj/item/roguekey/keeper = 1,
 							/obj/item/roguekey/keeper_inner = 1,
 							/obj/item/storage/keyring/churchie = 1,
+							/obj/item/book/rogue/alchemy,
 							/obj/item/ritechalk = 1,
 							/obj/item/rogueweapon/scabbard/sheath = 2)
 	H.put_in_hands(new /obj/item/storage/belt/rogue/surgery_bag/full/physician(H), TRUE)
