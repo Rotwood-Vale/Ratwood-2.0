@@ -111,13 +111,16 @@
 	disguised = FALSE
 	COOLDOWN_START(src, transform_cooldown, 5 SECONDS)
 
+	apply_true_look(H)
+
+	to_chat(H, span_warning("My true nature is revealed!"))
+	return TRUE
+
+/datum/component/vampire_disguise/proc/apply_true_look(mob/living/carbon/human/H)
 	// Apply vampire appearance - get it from clan
 	if(H.clan && istype(H.clan, /datum/clan))
 		var/datum/clan/vclan = H.clan
 		vclan.apply_vampire_look(H)
-
-	to_chat(H, span_warning("My true nature is revealed!"))
-	return TRUE
 
 /datum/component/vampire_disguise/proc/force_undisguise(mob/living/carbon/human/H)
 	if(!disguised || (H.get_vampire_generation() >= GENERATION_METHUSELAH))
