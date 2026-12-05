@@ -19,6 +19,8 @@
 	SIGNAL_HANDLER
 	if(refunding || new_volume >= old_volume || vitae_per_blood <= 0)
 		return
+	if(HAS_TRAIT(source, TRAIT_BLOODLOSS_IMMUNE))
+		return
 	var/covered = min(old_volume - new_volume, source.get_bloodpool() / vitae_per_blood)
 	if(covered <= 0)
 		return
