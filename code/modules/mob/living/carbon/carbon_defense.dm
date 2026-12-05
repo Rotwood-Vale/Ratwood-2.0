@@ -107,8 +107,9 @@
 						span_userdanger("[src] grabs me!"), span_hear("I hear shuffling."), null, src)
 		to_chat(src, span_danger("I grab [target]."))
 
-	if(used_limb && target.client && target.hud_used && target.hud_used.zone_select)
-		var/atom/movable/screen/zone_sel/zone_sel = target.hud_used.zone_select
+	var/atom/movable/screen/zone_sel/zone_sel = target.client ? target.hud_used?.zone_select : null
+	// used_limb defaults to the chest even without a grab item. Reading sublimb_grabbed requires I
+	if(I && zone_sel)
 		zone_sel.flash_limb(I.sublimb_grabbed, "#d19e13") // grab = orange
 
 /mob/living/carbon/send_grabbed_message(mob/living/carbon/user)
@@ -218,6 +219,7 @@
 	SEND_SIGNAL(I, COMSIG_ITEM_ATTACK_ZONE, src, user, affecting)
 	user.mob_timers[MT_SNEAKATTACK] = world.time //Stops you from sneaking after hitting someone else.
 	I.funny_attack_effects(src, user)
+	got_attacked_effects(I, user)
 	var/statforce = get_complex_damage(I, user)
 	if(statforce)
 		next_attack_msg.Cut()
@@ -255,7 +257,8 @@
 		var/probability = I.get_dismemberment_chance(affecting, user, useder)
 
 		if(prob(probability) && affecting.dismember(I.damtype, user.used_intent?.blade_class, user, user.zone_selected, vorpal = I.vorpal))
-			I.add_mob_blood(src)
+			if(affecting.is_organic_limb())
+				I.add_mob_blood(src)
 			playsound(get_turf(src), I.get_dismember_sound(), 80, TRUE)
 		return TRUE //successful attack
 

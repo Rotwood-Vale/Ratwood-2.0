@@ -79,6 +79,45 @@
 	max_integrity = 125
 	sheathe_icon = "bronzesword"
 
+/obj/item/rogueweapon/sword/psy
+	name = "psydonic arming sword"
+	desc = "An arming sword, fitted with a blade of pure silver. It is the bane of vampyres, nitebeasts, and deadites throughout all of Psydonia; \
+	cursed flesh erupts into holy fire, and unholy bravado twists into mortal fear."
+	icon_state = "silversword"
+	sheathe_icon = "silversword"
+	force = 22
+	force_wielded = 25
+	minstr = 9
+	wdefense = 5
+	is_silver = TRUE
+	smeltresult = /obj/item/ingot/silverblessed
+	smelt_bar_num = 2
+	max_blade_int = 230
+	max_integrity = 200
+	smelt_bar_num = 1
+
+/obj/item/rogueweapon/sword/psy/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_NONE,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 50,\
+		added_int = 50,\
+		added_def = 2,\
+	)
+
+/obj/item/rogueweapon/sword/psy/preblessed/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_PSYDONIAN,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 50,\
+		added_int = 50,\
+		added_def = 2,\
+	)
+
 /obj/item/rogueweapon/sword/falx
 	name = "falx"
 	desc = "An unusual type of curved sword that evolved from the farmer's sickle. It has an inwards edge, making it useful for cutting and chopping."
@@ -592,14 +631,59 @@
 	unenchantable = TRUE
 	force = 30
 	force_wielded = 35
-	max_blade_int = 400
-	max_integrity = 500
+	max_blade_int = 350
+	max_integrity = 400
 	equip_delay_self = 0
 	unequip_delay_self = 0
 
 /obj/item/rogueweapon/sword/long/zizo/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "SWORD")
+
+/obj/item/rogueweapon/sword/long/matthios
+	name = "Emancipator"
+	desc = "A magnificent longsword of unthinkable quality, the hilt twisted into the undeniable shape of Matthios' Eagle, a rontz placed against the blade. Take your destiny, Freemen, liberate us from this madness."
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "matthioslongsword"
+	unenchantable = TRUE
+	force = 30
+	force_wielded = 35
+	wdefense  = 8 // for banner larp
+	wdefense_wbonus = 0
+	max_blade_int = 400
+	max_integrity = 500
+	sellprice = 250
+	equip_delay_self = 0
+	unequip_delay_self = 0
+	
+/obj/item/rogueweapon/sword/long/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "SWORD")
+
+/obj/item/rogueweapon/sword/long/oathbreaker_matthios
+	name = "\"Kingslayer\""
+	desc = "The blade seems to be forged of pure gold, yet it cuts and blocks just as well as any steel blade would. </br>'Rise, now, stand and fight! Take your freedom, claim your right!' </br>'Rise, now, stand and sing! Storm the castle, kill the king!'"
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "oathbreakersword"
+	item_state = "oathbreakersword"
+	unenchantable = TRUE
+	force = 30
+	force_wielded = 35
+	wdefense  = 8 // for banner larp
+	wdefense_wbonus = 0
+	max_blade_int = 400
+	max_integrity = 500
+	sellprice = 250
+	equip_delay_self = 0
+	unequip_delay_self = 0
+	smeltresult = null 
+	possible_item_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/chop/falx, /datum/intent/sword/strike, /datum/intent/rend/krieg)
+	gripped_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/thrust/long/deep, /datum/intent/sword/strike, /datum/intent/rend/krieg)
+	alt_grips = list(/datum/alt_grip/mordhau/sword/lesser, /datum/alt_grip/halfsword/lesser)
+	
+/obj/item/rogueweapon/sword/long/oathbreaker_matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "SWORD")
 
 /obj/item/rogueweapon/sword/arming/zizo
 	name = "avantyne arming sword"
@@ -857,7 +941,7 @@
 	to march knee-deep through the dead in search of absolution."
 	icon_state = "psyexe"
 	force = 22
-	force_wielded = 25
+	force_wielded = 30
 	minstr_req = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 	is_silver = TRUE
@@ -910,7 +994,7 @@
 	desc = "A finely made longsword, plated in a ceremonial veneer of ornate silver - made for felling men and monsters alike. </br>'Psydon will deliver those who were mindful of Him to their place of ultimate triumph. No evil will touch them, nor will they grieve.'"
 	icon_state = "psysword"
 	sheathe_icon = "psysword"
-	force = 20
+	force = 25
 	force_wielded = 25
 	minstr = 9
 	wdefense = 6
@@ -997,8 +1081,8 @@
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "silverbroadsword"
 	sheathe_icon = "psysword"
-	force = 20
-	force_wielded = 25
+	force = 25
+	force_wielded = 30
 	minstr = 11
 	wdefense = 6
 	possible_item_intents = list(/datum/intent/sword/cut/rend, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/strike)
@@ -1188,8 +1272,8 @@
 	desc = "Despite its shattered blade, this former-longsword finds new purpose and renewed lethality as something shorter and quicker and no less deadly. Like He, it perseveres, no matter what."
 	icon_state = "psyswordshort"
 	sheathe_icon = "psyswordshort"
-	force = 20
-	force_wielded = 20
+	force = 22
+	force_wielded = 22
 	minstr = 7
 	wdefense = 3
 	is_silver = TRUE
@@ -1502,7 +1586,7 @@
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 	dropshrink = 0.75
-	possible_item_intents = list(/datum/intent/sword/thrust/rapier, /datum/intent/sword/thrust/rapier/lunge, /datum/intent/sword/cut/rapier)
+	possible_item_intents = list(/datum/intent/sword/thrust/rapier, /datum/intent/sword/thrust/rapier/lunge, /datum/intent/sword/cut/rapier, /datum/intent/dagger/sucker_punch)
 	special = /datum/special_intent/piercing_lunge
 	gripped_intents = null
 	parrysound = list(
@@ -1698,8 +1782,8 @@
 	sheathe_icon = "silverrapier"
 	max_integrity = 225
 	max_blade_int = 225
-	force = 20
-	force_wielded = 20
+	force = 23
+	force_wielded = 23
 	minstr = 8
 	wdefense = 8
 	smeltresult = /obj/item/ingot/silverblessed
@@ -2244,8 +2328,8 @@
 	unenchantable = TRUE
 	force = 30
 	force_wielded = 35
-	max_blade_int = 300
-	max_integrity = 400
+	max_blade_int = 250
+	max_integrity = 300
 	equip_delay_self = 0
 	unequip_delay_self = 0
 
@@ -2666,7 +2750,7 @@
 /datum/intent/sword/cut/sabre/slow
 	clickcd = 12
 	damfactor = 1.25	//Better than rapier (Base is 1.1 for swords)
-	penfactor = 10		//Very slight buff to pen on cut mode. Still weaker then sword-chop mode.
+	penfactor = PEN_LIGHT	//Very slight buff to pen on cut mode. Still weaker then sword-chop mode.
 
 /obj/item/rogueweapon/sword/long/rhomphaia/stalker
 	name = "drow aruval"
@@ -2791,6 +2875,65 @@
 	max_blade_int = 330
 	sellprice = 50
 	sheathe_icon = "elfsword"
+
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic // Yes, the path is rapier, but it's a sabre. Why, you ask me? Well, Getonmob was being weird and made cuts come from the side, and I am not educated enough on how to fix it.
+	name = "\"Testament\""
+	desc = "Commissioned by the Inquisition and wrought by the blacksmiths of Arkenfeit, this peculiar blade was made for those \
+	who could ill afford to announce their calling before the time came to draw steel. Its silvered edge folds neatly into \
+	the hilt, concealing a weapon fit for the most delicate of investigations. Many a heretic has mistaken its bearer for \
+	a harmless clerk, only to learn that the Inquisition keeps its sharpest judgements close at hand."
+	force = 25 // Same as Hwando and Elvish Sabre 
+	max_integrity = 250
+	max_blade_int = 250
+	var/extended = FALSE
+	special = /datum/special_intent/shin_swipe
+	bigboy = TRUE
+	icon = 'icons/roguetown/weapons/64.dmi'
+	icon_state = "psyfoldingblade_on"
+	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/heavy, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_PSYDONIAN,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 100,\
+		added_int = 100,\
+		added_def = 2,\
+	)
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic/attack_self(mob/user)
+	extended = !extended
+	playsound(src.loc, 'sound/blank.ogg', 50, TRUE)
+	if(extended)
+		possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/heavy, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
+		wlength = WLENGTH_NORMAL
+		w_class = WEIGHT_CLASS_BULKY
+		sharpness = IS_SHARP
+		slot_flags = ITEM_SLOT_HIP | ITEM_SLOT_BACK
+		equip_delay_self = initial(equip_delay_self)
+		unequip_delay_self = initial(unequip_delay_self)
+		inv_storage_delay = initial(inv_storage_delay)
+		icon_state = "psyfoldingblade_on"
+		playsound(user, 'sound/items/knife_open.ogg', 100, TRUE)
+	else
+		possible_item_intents = list(/datum/intent/sword/strike)
+		wlength = WLENGTH_SHORT
+		w_class = WEIGHT_CLASS_SMALL
+		sharpness = IS_BLUNT
+		slot_flags = ITEM_SLOT_HIP
+		equip_delay_self = 0 SECONDS
+		unequip_delay_self = 0 SECONDS
+		inv_storage_delay = 0 SECONDS
+		icon_state = "psyfoldingblade_off"
+	if(user.a_intent)
+		var/datum/intent/I = user.a_intent
+		if(istype(I))
+			I.afterchange()
+	user.update_a_intents()
+	update_icon()
 
 #undef LONGSWORD_STOCK_INTENTS
 #undef LONGSWORD_STOCK_GRIPPED_INTENTS

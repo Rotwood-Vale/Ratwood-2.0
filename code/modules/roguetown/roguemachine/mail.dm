@@ -344,13 +344,23 @@
 				budget2change(2, user, "MARQUE")
 				qdel(I)
 				record_round_statistic(STATS_MARQUES_MADE, 2)
-				playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+				playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 				playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 			else
 				if(!I.broken)
 					to_chat(user, (span_warning("It isn't broken.")))
 				if(I.broken)
 					to_chat(user, (span_warning("Clean it first.")))
+
+	if(istype(P, /obj/item/inqarticles/litany))		
+		if((HAS_TRAIT(user, TRAIT_INQUISITION) || HAS_TRAIT(user, TRAIT_PURITAN)))	
+			var/obj/item/inqarticles/litany/I = P
+			visible_message(span_warning("[user] sends something."))
+			budget2change(6, user, "MARQUE") //Orthodoxist-centric. The number represents how much marques are restored to the Marquette upon refunding it.
+			qdel(I) //Design idea's that it costs 3/4ths of an Orthodoxist's free marque payout (8, in this case), and allows them to bless one weapon of their choosing.
+			record_round_statistic(STATS_MARQUES_MADE, 6) //It deletes itself after use, but can alternatively be saved to be refunded if an Absolver arrives later.
+			playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+			playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)	
 
 	if(istype(P, /obj/item/paper/inqslip/confession))
 		if((HAS_TRAIT(user, TRAIT_INQUISITION) || HAS_TRAIT(user, TRAIT_PURITAN)))
@@ -450,7 +460,7 @@
 						qdel(I.paired)
 					qdel(I)
 					visible_message(span_warning("[user] sends something."))
-					playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+					playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 					playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 			return
 
@@ -471,7 +481,7 @@
 			record_round_statistic(STATS_MARQUES_MADE, I.marquevalue)
 			qdel(I)
 			visible_message(span_warning("[user] sends something."))
-			playsound(loc, 'sound/misc/otavasent.ogg', 100, FALSE, -1)
+			playsoundtoken(src, 'sound/misc/otavasent.ogg', 100, SOUND_RANGE - 1)
 			playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 		return
 
@@ -565,7 +575,7 @@
 					qdel(I.paired)
 					qdel(I)
 					visible_message(span_warning("[user] sends something."))
-					playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+					playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 					playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 					return
 			else
@@ -619,7 +629,7 @@
 							letter_package = P
 							if(letter_package.note)
 								letter_text = letter_package.note.info
-						GLOB.fax_panel.register_player_letter(sentfrom, send2place, letter_text, sender_ckey, recipient_ckey)
+						GLOB.fax_panel.register_player_letter(sentfrom, send2place, letter_text, sender_ckey, recipient_ckey, letter_package)
 						P.forceMove(X.loc)
 						if(X.mailtag == KINGSFIELD_MAILTAG)
 							GLOB.fax_panel.notify_kingsfield_mail(P, user)
@@ -658,7 +668,7 @@
 						letter_package = P
 						if(letter_package.note)
 							letter_text = letter_package.note.info
-					GLOB.fax_panel.register_player_letter(sentfrom, send2place, letter_text, sender_ckey, recipient_ckey)
+					GLOB.fax_panel.register_player_letter(sentfrom, send2place, letter_text, sender_ckey, recipient_ckey, letter_package)
 					P.forceMove(X.loc)
 					var/datum/component/storage/STR = X.GetComponent(/datum/component/storage)
 					STR.handle_item_insertion(P, prevent_warning=TRUE)

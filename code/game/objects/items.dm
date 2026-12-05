@@ -98,7 +98,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/list/attack_verb //Used in attackby() to say how something was attacked "[x] has been [z.attack_verb] by [y] with [z]"
 	var/list/species_exception = null	// list() of species types, if a species cannot put items in a certain slot, but species type is in list, it will be able to wear that item
 
-	var/mob/thrownby = null
+	var/datum/weakref/thrownby_ref
 
 	mouse_drag_pointer = MOUSE_ACTIVE_POINTER //the icon to indicate this object is being dragged
 
@@ -567,6 +567,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	if(href_list["explainshieldcoverage"])
 		var/output = span_info("Chance to passively block incoming projectiles. Only works from the front.\nShields take quarter damage from blocked projectiles and fixed durability damage from melee parries.\nHeavy weapons deal more durability damage to shields — the higher of the attacker's Anti-Object Mod or Integrity Damage is used as a multiplier.")
+		output += span_info("\nParrying chop attacks will suffer increased integrity damage against shields.")
 		if(!usr.client.prefs.no_examine_blocks)
 			output = examine_block(output)
 		to_chat(usr, output)
@@ -766,7 +767,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item/proc/get_hover_examine_description()
 	if(!desc)
 		return null
-	return html_encode(desc)
+	return html_encode(html_decode(desc))
 
 /obj/item/proc/get_hover_examine_condition_text()
 	return null
@@ -833,7 +834,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(length(stat_lines))
 		sections += stat_lines.Join("<br>")
 	if(original_name && original_name != name)
-		sections += "<font color='#888888'>Originally: [html_encode(original_name)]</font>"
+		sections += "<font color='#888888'>Originally: [html_encode(html_decode(original_name))]</font>"
 	return sections.Join("<br>")
 
 
@@ -1197,8 +1198,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			itempush = 0 //too light to push anything
 		return hit_atom.hitby(src, 0, itempush, throwingdatum=throwingdatum, damage_flag = thrown_damage_flag)
 
+/obj/item/proc/get_thrownby()
+	return thrownby_ref?.resolve()
+
 /obj/item/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback, force)
-	thrownby = thrower
+	thrownby_ref = WEAKREF(thrower)
 	callback = CALLBACK(src, PROC_REF(after_throw), callback) //replace their callback with our own
 	. = ..(target, range, speed, thrower, spin, diagonals_first, callback, force)
 
@@ -1748,6 +1752,15 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item/proc/on_embed(obj/item/bodypart/bp)
 	return
 
+/obj/item/proc/has_armor_value()
+	if(istype(src, /obj/item/clothing))
+		var/obj/item/clothing/C = src
+		if(C.armor)
+			var/datum/armor/def_armor = C.armor
+			return def_armor.blunt || def_armor.slash || def_armor.stab || def_armor.piercing
+
+	return FALSE
+
 /obj/item/proc/defense_examine()
 	var/list/str = list()
 	if(istype(src, /obj/item/clothing))
@@ -1862,11 +1875,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		obj_destroyed = TRUE
 		acid_melt()
 		return TRUE
-	if (damage_flag == "fire")
+	if (damage_flag == "fire" && (resistance_flags & FLAMMABLE))
 		obj_destroyed = TRUE
 		burn()
 		return TRUE
-	if (!always_destroy && (ismob(loc) || isclothing(src) || istype(src, /obj/item/rogueweapon)))
+	if (ismob(loc) && !always_destroy)
 		return FALSE
 
 	obj_destroyed = TRUE
