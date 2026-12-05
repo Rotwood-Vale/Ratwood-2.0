@@ -316,6 +316,11 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define EMBED_ENTRY_LEFT	3
 #define EMBED_ENTRY_RIGHT	4
 
+// Indices into a limb bounds list from embedded_arrow_limb_bounds(): where a limb sits on a body sprite.
+#define LIMB_BOUNDS_LEFT	1	// First opaque column.
+#define LIMB_BOUNDS_RIGHT	2	// First clear column past the limb.
+#define LIMB_BOUNDS_Y		3	// Row to draw at, counting down from the top.
+
 //Gun weapon weight
 #define WEAPON_LIGHT 1
 #define WEAPON_MEDIUM 2

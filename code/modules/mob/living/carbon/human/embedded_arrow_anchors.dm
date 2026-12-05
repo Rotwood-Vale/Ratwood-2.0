@@ -48,11 +48,11 @@ GLOBAL_LIST_INIT(embedded_arrow_limb_bounds, measure_species_body_sprites())
 			var/list/by_facing = list()
 			var/found = FALSE
 			for(var/facing in list(SOUTH, NORTH, EAST, WEST))
-				var/list/limb = measure_body_sprite_limb(body_icon, states, zone, facing)
-				if(!limb && stand_ins[zone])
-					limb = measure_body_sprite_limb(body_icon, states, stand_ins[zone], facing)
-				by_facing += list(limb)
-				if(limb)
+				var/list/limb_bounds = measure_body_sprite_limb(body_icon, states, zone, facing)
+				if(!limb_bounds && stand_ins[zone])
+					limb_bounds = measure_body_sprite_limb(body_icon, states, stand_ins[zone], facing)
+				by_facing += list(limb_bounds)
+				if(limb_bounds)
 					found = TRUE
 			if(found)
 				bounds["[body_icon]|[zone]"] = by_facing

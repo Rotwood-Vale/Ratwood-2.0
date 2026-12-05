@@ -1,3 +1,6 @@
+/// Embedding for a lodged arrow: it stays until pulled out, which takes time and hurts. Heads differ in bleed and tearing.
+#define ARROW_EMBEDDING(bloodloss, removal_pain) list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = bloodloss, "embedded_unsafe_removal_pain_multiplier" = removal_pain)
+
 //parent of all bolts and arrows ฅ^•ﻌ•^ฅ
 /obj/item/ammo_casing/caseless/rogue
 	firing_effect_type = null
@@ -160,8 +163,7 @@
 	dropshrink = 0.6
 	possible_item_intents = list(/datum/intent/dagger/cut, /datum/intent/dagger/thrust)
 	max_integrity = 10
-	// A lodged arrow stays until pulled out, which takes time and hurts.
-	embedding = list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = 1, "embedded_unsafe_removal_pain_multiplier" = 10)
+	embedding = ARROW_EMBEDDING(1, 10)
 
 /// Working an arrow out of yourself takes a moment. Someone else can pull it straight out.
 /obj/item/ammo_casing/caseless/rogue/arrow/get_embed_removal_time(mob/user, mob/living/target)
@@ -205,7 +207,7 @@
 	shooters will."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/iron
 	// Barbed: bleeds more and tears coming out.
-	embedding = list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = 1.5, "embedded_unsafe_removal_pain_multiplier" = 15)
+	embedding = ARROW_EMBEDDING(1.5, 15)
 
 /obj/item/ammo_casing/caseless/rogue/arrow/iron/decrepit
 	name = "decrepit broadhead arrow"
@@ -221,7 +223,7 @@
 	to steel-heads on another. Crafted for more well-prepared targets."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/steel
 	// Narrow point: a cleaner wound.
-	embedding = list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = 0.75, "embedded_unsafe_removal_pain_multiplier" = 8)
+	embedding = ARROW_EMBEDDING(0.75, 8)
 
 /obj/item/ammo_casing/caseless/rogue/arrow/steel/ancient
 	name = "ancient bodkin arrow"
@@ -328,7 +330,7 @@
 	desc = "A magnificent arrow of blacksteel. It shreds flesh, pierces armor, and \
 	always lands where one aims; perfect, yet marred by a prohibitively high cost."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/blacksteel
-	embedding = list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = 0.75, "embedded_unsafe_removal_pain_multiplier" = 8)
+	embedding = ARROW_EMBEDDING(0.75, 8)
 
 /obj/projectile/bullet/reusable/arrow/blacksteel
 	name = "blacksteel arrow"
@@ -1219,3 +1221,5 @@
 	speed = 0.6
 	poisontype = /datum/reagent/water/blessed
 	poisonamount = 4 //Deals 70 BRUTE and 40 BURN, on top of some mild afterburn.
+
+#undef ARROW_EMBEDDING

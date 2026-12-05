@@ -154,8 +154,8 @@ There are several things that need to be remembered:
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		if(!length(BP.embedded_objects))
 			continue
-		var/list/limb = embedded_arrow_limb_bounds(BP.species_icon, BP.body_zone, facing)
-		if(!limb)
+		var/list/limb_bounds = embedded_arrow_limb_bounds(BP.species_icon, BP.body_zone, facing)
+		if(!limb_bounds)
 			continue
 		var/shown = 0
 		for(var/obj/item/embedded as anything in BP.embedded_objects)
@@ -177,19 +177,19 @@ There are several things that need to be remembered:
 			var/list/nudge
 			switch(view)
 				if(ARROW_VIEW_DIAG)
-					anchor_x = round((limb[1] + limb[2] - 1) / 2)
+					anchor_x = round((limb_bounds[LIMB_BOUNDS_LEFT] + limb_bounds[LIMB_BOUNDS_RIGHT] - 1) / 2)
 					flip = !(shown % 2)
 					nudge = diag_nudges[shown]
 				if(ARROW_VIEW_STUB_RIGHT)
-					anchor_x = limb[2]
+					anchor_x = limb_bounds[LIMB_BOUNDS_RIGHT]
 					nudge = stub_nudges[shown]
 				if(ARROW_VIEW_STUB_LEFT)
-					anchor_x = limb[1] - 1
+					anchor_x = limb_bounds[LIMB_BOUNDS_LEFT] - 1
 					flip = TRUE
 					nudge = stub_nudges[shown]
 			var/mutable_appearance/arrow_overlay = mutable_appearance(EMBEDDED_ARROWS_ICON, icon_state, -EMBEDDED_ARROWS_LAYER)
 			arrow_overlay.pixel_x = anchor_x + nudge[1] - 16 + (flip ? 1 : 0)
-			arrow_overlay.pixel_y = 16 - (limb[3] + nudge[2])
+			arrow_overlay.pixel_y = 16 - (limb_bounds[LIMB_BOUNDS_Y] + nudge[2])
 			if(flip)
 				arrow_overlay.transform = matrix(-1, 0, 0, 0, 1, 0)
 			arrow_overlays += arrow_overlay
