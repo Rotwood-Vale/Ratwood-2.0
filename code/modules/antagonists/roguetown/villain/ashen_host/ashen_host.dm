@@ -94,7 +94,7 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/ashen_host_reawakening
 	duration = 30 MINUTES
 	tick_interval = 6 MINUTES
-	effectedstats = list(STATKEY_SPD = 5, STATKEY_STR = -5, STATKEY_CON = -5, STATKEY_WIL = -5, STATKEY_PER = -5)
+	effectedstats = list(STATKEY_SPD = 5, STATKEY_STR = -6, STATKEY_CON = -6, STATKEY_WIL = -6, STATKEY_PER = -6)
 
 /datum/status_effect/buff/ashen_host_reawakening/tick()
 	. = ..()
