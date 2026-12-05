@@ -421,7 +421,7 @@
 			var/slot = chosen == "Penis" ? ORGAN_SLOT_PENIS : ORGAN_SLOT_TESTICLES
 			var/obj/item/bodypart/taur/body = user.get_bodypart(BODY_ZONE_TAUR)
 			var/body_type = body?.type
-			var/standard_sprites = H.dna.features["standard_[slot]"]
+			var/standard_sprites = user.dna.features["standard_[slot]"]
 			var/list/options = get_mirror_genital_options(slot, body_type, standard_sprites)
 			var/list/labels = list("none")
 			var/list/label_counts = list()
@@ -432,7 +432,7 @@
 			if(!selection || QDELETED(user))
 				return
 			body = user.get_bodypart(BODY_ZONE_TAUR)
-			if(body_type != body?.type)
+			if(body_type != body?.type || standard_sprites != user.dna.features["standard_[slot]"])
 				return
 			if(selection == "none")
 				var/obj/item/organ/organ = user.getorganslot(slot)
@@ -1046,11 +1046,12 @@
 		user.update_body()
 		user.update_body_parts(force_bodypart_update)
 
-/proc/get_mirror_genital_options(slot, taur_type)
+/// Maps each selectable appearance to the organ to create if the slot is empty.
+/proc/get_mirror_genital_options(slot, taur_type, standard_sprites = FALSE)
 	var/list/options = list()
 	var/list/choice_types
 	var/taur_choice_base
-	if(uses_taur_genital_sprites(taur_type))
+	if(uses_taur_genital_sprites(taur_type, standard_sprites))
 		var/datum/customizer/catalogue = slot == ORGAN_SLOT_PENIS ? CUSTOMIZER(/datum/customizer/organ/penis/taur) : CUSTOMIZER(/datum/customizer/organ/testicles/taur)
 		choice_types = catalogue.customizer_choices
 	else
@@ -1081,7 +1082,7 @@
 			))
 			available_accessories[accessory_type] = TRUE
 
-	if(!uses_taur_genital_sprites(taur_type))
+	if(!uses_taur_genital_sprites(taur_type, standard_sprites))
 		var/accessory_base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis : /datum/sprite_accessory/testicles
 		var/taur_accessory_base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis/taur : /datum/sprite_accessory/testicles/taur
 		var/default_organ_type = slot == ORGAN_SLOT_PENIS ? /obj/item/organ/penis : /obj/item/organ/testicles

@@ -214,6 +214,12 @@
 	TEST_ASSERT(taur_pair, "Taur Pair must remain selectable.")
 	if(taur_pair)
 		TEST_ASSERT_EQUAL(taur_pair["organ_type"], /obj/item/organ/testicles, "Taur Pair creates testicles.")
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES))
+		var/list/standard = get_mirror_genital_options(slot, /obj/item/bodypart/taur/canine, TRUE)
+		var/list/expected = get_mirror_genital_options(slot, null)
+		TEST_ASSERT_EQUAL(length(standard), length(expected), "Standard mode must not include extra taur forms.")
+		for(var/list/option in expected)
+			TEST_ASSERT(get_mirror_genital_option(standard, option["accessory_type"]), "Mirror must offer ordinary forms in Standard mode.")
 
 /proc/get_mirror_genital_option(list/options, accessory_type)
 	for(var/list/option in options)
