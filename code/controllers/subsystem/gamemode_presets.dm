@@ -7,6 +7,8 @@ GLOBAL_LIST_INIT(gamemode_fighter_weights, list(
 	"Knight Captain" = 2,
 	"Martyr" = 2,
 	"Inquisitor" = 2,
+	"Master Warden" = 2,
+	"Marshal" = 2,
 	// Regular fighters
 	"Rookie" = 1,
 	"Squire" = 1,
@@ -21,7 +23,6 @@ GLOBAL_LIST_INIT(gamemode_fighter_weights, list(
 	"Orthodoxist" = 1,
 	// Adventurers
 	"Mercenary" = 0.5,
-	"Vagabond" = 0.5,
 	"Enslaved Adventurer" = 0.5,
 	"Adventurer" = 0.5,
 ))
