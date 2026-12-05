@@ -4,7 +4,7 @@
 // The budget is split between the jobs in soft_caps proportionally to each job's cap, and is
 // recalculated from the living garrison every GAMEMODE_SOFT_ANTAG_UPDATE_INTERVAL during the round.
 /datum/gamemode_preset
-	/// Name shown in the vote. Must be unique.
+	// Name shown in the vote. Must be unique.
 	var/name
 	// One line shown to players when voting and when the preset wins.
 	var/vote_desc
@@ -63,7 +63,7 @@
 	soft_total_cap = 5
 	soft_caps = list("Wretch" = 4, "Gnoll" = 2)
 
-/// The default "normal" intensity
+// The default "normal" intensity
 /datum/gamemode_preset/standard
 	name = "Standard Intensity"
 	vote_desc = "Lesser villains scale with the garrison. A greater villain may lurk beyond the walls."

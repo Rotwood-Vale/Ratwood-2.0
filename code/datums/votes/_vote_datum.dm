@@ -249,3 +249,11 @@
  */
 /datum/vote/proc/finalize_vote(winning_option)
 	return
+
+// Whether this mob may cast a vote. Subtypes can restrict who votes.
+/datum/vote/proc/can_mob_vote(mob/voter)
+	return TRUE
+
+// Called every vote subsystem tick while this vote is running.
+/datum/vote/proc/on_tick()
+	return

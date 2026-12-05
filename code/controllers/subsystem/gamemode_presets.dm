@@ -1,22 +1,22 @@
-/// Pre-round gamemode vote and garrison-scaled antagonist slots. See /datum/gamemode_preset.
+// Pre-round gamemode vote and garrison-scaled antagonist slots. See /datum/gamemode_preset.
 /datum/controller/subsystem/gamemode
-	/// Preset type -> instance. Built lazily since votes happen before this subsystem fires.
+	// Preset type -> instance. Built lazily since votes happen before this subsystem fires.
 	var/list/gamemode_presets
-	/// Preset chosen by the vote or an admin. Can change until roundstart.
+	// Preset chosen by the vote or an admin. Can change until roundstart.
 	var/selected_preset_type = /datum/gamemode_preset/standard
-	/// Preset locked in at roundstart. Null during the lobby.
+	// Preset locked in at roundstart. Null during the lobby.
 	var/datum/gamemode_preset/gamemode_preset
-	/// Hard antagonist event picked for the selected preset, if any.
+	// Hard antagonist event picked for the selected preset, if any.
 	var/datum/round_event_control/preset_hard_event
-	/// Adventurer slots currently added by the selected preset, so switching presets does not stack them.
+	// Adventurer slots currently added by the selected preset, so switching presets does not stack them.
 	var/preset_adventurer_bonus_applied = 0
-	/// Current combined soft antag budget.
+	// Current combined soft antag budget.
 	var/soft_antag_budget = 0
-	/// Job title -> slots that job currently gets from the budget.
+	// Job title -> slots that job currently gets from the budget.
 	var/list/soft_antag_allocation = list()
-	/// world.time of the next garrison recalculation.
+	// world.time of the next garrison recalculation.
 	var/next_soft_antag_update = 0
-	/// Anything the preset rolled when it locked in, for the staff roundstart report.
+	// Anything the preset rolled when it locked in, for the staff roundstart report.
 	var/gamemode_lock_report
 
 /datum/controller/subsystem/gamemode/proc/get_gamemode_presets()
@@ -37,7 +37,7 @@
 		if(preset.name == preset_name)
 			return preset
 
-/// The preset that applies right now: the locked one in round, the selected one in the lobby.
+// The preset that applies right now: the locked one in round, the selected one in the lobby.
 /datum/controller/subsystem/gamemode/proc/active_gamemode_preset()
 	if(gamemode_preset)
 		return gamemode_preset
