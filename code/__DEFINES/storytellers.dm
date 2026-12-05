@@ -134,6 +134,9 @@
 #define GAMEMODE_POOL_UNREST "UNREST"
 #define GAMEMODE_POOL_STRIFE "STRIFE"
 #define GAMEMODE_POOL_CHAOS "CHAOS"
+// Repeat groups. If one group wins two rounds in a row, its presets sit out the next vote.
+#define GAMEMODE_REPEAT_CALM "CALM"
+#define GAMEMODE_REPEAT_INTENSE "INTENSE"
 // Recent round presets, used for weariness. This makes it more difficult for the same gamemode to win multiple times.
 #define GAMEMODE_HISTORY_FILE "data/last_round/gamemode_history.json"
 // How many past rounds count towards making a game mode less likely

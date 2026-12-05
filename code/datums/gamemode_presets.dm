@@ -39,6 +39,8 @@
 	var/adventurer_bonus = 0
 	// Stops the storyteller from injecting antagonists mid-round.
 	var/block_midround_antags = FALSE
+	// Presets in the same repeat group are left off the next vote if that group won the last two rounds.
+	var/repeat_group
 
 // Called once when the preset is locked in at roundstart, before villain slots are applied.
 // Returns text describing anything rolled, for the staff report, or null.
@@ -50,6 +52,7 @@
 	name = "Peaceful"
 	vote_desc = "No villains. Wanderers flock to these lands instead."
 	pool = GAMEMODE_POOL_PEACE
+	repeat_group = GAMEMODE_REPEAT_CALM
 	adventurer_bonus = 20
 	block_midround_antags = TRUE
 
@@ -58,6 +61,7 @@
 	name = "Low Intensity"
 	vote_desc = "No greater villains. The lands take a breath in peace...for now."
 	pool = GAMEMODE_POOL_UNREST
+	repeat_group = GAMEMODE_REPEAT_CALM
 	soft_base = 1
 	soft_per_combatant = 0.5
 	soft_total_cap = 5
@@ -82,6 +86,7 @@
 	name = "Medium Intensity"
 	vote_desc = "A greater villain is guaranteed. More gnolls and bandits than Standard."
 	pool = GAMEMODE_POOL_STRIFE
+	repeat_group = GAMEMODE_REPEAT_INTENSE
 	soft_base = 2
 	soft_per_combatant = 1.7
 	soft_total_cap = 19
@@ -102,6 +107,7 @@
 	name = "High Intensity"
 	vote_desc = "A greater villain is guaranteed. Plenty of lesser villains too."
 	pool = GAMEMODE_POOL_STRIFE
+	repeat_group = GAMEMODE_REPEAT_INTENSE
 	soft_base = 3
 	soft_per_combatant = 1.7
 	soft_total_cap = 20

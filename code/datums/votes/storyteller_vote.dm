@@ -39,6 +39,9 @@
 		if(weight < 1)
 			weariness = " <i>(Wearied: won [SSgamemode.gamemode_recent_wins(preset_name)] of the last [GAMEMODE_HISTORY_LENGTH] rounds, votes count [round(weight * 100)]%.)</i>"
 		to_chat(world, span_notice("<b>[preset.name]</b>: [preset.vote_desc][weariness]"))
+	var/list/resting = SSgamemode.resting_preset_names()
+	if(length(resting))
+		to_chat(world, span_notice("<i>[english_list(resting)] won the last two rounds and will sit out this vote.</i>"))
 	to_chat(world, span_notice("<i>Only readied players may vote. Unreadying removes your vote.</i>"))
 
 // Only players readied to play may vote.

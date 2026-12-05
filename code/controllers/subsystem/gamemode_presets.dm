@@ -75,15 +75,44 @@
 	var/wins = gamemode_recent_wins(preset_name)
 	return max(GAMEMODE_WEARINESS_FLOOR, 1 - (wins * GAMEMODE_WEARINESS_PER_WIN))
 
-// Every votable preset name. Nothing is hidden; weariness discourages repeats instead.
+// The repeat group that won both of the last two rounds, or null.
+/datum/controller/subsystem/gamemode/proc/resting_repeat_group()
+	var/list/history = load_gamemode_history()
+	var/count = length(history)
+	if(count < 2)
+		return null
+	var/datum/gamemode_preset/last = get_gamemode_preset_by_name(history[count])
+	var/datum/gamemode_preset/before_last = get_gamemode_preset_by_name(history[count - 1])
+	if(!last?.repeat_group || last.repeat_group != before_last?.repeat_group)
+		return null
+	return last.repeat_group
+
+// Votable preset names, minus any repeat group that won the last two rounds.
 /datum/controller/subsystem/gamemode/proc/gamemode_vote_choices()
 	var/list/presets = get_gamemode_presets()
+	var/resting_group = resting_repeat_group()
 	var/list/choices = list()
 	for(var/preset_type in presets)
 		var/datum/gamemode_preset/preset = presets[preset_type]
-		if(preset.votable)
-			choices += preset.name
+		if(!preset.votable)
+			continue
+		if(resting_group && preset.repeat_group == resting_group)
+			continue
+		choices += preset.name
 	return choices
+
+// Names of the presets sitting out this vote, for the announcement.
+/datum/controller/subsystem/gamemode/proc/resting_preset_names()
+	var/list/names = list()
+	var/resting_group = resting_repeat_group()
+	if(!resting_group)
+		return names
+	var/list/presets = get_gamemode_presets()
+	for(var/preset_type in presets)
+		var/datum/gamemode_preset/preset = presets[preset_type]
+		if(preset.votable && preset.repeat_group == resting_group)
+			names += preset.name
+	return names
 
 /datum/controller/subsystem/gamemode/proc/gamemode_vote_result(winner_name)
 	var/datum/gamemode_preset/preset = get_gamemode_preset_by_name(winner_name)
