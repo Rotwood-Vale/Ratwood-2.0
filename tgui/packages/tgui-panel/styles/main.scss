@@ -36,8 +36,8 @@
 :root {
   --chat-text-color: #c9c1ba;
 
-  --color-base: hsl(0, 0%, 0%);
-  --color-section: hsl(from var(--color-base) h s calc(l - 4.2));
+  --color-base: hsl(0, 0%, 3.1%);
+  --color-section: var(--color-base);
   --base-gradient-spread: 0;
 }
 
@@ -48,9 +48,28 @@
 }
 
 .Button {
-  background-color: black;
+  background-color: #080808;
 }
 
 .Button:hover {
-  background-color: #222;
+  background-color: #242424;
+}
+
+@keyframes pulse-hint {
+  0%,
+  100% {
+    background-color: #080808;
+    text-shadow: none;
+    box-shadow: none;
+  }
+  50% {
+    background-color: #5a5047;
+    color: #ffffff;
+    text-shadow: 0 0 0.6em rgba(255, 245, 230, 0.9);
+    box-shadow: 0 0 0.8em rgba(242, 235, 227, 0.55);
+  }
+}
+
+.pulse-hint {
+  animation: pulse-hint 2.2s ease-in-out infinite;
 }

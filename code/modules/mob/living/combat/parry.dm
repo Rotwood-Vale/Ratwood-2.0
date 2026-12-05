@@ -122,26 +122,28 @@
 		prob2defend -= (attacker_skill * 20)
 		if(att_swift_capable)
 			if(!has_status_effect(/datum/status_effect/buff/weapon_binded))
-				if((intenty.masteritem.wbalance == WBALANCE_SWIFT) && (attacker.STASPD > src.STASPD)) //enemy weapon is quick, so get a bonus based on spddiff
-					var/spdmod = ((attacker.STASPD - src.STASPD) * 10)
-					var/permod = ((src.STAPER - attacker.STAPER) * 5)
-					var/intmod = ((src.STAINT - attacker.STAINT) * 3)
-					var/finalmod = spdmod
-					if(mind)
-						var/ceilclamp = SWIFTCAP_CHEST
-						if(attacker.zone_selected == BODY_ZONE_CHEST)	// Attacker is targeting chest. Worst boons! INT and PER are subtracted.
-							if(permod > 0)
-								spdmod -= permod
-							if(intmod > 0)
-								spdmod -= intmod
-						else if(attacker.zone_selected != check_zone(attacker.zone_selected))	// They are targeting a precise zone. Best boons! No INT/ PER influence.
-							ceilclamp = SWIFTCAP_PRECISE
-						else if((check_zone(attacker.zone_selected) == attacker.zone_selected) && attacker.zone_selected != BODY_ZONE_CHEST)
-							ceilclamp = SWIFTCAP_LIMBS
-							if(permod > 0)
-								spdmod -= permod
-						finalmod = clamp(spdmod, 0, ceilclamp)
-					prob2defend -= finalmod
+				if(intenty.masteritem.wbalance == WBALANCE_SWIFT)
+					var/swift_stat = max(attacker.STASTR, attacker.STASPD)
+					if(swift_stat > src.STASPD)
+						var/spdmod = ((swift_stat - src.STASPD) * 10)
+						var/permod = ((src.STAPER - attacker.STAPER) * 5)
+						var/intmod = ((src.STAINT - attacker.STAINT) * 3)
+						var/finalmod = spdmod
+						if(mind)
+							var/ceilclamp = SWIFTCAP_CHEST
+							if(attacker.zone_selected == BODY_ZONE_CHEST)	// Attacker is targeting chest. Worst boons! INT and PER are subtracted.
+								if(permod > 0)
+									spdmod -= permod
+								if(intmod > 0)
+									spdmod -= intmod
+							else if(attacker.zone_selected != check_zone(attacker.zone_selected))	// They are targeting a precise zone. Best boons! No INT/ PER influence.
+								ceilclamp = SWIFTCAP_PRECISE
+							else if((check_zone(attacker.zone_selected) == attacker.zone_selected) && attacker.zone_selected != BODY_ZONE_CHEST)
+								ceilclamp = SWIFTCAP_LIMBS
+								if(permod > 0)
+									spdmod -= permod
+							finalmod = clamp(spdmod, 0, ceilclamp)
+						prob2defend -= finalmod
 	else
 		attacker_skill = attacker.get_skill_level(/datum/skill/combat/unarmed)
 		prob2defend -= (attacker_skill * 20)

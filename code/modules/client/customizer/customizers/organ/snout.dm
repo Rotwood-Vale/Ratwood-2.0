@@ -75,6 +75,7 @@
 		/datum/sprite_accessory/snout/front/otie,
 		/datum/sprite_accessory/snout/hpanda,
 		/datum/sprite_accessory/snout/skulldog,
+		/datum/sprite_accessory/snout/skull,
 	    /datum/sprite_accessory/snout/cat,
 		/datum/sprite_accessory/snout/scanid,
 		/datum/sprite_accessory/snout/scanidalt,
@@ -126,6 +127,7 @@
 		/datum/sprite_accessory/snout/hpanda,
 		/datum/sprite_accessory/snout/vulp,
 		/datum/sprite_accessory/snout/skulldog,
+		/datum/sprite_accessory/snout/skull,
 		/datum/sprite_accessory/snout/hspots
 		)
 
@@ -185,6 +187,7 @@
 		/datum/sprite_accessory/snout/bigbeak,
 		/datum/sprite_accessory/snout/bigbeakshort,
 		/datum/sprite_accessory/snout/skulldog,
+		/datum/sprite_accessory/snout/skull,
 		/datum/sprite_accessory/snout/slimbeak,
 		/datum/sprite_accessory/snout/slimbeakshort,
 		/datum/sprite_accessory/snout/slimbeakalt,
@@ -326,6 +329,7 @@
 		/datum/sprite_accessory/snout/alienlizardteeth,
 		/datum/sprite_accessory/snout/skulldog,
 		/datum/sprite_accessory/snout/front/skulldog,
+		/datum/sprite_accessory/snout/skull,
 		/datum/sprite_accessory/snout/hanubus,
 		/datum/sprite_accessory/snout/hpanda,
 		/datum/sprite_accessory/snout/hjackal,

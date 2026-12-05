@@ -430,6 +430,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	SEND_SIGNAL(new_character, COMSIG_MOB_MIND_TRANSFERRED_INTO, old_current)
 	if(!isnull(old_current))
 		SEND_SIGNAL(old_current, COMSIG_MOB_MIND_TRANSFERRED_OUT_OF, current)
+	update_spawn_refund_indicator(old_current)
 
 /datum/mind/proc/set_death_time()
 	last_death = world.time
@@ -1164,6 +1165,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/path2item = user.mind.special_items[item]
 						user.mind.special_items -= item
 						var/obj/item/I = new path2item(user.loc)
+						user.mind.forfeit_spawn_triumph_refund(TRUE)
 
 						// Check if this is a loadout item and reduce armor if applicable
 						var/is_loadout_item = FALSE

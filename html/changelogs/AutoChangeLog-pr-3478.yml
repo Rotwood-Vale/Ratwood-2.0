@@ -1,4 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "readds revive potion from inqshop and fixes the 2-slot inquisitor bug"
