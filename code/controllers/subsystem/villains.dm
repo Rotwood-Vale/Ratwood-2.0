@@ -32,22 +32,32 @@
 /mob/dead/new_player/proc/VillainChoices()
 	var/list/dat = list()
 
-	if(!SSgamemode.modifiers_rolled)
+	var/datum/gamemode_preset/preset = SSgamemode.active_gamemode_preset()
+	if(!preset)
 		dat += "Wait."
 	else
+		dat += "<b>Gamemode:</b> [preset.name][SSgamemode.gamemode_preset ? "" : " (vote pending)"]<br><br>"
 		dat += "<b>Greater Villains:</b><br>"
-		if(!length(SSgamemode.rolled_villain_events) && !length(SSgamemode.latejoin_antags))
-			dat += "None.<br>"
-		for(var/datum/round_event_control/antagonist/solo/event as anything in SSgamemode.latejoin_antags)
-			dat += "<b>[event.name]</b> ([SSgamemode.latejoin_antags[event]] slots)<br>"
-		for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
-			var/slots = 1
-			if(istype(event, /datum/round_event_control/antagonist/solo))
-				var/datum/round_event_control/antagonist/solo/solo_event = event
-				slots = solo_event.get_antag_amount()
-			dat += "<b>[event.name]</b> ([slots] slots)<br>"
-		if(length(SSgamemode.rolled_villain_events))
-			dat += "<i>These roll at roundstart from your antag preferences.</i><br>"
+		// Only staff see which antags are spawning. Players just know the intensity they voted for.
+		if(client?.holder)
+			if(!length(SSgamemode.rolled_villain_events) && !length(SSgamemode.latejoin_antags))
+				dat += "None.<br>"
+			for(var/datum/round_event_control/antagonist/solo/event as anything in SSgamemode.latejoin_antags)
+				dat += "<b>[event.name]</b> ([SSgamemode.latejoin_antags[event]] slots)<br>"
+			for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
+				var/slots = 1
+				if(istype(event, /datum/round_event_control/antagonist/solo))
+					var/datum/round_event_control/antagonist/solo/solo_event = event
+					slots = solo_event.get_antag_amount()
+				dat += "<b>[event.name]</b> ([slots] slots)<br>"
+			dat += "<i>(Staff only. Players cannot see this list.)</i><br>"
+		else if(preset.guaranteed_hard)
+			dat += "Something stirs. What it is, none can say.<br>"
+		else if(length(preset.greater_bonus_events))
+			dat += "Perhaps something stirs. Perhaps not.<br>"
+		else
+			dat += "None expected.<br>"
+		dat += "<i>Greater villains roll at roundstart from your antag preferences.</i><br>"
 
 		dat += "<br><b>Lesser Villains:</b><br>"
 		var/found = FALSE
@@ -79,6 +89,8 @@
 
 		if(!found)
 			dat += "No villain roles this round."
+		else if(SSticker.current_state <= GAME_STATE_PREGAME)
+			dat += "<i>Lesser villain slots are a maximum. At roundstart they shrink to fit the garrison that actually shows up.</i><br>"
 
 	var/datum/browser/popup = new(src, "villainchoices", "Villains", 340, 400)
 	popup.add_stylesheet("playeroptions", 'html/browser/playeroptions.css')

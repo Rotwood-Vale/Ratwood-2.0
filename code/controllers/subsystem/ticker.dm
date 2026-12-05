@@ -198,7 +198,7 @@ SUBSYSTEM_DEF(ticker)
 					++totalPlayersReady
 			if(!gamemode_voted)
 				gamemode_voted = TRUE
-				SSvote.initiate_vote("chaos", "PSYDON", null, forced = TRUE)
+				SSvote.initiate_vote(GAMEMODE_VOTE, "PSYDON", null, forced = TRUE)
 
 			if(start_immediately)
 				timeLeft = 0
@@ -414,6 +414,7 @@ SUBSYSTEM_DEF(ticker)
 	set waitfor = FALSE
 
 	SSgamemode.roll_round_modifiers()
+	SSgamemode.apply_gamemode_roundstart()
 	SSgamemode.open_villain_signups()
 	SSgamemode.current_storyteller?.process(STORYTELLER_WAIT_TIME * 0.1) // we want this asap
 	SSgamemode.current_storyteller?.round_started = TRUE
