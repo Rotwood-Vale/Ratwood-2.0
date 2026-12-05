@@ -198,6 +198,17 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 		for(var/datum/quirk/Q in quirks.Copy())
 			if(Q.type in pref_species.restricted_quirks)
 				quirks -= Q
+	if(length(pref_species.restricted_vices))
+		var/list/kept_vices = list()
+		for(var/i in 1 to VICE_SLOTS)
+			var/datum/charflaw/vice = vars["vice[i]"]
+			if(vice && !(vice.type in pref_species.restricted_vices))
+				kept_vices += vice
+			vars["vice[i]"] = null
+		for(var/i in 1 to length(kept_vices))
+			vars["vice[i]"] = kept_vices[i]
+		if(!vice1)
+			vice1 = new /datum/charflaw/noflaw()
 	if(!second_virtue_allowed() || virtuetwo.type == virtue.type)
 		virtuetwo = GLOB.virtues[/datum/virtue/none]
 	var/list/seen_quirks = list()
@@ -564,6 +575,8 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 			for(var/vice_name in all_vices)
 				var/vice_type = all_vices[vice_name]
 				if((vice_type in current_types) || check_vice_pick_conflict(vice_type) || check_vice_vice_conflict(vice_type, current_types))
+					continue
+				if(vice_type in pref_species.restricted_vices)
 					continue
 				if(length(current_types) && (vice_type == /datum/charflaw/noflaw || vice_type == /datum/charflaw/randflaw))
 					continue

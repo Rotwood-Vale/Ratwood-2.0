@@ -101,7 +101,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 #define THINBLOOD_DISGUISE_VITAE 50
 #define THINBLOOD_SUN_DAMAGE 5
 #define THINBLOOD_SUN_DRAIN 2
-/// What a coffin is worth as a bed to the thinblooded
+/// How good a coffin is as a bed to a thinblood
 #define THINBLOOD_COFFIN_SLEEPY 3
 
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(

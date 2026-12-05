@@ -210,6 +210,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 	var/list/restricted_virtues
 	var/list/restricted_quirks
+	var/list/restricted_vices
 
 	var/list/custom_selection
 

@@ -120,6 +120,7 @@
 
 	restricted_virtues = list(/datum/virtue/utility/deathless)
 	restricted_quirks = list(/datum/quirk/noble)
+	restricted_vices = list(/datum/charflaw/thinblood)
 
 /datum/species/construct/metal/check_roundstart_eligible()
 	return TRUE

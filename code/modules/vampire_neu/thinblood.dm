@@ -11,6 +11,8 @@
 /datum/charflaw/thinblood/on_mob_creation(mob/living/carbon/human/thinblood)
 	if(!ishuman(thinblood) || istype(thinblood, /mob/living/carbon/human/dummy) || thinblood.get_vampire_generation())
 		return
+	if(type in thinblood.dna?.species?.restricted_vices)
+		return
 	thinblood.AddComponent(/datum/component/vampirism/thinblood)
 
 /datum/charflaw/thinblood/on_removal(mob/user)
