@@ -137,7 +137,7 @@
 		TEST_ASSERT_EQUAL(patient.loc, cocoon, "Unconscious occupants must stay contained.")
 		patient.stat = CONSCIOUS
 		var/start = world.time
-		patient.resist()
+		patient.execute_resist()
 		TEST_ASSERT_EQUAL(world.time, start, "Arachnids and Spider Speak must escape instantly.")
 		TEST_ASSERT(patient.loc == center && cocoon.opened && !patient.doing, "Instant escape must release the patient and clear busy state.")
 		if(spider_speak)
@@ -212,7 +212,7 @@
 	var/obj/structure/spider/rescue_cocoon/other_wrap = patient.loc
 	allocated += other_wrap
 	var/start = world.time
-	patient.resist()
+	patient.execute_resist()
 	TEST_ASSERT_EQUAL(world.time, start, "Another Arachnid must escape instantly through Resist.")
 	TEST_ASSERT_EQUAL(patient.loc, get_step(center, EAST), "Instant escape must release the recipient.")
 	weaver.adjust_fire_stacks(5)
@@ -221,7 +221,7 @@
 	var/obj/structure/spider/rescue_cocoon/self_wrap = weaver.loc
 	allocated += self_wrap
 	TEST_ASSERT(istype(self_wrap) && !weaver.on_fire, "Self-wrapping must extinguish flames.")
-	weaver.resist()
+	weaver.execute_resist()
 	TEST_ASSERT_EQUAL(weaver.loc, center, "Self-wrapped Arachnids must escape instantly.")
 	var/list/pending = spell.active_timers.Copy()
 	weaver.set_species(/datum/species/human/northern)

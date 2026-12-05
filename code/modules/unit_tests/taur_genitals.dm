@@ -1,12 +1,12 @@
 /datum/unit_test/taur_genital_body_selection/Run()
-	for(var/body_type in list(/obj/item/bodypart/taur/canine, /obj/item/bodypart/taur/horse, /obj/item/bodypart/taur/deer))
-		TEST_ASSERT(uses_taur_genital_sprites(body_type), "Quadruped bodies should use the alternate sprite set.")
-	for(var/body_type in list(null, /obj/item/bodypart/taur, /obj/item/bodypart/taur/centipede, /obj/item/bodypart/taur/goat, /obj/item/bodypart/taur/lamia, /obj/item/bodypart/taur/mermaid, /obj/item/bodypart/chest, "/obj/item/bodypart/taur/canine", 1))
+	for(var/body_type in subtypesof(/obj/item/bodypart/taur))
+		TEST_ASSERT(uses_taur_genital_sprites(body_type), "Every taur body should allow taur sprites.")
+		TEST_ASSERT(!uses_taur_genital_sprites(body_type, TRUE), "Every taur body should allow Standard mode.")
+		TEST_ASSERT_EQUAL(resolve_taur_genital_accessory(/datum/sprite_accessory/penis/knotted, body_type), /datum/sprite_accessory/penis/taur/knotted, "Ordinary forms must adapt to any taur body in Taur mode.")
+		TEST_ASSERT_EQUAL(resolve_taur_genital_accessory(/datum/sprite_accessory/penis/taur/knotted, body_type, TRUE), /datum/sprite_accessory/penis/knotted, "Standard mode must restore ordinary sprites on any taur body.")
+		TEST_ASSERT_EQUAL(resolve_taur_genital_accessory(/datum/sprite_accessory/testicles/taur, body_type, TRUE), /datum/sprite_accessory/testicles/pair, "Standard mode must restore ordinary testicle sprites on any taur body.")
+	for(var/body_type in list(null, /obj/item/bodypart/taur, /obj/item/bodypart/chest, "/obj/item/bodypart/taur/canine", 1))
 		TEST_ASSERT(!uses_taur_genital_sprites(body_type), "Unsupported input [body_type] must retain ordinary sprites.")
-	for(var/body_type in list(/obj/item/bodypart/taur/centipede, /obj/item/bodypart/taur/ant, /obj/item/bodypart/taur/insect, /obj/item/bodypart/taur/spider, /obj/item/bodypart/taur/wasp))
-		TEST_ASSERT(!uses_taur_genital_sprites(body_type), "Arthropod bodies must use ordinary sprites.")
-		TEST_ASSERT_EQUAL(resolve_taur_genital_accessory(/datum/sprite_accessory/penis/taur/knotted, body_type), /datum/sprite_accessory/penis/knotted, "Saved taur forms must resolve to ordinary sprites on arthropod bodies.")
-		TEST_ASSERT_EQUAL(resolve_taur_genital_accessory(/datum/sprite_accessory/testicles/taur, body_type), /datum/sprite_accessory/testicles/pair, "Saved taur testicles must resolve to ordinary sprites on arthropod bodies.")
 
 /datum/unit_test/taur_genital_placement/Run()
 	var/mob/living/carbon/human/person = allocate(/mob/living/carbon/human/consistent)
@@ -17,6 +17,19 @@
 
 	person.Taurize(/obj/item/bodypart/taur/horse)
 	var/base_key = member.get_icon_cache_key(null)
+	var/obj/item/organ/testicles/testicles = allocate(/obj/item/organ/testicles)
+	testicles.Insert(person, TRUE, FALSE)
+	testicles.accessory_type = /datum/sprite_accessory/testicles/taur
+	person.dna.features["standard_penis"] = TRUE
+	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/knotted, "Standard mode must render ordinary sprites on a taur.")
+	TEST_ASSERT_EQUAL(testicles.get_render_accessory_type(), /datum/sprite_accessory/testicles/taur, "The penis toggle must leave testicle sprites unchanged.")
+	TEST_ASSERT(member.get_icon_cache_key(null) != base_key, "Sprite modes must not share an appearance cache key.")
+	person.dna.features["standard_penis"] = FALSE
+	person.dna.features["standard_testicles"] = TRUE
+	TEST_ASSERT_EQUAL(testicles.get_render_accessory_type(), /datum/sprite_accessory/testicles/pair, "Testicles may use Standard mode independently.")
+	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/taur/knotted, "The testicle toggle must leave penis sprites unchanged.")
+	TEST_ASSERT_EQUAL(member.get_icon_cache_key(null), base_key, "Restoring Taur mode must restore the appearance key.")
+	person.dna.features["standard_testicles"] = FALSE
 	var/list/keys = list(base_key)
 	var/list/body_types = list(/obj/item/bodypart/taur/canine, /obj/item/bodypart/taur/deer, /obj/item/bodypart/taur/sloog)
 	for(var/body_type in body_types)

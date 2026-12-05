@@ -1,19 +1,38 @@
-/// Keep both catalogues for saves; expose only the one matching the selected body.
+/// Keep both saved catalogues; show the selected sprite set in the editor.
 /datum/preferences/proc/get_customizers(include_inactive = FALSE)
 	var/list/customizers = list()
 	for(var/customizer_type in pref_species?.customizers)
 		var/taur_customizer
+		var/standard_sprites
 		if(ispath(customizer_type, /datum/customizer/organ/penis))
 			taur_customizer = /datum/customizer/organ/penis/taur
+			standard_sprites = features["standard_penis"]
 		else if(ispath(customizer_type, /datum/customizer/organ/testicles))
 			taur_customizer = /datum/customizer/organ/testicles/taur
-		if(taur_customizer && !include_inactive && uses_taur_genital_sprites(taur_type))
+			standard_sprites = features["standard_testicles"]
+		if(include_inactive)
+			customizers += customizer_type
+			if(taur_customizer)
+				customizers += taur_customizer
+		else if(taur_customizer && uses_taur_genital_sprites(taur_type, standard_sprites))
 			customizers += taur_customizer
 		else
 			customizers += customizer_type
-			if(taur_customizer && include_inactive)
-				customizers += taur_customizer
 	return customizers
+
+/datum/preferences/proc/toggle_genital_sprites(slot, datum/customizer_entry/entry)
+	if(!uses_taur_genital_sprites(taur_type))
+		return
+	var/preference = "standard_[slot]"
+	features[preference] = !features[preference]
+	var/list/active = get_customizers()
+	for(var/datum/customizer_entry/next_entry as anything in customizer_entries)
+		if(!(next_entry.customizer_type in active))
+			continue
+		var/datum/customizer_choice/next_choice = CUSTOMIZER_CHOICE(next_entry.customizer_choice_type)
+		if(next_choice.get_organ_slot() == slot)
+			next_entry.disabled = entry.disabled
+			return
 
 /datum/preferences/proc/validate_customizer_entries()
 	customizer_entries = SANITIZE_LIST(customizer_entries)

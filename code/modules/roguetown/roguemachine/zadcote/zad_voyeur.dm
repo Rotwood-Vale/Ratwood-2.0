@@ -7,7 +7,6 @@
 //    added to ES's screen-alert DMI; verify in Dream Maker.
 //  - 'sound/magic/scryed_on.ogg' does not exist in ES's sound tree - substituted with
 //    'sound/magic/marked.ogg' (closest existing "arcane eyes on you" cue).
-//  - add_verb() helper does not exist in ES - plain `verbs +=` is used instead.
 // Everything else (scry_ghost-style screye spawning, SSdroning kills, ManualFollow,
 // reenter_corpse, ghostize_time, SStgui.on_transfer) exists 1:1 in ES - see
 // /mob/proc/scry_ghost() in code/modules/mob/dead/observer/observer.dm.
@@ -120,7 +119,7 @@
 
 /mob/dead/observer/screye/zadcote_voyeur/Initialize(mapload)
 	. = ..()
-	verbs += /mob/dead/observer/screye/zadcote_voyeur/proc/end_zad_voyeur // Ratwood deviation: AP uses add_verb(), which ES lacks
+	add_verb(src, /mob/dead/observer/screye/zadcote_voyeur/proc/end_zad_voyeur)
 
 /mob/dead/observer/screye/zadcote_voyeur/proc/end_zad_voyeur()
 	set category = "IC"

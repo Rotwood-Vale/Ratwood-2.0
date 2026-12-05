@@ -803,6 +803,7 @@
 	icon_state = "malumhammer"
 	is_silver = TRUE
 	minstr = 8//Handled by the unique interaction below. Inverted to start, since they spawn with it, and funny stuff can happen.
+	dropshrink = 1
 
 /obj/item/rogueweapon/mace/maul/grand/malum/pickup(mob/living/user)
 	if(HAS_TRAIT(user, TRAIT_FORGEBLESSED))

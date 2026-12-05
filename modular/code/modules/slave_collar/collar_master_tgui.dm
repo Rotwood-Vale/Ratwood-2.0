@@ -36,7 +36,7 @@
  */
 /mob/proc/collar_master_control_ui()
 	set name = "Collar Control (TGUI)"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM)

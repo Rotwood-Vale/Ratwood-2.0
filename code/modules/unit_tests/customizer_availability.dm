@@ -13,11 +13,57 @@
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 4, "Both catalogues must remain valid for saving.")
 	active.Cut()
 	TEST_ASSERT_EQUAL(species.customizers[1], ordinary[1], "Body selection must not mutate shared species settings.")
-	for(var/body in list(/obj/item/bodypart/taur/goat, /obj/item/bodypart/taur/lamia))
+	prefs.validate_customizer_entries()
+	allocated += prefs.customizer_entries
+	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/taur", "customizer_task" = "sprite_type"))
+	active = prefs.get_customizers()
+	TEST_ASSERT(ordinary[1] in active, "Standard penis must use the ordinary catalogue.")
+	TEST_ASSERT(/datum/customizer/organ/testicles/taur in active, "The penis toggle must preserve the testicle catalogue.")
+	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/testicles/taur", "customizer_task" = "sprite_type"))
+	TEST_ASSERT_EQUAL(length(prefs.get_customizers() & ordinary), 2, "Both slots may use ordinary catalogues on a taur.")
+	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 4, "Switching sprite mode must retain both saved catalogues.")
+	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/human", "customizer_task" = "sprite_type"))
+	active = prefs.get_customizers()
+	TEST_ASSERT(/datum/customizer/organ/penis/taur in active, "The testicle toggle must preserve the penis catalogue.")
+	TEST_ASSERT(ordinary[2] in active, "Standard testicles must use the ordinary catalogue.")
+	var/menu = jointext(prefs.print_customizers_page(), "")
+	TEST_ASSERT(findtext(menu, "customizer=/datum/customizer/organ/penis/taur;customizer_task=sprite_type"), "The penis customizer must offer its own sprite toggle.")
+	TEST_ASSERT(findtext(menu, "customizer=/datum/customizer/organ/testicles/anthro;customizer_task=sprite_type"), "The testicle customizer must offer its own sprite toggle.")
+	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/testicles/anthro", "customizer_task" = "sprite_type"))
+	for(var/body in list(/obj/item/bodypart/taur/goat, /obj/item/bodypart/taur/lamia, /obj/item/bodypart/taur/spider/weaver, /obj/item/bodypart/taur/centipede, /obj/item/bodypart/taur/insect))
 		prefs.taur_type = body
-		TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Excluded body types must retain ordinary customization.")
+		TEST_ASSERT(/datum/customizer/organ/penis/taur in prefs.get_customizers(), "Previously excluded bodies must offer the taur catalogue.")
+		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/taur", "customizer_task" = "sprite_type"))
+		TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Previously excluded bodies must allow switching to Standard mode.")
+		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/human", "customizer_task" = "sprite_type"))
 	prefs.taur_type = null
 	TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Switching back restores the ordinary catalogue.")
+	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.gender = FEMALE
+	prefs.genderize_customizer_entries()
+	for(var/taur_type in list(/datum/customizer/organ/penis/taur, /datum/customizer/organ/testicles/taur))
+		var/ordinary_type = taur_type == /datum/customizer/organ/penis/taur ? ordinary[1] : ordinary[2]
+		var/other_type = taur_type == /datum/customizer/organ/penis/taur ? /datum/customizer/organ/testicles/taur : /datum/customizer/organ/penis/taur
+		var/datum/customizer_entry/taur_entry = prefs.get_customizer_entry_for_customizer_type(taur_type)
+		var/datum/customizer_entry/ordinary_entry = prefs.get_customizer_entry_for_customizer_type(ordinary_type)
+		var/datum/customizer_entry/other_entry = prefs.get_customizer_entry_for_customizer_type(other_type)
+		var/other_disabled = other_entry.disabled
+		ordinary_entry.accessory_colors = "#123456#ABCDEF"
+		var/ordinary_accessory = ordinary_entry.accessory_type
+		prefs.handle_customizer_topic(null, list("customizer" = "[taur_type]", "customizer_task" = "toggle_missing"))
+		TEST_ASSERT(!taur_entry.disabled && ordinary_entry.disabled, "Only the selected female catalogue should be enabled initially.")
+		prefs.handle_customizer_topic(null, list("customizer" = "[taur_type]", "customizer_task" = "sprite_type"))
+		TEST_ASSERT(!ordinary_entry.disabled, "Switching to Standard must preserve the enabled organ.")
+		TEST_ASSERT_EQUAL(ordinary_entry.accessory_colors, "#123456#ABCDEF", "Switching sprites must preserve the destination's saved colors.")
+		TEST_ASSERT_EQUAL(ordinary_entry.accessory_type, ordinary_accessory, "Switching sprites must preserve the destination's saved form.")
+		menu = jointext(prefs.print_customizers_page(), "")
+		TEST_ASSERT(findtext(menu, "customizer=[ordinary_type];customizer_task=sprite_type"), "The Standard sprite toggle must remain visible.")
+		taur_entry.disabled = TRUE
+		prefs.handle_customizer_topic(null, list("customizer" = "[ordinary_type]", "customizer_task" = "sprite_type"))
+		TEST_ASSERT(!taur_entry.disabled, "Switching to Taur must also preserve the enabled organ when saved states differ.")
+		TEST_ASSERT_EQUAL(other_entry.disabled, other_disabled, "Switching sprites must not enable or disable the other organ.")
+		menu = jointext(prefs.print_customizers_page(), "")
+		TEST_ASSERT(findtext(menu, "customizer=[taur_type];customizer_task=sprite_type"), "The Taur sprite toggle must remain visible.")
 	species.customizers = list()
 	prefs.taur_type = /obj/item/bodypart/taur/canine
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 0, "A taur body must not add organ slots absent from the species.")
@@ -162,6 +208,11 @@
 	TEST_ASSERT_EQUAL(length(taur_testicles), 2, "Taur bodies offer Pair and Hidden.")
 	TEST_ASSERT(!(/datum/sprite_accessory/testicles/taur/hidden in ordinary_testicles), "Ordinary Mirror must exclude taur Hidden.")
 	TEST_ASSERT_EQUAL(taur_testicles[/datum/sprite_accessory/testicles/taur], /obj/item/organ/testicles, "Taur Pair creates testicles.")
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES))
+		var/list/standard = get_mirror_genital_options(slot, /obj/item/bodypart/taur/canine, TRUE)
+		var/list/expected = get_mirror_genital_options(slot, null)
+		TEST_ASSERT_EQUAL(length(standard & expected), length(expected), "Mirror must offer ordinary forms in Standard mode.")
+		TEST_ASSERT_EQUAL(length(standard), length(expected), "Standard mode must not include extra taur forms.")
 
 /datum/unit_test/taur_mirror_preserves_organ/Run()
 	var/mob/living/carbon/human/person = allocate(/mob/living/carbon/human/consistent)
