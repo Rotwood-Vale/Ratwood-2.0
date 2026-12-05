@@ -93,6 +93,10 @@
 		/datum/round_event_control/antagonist/solo/vampires = 4,
 		/datum/round_event_control/antagonist/solo/zizo_cult = 6,
 	)
+	bonus_events = list(
+		/datum/round_event_control/antagonist/solo/assassins = 35,
+		/datum/round_event_control/antagonist/solo/dreamwalker = 35,
+	)
 
 /datum/gamemode_preset/high
 	name = "High Intensity"
