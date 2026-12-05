@@ -15,7 +15,7 @@
 	tutorial = "You are the Legate, Sacrilege made manifest to your enemies and the Warbringer of the Ashen Host. Your final ambition is to claim the duchy in Zizo's name. Near the throne, say 'I ascend', gather five voices to say 'I assent', then remain conscious near the throne for ten minutes. Say 'status of the rite' near the throne to check progress and remaining time."
 	allowed_races = RACES_ALL_KINDS
 	outfit = /datum/outfit/job/roguetown/ashen_host/commander
-	cmode_music = 'sound/music/combat_cult.ogg'
+	cmode_music = 'sound/music/combat_ashen.ogg'
 	class_select_category = CLASS_CAT_WARRIOR
 	category_tags = list(CTAG_ASHEN)
 	traits_applied = list(TRAIT_HERETIC_SEER, TRAIT_RITUALIST, TRAIT_GRAVEROBBER, TRAIT_RESONANCE, TRAIT_OVERTHERETIC, TRAIT_ARCYNE, TRAIT_MEDIUMARMOR)

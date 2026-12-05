@@ -37,7 +37,8 @@
 	..()
 	priority_announce(
 		"With ambition as their guide and Zizo's will as their mandate, [invoker.real_name] is declared the Exarch of [SSticker.realm_name]. The old order gives way to the Ashen Host. A vote to end the round will now be called.",
-		"A New Exarch Ascends"
+		"A New Exarch Ascends",
+		'sound/villain/siegewin_zizo.ogg'
 	)
 
 /datum/controller/subsystem/gamemode/proc/start_rite_end_vote()
