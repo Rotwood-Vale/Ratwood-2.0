@@ -247,6 +247,7 @@
 			existing_bounty.target = target_realname
 			existing_bounty.target_hidden = null
 		compose_bounty_banner(existing_bounty)
+		SScrediticons.mark_wanted(target)
 		return existing_bounty
 
 	var/datum/bounty/new_bounty = new /datum/bounty
@@ -276,8 +277,8 @@
 		new_bounty.target_body_type = "feminine"
 	compose_bounty_banner(new_bounty)
 	GLOB.head_bounties += new_bounty
-	// Makes sure the target has a wanted-poster portrait, even if their job isn't in the credits.
-	SScrediticons.queue_wanted_capture(target)
+	// Ties the target's name to their own wanted-poster head, captured when they set out.
+	SScrediticons.mark_wanted(target)
 	return new_bounty
 
 /// Rebuilds a bounty's banner (used by the admin bounty list) for its current visibility.
