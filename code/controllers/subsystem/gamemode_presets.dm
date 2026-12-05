@@ -1,5 +1,34 @@
 // Pre-round gamemode vote and garrison-scaled antagonist slots. See /datum/gamemode_preset.
+
+// How much each combat job adds to the lesser villain budget. Jobs not listed add nothing.
+GLOBAL_LIST_INIT(gamemode_fighter_weights, list(
+	// Heavy hitters
+	"Knight" = 2,
+	"Knight Captain" = 2,
+	"Martyr" = 2,
+	"Inquisitor" = 2,
+	// Regular fighters
+	"Rookie" = 1,
+	"Squire" = 1,
+	"Sergeant" = 1,
+	"Retainer" = 1,
+	"Man at Arms" = 1,
+	"Watch Captain" = 1,
+	"City Guard" = 1,
+	"Vanguard" = 1,
+	"Warden" = 1,
+	"Templar" = 1,
+	"Orthodoxist" = 1,
+	// Adventurers
+	"Mercenary" = 0.5,
+	"Vagabond" = 0.5,
+	"Enslaved Adventurer" = 0.5,
+	"Adventurer" = 0.5,
+))
+
 /datum/controller/subsystem/gamemode
+	// Weighted total of living combat jobs, from gamemode_fighter_weights.
+	var/fighter_power = 0
 	// Preset type -> instance. Built lazily since votes happen before this subsystem fires.
 	var/list/gamemode_presets
 	// Preset chosen by the vote or an admin. Can change until roundstart.
@@ -235,18 +264,29 @@
 	message_admins("Gamemode roundstart ([gamemode_preset.name]): \
 		greater villain [preset_hard_event ? preset_hard_event.name : "none"]; \
 		bonus [length(bonus_rolled) ? english_list(bonus_rolled) : "none"]; \
-		lesser villain budget [soft_antag_budget] from [garrison + holy_warrior] fighters ([length(soft_text) ? soft_text.Join(", ") : "none"]).\
+		lesser villain budget [soft_antag_budget] from [fighter_power] fighter power ([length(soft_text) ? soft_text.Join(", ") : "none"]).\
 		[gamemode_lock_report ? " [gamemode_lock_report]" : ""]")
 
 // ------------------------------------------------------------------------------------------
 // Garrison-scaled soft antag budget
 // ------------------------------------------------------------------------------------------
 
+// Sums the weight of every living, non-AFK human in a listed combat job.
+/datum/controller/subsystem/gamemode/proc/calculate_fighter_power()
+	. = 0
+	for(var/mob/player_mob as anything in GLOB.player_list)
+		if(!player_mob?.client || player_mob.stat || player_mob.client.is_afk() || !ishuman(player_mob))
+			continue
+		var/role = player_mob.mind?.assigned_role
+		if(role)
+			. += GLOB.gamemode_fighter_weights[role] || 0
+
 /datum/controller/subsystem/gamemode/proc/calculate_soft_antag_budget(datum/gamemode_preset/preset)
+	fighter_power = calculate_fighter_power()
 	if(!preset || preset.soft_total_cap <= 0)
 		return 0
 	// Fighters are spread over four factions that rarely cooperate, so each counts for less (see define).
-	var/combatants = (garrison + holy_warrior) * GAMEMODE_FIGHTER_EFFECTIVENESS
+	var/combatants = fighter_power * GAMEMODE_FIGHTER_EFFECTIVENESS
 	var/budget = FLOOR(preset.soft_base + (combatants * preset.soft_per_combatant) + 0.0001, 1)
 	return clamp(budget, 0, preset.soft_total_cap)
 
@@ -294,7 +334,7 @@
 		soft_job.spawn_positions = slots
 
 	if(roundstart)
-		log_storyteller("Soft antag budget [soft_antag_budget] from [garrison] garrison and [holy_warrior] holy warriors: [json_encode(soft_antag_allocation)].")
+		log_storyteller("Soft antag budget [soft_antag_budget] from [fighter_power] fighter power: [json_encode(soft_antag_allocation)].")
 
 /datum/controller/subsystem/gamemode/proc/trim_villain_queue(job_title, keep)
 	var/list/queued = list()

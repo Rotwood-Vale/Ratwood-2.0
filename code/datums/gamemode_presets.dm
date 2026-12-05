@@ -1,6 +1,7 @@
 // Pre-round gamemode presets. Players vote between these in the lobby (see /datum/vote/gamemode). A preset only decides antagonists. Events are still driven by the god storytellers.
 // Low antagonists (wretch, gnoll, bandit) share one budget that scales with the town's fighters:
-//   budget = soft_base + (garrison + holy warriors) * soft_per_combatant, clamped to soft_total_cap.
+//   budget = soft_base + fighter power * GAMEMODE_FIGHTER_EFFECTIVENESS * soft_per_combatant, clamped to soft_total_cap.
+//   Fighter power weighs each combat job (see gamemode_fighter_weights).
 // The budget is split between the jobs in soft_caps proportionally to each job's cap, and is
 // recalculated from the living garrison every GAMEMODE_SOFT_ANTAG_UPDATE_INTERVAL during the round.
 /datum/gamemode_preset

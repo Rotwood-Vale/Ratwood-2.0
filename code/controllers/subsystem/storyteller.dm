@@ -750,7 +750,7 @@ SUBSYSTEM_DEF(gamemode)
 	var/list/allocation_text = list()
 	for(var/title in soft_antag_allocation)
 		allocation_text += "[title] [soft_antag_allocation[title]]"
-	dat += "<BR>Lesser Villain Budget: [soft_antag_budget] from [garrison + holy_warrior] fighters ([length(allocation_text) ? allocation_text.Join(", ") : "not rolled yet"])"
+	dat += "<BR>Lesser Villain Budget: [soft_antag_budget] from [fighter_power] fighter power ([length(allocation_text) ? allocation_text.Join(", ") : "not rolled yet"])"
 	var/list/modifier_names = list()
 	for(var/datum/round_modifier/M in active_modifiers)
 		modifier_names += "[M.name][M.hidden ? " (hidden)" : ""]"
