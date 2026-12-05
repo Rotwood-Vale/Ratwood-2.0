@@ -310,6 +310,17 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define EMBEDDED_UNSAFE_REMOVAL_PAIN_MULTIPLIER 8	//Coefficient of multiplication for the damage the item does when removed without a surgery (this*item.w_class)
 #define EMBEDDED_UNSAFE_REMOVAL_TIME			0	//A Time in ticks, total removal time = (this*item.w_class)
 
+// Which side of a body an embedded object went in, relative to the way the mob was facing when hit.
+#define EMBED_ENTRY_FRONT	1
+#define EMBED_ENTRY_BACK	2
+#define EMBED_ENTRY_LEFT	3
+#define EMBED_ENTRY_RIGHT	4
+
+// Indices into a limb bounds list from embedded_arrow_limb_bounds(): where a limb sits on a body sprite.
+#define LIMB_BOUNDS_LEFT	1	// First opaque column.
+#define LIMB_BOUNDS_RIGHT	2	// First clear column past the limb.
+#define LIMB_BOUNDS_Y		3	// Row to draw at, counting down from the top.
+
 //Gun weapon weight
 #define WEAPON_LIGHT 1
 #define WEAPON_MEDIUM 2
