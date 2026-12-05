@@ -9,23 +9,23 @@
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 
-	var/list/stuff_shit = list()
-	var/is_metal_handcart = FALSE
+	var/list/stuff_shit = list() /// A list of all the items and mobs currently stored in the cart. This is used to determine the current capacity of the cart and to display the contents when examined.
+	var/is_metal_handcart = FALSE /// If true, the handcart is made of metal and can be repaired with metal repair kits. If false, it is made of wood and can be repaired with structure repair kits.
 
-	var/current_capacity = 0
-	var/maximum_capacity = 60 //arbitrary maximum amount of weight allowed in the cart before it says fuck off
+	var/current_capacity = 0 /// The current amount of weight in the cart. This is calculated based on the weight of the items and mobs inside the cart, as well as any upgrades that have been installed.
+	var/maximum_capacity = 60 /// arbitrary maximum amount of weight allowed in the cart before it says fuck off
 
-	var/arbitrary_living_creature_weight = 10 // The arbitrary weight for any thing of a mob and living variety
-	var/upgrade_level = 0 // This is the carts upgrade level, capacity increases with upgrade level
-	var/list/upgrades = list()
-	var/upgrade_slot_count = 1
-	var/list/cartloadable_structures = list(/obj/structure/fermentation_keg, /obj/structure/closet/crate/chest)
-	var/structure_weight = 20
-	var/can_upgrade = TRUE // If false, the cart cannot be upgraded. If true, it can be upgraded.
-	var/cart_empty_state = "cart-empty" // Icon state for empty cart
-	var/cart_full_state = "cart-full" // Icon state for full cart
-	facepull = FALSE
-	throw_range = 1
+	var/arbitrary_living_creature_weight = 10 /// The arbitrary weight for any thing of a mob and living variety
+	var/upgrade_level = 0 /// This is the carts upgrade level, capacity increases with upgrade level
+	var/list/upgrades = list() /// A list of upgrades installed in the cart. This is used to determine the current capacity of the cart when an upgrade is added or removed.
+	var/upgrade_slot_count = 1 /// The number of upgrade slots available for this cart. If the cart has no upgrade slots, it cannot be upgraded.
+	var/list/cartloadable_structures = list(/obj/structure/fermentation_keg, /obj/structure/closet/crate/chest) /// A list of structures that can be loaded into the cart. This is used to determine if a structure can be added to the cart or not. If a structure is not in this list, it cannot be added to the cart.
+	var/structure_weight = 20 /// The arbitrary weight for any structure that is allowed to be loaded into the cart. This is used to calculate the current capacity of the cart when a structure is added or removed.
+	var/can_upgrade = TRUE /// If false, the cart cannot be upgraded. If true, it can be upgraded.
+	var/cart_empty_state = "cart-empty" /// Icon state for empty cart
+	var/cart_full_state = "cart-full" /// Icon state for full cart
+	facepull = FALSE /// If true, the cart will face the direction of the user when they interact with it. If false, the cart will not change its facing direction when interacted with.
+	throw_range = 1 /// The range at which the cart can be thrown. This is used to determine how far the cart can be thrown when the user throws it. The default value is 1, which means the cart can be thrown to an adjacent tile.
 
 /obj/structure/handcart/bronze
 	name = "bronze handcart"

@@ -4,7 +4,7 @@
 
 /obj/item/construction/repairkit/structure
 	name = "structure repair kit"
-	desc = "A structure repair kit, able to repairbroken doors and windows. A skilled carpenter can use this to reinforce them as well"
+	desc = "A structure repair kit, able to repair broken doors and windows. A skilled carpenter can use this to reinforce them as well"
 	icon = 'icons/roguetown/items/crafting.dmi'
 	icon_state = "strucrepairkit"
 	grid_width = 32
