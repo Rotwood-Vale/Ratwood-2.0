@@ -41,7 +41,8 @@
 	subclass_stashed_items = list(
 		"Tome of Psydon" = /obj/item/book/rogue/bibble/psy
 	)
-	vice_restrictions = list(/datum/charflaw/thinblood, /datum/charflaw/silverweakness)
+	virtue_restrictions = list(/datum/virtue/thinblood)
+	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 
 /datum/outfit/job/roguetown/psydoniantemplar
 	job_bitflag = BITFLAG_HOLY_WARRIOR

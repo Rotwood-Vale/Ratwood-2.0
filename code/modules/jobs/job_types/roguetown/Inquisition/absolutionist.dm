@@ -35,7 +35,8 @@
 		TRAIT_SELF_AWARE, //Shows full damage numbers on self-diagnosis, for QOL.
 		TRAIT_MEDICINE_EXPERT,
 	)
-	vice_restrictions = list(/datum/charflaw/thinblood, /datum/charflaw/silverweakness)
+	virtue_restrictions = list(/datum/virtue/thinblood)
+	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 
 	advclass_cat_rolls = list(CTAG_ABSOLVER = 2)
 	job_subclasses = list(

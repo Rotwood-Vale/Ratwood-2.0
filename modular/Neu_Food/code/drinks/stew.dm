@@ -5,6 +5,9 @@
 	if(SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src) & COMPONENT_FOOD_REJECTED)
 		M.reagents.remove_reagent(type, volume)
 		return
+	if(HAS_TRAIT(M, TRAIT_HEMOPHAGE))
+		M.adjustToxLoss(5)
+		M.add_nausea(8)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
 		if(!HAS_TRAIT(H, TRAIT_NOHUNGER))

@@ -1,31 +1,18 @@
-/datum/charflaw/thinblood
+/datum/virtue/thinblood
 	name = "Thinblooded"
 	desc = "The Curse of Kain reached me, but it runs thin in my veins. I am no true vampire, yet I share nearly all of their misery and none of their might. <br>\
 	<small>Only vitae drunk from the living sustains me, and I hold little of it. Running dry leaves me a husk of myself, and mortal food will not stay down. <br>\
 	The sun burns me, silver is my bane, and sleep finds me only in a coffin. <br>\
 	Being struck down sends me into torpor, and a true death leaves nothing but ash. <br>\
 	My blood is cursed in the eyes of the Inquisition, and there is no cure for it. I cannot pass the Curse on, though a true vampire may still claim me.</small>"
-	point_value = 2
-	incompatible_vices = list(/datum/charflaw/silverweakness, /datum/charflaw/sleepless)
+	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness, /datum/charflaw/sleepless)
 
-/datum/charflaw/thinblood/on_mob_creation(mob/living/carbon/human/thinblood)
-	if(!ishuman(thinblood) || istype(thinblood, /mob/living/carbon/human/dummy) || thinblood.get_vampire_generation())
+/datum/virtue/thinblood/apply_to_human(mob/living/carbon/human/recipient)
+	if(recipient.get_vampire_generation())
 		return
-	if(type in thinblood.dna?.species?.restricted_vices)
-		return
-	thinblood.AddComponent(/datum/component/vampirism/thinblood)
+	recipient.AddComponent(/datum/component/vampirism/thinblood)
 
-/datum/charflaw/thinblood/on_removal(mob/user)
-	..()
-	qdel(user.GetComponent(/datum/component/vampirism/thinblood))
-
-/// Remove thinblooded's effect
 /mob/living/carbon/human/proc/shed_thin_blood()
-	var/datum/charflaw/thinblood/vice = get_flaw(/datum/charflaw/thinblood)
-	if(vice)
-		vices?.Remove(vice)
-		if(charflaw == vice)
-			charflaw = null
 	qdel(GetComponent(/datum/component/vampirism/thinblood))
 
 /datum/component/vampirism/thinblood

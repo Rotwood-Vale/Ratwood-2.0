@@ -16,7 +16,7 @@
 #define GENERATION_ANCILLAE 4
 #define GENERATION_NEONATE 3
 #define GENERATION_FLEDGLING 2
-/// Vice only
+/// Virtue only
 #define GENERATION_THINBLOOD 1
 
 #define GENERATION_MODIFIER 1

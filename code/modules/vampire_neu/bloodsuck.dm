@@ -47,6 +47,16 @@
 	// what the blood does for those it does anything for is theirs to answer, see /datum/component/vampirism
 	if(SEND_SIGNAL(src, COMSIG_LIVING_DRINKED_LIMB_BLOOD, victim) & COMPONENT_BLOOD_DRINK_HANDLED)
 		return
+	if(HAS_TRAIT(src, TRAIT_HEMOPHAGE))
+		if(ishuman(src))
+			var/mob/living/carbon/human/H = src // bumped up nutri and hydration to encourage drink from carbon instead of still blood.
+			H.adjust_nutrition(40)
+			H.adjust_hydration(40)
+			if(H.reagents)
+				H.reagents.add_reagent(/datum/reagent/medicine/vital_essence, 22)
+			if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+				H.set_blood_volume(min(H.get_blood_volume() + 35, BLOOD_VOLUME_NORMAL))
+		return
 	if(!HAS_TRAIT(src, TRAIT_HORDE))
 		retch_blood()
 

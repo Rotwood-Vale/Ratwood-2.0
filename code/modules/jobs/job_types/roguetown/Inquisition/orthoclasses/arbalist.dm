@@ -18,7 +18,8 @@
 		TRAIT_PERFECT_TRACKER,
 		TRAIT_SLEUTH,
 	)
-	vice_restrictions = list(/datum/charflaw/thinblood, /datum/charflaw/silverweakness)
+	virtue_restrictions = list(/datum/virtue/thinblood)
+	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 	subclass_stats = list(//+9, You get PER/STR for the crossbow.
 		STATKEY_PER = 3,
 		STATKEY_STR = 2,

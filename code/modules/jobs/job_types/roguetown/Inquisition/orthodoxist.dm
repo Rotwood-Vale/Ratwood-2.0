@@ -32,4 +32,5 @@
 		/datum/advclass/arbalist,
 		/datum/advclass/sojourner
 	)
-	vice_restrictions = list(/datum/charflaw/thinblood, /datum/charflaw/silverweakness)
+	virtue_restrictions = list(/datum/virtue/thinblood)
+	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
