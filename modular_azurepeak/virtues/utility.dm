@@ -141,22 +141,10 @@
 	desc = "Some fell magick has rendered me inwardly unliving - I do not hunger, and I do not breathe."
 	added_traits = list(TRAIT_NOHUNGER, TRAIT_NOBREATH)
 
-/datum/virtue/utility/deathless/handle_traits(mob/living/carbon/human/recipient)
-	..()
-	if(HAS_TRAIT(recipient, TRAIT_HEMOPHAGE))
-		to_chat(recipient, "My reliance on lyfeblood cannot be severed!")
-		REMOVE_TRAIT(recipient, TRAIT_NOHUNGER, TRAIT_VIRTUE)
-
 /datum/virtue/utility/feral_appetite
 	name = "Feral Appetite"
 	desc = "I can eat just about ANYTHING, rotten or poisonous food and tainted water, even entrails..."
 	added_traits = list(TRAIT_NASTY_EATER, TRAIT_ORGAN_EATER)
-
-/datum/virtue/utility/feral_appetite/handle_traits(mob/living/carbon/human/recipient)
-	..()
-	if(HAS_TRAIT(recipient, TRAIT_HEMOPHAGE))
-		to_chat(recipient, "My reliance on lyfeblood cannot be severed!")
-		REMOVE_TRAIT(recipient, TRAIT_NASTY_EATER, TRAIT_VIRTUE)
 
 /datum/virtue/utility/night_vision
 	name = "Night-eyed"

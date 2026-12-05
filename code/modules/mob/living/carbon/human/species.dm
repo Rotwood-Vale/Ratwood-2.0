@@ -1065,8 +1065,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if (H.nutrition > 0 && H.stat != DEAD && !HAS_TRAIT(H, TRAIT_NOHUNGER))
 		// THEY HUNGER
 		var/hunger_rate = HUNGER_FACTOR
-		if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-			hunger_rate *= 0.7 // QOL for hemophages, from number of complaints.
 		if(HAS_TRAIT(H, TRAIT_SLOW_METABOLISM))
 			hunger_rate *= 0.9
 		if (H.bodytemperature < BODYTEMP_NORMAL_MIN)	//Hunger increased by 50% when cold
@@ -1102,8 +1100,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/hunger_rate = HUNGER_FACTOR
 		if (H.bodytemperature > BODYTEMP_NORMAL_MAX)	//thirst increased by 50% when hot
 			hunger_rate *= 1.5
-		if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-			hunger_rate *= 0.8
 //		hunger_rate *= H.physiology.hunger_mod
 		H.adjust_hydration(-hunger_rate)
 

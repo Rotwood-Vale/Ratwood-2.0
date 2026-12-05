@@ -39,11 +39,6 @@
 		return vampire.mind
 	return mind_ref?.resolve()
 
-/datum/component/vampire_torpor/proc/get_generation()
-	var/datum/mind/vampire_mind = get_mind()
-	var/datum/antagonist/vampire/vamp_datum = vampire_mind?.has_antag_datum(/datum/antagonist/vampire)
-	return vamp_datum?.generation || GENERATION_NEONATE
-
 /datum/component/vampire_torpor/proc/notify(message)
 	var/datum/mind/vampire_mind = get_mind()
 	to_chat(vampire_mind?.current || parent, message)
@@ -61,8 +56,8 @@
 	SIGNAL_HANDLER
 	if(final_death || source.stat == DEAD)
 		return
-	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead
-	if(source.health > source.crit_threshold)
+	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead. Being bled dry counts
+	if(source.health > source.crit_threshold && source.get_blood_volume() > BLOOD_VOLUME_SURVIVE)
 		return
 	// we're in the middle of updatehealth() here, keep whatever starting torpor sets off out of it
 	INVOKE_ASYNC(src, PROC_REF(put_under), source)
@@ -108,5 +103,7 @@
 	if(source.stat == DEAD || (source.mobility_flags & MOBILITY_STAND))
 		return
 	if(source.has_status_effect(/datum/status_effect/vampire_torpor))
+		return
+	if(!HAS_TRAIT(source, TRAIT_NOSLEEP) && istype(source.loc, /obj/structure/closet/crate/coffin))
 		return
 	INVOKE_ASYNC(source, TYPE_PROC_REF(/mob/living, apply_status_effect), /datum/status_effect/vampire_torpor, TORPOR_VOLUNTARY, src)

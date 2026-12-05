@@ -274,9 +274,6 @@ All foods are distributed among various categories. Use common sense.
 		else
 			to_chat(eater, span_warning("I need more..."))
 
-	if(HAS_TRAIT(eater, TRAIT_HEMOPHAGE)) //trait desc states that normal food would make them ill, adjusted accordingly
-		eater.adjustToxLoss(2)
-
 	var/apply_effect = TRUE
 	// check to see if what we're eating is appropriate fare for our "social class" (aka nobles shouldn't be eating sticks of butter you troglodytes)
 	if (ishuman(eater))
@@ -471,6 +468,7 @@ All foods are distributed among various categories. Use common sense.
 				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
+				SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src)
 				checkLiked(fraction, M)
 				if(bitecount >= bitesize)
 					qdel(src)

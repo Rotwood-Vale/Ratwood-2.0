@@ -93,8 +93,29 @@
 /// From /mob/living/apply_overlay() and remove_overlay(): the mob's rendered overlays changed
 #define COMSIG_LIVING_OVERLAYS_APPLIED "living_overlays_applied"
 
-/// From /obj/item/grabbing/bite/drinklimb() (mob/living/target)
+/// From /mob/living/carbon/proc/handle_sleep(), lets something overrule how good a place to sleep they're in (list/sleep_spot)
+#define COMSIG_CARBON_RATE_SLEEP_SPOT "carbon_rate_sleep_spot"
+	/// Key in sleep_spot: the sleepy value to use in place of whatever bed they're on, 0 for a place they can't sleep in
+	#define SLEEP_SPOT_SLEEPY "sleepy"
+	/// Key in sleep_spot: what to tell them when they try to sleep somewhere they can't
+	#define SLEEP_SPOT_REFUSAL "refusal"
+/// From /obj/item/reagent_containers/food/snacks/attack() and /datum/reagent/consumable/soup/on_mob_life(), on whoever ate it (food)
+#define COMSIG_LIVING_ATE_FOOD "living_ate_food"
+	/// It didn't stay down
+	#define COMPONENT_FOOD_REJECTED (1<<0)
+/// From /mob/living/proc/get_vampire_generation(), whoever knows it adds it to the list (list/generation_holder)
+#define COMSIG_LIVING_GET_VAMPIRE_GENERATION "living_get_vampire_generation"
+/// From /datum/reagent/blood/on_mob_life(), on whoever drank it (datum/reagent/blood/blood)
+#define COMSIG_LIVING_DIGEST_BLOOD "living_digest_blood"
+	/// The blood did them good, so it won't sicken them
+	#define COMPONENT_BLOOD_DIGESTED (1<<0)
+/// From /mob/living/proc/drinksomeblood(), before any blood is taken (mob/living/carbon/victim)
+#define COMSIG_LIVING_PRE_DRINK_LIMB_BLOOD "living_pre_drink_limb_blood"
+	#define COMPONENT_CANCEL_BLOOD_DRINK (1<<0)
+/// From /mob/living/proc/drinksomeblood() (mob/living/carbon/victim)
 #define COMSIG_LIVING_DRINKED_LIMB_BLOOD "living_drinked_limb_blood"
+	/// Something made use of the blood, so it won't be thrown back up
+	#define COMPONENT_BLOOD_DRINK_HANDLED (1<<0)
 
 /// From /obj/item/organ/proc/Remove() (mob/living/carbon/lost_organ, obj/item/organ/removed, special, drop_if_replaced)
 #define COMSIG_MOB_ORGAN_REMOVED "mob_organ_removed"

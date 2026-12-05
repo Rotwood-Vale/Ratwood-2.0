@@ -1597,8 +1597,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return list("priority" = 11, "group" = "major", "label" = "Ancillae Vampire")
 	if(istype(A, /datum/antagonist/vampire/licker))
 		return list("priority" = 12, "group" = "major", "label" = "Lesser Vampire")
-	if(istype(A, /datum/antagonist/vampire/thinblood))
-		return list("priority" = 13, "group" = "major", "label" = "Thinblood Vampire")
+	if(istype(A, /datum/antagonist/vampire/fledgling))
+		return list("priority" = 13, "group" = "major", "label" = "Fledgling Vampire")
 	if(istype(A, /datum/antagonist/vampire))
 		var/datum/antagonist/vampire/V = A
 		if(V.generation >= GENERATION_METHUSELAH)

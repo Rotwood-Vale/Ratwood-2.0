@@ -13,24 +13,7 @@ And it also helps for the character set panel
 	var/list/restricted_covens = list()
 	var/list/common_covens = list() //Covens that you don't start with but are easier to purchase like catiff instead of non clan discs
 
-	/// Traits every vampire gets whatever their Clan. Override extra_clan_traits instead of this one.
-	var/list/clane_traits = list(
-		TRAIT_STRONGBITE,
-		TRAIT_VAMPBITE,
-		TRAIT_NOHUNGER,
-		TRAIT_NOBREATH,
-		TRAIT_NOPAIN,
-		TRAIT_TOXIMMUNE,
-		TRAIT_STEELHEARTED,
-		TRAIT_NOSLEEP,
-		TRAIT_VAMP_DREAMS,
-		TRAIT_DARKVISION,
-		TRAIT_LIMBATTACHMENT,
-		TRAIT_SILVER_WEAK,
-		TRAIT_VAMPMANSION,
-		TRAIT_BITENORECOIL,
-	)
-	/// Traits unique to this Clan, handed out on top of clane_traits.
+	/// Traits unique to this Clan, handed out on top of the ones every vampire has (VAMPIRISM_TRAITS).
 	var/list/extra_clan_traits = list()
 
 	var/blood_preference = BLOOD_PREFERENCE_ALL
@@ -74,10 +57,6 @@ And it also helps for the character set panel
 
 	var/covens_to_select = COVENS_PER_CLAN
 
-/// Every trait a member of this Clan gets - the ones common to all vampires, plus this Clan's own.
-/datum/clan/proc/get_clan_traits()
-	return clane_traits | extra_clan_traits
-
 /datum/clan/proc/get_downside_string()
 	return "burn in sunlight"
 
@@ -103,19 +82,12 @@ And it also helps for the character set panel
 	if(is_vampire)
 		cache_pre_embrace_state(H)
 		apply_clan_components(H)
-		H.AddComponent(/datum/component/vampire_torpor)
-		RegisterSignal(H, COMSIG_HUMAN_LIFE, PROC_REF(on_vampire_life))
-
-		// Apply vampire-specific traits
-		for(var/trait in get_clan_traits())
+		for(var/trait in extra_clan_traits)
 			ADD_TRAIT(H, trait, "clan")
 
 		implant_vampire_eyes(H)
 		RegisterSignal(H, COMSIG_MOB_ORGAN_REMOVED, PROC_REF(on_organ_loss))
 		RegisterSignal(H, COMSIG_LIVING_FULLY_HEALED, PROC_REF(on_fully_healed))
-		// Apply vampire-specific changes
-		H.mob_biotypes = MOB_UNDEAD
-		H.adjust_maxbloodpool(2000)
 
 		if(alt_sprite)
 			if (!alt_sprite_greyscale)
@@ -130,7 +102,6 @@ And it also helps for the character set panel
 		H.playsound_local(get_turf(H), 'sound/music/vampintro.ogg', 80, FALSE, pressure_affected = FALSE)
 		for(var/datum/coven/coven as anything in clane_covens)
 			H.give_coven(coven)
-		H.give_coven(/datum/coven/bloodheal)
 	else
 		non_vampire_members |= H
 		// Apply non-vampire specific benefits (lighter version)
@@ -295,14 +266,13 @@ And it also helps for the character set panel
 	SHOULD_CALL_PARENT(TRUE)
 
 	// the organ hook has to go first, it re-implants the vampire eyes the moment we pull them out below
-	UnregisterSignal(vampire, list(COMSIG_HUMAN_LIFE, COMSIG_MOB_ORGAN_REMOVED, COMSIG_LIVING_FULLY_HEALED))
+	UnregisterSignal(vampire, list(COMSIG_MOB_ORGAN_REMOVED, COMSIG_LIVING_FULLY_HEALED))
 	restore_mortal_eyes(vampire)
 
 	var/datum/action/clan_menu/clan_action = locate(/datum/action/clan_menu) in vampire.actions
 	QDEL_NULL(clan_action)
 
-	// Remove unique Clan feature traits
-	for(var/trait in get_clan_traits())
+	for(var/trait in extra_clan_traits)
 		REMOVE_TRAIT(vampire, trait, "clan")
 
 	remove_vampire_look(vampire)
@@ -313,22 +283,8 @@ And it also helps for the character set panel
 		vampire.remove_overlay(accessories_layers[current_accessory])
 
 	vampire.update_body()
-	if(vampire.dna?.species) // surely it's impossible to not have a species?
-		vampire.mob_biotypes = vampire.dna.species.inherent_biotypes
 
-	qdel(vampire.GetComponent(/datum/component/vampire_torpor))
-
-	var/datum/component/sunlight_vulnerability/sun_comp = vampire.GetComponent(/datum/component/sunlight_vulnerability)
-	if(sun_comp)
-		qdel(sun_comp)
-
-	var/datum/component/vampire_disguise/disguise_comp = vampire.GetComponent(/datum/component/vampire_disguise)
-	if(disguise_comp)
-		// it's been holding their mortal appearance since the Embrace, so use it before it goes
-		disguise_comp.restore_original_appearance(vampire)
-		qdel(disguise_comp)
-
-	vampire.verbs -= /mob/living/carbon/human/proc/disguise_verb
+	vampire.remove_vampire_weaknesses()
 
 	clan_members -= vampire
 
@@ -337,9 +293,6 @@ And it also helps for the character set panel
 
 	for(var/datum/coven/coven as anything in clane_covens)
 		vampire.remove_coven(coven)
-
-	// Bloodheal coven has snowflake behavior since it is added to all vampires. So - snowflake removal.
-	vampire.remove_coven(/datum/coven/bloodheal)
 
 	var/list/spells_to_remove = list(
 		/datum/action/clan_menu,
@@ -352,9 +305,6 @@ And it also helps for the character set panel
 		leader.remove_leader(vampire)
 		clan_leader = null
 		handle_leadership_succession()
-
-	// last, because remove_leader() subtracts its vitae bonus off this and would leave us short
-	vampire.reset_maxbloodpool()
 
 /datum/clan/proc/handle_leadership_succession()
 	// Find someone else with a position to promote
@@ -407,12 +357,7 @@ And it also helps for the character set panel
 	for(var/mob/living/mob as anything in clan_members)
 		mob.adjust_maxbloodpool(adjust)
 
-/datum/clan/proc/on_vampire_life(mob/living/carbon/human/H)
-	H.process_vampire_life()
-
 /datum/clan/proc/setup_vampire_abilities(mob/living/carbon/human/H)
-	H.verbs |= /mob/living/carbon/human/proc/disguise_verb
-
 	H.cmode_music = 'sound/music/cmode/antag/combat_thrall.ogg'
 
 	// need to be careful and not remove any ranks once antag datum is removed
@@ -428,16 +373,7 @@ And it also helps for the character set panel
 /// Applies clan-specific vampire look.
 /datum/clan/proc/apply_vampire_look(mob/living/carbon/human/H)
 	SHOULD_CALL_PARENT(FALSE)
-	H.skin_tone = "c9d3de"
-	H.set_hair_color("#181a1d", null, null, null, null, FALSE)
-	H.set_facial_hair_color("#181a1d", null, null, null, null, FALSE)
-	H.set_eye_color("#FF0000", "#FF0000", TRUE)
-	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-	ears?.accessory_colors = "#c9d3de"
-	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
-	breasts?.accessory_colors = "#c9d3de"
-	H.update_body()
-	H.update_body_parts(redraw = TRUE)
+	H.take_vampire_look()
 
 /// Removes clan-specific vampire look. Called from disguise comment.
 /datum/clan/proc/remove_vampire_look(mob/living/carbon/human/H)

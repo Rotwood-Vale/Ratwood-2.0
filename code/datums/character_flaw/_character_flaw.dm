@@ -40,10 +40,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Silver Weakness"=/datum/charflaw/silverweakness,
 	"Sleepless (+2 Q-Points)"=/datum/charflaw/sleepless,
 	"Smoker"=/datum/charflaw/addiction/smoker,
+	"Thinblooded (+2 Q-Points)"=/datum/charflaw/thinblood,
 	"Unintelligible (+2 Q-Points)"=/datum/charflaw/unintelligible,
 	"Wood Arm (L) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_l,
 	"Wood Arm (R) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_r,
-	"Hemophage (+2 Q-Points)"=/datum/charflaw/hemophage,
 	"Feeble-bodied"=/datum/charflaw/weak,
 	"Frail"=/datum/charflaw/frail,
 	"Doddering"=/datum/charflaw/slow,
@@ -670,7 +670,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Insomnia"
 	desc = "I do not sleep. I cannot sleep. I've tried everything."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/narcoleptic)
+	incompatible_vices = list(/datum/charflaw/narcoleptic, /datum/charflaw/thinblood)
 
 /datum/charflaw/sleepless/on_mob_creation(mob/user)
 	ADD_TRAIT(user, TRAIT_NOSLEEP, TRAIT_GENERIC)
@@ -717,6 +717,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/silverweakness
 	name = "Silver Weakness"
 	desc = "I'm sensitive to silver — it burns and injures me more than it should."
+	incompatible_vices = list(/datum/charflaw/thinblood)
 
 /datum/charflaw/silverweakness/on_mob_creation(mob/user)
 	ADD_TRAIT(user, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
@@ -791,21 +792,6 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	if(QDELETED(user))
 		return
 	ADD_TRAIT(user, TRAIT_BAOTHA_FERTILITY_BOON, TRAIT_GENERIC)
-
-/datum/charflaw/hemophage
-	name = "Hemophage"
-	desc = "By an unknown zizonic curse, blood is the only thing to keep me alive. Normal sources of nutrition and hydration will make me ill. <br>\
-	<small>Any element of a virtue that modifies eating will be canceled out by Hemophage.</small>"
-	point_value = 2
-
-/datum/charflaw/hemophage/on_mob_creation(mob/living/carbon/human/vamp_wannabe)
-	ADD_TRAIT(vamp_wannabe, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
-	ADD_TRAIT(vamp_wannabe, TRAIT_VAMPBITE, TRAIT_GENERIC)
-
-/datum/charflaw/silverweakness/on_removal(mob/user)
-	..()
-	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
-	REMOVE_TRAIT(user, TRAIT_VAMPBITE, TRAIT_GENERIC)
 
 /datum/charflaw/weak
 	name = "Feeble-bodied"

@@ -218,7 +218,7 @@
 	..()
 	if(mind)
 		var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
-		if(VD)
+		if(VD || HAS_TRAIT(src, TRAIT_THINBLOOD))
 			if(statpanel("Stats"))
 				stat("Vitae:", bloodpool)
 		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))

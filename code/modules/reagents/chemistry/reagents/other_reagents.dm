@@ -9,6 +9,8 @@
 	glass_name = "glass of tomato juice"
 	glass_desc = ""
 	shot_glass_icon_state = "shotglassred"
+	/// Whether the drinker made use of it this tick, rather than being sickened by it
+	var/digested = FALSE
 /datum/reagent/blood/shitty
 	name = "Dirty blood"
 	color = "#941010" // rgb: 148, 16, 16
@@ -19,7 +21,7 @@
 /datum/reagent/blood/reaction_mob(mob/living/L, method=TOUCH, reac_volume)
 	if(iscarbon(L))
 		var/mob/living/carbon/C = L
-		if(C.get_blood_id() == /datum/reagent/blood && (method == INJECT || (method == INGEST && C.dna && C.dna.species && (DRINKSBLOOD in C.dna.species.species_traits || HAS_TRAIT(C, TRAIT_HEMOPHAGE)))))
+		if(C.get_blood_id() == /datum/reagent/blood && (method == INJECT || (method == INGEST && C.dna && C.dna.species && (DRINKSBLOOD in C.dna.species.species_traits))))
 			if(!data || !(data["blood_type"] in get_safe_blood(C.dna.blood_type)) || !HAS_TRAIT(C,TRAIT_NASTY_EATER))
 				C.reagents.add_reagent(/datum/reagent/toxin, reac_volume * 0.5)
 			else
@@ -28,7 +30,7 @@
 /datum/reagent/blood/shitty/reaction_mob(mob/living/L, method=TOUCH, reac_volume)
 	if(iscarbon(L))
 		var/mob/living/carbon/C = L
-		if(C.get_blood_id() == /datum/reagent/blood && (method == INJECT || (method == INGEST && C.dna && C.dna.species && (DRINKSBLOOD in C.dna.species.species_traits || HAS_TRAIT(C, TRAIT_HEMOPHAGE)))))
+		if(C.get_blood_id() == /datum/reagent/blood && (method == INJECT || (method == INGEST && C.dna && C.dna.species && (DRINKSBLOOD in C.dna.species.species_traits))))
 			if(!data || !(data["blood_type"] in get_safe_blood(C.dna.blood_type)) || !(HAS_TRAIT(C, TRAIT_NASTY_EATER) && HAS_TRAIT(C, TRAIT_WILD_EATER)))
 				C.reagents.add_reagent(/datum/reagent/toxin, reac_volume * 0.8)
 			else
@@ -58,11 +60,8 @@
 
 /datum/reagent/blood/on_mob_life(mob/living/carbon/H)//I hate you
 	..()
-	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-		H.adjust_nutrition(12)
-		H.adjust_hydration(12)
-		if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
-			H.set_blood_volume(min(H.get_blood_volume()+5, BLOOD_VOLUME_NORMAL)) //water should be toxic to hemophages, increasing it so it becomes a water replacement
+	digested = SEND_SIGNAL(H, COMSIG_LIVING_DIGEST_BLOOD, src) & COMPONENT_BLOOD_DIGESTED
+	if(digested)
 		return
 	if(HAS_TRAIT(H, TRAIT_NASTY_EATER))
 		return
@@ -73,13 +72,7 @@
 		..()
 /datum/reagent/blood/shitty/on_mob_life(mob/living/carbon/H)
 	..()
-	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE)) // this should be ass
-		H.adjust_nutrition(2)
-		H.adjust_hydration(2) 
-		if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
-			H.set_blood_volume(min(H.get_blood_volume()+2, BLOOD_VOLUME_NORMAL))//Much less effective than just water.
-		if(prob(5))
-			to_chat(H, span_red("This will hardly do... I must procure a better source of lyfeblood..."))
+	if(digested)
 		return
 	if(HAS_TRAIT(H, TRAIT_NASTY_EATER) && HAS_TRAIT(H, TRAIT_WILD_EATER))
 		return
@@ -133,15 +126,12 @@
 /datum/reagent/water/on_mob_life(mob/living/carbon/M)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-			M.add_nausea(12) //should instant puke for clearification
-		else
-			H.adjust_hydration(hydration)
-			var/blood_restore = WATER_BLOOD_RESTORE
-			if(has_world_trait(/datum/world_trait/zizo_blood) && !is_zizo(H))
-				blood_restore = 2
-			if(M.get_blood_volume() < BLOOD_VOLUME_NORMAL)
-				M.set_blood_volume(min(M.get_blood_volume()+blood_restore, BLOOD_VOLUME_NORMAL))
+		H.adjust_hydration(hydration)
+		var/blood_restore = WATER_BLOOD_RESTORE
+		if(has_world_trait(/datum/world_trait/zizo_blood) && !is_zizo(H))
+			blood_restore = 2
+		if(M.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+			M.set_blood_volume(min(M.get_blood_volume()+blood_restore, BLOOD_VOLUME_NORMAL))
 		if(M.bodytemperature > BODYTEMP_NORMAL_MIN + 5)	//drinking water lowers a persons temperature up to the 'normal' minimum
 			M.adjust_bodytemperature(-5)
 	..()
