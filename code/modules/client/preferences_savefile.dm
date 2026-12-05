@@ -907,6 +907,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["nickname"]			>> nickname
 	S["highlight_color"]	>> highlight_color
 	S["taur_type"]			>> taur_type
+	S["standard_penis"]		>> features["standard_penis"]
+	S["standard_testicles"]	>> features["standard_testicles"]
 	S["taur_color"]			>> taur_color
 	S["taur_markings"]		>> taur_markings
 	S["taur_tertiary"]		>> taur_tertiary
@@ -1120,6 +1122,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	taur_color = sanitize_hexcolor(taur_color, 6, 0)
 	taur_markings = sanitize_hexcolor(taur_markings, 6, 0)
 	taur_tertiary = sanitize_hexcolor(taur_tertiary, 6, 0)
+	features["standard_penis"] = sanitize_integer(features["standard_penis"], FALSE, TRUE, FALSE)
+	features["standard_testicles"] = sanitize_integer(features["standard_testicles"], FALSE, TRUE, FALSE)
 
 	S["body_markings"] >> body_markings
 	body_markings = SANITIZE_LIST(body_markings)
@@ -1247,6 +1251,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["nickname"]			, nickname)
 	WRITE_FILE(S["highlight_color"]		, highlight_color)
 	WRITE_FILE(S["taur_type"]			, taur_type)
+	WRITE_FILE(S["standard_penis"]		, features["standard_penis"])
+	WRITE_FILE(S["standard_testicles"]	, features["standard_testicles"])
 	WRITE_FILE(S["taur_color"]			, taur_color)
 	WRITE_FILE(S["taur_markings"]		, taur_markings)
 	WRITE_FILE(S["taur_tertiary"]		, taur_tertiary)
