@@ -1,6 +1,6 @@
 /obj/item/clothing/head/roguetown/vampire/ashen
 	name = "Avantyne Laurel"
-	desc = "A terrible crown, forged not of gold, for it is a mortal's coveted metal, but in Avantyne. Every crystal wrapped in the metal is a soul, from a slain lord, to a knight, it's largest crystal is rumored to be one of Psydon's own angels, now used as meager decoration for damnation."
+	desc = "A terrible crown, forged not of gold, for it is a mortal's coveted metal, but in Avantyne. Every crystal wrapped in the metal is a soul, from a slain lord, a knight, a templar. It's largest crystal is rumored to be one of Psydon's own angels, now used as meager decoration for damnation."
 	body_parts_covered = FULL_HEAD
 	flags_inv = HIDEEARS|HIDEFACE|HIDESNOUT
 	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH
