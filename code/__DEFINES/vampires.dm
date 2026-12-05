@@ -96,7 +96,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 /// Extra blood a sip takes from the victim
 #define THINBLOOD_BLOOD_PER_SIP 20
 /// Vitae a point of their own lost blood costs them
-#define THINBLOOD_VITAE_PER_BLOOD_LOST 1.25
+#define THINBLOOD_VITAE_PER_BLOOD_LOST 1
 /// Vitae per metabolism tick of drinking blood out of a container
 #define THINBLOOD_VITAE_PER_BLOOD_TICK 2
 /// The mortal guise fails below this, and the sun burns through it below twice this
