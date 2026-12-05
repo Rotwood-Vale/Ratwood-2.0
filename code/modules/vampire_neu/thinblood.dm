@@ -1,10 +1,10 @@
 /datum/virtue/thinblood
 	name = "Thinblooded"
-	desc = "The Curse of Kain reached me, but it runs thin in my veins. I am no true vampire, yet I share nearly all of their misery and none of their might. <br>\
+	desc = "The Curse of Kain reached me, but it runs thin in my veins. I am no true vampyre, yet I share nearly all of their misery and none of their might. <br>\
 	<small>Only vitae drunk from the living sustains me, and I hold little of it. Running dry leaves me a husk of myself, and mortal food will not stay down. <br>\
 	The sun burns me, silver is my bane, and sleep finds me only in a coffin. <br>\
 	Being struck down sends me into torpor, and a true death leaves nothing but ash. <br>\
-	My blood is cursed in the eyes of the Inquisition, and there is no cure for it. I cannot pass the Curse on, though a true vampire may still claim me.</small>"
+	My blood is cursed in the eyes of the Inquisition, and there is no cure for it. I can sire no spawn of my own, though a true vampyre may yet sire me in full.</small>"
 	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness, /datum/charflaw/sleepless)
 
 /datum/virtue/thinblood/apply_to_human(mob/living/carbon/human/recipient)
@@ -56,7 +56,7 @@
 		return
 	if(!isobserver(user) && !user.mind?.has_antag_datum(/datum/antagonist/vampire))
 		return
-	examine_list += span_boldnotice("A thinblood. The Curse runs too weak in [thinblood.p_them()] to be passed on, though [thinblood.p_they()] could yet be sired in full.")
+	examine_list += span_boldnotice("A thinblood. The Curse runs too weak in [thinblood.p_them()] to sire spawn, though [thinblood.p_they()] could yet be sired in full.")
 
 /// Unlike full vampires, you get tired, but have to sleep in a coffin
 /datum/component/vampirism/thinblood/proc/on_rate_sleep_spot(mob/living/carbon/human/thinblood, list/sleep_spot)
