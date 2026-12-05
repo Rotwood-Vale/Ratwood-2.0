@@ -124,8 +124,8 @@
 	pool = GAMEMODE_POOL_CHAOS
 	soft_base = 2
 	soft_per_combatant = 1
-	soft_total_cap = 24
-	soft_caps = list("Wretch" = 12, "Gnoll" = 8, "Bandit" = 8)
+	soft_total_cap = 22
+	soft_caps = list("Wretch" = 10, "Gnoll" = 5, "Bandit" = 10)
 	guaranteed_hard = TRUE
 	extra_hard_chance = 35
 	hard_events = list(
@@ -140,12 +140,12 @@
 
 /datum/gamemode_preset/pure_random/on_lock()
 	soft_base = rand(1, 4)
-	soft_per_combatant = pick(0.75, 1, 1.5, 2, 2.5)
-	soft_total_cap = rand(12, 24)
+	soft_per_combatant = pick(1, 1.5, 2, 2.5)
+	soft_total_cap = rand(12, 22)
 	soft_caps = list(
-		"Wretch" = rand(0, 12),
-		"Gnoll" = rand(0, 8),
-		"Bandit" = rand(0, 8),
+		"Wretch" = rand(0, 10),
+		"Gnoll" = rand(0, 5),
+		"Bandit" = rand(0, 10),
 	)
 	if(!soft_caps["Wretch"] && !soft_caps["Gnoll"] && !soft_caps["Bandit"])
 		soft_caps[pick("Wretch", "Gnoll", "Bandit")] = 4
