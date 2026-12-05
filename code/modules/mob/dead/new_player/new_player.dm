@@ -2,6 +2,8 @@
 GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player
+	var/datum/consort_application/consort_application
+	var/consort_request_after = 0
 	var/ready = 0
 	var/spawning = 0//Referenced when you want to delete the new_player later on in the code.
 	var/topjob = "Hero!"
@@ -120,6 +122,13 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	if(!client)
 		return 0
+
+	if(consort_application)
+		if(href_list["cancel_consort_application"])
+			consort_application.decision = "Cancelled"
+		else
+			to_chat(src, span_notice("Your Consort application is pending. Cancel it before changing character or joining another role."))
+		return
 
 	//Determines Relevent Population Cap
 	var/relevant_cap
@@ -331,7 +340,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player/verb/do_rp_prompt()
 	set name = "Lore Primer"
-	set category = "IC.Memory"
+	set category = "IC"
 	var/list/dat = list()
 	dat += GLOB.roleplay_readme
 	if(dat)
@@ -550,6 +559,26 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			SSshuttle.arrivals.RequireUndocked(src)
 		arrivals_docked = SSshuttle.arrivals.mode != SHUTTLE_CALL
 */
+
+	if(consort_application)
+		return FALSE
+	if(rank == "Consort")
+		if(!request_consort_approval())
+			return FALSE
+		// Approval may have taken time; check eligibility again before assigning the job.
+		if(!client || spawning || !SSticker.IsRoundInProgress() || !GLOB.enter_allowed || SSticker.late_join_disabled)
+			return FALSE
+		error = IsJobUnavailable(rank, TRUE)
+		if(error != JOB_AVAILABLE)
+			to_chat(src, span_warning(get_job_unavailable_error_message(error, rank)))
+			return FALSE
+		var/hpc = CONFIG_GET(number/hard_popcap)
+		var/epc = CONFIG_GET(number/extreme_popcap)
+		var/relevant_cap = (hpc && epc) ? min(hpc, epc) : max(hpc, epc)
+		if(SSticker.queued_players.len && !(ckey(key) in GLOB.admin_datums))
+			if(living_player_count() >= relevant_cap || src != SSticker.queued_players[1])
+				to_chat(src, span_warning("Server is full. Please try again."))
+				return FALSE
 
 	//Remove the player from the join queue if he was in one and reset the timer
 	SSticker.queued_players -= src
