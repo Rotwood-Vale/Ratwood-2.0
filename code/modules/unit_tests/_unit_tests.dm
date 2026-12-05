@@ -98,6 +98,7 @@
 #include "focus_only_tests.dm"
 #include "harddels.dm"
 #include "mountable_climb_clicks.dm"
+#include "preferences_json.dm"
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"
 #include "mountable_piloting.dm"

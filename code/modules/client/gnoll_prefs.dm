@@ -81,9 +81,9 @@
 	return pelt_options
 
 /// Copypaste of the _load_statpack proc from preferences_savefile.dm
-/datum/gnoll_prefs/proc/load_gnoll_statpack(savefile/S)
+/datum/gnoll_prefs/proc/load_gnoll_statpack(list/S)
 	var/statpack_type
-	S["gnoll_statpack"] >> statpack_type
+	statpack_type = S["gnoll_statpack"]
 	if (statpack_type && ispath(statpack_type))
 		gnoll_statpack = new statpack_type()
 	else
@@ -726,84 +726,84 @@
 
 	return TRUE
 
-/datum/gnoll_prefs/proc/load_gnoll_prefs(savefile/S)
-	if(istype(S))
-		S["gnoll_name"]						>> gnoll_name
-		S["gnoll_pronouns"]					>> gnoll_pronouns
-		S["gnoll_pelt_type"]				>> pelt_type
+/datum/gnoll_prefs/proc/load_gnoll_prefs(list/S)
+	if(islist(S))
+		gnoll_name = S["gnoll_name"]
+		gnoll_pronouns = S["gnoll_pronouns"]
+		pelt_type = S["gnoll_pelt_type"]
 		if(!pelt_type)
 			pelt_type = "firepelt"
-		S["gnoll_genitals_penis"]			>> genitals["penis"]
-		S["gnoll_genitals_vagina"]			>> genitals["vagina"]
-		S["gnoll_genitals_breasts"]			>> genitals["breasts"]
-		S["gnoll_descriptor_height"]		>> descriptor_height
+		genitals["penis"] = S["gnoll_genitals_penis"]
+		genitals["vagina"] = S["gnoll_genitals_vagina"]
+		genitals["breasts"] = S["gnoll_genitals_breasts"]
+		descriptor_height = S["gnoll_descriptor_height"]
 		if(!ispath(descriptor_height, /datum/mob_descriptor/height))
 			descriptor_height = /datum/mob_descriptor/height/moderate
-		S["gnoll_descriptor_body"]			>> descriptor_body
+		descriptor_body = S["gnoll_descriptor_body"]
 		if(!ispath(descriptor_body, /datum/mob_descriptor/body))
 			descriptor_body = /datum/mob_descriptor/body/muscular
-		S["gnoll_descriptor_fur"]			>> descriptor_fur
+		descriptor_fur = S["gnoll_descriptor_fur"]
 		if(!ispath(descriptor_fur, /datum/mob_descriptor/fur))
 			descriptor_fur = /datum/mob_descriptor/fur/coarse
-		S["gnoll_descriptor_voice"]			>> descriptor_voice
+		descriptor_voice = S["gnoll_descriptor_voice"]
 		if(!ispath(descriptor_voice, /datum/mob_descriptor/voice))
 			descriptor_voice = /datum/mob_descriptor/voice/growly
-		S["gnoll_descriptor_muzzle"]		>> descriptor_muzzle
+		descriptor_muzzle = S["gnoll_descriptor_muzzle"]
 		if(!ispath(descriptor_muzzle, /datum/mob_descriptor/face/gnoll))
 			descriptor_muzzle = /datum/mob_descriptor/face/gnoll/long_muzzle
-		S["gnoll_descriptor_expression"]	>> descriptor_expression
+		descriptor_expression = S["gnoll_descriptor_expression"]
 		if(!ispath(descriptor_expression, /datum/mob_descriptor/face_exp/gnoll))
 			descriptor_expression = /datum/mob_descriptor/face_exp/gnoll/alert
 
 	load_gnoll_statpack(S)
 	
-	S["gnoll_voice_color"]			>> gnoll_voice_color
+	gnoll_voice_color = S["gnoll_voice_color"]
 	if(color_hex2num("#" + sanitize_hexcolor(gnoll_voice_color)) < 230)
 		gnoll_voice_color = "a0a0a0"
 
 	load_gallery_images(S, src, "gnoll_")
 
-	S["gnoll_flavortext"]			>> flavortext
-	S["gnoll_ooc_notes"]			>> ooc_notes
-	S["gnoll_ooc_extra"]			>> ooc_extra
+	flavortext = S["gnoll_flavortext"]
+	ooc_notes = S["gnoll_ooc_notes"]
+	ooc_extra = S["gnoll_ooc_extra"]
 
-	S["gnoll_song_artist"] 			>> song_artist
-	S["gnoll_song_title"] 			>> song_title
-	S["gnoll_rumour"]				>> rumour
-	S["gnoll_noble_gossip"]			>> noble_gossip
-	S["gnoll_nsfwflavortext"]		>> nsfwflavortext
-	S["gnoll_erpprefs"]			>> erpprefs
+	song_artist = S["gnoll_song_artist"]
+	song_title = S["gnoll_song_title"]
+	rumour = S["gnoll_rumour"]
+	noble_gossip = S["gnoll_noble_gossip"]
+	nsfwflavortext = S["gnoll_nsfwflavortext"]
+	erpprefs = S["gnoll_erpprefs"]
 
 	return TRUE
 
 // To be called by preferences savefile code ONLY
-/datum/gnoll_prefs/proc/save_gnoll_prefs(savefile/S)
-	if(istype(S))
-		WRITE_FILE(S["gnoll_name"] , gnoll_name)
-		WRITE_FILE(S["gnoll_pronouns"] , gnoll_pronouns)
-		WRITE_FILE(S["gnoll_pelt_type"] , pelt_type)
-		WRITE_FILE(S["gnoll_genitals_penis"] , genitals["penis"])
-		WRITE_FILE(S["gnoll_genitals_vagina"] , genitals["vagina"])
-		WRITE_FILE(S["gnoll_genitals_breasts"] , genitals["breasts"])
-		WRITE_FILE(S["gnoll_descriptor_height"] , descriptor_height)
-		WRITE_FILE(S["gnoll_descriptor_body"] , descriptor_body)
-		WRITE_FILE(S["gnoll_descriptor_fur"] , descriptor_fur)
-		WRITE_FILE(S["gnoll_descriptor_voice"] , descriptor_voice)
-		WRITE_FILE(S["gnoll_descriptor_muzzle"] , descriptor_muzzle)
-		WRITE_FILE(S["gnoll_descriptor_expression"] , descriptor_expression)
+/datum/gnoll_prefs/proc/save_gnoll_prefs(list/S)
+	if(islist(S))
+		S["gnoll_name"] = gnoll_name
+		S["gnoll_pronouns"] = gnoll_pronouns
+		S["gnoll_pelt_type"] = pelt_type
+		S["gnoll_genitals_penis"] = genitals["penis"]
+		S["gnoll_genitals_vagina"] = genitals["vagina"]
+		S["gnoll_genitals_breasts"] = genitals["breasts"]
+		S["gnoll_descriptor_height"] = descriptor_height
+		S["gnoll_descriptor_body"] = descriptor_body
+		S["gnoll_descriptor_fur"] = descriptor_fur
+		S["gnoll_descriptor_voice"] = descriptor_voice
+		S["gnoll_descriptor_muzzle"] = descriptor_muzzle
+		S["gnoll_descriptor_expression"] = descriptor_expression
 
-		WRITE_FILE(S["gnoll_voice_color"] , gnoll_voice_color) 
-		WRITE_FILE(S["gnoll_statpack"] , preferences_typepath_or_null(gnoll_statpack))
+		S["gnoll_voice_color"] = gnoll_voice_color 
+		S["gnoll_statpack"] = preferences_typepath_or_null(gnoll_statpack)
 
 		save_gallery_images(S, src, "gnoll_")
-		WRITE_FILE(S["gnoll_flavortext"] , html_decode(flavortext))
-		WRITE_FILE(S["gnoll_ooc_notes"] , html_decode(ooc_notes))
-		WRITE_FILE(S["gnoll_ooc_extra"] ,	ooc_extra)
-		WRITE_FILE(S["gnoll_song_artist"] , song_artist)
-		WRITE_FILE(S["gnoll_song_title"] , song_title)		
-		WRITE_FILE(S["gnoll_rumour"] , html_decode(rumour))
-		WRITE_FILE(S["gnoll_noble_gossip"] , html_decode(noble_gossip))
-		WRITE_FILE(S["gnoll_nsfwflavortext"] , html_decode(nsfwflavortext))
-		WRITE_FILE(S["gnoll_erpprefs"] , html_decode(erpprefs))
+		S["gnoll_flavortext"] = html_decode(flavortext)
+		S["gnoll_ooc_notes"] = html_decode(ooc_notes)
+		S["gnoll_ooc_extra"] = ooc_extra
+		S["gnoll_song_artist"] = song_artist
+		S["gnoll_song_title"] = song_title		
+		S["gnoll_rumour"] = html_decode(rumour)
+		S["gnoll_noble_gossip"] = html_decode(noble_gossip)
+		S["gnoll_nsfwflavortext"] = html_decode(nsfwflavortext)
+		S["gnoll_erpprefs"] = html_decode(erpprefs)
 
 	return TRUE

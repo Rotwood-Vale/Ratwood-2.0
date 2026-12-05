@@ -8,6 +8,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/client/parent
 	//doohickeys for savefiles
 	var/path
+	var/tmp/datum/json_savefile/cached_savefile
 	var/default_slot = 1				//Holder so it doesn't default to slot 1, rather the last one used
 	var/max_save_slots = 60
 
@@ -522,7 +523,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	UI_style = GLOB.available_ui_styles[1]
 	if(istype(C))
 		if(!IsGuestKey(C.key))
-			load_path(C.ckey)
+			try_savefile_type_migration(C.ckey)
 			unlock_content = C.IsByondMember()
 			if(unlock_content)
 				max_save_slots = 100
@@ -2780,12 +2781,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					COOLDOWN_START(src, slot_choice_cooldown, SAVEFILE_COOLDOWN_TIME)
 					var/list/choices = list()
 					if(path)
-						var/savefile/S = new /savefile(path)
-						if(S)
+						var/datum/json_savefile/savefile = get_savefile()
+						if(!savefile.broken)
 							for(var/i=1, i<=max_save_slots, i++)
-								var/name
-								S.cd = "/character[i]"
-								S["real_name"] >> name
+								var/name = savefile.get_character_name(i)
 								if(!name)
 									name = "Slot[i]"
 								choices[name] = i
