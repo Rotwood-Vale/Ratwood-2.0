@@ -397,7 +397,8 @@
 			var/slot = chosen == "Penis" ? ORGAN_SLOT_PENIS : ORGAN_SLOT_TESTICLES
 			var/obj/item/bodypart/taur/body = H.get_bodypart(BODY_ZONE_TAUR)
 			var/body_type = body?.type
-			var/list/options = get_mirror_genital_options(slot, body_type)
+			var/standard_sprites = H.dna.features["standard_[slot]"]
+			var/list/options = get_mirror_genital_options(slot, body_type, standard_sprites)
 			var/list/labels = list("none")
 			var/list/label_counts = list()
 			for(var/accessory_type in options)
@@ -408,7 +409,7 @@
 			if(!selection || QDELETED(H))
 				return
 			body = H.get_bodypart(BODY_ZONE_TAUR)
-			if(body_type != body?.type)
+			if(body_type != body?.type || standard_sprites != H.dna.features["standard_[slot]"])
 				return
 			if(selection == "none")
 				var/obj/item/organ/organ = H.getorganslot(slot)
@@ -978,9 +979,9 @@
 		H.update_body_parts()
 
 /// Maps each selectable appearance to the organ to create if the slot is empty.
-/proc/get_mirror_genital_options(slot, taur_type)
+/proc/get_mirror_genital_options(slot, taur_type, standard_sprites = FALSE)
 	var/list/options = list()
-	if(uses_taur_genital_sprites(taur_type))
+	if(uses_taur_genital_sprites(taur_type, standard_sprites))
 		var/datum/customizer/catalogue = slot == ORGAN_SLOT_PENIS ? CUSTOMIZER(/datum/customizer/organ/penis/taur) : CUSTOMIZER(/datum/customizer/organ/testicles/taur)
 		for(var/choice_type in catalogue.customizer_choices)
 			var/datum/customizer_choice/organ/choice = CUSTOMIZER_CHOICE(choice_type)

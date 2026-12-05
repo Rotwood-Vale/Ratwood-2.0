@@ -329,7 +329,7 @@ And it also helps for the character set panel
 		disguise_comp.restore_original_appearance(vampire)
 		qdel(disguise_comp)
 
-	vampire.verbs -= /mob/living/carbon/human/proc/disguise_verb
+	remove_verb(vampire, /mob/living/carbon/human/proc/disguise_verb)
 
 	clan_members -= vampire
 	non_vampire_members -= vampire
@@ -423,7 +423,7 @@ And it also helps for the character set panel
 	H.process_vampire_life()
 
 /datum/clan/proc/setup_vampire_abilities(mob/living/carbon/human/H)
-	H.verbs |= /mob/living/carbon/human/proc/disguise_verb
+	add_verb(H, /mob/living/carbon/human/proc/disguise_verb)
 
 	H.cmode_music = 'sound/music/cmode/antag/combat_thrall.ogg'
 

@@ -215,8 +215,7 @@
 	if(SStriumphs.get_triumphs(buyer.ckey) < MASSIVE_PENIS_TRIUMPH_COST)
 		to_chat(buyer, span_warning("I don't have enough TRIUMPH ([MASSIVE_PENIS_TRIUMPH_COST] TRI) to support my great endowment. I'll have to settle for being merely large."))
 		return
-	buyer.adjust_triumphs(-MASSIVE_PENIS_TRIUMPH_COST, FALSE)
-	SStriumphs.record_triumph_sink(TRIUMPH_SINK_MASSIVE_PINTLE, MASSIVE_PENIS_TRIUMPH_COST)
+	spend_spawn_triumphs(MASSIVE_PENIS_TRIUMPH_COST, buyer, TRIUMPH_SINK_MASSIVE_PINTLE)
 	ADD_TRAIT(src, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
 	penis.set_massive(TRUE)
 	update_body_parts(TRUE)
