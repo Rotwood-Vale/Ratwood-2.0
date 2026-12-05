@@ -679,6 +679,14 @@
 		return MEDIUM_ARMOR_CD_PENALTY
 	return 0
 
+/datum/action/cooldown/spell/proc/get_magedex_mult()
+	if(ignore_armor_penalty || !owner)
+		return 0
+	return owner.get_magedex_penalty_mult()
+
+/datum/action/cooldown/spell/proc/get_magedex_charge_time()
+	return charge_time + charge_time * get_magedex_mult()
+
 /// Adjust resource cost based on the spell's associated_stat.
 /datum/action/cooldown/spell/proc/get_adjusted_cost(base_cost)
 	if(base_cost <= 0)
@@ -694,6 +702,8 @@
 	else if(stat_value < SPELL_SCALING_THRESHOLD)
 		var/diff = SPELL_SCALING_THRESHOLD - stat_value
 		new_cost += base_cost * diff * FATIGUE_REDUCTION_PER_INT
+
+	new_cost += base_cost * get_magedex_mult()
 
 	// Weapon-in-hand penalty
 	if(weapon_penalty_active)
@@ -977,10 +987,10 @@
 		var/require_no_move = (spell_requirements & SPELL_REQUIRES_NO_MOVE)
 		on_start_charge()
 		charge_started_at = world.time
-		charge_target_time = charge_time
+		charge_target_time = get_magedex_charge_time()
 		apply_charge_intent()
 		var/success = TRUE
-		if(!do_after(owner, charge_time, needhand = FALSE, extra_checks = CALLBACK(src, PROC_REF(do_after_checks), owner, cast_on), no_interrupt = !require_no_move, allow_movement = !require_no_move))
+		if(!do_after(owner, charge_target_time, needhand = FALSE, extra_checks = CALLBACK(src, PROC_REF(do_after_checks), owner, cast_on), no_interrupt = !require_no_move, allow_movement = !require_no_move))
 			success = FALSE
 			sig_return |= SPELL_CANCEL_CAST
 
@@ -1661,10 +1671,15 @@
 	var/display_charge = charge_time
 	if(user && HAS_TRAIT(user, TRAIT_SWIFTCAST))
 		display_charge = 0
+	var/magedex_charge = display_charge > 0 ? charge_time * get_magedex_mult() : 0
 
 	// Charge time
 	if(display_charge > 0)
-		stats += span_info("Charge time: [DisplayTimeText(display_charge)]")
+		if(magedex_charge > 0)
+			stats += span_info("Charge time: [DisplayTimeText(display_charge)] (current: [DisplayTimeText(display_charge + magedex_charge)])")
+			stats += span_smallred("	Ill-fitting armor: +[DisplayTimeText(magedex_charge)]")
+		else
+			stats += span_info("Charge time: [DisplayTimeText(display_charge)]")
 		if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE))
 			stats += span_info(" <font color='#00e1ff'>Ley Lines (-25%)</font>")
 	else
@@ -1791,6 +1806,9 @@
 		var/diff = SPELL_SCALING_THRESHOLD - stat_value
 		var/stat_mod = base_cost * diff * FATIGUE_REDUCTION_PER_INT
 		breakdown += span_smallred("	[stat_label]: +[stat_mod]")
+	var/magedex_mult = get_magedex_mult()
+	if(magedex_mult > 0)
+		breakdown += span_smallred("	Ill-fitting armor: +[base_cost * magedex_mult]")
 	return breakdown
 
 /// Intercept middle-click MouseDown for non-charge V2 spells.
@@ -1857,14 +1875,14 @@
 	on_start_charge()
 	charge_started_at = world.time
 	charge_started_realtime = REALTIMEOFDAY
-	charge_target_time = charge_time
+	var/adjusted_charge_time = get_magedex_charge_time()
 
 	if(HAS_TRAIT(owner, TRAIT_SWIFTCAST)) // Makes your next spell be instant.
 		charge_target_time = 0
 	else if(HAS_TRAIT(owner, TRAIT_LEYLINE_HASTE)) // Leyline cast reduction by 25%.
-		charge_target_time = charge_time * 0.75
+		charge_target_time = adjusted_charge_time * 0.75
 	else
-		charge_target_time = charge_time
+		charge_target_time = adjusted_charge_time
 
 	return COMPONENT_CLIENT_MOUSEDOWN_INTERCEPT
 

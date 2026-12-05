@@ -18,6 +18,11 @@ export type Variant = {
   swaps: VariantSwap[];
 };
 
+export type PassiveEffect = {
+  name: string;
+  desc: string;
+};
+
 export type Aspect = {
   path: string;
   name: string;
@@ -30,6 +35,7 @@ export type Aspect = {
   fixed_spells: Spell[];
   choice_spells: Spell[];
   pointbuy_spells: Spell[];
+  passive_effects?: PassiveEffect[];
   variants: Variant[];
 };
 
@@ -54,6 +60,7 @@ export type Data = {
   attuned_minors: string[];
   selected_utilities: string[];
   locked_aspects: string[];
+  incompatible_aspects: Record<string, string>;
   staged_choices: Record<string, string>;
   live_choices: Record<string, string>;
   pointbuy_selections: Record<string, string[]>;
