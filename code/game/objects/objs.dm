@@ -280,6 +280,25 @@
 
 /obj/examine(mob/user)
 	. = ..()
+	if(!lockpick_tamper_count || !isliving(user) || !in_range(user, src))
+		return
+	var/mob/living/examiner = user
+	var/perception = examiner.STAPER
+	if(perception <= -9)
+		return
+	var/minimum_attempts = perception >= 10 ? 1 : (perception >= 1 ? 2 : 3)
+	if(lockpick_tamper_count < minimum_attempts)
+		return
+	if(lockpick_tamper_count >= 4)
+		. += span_notice("The lock shows clear signs of repeated tampering.")
+	else if(lockpick_tamper_count >= 2)
+		. += span_notice("The lock shows signs of repeated tampering.")
+	else
+		. += span_notice("The lock appears to have been tampered with.")
+	if(perception >= 15)
+		var/time_since_tampering = max(world.time - lockpick_tamper_time, 0)
+		var/tool_description = lockpick_tamper_tool ? " using [lockpick_tamper_tool]" : ""
+		. += span_notice("The latest tampering was [DisplayTimeText(time_since_tampering)] ago[tool_description].")
 //	if(obj_flags & UNIQUE_RENAME)
 //		. += "<span class='notice'>Use a pen on it to rename it or change its description.</span>"
 	if(unique_reskin && !current_skin)
