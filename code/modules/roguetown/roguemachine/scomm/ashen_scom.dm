@@ -4,7 +4,8 @@
 	name = "avantyne zcross"
 	desc = "The most vile of crosses, forged out of luxmetal, its center gem is said to contain the soul of a living, sentient being, grieving the words spoken through it to the interlinked souls trapped in a hell without end."
 	icon = 'icons/roguetown/clothing/neck.dmi'
-	icon_state = "zcross_d"
+	icon_state = "zcross_avantyne"
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/neck.dmi'
 	gripped_intents = null
 	possible_item_intents = list(INTENT_GENERIC)
 	slot_flags = ITEM_SLOT_RING|ITEM_SLOT_NECK|ITEM_SLOT_HIP|ITEM_SLOT_MOUTH

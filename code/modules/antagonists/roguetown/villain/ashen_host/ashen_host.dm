@@ -38,18 +38,77 @@
 		/datum/advclass/ashen_host/commander,
 	)
 
+/datum/round_modifier/ashen_host
+	var/army_march_announced = FALSE
+	var/arrival_announced = FALSE
+
 /datum/job/roguetown/ashen_host/after_spawn(mob/living/L, mob/M, latejoin = TRUE)
 	. = ..()
 	if(!ishuman(L) || !L.mind)
 		return
+	for(var/datum/round_modifier/ashen_host/host_modifier as anything in SSgamemode.active_modifiers)
+		if(!host_modifier.army_march_announced)
+			host_modifier.army_march_announced = TRUE
+			priority_announce("An army is marching towards the Realm!", "A Distant March", 'sound/misc/evilevent.ogg')
+		break
 	var/mob/living/carbon/human/H = L
 	H.set_patron(/datum/patron/inhumen/zizo)
 	H.faction += "Ashen Host"
 	RegisterSignal(H, COMSIG_PARENT_EXAMINE, PROC_REF(ashen_host_examine))
+	H.apply_status_effect(/datum/status_effect/buff/ashen_host_omen_delay)
 	ADD_TRAIT(H, TRAIT_LICHLAIR, TRAIT_GENERIC)
 	if(!H.mind.has_antag_datum(/datum/antagonist/ashen_host))
 		H.mind.add_antag_datum(new /datum/antagonist/ashen_host())
 	H.ambushable = FALSE
+
+/datum/status_effect/buff/ashen_host_omen_delay
+/atom/movable/screen/alert/status_effect/ashen_host_omen
+	name = "Ashen Omen"
+	desc = "A distant army's arrival is foretold."
+
+/datum/status_effect/buff/ashen_host_omen_delay
+	id = "ashen_host_omen_delay"
+	alert_type = /atom/movable/screen/alert/status_effect/ashen_host_omen
+	duration = 30 MINUTES
+
+/datum/status_effect/buff/ashen_host_omen_delay/on_remove()
+	. = ..()
+	if(duration > world.time)
+		return
+	for(var/datum/round_modifier/ashen_host/host_modifier as anything in SSgamemode.active_modifiers)
+		if(host_modifier.arrival_announced)
+			return
+		host_modifier.arrival_announced = TRUE
+		priority_announce("Lo, the scent of bones, rot and ashes rides on the wind... A most Grim Banner can be seen from across the land, bearing HER horrors.", "The Ashen Host Has Arrived", 'sound/villain/siegestart_zizo.ogg')
+		SSParticleWeather.run_weather(/datum/particle_weather/blood_rain_gentle, TRUE)
+		break
+
+/obj/structure/ashen_fog_gate
+	name = "ashen fog gate"
+	desc = "A dense wall of ash and mist bars the way."
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "arcynewall"
+	density = TRUE
+	anchored = TRUE
+	opacity = FALSE
+	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
+	var/deletion_time = 30 MINUTES
+
+/obj/structure/ashen_fog_gate/Initialize(mapload)
+	. = ..()
+	if(SSticker.current_state == GAME_STATE_PLAYING)
+		QDEL_IN(src, deletion_time)
+	else
+		addtimer(CALLBACK(src, PROC_REF(start_lifetime_when_round_begins)), 1 SECONDS)
+
+
+/obj/structure/ashen_fog_gate/proc/start_lifetime_when_round_begins()
+	if(QDELETED(src))
+		return
+	if(SSticker.current_state != GAME_STATE_PLAYING)
+		addtimer(CALLBACK(src, PROC_REF(start_lifetime_when_round_begins)), 1 SECONDS)
+		return
+	QDEL_IN(src, deletion_time)
 
 /datum/job/roguetown/ashen_host/proc/ashen_host_examine(mob/living/carbon/human/target, mob/user, list/examine_list)
 	SIGNAL_HANDLER

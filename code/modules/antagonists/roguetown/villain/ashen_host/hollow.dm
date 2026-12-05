@@ -16,8 +16,8 @@
 		STATKEY_STR = 2,
 		STATKEY_WIL = 2,
 		STATKEY_CON = 2,
-		STATKEY_SPD = -1,
-		STATKEY_PER = 1,
+		STATKEY_SPD = -2,
+		STATKEY_PER = -2,
 		STATKEY_INT = -5,
 	)
 	subclass_skills = list(

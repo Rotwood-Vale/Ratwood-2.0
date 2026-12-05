@@ -1067,6 +1067,10 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/lich_start/lich_lair)
+"Sz" = (
+/obj/structure/ashen_fog_gate,
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/lich_start/lich_lair)
 "SF" = (
 /obj/item/rogueweapon/shovel/decrepit,
 /turf/open/floor/rogue/dirt,
@@ -2186,7 +2190,7 @@ Qf
 JN
 kG
 kG
-Qp
+Sz
 fn
 pT
 ag
@@ -2248,7 +2252,7 @@ Qf
 kG
 kG
 kG
-Qp
+Sz
 fn
 pT
 ag
@@ -2310,7 +2314,7 @@ kG
 JM
 qu
 Wg
-Qp
+Sz
 fn
 pT
 ag
