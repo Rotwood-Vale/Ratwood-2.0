@@ -69,9 +69,9 @@
 	vote_desc = "Lesser villains scale with the garrison. A greater villain may lurk beyond the walls."
 	pool = GAMEMODE_POOL_UNREST
 	soft_base = 2
-	soft_per_combatant = 1.2
-	soft_total_cap = 14
-	soft_caps = list("Wretch" = 8, "Gnoll" = 3, "Bandit" = 3)
+	soft_per_combatant = 1.5
+	soft_total_cap = 17
+	soft_caps = list("Wretch" = 10, "Gnoll" = 3, "Bandit" = 4)
 	bonus_events = list(/datum/round_event_control/antagonist/solo/assassins = 25)
 	// We lack good antag spread so I am throwing VL in as allowed. These numbers need to be tweaked likely.
 	greater_bonus_events = list(/datum/round_event_control/antagonist/solo/vampires = 20)
@@ -83,9 +83,9 @@
 	vote_desc = "A greater villain is guaranteed. More gnolls and bandits than Standard."
 	pool = GAMEMODE_POOL_STRIFE
 	soft_base = 2
-	soft_per_combatant = 1.6
-	soft_total_cap = 18
-	soft_caps = list("Wretch" = 8, "Gnoll" = 5, "Bandit" = 5)
+	soft_per_combatant = 1.7
+	soft_total_cap = 19
+	soft_caps = list("Wretch" = 8, "Gnoll" = 4, "Bandit" = 7)
 	guaranteed_hard = TRUE
 	hard_events = list(
 	// Aka what major antags can spawn
@@ -99,9 +99,9 @@
 	vote_desc = "A greater villain is guaranteed. Plenty of lesser villains too."
 	pool = GAMEMODE_POOL_STRIFE
 	soft_base = 3
-	soft_per_combatant = 1.9
-	soft_total_cap = 22
-	soft_caps = list("Wretch" = 8, "Gnoll" = 7, "Bandit" = 7)
+	soft_per_combatant = 1.7
+	soft_total_cap = 20
+	soft_caps = list("Wretch" = 6, "Gnoll" = 5, "Bandit" = 9)
 	guaranteed_hard = TRUE
 	hard_events = list(
 		/datum/round_event_control/antagonist/solo/masquerade = 10,
