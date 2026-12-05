@@ -42,6 +42,11 @@ type ByondType = {
   windowId: string;
 
   /**
+   * The external URL for the IndexedDB IFrame to use as the origin
+   */
+  storageCdn: string;
+
+  /**
    * True if javascript is running in BYOND.
    */
   IS_BYOND: boolean;

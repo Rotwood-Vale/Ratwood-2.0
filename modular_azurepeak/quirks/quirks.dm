@@ -111,9 +111,8 @@
 	name = "Oviposition"
 	desc = "My species reproduces via egg-laying. Getting pregnant will fill me with eggs. If I have a penis, I shall deposit eggs inside my partner during climax."
 	point_cost = 0
-	added_traits = list(TRAIT_OVIPOSITOR)
-	// there MUSTN'T be egg-laying humens. I shan't stand for it !
-	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth)
+	added_traits = list(TRAIT_OVIPOSITOR) 
+	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth, /datum/species/demihuman, /datum/species/dracon, /datum/species/lizardfolk)
 
 /datum/quirk/linguist
 	name = "Trilingual"
@@ -453,6 +452,58 @@
 	desc = "I've always preferred Noc over his other half."
 	added_traits = list(TRAIT_NIGHT_OWL)
 
+/datum/quirk/resident
+	name = "Resident"
+	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
+	point_cost = 3
+	added_traits = list(TRAIT_RESIDENT)
+
+/datum/quirk/resident/apply_to_human(mob/living/carbon/human/recipient)
+	if(!recipient?.mind)
+		return
+
+	var/assigned_role = recipient.mind.assigned_role
+	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
+		return
+
+	sync_towner_knowledge(recipient)
+	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
+
+/datum/quirk/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
+	if(!recipient?.mind)
+		return
+
+	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
+	if(!towner_job)
+		return
+
+	for(var/known_mind_ref in towner_job.peopleknowme)
+		for(var/datum/mind/known_mind in get_minds(known_mind_ref))
+			if(isnull(recipient.mind?.special_role) && (known_mind?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+				continue
+			recipient.mind.person_knows_me(known_mind)
+
+	for(var/known_mind_ref in towner_job.peopleiknow)
+		for(var/datum/mind/known_mind in get_minds(known_mind_ref))
+			if(isnull(recipient.mind?.special_role) && (known_mind?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+				continue
+			recipient.mind.i_know_person(known_mind)
+
+/datum/quirk/resident/apply_generic_effects(mob/living/carbon/human/recipient)
+	if(!..())
+		return FALSE
+
+	if(HAS_TRAIT(recipient, TRAIT_RESIDENT))
+		if(recipient in SStreasury.bank_accounts)
+			SStreasury.generate_money_account(20, recipient)
+		else
+			SStreasury.create_bank_account(recipient, 20)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, ADVENTURER_TRAIT)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, JOB_TRAIT)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, TRAIT_GENERIC)
+
+	return TRUE
+
 // Gives minor nobility, but what is a minor noble anyways?
 // If we were being realistic then only the grand duke and baron would be real nobles.
 // I guess we're saying that real nobility is people who are recognized by Astrata??????????
@@ -532,8 +583,8 @@
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/tolerant
 	name = "Tolerant"

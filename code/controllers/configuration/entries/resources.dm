@@ -38,3 +38,6 @@
 		str_var += "/"
 	return ..(str_var)
 
+/datum/config_entry/string/storage_cdn_iframe
+	protection = CONFIG_ENTRY_LOCKED
+

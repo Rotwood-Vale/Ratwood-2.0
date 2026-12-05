@@ -120,30 +120,14 @@
 			return "sloog"
 	return null
 
-/proc/uses_taur_genital_sprites(taur_type)
-	var/static/list/supported_bodies = list(
-		/obj/item/bodypart/taur/canine,
-		/obj/item/bodypart/taur/deer,
-		/obj/item/bodypart/taur/drake,
-		/obj/item/bodypart/taur/dragon,
-		/obj/item/bodypart/taur/feline,
-		/obj/item/bodypart/taur/horse,
-		/obj/item/bodypart/taur/kitsune,
-		/obj/item/bodypart/taur/noodle,
-		/obj/item/bodypart/taur/otie,
-		/obj/item/bodypart/taur/rat,
-		/obj/item/bodypart/taur/redpanda,
-		/obj/item/bodypart/taur/skunk,
-		/obj/item/bodypart/taur/sloog,
-		/obj/item/bodypart/taur/snep,
-		/obj/item/bodypart/taur/tiger,
-		/obj/item/bodypart/taur/venard,
-	)
-	return taur_type in supported_bodies
+/proc/uses_taur_genital_sprites(taur_type, standard_sprites = FALSE)
+	if(standard_sprites || taur_type == /obj/item/bodypart/taur)
+		return FALSE
+	return ispath(taur_type, /obj/item/bodypart/taur)
 
 /// Resolve only known visual equivalents. Unsupported forms keep their original art.
 /// The stored accessory and its palette remain unchanged across transformations/transplants.
-/proc/resolve_taur_genital_accessory(accessory_type, taur_type)
+/proc/resolve_taur_genital_accessory(accessory_type, taur_type, standard_sprites = FALSE)
 	var/static/list/equivalents = list(
 		/datum/sprite_accessory/penis/knotted = /datum/sprite_accessory/penis/taur/knotted,
 		/datum/sprite_accessory/penis/flared = /datum/sprite_accessory/penis/taur/flared,
@@ -152,7 +136,7 @@
 		/datum/sprite_accessory/penis/tentacle = /datum/sprite_accessory/penis/taur/tentacle,
 		/datum/sprite_accessory/testicles/pair = /datum/sprite_accessory/testicles/taur,
 	)
-	if(uses_taur_genital_sprites(taur_type))
+	if(uses_taur_genital_sprites(taur_type, standard_sprites))
 		if(accessory_type == /datum/sprite_accessory/penis/tapered_mammal)
 			return /datum/sprite_accessory/penis/taur/tapered
 		return equivalents[accessory_type] || accessory_type

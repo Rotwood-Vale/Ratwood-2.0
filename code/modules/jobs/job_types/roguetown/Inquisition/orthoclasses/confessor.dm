@@ -51,8 +51,8 @@
 
 /datum/outfit/job/roguetown/confessor/pre_equip(mob/living/carbon/human/H, visualsOnly)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/faith_test
-	H.verbs |= /mob/living/carbon/human/proc/torture_victim
+	add_verb(H, /mob/living/carbon/human/proc/faith_test)
+	add_verb(H, /mob/living/carbon/human/proc/torture_victim)
 	if(H.mind)
 		var/stats = list("I am quick on my feet (+I SPD +I WIL)", "I am stronger than others (+I STR +I PER)") // Both add up to +9
 		var/stat_choice = input(H, "What has PSYDON made you?", "THIS IS WHO PSYDON MADE ME.") as anything in stats

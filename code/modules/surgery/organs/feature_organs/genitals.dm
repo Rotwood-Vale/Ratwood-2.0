@@ -393,11 +393,13 @@
 
 /obj/item/organ/penis/get_render_accessory_type()
 	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
-	return resolve_taur_genital_accessory(accessory_type, taur?.type)
+	var/standard_sprites = owner?.dna?.features?["standard_penis"]
+	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)
 
 /obj/item/organ/testicles/get_render_accessory_type()
 	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
-	return resolve_taur_genital_accessory(accessory_type, taur?.type)
+	var/standard_sprites = owner?.dna?.features?["standard_testicles"]
+	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)
 
 /obj/item/organ/testicles/get_icon_cache_key(obj/item/bodypart/bodypart)
 	return "[..()]-[ball_size]"
