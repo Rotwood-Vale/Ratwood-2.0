@@ -90,7 +90,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 #define THINBLOOD_VITAE_HUNGRY 125
 #define THINBLOOD_VITAE_STARVING 50
 /// Vitae lost every life tick, empties a full bar in roughly an hour
-#define THINBLOOD_VITAE_DRAIN 0.3
+#define THINBLOOD_VITAE_DRAIN 0.1
 /// Vitae per sip from the living, multiplied by CLIENT_VITAE_MULTIPLIER for anyone with a mind
 #define THINBLOOD_VITAE_PER_SIP 30
 /// Extra blood a sip takes from the victim
