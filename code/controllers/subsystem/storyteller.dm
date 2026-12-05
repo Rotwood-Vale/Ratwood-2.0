@@ -581,6 +581,8 @@ SUBSYSTEM_DEF(gamemode)
 		return FALSE
 	if(force_ending)
 		return TRUE
+	if(roundvoteend && world.time >= round_ends_at)
+		return TRUE
 
 	var/ttime = world.time - SSticker.round_start_time
 	if(ttime >= GLOB.round_timer)
