@@ -467,6 +467,21 @@
 	reach = 1 // No!!
 	cleave = /datum/cleave_pattern/forward_cleave
 
+/datum/intent/sword/cut/zwei/cleave/rend
+	name = "rending cleave"
+	icon_state = "incleave"
+	desc = "A vicious cut that rends through a second target behind the first."
+	attack_verb = list("cleaves", "carves through")
+	clickcd = CLICK_CD_HEAVY
+	penfactor = PEN_NONE
+	damfactor = 2.5
+	reach = 1 // No!!
+	cleave = /datum/cleave_pattern/forward_cleave
+	misscost = 10
+	intent_intdamage_factor = 0.25
+	sharpness_penalty = 2
+	accuracy_modifier = -25
+
 /datum/intent/sword/cut/zwei/sweep
 	name = "sweeping cut"
 	icon_state = "insweep"
@@ -536,11 +551,15 @@
 	attack_verb = list("power-strikes")
 	chargetime = 7
 	swingdelay = 9
+	min_intent_damage = 30
+	max_intent_damage = 32
 	penfactor = PEN_MEDIUM
 	chargedrain = 1.2
 
 /datum/intent/sword/cut/short/banded
 	name = "flurry"
 	desc = "Swing your sword wildly without much purpose to deal a static amount of damage."
-	clickcd = 6		//Faster than a sabre
+	clickcd = 4		//Faster than a sabre
 	damfactor = 2.17	//Base damage of 15
+	max_intent_damage = 16 //Never better than ANY real sword
+	min_intent_damage = 7.5	//I've decided after testing that even with the big sharpness buff you'll still get cucked out of your damage pretty fast. This is a stopgap that leaves you at ~50% minimum damage.

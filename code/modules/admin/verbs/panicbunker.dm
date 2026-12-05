@@ -1,5 +1,5 @@
 /client/proc/panicbunker()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "Toggle Panic Bunker"
 	if (!CONFIG_GET(flag/sql_enabled))
 		to_chat(usr, span_adminnotice("The Database is not enabled!"))
@@ -15,7 +15,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Panic Bunker", "[new_pb ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/whitelistbunker()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "Toggle Whitelist Bunker"
 	if (!CONFIG_GET(flag/sql_enabled))
 		to_chat(usr, span_adminnotice("The Database is not enabled!"))

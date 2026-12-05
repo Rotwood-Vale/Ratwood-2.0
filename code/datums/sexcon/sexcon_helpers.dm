@@ -126,7 +126,7 @@
 			volume_layer = 2
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			volume_layer = 3
-	volume_layer *= speed // speed is always between 1-5 (SEX_SPEED_MIN-SEX_SPEED_MAX)
+	volume_layer *= speed // speed is always between 1-6 (SEX_SPEED_MIN-SEX_SPEED_MAX)
 	playsound_erp(target, pick('sound/misc/mat/saliva (1).ogg','sound/misc/mat/saliva (2).ogg','sound/misc/mat/saliva (3).ogg'), volume_layer, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/try_do_pain_scream(mob/living/carbon/human/action_target, pain_amt) // for spiked chastity and other high-pain actions, try to make the target scream in pain. Chance increases with pain amount and action force.
@@ -215,8 +215,7 @@
 	if(SStriumphs.get_triumphs(buyer.ckey) < MASSIVE_PENIS_TRIUMPH_COST)
 		to_chat(buyer, span_warning("I don't have enough TRIUMPH ([MASSIVE_PENIS_TRIUMPH_COST] TRI) to support my great endowment. I'll have to settle for being merely large."))
 		return
-	buyer.adjust_triumphs(-MASSIVE_PENIS_TRIUMPH_COST, FALSE)
-	SStriumphs.record_triumph_sink(TRIUMPH_SINK_MASSIVE_PINTLE, MASSIVE_PENIS_TRIUMPH_COST)
+	spend_spawn_triumphs(MASSIVE_PENIS_TRIUMPH_COST, buyer, TRIUMPH_SINK_MASSIVE_PINTLE)
 	ADD_TRAIT(src, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
 	penis.set_massive(TRUE)
 	update_body_parts(TRUE)

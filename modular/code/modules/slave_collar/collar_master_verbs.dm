@@ -1,6 +1,6 @@
 /mob/proc/collar_master_listen()
 	set name = "Listen to Pets"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -27,7 +27,7 @@
 
 /mob/proc/collar_master_shock()
 	set name = "Shock Pet"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -59,7 +59,7 @@
 
 /mob/proc/collar_master_send_message()
 	set name = "Send Message"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -93,7 +93,7 @@
 
 /mob/proc/collar_master_force_surrender()
 	set name = "Force Surrender"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -121,7 +121,7 @@
 
 /mob/proc/collar_master_force_strip()
 	set name = "Force Strip"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -148,7 +148,7 @@
 
 /mob/proc/collar_master_clothing()
 	set name = "Clothing Permission"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -173,7 +173,7 @@
 
 /mob/proc/collar_master_toggle_speech()
 	set name = "Toggle Speech"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -197,7 +197,7 @@
 
 /mob/proc/collar_master_force_action()
 	set name = "Force Action"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -233,7 +233,7 @@
 
 /mob/proc/collar_master_force_love()
 	set name = "Force Love"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -268,7 +268,7 @@
 
 /mob/proc/collar_master_force_arousal()
 	set name = "Toggle Arousal"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -292,7 +292,7 @@
 
 /mob/proc/collar_master_toggle_denial()
 	set name = "Toggle Orgasm Denial"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -316,7 +316,7 @@
 
 /mob/proc/collar_master_toggle_chastity_lock()
 	set name = "Toggle Chastity Lock"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -338,7 +338,7 @@
 
 /mob/proc/collar_master_cycle_chastity_front()
 	set name = "Cycle Chastity Front Access"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -360,7 +360,7 @@
 
 /mob/proc/collar_master_toggle_chastity_anal()
 	set name = "Toggle Chastity Anal Access"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -382,7 +382,7 @@
 
 /mob/proc/collar_master_toggle_chastity_spikes()
 	set name = "Toggle Chastity Spikes"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -404,7 +404,7 @@
 
 /mob/proc/collar_master_toggle_hallucinate()
 	set name = "Toggle Pet Hallucinations"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -431,7 +431,7 @@
 
 /mob/proc/collar_master_illusion()
 	set name = "Create Illusion"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -459,7 +459,7 @@
 
 /mob/proc/collar_master_select_pets()
 	set name = "Select Pets"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind?.GetComponent(/datum/component/collar_master)
 	if(!CM)
@@ -494,7 +494,7 @@
 
 /mob/proc/collar_master_release_pet()
 	set name = "Release Pet"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind.GetComponent(/datum/component/collar_master)
 	if(!CM || !length(CM.temp_selected_pets))
@@ -527,7 +527,7 @@
 
 /mob/proc/collar_master_help()
 	set name = "Collar Help"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind.GetComponent(/datum/component/collar_master)
 	if(!CM)
@@ -565,7 +565,7 @@
 
 /mob/proc/collar_master_releaseall()
 	set name = "Release All Pets"
-	set category = "Collar Tab"
+	set category = "RoleUnique.Collar"
 
 	var/datum/component/collar_master/CM = mind.GetComponent(/datum/component/collar_master)
 	if(!CM)
