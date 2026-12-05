@@ -858,15 +858,15 @@
 /atom/movable/screen/rogmove/proc/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_SNEAK)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_SNEAK)
 	update_icon_state()
 	user.update_sneak_invis()
 
 /atom/movable/screen/rogmove/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_SNEAK)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
 		icon_state = "sneak1"
 	else
 		icon_state = "sneak0"
@@ -880,14 +880,14 @@
 /atom/movable/screen/rogmove/sprint/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_RUN)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_RUN)
 	update_icon_state()
 
 /atom/movable/screen/rogmove/sprint/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_RUN)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_RUN)
 		icon_state = "sprint1"
 	else
 		icon_state = "sprint0"
@@ -1527,7 +1527,7 @@
 			var/obj/item/bodypart/BP = X
 			if(BP.body_zone in missing_bodyparts_zones)
 				continue
-			var/damage = min(BP.burn_dam + BP.brute_dam, BP.max_damage)
+			var/damage = BP.is_organic_limb() ? min(BP.burn_dam + BP.brute_dam, BP.max_damage) : 0 // prosthetic damage only shows on self examine
 			var/comparison = BP.max_damage ? (damage / BP.max_damage) : 0
 			var/wound_alpha = clamp(round((comparison * 255) * 2), 0, 255)
 			var/has_bleed = BP.get_hud_bleed_rate() > 0
@@ -2371,6 +2371,11 @@
 	var/atom/movable/screen/readtext/textright
 	var/atom/movable/screen/readtext/textleft
 	var/reading
+
+/atom/movable/screen/read/Destroy()
+	textright = null
+	textleft = null
+	return ..()
 
 /atom/movable/screen/read/handle_click(location, control, params)
 	. = ..()

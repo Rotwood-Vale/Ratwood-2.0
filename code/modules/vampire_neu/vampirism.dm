@@ -45,7 +45,7 @@
 		ADD_TRAIT(vampire, trait, VAMPIRISM_TRAIT)
 	vampire.mob_biotypes = MOB_UNDEAD
 	vampire.adjust_maxbloodpool(vitae_cap_adjust)
-	vampire.verbs |= /mob/living/carbon/human/proc/disguise_verb
+	add_verb(vampire, /mob/living/carbon/human/proc/disguise_verb)
 	grant_bloodheal()
 
 /datum/component/vampirism/UnregisterFromParent()
@@ -67,7 +67,7 @@
 		vampire.mob_biotypes = vampire.dna.species.inherent_biotypes
 
 	qdel(vampire.GetComponent(/datum/component/vampire_torpor))
-	vampire.verbs -= /mob/living/carbon/human/proc/disguise_verb
+	remove_verb(vampire, /mob/living/carbon/human/proc/disguise_verb)
 
 	vampire.remove_coven(/datum/coven/bloodheal)
 	// not just our own share of it, so whatever a lord's rank or the bloodpool piled on top goes as well

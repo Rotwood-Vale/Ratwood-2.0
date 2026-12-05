@@ -4,6 +4,7 @@
  * @license MIT
  */
 
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { TooltipHTML } from 'tgui/components/TooltipHTML';
 import { createLogger } from 'tgui/logging';
@@ -45,21 +46,6 @@ export const TGUI_CHAT_ATTRIBUTES_TO_PROPS = {
   position: 'position',
   content: 'content',
   html: 'html',
-};
-
-const findNearestScrollableParent = (startingNode) => {
-  const body = document.body;
-  let node = startingNode;
-  while (node && node !== body) {
-    // This definitely has a vertical scrollbar, because it reduces
-    // scrollWidth of the element. Might not work if element uses
-    // overflow: hidden.
-    if (node.scrollWidth < node.offsetWidth) {
-      return node;
-    }
-    node = node.parentNode;
-  }
-  return window;
 };
 
 const createHighlightNode = (text, color) => {
@@ -138,9 +124,25 @@ class ChatRenderer {
     this.scrollNode = null;
     this.scrollTracking = true;
     this.lastScrollHeight = 0;
+    this.lastOffsetHeight = 0;
+    this.resizeObserver = new ResizeObserver(() => {
+      const node = this.scrollNode;
+      if (!node) {
+        return;
+      }
+      this.lastOffsetHeight = node.offsetHeight;
+      if (this.scrollTracking) {
+        this.scrollToBottom();
+      }
+    });
     this.handleScroll = (type) => {
       const node = this.scrollNode;
       if (!node) {
+        return;
+      }
+      // pane got resized (music player popping in, etc) and the observer hasn't re-pinned us yet,
+      // so we're "far from the bottom" for no reason and would turn tracking off
+      if (node.offsetHeight !== this.lastOffsetHeight) {
         return;
       }
       const height = node.scrollHeight;
@@ -177,8 +179,13 @@ class ChatRenderer {
       this.rootNode = node;
     }
     // Find scrollable parent
-    this.scrollNode = findNearestScrollableParent(this.rootNode);
-    this.scrollNode.addEventListener('scroll', this.handleScroll);
+    this.scrollNode = document.getElementById('chat-pane');
+    this.scrollNode?.addEventListener('scroll', this.handleScroll);
+    if (this.scrollNode) {
+      this.resizeObserver.observe(this.scrollNode);
+    }
+    // messages grow after landing (icons loading, xN badges)
+    this.resizeObserver.observe(this.rootNode);
     setTimeout(() => {
       this.scrollToBottom();
     });
@@ -216,22 +223,12 @@ class ChatRenderer {
       const highlightWholeMessage = setting.highlightWholeMessage;
       const matchWord = setting.matchWord;
       const matchCase = setting.matchCase;
-      const allowedRegex = /^[a-zа-яё0-9_\-$/^[\s\]\\]+$/gi;
-      const regexEscapeCharacters = /[!#$%^&*)(+=.<>{}[\]:;'"|~`_\-\\/]/g;
+      const regexEscapeCharacters = /[.*+?^${}()|[\]\\/]/g;
       const lines = String(text)
         .split(',')
         .map((str) => str.trim())
-        .filter(
-          (str) =>
-            // Must be longer than one character
-            str &&
-            str.length > 1 &&
-            // Must be alphanumeric (with some punctuation)
-            (allowedRegex.test(str) ||
-              (str.charAt(0) === '/' && str.charAt(str.length - 1) === '/')) &&
-            // Reset lastIndex so it does not mess up the next word
-            ((allowedRegex.lastIndex = 0) || true),
-        );
+        // Must be longer than one character
+        .filter((str) => str.length > 1);
       let highlightWords;
       let highlightRegex;
       // Nothing to match, reset highlighting
@@ -267,12 +264,18 @@ class ChatRenderer {
       try {
         // setting regex overrides matchword
         if (regexStr) {
-          highlightRegex = new RegExp(`(${regexStr})`, flags);
+          const plainWords = highlightWords
+            ? `|${highlightWords.join('|')}`
+            : '';
+          highlightRegex = new RegExp(`(${regexStr}${plainWords})`, flags);
         } else {
-          const pattern = `${matchWord ? '\\b' : ''}(${highlightWords.join(
-            '|',
-          )})${matchWord ? '\\b' : ''}`;
-          highlightRegex = new RegExp(pattern, flags);
+          const words = `(${highlightWords.join('|')})`;
+          // not \b, it only knows ascii letters - "José" or a term ending in "?" would never count as a whole word
+          const wordCharacter = '[\\p{L}\\p{N}_]';
+          const pattern = matchWord
+            ? `(?<!${wordCharacter})${words}(?!${wordCharacter})`
+            : words;
+          highlightRegex = new RegExp(pattern, `${flags}u`);
         }
       } catch {
         // We just reset it if it's invalid.
@@ -283,7 +286,6 @@ class ChatRenderer {
         this.highlightParsers = [];
       }
       this.highlightParsers.push({
-        highlightWords,
         highlightRegex,
         highlightColor,
         highlightWholeMessage,
@@ -294,6 +296,9 @@ class ChatRenderer {
   scrollToBottom() {
     // scrollHeight is always bigger than scrollTop and is
     // automatically clamped to the valid range.
+    if (!this.scrollNode) {
+      return;
+    }
     this.scrollNode.scrollTop = this.scrollNode.scrollHeight;
   }
 
@@ -319,8 +324,10 @@ class ChatRenderer {
     }
     if (node) {
       this.rootNode.appendChild(fragment);
-      node.scrollIntoView();
     }
+    // empty pages fire no scroll event
+    this.scrollToBottom();
+    this.handleScroll();
   }
 
   getCombinableMessage(predicate) {
@@ -433,18 +440,25 @@ class ChatRenderer {
           const reactRoot = createRoot(childNode);
 
           /* eslint-disable react/no-danger */
-          // Gracefully handle missing components (cross-server compatibility)
-          if (Element) {
-            reactRoot.render(
-              <Element {...outputProps}>
-                <span dangerouslySetInnerHTML={oldHtml} />
-              </Element>,
-              childNode,
-            );
-          } else {
-            // Fallback: just render the inner content without the component wrapper
-            reactRoot.render(<span dangerouslySetInnerHTML={oldHtml} />, childNode);
-          }
+          // `flushSync()` because of a chat scroll issue where whether or not
+          // the line wraps was being decided before the name loaded
+          flushSync(() => {
+            // Gracefully handle missing components (cross-server compatibility)
+            if (Element) {
+              reactRoot.render(
+                <Element {...outputProps}>
+                  <span dangerouslySetInnerHTML={oldHtml} />
+                </Element>,
+                childNode,
+              );
+            } else {
+              // Fallback: just render the inner content without the component wrapper
+              reactRoot.render(
+                <span dangerouslySetInnerHTML={oldHtml} />,
+                childNode,
+              );
+            }
+          });
         }
 
         // Highlight text
@@ -453,7 +467,6 @@ class ChatRenderer {
             const highlighted = highlightNode(
               node,
               parser.highlightRegex,
-              parser.highlightWords,
               (text) => createHighlightNode(text, parser.highlightColor),
             );
             if (highlighted && parser.highlightWholeMessage) {
@@ -478,7 +491,7 @@ class ChatRenderer {
       // Store the node in the message
       message.node = node;
       // Query all possible selectors to find out the message type
-      if (!message.type) {
+      if (typeof message.type !== 'string' || !message.type) {
         const typeDef = MESSAGE_TYPES.find(
           (typeDef) => typeDef.selector && node.querySelector(typeDef.selector),
         );
@@ -504,7 +517,8 @@ class ChatRenderer {
         this.rootNode.appendChild(fragment);
       }
       if (this.scrollTracking) {
-        setTimeout(() => this.scrollToBottom());
+        // has to happen RIGHT NOW, don't use a timeout or it fucks up with big messages
+        this.scrollToBottom();
       }
     }
     // Notify listeners that we have processed the batch
@@ -600,6 +614,8 @@ class ChatRenderer {
     this.messages = this.messages.filter(
       (message) => message.node !== 'pruned',
     );
+    // no scroll event if we were already at the top
+    this.handleScroll();
     logger.log(`Cleared chat`);
   }
 

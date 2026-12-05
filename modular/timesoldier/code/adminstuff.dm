@@ -9,7 +9,7 @@
 #define TIMESOLDIER_SPAWN_CANCEL "Cancel"
 
 /client/proc/timesoldier_start_broadcast()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - Start"
 	set desc = "Begin a transmission throuh all Time Soldier radios."
 
@@ -49,7 +49,7 @@
 
 
 /client/proc/timesoldier_broadcast_message()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - Message"
 	set desc = "Send a message through active Time Soldier radios."
 
@@ -85,7 +85,7 @@
 
 
 /client/proc/timesoldier_end_broadcast()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - End"
 	set desc = "End the current Time Soldier radio transmission."
 
@@ -138,7 +138,7 @@ GLOBAL_DATUM_INIT(timesoldier_admin_verb_registrar, /datum/timesoldier_admin_ver
 
 
 /client/proc/timesoldier_spawn()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Spawn Time Soldier"
 	set desc = "Spawn a Time Soldier beneath your admin ghost."
 
