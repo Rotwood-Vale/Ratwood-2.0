@@ -8,8 +8,9 @@
 #define POSTER_HEAD_Y1 17
 #define POSTER_HEAD_WIDTH 24
 #define POSTER_HEAD_HEIGHT 16
-/// Whole-number zoom, so the pixel art stays crisp.
-#define POSTER_SCALE 4
+/// Whole-number zoom, so the pixel art stays crisp. The 120x80 result is shown at exactly that size
+/// (.wanted-icon in wanted_posters.dm); change both together.
+#define POSTER_SCALE 5
 
 /**
  * Holds the end-of-round credits roster and the wanted-poster heads.
@@ -184,11 +185,10 @@ SUBSYSTEM_DEF(crediticons)
 /datum/controller/subsystem/crediticons/proc/mark_wanted(mob/living/carbon/human/H)
 	if(QDELETED(H) || !H.real_name)
 		return
-	if(!H.mind)
-		wanted_heads -= H.real_name
-		return
+	// A mindless body (NPC) is recorded with no mind, so its poster stays blank rather than showing
+	// a same-named player's face.
 	wanted_heads[H.real_name] = H.mind
-	var/datum/wanted_head/head = heads[H.mind]
+	var/datum/wanted_head/head = H.mind && heads[H.mind]
 	if(head)
 		queue_poster(head.portrait)
 
@@ -196,7 +196,8 @@ SUBSYSTEM_DEF(crediticons)
 /// character currently going by that name (outlaws from spawn, like wretches), else null.
 /datum/controller/subsystem/crediticons/proc/get_portrait_by_name(name)
 	if(name in wanted_heads)
-		var/datum/wanted_head/wanted = heads[wanted_heads[name]]
+		var/datum/mind/wanted_mind = wanted_heads[name]
+		var/datum/wanted_head/wanted = wanted_mind && heads[wanted_mind]
 		return wanted?.portrait
 	for(var/datum/mind/M as anything in heads)
 		var/datum/wanted_head/head = heads[M]
@@ -251,11 +252,19 @@ SUBSYSTEM_DEF(crediticons)
 	if(!head_part)
 		return null
 	// Hair, ears, snouts and horns read obscured_flags as they're drawn. Clearing it for this one
-	// synchronous call draws them as if bareheaded; the live mob is never redrawn with it cleared.
+	// synchronous call draws them as if bareheaded; the live mob is never redrawn with it cleared,
+	// even if drawing runtimes.
 	var/real_obscured_flags = H.obscured_flags
 	H.obscured_flags = NONE
-	var/list/parts = head_part.get_limb_icon()
+	var/list/parts
+	try
+		parts = head_part.get_limb_icon()
+	catch(var/exception/error)
+		H.obscured_flags = real_obscured_flags
+		throw error
 	H.obscured_flags = real_obscured_flags
+	if(!length(parts)) // some heads draw themselves elsewhere (NPC goblins); treat as no head
+		return null
 
 	// Same offset the head's own features use (generic_gender_feature_adjust()).
 	var/datum/species/species = H.dna?.species

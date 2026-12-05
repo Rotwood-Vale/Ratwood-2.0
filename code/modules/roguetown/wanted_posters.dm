@@ -108,9 +108,11 @@
 			padding: 3px;
 		}
 		.wanted-icon {
-			width: 100%;
-			height: 90%;
-			object-fit: cover;
+			/* Exactly the poster icon's size (SScrediticons), so it isn't rescaled. */
+			display: block;
+			width: 120px;
+			height: 80px;
+			margin: 0 auto;
 			image-rendering: pixelated;
 		}
 		.wanted-name-container {

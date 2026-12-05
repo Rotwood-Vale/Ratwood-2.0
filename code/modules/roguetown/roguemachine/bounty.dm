@@ -247,7 +247,6 @@
 			existing_bounty.target = target_realname
 			existing_bounty.target_hidden = null
 		compose_bounty_banner(existing_bounty)
-		SScrediticons.mark_wanted(target)
 		return existing_bounty
 
 	var/datum/bounty/new_bounty = new /datum/bounty

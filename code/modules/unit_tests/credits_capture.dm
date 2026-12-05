@@ -114,8 +114,8 @@
 
 	// The wanted-poster flattening must frame the head at a fixed size and still show it.
 	var/icon/poster = SScrediticons.build_poster_icon(head.portrait)
-	TEST_ASSERT_EQUAL(poster.Width(), 96, "Poster icon has the wrong width")
-	TEST_ASSERT_EQUAL(poster.Height(), 64, "Poster icon has the wrong height")
+	TEST_ASSERT_EQUAL(poster.Width(), 120, "Poster icon has the wrong width")
+	TEST_ASSERT_EQUAL(poster.Height(), 80, "Poster icon has the wrong height")
 	var/visible = count_opaque(poster)
 	TEST_ASSERT(visible > 500, "Poster icon is blank or nearly blank ([visible] visible pixels)")
 
