@@ -3,7 +3,7 @@
 	desc = "Some free men have come."
 	cost = 1
 	min_chaos = 1
-	job_slots = list("Bandit" = 4)
+	job_slots = list("Bandit" = 3)
 
 /datum/round_modifier/medium_bandits
 	name = "Medium Bandits"
@@ -12,7 +12,7 @@
 	weight = 30
 	min_chaos = 2
 	incompatible = list(/datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 7)
+	job_slots = list("Bandit" = 5)
 
 /datum/round_modifier/low_gnolls
 	name = "Low Gnolls"
@@ -37,12 +37,12 @@
 	incompatible = list(/datum/round_modifier/low_gnolls, /datum/round_modifier/medium_gnolls)
 	job_slots = list("Gnoll" = 6)
 
-/datum/round_modifier/high_wretches
-	name = "High Wretches"
-	desc = "Heresy spreads like a plague in the hearts of men!"
-	cost = 4
-	min_chaos = 3
-	job_slots = list("Wretch" = 5)
+///datum/round_modifier/high_wretches
+//	name = "High Wretches"
+//	desc = "Heresy spreads like a plague in the hearts of men!"
+//	cost = 4
+//	min_chaos = 3
+//	job_slots = list("Wretch" = 5)
 
 /datum/round_modifier/high_bandits
 	name = "High Bandits"
@@ -51,7 +51,7 @@
 	weight = 15
 	min_chaos = 3
 	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 10)
+	job_slots = list("Bandit" = 7)
 
 /*
 /datum/round_modifier/werewolf
@@ -73,8 +73,8 @@
 /datum/round_modifier/vampirelord
 	name = "Vampyre Lord"
 	desc = "Hail! Hail! Kneel before the bastard tyrant!"
-	cost = 8
-	weight = 5
+	cost = 5
+	weight = 10
 	min_chaos = 3
 	villain_events = list(/datum/round_event_control/antagonist/solo/vampires)
 
@@ -105,8 +105,8 @@
 	desc = "Vile heretics steal the power of gods!"
 	cost = 5
 	min_chaos = 2
-	weight = 20
-	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
+	weight = 10
+	incompatible = list(/datum/round_modifier/high_bandits, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
 
 /*
