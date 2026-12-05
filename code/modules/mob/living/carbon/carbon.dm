@@ -133,7 +133,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))

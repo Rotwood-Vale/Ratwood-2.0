@@ -937,7 +937,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode()
+		execute_mode()
 
 /mob/living/simple_animal/swap_hand(hand_index)
 	if(!dextrous)
