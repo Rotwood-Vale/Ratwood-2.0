@@ -435,8 +435,8 @@
 		return
 	vampire.dna.species.regenerate_organs(vampire, null, FALSE)
 	var/obj/item/organ/eyes/eyes = vampire.getorganslot(ORGAN_SLOT_EYES)
-	if(vampire.clan && !istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
-		vampire.clan.implant_vampire_eyes(vampire)
+	if(!istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
+		vampire.implant_vampire_eyes()
 
 /datum/status_effect/vampire_torpor/proc/get_missing_organ_slots()
 	var/mob/living/carbon/human/vampire = owner

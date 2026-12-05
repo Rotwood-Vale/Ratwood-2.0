@@ -39,7 +39,10 @@
 	RegisterSignal(vampire, COMSIG_LIVING_ATE_FOOD, PROC_REF(on_ate_food))
 	RegisterSignal(vampire, COMSIG_LIVING_DIGEST_BLOOD, PROC_REF(on_digest_blood))
 	RegisterSignal(vampire, COMSIG_LIVING_GET_VAMPIRE_GENERATION, PROC_REF(on_get_generation))
+	RegisterSignal(vampire, COMSIG_MOB_ORGAN_REMOVED, PROC_REF(on_organ_loss))
+	RegisterSignal(vampire, COMSIG_LIVING_FULLY_HEALED, PROC_REF(on_fully_healed))
 
+	vampire.implant_vampire_eyes()
 	vampire.AddComponent(/datum/component/vampire_torpor)
 	for(var/trait in traits)
 		ADD_TRAIT(vampire, trait, VAMPIRISM_TRAIT)
@@ -57,10 +60,14 @@
 		COMSIG_LIVING_ATE_FOOD,
 		COMSIG_LIVING_DIGEST_BLOOD,
 		COMSIG_LIVING_GET_VAMPIRE_GENERATION,
+		COMSIG_MOB_ORGAN_REMOVED,
+		COMSIG_LIVING_FULLY_HEALED,
 	))
 	if(QDELETED(vampire))
 		return
 
+	// after the organ hook is gone, it re-implants the vampire eyes the moment they are pulled out
+	vampire.restore_mortal_eyes()
 	for(var/trait in traits)
 		REMOVE_TRAIT(vampire, trait, VAMPIRISM_TRAIT)
 	if(vampire.dna?.species)
@@ -76,10 +83,25 @@
 	clear_thirst(vampire)
 	vampire.hud_used?.shutdown_bloodpool()
 
-/// 
+///
 /datum/component/vampirism/proc/on_get_generation(mob/living/carbon/human/vampire, list/generation_holder)
 	SIGNAL_HANDLER
 	generation_holder += generation
+
+/datum/component/vampirism/proc/on_fully_healed(mob/living/carbon/human/healed, admin_revive)
+	SIGNAL_HANDLER
+	if(!istype(healed.getorganslot(ORGAN_SLOT_EYES), /obj/item/organ/eyes/night_vision/vampire))
+		healed.implant_vampire_eyes()
+
+/// Prevents tongue and eye loss by the vampyre
+/datum/component/vampirism/proc/on_organ_loss(mob/living/carbon/human/lost_organ, obj/item/organ/removed, special, drop_if_replaced)
+	SIGNAL_HANDLER
+	if(!removed || special)
+		return
+	if(removed.slot == ORGAN_SLOT_EYES)
+		lost_organ.implant_vampire_eyes()
+	else if(removed.slot == ORGAN_SLOT_TONGUE)
+		removed.Insert(lost_organ)
 
 /// Every vampire can mend their own flesh with vitae
 /datum/component/vampirism/proc/grant_bloodheal()
@@ -251,6 +273,43 @@
 			to_chat(vampire, span_warning("I decide [victim] is unworthy."))
 		else
 			INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon/human, vampire_conversion_prompt), vampire)
+
+/// Sets vampire eyes into them, remembering the colour of the ones they had for disguise purposes
+/mob/living/carbon/human/proc/implant_vampire_eyes()
+	var/list/eyecache = cache_eye_color()
+	var/obj/item/organ/eyes/eyes = getorganslot(ORGAN_SLOT_EYES)
+	if(eyes)
+		eyes.Remove(src, TRUE)
+		QDEL_NULL(eyes)
+	eyes = new /obj/item/organ/eyes/night_vision/vampire
+	eyes.Insert(src)
+	set_eye_color(
+		eyecache["eye_color"],
+		eyecache["second_color"],
+		TRUE,
+	)
+
+/// Reverts their eyes once they are un-vamped
+/mob/living/carbon/human/proc/restore_mortal_eyes()
+	var/obj/item/organ/eyes/eyes = getorganslot(ORGAN_SLOT_EYES)
+	if(!istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
+		return
+
+	var/eye_type = /obj/item/organ/eyes
+	var/list/species_organs = dna?.species?.organs
+	if(species_organs && species_organs[ORGAN_SLOT_EYES])
+		eye_type = species_organs[ORGAN_SLOT_EYES]
+
+	var/list/eyecache = cache_eye_color()
+	eyes.Remove(src, TRUE)
+	QDEL_NULL(eyes)
+	eyes = new eye_type
+	eyes.Insert(src)
+	set_eye_color(
+		eyecache["eye_color"],
+		eyecache["second_color"],
+		TRUE,
+	)
 
 /// The pale skin, dark hair and red eyes of the Curse
 /mob/living/carbon/human/proc/take_vampire_look()

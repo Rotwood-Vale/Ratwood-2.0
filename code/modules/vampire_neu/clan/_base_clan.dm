@@ -86,10 +86,6 @@ And it also helps for the character set panel
 		for(var/trait in extra_clan_traits)
 			ADD_TRAIT(H, trait, "clan")
 
-		implant_vampire_eyes(H)
-		RegisterSignal(H, COMSIG_MOB_ORGAN_REMOVED, PROC_REF(on_organ_loss))
-		RegisterSignal(H, COMSIG_LIVING_FULLY_HEALED, PROC_REF(on_fully_healed))
-
 		if(alt_sprite)
 			if (!alt_sprite_greyscale)
 				H.skin_tone = "#fff4e6"
@@ -266,9 +262,7 @@ And it also helps for the character set panel
 /datum/clan/proc/on_lose(mob/living/carbon/human/vampire)
 	SHOULD_CALL_PARENT(TRUE)
 
-	// the organ hook has to go first, it re-implants the vampire eyes the moment we pull them out below
-	UnregisterSignal(vampire, list(COMSIG_MOB_ORGAN_REMOVED, COMSIG_LIVING_FULLY_HEALED, COMSIG_QDELETING))
-	restore_mortal_eyes(vampire)
+	UnregisterSignal(vampire, COMSIG_QDELETING)
 
 	var/datum/action/clan_menu/clan_action = locate(/datum/action/clan_menu) in vampire.actions
 	QDEL_NULL(clan_action)
@@ -486,67 +480,6 @@ And it also helps for the character set panel
 		return
 
 	clan.on_gain(src, joining_round)
-
-/// Sets vampire eyes into the owner
-/datum/clan/proc/implant_vampire_eyes(mob/living/carbon/human/to_insert)
-	if(!to_insert)
-		return
-
-	var/list/eyecache = to_insert.cache_eye_color()
-	var/obj/item/organ/eyes/eyes = to_insert.getorganslot(ORGAN_SLOT_EYES)
-	if(eyes)
-		eyes.Remove(to_insert, TRUE)
-		QDEL_NULL(eyes)
-	eyes = new /obj/item/organ/eyes/night_vision/vampire
-	eyes.Insert(to_insert)
-	to_insert.set_eye_color(
-		eyecache["eye_color"],
-		eyecache["second_color"],
-		TRUE,
-	)
-
-/// restore the mob's old eyes once they're de-vamped
-/datum/clan/proc/restore_mortal_eyes(mob/living/carbon/human/to_restore)
-	if(!to_restore)
-		return
-
-	var/obj/item/organ/eyes/eyes = to_restore.getorganslot(ORGAN_SLOT_EYES)
-	if(!istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
-		return
-
-	var/eye_type = /obj/item/organ/eyes
-	var/list/species_organs = to_restore.dna?.species?.organs
-	if(species_organs && species_organs[ORGAN_SLOT_EYES])
-		eye_type = species_organs[ORGAN_SLOT_EYES]
-
-	var/list/eyecache = to_restore.cache_eye_color()
-	eyes.Remove(to_restore, TRUE)
-	QDEL_NULL(eyes)
-	eyes = new eye_type
-	eyes.Insert(to_restore)
-	to_restore.set_eye_color(
-		eyecache["eye_color"],
-		eyecache["second_color"],
-		TRUE,
-	)
-
-/datum/clan/proc/on_fully_healed(mob/living/carbon/human/healed, admin_revive)
-	SIGNAL_HANDLER
-	if(!istype(healed.getorganslot(ORGAN_SLOT_EYES), /obj/item/organ/eyes/night_vision/vampire))
-		implant_vampire_eyes(healed)
-
-/// Prevents tongue and eye loss by the vampyre
-/datum/clan/proc/on_organ_loss(mob/living/carbon/lost_organ, obj/item/organ/removed, special, drop_if_replaced)
-	if(!lost_organ || !removed)
-		return
-
-	if(special)
-		return
-
-	if(removed.slot == ORGAN_SLOT_EYES)
-		implant_vampire_eyes(lost_organ)
-	else if(removed.slot == ORGAN_SLOT_TONGUE)
-		removed.Insert(lost_organ)
 
 /datum/clan/proc/open_clan_menu(mob/living/carbon/human/user)
 	if(!user.covens || !length(user.covens))
