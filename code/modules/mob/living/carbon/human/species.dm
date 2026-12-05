@@ -2056,8 +2056,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(martyr?.is_active)
 		dismember_damtype = BRUTE
 	if(affecting.brute_dam && prob(probability) && affecting.dismember(dismember_damtype, user.used_intent?.blade_class, user, selzone, vorpal = I.vorpal))
-		bloody = 1
-		I.add_mob_blood(H)
+		if(affecting.is_organic_limb())
+			bloody = 1
+			I.add_mob_blood(H)
 		user.update_inv_hands()
 		playsound(get_turf(H), I.get_dismember_sound(), 80, TRUE)
 
@@ -2274,7 +2275,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 		var/sunlit = GLOB.tod == "day" && cur_turf.outdoor_effect?.state
 		if(sunlit)
 			H.add_stress(/datum/stressevent/sunlit)
-		if(sunlit && !(H.head?.block2add & FOV_BEHIND))
+		if(sunlit && !(H.head?.block2add & FOV_BEHIND) && !(H.wear_mask?.block2add & FOV_BEHIND)) //Should make it check both masks AND headwear
 			H.apply_status_effect(/datum/status_effect/debuff/sun_blinded)
 		else
 			H.remove_status_effect(/datum/status_effect/debuff/sun_blinded)

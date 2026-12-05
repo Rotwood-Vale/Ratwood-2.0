@@ -52,11 +52,11 @@ GLOBAL_LIST_EMPTY(prayers)
 	for(var/trait in mob_traits)
 		ADD_TRAIT(pious, trait, "[type]")
 	for(var/verb in added_verbs)
-		pious.verbs |= verb
+		add_verb(pious, verb)
 	if(istype(src, /datum/patron/divine/xylix) || istype(src, /datum/patron/inhumen/matthios))
 		pious.grant_language(/datum/language/thievescant, source = "[type]")
 	if(istype(src, /datum/patron/divine/xylix))
-		pious.verbs += /mob/living/carbon/human/proc/emote_ffsalute
+		add_verb(pious, /mob/living/carbon/human/proc/emote_ffsalute)
 	if (HAS_TRAIT(pious, TRAIT_CABAL))
 		pious.faction |= "cabal"
 
@@ -64,11 +64,11 @@ GLOBAL_LIST_EMPTY(prayers)
 	if (HAS_TRAIT(pious, TRAIT_CABAL))
 		pious.faction -= "cabal"
 	for(var/verb in added_verbs)
-		pious.verbs -= verb
+		remove_verb(pious, verb)
 	if(istype(src, /datum/patron/divine/xylix) || istype(src, /datum/patron/inhumen/matthios))
 		pious.remove_language(/datum/language/thievescant, source = "[type]")
 	if(istype(src, /datum/patron/divine/xylix) && !HAS_TRAIT(pious, TRAIT_DECEIVING_MEEKNESS))
-		pious.verbs -= /mob/living/carbon/human/proc/emote_ffsalute
+		remove_verb(pious, /mob/living/carbon/human/proc/emote_ffsalute)
 	for(var/trait in mob_traits)
 		REMOVE_TRAIT(pious, trait, "[type]")
 

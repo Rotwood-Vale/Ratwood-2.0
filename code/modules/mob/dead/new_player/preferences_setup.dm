@@ -67,6 +67,8 @@
 			highest_pref = job_preferences[job]
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 	copy_to(mannequin, 1, TRUE, TRUE)
+	if(mannequin.resting)
+		mannequin.set_resting(FALSE)
 
 	if(jobOnly)
 		mannequin.job = previewJob.title

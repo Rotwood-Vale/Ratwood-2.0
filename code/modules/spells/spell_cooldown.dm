@@ -607,6 +607,16 @@
 		return SPELL_SCALING_THRESHOLD
 	return caster.get_stat_level(associated_stat)
 
+/datum/action/cooldown/spell/proc/get_positive_scaling_cap(mob/living/caster)
+	if(associated_stat == STATKEY_INT && caster)
+		return caster.get_int_scaling_cap()
+	return SPELL_POSITIVE_SCALING_THRESHOLD
+
+/mob/living/proc/get_int_scaling_cap()
+	if(HAS_TRAIT(src, TRAIT_ARCYNE_SAGE))
+		return 20
+	return SPELL_POSITIVE_SCALING_THRESHOLD
+
 /// Returns a display-friendly label for this spell's associated stat.
 /datum/action/cooldown/spell/proc/get_stat_label()
 	switch(associated_stat)
@@ -644,7 +654,7 @@
 	// Stat scaling
 	var/stat_value = get_caster_stat(living_owner)
 	if(stat_value > SPELL_SCALING_THRESHOLD)
-		var/diff = min(stat_value, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(stat_value, get_positive_scaling_cap(living_owner)) - SPELL_SCALING_THRESHOLD
 		newcd -= base * diff * COOLDOWN_REDUCTION_PER_INT
 	else if(stat_value < SPELL_SCALING_THRESHOLD)
 		var/diff = SPELL_SCALING_THRESHOLD - stat_value
@@ -689,7 +699,7 @@
 
 	var/stat_value = get_caster_stat(living_owner)
 	if(stat_value > SPELL_SCALING_THRESHOLD)
-		var/diff = min(stat_value, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(stat_value, get_positive_scaling_cap(living_owner)) - SPELL_SCALING_THRESHOLD
 		new_cost -= base_cost * diff * FATIGUE_REDUCTION_PER_INT
 	else if(stat_value < SPELL_SCALING_THRESHOLD)
 		var/diff = SPELL_SCALING_THRESHOLD - stat_value
@@ -1759,7 +1769,7 @@
 		else
 			breakdown += span_smallred("	Suppressed faith: +[DisplayTimeText(base * DOMINANT_FAITH_ADJUST)]")
 	if(stat_value > SPELL_SCALING_THRESHOLD)
-		var/diff = min(stat_value, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(stat_value, get_positive_scaling_cap(user)) - SPELL_SCALING_THRESHOLD
 		var/stat_mod = base * diff * COOLDOWN_REDUCTION_PER_INT
 		breakdown += span_smallgreen("	[stat_label]: -[DisplayTimeText(stat_mod)]")
 	else if(stat_value < SPELL_SCALING_THRESHOLD)
@@ -1784,7 +1794,7 @@
 	var/stat_value = get_caster_stat(user)
 	var/stat_label = get_stat_label()
 	if(stat_value > SPELL_SCALING_THRESHOLD)
-		var/diff = min(stat_value, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(stat_value, get_positive_scaling_cap(user)) - SPELL_SCALING_THRESHOLD
 		var/stat_mod = base_cost * diff * FATIGUE_REDUCTION_PER_INT
 		breakdown += span_smallgreen("	[stat_label]: -[stat_mod]")
 	else if(stat_value < SPELL_SCALING_THRESHOLD)
