@@ -109,15 +109,12 @@
 
 /datum/job/roguetown/ashen_host/proc/ashen_host_examine(mob/living/carbon/human/target, mob/user, list/examine_list)
 	SIGNAL_HANDLER
-	if(!ishuman(user) || !("Ashen Host" in target.faction) || !("Ashen Host" in user.faction))
+	if(!ishuman(user) || !("Ashen Host" in target.faction) || ("Ashen Host" in user.faction))
 		return
 	if(target.mind?.has_antag_datum(/datum/antagonist/ashen_host/leader))
-		examine_list += span_notice("<i>The Legate of the Ashen Host.</i>")
-		return
-	if(target.advjob == "Ancient Champion")
-		examine_list += span_notice("<i>A fellow Ashen Host soldier. An Ashen Praetorian, veteran of the Godslaying War!</i>")
-		return
-	examine_list += span_notice("<i>A fellow Ashen Host soldier. They serve as an [target.advjob].</i>")
+		examine_list += span_userdanger("<i>The Archenemy's will, manifested.</i>")
+	else
+		examine_list += span_userdanger("<i>By Psydon, the Pale Lady's legionnaires!</i>")
 
 /datum/antagonist/ashen_host
 	name = "Ashen Host"
@@ -125,6 +122,17 @@
 	antagpanel_category = "Ashen Host"
 	job_rank = ROLE_ASHEN_HOST
 	rogue_enabled = TRUE
+
+/datum/antagonist/ashen_host/examine_friendorfoe(datum/antagonist/examined_datum, mob/examiner, mob/examined)
+	if(!istype(examined_datum, /datum/antagonist/ashen_host))
+		return
+	if(istype(examined_datum, /datum/antagonist/ashen_host/leader))
+		return span_notice("<i>The Legate of the Ashen Host.</i>")
+	if(ishuman(examined))
+		var/mob/living/carbon/human/host_soldier = examined
+		if(host_soldier.advjob == "Ancient Champion")
+			return span_notice("<i>A fellow Ashen Host soldier. An Ashen Praetorian, veteran of the Godslaying War!</i>")
+		return span_notice("<i>A fellow Ashen Host soldier. They serve as an [host_soldier.advjob].</i>")
 
 /datum/antagonist/ashen_host/on_gain()
 	. = ..()

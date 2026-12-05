@@ -1,3 +1,15 @@
+/obj/item/clothing/head/roguetown/vampire/ashen
+	name = "Avantyne Laurel"
+	desc = "A terrible crown, forged not of gold, for it is a mortal's coveted metal, but in Avantyne. Every crystal wrapped in the metal is a soul, from a slain lord, to a knight, it's largest crystal is rumored to be one of Psydon's own angels, now used as meager decoration for damnation."
+	body_parts_covered = FULL_HEAD
+	flags_inv = HIDEEARS|HIDEFACE|HIDESNOUT
+	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH
+	armor = ARMOR_PLATE_BSTEEL
+	block2add = FOV_BEHIND
+	max_integrity = ARMOR_INT_HELMET_ANTAG
+	armor_class = ARMOR_CLASS_MEDIUM
+	resistance_flags = FIRE_PROOF
+
 /datum/advclass/ashen_host/commander
 	name = "The Ashen Legate"
 	tutorial = "You are the Legate, Sacrilege made manifest to your enemies and the Warbringer of the Ashen Host. Your final ambition is to claim the duchy in Zizo's name. Near the throne, say 'I ascend', gather five voices to say 'I assent', then remain conscious near the throne for ten minutes. Say 'status of the rite' near the throne to check progress and remaining time."
@@ -51,7 +63,7 @@
 		H.verbs |= /mob/living/carbon/human/proc/completesermon_evil // Inhumen Sermon, same as the Heresiarch
 		ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 		
-	head = /obj/item/clothing/head/roguetown/vampire
+	head = /obj/item/clothing/head/roguetown/vampire/ashen
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/fluted/zizo
 	pants = /obj/item/clothing/under/roguetown/platelegs/medium/zizo
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/avantyne/zizo
