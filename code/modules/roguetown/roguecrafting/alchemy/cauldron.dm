@@ -16,6 +16,9 @@
 	var/xp_multiplier = 2
 	/// Whether this brewer belongs to the Great Alchemical Laboratory.
 	var/is_lab = FALSE
+	var/obj/item/stabilizer = null
+	/// Weak string REF of the ingredient whose rune color is currently suppressed.
+	var/suppressed_ingredient_ref = null
 
 /datum/alch_brewer/New(obj/machinery/owner, max_ingredients = 2, allow_rainbow = FALSE, allow_high_tier = FALSE, xp_multiplier = 2, is_lab = FALSE)
 	src.owner = owner
@@ -27,23 +30,27 @@
 
 /datum/alch_brewer/Destroy()
 	QDEL_LIST(ingredients)
+	QDEL_NULL(stabilizer)
+	suppressed_ingredient_ref = null
+	suppressed_rune_color = null
 	owner = null
 	lastuser = null
 	return ..()
 
+/// Returns the reagent path of the primary liquid present in the owner, or null.
 /datum/alch_brewer/proc/get_current_base_type()
 	var/datum/reagents/reagent_holder = owner?.reagents
-	if(!reagent_holder)
+	if(!reagent_holder || !length(reagent_holder.reagent_list))
 		return null
-	if(reagent_holder.has_reagent(/datum/reagent/water, 1))
-		return /datum/reagent/water
-	if(reagent_holder.has_reagent(/datum/reagent/consumable/ethanol/wine, 1))
-		return /datum/reagent/consumable/ethanol/wine
-	if(reagent_holder.has_reagent(/datum/reagent/consumable/milk, 1))
-		return /datum/reagent/consumable/milk
-	return null
+	var/datum/reagent/master = reagent_holder.get_master_reagent()
+	if(!master || master.volume < 1)
+		return null
+	return master.type
 
+/// Converts a liquid base reagent path into its UI key string
 /datum/alch_brewer/proc/get_base_key(base_path)
+	if(!base_path)
+		return "none"
 	switch(base_path)
 		if(/datum/reagent/water)
 			return "water"
@@ -51,9 +58,93 @@
 			return "wine"
 		if(/datum/reagent/consumable/milk)
 			return "milk"
-	return "none"
+	return "[base_path]"
+
+/// Returns display metadata for a reagent path used as a brewing base.
+/datum/alch_brewer/proc/get_reagent_ui_info(reagent_path)
+	if(!reagent_path)
+		return list("name" = "Empty", "color" = "#575249", "icon" = "flask")
+	switch(reagent_path)
+		if(/datum/reagent/water)
+			return list("name" = "Water", "color" = "#527494", "icon" = "tint")
+		if(/datum/reagent/consumable/ethanol/wine)
+			return list("name" = "Wine", "color" = "#6b2222", "icon" = "wine-glass-alt")
+		if(/datum/reagent/consumable/milk)
+			return list("name" = "Milk", "color" = "#a8a499", "icon" = "mug-hot")
+	var/datum/reagent/reagent_type = reagent_path
+	var/datum/reagent/proto = GLOB.chemical_reagents_list ? GLOB.chemical_reagents_list[reagent_path] : null
+	return list(
+		"name" = proto ? proto.name : initial(reagent_type.name),
+		"color" = (proto ? proto.color : initial(reagent_type.color)) || "#527494",
+		"icon" = "flask"
+	)
+
+/// Calculates the effective rune totals and max rainbow tier across slotted ingredients, accounting for stabilizer suppression.
+/datum/alch_brewer/proc/get_effective_runes()
+	var/list/runes = list(
+		ALCH_RUNE_RED     = 0,
+		ALCH_RUNE_GREEN   = 0,
+		ALCH_RUNE_BLUE    = 0,
+		ALCH_RUNE_RAINBOW = 0
+	)
+	for(var/obj/item/ingredient in ingredients)
+		var/is_suppressed_item = (stabilizer && REF(ingredient) == suppressed_ingredient_ref)
+		for(var/rune_type in ingredient.runes)
+			if(rune_type == ALCH_RUNE_RAINBOW)
+				runes[ALCH_RUNE_RAINBOW] = max(runes[ALCH_RUNE_RAINBOW], ingredient.runes[rune_type])
+			else if(rune_type in runes)
+				if(is_suppressed_item && rune_type == suppressed_rune_color)
+					continue
+				runes[rune_type] += ingredient.runes[rune_type]
+	return runes
+
+/// Converts a rune constant to its TGUI key.
+/datum/alch_brewer/proc/get_rune_ui_key(rune_const)
+	switch(rune_const)
+		if(ALCH_RUNE_RED)
+			return "red"
+		if(ALCH_RUNE_GREEN)
+			return "green"
+		if(ALCH_RUNE_BLUE)
+			return "blue"
+	return null
+
+/// Converts a TGUI rune color key to its DM rune constant.
+/datum/alch_brewer/proc/get_rune_const(ui_key)
+	switch(ui_key)
+		if("red")
+			return ALCH_RUNE_RED
+		if("green")
+			return ALCH_RUNE_GREEN
+		if("blue")
+			return ALCH_RUNE_BLUE
+	return null
+
+/// Inserts an alchemical stabilizer item into stabilizer slot.
+/datum/alch_brewer/proc/try_insert_stabilizer(obj/item/item, mob/user)
+	if(!is_alchemical_stabilizer(item))
+		return FALSE
+	if(brewing > 0)
+		to_chat(user, span_warning("Cannot modify the stabilizer while brewing!"))
+		return TRUE
+	if(stabilizer)
+		to_chat(user, span_warning("There is already a stabilizer installed!"))
+		return TRUE
+	if(!user.transferItemToLoc(item, owner))
+		to_chat(user, span_warning("[item] is stuck to your hand!"))
+		return TRUE
+
+	stabilizer = item
+	suppressed_ingredient_ref = null
+	suppressed_rune_color = null
+	to_chat(user, span_info("You place [item] into the stabilizer slot."))
+	owner.update_icon()
+	SStgui.update_uis(owner)
+	return TRUE
 
 /datum/alch_brewer/proc/try_insert(obj/item/item, mob/user)
+	if(is_alchemical_stabilizer(item))
+		return try_insert_stabilizer(item, user)
 	if(!is_alchemical_ingredient(item))
 		return FALSE
 	if(length(ingredients) >= max_ingredients)
@@ -77,6 +168,7 @@
 	SStgui.update_uis(owner)
 	return TRUE
 
+/// Searches GLOB.alch_cauldron_recipes for a recipe matching the provided runes, rainbow tier, and optional liquid.
 /datum/alch_brewer/proc/find_recipe(list/cauldron_runes, rainbow_tier, cur_base, check_base = TRUE)
 	var/want_rainbow = (rainbow_tier > 0)
 	if(want_rainbow && !allow_rainbow)
@@ -106,6 +198,7 @@
 
 	return null
 
+/// Advances active distillation ticks and completes or spoils the potion once brewing reaches stage 3.
 /datum/alch_brewer/proc/process_brewing(is_lit)
 	if(!is_lit || !length(ingredients))
 		return
@@ -114,8 +207,13 @@
 	var/cur_base = get_current_base_type()
 	var/base_amt = cur_base ? reagents.get_reagent_amount(cur_base) : 0
 
+	var/list/cauldron_runes = get_effective_runes()
+	var/rainbow_tier = cauldron_runes[ALCH_RUNE_RAINBOW]
+	var/datum/alch_cauldron_recipe/found_recipe = cur_base ? find_recipe(cauldron_runes, rainbow_tier, cur_base, TRUE) : null
+	var/needed_amt = found_recipe ? found_recipe.required_base_amount : 60
+
 	if(brewing > 0 && brewing < 3)
-		if(base_amt >= 60)
+		if(base_amt >= needed_amt)
 			brewing++
 			if(prob(30))
 				playsound(owner, "bubbles", 100, FALSE)
@@ -136,20 +234,6 @@
 		SStgui.update_uis(owner)
 		return
 
-	var/list/cauldron_runes = list(
-		ALCH_RUNE_RED   = 0,
-		ALCH_RUNE_GREEN = 0,
-		ALCH_RUNE_BLUE  = 0
-	)
-	var/rainbow_tier = 0
-
-	for(var/obj/item/ingredient in ingredients)
-		for(var/rune_type in ingredient.runes)
-			if(rune_type == ALCH_RUNE_RAINBOW)
-				rainbow_tier = max(rainbow_tier, ingredient.runes[rune_type])
-			else if(rune_type in cauldron_runes)
-				cauldron_runes[rune_type] += ingredient.runes[rune_type]
-
 	if(rainbow_tier > 0 && !allow_rainbow)
 		brewing = 0
 		owner.visible_message(span_warning("A normal cauldron cannot contain prismatic essences! Use the Great Alchemical Laboratory."))
@@ -159,11 +243,18 @@
 		return
 
 	var/amt2raise = lastuser.STAINT * xp_multiplier
-	var/datum/alch_cauldron_recipe/found_recipe = find_recipe(cauldron_runes, rainbow_tier, cur_base, TRUE)
 
 	if(!found_recipe)
 		brewing = 0
 		owner.visible_message(span_info("The ingredients fail to meld together, the essences clash..."))
+		playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
+		owner.update_icon()
+		SStgui.update_uis(owner)
+		return
+
+	if(base_amt < needed_amt)
+		brewing = 0
+		owner.visible_message(span_warning("There is not enough liquid base in [owner] to complete the distillation!"))
 		playsound(owner, 'sound/misc/smelter_fin.ogg', 30, FALSE)
 		owner.update_icon()
 		SStgui.update_uis(owner)
@@ -185,12 +276,18 @@
 		reagents.clear_reagents()
 		reagents.add_reagent(/datum/reagent/yuck, 60)
 		QDEL_LIST(ingredients)
+		QDEL_NULL(stabilizer)
+		suppressed_ingredient_ref = null
+		suppressed_rune_color = null
 		lastuser.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
 		owner.update_icon()
 		SStgui.update_uis(owner)
 		return
 
 	QDEL_LIST(ingredients)
+	QDEL_NULL(stabilizer)
+	suppressed_ingredient_ref = null
+	suppressed_rune_color = null
 	reagents.clear_reagents()
 
 	if(length(found_recipe.output_reagents))
@@ -228,13 +325,21 @@
 
 	var/cur_base_type = get_current_base_type()
 	var/base_amount = cur_base_type ? reagents.get_reagent_amount(cur_base_type) : 0
+	var/list/cur_base_info = get_reagent_ui_info(cur_base_type)
 	data["base_type"] = get_base_key(cur_base_type)
+	data["base_name"] = cur_base_info["name"]
+	data["base_color"] = cur_base_info["color"]
+	data["base_icon"] = cur_base_info["icon"]
 	data["base_amount"] = base_amount ? round(base_amount, 0.1) : 0
-	data["base_need"] = 60
 
 	var/list/ing_data = list()
-	var/list/sum_runes = list("red" = 0, "green" = 0, "blue" = 0, "rainbow" = 0)
-	var/list/ui_check_runes = list(ALCH_RUNE_RED = 0, ALCH_RUNE_GREEN = 0, ALCH_RUNE_BLUE = 0)
+	var/list/ui_check_runes = get_effective_runes()
+	var/list/sum_runes = list(
+		"red"     = ui_check_runes[ALCH_RUNE_RED],
+		"green"   = ui_check_runes[ALCH_RUNE_GREEN],
+		"blue"    = ui_check_runes[ALCH_RUNE_BLUE],
+		"rainbow" = ui_check_runes[ALCH_RUNE_RAINBOW]
+	)
 
 	for(var/obj/item/ingredient in ingredients)
 		var/list/item_runes = list(
@@ -243,15 +348,6 @@
 			"blue"    = ingredient.runes[ALCH_RUNE_BLUE] || 0,
 			"rainbow" = ingredient.runes[ALCH_RUNE_RAINBOW] || 0
 		)
-		sum_runes["red"] += item_runes["red"]
-		sum_runes["green"] += item_runes["green"]
-		sum_runes["blue"] += item_runes["blue"]
-		sum_runes["rainbow"] += item_runes["rainbow"]
-
-		ui_check_runes[ALCH_RUNE_RED] += item_runes["red"]
-		ui_check_runes[ALCH_RUNE_GREEN] += item_runes["green"]
-		ui_check_runes[ALCH_RUNE_BLUE] += item_runes["blue"]
-
 		ing_data += list(list(
 			"name" = ingredient.name,
 			"ref" = REF(ingredient),
@@ -262,6 +358,13 @@
 
 	data["ingredients"] = ing_data
 	data["total_runes"] = sum_runes
+	data["stabilizer"] = stabilizer ? list(
+		"name" = stabilizer.name,
+		"icon" = "[stabilizer.icon]",
+		"icon_state" = stabilizer.icon_state
+	) : null
+	data["suppressed_ref"] = stabilizer ? suppressed_ingredient_ref : null
+	data["suppressed_color"] = stabilizer ? get_rune_ui_key(suppressed_rune_color) : null
 
 	var/datum/alch_cauldron_recipe/matched = null
 	if(cur_base_type)
@@ -269,8 +372,11 @@
 	if(!matched)
 		matched = find_recipe(ui_check_runes, sum_runes["rainbow"], cur_base_type, FALSE)
 
+	var/list/matched_base_info = matched ? get_reagent_ui_info(matched.required_base) : null
 	data["matched_recipe"] = matched ? matched.name : null
 	data["matched_base"] = matched ? get_base_key(matched.required_base) : null
+	data["matched_base_name"] = matched_base_info ? matched_base_info["name"] : null
+	data["base_need"] = matched ? matched.required_base_amount : 60
 
 	var/alch_skill = user.get_skill_level(/datum/skill/craft/alchemy)
 	var/list/book_recipes = list()
@@ -282,11 +388,16 @@
 		if((!allow_high_tier && is_high_tier) || (!allow_rainbow && recipe.requires_rainbow))
 			continue
 
+		var/list/rec_base_info = get_reagent_ui_info(recipe.required_base)
 		book_recipes += list(list(
 			"name" = recipe.name,
 			"skill" = SSskills.level_names_plain[recipe.skill_required],
 			"skill_met" = (alch_skill >= recipe.skill_required),
 			"base" = get_base_key(recipe.required_base),
+			"base_name" = rec_base_info["name"],
+			"base_color" = rec_base_info["color"],
+			"base_icon" = rec_base_info["icon"],
+			"base_need" = recipe.required_base_amount,
 			"high_tier" = is_high_tier,
 			"requires_rainbow" = recipe.requires_rainbow ? TRUE : FALSE,
 			"runes" = list(
@@ -300,9 +411,11 @@
 
 	var/obj/item/held = user.get_active_held_item()
 	data["user_has_ingredient_in_hand"] = (held && length(held.runes) > 0)
+	data["user_has_stabilizer_in_hand"] = is_alchemical_stabilizer(held)
 
 	return data
 
+/// Handles shared TGUI actions and returns TRUE if handled.
 /datum/alch_brewer/proc/handle_ui_act(action, list/params, mob/user, is_lit)
 	switch(action)
 		if("insert_item")
@@ -314,6 +427,8 @@
 			return TRUE
 
 		if("remove_item")
+			if(brewing > 0)
+				return TRUE
 			var/target_ref = params["ref"]
 			var/obj/item/found = null
 			for(var/obj/item/ingredient in ingredients)
@@ -322,6 +437,9 @@
 					break
 			if(found)
 				ingredients -= found
+				if(suppressed_ingredient_ref == target_ref)
+					suppressed_ingredient_ref = null
+					suppressed_rune_color = null
 				if(!user.put_in_hands(found))
 					found.forceMove(get_turf(user))
 					to_chat(user, span_notice("Your hands are full, [found.name] falls to the floor."))
@@ -329,6 +447,53 @@
 					to_chat(user, span_notice("You take [found.name] out of [owner]."))
 				brewing = 0
 				owner.update_icon()
+			return TRUE
+
+		if("insert_stabilizer")
+			var/obj/item/held_item = user.get_active_held_item()
+			if(!is_alchemical_stabilizer(held_item))
+				to_chat(user, span_warning("You don't have an alchemical stabilizer in your active hand!"))
+				return TRUE
+			try_insert_stabilizer(held_item, user)
+			return TRUE
+
+		if("remove_stabilizer")
+			if(brewing > 0 || !stabilizer)
+				return TRUE
+			if(!user.put_in_hands(stabilizer))
+				stabilizer.forceMove(get_turf(user))
+				to_chat(user, span_notice("Your hands are full, [stabilizer.name] falls to the floor."))
+			else
+				to_chat(user, span_notice("You remove [stabilizer.name] from [owner]."))
+			stabilizer = null
+			suppressed_ingredient_ref = null
+			suppressed_rune_color = null
+			owner.update_icon()
+			return TRUE
+
+		if("toggle_suppress_rune")
+			if(brewing > 0 || !stabilizer)
+				return TRUE
+			var/target_ref = params["ref"]
+			var/rune_const = get_rune_const(params["color"])
+			if(!target_ref || !rune_const)
+				return TRUE
+
+			var/obj/item/target_item = null
+			for(var/obj/item/ingredient in ingredients)
+				if(REF(ingredient) == target_ref)
+					target_item = ingredient
+					break
+
+			if(!target_item || !target_item.runes[rune_const])
+				return TRUE
+
+			if(suppressed_ingredient_ref == target_ref && suppressed_rune_color == rune_const)
+				suppressed_ingredient_ref = null
+				suppressed_rune_color = null
+			else
+				suppressed_ingredient_ref = target_ref
+				suppressed_rune_color = rune_const
 			return TRUE
 
 		if("brew")
@@ -343,8 +508,13 @@
 				return TRUE
 
 			var/cur_base = get_current_base_type()
-			if(!cur_base || owner.reagents.get_reagent_amount(cur_base) < 60)
-				to_chat(user, span_warning("You need at least 60 oz of a liquid base (Water, Wine, or Milk)!"))
+			var/list/eff_runes = get_effective_runes()
+			var/datum/alch_cauldron_recipe/matched = cur_base ? find_recipe(eff_runes, eff_runes[ALCH_RUNE_RAINBOW], cur_base, TRUE) : null
+			var/needed_amt = matched ? matched.required_base_amount : 60
+			if(!cur_base || owner.reagents.get_reagent_amount(cur_base) < needed_amt)
+				var/list/base_info = get_reagent_ui_info(matched ? matched.required_base : cur_base)
+				var/base_label = matched ? base_info["name"] : "a liquid base"
+				to_chat(user, span_warning("You need at least [needed_amt] oz of [base_label]!"))
 				return TRUE
 
 			lastuser = user
@@ -367,9 +537,9 @@
 	opacity = FALSE
 	anchored = TRUE
 	max_integrity = 300
-	/// Maximum number of ingredient slots supported by this cauldron 2.
+	/// Maximum number of ingredient slots supported by this cauldron.
 	var/maxingredients = 2
-	/// volume of liquid needed for brewing
+	/// Target volume of liquid base displayed for legacy compatibility.
 	var/waterneed = 90
 	/// Shared brewing controller handling recipes and distillation state.
 	var/datum/alch_brewer/brewer
@@ -451,10 +621,16 @@
 		return TRUE
 
 /obj/machinery/light/rogue/cauldron/onkick(mob/user)
-	if(length(brewer?.ingredients))
-		for(var/obj/item/in_cauldron in brewer.ingredients)
-			brewer.ingredients -= in_cauldron
-			in_cauldron.forceMove(get_turf(user))
+	if(brewer)
+		if(length(brewer.ingredients))
+			for(var/obj/item/in_cauldron in brewer.ingredients)
+				brewer.ingredients -= in_cauldron
+				in_cauldron.forceMove(get_turf(user))
+		if(brewer.stabilizer)
+			brewer.stabilizer.forceMove(get_turf(user))
+			brewer.stabilizer = null
+		brewer.suppressed_ingredient_ref = null
+		brewer.suppressed_rune_color = null
 		brewer.brewing = 0
 	if(reagents)
 		chem_splash(loc, 2, list(reagents))
@@ -494,6 +670,7 @@
 	create_reagents(60, DRAINABLE | AMOUNT_VISIBLE | REFILLABLE)
 	update_icon()
 
+/// Returns TRUE if the item has alchemical runes and can be used as a brewing ingredient.
 /proc/is_alchemical_ingredient(obj/item/item)
 	if(!istype(item))
 		return FALSE

@@ -21,11 +21,21 @@ type IngredientData = {
   icon_state?: string;
 };
 
+type StabilizerData = {
+  name: string;
+  icon?: string;
+  icon_state?: string;
+};
+
 type RecipeData = {
   name: string;
   skill: string;
   skill_met: boolean;
-  base: 'water' | 'wine' | 'milk';
+  base: string;
+  base_name: string;
+  base_color: string;
+  base_icon: string;
+  base_need: number;
   high_tier: boolean;
   requires_rainbow: boolean;
   runes: Record<string, number>;
@@ -34,10 +44,16 @@ type RecipeData = {
 type Data = {
   on: boolean;
   brewing: number;
-  base_type: 'water' | 'wine' | 'milk' | 'none';
+  base_type: string;
+  base_name: string;
+  base_color: string;
+  base_icon: string;
   base_amount: number;
   base_need: number;
   ingredients: IngredientData[];
+  stabilizer: StabilizerData | null;
+  suppressed_ref: string | null;
+  suppressed_color: string | null;
   total_runes: {
     red: number;
     green: number;
@@ -45,9 +61,11 @@ type Data = {
     rainbow?: number;
   };
   matched_recipe: string | null;
-  matched_base: 'water' | 'wine' | 'milk' | null;
+  matched_base: string | null;
+  matched_base_name: string | null;
   recipes: RecipeData[];
   user_has_ingredient_in_hand: boolean;
+  user_has_stabilizer_in_hand: boolean;
 };
 
 const RUNE_COLORS: Record<string, { bg: string; border: string; text: string; label: string }> = {
@@ -77,26 +95,53 @@ const RUNE_COLORS: Record<string, { bg: string; border: string; text: string; la
   },
 };
 
-const BASE_INFO = {
-  water: { label: 'Water', color: '#527494', icon: 'tint' },
-  wine: { label: 'Wine', color: '#6b2222', icon: 'wine-glass-alt' },
-  milk: { label: 'Milk', color: '#a8a499', icon: 'mug-hot' },
-  none: { label: 'Empty', color: '#575249', icon: 'flask' },
+const getReadableColor = (hex: string, minLuma = 120): string => {
+  if (!hex || !hex.startsWith('#')) return '#8aa8c7';
+  let clean = hex.slice(1);
+  if (clean.length === 3) {
+    clean = clean
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+  if (clean.length < 6) return '#8aa8c7';
+
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '#8aa8c7';
+
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (luma >= minLuma) return `#${clean.slice(0, 6)}`;
+
+  const mix = Math.min(0.85, (minLuma - luma) / (255 - luma));
+  const nr = Math.round(r + (255 - r) * mix);
+  const ng = Math.round(g + (255 - g) * mix);
+  const nb = Math.round(b + (255 - b) * mix);
+
+  const toHex = (n: number) => n.toString(16).padStart(2, '0');
+  return `#${toHex(nr)}${toHex(ng)}${toHex(nb)}`;
 };
 
 const LiquidBaseStatus = ({
   baseType,
+  baseName,
+  baseColor,
+  baseIcon,
   baseAmount,
   baseNeed,
   brewing,
 }: {
-  baseType: 'water' | 'wine' | 'milk' | 'none';
+  baseType: string;
+  baseName: string;
+  baseColor: string;
+  baseIcon: string;
   baseAmount: number;
   baseNeed: number;
   brewing: number;
 }) => {
-  const currentBase = BASE_INFO[baseType] || BASE_INFO.none;
-  const hasEnough = baseAmount >= baseNeed;
+  const hasEnough = baseAmount >= baseNeed && baseType !== 'none';
+  const displayColor = getReadableColor(baseColor);
 
   return (
     <Box
@@ -110,9 +155,9 @@ const LiquidBaseStatus = ({
       <Stack align="center" justify="space-between">
         <Stack.Item>
           <Stack align="center">
-            <Icon name={currentBase.icon} color={currentBase.color} mr={1} />
-            <Box fontSize="0.95em" bold color={hasEnough ? currentBase.color : '#8f3333'}>
-              Base: {currentBase.label} ({baseAmount} / {baseNeed} oz)
+            <Icon name={baseIcon} color={displayColor} mr={1} />
+            <Box fontSize="0.95em" bold color={hasEnough ? displayColor : '#8f3333'}>
+              Base: {baseName} ({baseAmount} / {baseNeed} oz)
             </Box>
           </Stack>
         </Stack.Item>
@@ -123,7 +168,7 @@ const LiquidBaseStatus = ({
             ) : hasEnough ? (
               <span style={{ color: '#598c60' }}>Ready</span>
             ) : (
-              <span style={{ color: '#8f3333' }}>Needs 60 oz base.</span>
+              <span style={{ color: '#8f3333' }}>Needs {baseNeed} oz base.</span>
             )}
           </Box>
         </Stack.Item>
@@ -132,18 +177,148 @@ const LiquidBaseStatus = ({
   );
 };
 
-const IngredientSlot = ({
-  item,
+const StabilizerSlot = ({
+  stabilizer,
   canInsert,
   isBrewing,
   onInsert,
   onRemove,
 }: {
-  item?: IngredientData;
+  stabilizer: StabilizerData | null;
   canInsert: boolean;
   isBrewing: boolean;
   onInsert: () => void;
+  onRemove: () => void;
+}) => {
+  return (
+    <div
+      title={stabilizer ? `${stabilizer.name} (Click a rune badge to suppress it)` : 'Stabilizer Slot'}
+      style={{
+        position: 'absolute',
+        top: '8px',
+        right: '8px',
+        width: '66px',
+        height: '66px',
+        backgroundImage: `url(${resolveAsset('alchemy_slot2.png')})`,
+        backgroundSize: '100% 100%',
+        backgroundRepeat: 'no-repeat',
+        imageRendering: 'pixelated',
+        padding: '6px',
+        boxSizing: 'border-box',
+        zIndex: 4,
+        filter: stabilizer
+          ? 'drop-shadow(0 0 6px rgba(176, 148, 181, 0.55))'
+          : 'drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8))',
+      }}
+    >
+      {stabilizer ? (
+        <>
+          <Button
+            icon="times"
+            color="danger"
+            compact
+            disabled={isBrewing}
+            onClick={onRemove}
+            style={{
+              position: 'absolute',
+              top: '2px',
+              right: '2px',
+              padding: '0px 4px',
+              fontSize: '8px',
+              backgroundColor: '#6e2727',
+              borderColor: '#4a1717',
+              zIndex: 3,
+            }}
+          />
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              pointerEvents: 'none',
+            }}
+          >
+            {stabilizer.icon && stabilizer.icon_state && (
+              <div style={{ transform: 'scale(1.25)' }}>
+                <DmIcon
+                  icon={stabilizer.icon}
+                  icon_state={stabilizer.icon_state}
+                  style={{ width: '32px', height: '32px', imageRendering: 'pixelated' }}
+                />
+              </div>
+            )}
+            <div
+              style={{
+                fontSize: '0.6em',
+                fontWeight: 'bold',
+                color: '#c79cd1',
+                textShadow: '0 1px 2px black',
+                marginTop: '-2px',
+              }}
+            >
+              Stabilizer
+            </div>
+          </div>
+        </>
+      ) : (
+        <div
+          onClick={() => {
+            if (canInsert && !isBrewing) onInsert();
+          }}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: canInsert && !isBrewing ? 'pointer' : 'default',
+            userSelect: 'none',
+          }}
+        >
+          <Icon
+            name="plus"
+            size={1.1}
+            color={canInsert && !isBrewing ? '#b094b5' : '#554b42'}
+            style={{ filter: 'drop-shadow(0 1px 2px black)' }}
+          />
+          <Box
+            fontSize="0.62em"
+            color={canInsert && !isBrewing ? '#c79cd1' : '#6e6255'}
+            mt={0.3}
+            style={{ textShadow: '0 1px 2px black' }}
+          >
+            Stabilizer
+          </Box>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const IngredientSlot = ({
+  item,
+  canInsert,
+  isBrewing,
+  hasStabilizer,
+  suppressedRef,
+  suppressedColor,
+  onInsert,
+  onRemove,
+  onToggleRune,
+}: {
+  item?: IngredientData;
+  canInsert: boolean;
+  isBrewing: boolean;
+  hasStabilizer: boolean;
+  suppressedRef: string | null;
+  suppressedColor: string | null;
+  onInsert: () => void;
   onRemove: (ref: string) => void;
+  onToggleRune: (ref: string, color: string) => void;
 }) => {
   return (
     <div
@@ -242,18 +417,43 @@ const IngredientSlot = ({
               if (count <= 0) return null;
               const cfg = RUNE_COLORS[color];
               const isRainbow = color === 'rainbow';
+              const isSuppressed = hasStabilizer && suppressedRef === item.ref && suppressedColor === color;
+              const isClickable = hasStabilizer && !isRainbow && !isBrewing;
+
               return (
                 <span
                   key={color}
+                  onClick={() => {
+                    if (isClickable) onToggleRune(item.ref, color);
+                  }}
+                  title={
+                    isClickable
+                      ? isSuppressed
+                        ? 'Click to re-enable this rune'
+                        : 'Click to suppress this rune'
+                      : undefined
+                  }
                   style={{
                     padding: '2px 5px',
                     borderRadius: '3px',
-                    backgroundColor: '#120f0c',
-                    border: `1px solid ${cfg.border}`,
+                    backgroundColor: isSuppressed ? '#1a1a1a' : isClickable ? '#1e1712' : '#120f0c',
+                    border: isSuppressed
+                      ? '1px solid #4a4a4a'
+                      : isClickable
+                      ? `1px solid ${cfg.text}`
+                      : `1px solid ${cfg.border}`,
                     fontSize: '0.8em',
-                    color: cfg.text,
+                    color: isSuppressed ? '#666' : cfg.text,
                     fontWeight: 'bold',
-                    boxShadow: '0 2px 5px rgba(0, 0, 0, 0.9)',
+                    textDecoration: isSuppressed ? 'line-through' : 'none',
+                    opacity: isSuppressed ? 0.65 : 1,
+                    cursor: isClickable ? 'pointer' : 'default',
+                    userSelect: 'none',
+                    boxShadow: isSuppressed
+                      ? 'none'
+                      : isClickable
+                      ? `0 0 6px ${cfg.border}, 0 2px 5px rgba(0, 0, 0, 0.9)`
+                      : '0 2px 5px rgba(0, 0, 0, 0.9)',
                     textShadow: isRainbow ? '0 0 3px #734e78' : '0 1px 2px black',
                   }}
                 >
@@ -446,7 +646,7 @@ const RuneFlasks = ({ totalRunes }: { totalRunes: Record<string, number> }) => {
 };
 
 const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean }) => {
-  const bInfo = BASE_INFO[recipe.base] || BASE_INFO.water;
+  const displayColor = getReadableColor(recipe.base_color);
 
   return (
     <div
@@ -500,9 +700,9 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
           style={{
             padding: '2px 5px',
             borderRadius: '2px',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            border: `1px solid ${bInfo.color}`,
-            color: bInfo.color,
+            backgroundColor: 'rgba(18, 16, 14, 0.75)',
+            border: `1px solid ${displayColor}`,
+            color: displayColor,
             fontSize: '0.72em',
             fontWeight: 'bold',
             display: 'flex',
@@ -510,8 +710,8 @@ const RecipeCard = ({ recipe, isMatch }: { recipe: RecipeData; isMatch: boolean 
             gap: '4px',
           }}
         >
-          <Icon name={bInfo.icon} size={0.85} />
-          {bInfo.label}
+          <Icon name={recipe.base_icon} size={0.85} />
+          {recipe.base_need} oz {recipe.base_name}
         </span>
       </div>
     </div>
@@ -526,6 +726,7 @@ export const AlchemyCauldron = () => {
   const totalRunes = data.total_runes || { red: 0, green: 0, blue: 0, rainbow: 0 };
   const hasBase = (data.base_amount || 0) >= (data.base_need || 60) && data.base_type !== 'none';
   const isBaseCorrect = data.matched_recipe && data.matched_base === data.base_type;
+  const hasStabilizer = Boolean(data.stabilizer);
 
   const isOverloaded = totalRunes.red > 3 || totalRunes.green > 3 || totalRunes.blue > 3;
 
@@ -594,6 +795,9 @@ export const AlchemyCauldron = () => {
                 <Stack.Item mb={1}>
                   <LiquidBaseStatus
                     baseType={data.base_type}
+                    baseName={data.base_name}
+                    baseColor={data.base_color}
+                    baseIcon={data.base_icon}
                     baseAmount={data.base_amount}
                     baseNeed={data.base_need}
                     brewing={data.brewing}
@@ -631,6 +835,14 @@ export const AlchemyCauldron = () => {
                       }}
                     />
 
+                    <StabilizerSlot
+                      stabilizer={data.stabilizer}
+                      canInsert={data.user_has_stabilizer_in_hand}
+                      isBrewing={data.brewing > 0}
+                      onInsert={() => act('insert_stabilizer')}
+                      onRemove={() => act('remove_stabilizer')}
+                    />
+
                     <Box
                       bold
                       color="#9c8052"
@@ -657,8 +869,12 @@ export const AlchemyCauldron = () => {
                           item={ingredients[index]}
                           canInsert={data.user_has_ingredient_in_hand}
                           isBrewing={data.brewing > 0}
+                          hasStabilizer={hasStabilizer}
+                          suppressedRef={data.suppressed_ref}
+                          suppressedColor={data.suppressed_color}
                           onInsert={() => act('insert_item')}
                           onRemove={(ref) => act('remove_item', { ref })}
+                          onToggleRune={(ref, color) => act('toggle_suppress_rune', { ref, color })}
                         />
                       ))}
                     </div>
@@ -678,7 +894,7 @@ export const AlchemyCauldron = () => {
 
                   {data.matched_recipe && !isBaseCorrect && !isOverloaded && (
                     <Box textAlign="center" mb={1} bold color="#8f3333">
-                      Wrong Base. Needs {BASE_INFO[data.matched_base || 'water'].label} (currently has {BASE_INFO[data.base_type].label})
+                      Wrong Base. Needs {data.matched_base_name || 'Unknown'} (currently has {data.base_name})
                     </Box>
                   )}
 
@@ -696,7 +912,7 @@ export const AlchemyCauldron = () => {
 
                   {!hasBase && (
                     <Box textAlign="center" mb={0.5} color="#8f3333" fontSize="0.85em" bold>
-                      Needs at least {data.base_need} oz of liquid base (Water, Wine, or Milk).
+                      Needs at least {data.base_need} oz of {data.matched_base_name || 'liquid base'}.
                     </Box>
                   )}
 

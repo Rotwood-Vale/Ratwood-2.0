@@ -340,6 +340,17 @@
 		icon_state = "rosa"
 		user.update_icon()
 
+/// Placeholder item for the alchemical stabilizer used to suppress one rune type on a single ingredient.
+/obj/item/alch/stabilizer
+	name = "alchemical stabilizer"
+	desc = "A crystalline regulator that dampens unwanted alchemical essences. Place it in a cauldron or laboratory to suppress one rune type from an ingredient."
+	icon = 'icons/roguetown/items/produce.dmi'
+	icon_state = "flour"
+	w_class = WEIGHT_CLASS_TINY
+
+/proc/is_alchemical_stabilizer(obj/item/item)
+	return istype(item, /obj/item/alch/stabilizer)
+
 //dust mix crafting
 /datum/crafting_recipe/roguetown/alch/feaudust
 	name = "feau dust"
@@ -360,6 +371,16 @@
 				/obj/item/alch/airdust = 1, /obj/item/alch/earthdust = 1)
 	structurecraft = /obj/structure/table/wood
 	verbage = "mixes"
+	craftsound = 'sound/foley/scribble.ogg'
+	skillcraft = /datum/skill/craft/alchemy
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/alch/stabilizer
+	name = "Stabilizer Powder"
+	result = list(/obj/item/alch/stabilizer)
+	reqs = list(/obj/item/alch/irondust = 1,
+				/obj/item/reagent_containers/powder/salt = 1,
+				/obj/item/alch/airdust = 1)
 	craftsound = 'sound/foley/scribble.ogg'
 	skillcraft = /datum/skill/craft/alchemy
 	craftdiff = 0

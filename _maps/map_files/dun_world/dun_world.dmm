@@ -3699,7 +3699,6 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/under/town/sewer)
 "aJI" = (
-/obj/structure/table/wood/long_table/mid/alt,
 /obj/item/heart_canister{
 	pixel_x = -10;
 	pixel_y = 10
@@ -3728,6 +3727,34 @@
 	pixel_x = 8;
 	pixel_y = 40
 	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/lux_impure{
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/glass/mortar{
+	pixel_x = 7;
+	pixel_y = 5
+	},
+/obj/item/pestle{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/structure/table/wood/long_table,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
 "aJJ" = (
@@ -31532,7 +31559,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/warden)
 "fIh" = (
-/obj/structure/fluff/alch,
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/tile/bath,
 /area/rogue/indoors/town/magician)
 "fIi" = (
@@ -69856,27 +69883,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town)
 "mwA" = (
-/obj/structure/table/wood/long_table/mid/alt,
-/obj/item/reagent_containers/lux_impure{
-	pixel_y = 10
-	},
 /obj/machinery/light/rogue/torchholder/c,
-/obj/item/heart_canister{
-	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 11;
-	pixel_y = 10
-	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
 "mwB" = (
@@ -114765,18 +114772,10 @@
 	},
 /area/rogue/outdoors/exposed/bath/vault)
 "uoa" = (
-/obj/structure/table/wood/long_table,
-/obj/item/reagent_containers/glass/mortar{
-	pixel_x = 7;
-	pixel_y = 5
-	},
-/obj/item/pestle{
-	pixel_x = -10;
-	pixel_y = 10
-	},
 /obj/structure/fluff/walldeco/painting/skull{
 	pixel_y = 32
 	},
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
 "uoe" = (
@@ -119429,7 +119428,6 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/town/sewer)
 "vfZ" = (
-/obj/structure/fluff/alch,
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)

@@ -326,13 +326,13 @@
 					to_chat(user, span_warning("Something is in the way."))
 					return
 				continue
-			if(R.structurecraft && istype(S, R.structurecraft))
+			if(R.is_valid_structurecraft(S))
 				continue
 			if(S.density && !R.ignoredensity)
 				to_chat(user, span_warning("Something is in the way."))
 				return
 		for(var/obj/machinery/M in T)
-			if(R.structurecraft && istype(M, R.structurecraft))
+			if(R.is_valid_structurecraft(M))
 				continue
 			if(M.density)
 				to_chat(user, span_warning("Something is in the way."))
@@ -342,11 +342,8 @@
 			to_chat(user, span_warning("I need to make this on a table."))
 			return
 	if(R.structurecraft)
-		if(!(locate(R.structurecraft) in T))
-			var/str
-			if(ispath(R.structurecraft, /obj/))
-				var/obj/O = R.structurecraft
-				str = initial(O.name)
+		if(!R.has_structurecraft_on(T))
+			var/str = R.get_structurecraft_names()
 			to_chat(user, span_warning("I'm missing a structure I need: \the <b>[str]</b>"))
 			return
 	if(check_contents(R, contents))

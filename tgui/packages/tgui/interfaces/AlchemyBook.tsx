@@ -33,7 +33,10 @@ type BookRecipe = {
   name: string;
   skill: string;
   skill_met: boolean;
-  base: 'water' | 'wine' | 'milk';
+  base: string;
+  base_name?: string;
+  base_color?: string;
+  base_icon?: string;
   base_amount: number;
   high_tier: boolean;
   requires_rainbow: boolean;
@@ -68,7 +71,7 @@ const RUNE_COLORS: Record<string, { bg: string; border: string; text: string; la
   },
 };
 
-const BASE_INFO = {
+const BASE_INFO: Record<string, { label: string; color: string; icon: string }> = {
   water: { label: 'Water', color: '#527494', icon: 'tint' },
   wine: { label: 'Wine', color: '#6b2222', icon: 'wine-glass-alt' },
   milk: { label: 'Milk', color: '#a8a499', icon: 'mug-hot' },
@@ -78,6 +81,34 @@ const TIER_INFO: Record<string, { label: string; color: string; border: string }
   easy: { label: 'Tier I', color: '#8f8778', border: '#4a3d2d' },
   medium: { label: 'Tier II', color: '#c2a15f', border: '#755c2e' },
   complex: { label: 'Tier III', color: '#c79cd1', border: '#734e78' },
+};
+
+const getReadableColor = (hex: string, minLuma = 120): string => {
+  if (!hex || !hex.startsWith('#')) return '#8aa8c7';
+  let clean = hex.slice(1);
+  if (clean.length === 3) {
+    clean = clean
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+  if (clean.length < 6) return '#8aa8c7';
+
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '#8aa8c7';
+
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (luma >= minLuma) return `#${clean.slice(0, 6)}`;
+
+  const mix = Math.min(0.85, (minLuma - luma) / (255 - luma));
+  const nr = Math.round(r + (255 - r) * mix);
+  const ng = Math.round(g + (255 - g) * mix);
+  const nb = Math.round(b + (255 - b) * mix);
+
+  const toHex = (n: number) => n.toString(16).padStart(2, '0');
+  return `#${toHex(nr)}${toHex(ng)}${toHex(nb)}`;
 };
 
 const BookIngredientCard = ({
@@ -267,7 +298,11 @@ const RainbowWildcardCard = () => {
 };
 
 const BookRecipeEntry = ({ recipe }: { recipe: BookRecipe }) => {
-  const bInfo = BASE_INFO[recipe.base] || BASE_INFO.water;
+  const fallbackBase = BASE_INFO[recipe.base];
+  const baseLabel = recipe.base_name || fallbackBase?.label || recipe.base;
+  const baseColor = getReadableColor(recipe.base_color || fallbackBase?.color || '#527494');
+  const baseIcon = recipe.base_icon || fallbackBase?.icon || 'flask';
+  const potionColor = getReadableColor(recipe.potion_color || '#527494');
   const hasSolution = recipe.ingredients && recipe.ingredients.length > 0;
 
   return (
@@ -296,7 +331,7 @@ const BookRecipeEntry = ({ recipe }: { recipe: BookRecipe }) => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Icon name="flask" size={1.1} color={recipe.potion_color || '#527494'} />
+          <Icon name="flask" size={1.1} color={potionColor} />
           <span style={{ fontWeight: 'bold', color: '#d4b475', fontSize: '1.05em' }}>
             {recipe.name}
           </span>
@@ -322,9 +357,9 @@ const BookRecipeEntry = ({ recipe }: { recipe: BookRecipe }) => {
             style={{
               padding: '2px 7px',
               borderRadius: '3px',
-              backgroundColor: 'rgba(0, 0, 0, 0.55)',
-              border: `1px solid ${bInfo.color}`,
-              color: bInfo.color,
+              backgroundColor: 'rgba(18, 16, 14, 0.75)',
+              border: `1px solid ${baseColor}`,
+              color: baseColor,
               fontSize: '0.78em',
               fontWeight: 'bold',
               display: 'inline-flex',
@@ -332,8 +367,8 @@ const BookRecipeEntry = ({ recipe }: { recipe: BookRecipe }) => {
               gap: '4px',
             }}
           >
-            <Icon name={bInfo.icon} size={0.85} />
-            {recipe.base_amount || 60} oz {bInfo.label}
+            <Icon name={baseIcon} size={0.85} />
+            {recipe.base_amount || 60} oz {baseLabel}
           </span>
 
           <span

@@ -158,25 +158,55 @@ GLOBAL_LIST_EMPTY(alch_book_ingredients)
 					)
 				))
 
-		var/base_key = "water"
+		var/base_key = "[recipe.required_base]"
+		var/base_name = "Water"
+		var/base_color = "#527494"
+		var/base_icon = "tint"
+
 		switch(recipe.required_base)
+			if(/datum/reagent/water)
+				base_key = "water"
+				base_name = "Water"
+				base_color = "#527494"
+				base_icon = "tint"
 			if(/datum/reagent/consumable/ethanol/wine)
 				base_key = "wine"
+				base_name = "Wine"
+				base_color = "#6b2222"
+				base_icon = "wine-glass-alt"
 			if(/datum/reagent/consumable/milk)
 				base_key = "milk"
+				base_name = "Milk"
+				base_color = "#a8a499"
+				base_icon = "mug-hot"
+			else
+				if(recipe.required_base)
+					var/datum/reagent/base_type = recipe.required_base
+					var/datum/reagent/base_proto = GLOB.chemical_reagents_list ? GLOB.chemical_reagents_list[recipe.required_base] : null
+					base_name = base_proto ? base_proto.name : initial(base_type.name)
+					base_color = (base_proto ? base_proto.color : initial(base_type.color)) || "#527494"
+					base_icon = "flask"
+				else
+					base_key = "none"
+					base_name = "None"
+					base_color = "#575249"
+					base_icon = "flask"
 
 		var/potion_color = "#527494"
 		if(length(recipe.output_reagents))
 			var/first_reagent_path = recipe.output_reagents[1]
-			var/datum/reagent/reagent_proto = first_reagent_path
-			if(initial(reagent_proto.color))
-				potion_color = initial(reagent_proto.color)
+			var/datum/reagent/reagent_type = first_reagent_path
+			var/datum/reagent/reagent_proto = GLOB.chemical_reagents_list ? GLOB.chemical_reagents_list[first_reagent_path] : null
+			potion_color = (reagent_proto ? reagent_proto.color : initial(reagent_type.color)) || "#527494"
 
 		compiled_recipes += list(list(
 			"name" = recipe.name,
 			"skill" = SSskills.level_names_plain[recipe.skill_required],
 			"skill_level" = recipe.skill_required,
 			"base" = base_key,
+			"base_name" = base_name,
+			"base_color" = base_color,
+			"base_icon" = base_icon,
 			"base_amount" = recipe.required_base_amount,
 			"high_tier" = is_high_tier ? TRUE : FALSE,
 			"requires_rainbow" = recipe.requires_rainbow ? TRUE : FALSE,

@@ -6571,16 +6571,8 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon)
 "boj" = (
-/obj/structure/table/wood/long_table,
-/obj/item/reagent_containers/glass/mortar{
-	pixel_x = 7;
-	pixel_y = 5
-	},
-/obj/item/pestle{
-	pixel_x = -10;
-	pixel_y = 10
-	},
 /obj/machinery/light/rogue/torchholder/c,
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
 "bol" = (
@@ -47263,29 +47255,6 @@
 /obj/structure/flora/rock/jungle,
 /turf/open/water/ocean/deep/thermalwater,
 /area/rogue/outdoors/woodsrat/safe)
-"jqw" = (
-/obj/structure/table/wood/long_table/mid/alt,
-/obj/item/reagent_containers/lux_impure{
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 11;
-	pixel_y = 10
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/church/basement)
 "jqz" = (
 /obj/structure/roguemachine/scomm/r{
 	scom_tag = "Manor - Council Hallway"
@@ -54389,18 +54358,11 @@
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/tavern)
 "kOl" = (
-/obj/item/rogueweapon/huntingknife/chefknife{
-	pixel_x = -3;
-	pixel_y = 8
-	},
 /obj/structure/rack/rogue/shelf,
 /obj/item/storage/roguebag{
 	pixel_y = 44
 	},
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable"
-	},
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
 "kOn" = (
@@ -67156,13 +67118,8 @@
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/physician)
 "noe" = (
-/obj/structure/table/wood/long_table/mid/alt,
 /obj/item/heart_canister{
 	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
 	pixel_y = 10
 	},
 /obj/item/heart_canister{
@@ -67184,6 +67141,36 @@
 /obj/item/heart_blood_canister{
 	pixel_x = 8;
 	pixel_y = 40
+	},
+/obj/item/reagent_containers/lux_impure{
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/glass/mortar{
+	pixel_x = 7;
+	pixel_y = 5
+	},
+/obj/item/pestle{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/structure/table/wood{
+	icon_state = "longtable"
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
@@ -69296,7 +69283,6 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave)
 "nKz" = (
-/obj/structure/fluff/alch,
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
@@ -71734,9 +71720,6 @@
 /area/rogue/outdoors/rtfield/eora)
 "oly" = (
 /obj/machinery/light/rogue/candle,
-/obj/structure/fluff/alch{
-	pixel_y = 5
-	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
 "olz" = (
@@ -106380,6 +106363,14 @@
 	dir = 1;
 	icon_state = "longtable_mid"
 	},
+/obj/structure/table/wood{
+	dir = 1;
+	icon_state = "longtable"
+	},
+/obj/item/rogueweapon/huntingknife/chefknife{
+	pixel_x = -3;
+	pixel_y = 8
+	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
 "vmU" = (
@@ -107619,6 +107610,10 @@
 /obj/item/heart_blood_vial{
 	pixel_x = 2;
 	pixel_y = 40
+	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
@@ -332079,7 +332074,7 @@ euP
 vRu
 vRu
 bOE
-jqw
+jcB
 sTt
 kNl
 tzX

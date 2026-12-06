@@ -59,6 +59,9 @@ GLOBAL_LIST_INIT(alch_tier_easy, list(
 	/obj/item/reagent_containers/food/snacks/rogue/meat/steak/wolf,
 	/obj/item/reagent_containers/food/snacks/rogue/meat/steak/rat,
 	/obj/item/reagent_containers/food/snacks/rogue/meat/fish,
+	/obj/item/reagent_containers/food/snacks/grown/berries/rogue,
+	/obj/item/reagent_containers/food/snacks/grown/fruit/tomato,
+	/obj/item/reagent_containers/food/snacks/grown/fruit/plum,
 	/obj/item/reagent_containers/food/snacks/rogue/meat/shellfish
 ))
 
@@ -126,6 +129,11 @@ GLOBAL_LIST_INIT(alch_tier_medium, list(
 	/obj/item/reagent_containers/food/snacks/rogue/meat/rabbit,
 	/obj/item/reagent_containers/food/snacks/rogue/meat/steak/bear,
 	/obj/item/reagent_containers/food/snacks/rogue/meat/steak/troll,
+	/obj/item/rogueore/coal,
+	/obj/item/organ/penis/knotted/big,
+	/obj/item/organ/penis/tentacle,
+	/obj/item/rogueore/cinnabar,
+	/obj/item/reagent_containers/powder/salt,
 ))
 
 GLOBAL_LIST_INIT(alch_tier_complex, list(
@@ -143,8 +151,6 @@ GLOBAL_LIST_INIT(alch_tier_complex, list(
 	/obj/item/magic/fae/essence,
 	/obj/item/magic/infernal/flame,
 	/obj/item/organ/heart/construct,
-	/obj/item/organ/penis/knotted/big,
-	/obj/item/organ/penis/tentacle,
 	/obj/item/organ/wings,
 
 	/obj/item/natural/cured/essence,
@@ -358,6 +364,7 @@ GLOBAL_LIST_INIT(alch_round_runes, init_alchemy_runes())
 						break
 
 		runes = list(ALCH_RUNE_RAINBOW = rainbow_tier)
+		apply_rainbow_visuals()
 		return
 
 	runes = base_runes.Copy()
@@ -381,3 +388,21 @@ GLOBAL_LIST_INIT(alch_round_runes, init_alchemy_runes())
 		cached_icons[color] = "<img src='[b64]' style='width:36px;height:36px;vertical-align:middle;image-rendering:pixelated;margin-right:4px;margin-bottom:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.8));'>"
 		return cached_icons[color]
 	return ""
+
+/obj/item
+	var/rainbow_aura_applied = FALSE
+
+/// Applies the rainbow gradient overlay to the item if it possesses a rainbow rune.
+/obj/item/proc/apply_rainbow_visuals()
+	if(rainbow_aura_applied || !runes?[ALCH_RUNE_RAINBOW])
+		return
+	rainbow_aura_applied = TRUE
+
+	filters += filter(type = "drop_shadow", x = 0, y = 0, size = 1, offset = 2, color = "#ff4d4d")
+	var/rainbow_filter = filters[length(filters)]
+	animate(rainbow_filter, color = "#ffff4d", time = 0.5 SECONDS, loop = -1)
+	animate(color = "#4dff4d", time = 0.5 SECONDS)
+	animate(color = "#4dffff", time = 0.5 SECONDS)
+	animate(color = "#4d4dff", time = 0.5 SECONDS)
+	animate(color = "#ff4dff", time = 0.5 SECONDS)
+	animate(color = "#ff4d4d", time = 0.5 SECONDS)
