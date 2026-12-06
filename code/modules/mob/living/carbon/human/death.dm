@@ -153,7 +153,7 @@
 		var/datum/species/dullahan/user_species = src.dna.species
 		if(user_species.headless)
 			user_species.soul_light_off()
-			update_body()
+			queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	dizziness = 0
 	jitteriness = 0
@@ -165,7 +165,7 @@
 		var/datum/species/dullahan/user_species = src.dna.species
 		if(user_species.headless)
 			user_species.soul_light_off()
-			update_body()
+			queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	if(SSticker.HasRoundStarted())
 		SSblackbox.ReportDeath(src)

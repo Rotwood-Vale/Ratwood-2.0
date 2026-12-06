@@ -49,7 +49,7 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 			H.gender = prob(50) ? MALE : FEMALE
 			if(H.dna)
 				H.dna.update_dna_identity()
-			H.update_body()
+			H.update_body(TRUE)
 			H.update_hair()
 
 			equip_stress_test_clothing(H)
@@ -176,7 +176,7 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 		H.equip_to_slot_or_del(new /obj/item/clothing/cloak/raincloak/brown(H), SLOT_CLOAK)
 
 
-	H.update_body()
+	H.update_body(TRUE)
 	H.update_hair()
 	H.regenerate_icons()
 
@@ -235,7 +235,7 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 
 
 		if(prob(1))
-			BP.skeletonized = TRUE
+			BP.set_skeletonized(TRUE)
 
 	H.updatehealth()
 	for(var/obj/item/bodypart/BP as anything in H.bodyparts)

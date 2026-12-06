@@ -43,7 +43,7 @@
 /mob/proc/update_inv_head()
 	return
 
-/mob/proc/update_body()
+/mob/proc/update_body(redraw = FALSE)
 	return
 
 /mob/proc/update_hair()

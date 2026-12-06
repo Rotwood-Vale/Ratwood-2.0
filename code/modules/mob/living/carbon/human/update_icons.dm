@@ -57,7 +57,7 @@ There are several things that need to be remembered:
 			jazz += 2
 	return jazz
 
-/mob/living/carbon/human/update_body()
+/mob/living/carbon/human/update_body(redraw = FALSE)
 	var/obj/item/bodypart/head/HD = get_bodypart(BODY_ZONE_HEAD)
 	var/new_cache_key = "[HD ? HD.skeletonized : "nohead"]|[HAS_TRAIT(src, TRAIT_HUSK)]|[lip_style]|[lip_color]|[gender]|[dna?.species?.hairyness]|[hair_color]"
 	if(body_overlay_cache_key != new_cache_key)
@@ -271,10 +271,9 @@ There are several things that need to be remembered:
 	if(!dna?.species)
 		return // Huh??
 	if(!..())
-		icon_render_key = null //invalidate bodyparts cache
 		if(dna?.species?.regenerate_icons(src))
 			return
-		update_body()
+		update_body(TRUE)
 		update_hair()
 //		update_inv_w_uniform()
 		update_inv_wear_id()
@@ -2034,48 +2033,6 @@ generate/load female uniform sprites matching all previously decided variables
 		else //No offsets or Unwritten number of hands
 			return list("x" = 0, "y" = 0)//Handle held offsets
 
-//produces a key based on the human's limbs
-/mob/living/carbon/human/generate_icon_render_key()
-	if(!dna?.species)
-		return "UNINITIALIZED"
-	. = list(dna.species.limbs_id)
-
-	if(dna.species.use_skintones && !(dna.species.mutant_skin_option && mutant_skin))
-		. += "coloured"
-		. += skin_tone
-	else if(dna.species.fixed_mut_color)
-		. += "coloured"
-		. += dna.species.fixed_mut_color
-	else if(dna.features["mcolor"])
-		. += "coloured"
-		. += dna.features["mcolor"]
-	else
-		. += "not_coloured"
-
-	. += gender
-	. += age
-	. += obscured_flags
-	if(sexcon)
-		. += "hidden[jointext(sexcon.hidden_genitals, "")]"
-
-	var/list/organs_by_zone = list()
-	for(var/obj/item/organ/organ as anything in internal_organs)
-		if(!organ.zone_checked)
-			continue
-		var/list/zone_organs = organs_by_zone[organ.zone_checked]
-		if(!zone_organs)
-			organs_by_zone[organ.zone_checked] = zone_organs = list()
-		zone_organs += organ
-
-	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		. += BP.generate_limb_cache_key(organs_by_zone = organs_by_zone)
-
-	. += "[obscured_flags]"	//features are drawn through is_visible(), which reads this
-
-	if(HAS_TRAIT(src, TRAIT_HUSK))
-		. += "husk"
-	return jointext(., "-")
-
 /mob/living/carbon/human/proc/update_observer_view(obj/item/I, inventory)
 	if(observers && observers.len)
 		for(var/M in observers)
@@ -2092,47 +2049,26 @@ generate/load female uniform sprites matching all previously decided variables
 					break
 
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
-	if(pending_icon_updates & PENDING_UPDATE_BODY_REDRAW)
-		redraw = TRUE
-	pending_icon_updates &= ~(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
-	var/oldkey = icon_render_key
-	icon_render_key = generate_icon_render_key()
-	if(oldkey == icon_render_key && !redraw)
-		return
-
-	defer_overlay_vision_updates()
-	remove_overlay(BODYPARTS_LAYER)
-
-	if(!redraw && limb_icon_cache[icon_render_key])
-		load_limb_from_cache()
-		resume_overlay_vision_updates()
-		return
-
-	var/list/new_limbs = list()
-	var/hiden = (wear_armor?.flags_inv & HIDEBOOB) || (wear_shirt?.flags_inv & HIDEBOOB) || (cloak?.flags_inv & HIDEBOOB)
-	var/hidearms = (wear_armor && (wear_armor.body_parts_covered & ARMS) && !wear_armor.sleeved) || \
+	var/hide_chest = (wear_armor?.flags_inv & HIDEBOOB) || (wear_shirt?.flags_inv & HIDEBOOB) || (cloak?.flags_inv & HIDEBOOB)
+	var/hide_arms = (wear_armor && (wear_armor.body_parts_covered & ARMS) && !wear_armor.sleeved) || \
 					(wear_shirt && (wear_shirt.body_parts_covered & ARMS) && !wear_shirt.sleeved)
-
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		BP.update_limb()
+		var/aux_hidden = FALSE
 		if(BP.body_zone == BODY_ZONE_CHEST)
-			new_limbs += BP.get_limb_icon(hideaux = hiden)
+			aux_hidden = !!hide_chest
 		else if(BP.body_part == ARM_LEFT || BP.body_part == ARM_RIGHT)
-			new_limbs += BP.get_limb_icon(hideaux = hidearms)
-		else
-			new_limbs += BP.get_limb_icon()
+			aux_hidden = !!hide_arms
+		if(BP.aux_hidden != aux_hidden)
+			BP.aux_hidden = aux_hidden
+			BP.render_dirty = TRUE
+	return ..()
 
-	if(isooze(src))
-		for(var/image/limb_alpha in new_limbs)
-			limb_alpha.alpha = 180
-
-	if(length(new_limbs))
-		overlays_standing[BODYPARTS_LAYER] = new_limbs
-		limb_icon_cache[icon_render_key] = new_limbs
-
-	apply_overlay(BODYPARTS_LAYER)
-	update_damage_overlays()
-	resume_overlay_vision_updates()
+#ifdef VERIFY_BODY_RENDERS
+/mob/living/carbon/human/body_render_key()
+	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]-[age]-[obscured_flags]"
+	if(sexcon)
+		. += "-[jointext(sexcon.hidden_genitals, "")]"
+#endif
 
 /mob/proc/update_body_parts_head_only()
 	return

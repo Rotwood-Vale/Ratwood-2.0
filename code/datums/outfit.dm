@@ -282,7 +282,7 @@
 		apply_fingerprints(H)
 
 	H.class_equip_finished = TRUE
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 

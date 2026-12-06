@@ -103,23 +103,11 @@
 		barding.overlays += detail
 	return barding
 
-/obj/item/bodypart/taur/generate_limb_cache_key(dropped, hideaux, list/organs_by_zone)
+#ifdef VERIFY_BODY_RENDERS
+/obj/item/bodypart/taur/generate_render_key()
 	. = ..()
-	. += jointext(list(
-		taur_icon_state,
-		taur_markings_state,
-		taur_tertiary_state,
-		has_taur_color,
-		color_blend_mode,
-		taur_color,
-		taur_markings,
-		taur_tertiary,
-		taur_clothing_category,
-		tasset1_color,
-		tasset2_color,
-		clip_mask_icon,
-		clip_mask_state,
-		clip_mask_legs_state), "-")
+	. += "-[taur_icon_state]-[taur_markings_state]-[taur_tertiary_state]-[has_taur_color]-[color_blend_mode]-[taur_color]-[taur_markings]-[taur_tertiary]"
+#endif
 
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
 	// List of overlays

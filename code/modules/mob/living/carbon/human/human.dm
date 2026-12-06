@@ -427,7 +427,7 @@
 	else
 		facial_hairstyle = "Shaved"
 	hairstyle = pick("Bedhead", "Bedhead 2", "Bedhead 3")
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	update_hair()
 
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/C)

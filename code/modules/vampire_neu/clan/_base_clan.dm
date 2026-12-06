@@ -122,8 +122,7 @@ And it also helps for the character set panel
 			if (!alt_sprite_greyscale)
 				H.skin_tone = "#fff4e6"
 			H.dna.species.limbs_id = alt_sprite
-			H.update_body_parts()
-			H.update_body()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 		setup_vampire_abilities(H)
 		apply_vampire_look(H)
@@ -181,8 +180,7 @@ And it also helps for the character set panel
 
 	vamp.pre_embrace_state = null
 
-	H.update_body()
-	H.update_body_parts(redraw = TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/clan/proc/apply_non_vampire_look(mob/living/carbon/human/H)
 	// Subtle changes for non-vampires - they look more human but with slight clan influence
@@ -192,8 +190,7 @@ And it also helps for the character set panel
 		eyes.heterochromia = FALSE
 		eyes.eye_color = "#AA0000" // Darker red than vampires
 
-	H.update_body()
-	H.update_body_parts(redraw = TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 
 /datum/clan/proc/add_non_vampire_member(mob/living/carbon/human/H)
@@ -313,7 +310,7 @@ And it also helps for the character set panel
 	if(current_accessory && accessories_layers[current_accessory])
 		vampire.remove_overlay(accessories_layers[current_accessory])
 
-	vampire.update_body()
+	vampire.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(vampire.dna?.species) // surely it's impossible to not have a species?
 		vampire.mob_biotypes = vampire.dna.species.inherent_biotypes
 
@@ -448,8 +445,7 @@ And it also helps for the character set panel
 	ears?.accessory_colors = "#c9d3de"
 	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
 	breasts?.accessory_colors = "#c9d3de"
-	H.update_body()
-	H.update_body_parts(redraw = TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Removes clan-specific vampire look. Called from disguise comment.
 /datum/clan/proc/remove_vampire_look(mob/living/carbon/human/H)

@@ -90,7 +90,7 @@
 	else
 		real_name = pick(world.file2list("strings/rt/names/other/halforcm.txt"))
 	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/outfit/job/roguetown/orc/npc/pre_equip(mob/living/carbon/human/H) //gives some default skills and equipment for player controlled orcs
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather

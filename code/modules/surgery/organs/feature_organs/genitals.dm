@@ -72,8 +72,8 @@
 			new_state = ERECT_STATE_NONE
 
 	erect_state = new_state
-	if(oldstate != erect_state && owner)
-		owner.update_body_parts(TRUE)
+	if(oldstate != erect_state)
+		set_render_dirty()
 
 /obj/item/organ/penis/knotted
 	name = "knotted penis"
@@ -289,7 +289,7 @@
 	RegisterSignal(H, COMSIG_MOB_ITEM_BEING_ATTACKED, PROC_REF(on_jiggle_attacked_with_item))
 	RegisterSignal(H, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(on_jiggle_attacked_by_hand))
 	RegisterSignal(H, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_jiggle_damaged))
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	jiggle_cycle()
 	return TRUE
 
@@ -328,7 +328,7 @@
 	if(is_jiggling)
 		return
 	is_jiggling = TRUE
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	refresh_viewers(H)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_off()
@@ -349,7 +349,7 @@
 	if(QDELETED(H) || !ishuman(H))
 		return
 	UnregisterSignal(H, jiggle_interrupt_signals)
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 
 /obj/item/organ/breasts/proc/interrupt_jiggle(mob/living/attacker)
 	if(attacker?.used_intent?.type == INTENT_HELP)

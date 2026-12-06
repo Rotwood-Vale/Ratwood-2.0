@@ -45,7 +45,7 @@
 			bp.aux_markings = markings[aux_zone].Copy()
 		else
 			bp.aux_markings = null
-	human.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
+	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Turns a color string such as "#FFFFFF#00FFFF" into a list of ("#FFFFFF", #00FFFF)
 /proc/color_string_to_list(color_string)
@@ -95,7 +95,7 @@
 	obscured_flags = new_flags
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		H.update_body_parts()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Tries to get the mob's displayed class title, and return it as a string.
 /// This should always return a string, even an empty one. CHECK ITS length()!

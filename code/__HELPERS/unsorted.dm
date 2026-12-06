@@ -773,7 +773,7 @@ will handle it, but:
 
 			if(!H.is_mouth_covered())
 				H.lip_style = null
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 			if(H.belt && wash_obj(H.belt,clean))
 				H.update_inv_belt()

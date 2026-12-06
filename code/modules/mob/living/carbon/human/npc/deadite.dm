@@ -45,7 +45,7 @@
 	equipOutfit(new /datum/outfit/job/roguetown/deadite)
 	//Make sure deadite NPCs don't show up in the antag listings
 	GLOB.antagonists -= zombie_antag
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/species/npc/deadite/npc_try_backstep()
 	return FALSE // deadites cannot juke

@@ -187,7 +187,7 @@
 		mutant_skin = pref_load.mutant_skin
 	..()
 	if(icon_update)
-		queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
 
 /mob/proc/has_dna()
 	return
@@ -218,9 +218,8 @@
 		updateappearance(icon_update=0)
 
 	if(mrace || newfeatures || ui)
-		update_body()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		update_hair()
-		update_body_parts()
 
 /mob/living/carbon/proc/create_dna()
 	dna = new /datum/dna(src)
@@ -251,10 +250,10 @@
 //	facial_hairstyle = GLOB.facial_hairstyles_list[deconstruct_block(getblock(structure, DNA_FACIAL_HAIRSTYLE_BLOCK), GLOB.facial_hairstyles_list.len)]
 //	hairstyle = GLOB.hairstyles_list[deconstruct_block(getblock(structure, DNA_HAIRSTYLE_BLOCK), GLOB.hairstyles_list.len)]
 	if(icon_update)
-		update_body()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		update_hair()
 		if(mutcolor_update)
-			update_body_parts()
+			queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mark_zone_selector_hud_dirty()
 
 
@@ -358,7 +357,7 @@
 		return FALSE
 	var/obj/item/organ/ears/E = H.getorganslot(ORGAN_SLOT_EARS)
 	E.is_flicking = TRUE
-	H.update_body_parts(TRUE)
+	E.set_render_dirty()
 	addtimer(CALLBACK(src, PROC_REF(stop_flick_ears), H), 0.5 SECONDS)
 
 /datum/species/proc/stop_flick_ears(mob/living/carbon/human/H)
@@ -366,7 +365,7 @@
 		return FALSE
 	var/obj/item/organ/ears/E = H.getorganslot(ORGAN_SLOT_EARS)
 	E.is_flicking = FALSE
-	H.update_body_parts(TRUE)
+	E.set_render_dirty()
 
 /datum/species/proc/can_jiggle_breasts(mob/living/carbon/human/H)
 	if(!H || H.cmode)

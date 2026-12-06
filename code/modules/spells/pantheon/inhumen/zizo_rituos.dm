@@ -188,7 +188,7 @@
 			continue
 
 		part.skeletonize(FALSE)
-		user.update_body_parts()
+		user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 		new /obj/effect/temp_visual/zizorite(get_turf(user))
 		sleep(15)
@@ -203,7 +203,7 @@
 		QDEL_NULL(eyes)
 	eyes = new /obj/item/organ/eyes/night_vision/zombie
 	eyes.Insert(user)
-	user.update_body_parts()
+	user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	user.adjust_skillrank(/datum/skill/magic/arcane, 3, TRUE)
 

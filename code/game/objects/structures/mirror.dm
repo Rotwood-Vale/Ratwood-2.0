@@ -182,9 +182,8 @@
 					else
 						to_chat(H, span_notice("Invalid color. Your color is not bright enough."))
 
-			H.update_body()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			H.update_hair()
-			H.update_body_parts()
 
 		if("hair")
 			var/hairchoice = alert(H, "Hairstyle or hair color?", "Change Hair", "Style", "Color")
@@ -219,7 +218,7 @@
 				H.eye_color = new_eye_color
 				H.dna.features["eye_color"] = new_eye_color
 				H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-				H.update_body_parts()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 				should_update = TRUE
 
 		if("accessory")
@@ -269,7 +268,7 @@
 					should_update = TRUE
 
 	if(should_update)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/structure/mirror/magic/proc/curse(mob/living/user)
 	return

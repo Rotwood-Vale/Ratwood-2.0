@@ -492,9 +492,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		H.dna.real_name = H.real_name
 		H.dna.features = get_random_features()
 		H.dna.body_markings = get_random_body_markings(H.dna.features)
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	H.update_hair()
-	H.update_body_parts()
 
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
@@ -2531,7 +2530,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T)
 		return FALSE
 	T.wagging = TRUE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 /datum/species/proc/stop_wagging_tail(mob/living/carbon/human/H)
 	if(!H) //Somewhere in the core code we're getting those procs with H being null
@@ -2542,7 +2541,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T.wagging)
 		return
 	T.wagging = FALSE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 ///////////////
 //FLIGHT SHIT//
@@ -2579,7 +2578,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(W.is_open)
 		return
 	W.is_open = TRUE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/close_wings(mob/living/carbon/human/H)
 	if(!H)
@@ -2590,7 +2589,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!W.is_open)
 		return
 	W.is_open = FALSE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/toggle_wings(mob/living/carbon/human/H)
 	if(!can_toggle_wings(H))

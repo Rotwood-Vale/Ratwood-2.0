@@ -156,10 +156,8 @@
 	// rebuilds would be skipped. Clearing them forces the refresh the conversion actually needs
 	H.body_overlay_cache_key = null
 	H.damage_overlay_cache_key = null
-	H.icon_render_key = null
-	H.update_body()
+	H.update_body(TRUE)
 	H.update_hair()
-	H.update_body_parts()
 	H.update_damage_overlays()
 
 /// Admin content purge, mirrors the VV slot purge categories

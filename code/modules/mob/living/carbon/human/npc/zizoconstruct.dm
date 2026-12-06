@@ -57,7 +57,7 @@ GLOBAL_LIST_INIT(zizoconstruct_aggro, world.file2list("strings/rt/zconstructaggr
 		real_name = pick("Bronze Construct")
 	else
 		real_name = pick("Bronze Construct")
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(zc_outfit)
 		var/datum/outfit/OU = new zc_outfit
 		if(OU)

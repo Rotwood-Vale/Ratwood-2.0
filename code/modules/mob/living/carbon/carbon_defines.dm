@@ -69,9 +69,6 @@
 
 	var/list/hand_bodyparts = list() //a collection of arms (or actually whatever the fug /bodyparts you monsters use to wreck my systems)
 
-	var/icon_render_key = ""
-	var/static/list/limb_icon_cache = list()
-
 	//halucination vars
 	var/image/halimage
 	var/image/halbody

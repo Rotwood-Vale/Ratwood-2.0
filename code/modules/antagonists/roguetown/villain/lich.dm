@@ -88,9 +88,8 @@
 	var/mob/living/carbon/human/L = owner.current
 	L.hairstyle = "Bald"
 	L.facial_hairstyle = "Shaved"
-	L.update_body()
+	L.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	L.update_hair()
-	L.update_body_parts(redraw = TRUE)
 
 /datum/antagonist/lich/proc/equip_lich()
 	owner.unknow_all_people()

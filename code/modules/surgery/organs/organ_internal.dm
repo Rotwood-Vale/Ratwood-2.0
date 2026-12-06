@@ -85,9 +85,7 @@
 	update_accessory_colors()
 	STOP_PROCESSING(SSobj, src)
 
-	if(ishuman(M))
-		var/mob/living/carbon/human/humanized = M
-		humanized.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
+	set_render_dirty()
 
 //Special is for instant replacement like autosurgeons
 /obj/item/organ/proc/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
@@ -104,10 +102,8 @@
 		var/datum/action/A = X
 		A.Remove(M)
 	update_icon()
-
-	if(ishuman(M))
-		var/mob/living/carbon/human/humanized = M
-		humanized.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
+	var/obj/item/bodypart/bodypart = M?.get_bodypart(zone_checked)
+	bodypart?.set_render_dirty()
 //	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/forceMove(atom/destination)
@@ -292,6 +288,10 @@
 /// Gets organ description for when its attached to a bodypart.
 /obj/item/organ/proc/get_bodypart_desc()
 	return bodypart_desc
+
+/obj/item/organ/proc/set_render_dirty()
+	var/obj/item/bodypart/bodypart = owner?.get_bodypart(zone_checked)
+	bodypart?.set_render_dirty()
 
 /// Whether the organ is visible and should appear on a bodypart.
 /obj/item/organ/proc/is_visible()
