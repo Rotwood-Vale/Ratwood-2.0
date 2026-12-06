@@ -85,6 +85,8 @@
 	while(!sidearm_selected && world.time - open_time < 5 MINUTES)
 		stoplag(1)
 	H << browse(null, "window=spellfist_tutorial")
+	if(QDELETED(H))
+		return
 
 	if(!sidearm_selected)
 		sidearm_selected = "katar"
