@@ -63,7 +63,7 @@
 			chance += 50
 		chance = clamp(chance, 0, 100)
 		if(prob(chance))
-			C.visible_message("<span class='danger'>You stumble on the stairs!</span>")
+			C.visible_message(span_warning("[C] stumbles on the stairs!"), span_danger("You stumble on the stairs!"))
 			C.Stun(1 SECONDS)
 			C.Knockdown(1 SECONDS)
 	INVOKE_ASYNC(src, GLOBAL_PROC_REF(movable_travel_z_level), AM, newtarg)
