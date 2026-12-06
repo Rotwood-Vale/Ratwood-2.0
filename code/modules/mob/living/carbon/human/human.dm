@@ -232,7 +232,7 @@
 
 /mob/living/carbon/human/get_stats_tab_items()
 	. = ..()
-	if(mind?.has_antag_datum(/datum/antagonist/vampire))
+	if(get_vampire_generation())
 		. += "Vitae: [bloodpool]"
 
 /mob/living/carbon/human/get_status_tab_items()
