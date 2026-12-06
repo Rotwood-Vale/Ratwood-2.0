@@ -66,7 +66,6 @@
 			C.visible_message("<span class='danger'>You stumble on the stairs!</span>")
 			C.Stun(1 SECONDS)
 			C.Knockdown(1 SECONDS)
-			return FALSE
 	INVOKE_ASYNC(src, GLOBAL_PROC_REF(movable_travel_z_level), AM, newtarg)
 	return TRUE
 	
