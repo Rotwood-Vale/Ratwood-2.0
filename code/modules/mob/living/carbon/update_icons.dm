@@ -564,12 +564,12 @@
 	. = BP.get_limb_icon(hideaux = BP.aux_hidden)
 	rendering_bodypart = null
 
-#ifdef VERIFY_BODY_RENDERS
 /proc/render_appearance(list/parts)
 	var/mutable_appearance/holder = new
 	holder.overlays += parts
 	return holder.appearance
 
+#ifdef VERIFY_BODY_RENDERS
 /mob/living/carbon/proc/verify_body_render()
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		if(BP.render_dirty)
