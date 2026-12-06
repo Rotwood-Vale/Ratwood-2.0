@@ -6409,7 +6409,7 @@
 "bmX" = (
 /obj/structure/lever/wall{
 	pixel_x = 16;
-	redstone_id = abyssorgate
+	redstone_id = "abyssorgate"
 	},
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/cobble/mossy,
@@ -52181,7 +52181,7 @@
 /area/rogue/indoors/shelter/bog)
 "koF" = (
 /obj/structure/bars/passage{
-	redstone_id = abyssorgate
+	redstone_id = "abyssorgate"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cavewet)
