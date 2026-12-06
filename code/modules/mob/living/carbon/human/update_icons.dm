@@ -2083,6 +2083,9 @@ generate/load female uniform sprites matching all previously decided variables
 					break
 
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
+	if(pending_icon_updates & PENDING_UPDATE_BODY_REDRAW)
+		redraw = TRUE
+	pending_icon_updates &= ~(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 	var/oldkey = icon_render_key
 	icon_render_key = generate_icon_render_key()
 	if(oldkey == icon_render_key && !redraw)

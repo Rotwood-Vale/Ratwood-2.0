@@ -111,7 +111,7 @@
 	defer_overlay_vision_updates()
 
 	if(updates & PENDING_UPDATE_BODY)
-		update_body_parts()
+		update_body_parts(updates & PENDING_UPDATE_BODY_REDRAW)
 	if(updates & PENDING_UPDATE_HAIR)
 		update_hair()
 	if(updates & PENDING_UPDATE_DAMAGE)

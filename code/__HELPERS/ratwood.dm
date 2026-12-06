@@ -45,8 +45,7 @@
 			bp.aux_markings = markings[aux_zone].Copy()
 		else
 			bp.aux_markings = null
-	human.update_body()
-	human.update_body_parts()
+	human.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 
 /// Turns a color string such as "#FFFFFF#00FFFF" into a list of ("#FFFFFF", #00FFFF)
 /proc/color_string_to_list(color_string)

@@ -187,9 +187,7 @@
 		mutant_skin = pref_load.mutant_skin
 	..()
 	if(icon_update)
-		update_body()
-		update_hair()
-		update_body_parts(TRUE)	
+		queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
 
 /mob/proc/has_dna()
 	return

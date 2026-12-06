@@ -87,7 +87,7 @@
 
 	if(ishuman(M))
 		var/mob/living/carbon/human/humanized = M
-		humanized.update_body_parts(TRUE)
+		humanized.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 
 //Special is for instant replacement like autosurgeons
 /obj/item/organ/proc/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
@@ -107,7 +107,7 @@
 
 	if(ishuman(M))
 		var/mob/living/carbon/human/humanized = M
-		humanized.update_body_parts(TRUE)
+		humanized.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 //	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/forceMove(atom/destination)

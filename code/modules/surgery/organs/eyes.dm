@@ -69,7 +69,7 @@
 		var/mob/living/carbon/human/HMN = owner
 		if(eye_color)
 			HMN.eye_color = eye_color
-			HMN.regenerate_icons()
+			HMN.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 		else
 			eye_color = HMN.eye_color
 		if(HAS_TRAIT(HMN, TRAIT_NIGHT_VISION) && !lighting_alpha)
@@ -85,7 +85,7 @@
 	. = ..()
 	if(ishuman(M) && eye_color)
 		var/mob/living/carbon/human/HMN = M
-		HMN.regenerate_icons()
+		HMN.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
 	M.cure_blind(EYE_DAMAGE)
 	M.cure_nearsighted(EYE_DAMAGE)
 	M.set_blindness(0)
