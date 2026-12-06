@@ -18,12 +18,6 @@
 /datum/usurpation_rite/velvet_revel
 	name = "Rite of the Velvet Revel"
 	desc = "Why suffer the gloom of a sober court? Open the cellars, light the braziers, and let the realm remember what it is to want."
-	explanation = {"<p>A follower of Baotha may claim the throne by seducing the realm into indulgence. Throw a revel, and let the intoxicated speak for you.</p>\
-<p><b>Who may invoke:</b> Followers of Baotha.</p>\
-<p><b>How it works:</b> Anyone who is drunk or under the influence of spice, dust or other druqks may gather near the throne and speak the words 'I assent' to support your claim. The sober have no voice. Drink and druqks are yours to provide.</p>\
-<p><b>Completion condition:</b> <b>6</b> indulgent voices must speak their assent. If the ruler or regent is intoxicated and assents, they have fallen to temptation, and the rite moves straight to contestation. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Only the intoxicated may assent.</p>\
-<p><b>Realm type if successful:</b> Court of Revels, ruled by a Lord of Revels / Lady of Revels.</p>"}
 	new_ruler_title = "Lord of Revels"
 	new_ruler_title_f = "Lady of Revels"
 	new_realm_type = "Court of Revels"
@@ -57,30 +51,17 @@
 	fail("The realm stayed sober. The revel ended in gloom.")
 
 /// Override: only the intoxicated may assent. An intoxicated ruler or regent who assents falls to temptation.
-/datum/usurpation_rite/velvet_revel/try_assent(mob/living/carbon/human/reveler)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(reveler))
-		return FALSE
-	if(reveler.stat != CONSCIOUS)
-		return FALSE
-	if(reveler == invoker)
-		to_chat(reveler, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/velvet_revel/can_assent(mob/living/carbon/human/reveler)
 	if(!is_intoxicated(reveler))
 		to_chat(reveler, span_warning("You are far too sober to be swept up in this. Have a drink first."))
 		return FALSE
-	if(assenters[reveler])
-		to_chat(reveler, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(reveler, throne) > RITE_ASSENT_RANGE)
-		return FALSE
+	return TRUE
+
+// An intoxicated ruler or regent who assents falls to temptation instead.
+/datum/usurpation_rite/velvet_revel/accept_assent(mob/living/carbon/human/reveler)
 	if(SSticker.rulermob == reveler || SSticker.regentmob == reveler)
 		return try_ruler_temptation(reveler)
-	assenters[reveler] = TRUE
-	on_assent_accepted(reveler)
-	check_assent_threshold()
-	return TRUE
+	return ..()
 
 /// The ruler has joined the party. Confirmed with a prompt, as with abdication, to guard against force-say.
 /datum/usurpation_rite/velvet_revel/proc/try_ruler_temptation(mob/living/carbon/human/ruler)
@@ -156,13 +137,7 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] holds a revel in the throne room. Drink, indulge, and speak your assent, or stop them. ([length(assenters)]/[REVEL_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The revelers have spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
@@ -181,3 +156,11 @@
 		if(user.has_status_effect(effect_type))
 			return TRUE
 	return FALSE
+
+/datum/usurpation_rite/velvet_revel/get_explanation()
+	return {"<p>A follower of Baotha may claim the throne by seducing the realm into indulgence. Throw a revel, and let the intoxicated speak for you.</p>\
+<p><b>Who may invoke:</b> Followers of Baotha.</p>\
+<p><b>How it works:</b> Anyone who is drunk or under the influence of spice, dust or other druqks may gather near the throne and speak the words 'I assent' to support your claim. The sober have no voice. Drink and druqks are yours to provide.</p>\
+<p><b>Completion condition:</b> <b>[REVEL_REQUIRED_ASSENTS]</b> indulgent voices must speak their assent. If the ruler or regent is intoxicated and assents, they have fallen to temptation, and the rite moves straight to contestation. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Only the intoxicated may assent.</p>\
+<p><b>Realm type if successful:</b> Court of Revels, ruled by a Lord of Revels / Lady of Revels.</p>"}

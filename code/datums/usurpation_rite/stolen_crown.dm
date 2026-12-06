@@ -17,12 +17,6 @@
 /datum/usurpation_rite/stolen_crown
 	name = "Rite of the Stolen Crown"
 	desc = "What was taken by birth can be taken by hand. The Manyfaced One holds no throne sacred. Only the one bold enough to steal it deserves to wear the crown."
-	explanation = {"<p>A bandit who has stolen the crown may claim the throne in the name of Matthios, with the backing of the free men.</p>\
-<p><b>Who may invoke:</b> Bandits who are carrying or wearing the stolen crown.</p>\
-<p><b>How it works:</b> Those blessed by Matthios, bandits and His faithful, the free men, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>3</b> free men must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it, stay conscious near the throne, and <b>keep the crown on your person</b>, and it is yours. You will be crowned, and pardoned of your outlawry.</p>\
-<p><b>Restrictions:</b> The undead may not invoke or assent. The moment the crown leaves your person, the rite fails.</p>\
-<p><b>Realm type if successful:</b> Free Realm, ruled by a Bandit King / Bandit Queen.</p>"}
 	new_ruler_title = "Bandit King"
 	new_ruler_title_f = "Bandit Queen"
 	new_realm_type = "Free Realm"
@@ -94,34 +88,21 @@
 	fail("Too few of the free men answered the call.")
 
 /// Override: only those bearing Matthios' blessing may assent.
-/datum/usurpation_rite/stolen_crown/try_assent(mob/living/carbon/human/supporter)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(supporter))
-		return FALSE
-	if(supporter.stat != CONSCIOUS)
-		return FALSE
-	if(supporter == invoker)
-		to_chat(supporter, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/stolen_crown/can_assent(mob/living/carbon/human/supporter)
 	if(HAS_TRAIT(supporter, TRAIT_ROTMAN) || (supporter.mob_biotypes & MOB_UNDEAD))
 		to_chat(supporter, span_warning("Matthios' blessing is for the living. The dead have nothing left to steal."))
 		return FALSE
 	if(!HAS_TRAIT(supporter, TRAIT_COMMIE))
 		to_chat(supporter, span_warning("Only the free men, blessed by Matthios, may speak assent to this rite."))
 		return FALSE
-	if(assenters[supporter])
-		to_chat(supporter, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(supporter, throne) > RITE_ASSENT_RANGE)
-		return FALSE
+	return TRUE
+
+// The crown must still be on the thief when each assent lands.
+/datum/usurpation_rite/stolen_crown/accept_assent(mob/living/carbon/human/supporter)
 	if(!has_crown(invoker))
 		fail("The stolen crown has been taken back from [invoker.real_name].")
 		return FALSE
-	assenters[supporter] = TRUE
-	on_assent_accepted(supporter)
-	check_assent_threshold()
-	return TRUE
+	return ..()
 
 /datum/usurpation_rite/stolen_crown/on_assent_accepted(mob/living/carbon/human/supporter)
 	supporter.visible_message( \
@@ -205,13 +186,7 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne with a stolen crown. Speak your assent, or stop them. ([length(assenters)]/[STOLEN_CROWN_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The free men have spoken. [invoker?.real_name] will ascend in [remaining]. Take back the crown or destroy this claim!"
 	return null
 
@@ -230,3 +205,11 @@
 	if(!crown)
 		return FALSE
 	return get_containing_mob(crown) == user
+
+/datum/usurpation_rite/stolen_crown/get_explanation()
+	return {"<p>A bandit who has stolen the crown may claim the throne in the name of Matthios, with the backing of the free men.</p>\
+<p><b>Who may invoke:</b> Bandits who are carrying or wearing the stolen crown.</p>\
+<p><b>How it works:</b> Those blessed by Matthios, bandits and His faithful, the free men, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> <b>[STOLEN_CROWN_REQUIRED_ASSENTS]</b> free men must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it, stay conscious near the throne, and <b>keep the crown on your person</b>, and it is yours. You will be crowned, and pardoned of your outlawry.</p>\
+<p><b>Restrictions:</b> The undead may not invoke or assent. The moment the crown leaves your person, the rite fails.</p>\
+<p><b>Realm type if successful:</b> Free Realm, ruled by a Bandit King / Bandit Queen.</p>"}

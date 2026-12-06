@@ -12,12 +12,6 @@
 /datum/usurpation_rite/sacred_supercession
 	name = "Rite of Sacred Supercession"
 	desc = "When a king fails to uphold the divine order, the faithful must act. Reluctantly, the church must claim temporal power, to shepherd the faithful back on an orderly path."
-	explanation = {"<p>A member of the Church of the Ten may claim the throne through divine mandate.</p>\
-<p><b>Who may invoke:</b> Any member of the Church of the Ten who follows one of the divine patrons.</p>\
-<p><b>How it works:</b> Members of the Church of the Ten, or those who have reached the First Tier of Divine devotion, must gather near the throne and speak the words 'I assent' to support your claim. Only followers of the Ten may participate.</p>\
-<p><b>Completion condition:</b> <b>5</b> weighted voices must speak their assent. Foreign or wandering clergy count as only half a voice. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Only followers of the Ten may invoke or assent. Outlaws and the undead are shunned.</p>\
-<p><b>Realm type if successful:</b> Prince-Bishopric, ruled by a Prince-Bishop.</p>"}
 	new_ruler_title = "Prince-Bishop"
 	new_ruler_title_f = "Princess-Bishop"
 	new_realm_type = "Prince-Bishopric"
@@ -61,16 +55,7 @@
 	fail("The faithful of the realm did not grant sufficient assent.")
 
 /// Override: church faithful assent, not nobles. Must follow a divine patron. Church position OR T1+ Divine devotion.
-/datum/usurpation_rite/sacred_supercession/try_assent(mob/living/carbon/human/faithful)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(faithful))
-		return FALSE
-	if(faithful.stat != CONSCIOUS)
-		return FALSE
-	if(faithful == invoker)
-		to_chat(faithful, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/sacred_supercession/can_assent(mob/living/carbon/human/faithful)
 	if(!istype(faithful.patron, /datum/patron/divine))
 		to_chat(faithful, span_warning("Only followers of the Ten may speak assent to this rite."))
 		return FALSE
@@ -83,14 +68,6 @@
 	if(HAS_TRAIT(faithful, TRAIT_ROTMAN) || (faithful.mob_biotypes & MOB_UNDEAD))
 		to_chat(faithful, span_warning("The sun has no place for the living dead."))
 		return FALSE
-	if(assenters[faithful])
-		to_chat(faithful, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(faithful, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[faithful] = TRUE
-	on_assent_accepted(faithful)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/sacred_supercession/on_assent_accepted(mob/living/carbon/human/faithful)
@@ -153,13 +130,7 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by Astrata's mandate. Faithful, speak your assent, or stop them. ([get_assent_total()]/[BISHOPRIC_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The faithful have spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
@@ -183,3 +154,11 @@
 	for(var/mob/living/carbon/human/faithful in assenters)
 		total += get_vote_weight(faithful)
 	return total
+
+/datum/usurpation_rite/sacred_supercession/get_explanation()
+	return {"<p>A member of the Church of the Ten may claim the throne through divine mandate.</p>\
+<p><b>Who may invoke:</b> Any member of the Church of the Ten who follows one of the divine patrons.</p>\
+<p><b>How it works:</b> Members of the Church of the Ten, or those who have reached the First Tier of Divine devotion, must gather near the throne and speak the words 'I assent' to support your claim. Only followers of the Ten may participate.</p>\
+<p><b>Completion condition:</b> <b>[BISHOPRIC_REQUIRED_ASSENTS]</b> weighted voices must speak their assent. Foreign or wandering clergy count as only half a voice. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Only followers of the Ten may invoke or assent. Outlaws and the undead are shunned.</p>\
+<p><b>Realm type if successful:</b> Prince-Bishopric, ruled by a Prince-Bishop.</p>"}

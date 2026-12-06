@@ -475,21 +475,27 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		/datum/usurpation_rite/velvet_revel,
 	)
 
+	// One reusable copy of each rite, only for the menu's eligibility checks. can_invoke() doesn't change rite state.
+	var/static/list/rite_prototypes
+	if(!rite_prototypes)
+		rite_prototypes = list()
+		for(var/rite_type in available_rites)
+			rite_prototypes[rite_type] = new rite_type()
+
 	var/list/all_rites = list()
 	var/any_eligible = FALSE
 	for(var/rite_type in available_rites)
-		var/datum/usurpation_rite/temp = new rite_type()
-		var/can_use = temp.can_invoke(user)
+		var/datum/usurpation_rite/prototype = rite_prototypes[rite_type]
+		var/can_use = prototype.can_invoke(user)
 		if(can_use)
 			any_eligible = TRUE
 		all_rites += list(list(
-			"name" = temp.name,
-			"desc" = temp.desc,
-			"explanation" = temp.explanation,
+			"name" = prototype.name,
+			"desc" = prototype.desc,
+			"explanation" = prototype.get_explanation(),
 			"type_path" = "[rite_type]",
 			"eligible" = can_use,
 		))
-		qdel(temp)
 
 	if(!any_eligible)
 		say("No rites of succession are available to you.")

@@ -13,12 +13,6 @@
 /datum/usurpation_rite/golden_accord
 	name = "Rite of Golden Accord"
 	desc = "The old ways of noble blood and divine right are outdated. End rule by blood and establish a republic, where those who earn their wealth through wits and grit can claim the throne!"
-	explanation = {"<p>No god is invoked here (Or is there...?) Only the weight of coin and the will of the people who move it.</p>\
-<p><b>Who may invoke:</b> The Steward, Merchant, Guildmaster, or Bathmaster. They are the coinmaster and the natural leaders of the burghers.</p>\
-<p><b>How it works:</b> Anyone with a total of at least 200 mammons in their bank account or person must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>7</b> citizens must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
-<p><b>Realm type if successful:</b> Republic, ruled by a Grand Consul.</p>"}
 	new_ruler_title = "Grand Consul"
 	new_ruler_title_f = "Grand Consul"
 	new_realm_type = "Republic"
@@ -56,16 +50,7 @@
 	fail("The burghers of the realm did not grant sufficient assent.")
 
 /// Override: citizens with bank accounts assent, not nobles.
-/datum/usurpation_rite/golden_accord/try_assent(mob/living/carbon/human/burgher)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(burgher))
-		return FALSE
-	if(burgher.stat != CONSCIOUS)
-		return FALSE
-	if(burgher == invoker)
-		to_chat(burgher, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/golden_accord/can_assent(mob/living/carbon/human/burgher)
 	if(get_total_wealth(burgher) < GOLDEN_REQUIRED_WEALTH)
 		to_chat(burgher, span_warning("You need at least [GOLDEN_REQUIRED_WEALTH] mammons to your name to speak assent, pauper."))
 		return FALSE
@@ -75,14 +60,6 @@
 	if(HAS_TRAIT(burgher, TRAIT_ROTMAN) || (burgher.mob_biotypes & MOB_UNDEAD))
 		to_chat(burgher, span_warning("The dead hold no contracts."))
 		return FALSE
-	if(assenters[burgher])
-		to_chat(burgher, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(burgher, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[burgher] = TRUE
-	on_assent_accepted(burgher)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/golden_accord/on_assent_accepted(mob/living/carbon/human/burgher)
@@ -143,13 +120,7 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by weight of coin. Burghers, speak your assent, or stop them. ([length(assenters)]/[GOLDEN_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Council of Burghers has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
@@ -163,3 +134,11 @@
 	if(user in SStreasury.bank_accounts)
 		total += SStreasury.bank_accounts[user]
 	return total
+
+/datum/usurpation_rite/golden_accord/get_explanation()
+	return {"<p>No god is invoked here (Or is there...?) Only the weight of coin and the will of the people who move it.</p>\
+<p><b>Who may invoke:</b> The Steward, Merchant, Guildmaster, or Bathmaster. They are the coinmaster and the natural leaders of the burghers.</p>\
+<p><b>How it works:</b> Anyone with a total of at least [GOLDEN_REQUIRED_WEALTH] mammons in their bank account or person must gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> <b>[GOLDEN_REQUIRED_ASSENTS]</b> citizens must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
+<p><b>Realm type if successful:</b> Republic, ruled by a Grand Consul.</p>"}

@@ -72,34 +72,56 @@
 /datum/usurpation_rite/proc/on_gathering_timeout()
 	fail("The nobles of the realm did not grant sufficient assent.")
 
-/datum/usurpation_rite/proc/try_assent(mob/living/carbon/human/noble)
+// Shared assent checks. Rites override can_assent() for who qualifies, and accept_assent() for the final step.
+/datum/usurpation_rite/proc/try_assent(mob/living/carbon/human/supporter)
 	if(stage != RITE_STAGE_GATHERING)
 		return FALSE
-	if(!istype(noble))
+	if(!istype(supporter))
 		return FALSE
-	if(noble.stat != CONSCIOUS)
+	if(supporter.stat != CONSCIOUS)
 		return FALSE
-	if(noble == invoker)
-		to_chat(noble, span_warning("You cannot assent to your own claim."))
+	if(supporter == invoker)
+		to_chat(supporter, span_warning("You cannot assent to your own claim."))
 		return FALSE
-	if(!HAS_TRAIT(noble, TRAIT_NOBLE))
-		to_chat(noble, span_warning("Only those of noble blood may speak assent."))
+	if(!can_assent(supporter))
 		return FALSE
-	if(HAS_TRAIT(noble, TRAIT_OUTLAW))
-		to_chat(noble, span_warning("Astrata shuns those who stand outside the order."))
+	if(assenters[supporter])
+		to_chat(supporter, span_warning("You have already spoken your assent."))
 		return FALSE
-	if(HAS_TRAIT(noble, TRAIT_ROTMAN) || (noble.mob_biotypes & MOB_UNDEAD))
-		to_chat(noble, span_warning("The sun has no place for the living dead."))
+	if(!throne || get_dist(supporter, throne) > RITE_ASSENT_RANGE)
 		return FALSE
-	if(assenters[noble])
-		to_chat(noble, span_warning("You have already spoken your assent."))
+	return accept_assent(supporter)
+
+// Who may assent. Tells the supporter why not, and returns FALSE, if they don't qualify.
+/datum/usurpation_rite/proc/can_assent(mob/living/carbon/human/supporter)
+	if(!HAS_TRAIT(supporter, TRAIT_NOBLE))
+		to_chat(supporter, span_warning("Only those of noble blood may speak assent."))
 		return FALSE
-	if(!throne || get_dist(noble, throne) > RITE_ASSENT_RANGE)
+	if(HAS_TRAIT(supporter, TRAIT_OUTLAW))
+		to_chat(supporter, span_warning("Astrata shuns those who stand outside order."))
 		return FALSE
-	assenters[noble] = TRUE
-	on_assent_accepted(noble)
+	if(HAS_TRAIT(supporter, TRAIT_ROTMAN) || (supporter.mob_biotypes & MOB_UNDEAD))
+		to_chat(supporter, span_warning("The sun has no place for the living dead."))
+		return FALSE
+	return TRUE
+
+// Records a valid assent.
+/datum/usurpation_rite/proc/accept_assent(mob/living/carbon/human/supporter)
+	assenters[supporter] = TRUE
+	on_assent_accepted(supporter)
 	check_assent_threshold()
 	return TRUE
+
+// Text for the rite menu. Rites override this so their numbers come from the defines.
+/datum/usurpation_rite/proc/get_explanation()
+	return explanation
+
+// "N seconds" left in the contest, or "moments" once it runs out.
+/datum/usurpation_rite/proc/get_contest_time_left_text()
+	if(contest_time_remaining <= 0)
+		return "moments"
+	var/left = max(contest_time_remaining - (world.time - contest_started_at), 0)
+	return "[round(left / (1 SECONDS))] seconds"
 
 /datum/usurpation_rite/proc/on_assent_accepted(mob/living/carbon/human/noble)
 	return
@@ -197,7 +219,6 @@
 	invoker.job = "Grand Duke"
 	SSticker.set_ruler_mob(invoker)
 	SSticker.regentmob = null
-	SSticker.usurpation_day = GLOB.dayspassed
 	removeomen(OMEN_NOLORD)
 
 	// Yank the crown from whoever has it and drop it at the new ruler's feet
@@ -299,18 +320,3 @@
 /datum/usurpation_rite/proc/get_periodic_announcement()
 	return null
 
-/// Ratwood has no tiered arcyne traits; approximate Azure's spell tiers.
-/// 0 = no arcyne ability, 1 = dabbler (some arcane skill), 2+ = trained mage (TRAIT_ARCYNE), scaling with arcane skill.
-/proc/get_user_spell_tier(mob/living/target)
-	if(!istype(target))
-		return 0
-	var/arcane = target.get_skill_level(/datum/skill/magic/arcane)
-	if(HAS_TRAIT(target, TRAIT_ARCYNE))
-		if(arcane >= SKILL_LEVEL_MASTER)
-			return 4
-		if(arcane >= SKILL_LEVEL_EXPERT)
-			return 3
-		return 2
-	if(arcane >= SKILL_LEVEL_NOVICE)
-		return 1
-	return 0

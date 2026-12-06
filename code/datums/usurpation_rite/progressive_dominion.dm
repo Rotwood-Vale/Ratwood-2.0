@@ -19,12 +19,6 @@
 /datum/usurpation_rite/progressive_dominion
 	name = "Rite of Eternal Dominion"
 	desc = "The weak and the humble have ruled for too long! Only those with the ambition to seize power, and the will to hold it beyond death, are fit to rule!"
-	explanation = {"<p>A trained mage, a follower of Zizo, or one of the undying may claim the throne in the name of the Lady of Ambition, through the assent of those who would see Her regime rebuilt.</p>\
-<p><b>Who may invoke:</b> Any mage with Arcyne Training, any follower of Zizo, or any undead.</p>\
-<p><b>How it works:</b> Those versed in the arcyne arts, followers of Zizo, or those bound in undeath, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> <b>5</b> voices must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> None. Ambition makes no distinction between the living, the undead and the outlaw.</p>\
-<p><b>Realm type if successful:</b> Dominion, ruled by an Exarch.</p>"}
 	new_ruler_title = "Exarch"
 	new_ruler_title_f = "Exarch"
 	new_realm_type = "Dominion"
@@ -53,27 +47,10 @@
 	fail("Too few answered the Architect's call.")
 
 /// Override: mages, Zizite followers, and undead assent. Any arcyne skill, Zizo patron, OR undead status qualifies.
-/datum/usurpation_rite/progressive_dominion/try_assent(mob/living/carbon/human/supporter)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(supporter))
-		return FALSE
-	if(supporter.stat != CONSCIOUS)
-		return FALSE
-	if(supporter == invoker)
-		to_chat(supporter, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/progressive_dominion/can_assent(mob/living/carbon/human/supporter)
 	if(!is_qualified_voice(supporter))
 		to_chat(supporter, span_warning("Only those versed in the arcyne arts, followers of Zizo, or those bound in undeath may speak assent to this rite."))
 		return FALSE
-	if(assenters[supporter])
-		to_chat(supporter, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(supporter, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[supporter] = TRUE
-	on_assent_accepted(supporter)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/progressive_dominion/on_assent_accepted(mob/living/carbon/human/supporter)
@@ -157,13 +134,7 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne in the name of Zizo. Speak your assent, or stop them. ([length(assenters)]/[DOMINION_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Cabal has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
@@ -176,3 +147,11 @@
 	if(HAS_TRAIT(user, TRAIT_ROTMAN) || (user.mob_biotypes & MOB_UNDEAD))
 		return TRUE
 	return FALSE
+
+/datum/usurpation_rite/progressive_dominion/get_explanation()
+	return {"<p>A trained mage, a follower of Zizo, or one of the undying may claim the throne in the name of the Lady of Ambition, through the assent of those who would see Her regime rebuilt.</p>\
+<p><b>Who may invoke:</b> Any mage with Arcyne Training, any follower of Zizo, or any undead.</p>\
+<p><b>How it works:</b> Those versed in the arcyne arts, followers of Zizo, or those bound in undeath, must gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> <b>[DOMINION_REQUIRED_ASSENTS]</b> voices must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> None. Ambition makes no distinction between the living, the undead and the outlaw.</p>\
+<p><b>Realm type if successful:</b> Dominion, ruled by an Exarch.</p>"}

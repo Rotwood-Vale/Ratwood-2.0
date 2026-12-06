@@ -23,12 +23,6 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 /datum/usurpation_rite/solar_succession
 	name = "Rite of Solar Succession"
 	desc = "When the throne falters, it is the right, no, the duty of the noble to step in and restore order."
-	explanation = {"<p>A noble may claim the throne through the assent of their peers. An ancient tradition upheld by the order ordained by Astrata.</p>\
-<p><b>Who may invoke:</b> Any noble.</p>\
-<p><b>How it works:</b> Nobles of the realm must then gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor, Marshal, Court Magician) and those with Heartfelt ties need only <b>3</b> noble voices, enough for a palace coup. All other nobles require a quorum of <b>5</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Outlaws and those touched by the stench of undead may not invoke or assent.</p>\
-<p><b>Realm type if successful:</b> Grand Duchy, ruled by a Grand Duke / Grand Duchess.</p>"}
 	roundend_epilogue = "The nobility of the Vale have chosen a new liege from among their own, by Astrata's ancient right. " + \
 		"But the Vale is a fief of Ferentia, and its throne is held at the Queen's pleasure. " + \
 		"In Kingsfield, Queen Alexia the Righteous weighs the news. " + \
@@ -105,13 +99,7 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by Astrata's light. Nobles, speak your assent, or stop them. ([get_assent_total()]/[get_required_assents()] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Council of Lords has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
@@ -126,9 +114,9 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 /// Returns the number of assent voices required based on the invoker's position.
 /// Insiders need fewer (insider / diplomatic coup).
 /datum/usurpation_rite/solar_succession/proc/get_required_assents()
-	if(invoker.job == "Consort" || invoker.job == "Prince" || invoker.job == "Hand" || \
-	invoker.job == "Steward" || invoker.job == "Councillor" || invoker.job == "Marshal" || \
-	invoker.job == "Court Magician" || HAS_TRAIT(invoker, TRAIT_HEARTFELT))
+	// Jobs that can stage the palace coup.
+	var/static/list/insider_jobs = list("Consort", "Prince", "Hand", "Steward", "Councillor", "Marshal", "Court Magician")
+	if((invoker.job in insider_jobs) || HAS_TRAIT(invoker, TRAIT_HEARTFELT))
 		return SOLAR_REQUIRED_ASSENTS_INSIDER
 	return SOLAR_REQUIRED_ASSENTS_OUTSIDER
 
@@ -144,3 +132,11 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 	for(var/mob/living/carbon/human/noble in assenters)
 		total += get_vote_weight(noble)
 	return total
+
+/datum/usurpation_rite/solar_succession/get_explanation()
+	return {"<p>A noble may claim the throne through the assent of their peers. An ancient tradition upheld by the order ordained by Astrata.</p>\
+<p><b>Who may invoke:</b> Any noble.</p>\
+<p><b>How it works:</b> Nobles of the realm must then gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> Members of the ducal family (Consort, Prince), Insiders (Hand, Steward, Councillor, Marshal, Court Magician) and those with Heartfelt ties need only <b>[SOLAR_REQUIRED_ASSENTS_INSIDER]</b> noble voices, enough for a palace coup. All other nobles require a quorum of <b>[SOLAR_REQUIRED_ASSENTS_OUTSIDER]</b> voices. Resident nobles of the realm count as a full voice; foreign (wanderer) nobles count as only half. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Outlaws and those touched by the stench of undead may not invoke or assent.</p>\
+<p><b>Realm type if successful:</b> Grand Duchy, ruled by a Grand Duke / Grand Duchess.</p>"}

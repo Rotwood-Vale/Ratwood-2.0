@@ -13,11 +13,6 @@
 /datum/usurpation_rite/lunar_ascension
 	name = "Rite of Lunar Ascension"
 	desc = "The rule of the ignorant must end! Only those truly enlightened, in the arcyne arts and in learning, shall rule!"
-	explanation = {"<p>A mage of sufficient power may claim the throne through appeal to arcane powers, overthrowing the old ways of divine kingship.</p>\
-<p><b>Who may invoke:</b> Any mage with Apprentice-level Arcyne Training (The trait) or higher.</p>\
-<p><b>How it works:</b> Mages trained in the Arcyne arts, and scholars with Master-level Reading or higher, must gather near the throne and speak the words 'I assent' to support your claim. Any level of Arcyne Training, or Master-level Reading, is sufficient to assent.</p>\
-<p><b>Completion condition:</b> <b>5</b> mages or scholars must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Realm type if successful:</b> Magocracy, ruled by an Archmagos.</p>"}
 	new_ruler_title = "Archmagos"
 	new_ruler_title_f = "Archmagos"
 	new_realm_type = "Magocracy"
@@ -48,27 +43,10 @@
 	fail("The mages and scholars of the realm did not grant sufficient assent.")
 
 /// Override: mages and scholars assent, not nobles. Any arcyne training, or Master-level Reading, qualifies.
-/datum/usurpation_rite/lunar_ascension/try_assent(mob/living/carbon/human/mage)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(mage))
-		return FALSE
-	if(mage.stat != CONSCIOUS)
-		return FALSE
-	if(mage == invoker)
-		to_chat(mage, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/lunar_ascension/can_assent(mob/living/carbon/human/mage)
 	if(get_user_spell_tier(mage) < 1 && mage.get_skill_level(/datum/skill/misc/reading) < SKILL_LEVEL_MASTER)
 		to_chat(mage, span_warning("Only those trained in the Arcyne arts, or scholars of Master-level learning, may speak assent to this rite."))
 		return FALSE
-	if(assenters[mage])
-		to_chat(mage, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(mage, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[mage] = TRUE
-	on_assent_accepted(mage)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/lunar_ascension/on_assent_accepted(mob/living/carbon/human/mage)
@@ -129,12 +107,13 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by Noc's wisdom. Mages and scholars, speak your assent, or stop them. ([length(assenters)]/[LUNAR_REQUIRED_MAGES] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Council of Magos and Scholars has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
+
+/datum/usurpation_rite/lunar_ascension/get_explanation()
+	return {"<p>A mage of sufficient power may claim the throne through appeal to arcane powers, overthrowing the old ways of divine kingship.</p>\
+<p><b>Who may invoke:</b> Any mage with Apprentice-level Arcyne Training (The trait) or higher.</p>\
+<p><b>How it works:</b> Mages trained in the Arcyne arts, and scholars with Master-level Reading or higher, must gather near the throne and speak the words 'I assent' to support your claim. Any level of Arcyne Training, or Master-level Reading, is sufficient to assent.</p>\
+<p><b>Completion condition:</b> <b>[LUNAR_REQUIRED_MAGES]</b> mages or scholars must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Realm type if successful:</b> Magocracy, ruled by an Archmagos.</p>"}

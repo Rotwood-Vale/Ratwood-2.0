@@ -10,12 +10,6 @@
 /datum/usurpation_rite/martial_supercession
 	name = "Rite of Martial Supercession"
 	desc = "A crown means nothing if it cannot be defended. When the realm's ruler falters in their duty to protect the realm, true warriors must step up and take the mantle."
-	explanation = {"<p>A member of the retinue or garrison may claim the throne, rallying those proven in battle to their cause.</p>\
-<p><b>Who may invoke:</b> Members of the retinue (Marshal, Knight, Squire) or non-warden garrison (Sergeant, Man at Arms).</p>\
-<p><b>How it works:</b> Warriors with Expert-level weapon skill or higher must gather near the throne and speak the words 'I assent' to support your claim. Any weapon skill counts.</p>\
-<p><b>Completion condition:</b> <b>6</b> warriors must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
-<p><b>Realm type if successful:</b> Sovereign Order, ruled by a Grand Master.</p>"}
 	new_ruler_title = "Grand Master"
 	new_ruler_title_f = "Grand Master"
 	new_realm_type = "Sovereign Order"
@@ -52,16 +46,7 @@
 	fail("The warriors of the realm did not grant sufficient assent.")
 
 /// Override: warriors assent, not nobles. Check Expert+ combat skill instead of TRAIT_NOBLE.
-/datum/usurpation_rite/martial_supercession/try_assent(mob/living/carbon/human/warrior)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(warrior))
-		return FALSE
-	if(warrior.stat != CONSCIOUS)
-		return FALSE
-	if(warrior == invoker)
-		to_chat(warrior, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/martial_supercession/can_assent(mob/living/carbon/human/warrior)
 	if(!has_expert_combat_skill(warrior))
 		to_chat(warrior, span_warning("Only those who have proven themselves as expert warriors may speak assent to this rite."))
 		return FALSE
@@ -71,14 +56,6 @@
 	if(HAS_TRAIT(warrior, TRAIT_ROTMAN) || (warrior.mob_biotypes & MOB_UNDEAD))
 		to_chat(warrior, span_warning("The dead cannot serve justice."))
 		return FALSE
-	if(assenters[warrior])
-		to_chat(warrior, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(warrior, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[warrior] = TRUE
-	on_assent_accepted(warrior)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/martial_supercession/on_assent_accepted(mob/living/carbon/human/warrior)
@@ -140,22 +117,28 @@
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by right of arms. Warriors, speak your assent, or stop them. ([length(assenters)]/[MARTIAL_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Council of Arms has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
 
 /// Returns TRUE if the mob has Expert (4+) in any combat skill.
 /datum/usurpation_rite/martial_supercession/proc/has_expert_combat_skill(mob/living/carbon/human/user)
-	for(var/skill_type in SSskills.all_skills)
-		var/datum/skill/skill_ref = SSskills.all_skills[skill_type]
-		if(!istype(skill_ref, /datum/skill/combat))
-			continue
+	// Built once from the skill subsystem, so new combat skills are picked up automatically.
+	var/static/list/combat_skills
+	if(!combat_skills)
+		combat_skills = list()
+		for(var/skill_type in SSskills.all_skills)
+			if(istype(SSskills.all_skills[skill_type], /datum/skill/combat))
+				combat_skills += skill_type
+	for(var/skill_type in combat_skills)
 		if(user.get_skill_level(skill_type) >= SKILL_LEVEL_EXPERT)
 			return TRUE
 	return FALSE
+
+/datum/usurpation_rite/martial_supercession/get_explanation()
+	return {"<p>A member of the retinue or garrison may claim the throne, rallying those proven in battle to their cause.</p>\
+<p><b>Who may invoke:</b> Members of the retinue (Marshal, Knight, Squire) or non-warden garrison (Sergeant, Man at Arms).</p>\
+<p><b>How it works:</b> Warriors with Expert-level weapon skill or higher must gather near the throne and speak the words 'I assent' to support your claim. Any weapon skill counts.</p>\
+<p><b>Completion condition:</b> <b>[MARTIAL_REQUIRED_ASSENTS]</b> warriors must speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Outlaws and the undead may not invoke or assent to this rite.</p>\
+<p><b>Realm type if successful:</b> Sovereign Order, ruled by a Grand Master.</p>"}

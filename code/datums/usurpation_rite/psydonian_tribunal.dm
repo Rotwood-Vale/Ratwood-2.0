@@ -16,12 +16,6 @@ The epilogue implies an impending war with Grenzelhoft's Holy See, an Otavan sec
 /datum/usurpation_rite/psydonian_tribunal
 	name = "Rite of Psydonian Tribunal"
 	desc = "Order has fallen! The Inquisition must act to restore order and pass judgment upon the people in the name of Psydon!"
-	explanation = {"<p>The Inquisition may claim the throne through appeal to other Psydonites, provided they can hold the realm against any opposition.</p>\
-<p><b>Who may invoke:</b> Members of the Inquisition (Inquisitor, Absolver, Orthodoxist).</p>\
-<p><b>How it works:</b> Followers of Psydon must gather near the throne and speak the words 'I assent' to support your claim.</p>\
-<p><b>Completion condition:</b> Only <b>4</b> followers of Psydon may speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
-<p><b>Restrictions:</b> Only followers of Psydon may invoke or assent. The undead are excluded, but not outlaws.</p>\
-<p><b>Realm type if successful:</b> Ordinate, ruled by a Grand Inquisitor.</p>"}
 	new_ruler_title = "Grand Inquisitor"
 	new_ruler_title_f = "Grand Inquisitor"
 	new_realm_type = "Ordinate"
@@ -67,30 +61,13 @@ The epilogue implies an impending war with Grenzelhoft's Holy See, an Otavan sec
 	fail("The followers of Psydon did not grant sufficient assent.")
 
 /// Override: Psydon followers or Heresiarchs can assent. No undead.
-/datum/usurpation_rite/psydonian_tribunal/try_assent(mob/living/carbon/human/follower)
-	if(stage != RITE_STAGE_GATHERING)
-		return FALSE
-	if(!istype(follower))
-		return FALSE
-	if(follower.stat != CONSCIOUS)
-		return FALSE
-	if(follower == invoker)
-		to_chat(follower, span_warning("You cannot assent to your own claim."))
-		return FALSE
+/datum/usurpation_rite/psydonian_tribunal/can_assent(mob/living/carbon/human/follower)
 	if(HAS_TRAIT(follower, TRAIT_ROTMAN) || (follower.mob_biotypes & MOB_UNDEAD))
 		to_chat(follower, span_warning("Psydon does not suffer the undead."))
 		return FALSE
 	if(!istype(follower.patron, /datum/patron/old_god))
 		to_chat(follower, span_warning("Only the faithful of Psydon may speak assent to this tribunal."))
 		return FALSE
-	if(assenters[follower])
-		to_chat(follower, span_warning("You have already spoken your assent."))
-		return FALSE
-	if(!throne || get_dist(follower, throne) > RITE_ASSENT_RANGE)
-		return FALSE
-	assenters[follower] = TRUE
-	on_assent_accepted(follower)
-	check_assent_threshold()
 	return TRUE
 
 /datum/usurpation_rite/psydonian_tribunal/on_assent_accepted(mob/living/carbon/human/follower)
@@ -151,12 +128,14 @@ The epilogue implies an impending war with Grenzelhoft's Holy See, an Otavan sec
 		if(RITE_STAGE_GATHERING)
 			return "[invoker?.real_name] claims the throne by Psydon's judgment. Faithful, speak your assent, or stop them. ([length(assenters)]/[TRIBUNAL_REQUIRED_ASSENTS] voices)"
 		if(RITE_STAGE_CONTESTING)
-			var/remaining = ""
-			if(contest_time_remaining > 0)
-				var/elapsed = world.time - contest_started_at
-				var/left = max(contest_time_remaining - elapsed, 0)
-				remaining = "[round(left / (1 SECONDS))] seconds"
-			else
-				remaining = "moments"
+			var/remaining = get_contest_time_left_text()
 			return "The Inquisition has spoken. [invoker?.real_name] will ascend in [remaining]. Defend or destroy this claim!"
 	return null
+
+/datum/usurpation_rite/psydonian_tribunal/get_explanation()
+	return {"<p>The Inquisition may claim the throne through appeal to other Psydonites, provided they can hold the realm against any opposition.</p>\
+<p><b>Who may invoke:</b> Members of the Inquisition (Inquisitor, Absolver, Orthodoxist).</p>\
+<p><b>How it works:</b> Followers of Psydon must gather near the throne and speak the words 'I assent' to support your claim.</p>\
+<p><b>Completion condition:</b> Only <b>[TRIBUNAL_REQUIRED_ASSENTS]</b> followers of Psydon may speak their assent. Once the threshold is reached, the realm is alerted and a contestation period begins. Survive it and stay conscious while remaining near the throne, and it is yours.</p>\
+<p><b>Restrictions:</b> Only followers of Psydon may invoke or assent. The undead are excluded, but not outlaws.</p>\
+<p><b>Realm type if successful:</b> Ordinate, ruled by a Grand Inquisitor.</p>"}

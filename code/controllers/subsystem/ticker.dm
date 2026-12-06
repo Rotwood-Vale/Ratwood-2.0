@@ -79,8 +79,6 @@ SUBSYSTEM_DEF(ticker)
 	var/regentmob = null
 	/// Prevent regent shuffling
 	var/regentday = -1
-	/// Tracks the in-game day of the last completed usurpation
-	var/usurpation_day = -1
 	/// One rite per day: the in-game day a rite of succession was last invoked, whether it succeeded or not
 	var/rite_day = -1
 	/// Optional epilogue text displayed at round end after a usurpation. Set by rites in on_complete().
