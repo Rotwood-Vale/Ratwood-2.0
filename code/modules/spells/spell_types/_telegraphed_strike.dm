@@ -90,7 +90,7 @@
 	var/locked_facing = lock_direction ? get_cardinal(H.dir) : null
 	if(locked_facing)
 		H.setDir(locked_facing)
-		H.tempfixeye = TRUE
+		H.set_tempfixeye(TRUE)
 		H.nodirchange = TRUE
 		H.facing_locked = TRUE
 	if(charge_slowdown)
@@ -112,7 +112,7 @@
 	if(charge_slowdown && !QDELETED(H))
 		H.remove_movespeed_modifier(MOVESPEED_ID_SPELL_CASTING)
 	if(locked_facing && !QDELETED(H))
-		H.tempfixeye = FALSE
+		H.set_tempfixeye(FALSE)
 		H.nodirchange = FALSE
 		H.facing_locked = FALSE
 	clear_cast_freeze(H)
