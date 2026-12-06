@@ -93,12 +93,6 @@
 /// From /mob/living/apply_overlay() and remove_overlay(): the mob's rendered overlays changed
 #define COMSIG_LIVING_OVERLAYS_APPLIED "living_overlays_applied"
 
-/// From /mob/living/carbon/proc/handle_sleep(), lets something overrule how good a place to sleep they're in (list/sleep_spot)
-#define COMSIG_CARBON_RATE_SLEEP_SPOT "carbon_rate_sleep_spot"
-	/// Key in sleep_spot: the sleepy value to use in place of whatever bed they're on, 0 for a place they can't sleep in
-	#define SLEEP_SPOT_SLEEPY "sleepy"
-	/// Key in sleep_spot: what to tell them when they try to sleep somewhere they can't
-	#define SLEEP_SPOT_REFUSAL "refusal"
 /// From /obj/item/reagent_containers/food/snacks/attack() and /datum/reagent/consumable/soup/on_mob_life(), on whoever ate it (food)
 #define COMSIG_LIVING_ATE_FOOD "living_ate_food"
 	/// It didn't stay down

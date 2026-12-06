@@ -74,6 +74,8 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 	TRAIT_STRONGBITE,\
 	TRAIT_VAMPBITE,\
 	TRAIT_NOHUNGER,\
+	TRAIT_NOSLEEP,\
+	TRAIT_VAMP_DREAMS,\
 	TRAIT_SILVER_WEAK,\
 	TRAIT_ZOMBIE_IMMUNE,\
 	TRAIT_NOWW,\
@@ -103,8 +105,6 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 #define THINBLOOD_DISGUISE_VITAE 50
 #define THINBLOOD_SUN_DAMAGE 5
 #define THINBLOOD_SUN_DRAIN 2
-/// How good a coffin is as a bed to a thinblood
-#define THINBLOOD_COFFIN_SLEEPY 3
 
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 	"Thin Blood",

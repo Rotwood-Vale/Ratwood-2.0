@@ -2,10 +2,10 @@
 	name = "Thinblooded"
 	desc = "The Curse of Kain reached me, but it runs thin in my veins. I am no true vampyre, yet I share nearly all of their misery and none of their might. <br>\
 	<small>Only vitae drunk from the living sustains me, and I hold little of it. Running dry leaves me a husk of myself, and mortal food will not stay down. <br>\
-	The sun burns me, silver is my bane, and sleep finds me only in a coffin. <br>\
+	The sun burns me, silver is my bane, and sleep never finds me, though a day's rest in a coffin sharpens me. <br>\
 	Being struck down sends me into torpor, and a true death leaves nothing but ash. <br>\
 	My blood is cursed in the eyes of the Inquisition, and there is no cure for it. I can sire no spawn of my own, though a true vampyre may yet sire me in full.</small>"
-	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness, /datum/charflaw/sleepless)
+	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 
 /datum/virtue/thinblood/apply_to_human(mob/living/carbon/human/recipient)
 	if(recipient.get_vampire_generation())
@@ -32,17 +32,16 @@
 	var/mob/living/carbon/human/thinblood = parent
 	vitae_cap_adjust = THINBLOOD_MAX_VITAE - thinblood.get_maxbloodpool()
 	. = ..()
-	RegisterSignal(thinblood, COMSIG_CARBON_RATE_SLEEP_SPOT, PROC_REF(on_rate_sleep_spot))
 	RegisterSignal(thinblood, COMSIG_PARENT_EXAMINE, PROC_REF(on_examine))
 	thinblood.AddComponent(/datum/component/sunlight_vulnerability, damage = THINBLOOD_SUN_DAMAGE, drain = THINBLOOD_SUN_DRAIN)
 	thinblood.AddComponent(/datum/component/vampire_disguise/thinblood, 0, THINBLOOD_DISGUISE_VITAE)
 	thinblood.AddComponent(/datum/component/vitae_blood, THINBLOOD_VITAE_PER_BLOOD_LOST)
 	thinblood.set_bloodpool(THINBLOOD_START_VITAE)
-	to_chat(thinblood, span_bloody("My thin blood stirs. I must drink of the living, shun the sun and silver, and find a coffin to sleep in."))
+	to_chat(thinblood, span_bloody("My thin blood stirs. I must drink of the living, shun the sun and silver, and find a coffin to rest in."))
 
 /datum/component/vampirism/thinblood/UnregisterFromParent()
 	var/mob/living/carbon/human/thinblood = parent
-	UnregisterSignal(thinblood, list(COMSIG_CARBON_RATE_SLEEP_SPOT, COMSIG_PARENT_EXAMINE))
+	UnregisterSignal(thinblood, COMSIG_PARENT_EXAMINE)
 	if(!QDELETED(thinblood))
 		thinblood.remove_status_effect(/datum/status_effect/debuff/vitae_starved)
 		qdel(thinblood.GetComponent(/datum/component/vitae_blood))
@@ -57,15 +56,6 @@
 	if(!isobserver(user) && !user.mind?.has_antag_datum(/datum/antagonist/vampire))
 		return
 	examine_list += span_boldnotice("A thinblood. The Curse runs too weak in [thinblood.p_them()] to sire spawn, though [thinblood.p_they()] could yet be sired in full.")
-
-/// Unlike full vampires, you get tired, but have to sleep in a coffin
-/datum/component/vampirism/thinblood/proc/on_rate_sleep_spot(mob/living/carbon/human/thinblood, list/sleep_spot)
-	SIGNAL_HANDLER
-	if(istype(thinblood.loc, /obj/structure/closet/crate/coffin))
-		sleep_spot[SLEEP_SPOT_SLEEPY] = THINBLOOD_COFFIN_SLEEPY
-		return
-	sleep_spot[SLEEP_SPOT_SLEEPY] = 0
-	sleep_spot[SLEEP_SPOT_REFUSAL] = "Sleep will not take me outside of a coffin."
 
 /datum/component/vampirism/thinblood/handle_thirst(mob/living/carbon/human/vampire)
 	. = ..()

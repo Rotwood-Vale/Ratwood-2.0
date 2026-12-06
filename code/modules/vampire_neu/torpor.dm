@@ -108,6 +108,4 @@
 		return
 	if(source.has_status_effect(/datum/status_effect/vampire_torpor))
 		return
-	if(!HAS_TRAIT(source, TRAIT_NOSLEEP) && istype(source.loc, /obj/structure/closet/crate/coffin))
-		return
 	INVOKE_ASYNC(source, TYPE_PROC_REF(/mob/living, apply_status_effect), /datum/status_effect/vampire_torpor, TORPOR_VOLUNTARY, src)

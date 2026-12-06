@@ -660,7 +660,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(!(mobility_flags & MOBILITY_STAND))
 			energy_add(5)
-		if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		if(get_vampire_generation())
 			if(!(mobility_flags & MOBILITY_STAND))
 				energy_add(10)
 			energy_add(4)
@@ -674,10 +674,6 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(sleepy_mod * 4)
 		if(buckled?.sleepy)
 			sleepy_mod = buckled.sleepy
-		var/list/sleep_spot = list()
-		SEND_SIGNAL(src, COMSIG_CARBON_RATE_SLEEP_SPOT, sleep_spot)
-		if(sleep_spot[SLEEP_SPOT_SLEEPY])
-			sleepy_mod = sleep_spot[SLEEP_SPOT_SLEEPY]
 		//OV edit
 		if(HAS_TRAIT(src, TRAIT_REGROW_LIMBS))
 			var/list/limb_list = list(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)
@@ -742,12 +738,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	else if(!IsSleeping() && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 		// Resting on a bed or something
 		var/sleepy_mod = 0
-		var/list/sleep_spot = list()
-		SEND_SIGNAL(src, COMSIG_CARBON_RATE_SLEEP_SPOT, sleep_spot)
-		var/sleep_refusal = sleep_spot[SLEEP_SPOT_REFUSAL]
-		if(!isnull(sleep_spot[SLEEP_SPOT_SLEEPY]))
-			sleepy_mod = sleep_spot[SLEEP_SPOT_SLEEPY]
-		else if(buckled?.sleepy)
+		if(buckled?.sleepy)
 			sleepy_mod = buckled.sleepy
 		else if(isturf(loc) && !(mobility_flags & MOBILITY_STAND))
 			var/obj/structure/bed/rogue/bed = locate() in loc
@@ -832,11 +823,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
 						armor_blocked = FALSE
 						trait_blocked = FALSE
-					// not even exhaustion gets past this one
-					if(sleep_refusal)
-						trait_blocked = TRUE
 					if(trait_blocked && !fallingas)
-						to_chat(src, span_warning(sleep_refusal || "I need to rest on something more comfortable!"))
+						to_chat(src, span_warning("I need to rest on something more comfortable!"))
 						fallingas = TRUE
 					else if(armor_blocked && !fallingas)
 						to_chat(src, span_warning("I can't sleep like this. My armor is burdening me."))
