@@ -885,6 +885,12 @@
 
 /mob/proc/update_eye_intent_hud()
 	hud_used?.eye_intent?.update_icon()
+
+/mob/proc/set_tempfixeye(value)
+	if(tempfixeye == value)
+		return
+	tempfixeye = value
+	update_eye_intent_hud()
 ///Moves a mob upwards in z level
 
 /mob/proc/ghost_up()

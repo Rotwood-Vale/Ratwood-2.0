@@ -134,9 +134,8 @@
 		return
 
 	if(!mob.fixedeye)
-		mob.tempfixeye = TRUE
+		mob.set_tempfixeye(TRUE)
 		mob.nodirchange = TRUE
-		mob.update_eye_intent_hud()
 
 	if(delay)
 		selected_target[1] = object
