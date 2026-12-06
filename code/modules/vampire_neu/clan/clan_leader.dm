@@ -29,7 +29,7 @@
 
 	// Add lord verbs
 	for(var/verb_path in lord_verbs)
-		H.verbs |= verb_path
+		add_verb(H, verb_path)
 
 	// Add lord traits
 	for(var/trait in lord_traits)
@@ -40,7 +40,7 @@
 	H.adjust_maxbloodpool(vitae_bonus)
 	if(vamp_datum)
 		vamp_datum.name = "[lord_title]"
-		vamp_datum.antag_hud_name = "Vlord"
+		vamp_datum.update_hud_icon()
 
 /datum/clan_leader/proc/remove_leader(mob/living/carbon/human/H)
 	REMOVE_TRAIT(H, TRAIT_CLAN_LEADER, "clan")
@@ -48,8 +48,11 @@
 		H.mind?.RemoveSpell(spell_type)
 
 	for(var/verb_path in lord_verbs)
-		H.verbs -= verb_path
+		remove_verb(H, verb_path)
 
 	for(var/trait in lord_traits)
 		REMOVE_TRAIT(H, trait, "lord_component")
 	H.adjust_maxbloodpool(-(vitae_bonus))
+
+	var/datum/antagonist/vampire/vamp_datum = H.mind?.has_antag_datum(/datum/antagonist/vampire)
+	vamp_datum?.update_hud_icon()

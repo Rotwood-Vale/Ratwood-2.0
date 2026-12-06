@@ -81,12 +81,10 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/wound_heal)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/silence)//Shut that guy up!
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/touch/nondetection)//For the purposes of meeting folks.
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/message)//See above.
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/evil_resurrect)//Sacrifice a heart to bring somebody back to life.
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast/unholyblast)
-		H.verbs |= /mob/living/carbon/human/proc/completesermon_evil
-		H.verbs |= /mob/living/carbon/human/proc/revelations
+		add_verb(H, /mob/living/carbon/human/proc/completesermon_evil)
+		add_verb(H, /mob/living/carbon/human/proc/revelations)
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, start_maxed = TRUE)	//Starts off maxed out.
@@ -164,7 +162,7 @@
 
 /mob/living/carbon/human/proc/completesermon_evil()
 	set name = "Inhumen Sermon"
-	set category = "Antipope"
+	set category = "RoleUnique.Antipope"
 
 	if (!mind)
 		return
@@ -208,7 +206,7 @@
 
 /mob/living/carbon/human/proc/revelations()
 	set name = "Revelations"
-	set category = "Antipope"
+	set category = "RoleUnique.Antipope"
 	var/obj/item/grabbing/I = get_active_held_item()
 	var/mob/living/carbon/human/H
 	var/obj/item/S = get_inactive_held_item()

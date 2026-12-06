@@ -2,7 +2,7 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/profane
 	name = "Profane"
-	desc = "Fire forth a splinter of unholy bone, tearing flesh and causing bleeding. If you hold pieces of bone in your other hand, you will coax a much stronger lance of bone into being."
+	desc = "Fire forth a splinter of unholy bone, tearing flesh and causing bleeding. If you hold pieces of bone in your other hand (or are wearing a zcross around your neck), you will coax a much stronger lance of bone into being, which is capable of severing limbs. 50% stronger versus simple-minded creechers."
 	clothes_req = FALSE
 	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
 	action_icon = 'icons/mob/actions/zizomiracles.dmi'
@@ -15,8 +15,10 @@
 	invocation_type = "whisper"
 	releasedrain = 30
 	chargedrain = 0
-	chargetime = 15
-	recharge_time = 10 SECONDS
+	chargetime = 1
+	no_early_release = TRUE
+	movement_interrupt = FALSE
+	recharge_time = 4 SECONDS
 	hide_charge_effect = TRUE // Left handed magick babe
 
 /obj/effect/proc_holder/spell/invoked/projectile/profane/miracle
@@ -29,16 +31,22 @@
 
 	var/obj/item/held_item = user.get_active_held_item()
 	var/big_cast = FALSE
-	if (istype(held_item, /obj/item/natural/bundle/bone))
+	if (ishuman(user)) // if we're wearing a zcross, always big-cast
+		var/mob/living/carbon/human/human_user = user
+		if (istype(human_user.wear_neck, /obj/item/clothing/neck/roguetown/psicross/inhumen)) 
+			projectile_type = /obj/projectile/magic/profane/major
+			big_cast = TRUE
+	
+	if (!big_cast && istype(held_item, /obj/item/natural/bundle/bone))
 		var/obj/item/natural/bundle/bone/bonez = held_item
 		if (bonez.use(1))
 			projectile_type = /obj/projectile/magic/profane/major
 			big_cast = TRUE
-	else if (istype(held_item, /obj/item/natural/bone))
+	else if (!big_cast && istype(held_item, /obj/item/natural/bone))
 		qdel(held_item)
 		projectile_type = /obj/projectile/magic/profane/major
 		big_cast = TRUE
-	else if (istype(held_item, /obj/item/natural/bundle/bone))
+	else if (!big_cast && istype(held_item, /obj/item/natural/bundle/bone))
 		var/obj/item/natural/bundle/bone/boney_bundle = held_item
 		if (boney_bundle.use(1))
 			projectile_type = /obj/projectile/magic/profane/major
@@ -63,19 +71,29 @@
 	damage_type = BRUTE
 	nodamage = FALSE
 	var/embed_prob = 10
+	woundclass = BCLASS_PIERCE
+	npc_simple_damage_mult = 1.5
 
 /obj/projectile/magic/profane/major
 	name = "profaned bone lance"
-	damage = 35
+	damage = 55
 	embed_prob = 30
+	woundclass = BCLASS_CUT
+	npc_simple_damage_mult = 2
 
 /obj/projectile/magic/profane/on_hit(atom/target, blocked)
 	. = ..()
 	if (iscarbon(target) && prob(embed_prob))
+		if (HAS_TRAIT(target, TRAIT_SIMPLE_WOUNDS))
+			var/mob/living/simple_animal/simple_target = target
+			simple_target.simple_bleeding += 10
+			simple_target.visible_message(span_danger("[src] tears into [target]!"), span_userdanger("[src] tears into you, causing violent bleeding!"))
+			return
 		var/mob/living/carbon/carbon_target = target
 		var/obj/item/bodypart/victim_limb = pick(carbon_target.bodyparts)
 		var/obj/item/bone/splinter/our_splinter = new
 		victim_limb.add_embedded_object(our_splinter, FALSE, TRUE)
+		return
 
 /obj/item/bone/splinter
 	name = "bone splinter"
@@ -83,6 +101,7 @@
 		"embed_chance" = 100,
 		"embedded_pain_chance" = 25,
 		"embedded_fall_chance" = 5,
+		"embedded_bloodloss" = 5,
 	)
 
 /obj/item/bone/splinter/dropped(mob/user, silent)
@@ -102,100 +121,7 @@
 
 /obj/effect/proc_holder/spell/invoked/tame_undead/miracle
 	miracle = TRUE
-	devotion_cost = 100
-
-// T3: Rituos (usable once per sleep cycle, allows you to choose any 1 arcane spell to use for the duration w/ an associated devotion cost. each time you change it, 1 of your limbs is skeletonized, if all of your limbs are skeletonized, you gain access to arcane magic. continuing to use rituos after being fully skeletonized gives you additional spellpoints). Gives you the MOB_UNDEAD flag (needed for skeletonize to work) on first use.
-
-/obj/effect/proc_holder/spell/invoked/rituos
-	name = "Rituos"
-	desc = "Do a ritual for she of Z that skeletonises a part of your body and bestows upon you arcyne magycks until you next sleep. Once your whole body has become skeletonised you gain full access to the Arcyne, bolstering your knowledge of spells with each additional ritual."
-	clothes_req = FALSE
-	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
-	action_icon = 'icons/mob/actions/zizomiracles.dmi'
-	overlay_state = "rituos"
-	associated_skill = /datum/skill/magic/arcane
-	chargedloop = /datum/looping_sound/invokeholy
-	chargedrain = 0
-	chargetime = 50
-	releasedrain = 90
-	no_early_release = TRUE
-	movement_interrupt = TRUE
-	recharge_time = 2 MINUTES
-	hide_charge_effect = TRUE
-	/// List of limbs that don't get skeletonized. Chest has special handling once you are at that point
-	var/static/list/excluded_bodyparts = list(/obj/item/bodypart/head, /obj/item/bodypart/chest)
-	/// How many times Rituos has been casted
-	var/rituos_counter = 0
-
-/obj/effect/proc_holder/spell/invoked/rituos/miracle
-	miracle = TRUE
-	devotion_cost = 120
-	associated_skill = /datum/skill/magic/holy
-
-/obj/effect/proc_holder/spell/invoked/rituos/cast(list/targets, mob/living/carbon/user)
-	. = ..()
-	if(!user || !user.mind)
-		return FALSE
-
-	if(user.mind.has_rituos)
-		to_chat(user, span_warning("I have not the mental fortitude to enact the Lesser Work again. I must rest first..."))
-		return FALSE
-
-	// Find a bodypart to skeletonize
-	var/list/potential_bodypart = list()
-	for(var/obj/item/bodypart/limb as anything in user.bodyparts)
-		if(limb.type in excluded_bodyparts)
-			continue
-		if(limb.skeletonized)
-			continue
-		potential_bodypart += limb
-
-	if(!length(potential_bodypart) && rituos_counter < 4)
-		to_chat(user, span_warning("I have no remaining limbs to offer to the ritual!"))
-		return FALSE
-
-	var/obj/item/bodypart/part_to_bonify
-	if(rituos_counter == 4)
-		part_to_bonify = locate(/obj/item/bodypart/chest) in user.bodyparts
-	else
-		part_to_bonify = pick(potential_bodypart)
-
-	if(!part_to_bonify)
-		to_chat(user, span_warning("I have no remaining limbs to offer to the ritual!"))
-		return FALSE
-
-	if(!(user.mob_biotypes & MOB_UNDEAD))
-		user.visible_message(span_warning("The pallor of the grave descends across [user]'s skin in a wave of arcyne energy..."), span_boldwarning("A deathly chill overtakes my body at my first culmination of the Lesser Work! I feel my heart slow down in my chest..."))
-		user.mob_biotypes |= MOB_UNDEAD
-		to_chat(user, span_smallred("I have forsaken the living. I am now closer to a deadite than a mortal... but I still yet draw breath and bleed."))
-
-	part_to_bonify.skeletonize(FALSE)
-	user.update_body_parts()
-	user.visible_message(span_warning("Faint runes flare beneath [user]'s skin before [user.p_their()] flesh suddenly slides away from [user.p_their()] [part_to_bonify.name]!"), span_notice("I feel arcyne power surge throughout my frail mortal form, as the Rituos takes its terrible price from my [part_to_bonify.name]."))
-
-	user.mind.has_rituos = TRUE
-	rituos_counter++
-	switch(rituos_counter)
-		if(1)
-			user.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
-			ADD_TRAIT(user, TRAIT_ARCYNE_T3, "[type]")
-			user.mind?.adjust_spellpoints(3)
-		if(2,4)
-			user.mind?.adjust_spellpoints(3)
-		if(3)
-			user.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
-			user.mind?.adjust_spellpoints(3)
-		if(5)
-			user.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
-			user.grant_language(/datum/language/undead)
-			user.mind?.adjust_spellpoints(6)
-			user.visible_message(span_boldwarning("[user]'s form swells with terrible power as they cast away almost all of the remnants of their mortal flesh, arcyne runes glowing upon their exposed bones..."), span_notice("I HAVE DONE IT! I HAVE COMPLETED HER LESSER WORK! I stand at the cusp of unspeakable power, but something is yet missing..."))
-			ADD_TRAIT(user, TRAIT_NOHUNGER, "[type]")
-			ADD_TRAIT(user, TRAIT_NOBREATH, "[type]")
-			ADD_TRAIT(user, TRAIT_OVERTHERETIC, "[type]")
-			if(prob(33))
-				to_chat(user, span_small("...what have I done?"))
-			user.mind?.RemoveSpell(src)
+	devotion_cost = 75
 
 // T3 Lacrima (plunge your hand into someone's ribs to rip out their impure lux for your diabolical uses)
 
@@ -267,8 +193,13 @@
 	if((target.mobility_flags & MOBILITY_STAND))
 		to_chat(user, span_info("My target must be lying down to have their lux torn."))
 		return
+	if(zizo_target_error(user, target))
+		return
 	if(target.has_status_effect(/datum/status_effect/debuff/devitalised) || (target.has_status_effect(/datum/status_effect/debuff/devitalised/lux_ripped) || target.mob_biotypes & MOB_UNDEAD)) //can't farm your skeletons
 		to_chat(user, span_notice("This one's lux is already disturbed!"))
+		return
+	if(HAS_TRAIT(target, TRAIT_LUX_FREAK))
+		to_chat(user, span_notice("Their shifting lux slips my grip!"))
 		return
 	else
 		to_chat(user, span_alert("I begin reaching my hand towards [target], preparing to tear their lux from their body..."))
@@ -289,7 +220,9 @@
 		target.add_stress(/datum/stressevent/myfuckingluxman)
 	playsound(src, 'sound/items/blackmirror_needle.ogg', 60, FALSE, 3)
 	user.visible_message(span_alert("[user] tears a glob of lux from [target]'s chest!"))
-	new /obj/item/reagent_containers/lux_impure(target.loc)
+	new /obj/item/necro_relics/necro_crystal(target.loc)
+	zizo_award(user, 5)
+	ADD_TRAIT(target, TRAIT_LUX_RIPPED, TRAIT_GENERIC)
 	SEND_SIGNAL(user, COMSIG_LUX_EXTRACTED, target)
 	record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 	record_round_statistic(STATS_LUX_HARVESTED)
@@ -804,3 +737,101 @@
 		playsound(user, 'sound/magic/churn.ogg', 100, TRUE)
 		explosion(get_turf(target), heavy_impact_range = 2, light_impact_range = 3, flame_range = 4, smoke = FALSE)
 		return TRUE
+
+
+/// - ZIZO REVIVAL - ///
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo
+	name = "Vita Exanimis"
+	invocations = list("Surge, vita exanimis! Domina vocat!")
+	invocation_type = "shout"
+	desc = "Death is not the end of ambition. Place a BONE upon a fallen mortal beside her cross and return them to her service. \
+	She keeps a little of the flesh as payment, one of their limbs will be stripped to bare bone... Revived too much and all that will remain is bone."
+	debuff_type = null // The limb is the price.
+	required_items = list(/obj/item/natural/bone = 1)
+	alt_required_items = list(/obj/item/natural/bone = 1)
+	recharge_time = 5 MINUTES
+	sound = 'sound/magic/zizo_snuff.ogg'
+	chargedloop = /datum/looping_sound/invokeascendant
+	harms_undead = FALSE
+	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
+	overlay_state = "revivalevil"
+	action_icon = 'icons/mob/actions/zizomiracles.dmi'
+	action_icon_state = "revivalevil"
+	required_structure = /obj/structure/fluff/psycross/zizocross
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/cast(list/targets, mob/living/user)
+	var/mob/living/carbon/human/target = targets[1]
+	// risen deadites are hers already, she can call them back without them dying first
+	if(ishuman(target) && target.stat != DEAD && target.mind?.has_antag_datum(/datum/antagonist/zombie))
+		return reclaim_deadite(target, user)
+	. = ..()
+	if(!.)
+		return
+	if(!ishuman(target) || target.stat == DEAD)
+		return
+	target.fully_heal() // no admin_revive, so missing limbs and organs stay missing
+	claim_limb(target)
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/proc/reclaim_deadite(mob/living/carbon/human/target, mob/living/user)
+	SEND_SIGNAL(user, COMSIG_MOB_CAST_SPELL)
+	record_featured_object_stat(FEATURED_STATS_SPELLS, name)
+
+	var/validation_result = validate_items(target)
+	if(validation_result != "")
+		to_chat(user, span_warning("[validation_result] on the floor next to or on top of [target]"))
+		revert_cast()
+		return FALSE
+
+	var/found_structure = FALSE
+	for(var/obj/structure/S in range(structure_range, target))
+		if(istype(S, required_structure))
+			found_structure = TRUE
+			break
+	if(!found_structure)
+		var/atom/temp_structure = required_structure
+		to_chat(user, span_warning("I need a holy [initial(temp_structure.name)] near [target]."))
+		revert_cast()
+		return FALSE
+
+	if(!target.mind.active)
+		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
+		revert_cast()
+		return FALSE
+
+	target.mind.remove_antag_datum(/datum/antagonist/zombie)
+	target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
+	target.remove_status_effect(/datum/status_effect/zombie_infection)
+	target.fully_heal()
+	target.emote("breathgasp")
+	target.Jitter(100)
+	target.update_body()
+	target.visible_message(span_notice("[target] shudders as the hunger leaves them!"), span_green("The hunger fades. She has called me back."))
+	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
+		adjust_playerquality(revive_pq, user.ckey)
+		ADD_TRAIT(target, TRAIT_IWASREVIVED, "[type]")
+	consume_items(target)
+	claim_limb(target)
+	return TRUE
+
+/// Strips one random arm or leg to bone. Sets MOB_UNDEAD so the bone limb stays usable (see bodypart is_disabled()).
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/proc/claim_limb(mob/living/carbon/human/target)
+	target.mob_biotypes |= MOB_UNDEAD
+	var/list/candidates = list()
+	for(var/obj/item/bodypart/part as anything in target.bodyparts)
+		if(part.skeletonized)
+			continue
+		if(part.body_zone == BODY_ZONE_HEAD || part.body_zone == BODY_ZONE_CHEST)
+			continue
+		candidates += part
+	if(!length(candidates))
+		to_chat(target, span_warning("There is no flesh left on my limbs for Her to take."))
+		return
+	var/obj/item/bodypart/claimed = pick(candidates)
+	claimed.skeletonize(FALSE)
+	target.update_body_parts()
+	playsound(target.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
+	target.visible_message(
+		span_danger("The flesh sloughs from [target]'s [claimed.name], leaving only bone!"),
+		span_userdanger("My [claimed.name] is bare bone. She has taken Her due.")
+	)

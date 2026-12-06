@@ -157,8 +157,7 @@
  * * /turf/Initialize
  * * /turf/open/space/Initialize
  */
-/// Mechanics help lines for the extended examine of machines (ported roguemachines override this).
-/// Not yet surfaced anywhere in Ratwood's examine flow; overrides compile and can be wired later.
+/// Mechanics help lines, shown in a collapsible "Mechanics" dropdown under the examine text (see /mob/verb/examinate).
 /atom/proc/get_mechanics_examine(mob/user)
 	return list()
 
@@ -232,6 +231,9 @@
 
 	QDEL_NULL(light)
 	QDEL_NULL(ai_controller)
+
+	if(smooth & SMOOTH_QUEUED)
+		SSicon_smooth.remove_from_queues(src)
 
 	return ..()
 
@@ -389,9 +391,20 @@
 	if(SEND_SIGNAL(src, COMSIG_ATOM_GET_EXAMINE_NAME, user, override) & COMPONENT_EXNAME_CHANGED)
 		. = override.Join("")
 
+/**
+ * Get the chat icon of this specific atom for examine or an empty string if it has none.
+ *
+ * Uses cached base64 rather than icon2html(), as sending new assets with browse_rsc stalls the client.
+ * Atoms without a real icon state are skipped, as icon() would otherwise return the entire dmi as a sprite sheet.
+ */
+/atom/proc/get_examine_icon(mob/user)
+	if(!user?.client || !icon_exists(icon, icon_state) || !get_icon_dmi_path(src))
+		return ""
+	return "[icon2base64html(src)] "
+
 ///Generate the full examine string of this atom (including icon for goonchat)
 /atom/proc/get_examine_string(mob/user, thats = FALSE)
-	return "[thats? "That's ":""][get_examine_name(user)]"
+	return "[thats? "That's [get_examine_icon(user)]":""][get_examine_name(user)]"
 
 /atom/proc/get_inspect_button()
 	return ""
@@ -1298,3 +1311,51 @@
 		qdel(src)
 	else
 		src.dir = pick(dir_list) //Random directions are fun :)
+
+/atom/Topic(href, list/href_list)
+	. = ..()
+	if(!usr?.client)
+		return
+	var/client/usr_client = usr.client
+	var/list/paramslist = list()
+	var/icon_fraction_x = text2num(href_list["statpanel_item_x"])
+	var/icon_fraction_y = text2num(href_list["statpanel_item_y"])
+	if(isnum(icon_fraction_x) && isnum(icon_fraction_y))
+		paramslist["icon-x"] = "[clamp(round(icon_fraction_x * world.icon_size) + 1, 1, world.icon_size)]"
+		paramslist["icon-y"] = "[clamp(round(icon_fraction_y * world.icon_size) + 1, 1, world.icon_size)]"
+
+	if(href_list["statpanel_item_click"])
+		switch(href_list["statpanel_item_click"])
+			if("left")
+				paramslist[LEFT_CLICK] = "1"
+			if("right")
+				paramslist[RIGHT_CLICK] = "1"
+			if("middle")
+				paramslist[MIDDLE_CLICK] = "1"
+			else
+				return
+
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist[SHIFT_CLICKED] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist[CTRL_CLICKED] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist[ALT_CLICKED] = "1"
+
+		var/mouseparams = list2params(paramslist)
+		usr_client.Click(src, loc, null, mouseparams)
+		return TRUE
+
+	if(href_list["statpanel_item_drop"])
+		var/atom/over = locate(href_list["statpanel_item_drop"])
+		if(!istype(over) || over == src || !usr_client.statpanel_can_drag(src) || !usr_client.statpanel_can_drag(over))
+			return
+		paramslist[href_list["statpanel_item_button"] == "middle" ? MIDDLE_CLICK : LEFT_CLICK] = "1"
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist[SHIFT_CLICKED] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist[CTRL_CLICKED] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist[ALT_CLICKED] = "1"
+		usr_client.MouseDrop(src, over, loc, over.loc, null, null, list2params(paramslist))
+		return TRUE

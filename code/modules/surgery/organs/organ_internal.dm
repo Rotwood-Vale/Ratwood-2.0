@@ -49,7 +49,7 @@
 	/// What food typepath should be used when eaten
 	var/food_type = /obj/item/reagent_containers/food/snacks/organ
 	/// Original owner of the organ, the one who had it inside them last
-	var/mob/living/carbon/last_owner = null
+	var/datum/weakref/last_owner = null
 	/// Whether or not this organ should be regenerated at /datum/job/proc/equip() in _job.dm via /mob/living/carbon/proc/apply_organ_stuff()
 	var/should_regenerate = FALSE
 	/// Branded enslavement mark on this organ
@@ -75,7 +75,7 @@
 			qdel(replaced)
 
 	owner = M
-	last_owner = M
+	last_owner = WEAKREF(M)
 	M.internal_organs |= src
 	M.internal_organs_slot[slot] = src
 	moveToNullspace()
@@ -314,7 +314,7 @@
 		return
 
 	if(accessory_type)
-		var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+		var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(get_render_accessory_type())
 		var/list/appearances = accessory?.get_appearance(src, bodypart, accessory_colors)
 		if(!appearances)
 			return
@@ -335,13 +335,17 @@
 		bodypart_overlays(organ_overlay)
 		return organ_overlay
 
+/// Rendering may select body-compatible art without rewriting the organ's saved appearance.
+/obj/item/organ/proc/get_render_accessory_type()
+	return accessory_type
+
 /obj/item/organ/proc/get_icon_cache_key(obj/item/bodypart/bodypart)
 	return jointext(list(
 		bodypart_icon,
 		bodypart_icon_state,
 		bodypart_layer,
 		color,
-		accessory_type,
+		get_render_accessory_type(),
 		accessory_colors
 	), "-")
 

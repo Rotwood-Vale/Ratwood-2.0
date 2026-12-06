@@ -9,13 +9,13 @@
 #define TIMESOLDIER_SPAWN_CANCEL "Cancel"
 
 /client/proc/timesoldier_start_broadcast()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - Start"
 	set desc = "Begin a transmission throuh all Time Soldier radios."
 
 	if(!check_rights(R_FUN))
 		return
-	
+
 	var/list/voice_options = list(
 		FUTURE_VOICE_MALE_GENERIC,
 		FUTURE_VOICE_FEMALE
@@ -33,23 +33,23 @@
 	var/selected_voice = input(usr, "Select The Voice Type.", "GIVE ME A VOICE") as null|anything in voice_options
 	if(!selected_voice)
 		return
-	
+
 	var/radios_found = 0
 
 	for(var/obj/item/timesoldier/radio/R in world)
 		R.start_broadcast(selected_voice, selected_language)
 		radios_found++
-	
+
 	if(!radios_found)
 		to_chat(usr, span_warning("There are no field transceivers in the world! Cancelling..."))
 		return
-	
+
 	log_admin("[key_name(usr)] begun a Future Broadcast using the [selected_voice] voice in [selected_language].")
 	message_admins(span_adminnotice("[key_name_admin(usr)] started a Future Broadcast using the [selected_voice] voice in [selected_language]."))
 
 
 /client/proc/timesoldier_broadcast_message()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - Message"
 	set desc = "Send a message through active Time Soldier radios."
 
@@ -59,39 +59,39 @@
 	var/message = input(usr, "What do we transmit?", "YOUR MESSAGE,MILORD") as text|null
 	if(!message)
 		return
-	
+
 	var/radios_found = 0
 	var/radios_active = 0
 
 	for(var/obj/item/timesoldier/radio/R in world)
 		radios_found++
 
-		if(!R.broadcasting)	
+		if(!R.broadcasting)
 			continue
-		
+
 		R.receive_broadcast(message)
 		radios_active++
-	
+
 	if(!radios_found)
 		to_chat(usr, span_warning("There are no field transceivers in the world! Cancelling..."))
 		return
-	
+
 	if(!radios_active)
 		to_chat(usr, span_warning("The field transceivers are not currently broadcasting. Turn them on!"))
 		return
-	
+
 	log_admin("[key_name(usr)] sent a Future Broadcast: \"[message]\"")
 	message_admins(span_adminnotice("[key_name_admin(usr)] sent a Future Broadcast: \"[message]\""))
 
 
 /client/proc/timesoldier_end_broadcast()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Future Broadcast - End"
 	set desc = "End the current Time Soldier radio transmission."
 
 	if(!check_rights(R_FUN))
 		return
-	
+
 	var/radios_found = 0
 	var/radios_active = 0
 	for(var/obj/item/timesoldier/radio/R in world)
@@ -138,7 +138,7 @@ GLOBAL_DATUM_INIT(timesoldier_admin_verb_registrar, /datum/timesoldier_admin_ver
 
 
 /client/proc/timesoldier_spawn()
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Spawn Time Soldier"
 	set desc = "Spawn a Time Soldier beneath your admin ghost."
 

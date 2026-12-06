@@ -27,7 +27,7 @@
 /datum/supply_pack/rogue/merc_weapons/naledistaff
 	name = "Naledi Warstaff"
 	cost = 300
-	contains = list(/obj/item/rogueweapon/woodstaff/naledi)
+	contains = list(/obj/item/rogueweapon/woodstaff/implement/grand/naledi)
 
 /datum/supply_pack/rogue/merc_weapons/pulaxe
 	name = "Pulaski Axe"
@@ -105,16 +105,16 @@
 	contains = list(/obj/item/rogueweapon/sword/long/etruscan)
 
 /datum/supply_pack/rogue/merc_weapons/handclaw_iron
-	name = "Gronnic Iron Claw"
+	name = "Hammerholdian Iron Claw"
 	cost = 150
 	contains = list(/obj/item/rogueweapon/handclaw)
 
 /datum/supply_pack/rogue/merc_weapons/handclaw_steel
-	name = "Gronnic Steel Claw"
+	name = "Hammerholdian Steel Claw"
 	cost = 200
 	contains = list(/obj/item/rogueweapon/handclaw/steel)
 
 /datum/supply_pack/rogue/merc_weapons/grenzelstaff
 	name = "Grenzelhoftian Blacksteel Staff"
 	cost = 150
-	contains = list(/obj/item/rogueweapon/woodstaff/emerald/blacksteelstaff)
+	contains = list(/obj/item/rogueweapon/woodstaff/implement/greater/blacksteel)

@@ -367,7 +367,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				apply_status_effect(/datum/status_effect/buff/mount_apple_healing, 1)
 				if(istype(src, /mob/living/simple_animal/hostile/retaliate))
 					var/mob/living/simple_animal/hostile/retaliate/retaliating_mount = src
-					if(retaliating_mount.enemies.len)
+					if(LAZYLEN(retaliating_mount.enemies))
 						retaliating_mount.clear_enemies()
 						visible_message(span_notice("[src] calms down."))
 						retaliating_mount.LoseTarget()
@@ -739,10 +739,6 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		remove_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE)
 	add_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE, 100, multiplicative_slowdown = speed, override = TRUE)
 
-/mob/living/simple_animal/Stat()
-	..()
-	return //RTCHANGE
-
 /mob/living/simple_animal/proc/drop_loot()
 	for(var/i in loot) // If someone puts a turf in this list I'm going to kill you.
 		new i(loc)
@@ -783,7 +779,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			return FALSE
 	if (isliving(the_target))
 		var/mob/living/L = the_target
-		if(L.stat == DEAD)
+		if(L.looks_dead())
 			return FALSE
 	return TRUE
 
@@ -884,7 +880,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		walk(src, 0) //stop mid walk
 
 	update_transform()
-	update_action_buttons_icon()
+	update_mob_action_buttons()
 
 /mob/living/simple_animal/update_transform()
 	var/matrix/ntransform = matrix(transform) //aka transform.Copy()
@@ -941,7 +937,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode()
+		execute_mode()
 
 /mob/living/simple_animal/swap_hand(hand_index)
 	if(!dextrous)
@@ -1100,6 +1096,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 					new_delay -= 5 + amt/6
 				else
 					new_delay -= 3
+			if(HAS_TRAIT(user, TRAIT_STEPPE_RIDER))
+				new_delay -= 0.25
 			var/health_deficiency = getBruteLoss() + getFireLoss()
 			if(!HAS_TRAIT(src, TRAIT_IGNOREDAMAGESLOWDOWN) && (health <= round(maxHealth * 0.5) || health_deficiency >= round(maxHealth * 0.5)))
 				new_delay = max(new_delay, initial(move_to_delay) + 2)

@@ -481,6 +481,11 @@
 		orbiting.end_orbit(src)
 		orbiting = null
 
+	if(move_packet)
+		if(!QDELETED(move_packet))
+			qdel(move_packet)
+		move_packet = null
+
 	LAZYNULL(client_mobs_in_contents)
 
 	if(length(vis_locs)) // according to tg checking this pre-cut is actually faster
@@ -540,7 +545,10 @@
 
 	if(destination)
 		if(pulledby)
-			pulledby.stop_pulling()
+			// Moving onto a rider's own carrier must not drop the grab that attaches them.
+			var/mob/living/rider = src
+			if(!istype(rider) || rider.buckled != pulledby || pulledby.loc != destination)
+				pulledby.stop_pulling()
 		var/same_loc = oldloc == destination
 		var/area/old_area = get_area(oldloc)
 		var/area/destarea = get_area(destination)
@@ -656,12 +664,13 @@
 
 	var/datum/thrownthing/TT = new()
 	TT.thrownthing = src
-	TT.target = target
+	TT.initial_target = WEAKREF(target)
 	TT.target_turf = get_turf(target)
 	TT.init_dir = get_dir(src, target)
 	TT.maxrange = range
 	TT.speed = speed
-	TT.thrower = thrower
+	if(thrower)
+		TT.thrower = WEAKREF(thrower)
 	TT.diagonals_first = diagonals_first
 	TT.force = force
 	TT.bonus_throwforce = bonus_throwforce
@@ -763,8 +772,8 @@
 /mob
 	no_bump_effect = FALSE
 
-GLOBAL_VAR_INIT(pixel_diff, 8)
-GLOBAL_VAR_INIT(pixel_diff_time, 1)
+#define ATTACK_ANIMATION_PIXEL_DIFF 6
+#define ATTACK_ANIMATION_TIME 0.75
 
 //Generic tg-style attack wiggle towards atom A.
 /atom/movable/proc/wiggle(atom/A)
@@ -774,35 +783,30 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 
 	var/direction = get_dir(src, A)
 	if(direction & NORTH)
-		pixel_y_diff = GLOB.pixel_diff
+		pixel_y_diff = ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = prob(50) ? -1 : 1
 	else if(direction & SOUTH)
-		pixel_y_diff = -GLOB.pixel_diff
+		pixel_y_diff = -ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = prob(50) ? -1 : 1
 
 	if(direction & EAST)
-		pixel_x_diff = GLOB.pixel_diff
+		pixel_x_diff = ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 	else if(direction & WEST)
-		pixel_x_diff = -GLOB.pixel_diff
+		pixel_x_diff = -ATTACK_ANIMATION_PIXEL_DIFF + rand(1, 3)
 		turn_dir = -1
 
 	var/matrix/initial_transform = matrix(transform)
-	var/matrix/rotated_transform = transform.Turn(15 * turn_dir)
-	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff, transform=rotated_transform, time = GLOB.pixel_diff_time, easing=LINEAR_EASING, flags = ANIMATION_PARALLEL)
-	animate(pixel_x = pixel_x - pixel_x_diff, pixel_y = pixel_y - pixel_y_diff, transform=initial_transform, time = GLOB.pixel_diff_time * 2, easing=SINE_EASING, flags = ANIMATION_PARALLEL)
+	var/matrix/rotated_transform = transform.Turn(rand(3, 7) * turn_dir)
+	animate(src, pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff, transform=rotated_transform, time = ATTACK_ANIMATION_TIME, easing=LINEAR_EASING)
+	animate(pixel_x = pixel_x - pixel_x_diff, pixel_y = pixel_y - pixel_y_diff, transform=initial_transform, time = ATTACK_ANIMATION_TIME * 2, easing=SINE_EASING)
+#undef ATTACK_ANIMATION_PIXEL_DIFF
+#undef ATTACK_ANIMATION_TIME
 
 /atom/movable/proc/do_attack_animation(atom/A, visual_effect_icon, obj/item/used_item, no_effect, item_animation_override = null, datum/intent/used_intent = null, simplified = FALSE)
 	if(used_item || !simplified)
 		var/animation_type = item_animation_override || used_intent?.get_attack_animation_type()
-		if(used_intent?.swingdelay)
-			if(isliving(src))
-				var/mob/living/L = src
-				if(L.mind)
-					draw_swingdelay(A, used_intent.custom_swingdelay, used_intent.swingdelay)
-					addtimer(CALLBACK(src, PROC_REF(do_item_attack_animation), A, visual_effect_icon, used_item, animation_type, used_intent), used_intent.swingdelay)
-		else
-			do_item_attack_animation(A, visual_effect_icon, used_item, animation_type = animation_type, used_intent = used_intent)
-			return
+		do_item_attack_animation(A, visual_effect_icon, used_item, animation_type = animation_type, used_intent = used_intent)
+		return
 	wiggle(A)
 
 
@@ -969,6 +973,7 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 	var/obj/effect/temp_visual/dir_setting/attack_effect/firstatk = new(first_step, newdir)
 	firstatk.icon_state = visual_effect_icon
 	firstatk.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	firstatk.layer = ABOVE_MOB_LAYER
 	var/dist = get_dist(src, A)
 	if(dist > 1)	//2+ tiles, we trace a path to the target.
 		for(var/i = 1, i<dist, i++)
@@ -1283,6 +1288,9 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 
 	for(var/atom/movable/location as anything in get_nested_locs(src) + src)
 		LAZYREMOVEASSOC(location.important_recursive_contents, RECURSIVE_CONTENTS_AREA_SENSITIVE, src)
+
+/atom/movable/proc/get_crafting_contents()
+	return null
 
 ///propogates ourselves through our nested contents, similar to other important_recursive_contents procs
 ///main difference is that client contents need to possibly duplicate recursive contents for the clients mob AND its eye

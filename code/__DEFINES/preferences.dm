@@ -1,6 +1,8 @@
 #define MINIMUM_FLAVOR_TEXT		0
 #define MINIMUM_OOC_NOTES 		0
 
+#define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
+
 
 //Preference toggles
 #define SOUND_ADMINHELP			(1<<0)
@@ -10,7 +12,7 @@
 #define MEMBER_PUBLIC			(1<<4)
 #define INTENT_STYLE			(1<<5)
 #define MIDROUND_ANTAG			(1<<6)
-#define SOUND_INSTRUMENTS		(1<<7)
+#define SOUND_UPLOADED_SONGS	(1<<7)
 #define SOUND_SHIP_AMBIENCE		(1<<8)
 #define SOUND_PRAYERS			(1<<9)
 #define ANNOUNCE_LOGIN			(1<<10)
@@ -30,9 +32,19 @@
 
 #define FLOATING_TEXT			(1<<0)
 #define XP_TEXT					(1<<1)
-#define TOGGLES_TEXT_DEFAULT (FLOATING_TEXT|XP_TEXT)
+#define HITZONE_TEXT			(1<<2)
+#define TOGGLES_TEXT_DEFAULT (FLOATING_TEXT|XP_TEXT|HITZONE_TEXT)
 
-#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|MEMBER_PUBLIC|INTENT_STYLE|MIDROUND_ANTAG|SOUND_INSTRUMENTS|SOUND_SHIP_AMBIENCE|SOUND_PRAYERS|SOUND_ANNOUNCEMENTS|SOUND_DEATH_ALARM|TOGGLE_FULLSCREEN|ROLEPLAY_ADS)
+#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|MEMBER_PUBLIC|INTENT_STYLE|MIDROUND_ANTAG|SOUND_UPLOADED_SONGS|SOUND_SHIP_AMBIENCE|SOUND_PRAYERS|SOUND_ANNOUNCEMENTS|SOUND_DEATH_ALARM|TOGGLE_FULLSCREEN|ROLEPLAY_ADS)
+
+/**
+ * Point ambience preferences stored separately from the main preference flags.
+ *
+ * These flags disable features when set, so existing saves with a zero value keep ambience enabled.
+ */
+#define SOUND_DISABLE_POINT_AMBIENCE	(1<<0)
+/// Disables ambience from sconces, standing torches and held torches
+#define SOUND_DISABLE_TORCH_AMBIENCE	(1<<1)
 
 //Chat toggles
 #define CHAT_OOC			(1<<0)
@@ -49,6 +61,10 @@
 #define CHAT_ADMINLOOC		(1<<11)
 #define CHAT_ADMINSPAWN		(1<<12)
 #define CHAT_DSAY			(1<<13)
+
+//Admin toggles, stored in admin_chat_toggles
+#define ADMIN_SPLIT_TABS		(1<<14)
+#define ADMIN_FAST_MC_REFRESH	(1<<15)
 
 #define TOGGLES_DEFAULT_CHAT (CHAT_OOC|CHAT_DSAY|CHAT_PRAYER|CHAT_RADIO|CHAT_PULLR|CHAT_GHOSTPDA|CHAT_BANKCARD)
 #define TOGGLES_DEFAULT_CHAT_ADMIN (CHAT_ADMINSPAWN|CHAT_ADMINLOOC)
@@ -188,3 +204,7 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 	VOICE_PACK_ROTWOMAN = /datum/voicepack/female/rotman,
 	VOICE_PACK_CHOSEN = /datum/voicepack/male/chosen
 ))
+
+#define VICE_SLOTS 6
+#define LOADOUT_SLOTS 10
+#define PRESET_SLOTS 3

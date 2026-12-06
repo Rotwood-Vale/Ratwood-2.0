@@ -16,10 +16,35 @@
 	return ..()
 
 /datum/crafting_recipe/roguetown/structure/handcart
-	name = "handcart"
+	name = "wooden handcart"
 	result = /obj/structure/handcart
 	reqs = list(/obj/item/grown/log/tree/small = 3,
 				/obj/item/rope = 1)
+
+/datum/crafting_recipe/roguetown/structure/handcart/bronze
+	name = "bronze handcart"
+	result = /obj/structure/handcart/bronze
+	reqs = list(/obj/item/natural/wood/plank = 3,
+				/obj/item/ingot/bronze = 4,
+				/obj/item/roguegear/bronze = 2)
+	skillcraft = /datum/skill/craft/engineering
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/handcart/iron
+	name = "iron handcart"
+	result = /obj/structure/handcart/iron
+	reqs = list(/obj/item/natural/wood/plank = 3,
+				/obj/item/ingot/iron = 2)
+	skillcraft = /datum/skill/craft/engineering
+	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/structure/handcart/steel
+	name = "steel handcart"
+	result = /obj/structure/handcart/steel
+	reqs = list(/obj/item/natural/wood/plank = 5,
+				/obj/item/ingot/steel = 5)
+	skillcraft = /datum/skill/craft/engineering
+	craftdiff = 4
 
 /datum/crafting_recipe/roguetown/structure/noose
 	name = "noose"
@@ -663,6 +688,22 @@
 				/obj/item/natural/stone = 2)
 	verbage_simple = "build"
 	verbage = "builds"
+
+/datum/crafting_recipe/roguetown/structure/wooden_spit
+	name = "wooden spit"
+	result = /obj/machinery/light/rogue/hearth/wooden_spit
+	reqs = list(/obj/item/grown/log/tree/stick = 2)
+	structurecraft = /obj/machinery/light/rogue/campfire
+	ignoredensity = TRUE
+	verbage_simple = "set up"
+	verbage = "sets up"
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/wooden_spit/TurfCheck(mob/user, turf/T)
+	for(var/obj/machinery/light/rogue/campfire/fire in T)
+		if(fire.can_support_spit)
+			return TRUE
+	return FALSE
 
 /datum/crafting_recipe/roguetown/structure/cookpit
 	name = "hearth"

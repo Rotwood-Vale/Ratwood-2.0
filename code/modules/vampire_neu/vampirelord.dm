@@ -6,7 +6,7 @@
 	generation = GENERATION_METHUSELAH
 	show_in_antagpanel = TRUE
 	antag_hud_type = ANTAG_HUD_VAMPIRE
-	antag_hud_name = "vamplord"
+	antag_hud_name = "vamp_lord_ancient_hud"
 	confess_lines = list(
 		"I AM ANCIENT!",
 		"I AM THE LAND!",
@@ -17,6 +17,10 @@
 
 /datum/antagonist/vampire/lord/get_antag_cap_weight()
 	return 3
+
+// The ancient lord keeps its own icon whether or not it leads a clan
+/datum/antagonist/vampire/lord/get_hud_icon()
+	return "vamp_lord_ancient_hud"
 
 /datum/antagonist/vampire/lord/on_gain()
 	. = ..()
@@ -32,7 +36,7 @@
 	var/mob/living/carbon/human/H = owner.current
 	H.equipOutfit(/datum/outfit/job/vamplord)
 	H.set_patron(/datum/patron/inhumen/zizo)
-	H.verbs |= /mob/living/carbon/human/proc/demand_submission
+	add_verb(H, /mob/living/carbon/human/proc/demand_submission)
 	H.adjust_maxbloodpool(3000)
 	H.adjust_bloodpool(3000)
 	for(var/S in MOBSTATS)
@@ -72,7 +76,7 @@
 // NEW VERBS
 /mob/living/carbon/human/proc/demand_submission()
 	set name = "Demand Submission"
-	set category = "VAMPIRE"
+	set category = "RoleUnique.Vampire"
 	if(SSmapping.retainer.king_submitted)
 		to_chat(src, span_warning("I am already the Master of [SSmapping.current_map.map_name]."))
 		return
@@ -96,7 +100,7 @@
 
 /mob/living/carbon/human/proc/punish_spawn()
 	set name = "Punish Minion"
-	set category = "VAMPIRE"
+	set category = "RoleUnique.Vampire"
 
 	if(!clan_position)
 		to_chat(src, span_warning("You have no subordinates to punish."))
@@ -148,7 +152,6 @@
 	sewrepair = FALSE
 	armor = ARMOR_VAMP
 	max_integrity = ARMOR_INT_LEG_ANTAG
-	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	blocksound = PLATEHIT
 	drop_sound = 'sound/foley/dropsound/armor_drop.ogg'
 	anvilrepair = /datum/skill/craft/armorsmithing
@@ -182,7 +185,6 @@
 	body_parts_covered = COVERAGE_TORSO
 	body_parts_inherent = FULL_BODY
 	armor_class = ARMOR_CLASS_HEAVY
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PEEL, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
 	armor = ARMOR_VAMP
 	max_integrity = ARMOR_INT_CHEST_PLATE_ANTAG
 	resistance_flags = FIRE_PROOF | ACID_PROOF
@@ -196,7 +198,6 @@
 	icon_state = "vplate"
 	item_state = "vplate"
 	armor = ARMOR_VAMP
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PEEL, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
 	nodismemsleeves = TRUE
 	max_integrity = ARMOR_INT_CHEST_PLATE_ANTAG
 	allowed_sex = list(MALE, FEMALE)
@@ -213,7 +214,6 @@
 	body_parts_inherent = FULL_BODY
 	icon_state = "vboots"
 	item_state = "vboots"
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PEEL, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
 	max_integrity = ARMOR_INT_LEG_ANTAG
 	color = null
 	blocksound = PLATEHIT
@@ -225,7 +225,6 @@
 	icon_state = "vhelmet"
 	max_integrity = ARMOR_INT_HELMET_ANTAG
 	body_parts_inherent = FULL_BODY
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PEEL, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
 	block2add = FOV_BEHIND
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	var/active_item = FALSE
@@ -252,7 +251,6 @@
 	armor = ARMOR_VAMP
 	body_parts_inherent = FULL_BODY
 	max_integrity = ARMOR_INT_SIDE_ANTAG
-	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PEEL, BCLASS_PIERCE, BCLASS_CHOP, BCLASS_LASHING, BCLASS_STAB)
 
 /obj/structure/vampire/necromanticbook // Used to summon undead to attack town/defend manor.
 	name = "Tome of Souls"

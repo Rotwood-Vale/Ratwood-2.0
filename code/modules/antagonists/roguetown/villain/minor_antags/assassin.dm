@@ -52,14 +52,14 @@
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
 	set name = "Remember Targets"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(!mind)
 		return
 	mind.recall_targets(src)
 
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!get_bleed_rate())
@@ -114,8 +114,8 @@
 	if(!user)
 		return
 	var/mob/living/carbon/human/H = user
-	H.verbs |= /mob/living/carbon/human/proc/who_targets
-	H.verbs |= /mob/living/carbon/human/proc/draw_graggar_sigil
+	add_verb(H, /mob/living/carbon/human/proc/who_targets)
+	add_verb(H, /mob/living/carbon/human/proc/draw_graggar_sigil)
 
 /datum/antagonist/assassin/roundend_report()
 	var/traitorwin = FALSE

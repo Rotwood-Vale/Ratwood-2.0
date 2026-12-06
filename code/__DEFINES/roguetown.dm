@@ -18,13 +18,6 @@
 #define COVERAGE_NASAL			( HEAD | HAIR | NOSE )
 #define COVERAGE_SKULL			( HEAD | HAIR )
 
-#define COVERAGE_VEST			( CHEST | VITALS )
-#define COVERAGE_SHIRT			( CHEST | VITALS | ARMS )
-#define COVERAGE_TORSO			( CHEST | GROIN | VITALS )
-#define COVERAGE_ALL_BUT_ARMS	( CHEST | GROIN | VITALS | LEGS )
-#define COVERAGE_ALL_BUT_LEGS	( CHEST | GROIN | VITALS | ARMS )
-#define COVERAGE_FULL			( CHEST | GROIN | VITALS | LEGS | ARMS )
-
 #define COVERAGE_PANTS			( GROIN | LEGS )
 #define COVERAGE_FULL_LEG		( LEGS | FEET )
 
@@ -134,6 +127,77 @@ Balloon Alert / Floating Text defines
 	/datum/species/harpy,\
 	/datum/species/arachnid,\
 )
+#define ALL_BUT_BLOODLESS list(\
+	/datum/species/human/northern,\
+	/datum/species/human/halfelf,\
+	/datum/species/elf/dark,\
+	/datum/species/elf/wood,\
+	/datum/species/dwarf/mountain,\
+	/datum/species/tieberian,\
+	/datum/species/aasimar,\
+	/datum/species/lizardfolk,\
+	/datum/species/lupian,\
+	/datum/species/tabaxi,\
+	/datum/species/vulpkanin,\
+	/datum/species/akula,\
+	/datum/species/moth,\
+	/datum/species/dracon,\
+	/datum/species/anthromorph,\
+	/datum/species/anthromorphsmall,\
+	/datum/species/demihuman,\
+	/datum/species/halforc,\
+	/datum/species/kobold,\
+	/datum/species/goblinp,\
+	/datum/species/dullahan,\
+	/datum/species/lamia,\
+	/datum/species/dwarf/gnome,\
+	/datum/species/harpy,\
+	/datum/species/arachnid\
+)
+
+#define ALL_BUT_BLOODLESS_DWARF list(\
+	/datum/species/human/northern,\
+	/datum/species/human/halfelf,\
+	/datum/species/elf/dark,\
+	/datum/species/elf/wood,\
+	/datum/species/tieberian,\
+	/datum/species/aasimar,\
+	/datum/species/lizardfolk,\
+	/datum/species/lupian,\
+	/datum/species/tabaxi,\
+	/datum/species/vulpkanin,\
+	/datum/species/akula,\
+	/datum/species/moth,\
+	/datum/species/dracon,\
+	/datum/species/anthromorph,\
+	/datum/species/demihuman,\
+	/datum/species/halforc,\
+	/datum/species/harpy,\
+	/datum/species/dullahan,\
+	/datum/species/lamia,\
+	/datum/species/arachnid,\
+)
+
+// This mostly exists due to sprite limitations involved in hammerholdian armor, and also to blacklist races that already have their own culturally-relevant mercenary class.
+#define RACES_HAMMERHOLD list(\
+	/datum/species/human/northern,\
+	/datum/species/human/halfelf,\
+	/datum/species/aasimar,\
+	/datum/species/lizardfolk,\
+	/datum/species/vulpkanin,\
+	/datum/species/akula,\
+	/datum/species/anthromorph,\
+	/datum/species/goblinp,\
+	/datum/species/dwarf/gnome,\
+	/datum/species/dwarf/mountain,\
+	/datum/species/demihuman,\
+	/datum/species/halforc,\
+	/datum/species/harpy,\
+	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
+)
+
+
 #define RACES_ALL_KINDS list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE)	//Truely no restrictions
 
 #define ACCEPTED_RACES list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE)	//Allows all races except dallahun
@@ -257,6 +321,8 @@ Balloon Alert / Floating Text defines
 
 #define ALL_GRONNIC_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha, /datum/patron/divine/abyssor, /datum/patron/divine/dendor)
 
+#define ALL_ATGERVI_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha, /datum/patron/divine/abyssor, /datum/patron/divine/dendor) //No functional difference outside of avoiding confusion on regional lore.
+
 #define ALL_INHUMEN_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha)
 
 #define NON_PSYDON_PATRONS list(/datum/patron/divine/astrata, /datum/patron/divine/noc, /datum/patron/divine/dendor, /datum/patron/divine/abyssor, /datum/patron/divine/ravox, /datum/patron/divine/necra, /datum/patron/divine/xylix, /datum/patron/divine/pestra, /datum/patron/divine/malum, /datum/patron/divine/eora, /datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha)	//For lord/heir usage
@@ -299,7 +365,6 @@ Balloon Alert / Floating Text defines
 
 GLOBAL_LIST_INIT(lockhashes, list())
 GLOBAL_LIST_INIT(lockids, list())
-GLOBAL_LIST_EMPTY(credits_icons)
 GLOBAL_LIST_EMPTY(indexed)
 GLOBAL_LIST_EMPTY(cursedsamples)
 GLOBAL_LIST_EMPTY(accused)
@@ -455,6 +520,13 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define TRIUMPH_CAT_MISC "MISC!"
 #define TRIUMPH_CAT_ACTIVE_DATUMS "ACTIVE"
 
+// Triumph sinks: things players spend triumphs on, tallied per wipe season for the admin Triumphs panel.
+// To track a new sink, add a define, add it to TRIUMPH_SINK_SOURCES, and call SStriumphs.record_triumph_sink() where it's spent.
+#define TRIUMPH_SINK_MASSIVE_PINTLE "Massive pintle"
+#define TRIUMPH_SINK_SOURCES list(\
+	TRIUMPH_SINK_MASSIVE_PINTLE,\
+	)
+
 #define ARMOR_CLASS_NONE 0
 #define ARMOR_CLASS_LIGHT 1
 #define ARMOR_CLASS_MEDIUM 2
@@ -502,3 +574,23 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define SOCIAL_RANK_MINOR_NOBLE 4
 #define SOCIAL_RANK_NOBLE 5
 #define SOCIAL_RANK_ROYAL 6
+#define CTAG_WAPPRENTICE	"CTAG_WAPPRENTICE"	// Mage Apprentice Classes - Handles Mage Apprentices class selector
+#define CTAG_ORTHODOXIST	"CAT_ORTHODOXIST"	// For Orthodoxist subclasses
+#define CTAG_MERCPARTY_WARMAGE "CAT_MERCPARTY_WARMAGE"	// battle casters
+
+#define ORIGIN_OTAVA "Otava"
+#define ORIGIN_ZYBANTINE "Zybantine"
+#define ORIGIN_NALEDI "Naledi"
+#define ORIGIN_FERENTIA "Ferentia"
+#define ORIGIN_UNDERDARK "The Underdark"
+#define ORIGIN_HAMMERHOLD "Hammerhold"
+#define ORIGIN_GRENZELHOFT "Grenzelhoft"
+#define ORIGIN_AVAR "Avar"
+#define ORIGIN_GRONN "Gronn"
+#define ORIGIN_ETRUSCA "Etrusca"
+#define ORIGIN_KAZENGUN "Kazengun"
+
+//Armor material categories
+#define ARMOR_MAT_PLATE 1
+#define ARMOR_MAT_LEATHER 2
+#define ARMOR_MAT_CHAINMAIL 3

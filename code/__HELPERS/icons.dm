@@ -1411,6 +1411,19 @@ GLOBAL_LIST_INIT(freon_color_matrix, list("#2E5E69", "#60A2A8", "#A1AFB1", rgb(0
 		GLOB.icon_dimensions[icon_path] = list("width" = my_icon.Width(), "height" = my_icon.Height())
 	return GLOB.icon_dimensions[icon_path]
 
+/// Returns a list containing the width and height of an icon file, without using rustg for pure function calls
+/proc/get_icon_dimensions_pure(icon_path)
+	// Icons can be a real file(), a rsc backed file(), a dynamic rsc (dyn.rsc) reference (known as a cache reference in byond docs), or an /icon which is pointing to one of those.
+	// Runtime generated dynamic icons are an unbounded concept cache identity wise, the same icon can exist millions of ways and holding them in a list as a key can lead to unbounded memory usage if called often by consumers.
+	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
+	if (!isfile(icon_path) || !length("[icon_path]"))
+		var/icon/my_icon = icon(icon_path)
+		return list("width" = my_icon.Width(), "height" = my_icon.Height())
+	if (isnull(GLOB.icon_dimensions[icon_path]))
+		var/icon/my_icon = icon(icon_path)
+		GLOB.icon_dimensions[icon_path] = list("width" = my_icon.Width(), "height" = my_icon.Height())
+	return GLOB.icon_dimensions[icon_path]
+
 /proc/ma2html(mutable_appearance/appearance, mob/viewer, extra_classes = "")
 	if(isatom(appearance))
 		var/atom/atom = appearance
@@ -1479,7 +1492,7 @@ GLOBAL_LIST_INIT(freon_color_matrix, list("#2E5E69", "#60A2A8", "#A1AFB1", rgb(0
 	return FALSE
 
 /// Makes a client temporarily aware of an appearance via and invisible vis contents object.
-/mob/proc/send_appearance(mutable_appearance/appearance) as /atom/movable/screen
+/mob/proc/send_appearance(mutable_appearance/appearance, duration = 5 SECONDS) as /atom/movable/screen
 	RETURN_TYPE(/atom/movable/screen)
 	if(!hud_used || isnull(appearance))
 		return
@@ -1488,7 +1501,8 @@ GLOBAL_LIST_INIT(freon_color_matrix, list("#2E5E69", "#60A2A8", "#A1AFB1", rgb(0
 	container.appearance = appearance
 
 	hud_used.vis_holder.vis_contents += container
-	addtimer(CALLBACK(src, PROC_REF(remove_appearance), container), 5 SECONDS)
+	if(duration)
+		addtimer(CALLBACK(src, PROC_REF(remove_appearance), container), duration)
 
 	return container
 

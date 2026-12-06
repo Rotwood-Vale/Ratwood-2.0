@@ -14,7 +14,7 @@
 
 /datum/verbs/menu/Settings/verb/setup_character()
 	set name = "Character Preferences"
-	set category = "Options"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.current_tab = 1
@@ -23,7 +23,7 @@
 
 /client/verb/setup_character()
 	set name = "Character Preferences"
-	set category = "Options"
+	set category = "Preferences.Options"
 	set desc = ""
 	if(prefs)
 		usr.client.prefs.current_tab = 1
@@ -31,7 +31,7 @@
 
 /client/verb/toggle_options_menu()
 	set name = "Toggles"
-	set category = "Options"
+	set category = "Preferences.Options"
 	set desc = ""
 
 	if(!prefs)
@@ -44,7 +44,7 @@
 
 /client/verb/keybindings_menu()
 	set name = "Keybindings"
-	set category = "Options"
+	set category = "Preferences.Options"
 	set desc = ""
 
 	if(!prefs)
@@ -101,6 +101,17 @@
 		list("id" = "nsfw_examine", "label" = "Always Show NSFW Examine", "enabled" = !!owner.prefs.nsfw_examine_always, "desc" = "Always display NSFW examine info, even when clothed."),
 	)
 
+	var/plain_note = owner.prefs.gallery_plain ? "off while Plain Gallery is on" : null
+	var/list/gallery_entries = list(
+		list("id" = "gallery_plain", "label" = "Plain Gallery", "enabled" = !!owner.prefs.gallery_plain, "desc" = "The I Hate Whimsy toggle or the My Poor Computer toggle. Shows only the artwork and basic navigation: no cards, frames, backdrops, gallery animations, sounds or candle flicker. Your appearance and effects settings are kept for when you turn it off."),
+		list("id" = "gallery_backdrop", "label" = "Gallery Backdrop", "enabled" = !!owner.prefs.gallery_backdrop, "desc" = "Show the backdrop each character's owner chose behind the art card in the examine Image Gallery. Turn it off if the gallery stutters.", "override_note" = plain_note),
+		list("id" = "gallery_card_deal", "label" = "Art Card Deal", "enabled" = !!owner.prefs.gallery_card_deal, "desc" = "Deal the art cards in like a hand of cards in the examine Image Gallery. Turned off, they fade instead.", "override_note" = plain_note),
+		list("id" = "gallery_image_sounds", "label" = "Art Card Sounds", "enabled" = !!owner.prefs.gallery_image_sounds, "desc" = "Play a sound when changing art cards in the examine Image Gallery.", "override_note" = plain_note),
+		list("id" = "gallery_image_tilt", "label" = "Art Card Tilt", "enabled" = !!owner.prefs.gallery_image_tilt, "desc" = "Lean the art card toward your mouse in the examine Image Gallery.", "override_note" = plain_note),
+		list("id" = "gallery_candle_flicker", "label" = "Candle Flicker", "enabled" = !!owner.prefs.gallery_candle_flicker, "desc" = "Make the candle glow flicker while your mouse moves over the examine Image Gallery, and anything in its backdrop blink now and then.", "override_note" = plain_note),
+		list("id" = "gallery_easter_eggs", "label" = "Easter Eggs", "enabled" = !!owner.prefs.gallery_easter_eggs, "desc" = "A few surprises hidden in the Image Gallery. Your other gallery settings stay as they are.", "override_note" = plain_note),
+	)
+
 	var/list/visual_entries = list(
 		list("id" = "screen_shake", "label" = "Screen Shake", "enabled" = !!owner.prefs.shake, "desc" = "Enable camera shake during impactful events."),
 		list("id" = "no_redflash", "label" = "Anti-Eyestrain Mode", "enabled" = !!owner.prefs.no_redflash, "desc" = "Disables red & white overlays flashing on screen from pain or other events."),
@@ -115,6 +126,7 @@
 
 	var/list/gameplay_entries = list(
 		list("id" = "autoconsume", "label" = "AutoConsume", "enabled" = !!owner.prefs.autoconsume, "desc" = "Repeat consume/feed interactions automatically."),
+		list("id" = "autoblooddrink", "label" = "Auto Blood Drinking", "enabled" = !!owner.prefs.autoblooddrink, "desc" = "Automatically repeat blood drinking."),
 		list("id" = "autowoodcut", "label" = "AutoWoodcut", "enabled" = !!owner.prefs.autowoodcut, "desc" = "Automatically continue chopping a tree after the first swing."),
 		list("id" = "autopicking", "label" = "AutoPicking", "enabled" = !!owner.prefs.autopicking, "desc" = "Automatically continue mining after clicking or bumping a rock wall with a pickaxe in hand."),
 		list("id" = "show_rolls", "label" = "Show Rolls", "enabled" = !!owner.prefs.showrolls, "desc" = "Show combat and check roll details in chat."),
@@ -133,17 +145,17 @@
 
 	var/list/audio_entries = list(
 		list("id" = "lobby_music", "label" = "Lobby Music", "enabled" = !!(owner.prefs.toggles & SOUND_LOBBY), "desc" = "Play music while in the lobby."),
-		list("id" = "hear_instruments", "label" = "Hear Instruments", "enabled" = !!(owner.prefs.toggles & SOUND_INSTRUMENTS), "desc" = "Hear bard instruments, jukeboxes, and boomboxes."),
 	)
 
 	var/list/content_entries = list(
-		list("id" = "animal_emotes", "label" = "Animal Noise Emotes", "enabled" = !!(!owner.prefs.mute_animal_emotes), "desc" = "Play animal emote sound effects."),
+		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allow extreme ERP content categories."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
+		list("id" = "oviposition", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition, "desc" = "Others can lay eggs inside you! Also allows you to see egg-bellies."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
 		list("id" = "sensitive_branding", "label" = "Enable Sensitive Branding", "enabled" = !!owner.prefs.sensitive_brands, "desc" = "Allow others to brand your genital & breast organs (if present)."),
@@ -151,12 +163,15 @@
 		list("id" = "pits", "label" = "Enable Armpit Hair Descriptors", "enabled" = !!owner.prefs.pits, "desc" = "See armpit hair descriptors on examining someone with exposed underarms (if present)."),
 		list("id" = "descriptor_color", "label" = "Enable Colored Descriptors", "enabled" = !!owner.prefs.descriptor_color, "desc" = "Color genital descriptors based on arousal and body hair descriptors based on hair color."),
 		list("id" = "cursed_collars", "label" = "Enable Cursed Collars", "enabled" = !!owner.prefs.cursed_collarable, "desc" = "Allow others to equip a cursed collar on you."),
+		list("id" = "milkable", "label" = "Enable Breast Milking", "enabled" = !!owner.prefs.milkable, "desc" = "Allow other players to milk your breasts if lactating. You can still milk yourself when disabled. Only applies to clicking chest with a reagent container, NOT lactation during sex actions."),
+		list("id" = "manticore_tail_messages", "label" = "Tailmaws", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 	)
 
 	data["categories"] = list(
 		list("name" = "Character", "entries" = character_entries),
 		list("name" = "Graphics", "entries" = graphics_entries, "selects" = graphics_selects),
 		list("name" = "Visuals", "entries" = visual_entries),
+		list("name" = "Character Gallery", "entries" = gallery_entries),
 		list("name" = "Gameplay", "entries" = gameplay_entries),
 		list("name" = "Audio", "entries" = audio_entries),
 		list("name" = "Content", "entries" = content_entries),
@@ -193,6 +208,20 @@
 				owner.toggle_topexamine()
 			if("mouseover_role")
 				owner.toggle_mouseover_role()
+			if("gallery_plain")
+				owner.toggle_gallery_plain()
+			if("gallery_backdrop")
+				owner.toggle_gallery_backdrop()
+			if("gallery_card_deal")
+				owner.toggle_gallery_card_deal()
+			if("gallery_image_sounds")
+				owner.toggle_gallery_image_sounds()
+			if("gallery_image_tilt")
+				owner.toggle_gallery_image_tilt()
+			if("gallery_candle_flicker")
+				owner.toggle_gallery_candle_flicker()
+			if("gallery_easter_eggs")
+				owner.toggle_gallery_easter_eggs()
 			if("nsfw_examine")
 				owner.nsfw_examine_always()
 			if("examine_blocks")
@@ -209,6 +238,8 @@
 				owner.toggle_xptext()
 			if("autoconsume")
 				owner.autoconsume()
+			if("autoblooddrink")
+				owner.toggle_autoblooddrink()
 			if("autowoodcut")
 				owner.toggle_autowoodcut()
 			if("autopicking")
@@ -235,15 +266,8 @@
 				owner.toggle_roleplay_ads()
 			if("lobby_music")
 				owner.toggle_lobby_music()
-			if("hear_instruments")
-				owner.prefs.toggles ^= SOUND_INSTRUMENTS
-				owner.prefs.save_preferences()
-				for(var/datum/looping_sound/persistent_loop in GLOB.persistent_sound_loops)
-					owner.update_persistent_sound_loop(persistent_loop)
-				owner.update_sounds()
-				owner.sync_instrument_audio_toggle()
-			if("animal_emotes")
-				owner.mute_animal_emotes()
+			if("anthro_noises")
+				owner.mute_anthro_noises()
 			if("erp_panel")
 				owner.toggle_ERP()
 			if("erp_visuals")
@@ -256,6 +280,8 @@
 				owner.toggle_extreme_ERP()
 			if("edging")
 				owner.toggle_edging()
+			if("oviposition")
+				owner.toggle_oviposition()
 			if("free_use_default")
 				owner.toggle_free_use_default()
 			if("facial_branding")
@@ -270,6 +296,10 @@
 				owner.toggle_descriptor_color()
 			if("cursed_collars")
 				owner.toggle_cursed_collars()
+			if("milkable")
+				owner.toggle_milkable()
+			if("manticore_tail_messages")
+				owner.toggle_manticore_tail_messages_pref()
 			if("voting_popup")
 				owner.toggle_voting_popup()
 		SStgui.update_uis(src)
@@ -290,7 +320,6 @@
 
 /client/verb/toggle_fullscreen()
 	set name = "ToggleFullscreen"
-	set category = "Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -299,7 +328,6 @@
 		toggle_fullscreeny(prefs.toggles & TOGGLE_FULLSCREEN)
 
 /client/verb/toggle_screenshake()
-	set category = "Options"
 	set name = "Toggle Screen Shake"
 	set hidden = 1
 	if(prefs)
@@ -311,7 +339,6 @@
 			to_chat(src, "Screen shake disabled.")
 
 /client/verb/toggle_redflash()
-	set category = "Options"
 	set name = "Toggle Anti-Eyestrain"
 	set hidden = 1
 	if(prefs)
@@ -324,7 +351,6 @@
 	mob.update_redflash_pref(prefs.no_redflash)
 
 /client/verb/masked_examine()
-	set category = "Options"
 	set name = "Toggle Masked Examine"
 	set hidden = 1
 	if(prefs)
@@ -336,7 +362,6 @@
 			to_chat(src, "Your character information will no longer be viewable when masked.")
 
 /client/verb/toggle_topexamine()
-	set category = "Options"
 	set name = "Toggle Top Examine"
 	set hidden = 1
 	if(prefs)
@@ -345,7 +370,6 @@
 		to_chat(src, "Main examine text will now be shown at the [prefs.top_examine ? "top" : "bottom"] of the examine block.")
 
 /client/verb/toggle_mouseover_role()
-	set category = "Options"
 	set name = "Toggle Mouseover Role"
 	set hidden = 1
 	if(prefs)
@@ -356,8 +380,84 @@
 		else
 			to_chat(src, "Role text will no longer be shown under player mouseover names.")
 
+/client/verb/toggle_gallery_plain()
+	set name = "Toggle Plain Gallery"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_plain = !prefs.gallery_plain
+		prefs.save_preferences()
+		if(prefs.gallery_plain)
+			to_chat(src, "The Image Gallery will show only artwork and basic navigation the next time you open it, with no cards, frames, backdrops, gallery animations or sounds.")
+		else
+			to_chat(src, "The Image Gallery will follow your other gallery settings the next time you open it.")
+
+/client/verb/toggle_gallery_backdrop()
+	set name = "Toggle Gallery Backdrop"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_backdrop = !prefs.gallery_backdrop
+		prefs.save_preferences()
+		if(prefs.gallery_backdrop)
+			to_chat(src, "Gallery backdrops enabled.")
+		else
+			to_chat(src, "Gallery backdrops disabled.")
+
+/client/verb/toggle_gallery_card_deal()
+	set name = "Toggle Art Card Deal"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_card_deal = !prefs.gallery_card_deal
+		prefs.save_preferences()
+		if(prefs.gallery_card_deal)
+			to_chat(src, "Art cards will now be dealt in.")
+		else
+			to_chat(src, "Art cards will now fade in.")
+
+/client/verb/toggle_gallery_image_sounds()
+	set name = "Toggle Art Card Sounds"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_image_sounds = !prefs.gallery_image_sounds
+		prefs.save_preferences()
+		if(prefs.gallery_image_sounds)
+			to_chat(src, "Art card sounds enabled.")
+		else
+			to_chat(src, "Art card sounds disabled.")
+
+/client/verb/toggle_gallery_image_tilt()
+	set name = "Toggle Art Card Tilt"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_image_tilt = !prefs.gallery_image_tilt
+		prefs.save_preferences()
+		if(prefs.gallery_image_tilt)
+			to_chat(src, "Art card tilt enabled.")
+		else
+			to_chat(src, "Art card tilt disabled.")
+
+/client/verb/toggle_gallery_candle_flicker()
+	set name = "Toggle Gallery Candle Flicker"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_candle_flicker = !prefs.gallery_candle_flicker
+		prefs.save_preferences()
+		if(prefs.gallery_candle_flicker)
+			to_chat(src, "Gallery candle flicker enabled.")
+		else
+			to_chat(src, "Gallery candle flicker disabled.")
+
+/client/verb/toggle_gallery_easter_eggs()
+	set name = "Toggle Gallery Easter Eggs"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_easter_eggs = !prefs.gallery_easter_eggs
+		prefs.save_preferences()
+		if(prefs.gallery_easter_eggs)
+			to_chat(src, "Gallery easter eggs enabled.")
+		else
+			to_chat(src, "Gallery easter eggs disabled.")
+
 /client/verb/nsfw_examine_always()
-	set category = "Options"
 	set name = "Toggle NSFW Examine"
 	set hidden = 1
 	if(prefs)
@@ -368,20 +468,18 @@
 		else
 			to_chat(src, "Your character NSFW information will only be visible when nude.")
 
-/client/verb/mute_animal_emotes()
-	set category = "Options"
-	set name = "Toggle Animal Noise Emotes"
+/client/verb/mute_anthro_noises()
+	set name = "Toggle Anthro Noise Emotes"
 	set hidden = 1
 	if(prefs)
-		prefs.mute_animal_emotes = !prefs.mute_animal_emotes
+		prefs.mute_anthro_noises = !prefs.mute_anthro_noises
 		prefs.save_preferences()
-		if(prefs.mute_animal_emotes)
-			to_chat(src, "You can no longer hear animal sound emotes.")
+		if(prefs.mute_anthro_noises)
+			to_chat(src, "You can no longer hear anthro noise emotes.")
 		else
-			to_chat(src, "You will now hear animal sound emotes.")
+			to_chat(src, "You will now hear anthro noise emotes.")
 
 /client/verb/autoconsume()
-	set category = "Options"
 	set name = "Toggle AutoConsume"
 	set hidden = 1
 	if(prefs)
@@ -392,8 +490,18 @@
 		else
 			to_chat(src, "You will no longer try to repeatedly consume/feed food/drinks")
 
+/client/verb/toggle_autoblooddrink()
+	set name = "Toggle Auto Blood Drinking"
+	set hidden = 1
+	if(prefs)
+		prefs.autoblooddrink = !prefs.autoblooddrink
+		prefs.save_preferences()
+		if(prefs.autoblooddrink)
+			to_chat(src, "You will now automatically repeat blood drinking from a grabbed limb.")
+		else
+			to_chat(src, "You will no longer automatically repeat blood drinking.")
+
 /client/verb/toggle_autowoodcut()
-	set category = "Options"
 	set name = "Toggle AutoWoodcut"
 	set hidden = 1
 	if(prefs)
@@ -405,7 +513,6 @@
 			to_chat(src, "You will no longer automatically continue chopping trees.")
 
 /client/verb/toggle_autopicking()
-	set category = "Options"
 	set name = "Toggle AutoPicking"
 	set hidden = 1
 	if(prefs)
@@ -417,7 +524,6 @@
 			to_chat(src, "You will no longer automatically continue mining rock walls.")
 
 /client/verb/toggle_hide_unavailable_emotes()
-	set category = "Options"
 	set name = "Toggle Hide Unavailable Noises"
 	set hidden = 1
 	if(prefs)
@@ -432,7 +538,6 @@
 			to_chat(src, "Unavailable noise verbs are now visible.")
 
 /client/verb/toggle_ERP() // Alters if other people can use the ERP panel ON you.
-	set category = "Options"
 	set name = "Toggle ERP Panel"
 	set hidden = 1
 	if(prefs)
@@ -444,7 +549,6 @@
 			to_chat(src, "Others can't touch you.")
 
 /client/verb/toggle_ERP_visuals()
-	set category = "Options"
 	set name = "Toggle ERP Visual Effects"
 	set hidden = 1
 	if(prefs)
@@ -459,7 +563,6 @@
 				H.sexcon.update_pink_screen()
 
 /client/verb/toggle_Chastity() // Alters whether the user can see or interact with any content related to chastity devices, including the devices themselves, actions that target them, and messages related to them. This is intended for users who want to avoid accidentally encountering this content, but still want to be able to use the game without missing out on unrelated features.
-	set category = "Options"
 	set name = "Toggle Chastity Content"
 	set hidden = 1
 	if(prefs)
@@ -473,7 +576,6 @@
 			to_chat(src, "Chastity content disabled.")
 
 /client/verb/toggle_Chastity_Hardmode()
-	set category = "Options"
 	set name = "Toggle Permanent Binding"
 	set hidden = 1
 	
@@ -542,7 +644,6 @@
 		message_admins("[key_name_admin(src)] disabled permanent chastity binding by reciting the humiliation prayer.")
 
 /client/verb/toggle_extreme_ERP()// toggles gore, ryona, and other extreme content in the ERP panel. This is separate from the regular ERP toggle for users who want to avoid just the extreme content but are okay with milder stuff.
-	set category = "Options"
 	set name = "Toggle Extreme ERP Content"
 	set hidden = 1
 	if(prefs)
@@ -556,7 +657,6 @@
 			to_chat(src, "Extreme ERP content disabled in the ERP panel.")
 
 /client/verb/toggle_facial_brands()
-	set category = "Options"
 	set name = "Toggle Facial Branding"
 	set hidden = 1
 	if(prefs)
@@ -568,7 +668,6 @@
 			to_chat(src, "Your head area can no longer be branded by others.")
 
 /client/verb/toggle_sensitive_brands()
-	set category = "Options"
 	set name = "Toggle Sensitive Branding"
 	set hidden = 1
 	if(prefs)
@@ -580,7 +679,6 @@
 			to_chat(src, "Your genital and breast organs can no longer be branded by others.")
 
 /client/verb/toggle_pubes()
-	set category = "Options"
 	set name = "Toggle Pubic Hair Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -592,7 +690,6 @@
 			to_chat(src, "You will no longer see pubic hair descriptions when examining exposed players.")
 
 /client/verb/toggle_pits()
-	set category = "Options"
 	set name = "Toggle Armpit Hair Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -604,7 +701,6 @@
 			to_chat(src, "You will no longer see armpit hair descriptors when examining players.")
 
 /client/verb/toggle_descriptor_color()
-	set category = "Options"
 	set name = "Toggle Colored Descriptors"
 	set hidden = 1
 	if(prefs)
@@ -615,8 +711,18 @@
 		else
 			to_chat(src, "Genital and body hair descriptor colors are no longer visible.")
 
+/client/verb/toggle_oviposition()
+	set name = "Toggle Oviposition Content"
+	set hidden = 1
+	if(prefs)
+		prefs.oviposition = !prefs.oviposition
+		prefs.save_preferences()
+		if(prefs.oviposition)
+			to_chat(src, "Oviposition content enabled.")
+		else
+			to_chat(src, "Oviposition content disabled.")
+
 /client/verb/toggle_edging() // Toggles edging content in the ERP panel, for psydonites who clearly can't ENDURE.
-	set category = "Options"
 	set name = "Toggle Edging Content"
 	set hidden = 1
 	if(prefs)
@@ -628,7 +734,6 @@
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
 /client/verb/toggle_free_use_default()
-	set category = "Options"
 	set name = "Toggle Free Use Default"
 	set hidden = 1
 	if(prefs)
@@ -640,7 +745,6 @@
 			to_chat(src, "You will no longer start with Free Use enabled by default.")
 
 /client/verb/toggle_voting_popup()
-	set category = "Options"
 	set name = "Toggle Voting Popup"
 	set hidden = 1
 	if(!prefs)
@@ -655,7 +759,6 @@
 
 	
 /client/verb/toggle_cursed_collars() // Toggles cursed collars. Will drop existing collars if toggled off while wearing one
-	set category = "Options"
 	set name = "Toggle Cursed Collars"
 	set hidden = 1
 	if(!prefs)
@@ -674,8 +777,28 @@
 		return
 	collar.dropped(human_user)
 
+/client/verb/toggle_milkable() // toggles being milked by players clicking the chest with a container to milk player breasts
+	set name = "Toggle Breast Milking"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.milkable = !prefs.milkable
+	prefs.save_preferences()
+	if(prefs.milkable)
+		to_chat(src, "You can now be milked by other players.")
+		return
+	to_chat(src, "Other players can no longer milk you.")
+
+/client/verb/toggle_manticore_tail_messages_pref()
+	set name = "Toggle Tailmaws"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.manticore_tail_messages = !prefs.manticore_tail_messages
+	prefs.save_preferences()
+	to_chat(src, "You will [prefs.manticore_tail_messages ? "now" : "no longer"] see tailmaw content.")
+
 /client/verb/toggle_compliance_notifs() // The messages need to be on-by-default while this is in its early stages.
-	set category = "Options"
 	set name = "Toggle Compliance Notifs"
 	set hidden = 1
 	if(prefs)
@@ -687,7 +810,6 @@
 			to_chat(src, "You will no longer be notified in chat when toggling Compliance Mode.")
 
 /client/verb/toggle_skillcap_notifs()
-	set category = "Options"
 	set name = "Toggle Skillcap Notifs"
 	set hidden = 1
 	if(prefs)
@@ -699,7 +821,6 @@
 			to_chat(src, "You will no longer be notified in chat when hitting your character's experience cap in a skill.")
 
 /client/verb/toggle_examine_blocks()
-	set category = "Options"
 	set name = "Toggle Examine Blocks"
 	set hidden = 1
 	if(prefs)
@@ -711,7 +832,6 @@
 			to_chat(src, "You will now see examined items in boxes.")
 
 /client/verb/toggle_wildshape_name()
-	set category = "Options"
 	set name = "Toggle Wildshape Name"
 	set hidden = 1
 	if(prefs)
@@ -723,7 +843,6 @@
 			to_chat(src, "You will hide your character's name when wildshaping as a Druid and appear solely as your animal form.")
 
 /client/verb/toggle_autopunctuation()
-	set category = "Options"
 	set name = "Toggle Autopunctuation"
 	set hidden = 1
 	if(prefs)
@@ -735,7 +854,6 @@
 			to_chat(src, "Your messages will now be automatically punctuated.")
 
 /client/verb/toggle_language_fonts()
-	set category = "Options"
 	set name = "Toggle Language Fonts"
 	set hidden = 1
 	if(prefs)
@@ -747,7 +865,6 @@
 			to_chat(src, "You will now see languages in their stylized fonts.")
 
 /client/verb/toggle_language_icon()
-	set category = "Options"
 	set name = "Toggle Language Icon"
 	set hidden = 1
 	if(prefs)
@@ -760,7 +877,6 @@
 
 /client/verb/toggle_lobby_music()
 	set name = "Toggle Lobby Music"
-	set category = "Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -776,7 +892,6 @@
 
 /client/verb/toggle_roleplay_ads()
 	set name = "Roleplay Ads (Toggle)"
-	set category = "OOC"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -789,14 +904,14 @@
 
 /client/verb/stop_sounds_rogue()
 	set name = "StopSounds"
-	set category = "Options"
+	set category = "Preferences.Audio"
 	set desc = ""
 	if(mob)
 		SEND_SOUND(mob, sound(null))
+	tgui_panel?.stop_music()
 
 /client/verb/cmode_strip()
 	set name = "Combat Mode Stripping"
-	set category = "Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -806,7 +921,6 @@
 
 /client/verb/vocal_barks()
 	set name = "Hear Vocal Barks"
-	set category = "Options"
 	set desc = ""
 	set hidden = 1
 	if(prefs)
@@ -815,7 +929,6 @@
 	to_chat(src, "You will [prefs.hear_barks ? "" : "not "]hear vocal barks.")
 
 /client/verb/toggle_xptext() // Whether the user can see the balloon XP pop ups.
-	set category = "Options"
 	set name = "Toggle XP Text"
 	set hidden = 1
 	if(prefs)
@@ -823,8 +936,15 @@
 		prefs.save_preferences()
 	to_chat(src, "You will[prefs.floating_text_toggles & XP_TEXT ? "" : " not"] see XP pop ups.")
 
+/client/verb/toggle_hitzonetext() // Whether the user can see a text popup for where they got hit.
+	set category = "Preferences.Options"
+	set name = "Toggle Hitzone Text"
+	if(prefs)
+		prefs.floating_text_toggles ^= HITZONE_TEXT
+		prefs.save_preferences()
+	to_chat(src, "You will[prefs.floating_text_toggles & HITZONE_TEXT ? "" : " not"] see floating text for where you were hit.")
+
 /client/verb/toggle_floatingtext() // Whether the user can see the balloon pop ups at all.
-	set category = "Options"
 	set name = "Toggle Floating Text"
 	set hidden = 1
 	if(prefs)
@@ -834,7 +954,6 @@
 
 /client/verb/toggle_deadchat() // Whether the user can see DSAY or not.
 	set name = "Show/Hide Deadchat"
-	set category = "Options"
 	set desc ="Toggles seeing deadchat"
 	set hidden = 1
 
@@ -852,7 +971,7 @@
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_ears)()
 	set name = "Show/Hide GhostEars"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_GHOSTEARS
@@ -864,7 +983,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_ears)(
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_sight)()
 	set name = "Show/Hide GhostSight"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_GHOSTSIGHT
@@ -876,7 +995,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_sight)
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_whispers)()
 	set name = "Show/Hide GhostWhispers"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_GHOSTWHISPER
@@ -888,7 +1007,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_whispe
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_radio)()
 	set name = "Show/Hide GhostRadio"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_GHOSTRADIO
@@ -900,7 +1019,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_radio)
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_pda)()
 	set name = "Show/Hide GhostPDA"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_GHOSTPDA
@@ -916,7 +1035,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox, toggle_ghost_pda)()
 //please be aware that the following two verbs have inverted stat output, so that "Toggle Deathrattle|1" still means you activated it
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox/Events, toggle_deathrattle)()
 	set name = "Toggle Deathrattle"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= DISABLE_DEATHRATTLE
@@ -928,7 +1047,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox/Events, toggle_death
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox/Events, toggle_arrivalrattle)()
 	set name = "Toggle Arrivalrattle"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= DISABLE_ARRIVALRATTLE
@@ -940,7 +1059,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost/chatterbox/Events, toggle_arriv
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost, togglemidroundantag)()
 	set name = "Toggle Midround Antagonist"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= MIDROUND_ANTAG
@@ -952,7 +1071,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Ghost, togglemidroundantag)()
 /*
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggletitlemusic)()
 	set name = "LobbyMusic"
-	set category = "Options"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= SOUND_LOBBY
@@ -971,7 +1090,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggletitlemusic)()
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, togglemidis)()
 	set name = "Hear/Silence Midis"
-	set category = "Preferences"
+	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= SOUND_MIDI
@@ -989,27 +1108,9 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, togglemidis)()
 	return C.prefs.toggles & SOUND_MIDI
 
 
-TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_instruments)()
-	set name = "Hear/Silence Instruments"
-	set category = "Preferences"
-	set desc = ""
-	set hidden = 1
-	usr.client.prefs.toggles ^= SOUND_INSTRUMENTS
-	usr.client.prefs.save_preferences()
-	usr.client.update_sounds()
-	usr.client.sync_instrument_audio_toggle()
-	if(usr.client.prefs.toggles & SOUND_INSTRUMENTS)
-		to_chat(usr, "You will now hear people playing musical instruments.")
-	else
-		to_chat(usr, "You will no longer hear musical instruments.")
-	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Instruments", "[usr.client.prefs.toggles & SOUND_INSTRUMENTS ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-/datum/verbs/menu/Settings/Sound/toggle_instruments/Get_checked(client/C)
-	return C.prefs.toggles & SOUND_INSTRUMENTS
-
-
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, Toggle_Soundscape)()
 	set name = "Hear/Silence Ambience"
-	set category = "Preferences"
+	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= SOUND_AMBIENCE
@@ -1026,7 +1127,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, Toggle_Soundscape)()
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_ship_ambience)()
 	set name = "Hear/Silence Ship Ambience"
-	set category = "Preferences"
+	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= SOUND_SHIP_AMBIENCE
@@ -1043,7 +1144,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_ship_ambience)()
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_announcement_sound)()
 	set name = "Hear/Silence Announcements"
-	set category = "Preferences"
+	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.toggles ^= SOUND_ANNOUNCEMENTS
@@ -1056,7 +1157,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_announcement_sound)()
 
 /datum/verbs/menu/Settings/Sound/verb/stop_client_sounds()
 	set name = "Stop Sounds"
-	set category = "Options"
+	set category = "Preferences.Audio"
 	set desc = ""
 	SEND_SOUND(usr, sound(null))
 	var/client/C = usr.client
@@ -1067,7 +1168,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_announcement_sound)()
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings, listen_ooc)()
 	set name = "Show/Hide OOC"
-	set category = "Preferences"
+	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_OOC
@@ -1079,7 +1180,7 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings, listen_ooc)()
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings, listen_bank_card)()
 	set name = "Show/Hide Income Updates"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.chat_toggles ^= CHAT_BANKCARD
@@ -1138,7 +1239,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/verb/pick_ghost_customization()
 	set name = "Ghost Customization"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1156,7 +1257,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/verb/pick_ghost_others()
 	set name = "Ghosts of Others"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1177,7 +1278,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/verb/toggle_intent_style()
 	set name = "Toggle Intent Selection Style"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1189,7 +1290,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/verb/toggle_ghost_hud_pref()
 	set name = "Toggle Ghost HUD"
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1204,7 +1305,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/verb/toggle_inquisition() // warning: unexpected inquisition
 	set name = "Toggle Inquisitiveness"
 	set desc = ""
-	set category = "Preferences"
+	set category = "Preferences.Options"
 	set hidden = 1
 	if(!holder)
 		return
@@ -1219,7 +1320,6 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 //Admin Preferences
 /client/proc/toggleadminhelpsound()
 	set name = "Hear/Silence Adminhelps"
-	set category = "Prefs - Admin"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1231,7 +1331,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggledeathalarmsound()
 	set name = "Hear/Silence Death Alarms"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(!holder)
 		return
@@ -1242,7 +1342,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggleannouncelogin()
 	set name = "Do/Don't Announce Login"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(!holder)
 		return
@@ -1253,7 +1353,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_hear_radio()
 	set name = "Show/Hide Radio Chatter"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1265,7 +1365,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggleprayers()
 	set name = "Show/Hide Prayers"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(!holder)
 		return
@@ -1276,7 +1376,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_prayer_sound()
 	set name = "Toggle Prayer Sounds"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(!holder)
 		return
@@ -1287,7 +1387,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/colorasay()
 	set name = "Set Asay Color"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(!holder)
 		return
@@ -1304,7 +1404,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/resetasaycolor()
 	set name = "Reset your Admin Say Color"
 	set desc = ""
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	if(!holder)
 		return
 	if(!CONFIG_GET(flag/allow_admin_asaycolor))
@@ -1314,7 +1414,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	prefs.save_preferences()
 
 /client/proc/hearallasghost()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "HearAllAsAdmin"
 	if(!holder)
 		return
@@ -1330,7 +1430,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 		to_chat(src, span_info("I will hear like a mortal."))
 
 /client/proc/hearglobalLOOC()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "Show/Hide Global LOOC"
 	if(!holder)
 		return
@@ -1344,7 +1444,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 		to_chat(src, span_info("I will now only hear LOOC chatter around me."))
 
 /client/proc/togglespawnmessages()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "Show/Hide Spawn Logs"
 	if(!holder)
 		return
@@ -1353,3 +1453,38 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	prefs.admin_chat_toggles ^= CHAT_ADMINSPAWN
 	prefs.save_preferences()
 	to_chat(src, "You will [prefs.admin_chat_toggles & CHAT_ADMINSPAWN ? "see" : "not see any"] spawn logs.")
+
+/client/proc/toggle_split_admin_tabs()
+	set category = "Admin.Preferences"
+	set name = "Toggle Split Admin Tabs"
+	if(!holder)
+		return
+	if(!prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_SPLIT_TABS
+	prefs.save_preferences()
+	statbrowser_split_tabs = !!(prefs.admin_chat_toggles & ADMIN_SPLIT_TABS)
+	stat_panel.send_message("update_split_admin_tabs", statbrowser_split_tabs)
+	to_chat(src, "Admin verb sections will [statbrowser_split_tabs ? "now get their own tabs" : "now share the Admin tab"].")
+
+/client/proc/toggle_fast_mc_refresh()
+	set category = "Admin.Preferences"
+	set name = "Toggle Fast MC Refresh"
+	if(!holder)
+		return
+	if(!prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_FAST_MC_REFRESH
+	prefs.save_preferences()
+	to_chat(src, "The MC tab will now refresh [prefs.admin_chat_toggles & ADMIN_FAST_MC_REFRESH ? "every 0.4 seconds" : "every 2 seconds"].")
+
+/client/verb/full_examine()
+	set category = "Preferences.Options"
+	set name = "Toggle Full Examine"
+	if(prefs)
+		prefs.full_examine = !prefs.full_examine
+		prefs.save_preferences()
+		if(prefs.full_examine)
+			to_chat(src, "Examines will be fully shown.")
+		else
+			to_chat(src, "Examines will have some information behind dropdowns.")

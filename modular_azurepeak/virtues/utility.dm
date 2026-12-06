@@ -14,6 +14,13 @@
 			REMOVE_TRAIT(recipient, TRAIT_BEAUTIFUL, TRAIT_VIRTUE)
 		REMOVE_TRAIT(recipient, TRAIT_UNSEEMLY, TRAIT_VIRTUE)
 
+/datum/virtue/utility/amphibian
+	name = "Amphibian"
+	desc = "By some quirk of biology I am able to breathe in water as easily as air."
+	added_traits = list(TRAIT_WATERBREATHING, TRAIT_WATERLOVING)
+	added_skills = list(list(/datum/skill/misc/swimming, 2, 4))
+	incompatible_traits = list(TRAIT_WATERBREATHING, TRAIT_WATERLOVING)
+
 /datum/virtue/utility/deadened
 	name = "Deadened"
 	desc = "Some terrible incident colours my past, and now, I feel nothing."
@@ -24,42 +31,6 @@
 	desc = "Years of skulking about have left my steps quiet, and my hunched gait quicker."
 	added_traits = list(TRAIT_LIGHT_STEP)
 	added_skills = list(list(/datum/skill/misc/sneaking, 3, 6))
-
-/datum/virtue/utility/resident
-	name = "Resident"
-	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
-	added_traits = list(TRAIT_RESIDENT)
-
-/datum/virtue/utility/resident/apply_to_human(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/assigned_role = recipient.mind.assigned_role
-	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
-		return
-
-	sync_towner_knowledge(recipient)
-	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
-
-/datum/virtue/utility/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
-	if(!towner_job)
-		return
-
-	for(var/X in towner_job.peopleknowme)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.person_knows_me(MF)
-
-	for(var/X in towner_job.peopleiknow)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.i_know_person(MF)
 
 /datum/virtue/utility/failed_squire
 	name = "Failed Squire"
@@ -80,58 +51,63 @@
 /datum/virtue/utility/linguist
 	name = "Intellectual"
 	desc = "I've spent my life surrounded by various books or sophisticated foreigners, be it through travel or other fortunes beset on my life. I've picked up several tongues and wits, and keep a journal closeby. I can tell people's exact prowess."
-	custom_text = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. +1 INT."
+	custom_text = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining."
 	added_traits = list(TRAIT_INTELLECTUAL)
 	added_skills = list(list(/datum/skill/misc/reading, 3, 6))
 	added_stashed_items = list(
 		"Quill" = /obj/item/natural/feather,
 		"Scroll #1" = /obj/item/paper/scroll,
 		"Scroll #2" = /obj/item/paper/scroll,
-		"Book Crafting Kit" = /obj/item/book_crafting_kit
+		"Book Crafting Kit" = /obj/item/book_crafting_kit,
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft
 	)
+
+/datum/virtue/utility/linguist
+	configurable = TRUE
+	var/list/languages = list()
+
+/datum/virtue/utility/linguist/config_summary()
+	var/list/names = list()
+	for(var/datum/language/L as anything in languages)
+		names += initial(L.name)
+	if(!length(names))
+		return "<b>Languages</b>: None chosen"
+	return "<b>Languages</b>: [names.Join(", ")]"
+
+/datum/virtue/utility/linguist/save_config()
+	return list("languages" = languages)
+
+/datum/virtue/utility/linguist/load_config(list/data)
+	languages = list()
+	if(!islist(data) || !islist(data["languages"]))
+		return
+	for(var/language in data["languages"])
+		var/language_path = string_to_typepath(language)
+		if(ispath(language_path, /datum/language) && !(language_path in languages) && length(languages) < 3)
+			languages += language_path
+
+/datum/virtue/utility/linguist/configure(mob/user)
+	var/datum/preferences/prefs = user.client?.prefs
+	if(!prefs)
+		return
+	var/list/chosen = list()
+	for(var/i in 1 to 3)
+		var/list/choices = prefs.get_language_choices()
+		choices -= "None"
+		for(var/language_name in choices.Copy())
+			if(choices[language_name] in chosen)
+				choices -= language_name
+		var/choice = tgui_input_list(user, "Choose language [i] of 3:", "Intellectual", choices)
+		if(!choice)
+			return
+		chosen += choices[choice]
+	languages = chosen
 
 /datum/virtue/utility/linguist/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.change_stat(STATKEY_INT, 1)
-	addtimer(CALLBACK(src, PROC_REF(linguist_apply), recipient), 50)
-
-/datum/virtue/utility/linguist/proc/linguist_apply(mob/living/carbon/human/recipient)
-	var/static/list/selectable_languages = list(
-		/datum/language/elvish,
-		/datum/language/dwarvish,
-		/datum/language/orcish,
-		/datum/language/hellspeak,
-		/datum/language/draconic,
-		/datum/language/celestial,
-		/datum/language/grenzelhoftian,
-		/datum/language/canilunzt,
-		/datum/language/kazengunese,
-		/datum/language/otavan,
-		/datum/language/etruscan,
-		/datum/language/gronnic,
-		/datum/language/hammerholdian,
-		/datum/language/aavnic,
-		/datum/language/abyssal,
-		/datum/language/merar
-	)
-
-	var/list/choices = list()
-	for(var/language_type in selectable_languages)
-		if(recipient.has_language(language_type))
-			continue
-		var/datum/language/a_language = new language_type()
-		choices[a_language.name] = language_type
-
-	if(length(choices))	//If this isn't true then we have no new languages learn -- we probably picked archivist
-		var/lang_count = 3
-		var/count = lang_count
-		for(var/i in 1 to lang_count)
-			var/chosen_language = input(recipient, "Choose your extra spoken language.", "VIRTUE: [count] LEFT") as null|anything in choices
-			if(chosen_language)
-				var/language_type = choices[chosen_language]
-				recipient.grant_language(language_type)
-				choices -= chosen_language
-				to_chat(recipient, span_info("I recall my knowledge of [chosen_language]..."))
-				count--
+	for(var/language in languages)
+		recipient.grant_language(language)
 
 /datum/virtue/utility/deathless
 	name = "Deathless"
@@ -167,7 +143,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 /datum/virtue/utility/performer
 	name = "Performer"
@@ -236,47 +212,20 @@
 	added_traits = list(TRAIT_SLEUTH)
 	custom_text = "- Upon right clicking a track, you will Mark the person who made them <i>(Expert skill required, not exclusive to this Virtue)</i>.\n- Further tracks found will be automatically highlighted as theirs, along with the person themselves, if they are not sneaking or invisible at the time.\n- Reduces the cooldown for tracking, allows track examining right away, and movement no longer cancels tracking.\n- As a bonus, you'll be able to read people's noble gossip regardless of <i>your</i> noble status."
 
-/datum/virtue/utility/bronzearm_r
-	name = "Bronze Arm (R)"
-	desc = "Through connections or wealth, my arm had been replaced by one of bronze and gears, that can grip and hold onto things. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Right arm with a prosthetic Bronze one. Incompatible with Wood Arm (R) vice"
-	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
-	incompatible_vices = list(/datum/charflaw/limbloss/arm_r)
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_l)
-
-/datum/virtue/utility/bronzearm_r/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_R_ARM)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	if(recipient.charflaw)
-		if(recipient.charflaw.type == /datum/charflaw/limbloss/arm_r)
-			to_chat(recipient, span_info("In my foolishness I believed a sharlatan who wished to trade in my wooden arm for one of bronze. It fell apart. Now I've no arm at all."))
-		else
-			var/obj/item/bodypart/r_arm/prosthetic/bronzeright/L = new()
-			L.attach_limb(recipient)
-
-/datum/virtue/utility/bronzearm_l
-	name = "Bronze Arm (L)"
-	desc = "Through connections or wealth, my arm had been replaced by one of bronze and gears, that can grip and hold onto things. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Left arm with a prosthetic Bronze one. Incompatible with Wood Arm (L) vice"
-	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
-	incompatible_vices = list(/datum/charflaw/limbloss/arm_l)
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_r)
-
-/datum/virtue/utility/bronzearm_l/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_L_ARM)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	if(recipient.charflaw)
-		if(recipient.charflaw.type == /datum/charflaw/limbloss/arm_l)
-			to_chat(recipient, span_info("In my foolishness I believed a sharlatan who wished to trade in my wooden arm for one of bronze. It fell apart. Now I've no arm at all."))
-		else
-			var/obj/item/bodypart/l_arm/prosthetic/bronzeleft/L = new()
-			L.attach_limb(recipient)
+/datum/virtue/utility/bronzegolem
+	name = "Bronze Golem (-10 TRI)"
+	desc = "Through wealth, misfortune, or experimentation, all four of my limbs have been replaced with bronze. I am part man, part machine."
+	triumph_cost = 10
+	added_skills = list(list(/datum/skill/craft/engineering, 2, 6))
+	fitted_prosthetics = list(
+		/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted,
+		/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted
+	)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r, /datum/charflaw/limbloss/arm_l, /datum/charflaw/limbloss/leg_r, /datum/charflaw/limbloss/leg_l)
+	incompatible_quirks = list(/datum/quirk/bronzearm_r, /datum/quirk/bronzearm_l, /datum/quirk/bronzeleg_r, /datum/quirk/bronzeleg_l)
+	custom_text = "Replaces both arms and both legs with bronze prosthetics.\n- Grants +2 Engineering.\n- They feel no pain and cannot bleed, but they do not heal on their own, can jam, and can be twisted off if unarmored.\n- Anyone can repair them with a hammer, slowly without Engineering.\n- Does not apply to constructs, dolls, oozes, risen skeletons, harpies, or bodies with a tail in place of legs."
 
 /datum/virtue/utility/woodwalker
 	name = "Woodwalker"
@@ -292,12 +241,6 @@
 	name = "Mountable"
 	desc = "You have trained or been trained into a suitable mount. People may ride you as they would a saiga."
 	added_traits = list(TRAIT_PONYGIRL_RIDEABLE)
-
-/datum/virtue/utility/tolerant
-	name = "Tolerant"
-	desc = "Whether fostered through travel or care, you just don't see an issue with certain folks."
-	custom_text = "Prevents you from experiencing negative stress events when looking at select species."
-	added_traits = list(TRAIT_TOLERANT)
 
 // Apprentice-level virtues - provide broad skill sets without traits or items
 // Max skill level is Apprentice (level 2), allowing varied work without full progression

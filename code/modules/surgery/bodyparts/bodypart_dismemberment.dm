@@ -36,13 +36,13 @@
 	if(body_zone != BODY_ZONE_HEAD)
 		var/mob/living/carbon/human/victim = owner
 		var/d_type = "slash"
-		if(victim.run_armor_check(zone_precise, d_type, damage = damage))
+		if(victim.run_armor_check(zone_precise, d_type, armor_penetration = PEN_NONE, damage = damage))
 			to_chat(victim, span_warning("My armour just saved me from losing my [C.get_bodypart(body_zone).name]!"))
 			return FALSE
 
 	if(C.status_flags & GODMODE)
 		return FALSE
-	if(HAS_TRAIT(C, TRAIT_NODISMEMBER))
+	if(HAS_TRAIT(C, TRAIT_NODISMEMBER) && !two_stage_death)
 		return FALSE
 	if(user)
 		if(zone_precise in list(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_HAND))
@@ -55,11 +55,6 @@
 		C.visible_message(span_danger("Critical resistance! [C]'s [src.name] hangs on by a thread!</span>"))
 		return FALSE
 
-	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
-	if(affecting && dismember_wound && !isooze(C)) //OV EDIT - Oozes don't get wounds left behind when bits fall off
-		affecting.add_wound(dismember_wound)
-	else if(affecting && dismember_wound && isooze(C))
-		C.visible_message(span_danger("[C]'s wound closes rapidly to stem the flow of plasm."))
 	playsound(C, pick(dismemsound), 50, FALSE, -1)
 
 	var/stress2give = /datum/stressevent/viewdismember
@@ -92,9 +87,18 @@
 				return
 		else
 			// we're greviously wounded OR we don't give a shit about two-stage death (guillotines, npcs, etc)
+			if(HAS_TRAIT(C, TRAIT_NODISMEMBER))
+				return FALSE
 			C.visible_message(span_danger("<B>[C] is [pick("BRUTALLY","VIOLENTLY","BLOODILY","MESSILY")] DECAPITATED!</B>"))
 	else
 		C.visible_message(span_danger("<B>The [src.name] is [pick("torn off", "sundered", "severed", "separated", "unsewn")]!</B>"))
+
+	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
+	if(affecting && dismember_wound && !isooze(C)) //OV EDIT - Oozes don't get wounds left behind when bits fall off
+		affecting.add_wound(dismember_wound)
+	else if(affecting && dismember_wound && isooze(C))
+		C.visible_message(span_danger("[C]'s wound closes rapidly to stem the flow of plasm."))
+
 	//past the two stage decapitation returns, so a first stage neck sever is not logged as a limb loss;
 	//the casterless branch is player-only or NPC mobs eating a body would spam it
 	if(user)
@@ -102,13 +106,15 @@
 	else if(C.client || C.mind)
 		C.log_message("has lost their [src.name] to dismemberment", LOG_ATTACK, color = LOG_COLOR_SEVERE)
 
-	if(body_zone != BODY_ZONE_HEAD) // Sorry pal, no protagonist moment if it's your head flying off. Your ride ends here, mutie.
-		INVOKE_ASYNC(C, TYPE_PROC_REF(/mob/living/carbon, delimb_pain))
-	if(!(NOBLOOD in C.dna?.species?.species_traits) && !(INVISBLOOD in C.dna?.species?.species_traits)) //OV EDIT
-		add_mob_blood(C)
-	C.add_stress(/datum/stressevent/dismembered)
+	// A prosthetic coming off is neither gory nor painful.
+	if(is_organic_limb())
+		if(body_zone != BODY_ZONE_HEAD) // Sorry pal, no protagonist moment if it's your head flying off. Your ride ends here, mutie.
+			INVOKE_ASYNC(C, TYPE_PROC_REF(/mob/living/carbon, delimb_pain))
+		if(!(NOBLOOD in C.dna?.species?.species_traits) && !(INVISBLOOD in C.dna?.species?.species_traits)) //OV EDIT
+			add_mob_blood(C)
+		C.add_stress(/datum/stressevent/dismembered)
 
-	if(stress2give && C.mind) //Shouldn't be freaking out over a boglin getting their shit rocked.
+	if(stress2give && C.mind && is_organic_limb()) //Shouldn't be freaking out over a boglin getting their shit rocked.
 		for(var/mob/living/carbon/CA in hearers(world.view, C))
 			if(CA != C && !HAS_TRAIT(CA, TRAIT_BLIND) && !guillotine_execution)
 				if(stress2give == /datum/stressevent/viewdismember)
@@ -147,7 +153,7 @@
 		return TRUE
 
 	var/turf/location = C.loc
-	if(istype(location))
+	if(istype(location) && is_organic_limb())
 		C.add_splatter_floor(location)
 		C.add_splatter_wall(user, location, force = 2, spill_amount = 3) //Garunteed at least 2 tile distance of blood spattering on the walls, and up to 3 walls to splat.
 	var/direction = pick(GLOB.cardinals)
@@ -160,8 +166,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 //Admin dismember - bypasses armor checks but otherwise functions like normal dismember
@@ -185,9 +191,6 @@
 
 	// Skip critical resistance check for admin dismember
 
-	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
-	if(affecting && dismember_wound)
-		affecting.add_wound(dismember_wound)
 	playsound(C, pick(dismemsound), 50, FALSE, -1)
 
 	var/stress2give = /datum/stressevent/viewdismember
@@ -223,13 +226,19 @@
 			C.visible_message(span_danger("<B>[C] is [pick("BRUTALLY","VIOLENTLY","BLOODILY","MESSILY")] DECAPITATED!</B>"))
 	else
 		C.visible_message(span_danger("<B>The [src.name] is [pick("torn off", "sundered", "severed", "separated", "unsewn")]!</B>"))
-	if(body_zone != BODY_ZONE_HEAD)
-		C.delimb_pain()
-	if(!(NOBLOOD in C.dna?.species?.species_traits))
-		add_mob_blood(C)
-	C.add_stress(/datum/stressevent/dismembered)
 
-	if(stress2give && C.mind) //Shouldn't be freaking out over a boglin getting their shit rocked.
+	var/obj/item/bodypart/affecting = C.get_bodypart(BODY_ZONE_CHEST)
+	if(affecting && dismember_wound)
+		affecting.add_wound(dismember_wound)
+	// A prosthetic coming off is neither gory nor painful.
+	if(is_organic_limb())
+		if(body_zone != BODY_ZONE_HEAD)
+			C.delimb_pain()
+		if(!(NOBLOOD in C.dna?.species?.species_traits))
+			add_mob_blood(C)
+		C.add_stress(/datum/stressevent/dismembered)
+
+	if(stress2give && C.mind && is_organic_limb()) //Shouldn't be freaking out over a boglin getting their shit rocked.
 		for(var/mob/living/carbon/CA in hearers(world.view, C))
 			if(CA != C && !HAS_TRAIT(CA, TRAIT_BLIND) && !guillotine_execution)
 				if(stress2give == /datum/stressevent/viewdismember)
@@ -268,7 +277,7 @@
 		return TRUE
 
 	var/turf/location = C.loc
-	if(istype(location))
+	if(istype(location) && is_organic_limb())
 		C.add_splatter_floor(location)
 	var/direction = pick(GLOB.cardinals)
 	var/t_range = rand(2,max(throw_range/2, 2))
@@ -280,8 +289,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 /obj/item/bodypart/chest/dismember(dam_type = BRUTE, bclass = BCLASS_CUT, mob/living/user, zone_precise = src.body_zone, damage = 0, vorpal = FALSE)
@@ -340,7 +349,7 @@
 	if(held_index)
 		was_owner.dropItemToGround(owner.get_item_for_held_index(held_index), force = TRUE)
 		was_owner.hand_bodyparts[held_index] = null
-		was_owner.update_action_buttons_icon()
+		was_owner.update_mob_action_buttons()
 
 	if(organ_slowdown)
 		was_owner.remove_movespeed_modifier("[src.type]_slow", update = TRUE)
@@ -576,7 +585,7 @@
 			if(hand)
 				hand.update_hand_vis()
 		C.update_inv_gloves()
-		C.update_action_buttons_icon()
+		C.update_mob_action_buttons()
 
 	if(special) //non conventional limb attachment
 		//if we had an ongoing surgery to attach a new limb, we stop it.
@@ -654,6 +663,40 @@
 		C.mind.severed_head_ref = null
 
 	return ..()
+
+/obj/item/bodypart/proc/get_spell_dismemberment_chance(force, bclass, zone_precise = src.body_zone)
+	if(!can_dismember())
+		return 0
+	if(bclass != BCLASS_CUT && bclass != BCLASS_CHOP)
+		return 0
+	if(bclass == BCLASS_CHOP)
+		force *= 1.1
+	return dismemberment_chance_from_force(force, zone_precise)
+
+/obj/item/bodypart/proc/dismemberment_chance_from_force(nuforce, zone_precise = src.body_zone)
+	if(nuforce < 10)
+		return 0
+	var/total_dam = get_damage()
+	var/probability = nuforce * (total_dam / max_damage)
+	var/hard_dismember = HAS_TRAIT(src, TRAIT_HARDDISMEMBER)
+	var/easy_dismember = rotted || skeletonized || HAS_TRAIT(src, TRAIT_EASYDISMEMBER)
+	var/easy_decapitation = HAS_TRAIT(src, TRAIT_EASYDECAPITATION)
+	if(owner)
+		if(!hard_dismember)
+			hard_dismember = HAS_TRAIT(owner, TRAIT_HARDDISMEMBER)
+		if(!easy_dismember)
+			easy_dismember = HAS_TRAIT(owner, TRAIT_EASYDISMEMBER)
+		if(!easy_decapitation)
+			easy_decapitation = HAS_TRAIT(owner, TRAIT_EASYDECAPITATION)
+	if((total_dam <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD)) && !easy_dismember)
+		return 0
+	if(easy_decapitation && zone_precise == BODY_ZONE_PRECISE_NECK)
+		return probability * 1.5
+	if(hard_dismember)
+		return min(probability, 5)
+	else if(easy_dismember)
+		return probability * 1.5
+	return probability
 
 //Regenerates all limbs. Returns amount of limbs regenerated
 /mob/living/proc/regenerate_limbs(noheal, excluded_limbs)

@@ -61,7 +61,7 @@
 
 /datum/devotion/Destroy(force)
 	. = ..()
-	if (patron.type == /datum/patron/inhumen/zizo || patron.type == /datum/patron/divine/necra)
+	if (holder && istype(patron) && (patron.type == /datum/patron/inhumen/zizo || patron.type == /datum/patron/divine/necra))
 		REMOVE_TRAIT(holder, TRAIT_DEATHSIGHT, "devotion")
 	holder?.hud_used?.shutdown_bloodpool()
 	holder?.devotion = null
@@ -166,7 +166,7 @@
 						continue
 
 					var/obj/effect/proc_holder/spell/newspell = new spell_type
-					if(istype(patron, /datum/patron/divine/xylix) && newspell.miracle)
+					if(istype(patron, /datum/patron/divine/xylix) && istype(newspell, /obj/effect/proc_holder/spell) && newspell.miracle)
 						newspell.mute_allowed = TRUE
 					if(!silent)
 						to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
@@ -205,7 +205,7 @@
 		update_devotion(max_devotion, CLERIC_REQ_4, silent = TRUE)
 	else
 		update_devotion(50, 50, silent = TRUE)
-	H.verbs += list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray)
+	add_verb(H, list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray))
 
 	if(_is_learnmiracle_eligible(H))
 		var/miracle_menu_path = text2path("/obj/effect/proc_holder/spell/self/learnmiracle")
@@ -218,7 +218,7 @@
 // Debug verb
 /mob/living/carbon/human/proc/devotionchange()
 	set name = "(DEBUG)Change Devotion"
-	set category = "-Special Verbs-"
+	set category = "Admin.Special"
 
 	if(!devotion)
 		return FALSE
@@ -231,7 +231,7 @@
 
 /mob/living/carbon/human/proc/devotionreport()
 	set name = "Check Devotion"
-	set category = "Cleric"
+	set category = "RoleUnique.Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -241,7 +241,7 @@
 
 /mob/living/carbon/human/proc/clericpray()
 	set name = "Give Prayer"
-	set category = "Cleric"
+	set category = "RoleUnique.Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -274,8 +274,8 @@
 	var/datum/devotion/D = devotion
 	if(D)
 		if(length(D.granted_spells))
-			for(var/obj/effect/proc_holder/spell/S in D.granted_spells)
-				mind.RemoveSpell(S)
+			for(var/datum/granted_spell in D.granted_spells)
+				mind.RemoveSpell(granted_spell)
 		STOP_PROCESSING(SSobj, D)
 		D.patron = patron
 		D.devotion = 0
@@ -300,7 +300,7 @@
 	var/newcolor = input(src, "Choose your character's SECOND voice color:", "VIRTUE","#a0a0a0") as color|null
 	if(newcolor)
 		second_voice = sanitize_hexcolor(newcolor)
-		src.verbs -= /mob/living/carbon/human/proc/changevoice
+		remove_verb(src, /mob/living/carbon/human/proc/changevoice)
 		return TRUE
 	else
 		return FALSE
@@ -332,10 +332,73 @@
 
 /mob/living/carbon/human/proc/togglecombatawareness()
 	set name = "Toggle Combat Awareness"
-	set category = "IC"
+	set category = "RoleUnique.Virtue"
 
 	if(HAS_TRAIT(src, TRAIT_COMBAT_AWARE))
 		REMOVE_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_VIRTUE)
 	else
 		ADD_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_VIRTUE)
 	to_chat(src, "I will see [HAS_TRAIT(src, TRAIT_COMBAT_AWARE) ? "more" : "less"] combat information now.")
+
+/mob/living/carbon/human/proc/toggle_descriptors()
+	set name = "Toggle Anonymity"
+	set category = "RoleUnique.Virtue"
+
+	if(HAS_TRAIT_FROM(src, TRAIT_ANONYMOUS, GUARDED_TRAIT))
+		REMOVE_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
+	else if(!HAS_TRAIT(src, TRAIT_GUARD_RAISED))
+		to_chat(src, span_warning("I must raise my guard first."))
+		return
+	else
+		ADD_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
+	to_chat(src, "My identifying features are [HAS_TRAIT(src, TRAIT_ANONYMOUS) ? "" : "no longer "]obscured.")
+
+/mob/living/carbon/human/proc/toggle_guarded()
+	set name = "Toggle Guarded"
+	set category = "RoleUnique.Virtue"
+
+	if(HAS_TRAIT_FROM(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT))
+		REMOVE_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
+		REMOVE_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
+	else
+		ADD_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
+	to_chat(src, "I have [HAS_TRAIT(src, TRAIT_GUARD_RAISED) ? "raised" : "lowered"] my guard around others.")
+
+/mob/living/carbon/human/proc/on_guarded_gained(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
+	add_verb(src, list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors, /mob/living/carbon/human/proc/emote_ffsalute))
+
+/mob/living/carbon/human/proc/on_guarded_lost(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
+	REMOVE_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
+	remove_verb(src, list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors))
+	if(!HAS_TRAIT(src, TRAIT_XYLIX))
+		remove_verb(src, /mob/living/carbon/human/proc/emote_ffsalute)
+
+/proc/guarded_roll(chance, mob/living/subject)
+	if(!HAS_TRAIT(subject, TRAIT_GUARD_RAISED))
+		return chance
+	return clamp(round(chance + rand(-20, 20)), 0, 100)
+
+/mob/living/carbon/human/proc/get_voice_color()
+	return voicecolor_override || voice_color
+
+/mob/living/carbon/human/proc/on_anonymous_changed(datum/source)
+	SIGNAL_HANDLER
+	voicecolor_override = HAS_TRAIT(src, TRAIT_ANONYMOUS) ? "A0A0A0" : null
+
+GLOBAL_LIST_EMPTY(miracle_tiers)
+
+/proc/get_miracle_tier(miracle_type)
+	if(!length(GLOB.miracle_tiers))
+		for(var/patron_key in GLOB.patronlist)
+			var/datum/patron/patron = GLOB.patronlist[patron_key]
+			if(!islist(patron.miracles))
+				continue
+			for(var/mtype in patron.miracles)
+				var/tier = patron.miracles[mtype]
+				if(isnull(GLOB.miracle_tiers[mtype]) || tier < GLOB.miracle_tiers[mtype])
+					GLOB.miracle_tiers[mtype] = tier
+	return GLOB.miracle_tiers[miracle_type]

@@ -2,7 +2,7 @@
 PROCESSING_SUBSYSTEM_DEF(roguemachine)
 	name = "roguemachine"
 	wait = 20
-	flags = SS_NO_INIT
+	ss_flags = SS_NO_INIT
 	priority = 1
 	var/list/hermailers = list()
 	var/list/cameras = list()
@@ -24,6 +24,7 @@ PROCESSING_SUBSYSTEM_DEF(roguemachine)
 	var/obj/item/clothing/head/roguetown/crown/serpcrown/crown
 	var/obj/item/rogueweapon/sword/long/martyr/martyrweapon
 	var/obj/item/key
+	var/obj/structure/roguemachine/ministry_bureau/ministry_bureau
 
 /datum/controller/subsystem/processing/roguemachine/fire(resumed = 0)
 	. = ..()
@@ -73,7 +74,7 @@ PROCESSING_SUBSYSTEM_DEF(roguemachine)
 
 #ifdef TESTING
 /mob/living/verb/maxzcdec()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "IsInRoguetown"
 	set desc = ""
 	if(is_in_roguetown(src))

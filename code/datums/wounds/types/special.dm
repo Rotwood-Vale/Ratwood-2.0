@@ -319,7 +319,7 @@
 	bleed_rate = 25 // equivalent to carotid artery tear
 	sewn_bleed_rate = 0.5
 	can_sew = TRUE
-	can_cauterize = FALSE
+	can_cauterize = TRUE
 	var/immunity_time = 12 SECONDS // how long the wound actively prevents further dismemberment attempts for
 
 /datum/wound/grievous/on_bodypart_gain(obj/item/bodypart/affected)
@@ -328,7 +328,8 @@
 	// this skips the mortal check and just kills you outright. we also give a short window of dismemberment immunity to increase the chances that the zerg pulls back
 	if (affected && affected.two_stage_death && !affected.grievously_wounded)
 		affected.grievously_wounded = TRUE
-		affected.owner?.death()
+		if(!HAS_TRAIT(affected.owner, TRAIT_NODEATH))
+			affected.owner?.death()
 		bodypart_owner?.dismemberable = FALSE
 		addtimer(CALLBACK(src, PROC_REF(reset_dismemberment_immunity)), immunity_time)
 		playsound(affected?.owner, 'sound/combat/dismemberment/grievous-behead.ogg', 250, FALSE, -1)
@@ -501,7 +502,7 @@
 	)
 	to_chat(affected, span_userdanger(pick(goodbye)))
 	affected.apply_status_effect(/datum/status_effect/debuff/devitalised)
-	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 		affected.death()
 
 /datum/wound/sunder/head
@@ -531,7 +532,7 @@
 		"OH, SHIT!"\
 	)
 	to_chat(affected, span_userdanger(pick(goodbye)))
-	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 		affected.death()
 
 //Burn wounds. A sideclass of lashing, basically.
@@ -665,7 +666,7 @@
 	if(C.bodytemperature <= BODYTEMP_NORMAL_MAX)
 		if(!cure_timer)
 			to_chat(C, span_notice("The heat begins to slowly fade from my body..."))
-			cure_timer = addtimer(CALLBACK(src, PROC_REF(cure_heatstroke)), 2 MINUTES)
+			cure_timer = addtimer(CALLBACK(src, PROC_REF(cure_heatstroke)), 2 MINUTES, TIMER_STOPPABLE)
 
 	// If overheating again, cancel cure timer
 	else

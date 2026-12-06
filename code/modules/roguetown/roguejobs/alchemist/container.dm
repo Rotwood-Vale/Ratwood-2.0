@@ -48,6 +48,9 @@
 /obj/item/reagent_containers/glass/bottle/rogue/strongstampoison
 	list_reagents = list(/datum/reagent/strongstampoison = 15)
 
+/obj/item/reagent_containers/glass/bottle/alchemical/deaditerot
+	list_reagents = list(/datum/reagent/deaditerot = 1)
+
 /obj/item/reagent_containers/glass/bottle/alchemical/strpot
 	list_reagents = list(/datum/reagent/buff/strength = 30)
 
@@ -259,11 +262,11 @@
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 50)
 	desc = "A bottle with the City of Norwandine cork-seal. A red ale brewed to perfection in the lands of Hammerhold."
 
-/obj/item/reagent_containers/glass/bottle/rogue/beer/gronnmead
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead
 	name = "Bottle of Shieldmaiden Mead"
 	icon = 'icons/obj/alcohol.dmi'
 	icon_state = "red_wine"
-	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 50)
+	list_reagents = list(/datum/reagent/consumable/ethanol/hammerholdmead = 50)
 	desc = "A bottle with a Shieldmaiden Berewrey cork-seal. A deep red honey-wine, refined with the red berries native to Gronns highlands."
 
 /obj/item/reagent_containers/glass/bottle/rogue/beer/avarmead
@@ -368,8 +371,8 @@
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 75)
 	desc = "A clay bottle with the City of Norwandine cork-seal. A red ale brewed to perfection in the lands of Hammerhold."
 
-/obj/item/reagent_containers/glass/bottle/claybottle/gronnmead
-	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 75)
+/obj/item/reagent_containers/glass/bottle/claybottle/hammerholdmead
+	list_reagents = list(/datum/reagent/consumable/ethanol/hammerholdmead = 75)
 	desc = "A clay bottle with a Shieldmaiden Berewrey cork-seal. A deep red honey-wine, refined with the red berries native to Gronns highlands."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/whitewine

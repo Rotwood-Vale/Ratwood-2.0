@@ -12,9 +12,12 @@ GLOBAL_PROTECT(admin_verbs_default)
 	/client/proc/hearallasghost,
 	/client/proc/hearglobalLOOC,
 	/client/proc/togglespawnmessages,
+	/client/proc/toggle_split_admin_tabs,
+	/client/proc/toggle_fast_mc_refresh,
 	/client/proc/toggle_aghost_invis,
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,
+	/client/proc/set_admin_ghost_name,
 	/client/proc/admin_ghost,
 	/client/proc/admin_move_oasis,
 	/datum/admins/proc/start_vote,
@@ -38,10 +41,10 @@ GLOBAL_PROTECT(admin_verbs_default)
 	/client/proc/cmd_admin_say,
 	/client/proc/deadmin,				/*destroys our own admin datum so we can play as a regular player*/
 	/client/proc/set_context_menu_enabled,
-	/client/proc/delete_player_book,
-	/client/proc/amend_player_book,
+	/client/proc/manage_books,
+	/client/proc/manage_paintings,
+	/client/proc/archive_bans,
 	/client/proc/enable_browser_debug,
-	/client/proc/pull_book_file_names,
 	/client/proc/admin_spread_effect,
 	/client/proc/open_bounty_menu,
 	/client/proc/remove_bounty,
@@ -56,8 +59,10 @@ GLOBAL_PROTECT(admin_verbs_admin)
 /world/proc/AVerbsAdmin()
 	return list(
 	/client/proc/adjusttriumph,
+	/client/proc/triumphs_panel,
 	/client/proc/end_party,
 	/client/proc/cmd_admin_say,			/*admin-only ooc chat*/
+	/client/proc/cmd_loud_admin_say,
 	/client/proc/toggle_lobby_ooc,
 	/client/proc/hide_verbs,			/*hides all our adminverbs*/
 	/client/proc/hide_most_verbs,		/*hides all our hideable adminverbs*/
@@ -68,6 +73,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/reload_whitelist,
 	/client/proc/reestablish_db_connection, /*reattempt a connection to the database*/
 	/client/proc/cmd_admin_pm_context,	/*right-click adminPM interface*/
+	/client/proc/view_forensics,		/*right-click list of who opened, locked, picked or broke an object*/
 	/client/proc/cmd_admin_pm_panel,		/*admin-pm list*/
 	/client/proc/stop_sounds,
 	/client/proc/mark_datum_mapview,
@@ -86,6 +92,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/toggle_aghost_invis, /* lets us choose whether our in-game mob goes visible when we aghost (off by default) */
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,
+	/client/proc/set_admin_ghost_name,
 	/client/proc/admin_ghost,			/*allows us to ghost/reenter body at will*/
 	/client/proc/hearallasghost,
 	/client/proc/toggle_view_range,		/*changes how far we can see*/
@@ -124,6 +131,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/datum/admins/proc/wake_view,
 	/datum/admins/proc/extend_round,
 	/client/proc/open_fax_panel,
+	/client/proc/disconnected_players_panel,
 	)
 GLOBAL_LIST_INIT(admin_verbs_ban, list(
 	/client/proc/unban_panel,
@@ -200,6 +208,10 @@ GLOBAL_PROTECT(admin_verbs_debug)
 	return list(
 	/client/proc/debug_variables,		/*allows us to -see- the variables of any instance in the game. +VAREDIT needed to modify*/
 	/client/proc/check_timer_sources,
+	/client/proc/check_sound_tokens,
+	/client/proc/check_sound_area,
+	/client/proc/point_ambience_mode,
+	/client/proc/point_ambience_server,
 	/client/proc/restart_controller,
 	/client/proc/cmd_admin_list_open_jobs,
 	/client/proc/Debug2,
@@ -208,6 +220,7 @@ GLOBAL_PROTECT(admin_verbs_debug)
 	/client/proc/cmd_debug_del_all,
 	/client/proc/cmd_controller_view_ui,
 	/client/proc/restart_controller,
+	/client/proc/debug_statpanel,
 	/client/proc/enable_debug_verbs,
 	/client/proc/callproc,
 	/client/proc/callproc_datum,
@@ -317,36 +330,36 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		control_freak = CONTROL_FREAK_SKIN | CONTROL_FREAK_MACROS
 
 		var/rights = holder.rank.rights
-		verbs += GLOB.admin_verbs_default
+		add_verb(src, GLOB.admin_verbs_default)
 		if(rights & R_BUILD)
-			verbs += /client/proc/togglebuildmodeself
+			add_verb(src, /client/proc/togglebuildmodeself)
 		if(rights & R_ADMIN)
-			verbs += GLOB.admin_verbs_admin
+			add_verb(src, GLOB.admin_verbs_admin)
 		if(rights & R_BAN)
-			verbs += GLOB.admin_verbs_ban
+			add_verb(src, GLOB.admin_verbs_ban)
 		if(rights & R_FUN)
-			verbs += GLOB.admin_verbs_fun
+			add_verb(src, GLOB.admin_verbs_fun)
 		if(rights & R_SERVER)
-			verbs += GLOB.admin_verbs_server
+			add_verb(src, GLOB.admin_verbs_server)
 		if(rights & R_DEBUG)
-			verbs += GLOB.admin_verbs_debug
+			add_verb(src, GLOB.admin_verbs_debug)
 		if(rights & R_POSSESS)
-			verbs += GLOB.admin_verbs_possess
+			add_verb(src, GLOB.admin_verbs_possess)
 		if(rights & R_PERMISSIONS)
-			verbs += GLOB.admin_verbs_permissions
+			add_verb(src, GLOB.admin_verbs_permissions)
 		if(rights & R_STEALTH)
-			verbs += /client/proc/stealth
+			add_verb(src, /client/proc/stealth)
 		if(rights & R_ADMIN)
-			verbs += GLOB.admin_verbs_poll
+			add_verb(src, GLOB.admin_verbs_poll)
 		if(rights & R_SOUND)
-			verbs += GLOB.admin_verbs_sounds
+			add_verb(src, GLOB.admin_verbs_sounds)
 			if(CONFIG_GET(string/invoke_youtubedl))
-				verbs += /client/proc/play_web_sound
+				add_verb(src, /client/proc/play_web_sound)
 		if(rights & R_SPAWN)
-			verbs += GLOB.admin_verbs_spawn
+			add_verb(src, GLOB.admin_verbs_spawn)
 
 /client/proc/remove_admin_verbs()
-	verbs.Remove(
+	remove_verb(src, list(
 		GLOB.admin_verbs_default,
 		/client/proc/togglebuildmodeself,
 		GLOB.admin_verbs_admin,
@@ -365,14 +378,14 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		GLOB.admin_verbs_debug_mapping,
 		/client/proc/disable_debug_verbs,
 		/client/proc/readmin
-		)
+		))
 
 /client/proc/hide_most_verbs()//Allows you to keep some functionality while hiding some verbs
 	set name = "Adminverbs - Hide Most"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 
-	verbs.Remove(/client/proc/hide_most_verbs, GLOB.admin_verbs_hideable)
-	verbs += /client/proc/show_verbs
+	remove_verb(src, list(/client/proc/hide_most_verbs, GLOB.admin_verbs_hideable))
+	add_verb(src, /client/proc/show_verbs)
 
 	to_chat(src, span_interface("Most of your adminverbs have been hidden."))
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Hide Most Adminverbs") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
@@ -380,10 +393,10 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/hide_verbs()
 	set name = "Adminverbs - Hide All"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 
 	remove_admin_verbs()
-	verbs += /client/proc/show_verbs
+	add_verb(src, /client/proc/show_verbs)
 
 	to_chat(src, span_interface("Almost all of your adminverbs have been hidden."))
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Hide All Adminverbs") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
@@ -391,16 +404,16 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/show_verbs()
 	set name = "Adminverbs - Show"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 
-	verbs -= /client/proc/show_verbs
+	remove_verb(src, /client/proc/show_verbs)
 	add_admin_verbs()
 
 	to_chat(src, span_interface("All of your adminverbs are now visible."))
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Show Adminverbs") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/set_context_menu_enabled()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "Toggle Context Menu"
 	if(!holder)
 		return
@@ -408,7 +421,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, show_popup_menus ? "Right click menus are now enabled" : "Right click menus are now disabled")
 
 /client/proc/open_bounty_menu()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "View Bounty List"
 	if(!holder)
 		return
@@ -427,7 +440,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		to_chat(mob, "No bounties are currently active.")
 
 /client/proc/toggle_aghost_invis()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "Aghost (Toggle Invisibility)"
 	if (!holder)
 		return
@@ -435,7 +448,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, aghost_toggle ? "Aghosting will now turn your mob invisible." : "Aghost will no longer turn your mob invisible.")
 
 /client/proc/set_admin_ghost_image()
-	set category = "-Admin-"
+	set category = "Admin.Special"
 	set name = "set ghost image"
 	if(!holder || !prefs)
 		return
@@ -451,7 +464,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, span_notice("Admin ghost image saved."))
 
 /client/proc/clear_admin_ghost_image()
-	set category = "-Admin-"
+	set category = "Admin.Special"
 	set name = "clear ghost"
 	if(!holder || !prefs)
 		return
@@ -460,6 +473,30 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	apply_admin_ghost_image()
 	to_chat(src, span_notice("Admin ghost image cleared."))
 
+/client/proc/set_admin_ghost_name()
+	set category = "Admin.Admin"
+	set name = "set ghost name"
+	if(!holder || !prefs)
+		return
+	var/new_name = input(src, "Choose the name your admin ghost takes instead of your character's. Leave it blank to keep your character's name.", "Set Ghost Name", prefs.admin_ghost_name) as text|null
+	if(isnull(new_name))
+		return
+	new_name = trim(new_name)
+	if(new_name)
+		new_name = reject_bad_name(new_name, allow_numbers = TRUE)
+		if(!new_name)
+			to_chat(src, span_warning("That name isn't allowed. Use at most [MAX_NAME_LEN] letters, numbers, spaces and simple punctuation."))
+			return
+	prefs.admin_ghost_name = new_name || null
+	prefs.save_preferences()
+	var/mob/dead/observer/admin/admin_ghost = mob
+	if(istype(admin_ghost))
+		admin_ghost.apply_admin_ghost_name()
+	if(new_name)
+		to_chat(src, span_notice("Your admin ghost will now be named [new_name]."))
+	else
+		to_chat(src, span_notice("Your admin ghost will now keep your character's name."))
+
 /client/proc/apply_admin_ghost_image()
 	var/mob/dead/observer/admin_ghost = mob
 	if(!istype(admin_ghost))
@@ -467,7 +504,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	admin_ghost.apply_admin_ghost_image()
 
 /client/proc/admin_ghost()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Aghost"
 	if(!holder)
 		return
@@ -517,7 +554,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/invisimin()
 	set name = "Invisimin"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 	if(holder && mob)
 		if(mob.invisibility == INVISIBILITY_OBSERVER)
@@ -529,7 +566,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/check_antagonists()
 	set name = "Check Antags"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	if(holder)
 		holder.check_antagonists()
 		log_admin("[key_name(usr)] checked antagonists.")	//for tsar~
@@ -552,7 +589,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/stresstest_chat()
 	set name = "Stress Chat"
-	set category = "Debug"
 	set hidden = TRUE
 
 	if(!holder)
@@ -582,7 +618,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/ban_panel()
 	set name = "Banning Panel"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	if(!check_rights(R_BAN))
 		return
 	holder.ban_panel()
@@ -590,7 +626,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/unban_panel()
 	set name = "Unbanning Panel"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	if(!check_rights(R_BAN))
 		return
 	holder.unban_panel()
@@ -598,14 +634,13 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/game_panel()
 	set name = "Game Panel"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	if(holder)
 		holder.Game()
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Game Panel") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/secrets()
 	set name = "Secrets"
-	set category = "-Admin-"
 	set hidden = 1
 	if (holder)
 		holder.Secrets()
@@ -613,7 +648,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/poll_panel()
 	set name = "Server Poll Management"
-	set category = "-Server-"
+	set category = "Server"
 	if(!check_rights(R_POLL))
 		return
 	holder.poll_list_panel()
@@ -639,7 +674,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	GLOB.stealthminID["[ckey]"] = "@[num2text(num)]"
 
 /client/proc/stealth()
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set name = "Stealth Mode"
 	if(holder)
 		if(holder.fakekey)
@@ -667,8 +702,8 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Stealth Mode") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/drop_bomb()
-	set category = "-GameMaster-"
-	set name = "Bomb..."
+	set category = "Game Master.Misc"
+	set name = "Bomb"
 	set desc = ""
 
 	var/list/choices = list("Small Bomb (1, 2, 3, 3)", "Medium Bomb (2, 3, 4, 4)", "Big Bomb (3, 5, 7, 5)", "Maxcap", "Custom Bomb")
@@ -709,8 +744,8 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Drop Bomb") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/drop_dynex_bomb()
-	set category = "-GameMaster-"
-	set name = "Bomb - DynEx..."
+	set category = "Game Master.Misc"
+	set name = "Bomb - Dynamic Explosion"
 	set desc = ""
 
 	var/ex_power = input("Explosive Power:") as null|num
@@ -756,7 +791,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	message_admins("[key_name_admin(usr)] has  modified Dynamic Explosion Scale: [ex_scale]")
 
 /client/proc/give_spell(mob/T in GLOB.mob_list)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Give Spell"
 	set desc = ""
 
@@ -780,7 +815,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		message_admins(span_danger("Spells given to mindless mobs will not be transferred in mindswap or cloning!"))
 
 /client/proc/remove_spell(mob/T in GLOB.mob_list)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Remove Spell"
 	set desc = ""
 
@@ -793,7 +828,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 			SSblackbox.record_feedback("tally", "admin_verb", 1, "Remove Spell") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/object_say(obj/O in world)
-	set category = "-Special Verbs-"
+	set category = "Game Master.Narration"
 	set name = "OSay"
 	set desc = ""
 	var/message = input(usr, "What do you want the message to be?", "Make Sound") as text | null
@@ -805,7 +840,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Object Say") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/force_say(mob/living/L in GLOB.mob_list)
-	set category = "-Special Verbs-"
+	set category = "Game Master.Narration"
 	set name = "Force Speech"
 	set desc = ""
 
@@ -832,7 +867,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/togglebuildmodeself()
 	set name = "Toggle Build Mode"
-	set category = "-Special Verbs-"
+	set category = "Admin.Special"
 	if (!holder || !(holder.rank.rights & R_BUILD))
 		return
 	if(src.mob)
@@ -842,7 +877,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/deadmin()
 	set name = "Deadmin"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = ""
 
 	if(!holder)
@@ -861,7 +896,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/readmin()
 	set name = "Readmin"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set desc = ""
 
 	var/datum/admins/A = GLOB.deadmins[ckey]
@@ -887,7 +922,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/toggle_AI_interact()
 	set name = "Toggle Admin AI Interact"
-	set category = "-Admin-"
 	set desc = ""
 	set hidden = 1
 
@@ -900,7 +934,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/toggle_lobby_ooc()
 	set name = "Show/Hide Lobby OOC"
-	set category = "Prefs - Admin"
+	set category = "Admin.Preferences"
 	set desc = "Toggle seeing lobby OOC messages while not in the lobby."
 	if(!holder)
 		return
@@ -908,7 +942,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, span_interface("Lobby OOC visibility is now [show_lobby_ooc ? "ON" : "OFF"]."))
 
 /client/proc/end_party()
-	set category = "-GameMaster-"
 	set name = "EndPlaytest"
 	set hidden = 1
 	if(!holder)
@@ -920,49 +953,8 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		SSticker.end_party=FALSE
 		to_chat(src, span_interface("Ending DISABLED."))
 
-/client/proc/delete_player_book()
-	set name = "Database Delete Player Book"
-	set category = "Debug"
-	set desc = ""
-	if(!holder)
-		return
-	var/player_book = input(src, "What is the book file you want to delete? (spaces and other characters are their url encode versions for the file name, so for example spaces are +)")
-	if(player_book)
-		SSlibrarian.del_player_book(player_book)
-		message_admins("[src] has deleted the player book: [player_book]")
-	else
-		to_chat(src, span_notice("Either the book file doesn't exist or you have failed to type it in properly (you can look up the file name by the verb 'database book file names'"))
-
-/client/proc/pull_book_file_names()
-	set name = "Database Book File Names"
-	set category = "Debug"
-	set desc = ""
-	if(!holder)
-		return
-	var/list/book_titles = SSlibrarian.pull_player_book_titles()
-	if(!book_titles)
-		return
-	var/dat = ""
-	for(var/I in book_titles)
-		dat += "[I]<br>"
-	src << browse(dat, "window=reading;size=250x500;can_close=1;can_minimize=1;can_maximize=1;can_resize=1;titlebar=1")
-
-/client/proc/amend_player_book()
-	set name = "Database Amend Player Book"
-	set category = "Debug"
-	set desc = ""
-	if(!holder)
-		return
-	var/book_title = input(src, "What is the book file name?")
-	var/amend_type = alert(src, "What type of text do you want to amend?", "", "book_title", "author", "icon")
-	var/amend_text = input(src, "What do you want to amend it to? (you don't have to make it in the file name format, use normal spaces)")
-	if(SSlibrarian.amend_player_book(book_title, amend_type, amend_text))
-		message_admins("[src] has amended [book_title]'s [amend_type] to [amend_text]")
-	else
-		to_chat(src, span_notice("Either the book file doesn't exist or you have failed to type something in properly (you can look up the file name by the verb 'database book file names'"))
-
 /client/proc/remove_bounty()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Remove Bounty"
 	if(!holder)
 		return
@@ -998,3 +990,161 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, "Browser tools are now enabled.")
 	winset(src, null, "browser-options=devtools,find,byondstorage")
 
+/client/proc/manage_books()
+	set category = "Game Master.Misc"
+	set name = "Manage Books"
+	manage_player_archive(PLAYER_ARCHIVE_BOOKS)
+
+/client/proc/manage_paintings()
+	set category = "Game Master.Misc"
+	set name = "Manage Paintings"
+	manage_player_archive(PLAYER_ARCHIVE_PAINTINGS)
+
+/// Lists every entry in a player archive, either PLAYER_ARCHIVE_BOOKS or PLAYER_ARCHIVE_PAINTINGS, with links to manage it and ban its author.
+/client/proc/manage_player_archive(kind)
+	if(!holder)
+		return
+	var/datum/player_archive/archive = get_player_archive(kind)
+	if(!archive)
+		return
+
+	var/list/rows = list()
+	for(var/file_name in archive.entries)
+		var/list/cells = archive.get_admin_cells(file_name, src)
+		var/list/actions = archive.get_admin_actions(file_name)
+		cells += actions.Join()
+		rows += list(cells)
+
+	var/dat = "<a href='byond://?_src_=holder;[HrefToken()];player_archive_ban=[kind]' style='margin-right: 10px;'>Ban a Player from [capitalize(kind)]</a>"
+	dat += "<a href='byond://?_src_=holder;[HrefToken()];player_archive_bans=1'>Archive Bans</a>"
+	dat += player_archive_admin_table(archive.get_admin_headers() + "Actions", rows, "No [kind] found")
+	var/datum/browser/popup = new(src, "[archive.entry_noun]_management", "[capitalize(archive.entry_noun)] Management", 800, 700)
+	popup.set_content(dat)
+	popup.open()
+
+/// Builds the table shown in the player archive admin panels, where each row is a list of cell contents.
+/proc/player_archive_admin_table(list/headers, list/rows, empty_text)
+	var/list/dat = list("<table style='border-collapse: separate; border-spacing: 0 10px; width: 100%;'><tr>")
+	for(var/header in headers)
+		dat += "<th style='padding: 10px 15px; text-align: left; color: #c72222;'>[header]</th>"
+	dat += "</tr>"
+	for(var/list/row as anything in rows)
+		dat += "<tr>"
+		for(var/cell in row)
+			dat += "<td style='padding: 12px 15px;'>[cell]</td>"
+		dat += "</tr>"
+	if(!length(rows))
+		dat += "<tr><td colspan='[length(headers)]' style='padding: 20px; text-align: center;'>[empty_text]</td></tr>"
+	dat += "</table>"
+	return dat.Join()
+
+/// Returns the column headings of the admin panel listing this archive, before the actions column.
+/datum/player_archive/proc/get_admin_headers()
+	return list("Title", "Author", "Date")
+
+/// Returns the escaped contents of an entry's row in the admin panel, before the actions column.
+/datum/player_archive/proc/get_admin_cells(file_name, client/viewer)
+	var/list/contents = get_entry(file_name)
+	return list(
+		get_display_title(file_name),
+		"[player_archive_display_text(contents["author"])] ([player_archive_display_text(contents["author_ckey"])])",
+		player_archive_display_text(contents["ic_date"]),
+	)
+
+/// Returns the links in an entry's actions column of the admin panel.
+/datum/player_archive/proc/get_admin_actions(file_name)
+	var/list/contents = get_entry(file_name)
+	var/author_ckey = contents["author_ckey"]
+	. = list("<a href='byond://?_src_=holder;[HrefToken()];delete_player_archive_entry=[kind];file=[url_encode(file_name)]' style='margin-right: 10px;'>Delete</a>")
+	if(is_banned(author_ckey))
+		. += "Author banned"
+	else
+		. += "<a href='byond://?_src_=holder;[HrefToken()];player_archive_ban=[kind];ckey=[url_encode(author_ckey)]'>Ban Author</a>"
+
+/datum/player_archive/books/get_admin_headers()
+	return list("Title", "Author", "Category", "Written")
+
+/datum/player_archive/books/get_admin_cells(file_name, client/viewer)
+	var/list/cells = ..()
+	var/list/book = get_entry(file_name)
+	cells.Insert(3, player_archive_display_text(book["category"]))
+	return cells
+
+/datum/player_archive/books/get_admin_actions(file_name)
+	return list(
+		"<a href='byond://?_src_=holder;[HrefToken()];show_player_book=[url_encode(file_name)]' style='margin-right: 10px;'>View</a>",
+		"<a href='byond://?_src_=holder;[HrefToken()];amend_player_book=[url_encode(file_name)]' style='margin-right: 10px;'>Amend</a>",
+	) + ..()
+
+/datum/player_archive/paintings/get_admin_headers()
+	return list("Preview", "Title", "Author", "Painted")
+
+/datum/player_archive/paintings/get_admin_cells(file_name, client/viewer)
+	var/list/cells = ..()
+	var/image_path = get_image_path(file_name)
+	// Entries whose image is missing are still listed, so they can be cleaned up.
+	var/preview = "No image"
+	if(fexists(image_path))
+		var/res_name = "painting_[md5(file_name)].png"
+		viewer << browse_rsc(file(image_path), res_name)
+		preview = "<img src='[res_name]' height=64 width=64 style='display: block; margin: 0 auto;'>"
+	cells.Insert(1, preview)
+	return cells
+
+/client/proc/show_book_content(file_name)
+	var/list/book = SSlibrarian.archive.get_entry(file_name)
+	if(!length(book))
+		to_chat(src, span_warning("Book not found!"))
+		return
+
+	src << browse_rsc('html/book.png')
+
+	// Book text is the formatted paper HTML that players see in-game; the metadata is escaped separately.
+	var/content = "<h3>[player_archive_display_text(book["book_title"], file_name)]</h3><p>By [player_archive_display_text(book["author"])] ([player_archive_display_text(book["author_ckey"])]), written [player_archive_display_text(book["ic_date"])]<br>Category: [player_archive_display_text(book["category"])]</p>[book["text"]]"
+	var/dat = {"
+	<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
+	<html>
+		<head>
+			<style type=\"text/css\">
+				body {
+					background-image:url('book.png');
+					background-repeat: repeat;
+					color: #000000;
+					font-size: 17px;
+					line-height: 1.5;
+					padding: 20px;
+					font-family: 'Times New Roman', serif;
+				}
+			</style>
+		</head>
+		<body>
+			[content]
+		</body>
+	</html>
+	"}
+
+	src << browse(dat, "window=reading;size=800x600;can_close=1;can_minimize=1;can_maximize=1;can_resize=1;border=0")
+
+/client/proc/archive_bans()
+	set category = "Game Master.Misc"
+	set name = "Archive Bans"
+	if(!holder)
+		return
+
+	var/list/rows = list()
+	for(var/kind in list(PLAYER_ARCHIVE_BOOKS, PLAYER_ARCHIVE_PAINTINGS))
+		var/datum/player_archive/archive = get_player_archive(kind)
+		for(var/banned_ckey in archive?.upload_bans)
+			var/list/ban = archive.upload_bans[banned_ckey]
+			rows += list(list(
+				player_archive_display_text(banned_ckey),
+				capitalize(kind),
+				player_archive_display_text(ban["admin"]),
+				player_archive_display_text(ban["date"]),
+				"<a href='byond://?_src_=holder;[HrefToken()];player_archive_unban=[kind];ckey=[url_encode(banned_ckey)]'>Unban</a>",
+			))
+
+	var/dat = player_archive_admin_table(list("Player", "Banned From", "Banned By", "Date", "Actions"), rows, "No one is banned from the archives")
+	var/datum/browser/popup = new(src, "archive_bans", "Archive Bans", 700, 500)
+	popup.set_content(dat)
+	popup.open()

@@ -23,14 +23,14 @@
 
 /datum/customizer_choice/organ/tail/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
-	if(entry.accessory_type != /datum/sprite_accessory/tail/manticore)
+	if(organ_type != /obj/item/organ/tail/manticore && entry.accessory_type != /datum/sprite_accessory/tail/manticore)
 		return
 	var/datum/customizer_entry/organ/tail/tail_entry = entry
 	dat += "<br>Fertile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=fertile'>[tail_entry.fertility ? "Fertile" : "Sterile"]</a>"
 
 /datum/customizer_choice/organ/tail/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
-	if(entry.accessory_type != /datum/sprite_accessory/tail/manticore || href_list["customizer_task"] != "fertile")
+	if((organ_type != /obj/item/organ/tail/manticore && entry.accessory_type != /datum/sprite_accessory/tail/manticore) || href_list["customizer_task"] != "fertile")
 		return
 	var/datum/customizer_entry/organ/tail/tail_entry = entry
 	tail_entry.fertility = !tail_entry.fertility
@@ -227,6 +227,8 @@
 		/datum/sprite_accessory/tail/leopard,
 		/datum/sprite_accessory/tail/deer,
 		/datum/sprite_accessory/tail/raccoon,
+		/datum/sprite_accessory/tail/raccoon_new,
+		/datum/sprite_accessory/tail/raccoon_newer,
 		/datum/sprite_accessory/tail/sabresune,
 		/datum/sprite_accessory/tail/lizard/smooth,
 		/datum/sprite_accessory/tail/lizard/dtiger,
@@ -237,6 +239,7 @@
 		/datum/sprite_accessory/tail/pinecone,
 		/datum/sprite_accessory/tail/scorpian,
 		/datum/sprite_accessory/tail/manticore,
+		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/tailmaw,
 		/datum/sprite_accessory/tail/tailmaw2,
 		/datum/sprite_accessory/tail/tailmaw2_head,
@@ -314,6 +317,8 @@
 		/datum/sprite_accessory/tail/leopard,
 		/datum/sprite_accessory/tail/deer,
 		/datum/sprite_accessory/tail/raccoon,
+		/datum/sprite_accessory/tail/raccoon_new,
+		/datum/sprite_accessory/tail/raccoon_newer,
 		/datum/sprite_accessory/tail/sabresune,
 		/datum/sprite_accessory/tail/lizard/smooth,
 		/datum/sprite_accessory/tail/lizard/dtiger,
@@ -397,6 +402,8 @@
 		/datum/sprite_accessory/tail/leopard,
 		/datum/sprite_accessory/tail/deer,
 		/datum/sprite_accessory/tail/raccoon,
+		/datum/sprite_accessory/tail/raccoon_new,
+		/datum/sprite_accessory/tail/raccoon_newer,
 		/datum/sprite_accessory/tail/sabresune,
 		/datum/sprite_accessory/tail/lizard/smooth,
 		/datum/sprite_accessory/tail/lizard/dtiger,
@@ -483,6 +490,8 @@
 		/datum/sprite_accessory/tail/leopard,
 		/datum/sprite_accessory/tail/deer,
 		/datum/sprite_accessory/tail/raccoon,
+		/datum/sprite_accessory/tail/raccoon_new,
+		/datum/sprite_accessory/tail/raccoon_newer,
 		/datum/sprite_accessory/tail/sabresune,
 		/datum/sprite_accessory/tail/lizard/smooth,
 		/datum/sprite_accessory/tail/lizard/dtiger,
@@ -492,6 +501,7 @@
 		/datum/sprite_accessory/tail/manticore,
 		/datum/sprite_accessory/tail/scorpian,
 		/datum/sprite_accessory/tail/lynx,
+		/datum/sprite_accessory/tail/zorzor,
 		/datum/sprite_accessory/tail/tailmaw,
 		/datum/sprite_accessory/tail/tailmaw2,
 		/datum/sprite_accessory/tail/tailmaw2_head,
@@ -531,5 +541,14 @@
 	organ_type = /obj/item/organ/tail/manticore
 	sprite_accessories = list(
 		/datum/sprite_accessory/tail/manticore,
+		/datum/sprite_accessory/tail/tailmaw,
+		/datum/sprite_accessory/tail/tailmaw2,
+		/datum/sprite_accessory/tail/tailmaw2_head,
+		/datum/sprite_accessory/tail/tailmaw2_stripes,
+		/datum/sprite_accessory/tail/tailmaw2_headstripes,
+		/datum/sprite_accessory/tail/tiefling/tailmaw,
+		/datum/sprite_accessory/tail/tiefling/heart/tailmaw,
+		/datum/sprite_accessory/tail/tiefling/spadeheart/tailmaw,
+		/datum/sprite_accessory/tail/tiefling/spade/tailmaw,
 	)
 	allows_accessory_color_customization = TRUE

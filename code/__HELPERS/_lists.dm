@@ -107,7 +107,7 @@
 		};\
 	} while(FALSE)
 
-//Returns a list in plain english as a string
+///Returns a list in plain english as a string
 /proc/english_list(list/input, nothing_text = "nothing", and_text = " and ", comma_text = ", ", final_comma_text = "" )
 	var/total = length(input)
 	switch(total)
@@ -1218,8 +1218,9 @@ GLOBAL_LIST_EMPTY(string_lists)
 		if(isatom(item))
 			// atoms/items/objects can be pretty and whatnot.
 			var/atom/A = item
-			// Mobs tend to have unusable icons.
-			if(output_icons && isicon(A.icon) && !ismob(A))
+			if(output_icons && ismob(A))
+				item_str += "[costly_icon2html(A, viewers(get_turf(A)))]&nbsp;"
+			else if(output_icons && isicon(A.icon))
 				item_str += "[icon2html(A, viewers(get_turf(A)))]&nbsp;"
 			item_str += name
 

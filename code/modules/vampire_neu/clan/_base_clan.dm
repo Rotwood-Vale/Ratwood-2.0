@@ -28,6 +28,7 @@ And it also helps for the character set panel
 		TRAIT_LIMBATTACHMENT,
 		TRAIT_SILVER_WEAK,
 		TRAIT_VAMPMANSION,
+		TRAIT_BITENORECOIL,
 	)
 	/// Traits unique to this Clan, handed out on top of clane_traits.
 	var/list/extra_clan_traits = list()
@@ -99,9 +100,11 @@ And it also helps for the character set panel
 
 	// Add to appropriate member lists
 	clan_members |= H
+	RegisterSignal(H, COMSIG_QDELETING, PROC_REF(on_member_deleted), override = TRUE)
 	if(is_vampire)
 		cache_pre_embrace_state(H)
 		apply_clan_components(H)
+		H.AddComponent(/datum/component/vampire_torpor)
 		RegisterSignal(H, COMSIG_HUMAN_LIFE, PROC_REF(on_vampire_life))
 
 		// Apply vampire-specific traits
@@ -110,6 +113,7 @@ And it also helps for the character set panel
 
 		implant_vampire_eyes(H)
 		RegisterSignal(H, COMSIG_MOB_ORGAN_REMOVED, PROC_REF(on_organ_loss))
+		RegisterSignal(H, COMSIG_LIVING_FULLY_HEALED, PROC_REF(on_fully_healed))
 		// Apply vampire-specific changes
 		H.mob_biotypes = MOB_UNDEAD
 		H.adjust_maxbloodpool(2000)
@@ -292,7 +296,7 @@ And it also helps for the character set panel
 	SHOULD_CALL_PARENT(TRUE)
 
 	// the organ hook has to go first, it re-implants the vampire eyes the moment we pull them out below
-	UnregisterSignal(vampire, list(COMSIG_HUMAN_LIFE, COMSIG_MOB_ORGAN_REMOVED))
+	UnregisterSignal(vampire, list(COMSIG_HUMAN_LIFE, COMSIG_MOB_ORGAN_REMOVED, COMSIG_LIVING_FULLY_HEALED, COMSIG_QDELETING))
 	restore_mortal_eyes(vampire)
 
 	var/datum/action/clan_menu/clan_action = locate(/datum/action/clan_menu) in vampire.actions
@@ -313,6 +317,8 @@ And it also helps for the character set panel
 	if(vampire.dna?.species) // surely it's impossible to not have a species?
 		vampire.mob_biotypes = vampire.dna.species.inherent_biotypes
 
+	qdel(vampire.GetComponent(/datum/component/vampire_torpor))
+
 	var/datum/component/sunlight_vulnerability/sun_comp = vampire.GetComponent(/datum/component/sunlight_vulnerability)
 	if(sun_comp)
 		qdel(sun_comp)
@@ -323,9 +329,10 @@ And it also helps for the character set panel
 		disguise_comp.restore_original_appearance(vampire)
 		qdel(disguise_comp)
 
-	vampire.verbs -= /mob/living/carbon/human/proc/disguise_verb
+	remove_verb(vampire, /mob/living/carbon/human/proc/disguise_verb)
 
 	clan_members -= vampire
+	non_vampire_members -= vampire
 
 	if(vampire.clan_position)
 		vampire.clan_position.remove_member()
@@ -350,6 +357,15 @@ And it also helps for the character set panel
 
 	// last, because remove_leader() subtracts its vitae bonus off this and would leave us short
 	vampire.reset_maxbloodpool()
+
+/datum/clan/proc/on_member_deleted(mob/living/carbon/human/member)
+	SIGNAL_HANDLER
+	member.clan_position?.remove_member()
+	clan_members -= member
+	non_vampire_members -= member
+	if(member == clan_leader)
+		clan_leader = null
+		handle_leadership_succession()
 
 /datum/clan/proc/handle_leadership_succession()
 	// Find someone else with a position to promote
@@ -377,6 +393,7 @@ And it also helps for the character set panel
 	if(new_leader)
 		hierarchy_root.assign_member(new_leader)
 		leader.make_new_leader(new_leader)
+		clan_leader = new_leader
 
 		to_chat(new_leader, "<span class='notice'>You have been promoted to [leader_title] of [name]!</span>")
 
@@ -406,7 +423,7 @@ And it also helps for the character set panel
 	H.process_vampire_life()
 
 /datum/clan/proc/setup_vampire_abilities(mob/living/carbon/human/H)
-	H.verbs |= /mob/living/carbon/human/proc/disguise_verb
+	add_verb(H, /mob/living/carbon/human/proc/disguise_verb)
 
 	H.cmode_music = 'sound/music/cmode/antag/combat_thrall.ogg'
 
@@ -576,6 +593,11 @@ And it also helps for the character set panel
 		eyecache["second_color"],
 		TRUE,
 	)
+
+/datum/clan/proc/on_fully_healed(mob/living/carbon/human/healed, admin_revive)
+	SIGNAL_HANDLER
+	if(!istype(healed.getorganslot(ORGAN_SLOT_EYES), /obj/item/organ/eyes/night_vision/vampire))
+		implant_vampire_eyes(healed)
 
 /// Prevents tongue and eye loss by the vampyre
 /datum/clan/proc/on_organ_loss(mob/living/carbon/lost_organ, obj/item/organ/removed, special, drop_if_replaced)

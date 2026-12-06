@@ -9,6 +9,7 @@
 	var/smelted = FALSE
 	/// Determines whether this item is silver or not.
 	var/is_silver = FALSE
+	var/is_gold = FALSE
 	var/last_used = 0
 	var/toggle_state = null
 	var/override_state = null
@@ -58,6 +59,10 @@
 	return
 
 /obj/item/proc/getonmobprop(tag)
+	if(current_alt_grip)
+		var/list/altgrip_prop = current_alt_grip.getonmobprop(src, tag)
+		if(altgrip_prop)
+			return altgrip_prop
 	if(tag)
 		switch(tag)
 			if("gen")
@@ -84,6 +89,28 @@
 				return 2
 		if(0.7)
 			return 1
+
+///Wrapper so the deflection callback can work properly.
+/obj/item/proc/fake_throw_at(atom/target, range, speed, mob/thrower)
+	safe_throw_at(target, range, speed, thrower)
+	return
+
+///Throws the item 90, 270 or 180 degrees from wherever it was thrown relative to the deflector mob.
+///Mob ref is only needed for their dir to know how to rotate it and for the throw proc.
+/obj/item/proc/get_deflected(mob/deflector)
+	var/turnangle = (prob(50) ? 270 : 90)
+	if(prob(10))	
+		turnangle = 0 //Right back at thee
+	var/turndir = turn(deflector.dir, turnangle)
+	var/dist = rand(3, 7)
+	var/turf/current_turf = get_turf(src)
+	var/turf/target_turf = get_ranged_target_turf(current_turf, turndir, dist)
+	var/soundin = pick(list('sound/combat/parry/deflect_1.ogg','sound/combat/parry/deflect_2.ogg','sound/combat/parry/deflect_3.ogg','sound/combat/parry/deflect_4.ogg','sound/combat/parry/deflect_5.ogg','sound/combat/parry/deflect_6.ogg'))
+	playsound(deflector, soundin, 100, TRUE)
+
+	//If called immediately it does not work as intended, likely because the movement of the item is still being overridden by the original throw procchain.
+	//This is basically the modern version of spawn(0) that "makes it work"
+	addtimer(CALLBACK(src, PROC_REF(fake_throw_at), target_turf, dist, dist, deflector), 0.1 SECONDS)
 
 // For checking if we have a specific icon state in an icon.
 // Cached cause asking icons is expensive. This is still expensive, so avoid using it if
@@ -708,7 +735,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -716,7 +743,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))
@@ -727,7 +754,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -741,7 +768,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -753,7 +780,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob

@@ -42,11 +42,11 @@
 		if(H.mind && !H.mind.has_antag_datum(/datum/antagonist/gnoll))
 			var/datum/antagonist/new_antag = new /datum/antagonist/gnoll()
 			H.mind.add_antag_datum(new_antag)
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_inspect_skin
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_inspect_skin)
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_view_tracked_char)
 
 
-/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE)
+/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)
 	if(!client?.prefs?.gnoll_prefs)
 		return FALSE
 
@@ -110,7 +110,9 @@
 		roll_stats()
 	refresh_live_vocal_preferences()
 
-	fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+	if(!keep_name)
+		fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+		pref_base_name = real_name
 
 	if(prefs.gnoll_pronouns)
 		pronouns = prefs.gnoll_pronouns
@@ -126,9 +128,16 @@
 
 	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
 	if(wants_penis)
+		// Gnolls always get a free massive pintle (TRAIT_MASSIVE_PINTLE is a gnoll species trait).
+		// A carried-over pintle of any other kind is swapped out.
+		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+			penis.Remove(src)
+			qdel(penis)
+			penis = null
 		if(!penis)
 			penis = new /obj/item/organ/penis/knotted/big()
 			penis.Insert(src, TRUE, FALSE)
+		penis.set_massive(TRUE)
 		var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 		if(!testicles)
 			testicles = new()
@@ -174,6 +183,7 @@
 
 	// Copy gnoll flavortext to gnoll mob
 	headshot_link = prefs.headshot_link
+	COPY_GALLERY_PRESENTATION(src, prefs)
 	flavortext = prefs.flavortext
 	ooc_notes = prefs.ooc_notes
 	rumour = prefs.rumour
@@ -230,7 +240,7 @@
 
 /mob/living/carbon/human/proc/gnoll_inspect_skin()
 	set name = "Inspect Pelt"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "Examine your gnoll skin armor"
 	if(!istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor))
 		to_chat(src, span_warning("You don't have any gnoll skin armor to inspect!"))
@@ -240,7 +250,7 @@
 
 /mob/living/carbon/human/proc/gnoll_view_tracked_char()
 	set name = "Remember Your Prey"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "View your Track target's flavortext panel."
 	var/datum/antagonist/gnoll/gnoll_antag = mind?.has_antag_datum(/datum/antagonist/gnoll)
 	if(!gnoll_antag)

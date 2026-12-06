@@ -4,6 +4,7 @@
 /datum/species/arachnid
 	name = "Arachnid"
 	id = "arachnid"
+	race_groups = list("Beastvolk")
 	clothes_id = "lamia"
 	desc = "<b>Arachnid</b><br>\
 	(+1 Strength, -1 Speed, Webwalk Trait, Longstrider Trait, Venomous Trait)"
@@ -120,6 +121,7 @@
 		/datum/body_marking/bun,
 	)
 	descriptor_choices = list(
+		/datum/descriptor_choice/trait,
 		/datum/descriptor_choice/height,
 		/datum/descriptor_choice/body,
 		/datum/descriptor_choice/stature,
@@ -135,6 +137,7 @@
 
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/spider,
+		/obj/item/bodypart/taur/spider/weaver,
 		/obj/item/bodypart/taur/ant,
 		/obj/item/bodypart/taur/wasp
 	)
@@ -152,8 +155,9 @@
 	give_web_spells(arachnidcarbon)
 
 /datum/species/arachnid/proc/give_web_spells(mob/living/carbon/arachnidcarbon)
-	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web/thin)
-	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web/dense)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 
 /datum/species/arachnid/on_species_loss(mob/living/carbon/arachnidcarbon) // one of those auto-appends a dot at the end of player speech
 	. = ..()
@@ -161,8 +165,9 @@
 	remove_web_spells(arachnidcarbon)
 
 /datum/species/arachnid/proc/remove_web_spells(mob/living/carbon/arachnidcarbon)
-	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web/thin)
-	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web/dense)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_silk_bed)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 
 /datum/species/arachnid/get_random_features()
 	var/list/returned = MANDATORY_FEATURE_LIST

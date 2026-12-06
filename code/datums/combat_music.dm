@@ -251,6 +251,18 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	credits = "Helbrede - Sons of Tyr"
 	musicpath = list('sound/music/combat_grenzelhoft.ogg')
 
+/datum/combat_music/rogue
+	name = "Rogue Adventurer"
+	desc = "Try and die with some dignity.."
+	shortname = "Rogue Adv"
+	musicpath = list('sound/music/cmode/adventurer/CombatRogue.ogg')
+
+/datum/combat_music/monk
+	name = "Monk"
+	desc = "HOOYIAH!"
+	shortname = "Monk Adv"
+	musicpath = list('sound/music/cmode/adventurer/CombatMonk.ogg')
+
 /datum/combat_music/heretic_zizo
 	name = "Heretic - Zizo (Lich)"
 	desc = "Trust nobody, after all the power has always been within you."
@@ -313,6 +325,20 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	shortname = "Ordinator"
 	musicpath = list('sound/music/combat_inqordinator.ogg')
 
+/datum/combat_music/inquis_inspector
+	name = "Inquisitor - Inspector"
+	desc = ""
+	shortname = "Inspector"
+	credits = "Studio EIM - Canto VII Boss 4 Battle Theme"
+	musicpath = list('sound/music/combat_inspector.ogg')
+
+/datum/combat_music/inquis_arbiter
+	name = "Inquisitor - Arbiter"
+	desc = ""
+	credits = "Studio EIM - Canto VII Battle Theme F2"
+	shortname = "Arbiter"
+	musicpath = list('sound/music/combat_arbiter.ogg')
+
 /datum/combat_music/jester
 	name = "Jester"
 	desc = ""
@@ -373,14 +399,6 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	shortname = "Maniac"
 	credits = "Thomas Bangalter - Stress"
 	musicpath = list('sound/music/combat_maniac2.ogg')
-
-/* Unused
-/datum/combat_music/maniac_old
-	name = "Maniac (Old)"
-	desc = ""
-	shortname = "Maniac Old"
-	musicpath = list('sound/music/combat_maniac.ogg')
-*/
 
 /datum/combat_music/martyr
 	name = "Martyr"
@@ -681,3 +699,10 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	shortname = "Shepherd"
 	credits = "MusicImaginary - Yendrek"
 	musicpath = list('sound/music/frei_shepherd.ogg')
+
+/datum/combat_music/fallen_knight
+	name = "Fallen Knight"
+	desc = ""
+	credits = "Studio EIM - Canto VII Boss 3 Battle Theme"
+	shortname = "Fallen Knight"
+	musicpath = list('sound/music/cmode/antag/combat_disgraced.ogg')

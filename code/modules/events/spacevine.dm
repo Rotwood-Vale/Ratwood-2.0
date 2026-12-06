@@ -427,6 +427,9 @@
 
 /datum/vine_controller/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	if(tree?.controller == src)
+		tree.controller = null
+	tree = null
 	return ..()
 
 /datum/vine_controller/proc/spawn_spacevine_piece(turf/location, obj/structure/vine/parent, list/muts)
@@ -583,4 +586,6 @@
 		if(("vines" in M.faction) || ("plants" in M.faction))
 			. = TRUE
 		else if (HAS_TRAIT(M, TRAIT_KNEESTINGER_IMMUNITY))
+			. = TRUE
+		else if (HAS_TRAIT(M, TRAIT_BOGWALKER))
 			. = TRUE
