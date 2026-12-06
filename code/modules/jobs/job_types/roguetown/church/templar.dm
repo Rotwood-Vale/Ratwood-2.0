@@ -24,7 +24,8 @@
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_subclasses = list(
 		/datum/advclass/templar/crusader,
-		/datum/advclass/templar/noc_spellblade
+		/datum/advclass/templar/noc_spellblade,
+		/datum/advclass/templar/maris
 	)
 
 /datum/outfit/job/roguetown/templar

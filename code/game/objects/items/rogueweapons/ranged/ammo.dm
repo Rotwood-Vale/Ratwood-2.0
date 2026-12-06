@@ -274,6 +274,82 @@
 	embedchance = 30
 	npc_simple_damage_mult = 2
 
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint
+	name = "dream shard"
+	icon_state = "ironarrow"
+	color = "#b04cff"
+	desc = "A painted arrow, it almost doesn't seem real, if not for the fact it reflects with iridescent light."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/shard
+	item_flags = DROPDEL
+
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/coat
+	name = "shielding paint"
+	desc = "A glob of paint held together by an unseen force, it clings to flesh."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/coat
+
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/grasp
+	name = "abyssal tendril"
+	desc = "A grasping appendage from the depths, its form shimmers and wavers in the light."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/grasp
+
+/obj/projectile/bullet/reusable/arrow/iron/paint
+	name = "painted arrow"
+	ammo_type = null
+	icon_state = "arrow_proj"
+	color = "#b04cff"
+	damage = 10
+	armor_penetration = PEN_LIGHT
+	flag = "piercing"
+	var/primed = FALSE
+	embedchance = 0
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/shard/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	if(!primed || !isliving(target))
+		return ..()
+
+	var/mob/living/living_target = target
+	var/mob/living/caster = firer
+	living_target.adjustBruteLoss(10)
+	living_target.apply_status_effect(/datum/status_effect/debuff/ink_leak, caster)
+	return ..()
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/coat
+	name = "shielding paint"
+	nodamage = TRUE
+	embedchance = 0
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/coat/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	var/mob/living/carbon/human/H = target
+	if(!primed || !ishuman(target) || H.skin_armor)
+		return ..()
+
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint/ward = new(H)
+	H.skin_armor = ward
+	ward.setup_ward(H)
+	ward.set_duration(15 SECONDS)
+	H.visible_message(span_notice("[H] is coated in protective - but fragile - ink!"))
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/grasp
+	name = "abyssal tendril"
+	nodamage = TRUE
+	embedchance = 0
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/grasp/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	if(!primed || !isliving(target) || !HAS_TRAIT(target, TRAIT_INK_AFFINITY))
+		return ..()
+
+	var/mob/living/living_target = target
+	var/mob/living/caster = firer
+	var/turf/target_turf = get_step(caster, get_dir(caster, target))
+	if(!istype(target_turf, /turf/open) || living_target.can_zFall(target_turf))
+		target_turf = get_turf(caster)
+		living_target.set_resting(TRUE, TRUE)
+	playsound(get_turf(living_target), 'sound/foley/footsteps/FTWAT_1.ogg', 100)
+	playsound(target_turf, 'sound/foley/footsteps/FTWAT_1.ogg', 100)
+	living_target.visible_message(span_warning("[living_target] is pulled by a shimmering tendril!"), span_warning("I'm grabbed by a shimmering tendril!"))
+	living_target.forceMove(target_turf)
+	return ..()
+
 /obj/projectile/bullet/reusable/arrow/iron/decrepit
 	name = "decrepit broadhead arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/decrepit

@@ -326,6 +326,9 @@
 #define COMSIG_LIVING_BLOODPOOL_CHANGED "living_bloodpool_changed"
 #define COMSIG_LIVING_MIRACLE_HEAL_APPLY "living_miracle_heal_apply"
 #define COMSIG_LIVING_STATUS_SLEEP "living_sleeping"			//from base of mob/living/Sleeping() (amount, update, ignore)
+#define COMSIG_MOB_SLEEP COMSIG_LIVING_STATUS_SLEEP
+#define COMSIG_SLEEPING_ON_BED COMSIG_LIVING_STATUS_SLEEP
+#define COMSIG_MOB_CHECKDEFENSE "mob_check_defense"
 	#define COMPONENT_NO_STUN 1			//For all of them
 #define COMSIG_LIVING_CAN_TRACK "mob_cantrack"					//from base of /mob/living/can_track(): (mob/user)
 	#define COMPONENT_CANT_TRACK 1

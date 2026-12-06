@@ -266,6 +266,102 @@
 	max_ammo = 1
 	start_empty = TRUE
 
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short
+	name = "short bow"
+	icon_state = "bow"
+	item_state = "bow"
+	possible_item_intents = list(
+		/datum/intent/shoot/bow,
+		/datum/intent/arc/bow,
+		INTENT_GENERIC
+	)
+	randomspread = 1
+	spread = 1
+	force = 9
+	damfactor = 0.9
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint
+	name = "painted bow"
+	desc = "A strange painted bow, volatile enough to dissolve into liquid paint."
+	icon_state = "bow"
+	item_state = "bow"
+	color = "#b04cff"
+	item_flags = DROPDEL
+	var/dust_timer_id
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/coat
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint/coat
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/grasp
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint/grasp
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/Initialize(mapload)
+	. = ..()
+	start_dust_timer(30 SECONDS)
+	if(magazine)
+		chamber_round()
+	update_icon()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/Destroy()
+	if(dust_timer_id)
+		deltimer(dust_timer_id)
+	return ..()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/proc/start_dust_timer(duration)
+	if(dust_timer_id)
+		deltimer(dust_timer_id)
+	dust_timer_id = addtimer(CALLBACK(src, PROC_REF(check_and_dust)), duration, TIMER_STOPPABLE)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/proc/check_and_dust()
+	dust_timer_id = null
+	if(ismob(loc))
+		var/mob/living/L = loc
+		if(L.get_active_held_item() == src)
+			start_dust_timer(5 SECONDS)
+			return
+	visible_message(span_warning("\The [src] dissolves into shimmering paint dust and vanishes!"))
+	qdel(src)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/process_fire(atom/target, mob/living/user, message = TRUE, params = null, zone_override = "", bonus_spread = 0)
+	var/obj/item/ammo_casing/C = chambered
+	if(istype(C, /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint) && C.BB)
+		var/obj/projectile/bullet/reusable/arrow/iron/paint/paint_arrow = C.BB
+		paint_arrow.primed = TRUE
+	. = ..()
+	if(.)
+		var/turf/T = get_turf(src)
+		if(T)
+			T.visible_message(span_danger("\The [src] turns to paint dust from the shot's force!"))
+		qdel(src)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attack_hand(mob/user)
+	if(loc == user && user.is_holding(src))
+		to_chat(user, span_warning("\The [src]'s arrow is tightly bound to the string by magical paint!"))
+		return FALSE
+	return ..()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attack_self(mob/living/user)
+	to_chat(user, span_warning("\The [src]'s arrow is permanently fused to the frame!"))
+	return FALSE
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attackby(obj/item/A, mob/user, params)
+	if(istype(A, /obj/item/ammo_box/magazine) || istype(A, /obj/item/ammo_casing) || istype(A, /obj/item/ammo_box))
+		to_chat(user, span_warning("\The [src] cannot be loaded with any other ammunition!"))
+		return FALSE
+	return ..()
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint
+	start_empty = FALSE
+	max_ammo = 1
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint/coat
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/coat
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint/grasp
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/grasp
+
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 	name = "recurve bow"
 	desc = "A medium length composite bow of glued horn, wood, and sinew with a good balance of strength, speed and accuracy."
