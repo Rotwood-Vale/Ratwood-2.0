@@ -281,6 +281,7 @@
 	RegisterSignal(H, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(on_jiggle_attacked_by_hand))
 	RegisterSignal(H, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_jiggle_damaged))
 	set_render_dirty()
+	H.update_body_parts()
 	jiggle_cycle()
 	return TRUE
 
@@ -295,6 +296,11 @@
 	if(QDELETED(H) || !ishuman(H) || H.stat != CONSCIOUS || H.cmode || H.doing || !(H.mobility_flags & MOBILITY_STAND))
 		stop_jiggle()
 		return
+	if(!jiggle_endless)
+		if(jiggle_cycles_left <= 0)
+			stop_jiggle()
+			return
+		jiggle_cycles_left--
 	if(jiggle_costs_stamina && !H.jiggle_stamina_is_free())
 		var/cycle_cost = BREAST_JIGGLE_STAMINA_PER_SECOND * (BREAST_JIGGLE_CYCLE / (1 SECONDS))
 		if(jiggle_endless)
@@ -303,11 +309,6 @@
 			stop_jiggle()
 			return
 	H.do_jiggle_hop()
-	if(!jiggle_endless)
-		jiggle_cycles_left--
-		if(jiggle_cycles_left <= 0)
-			stop_jiggle()
-			return
 	jiggle_timerid = addtimer(CALLBACK(src, PROC_REF(jiggle_cycle)), BREAST_JIGGLE_CYCLE, TIMER_STOPPABLE)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_on()
@@ -320,6 +321,7 @@
 		return
 	is_jiggling = TRUE
 	set_render_dirty()
+	H.update_body_parts()
 	refresh_viewers(H)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_off()
@@ -341,6 +343,7 @@
 		return
 	UnregisterSignal(H, jiggle_interrupt_signals)
 	set_render_dirty()
+	H.update_body_parts()
 
 /obj/item/organ/breasts/proc/interrupt_jiggle(mob/living/attacker)
 	if(attacker?.used_intent?.type == INTENT_HELP)
