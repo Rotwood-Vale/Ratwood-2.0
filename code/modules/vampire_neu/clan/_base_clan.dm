@@ -438,9 +438,9 @@ And it also helps for the character set panel
 /datum/clan/proc/apply_vampire_look(mob/living/carbon/human/H)
 	SHOULD_CALL_PARENT(FALSE)
 	H.set_skin_tone("c9d3de")
-	H.set_hair_color("#181a1d", null, null, null, null, FALSE)
-	H.set_facial_hair_color("#181a1d", null, null, null, null, FALSE)
-	H.set_eye_color("#FF0000", "#FF0000", TRUE)
+	H.set_hair_color("#181a1d", null, null, null, null)
+	H.set_facial_hair_color("#181a1d", null, null, null, null)
+	H.set_eye_color("#FF0000", "#FF0000")
 	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
 	ears?.accessory_colors = "#c9d3de"
 	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)

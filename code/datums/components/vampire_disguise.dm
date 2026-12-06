@@ -83,8 +83,7 @@
 			cache_hair["natural_gradient"],
 			cache_hair["natural_color"],
 			cache_hair["hair_dye_gradient"],
-			cache_hair["hair_dye_color"],
-			FALSE
+			cache_hair["hair_dye_color"]
 		)
 	if(islist(cache_facial))
 		H.set_facial_hair_color(
@@ -92,8 +91,7 @@
 			cache_facial["natural_gradient"],
 			cache_facial["natural_color"],
 			cache_facial["hair_dye_gradient"],
-			cache_facial["hair_dye_color"],
-			FALSE
+			cache_facial["hair_dye_color"]
 		)
 
 	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
@@ -102,7 +100,7 @@
 	breasts?.accessory_colors = cache_boobs
 
 	if(islist(cache_eyes))
-		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"], TRUE)
+		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"])
 
 /datum/component/vampire_disguise/proc/remove_disguise(mob/living/carbon/human/H)
 	if(!disguised)
