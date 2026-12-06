@@ -238,6 +238,7 @@
 							"Courtiers" = GLOB.courtier_positions,
 							"Garrison" = GLOB.garrison_positions,
 							"Church" = GLOB.church_positions,
+							"Dreamers" = GLOB.dreamer_positions,			
 							"Inquisition" = GLOB.inquisition_positions,
 							"Mercenaries" = GLOB.mercenary_positions,
 							"WANDERERS" = GLOB.wanderer_positions,

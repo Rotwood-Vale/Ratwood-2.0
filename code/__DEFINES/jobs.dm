@@ -218,6 +218,10 @@
 
 #define GUILDSMEN	(1<<11)
 
+#define DREAMERS	(1<<12)
+
+#define DREAMHERALD	(1<<5)
+#define DREAMMARIS	(1<<6)
 #define GUILDMASTER (1<<1)
 #define GUILDSMAN  	(1<<2)
 #define TAILOR		(1<<3)
@@ -232,6 +236,7 @@
 #define JCOLOR_WANDERER  "#c86e3a"
 #define JCOLOR_INQUISITION "#FF0000"
 #define JCOLOR_TRIBAL "#0bac2e"
+#define JCOLOR_DREAMER "#5f8fa8"
 
 /// Key value for taking the department's string and getting a color back
 #define JCOLOR_BY_DEPARTMENT list(\
@@ -239,6 +244,7 @@
 	"Courtiers" = JCOLOR_COURTIER,\
 	"Garrison" = JCOLOR_SOLDIER,\
 	"Church" = JCOLOR_CHURCH,\
+	"Dreamers" = JCOLOR_DREAMER,\
 	"Inquisition" = JCOLOR_INQUISITION,\
 	"Yeomen" = JCOLOR_YEOMAN,\
 	"Guildsmen" = JCOLOR_GUILD,\
@@ -292,6 +298,8 @@
 #define JDO_MONK 13
 #define JDO_DRUID 13.1
 #define JDO_PAINTER 13.2
+#define JDO_DREAMHERALD 13.3
+#define JDO_DREAMMARIS 13.4
 #define JDO_CHURCHLING 14
 #define JDO_KEEPER 14.1
 #define JDO_GRAVEMAN 15

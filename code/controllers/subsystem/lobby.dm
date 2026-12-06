@@ -40,6 +40,7 @@ SUBSYSTEM_DEF(lobbymenu)
 		"Courtiers" = list(), // Low Nobility
 		"Garrison" = list(), // Retinue
 		"Church" = list(), // Clergy
+		"Dreamers" = list(), // Abyssor's dream cult
 		"Inquisition" = list(), // Inq
 		"Yeomen" = list(), // Workers
 		"Guildsmen" = list(), // Guildsmen

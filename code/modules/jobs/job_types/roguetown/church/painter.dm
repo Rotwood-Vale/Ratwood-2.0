@@ -2,7 +2,7 @@
 	title = "Painter"
 	tutorial = "Not a painter in the traditional sense, you are a visionary. Peer into the dream pool of Abyssor and receive great visions of past, present and future. Gaze into the esotheric realm of the Deepfather's dream. Go bother others with your prophecies."
 	flag = PAINTER
-	department_flag = CHURCHMEN
+	department_flag = DREAMERS
 	faction = "Station"
 	total_positions = 1
 	spawn_positions = 1
@@ -29,7 +29,7 @@
 // Basically the world's worst leader just to not pump church's combat capabilities too much.
 /datum/advclass/voice
 	name = "Voice of the Seas"
-	tutorial = "One of Abyssor's visionaries dedicated to the path of the dream painter. You are amongst the exalted of the cult, leading this little branch of abyssorite misfits. Keep in mind your authority does not reach past the cult, and you are beholden to the word of the Bishop whose basement you dwell in. Perhaps you can recruit some of the loyal abyssorites around here."
+	tutorial = "Not a painter in the traditional sense, you are a visionary, one of Abyssor's exalted, leading the cult of dreamers. Your authority is your own, and the dreamers answer to no church. Perhaps you can recruit some of the loyal abyssorites around here."
 	outfit = /datum/outfit/job/roguetown/voice
 	category_tags = list(CTAG_PAINTER)
 	// Not sold on them having civ barb, but parrying without is hell.
@@ -104,3 +104,180 @@
 			l_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint
 		if("Healing Brush")
 			l_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
+
+/datum/job/roguetown/dreamer_herald
+	title = "Herald of the Abyss"
+	tutorial = "One of Abyssor's acolytes dedicated to the path of the dream painter. You are among the most studious of the dreamers, capable of casting the most powerful miracles. Detail your visions, bring great tidings, and prepare the greatest rituals."
+	flag = DREAMHERALD
+	department_flag = DREAMERS
+	faction = "Station"
+	total_positions = 4
+	spawn_positions = 4
+	allowed_races = ACCEPTED_RACES
+	allowed_patrons = list(/datum/patron/divine/abyssor)
+	allowed_sexes = list(MALE, FEMALE)
+	outfit = /datum/outfit/job/roguetown/herald
+	display_order = JDO_DREAMHERALD
+	give_bank_account = TRUE
+	min_pq = 1
+	max_pq = null
+	round_contrib_points = 5
+	quirk_restrictions = list(/datum/quirk/noble)
+	job_traits = list(TRAIT_RITUALIST, TRAIT_HOMESTEAD_EXPERT)
+	advclass_cat_rolls = list(CTAG_DREAMHERALD = 2)
+	job_subclasses = list(/datum/advclass/herald)
+
+/datum/advclass/herald
+	name = "Herald of the Abyss"
+	tutorial = "One of Abyssor's acolytes dedicated to the path of the dream painter. You are amongst the most studious of the cult, capable of casting the most powerful miracles. Detail your visions, bring great tidings... Perform the grunt work to prepare the greatest rituals."
+	outfit = /datum/outfit/job/roguetown/herald
+	category_tags = list(CTAG_DREAMHERALD)
+	allowed_patrons = list(/datum/patron/divine/abyssor)
+	traits_applied = list(TRAIT_WATERBREATHING, TRAIT_BLEED_PAINT)
+	// Let's not let the entire church be abysorrite encouraged.
+	maximum_possible_slots = 4
+	subclass_stats = list(
+		STATKEY_INT = 2,
+		STATKEY_WIL = 2,
+		STATKEY_SPD = 1,
+		STATKEY_PER = 2,
+		// Nice day to go fishing, eh?
+		STATKEY_LCK = 1,
+		STATKEY_STR = -1,
+	)
+	subclass_skills = list(
+		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/staves = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/medicine = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/reading = SKILL_LEVEL_EXPERT,
+		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/crafting = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/labor/fishing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/farming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/magic/holy = SKILL_LEVEL_MASTER,
+		/datum/skill/misc/athletics = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/carpentry = SKILL_LEVEL_NOVICE
+	)
+	subclass_languages = list(/datum/language/abyssal)
+
+/datum/outfit/job/roguetown/herald/pre_equip(mob/living/carbon/human/H)
+	..()
+	H.adjust_blindness(-3)
+	id = /obj/item/clothing/ring/gold
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
+	beltr = /obj/item/storage/belt/rogue/pouch/coins/mid
+	backl = /obj/item/storage/backpack/rogue/satchel
+	shirt = /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy
+	shoes = /obj/item/clothing/shoes/roguetown/sandals
+	pants = /obj/item/clothing/under/roguetown/trou/leather
+	neck = /obj/item/clothing/neck/roguetown/psicross/abyssor
+	armor = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea
+	head = /obj/item/clothing/head/roguetown/roguehood/abyssor_painter
+	r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
+	backpack_contents = list(
+		/obj/item/ritechalk = 1,
+		/obj/item/mini_flagpole/church,
+		/obj/item/storage/keyring/churchie
+		)
+	H.cmode_music = 'sound/music/cmode/church/combat_acolyte.ogg'
+	if(H.mind)
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast)
+	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
+	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, start_maxed = TRUE)
+
+/datum/job/roguetown/dreamer_maris
+	title = "Maris"
+	tutorial = "One of Abyssor's sentinels dedicated to the path of the dream painter. You are among the protectors of the dreamers, keeping your fellow cultists safe from dreamfiends."
+	flag = DREAMMARIS
+	department_flag = DREAMERS
+	faction = "Station"
+	total_positions = 2
+	spawn_positions = 2
+	allowed_races = ACCEPTED_RACES
+	allowed_patrons = list(/datum/patron/divine/abyssor)
+	allowed_sexes = list(MALE, FEMALE)
+	outfit = /datum/outfit/job/roguetown/templar/maris
+	display_order = JDO_DREAMMARIS
+	give_bank_account = TRUE
+	min_pq = 1
+	max_pq = null
+	round_contrib_points = 2
+	quirk_restrictions = list(/datum/quirk/noble)
+	job_traits = list(TRAIT_RITUALIST, TRAIT_STEELHEARTED)
+	advclass_cat_rolls = list(CTAG_DREAMMARIS = 2)
+	job_subclasses = list(/datum/advclass/templar/maris)
+
+// Templar monk equivalent
+// Identical stats/traitswise, but no access to templar unarmed gear and an unambiguously worse miracleset for combat. One slot. Their role is to guard the squishy painters and they can't do that if they have arms like wet noodles.
+/datum/advclass/templar/maris
+	name = "Maris"
+	tutorial = "One of Abyssor's sentinels dedicated to the path of the dream painter. You are amongst the protectors of the cult, keeping your fellow cultists safe from dreamfiends."
+	outfit = /datum/outfit/job/roguetown/templar/maris
+	allowed_patrons = list(/datum/patron/divine/abyssor)
+	traits_applied = list(TRAIT_WATERBREATHING, TRAIT_CIVILIZEDBARBARIAN, TRAIT_DODGEEXPERT)
+	category_tags = list(CTAG_DREAMMARIS)
+	maximum_possible_slots = 2
+	subclass_stats = list(
+		STATKEY_STR = 2,
+		STATKEY_CON = 1,
+		STATKEY_WIL = 2,
+		STATKEY_SPD = 1
+	)
+	subclass_skills = list(
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/staves = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/medicine = SKILL_LEVEL_NOVICE,
+		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/crafting = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/labor/fishing = SKILL_LEVEL_NOVICE,
+		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/magic/holy = SKILL_LEVEL_EXPERT,
+		/datum/skill/craft/carpentry = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE, // fish fillet drying
+	)
+	subclass_languages = list(/datum/language/abyssal)
+
+/datum/outfit/job/roguetown/templar/maris/pre_equip(mob/living/carbon/human/H)
+	..()
+	id = /obj/item/clothing/ring/silver
+	gloves = /obj/item/clothing/gloves/roguetown/bandages/weighted
+	backl = /obj/item/storage/backpack/rogue/satchel
+	mask = /obj/item/clothing/head/roguetown/roguehood/abyssor_painter
+	neck = /obj/item/clothing/neck/roguetown/psicross/abyssor
+	cloak = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea
+	head = /obj/item/clothing/head/roguetown/headband/monk
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
+	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/black
+	armor = /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy
+	pants = /obj/item/clothing/under/roguetown/trou/leather
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
+	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
+	beltr = /obj/item/storage/keyring/churchie
+	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
+	backpack_contents = list(
+		/obj/item/ritechalk = 1,
+		/obj/item/mini_flagpole/church,
+		/obj/item/rogueweapon/huntingknife/paint
+		)
+	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
+	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
+	C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_2)
+	var/weapons = list("Discipline - Unarmed","Knuckledusters","Paintbrush")
+	var/weapon_choice = input(H,"Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+	switch(weapon_choice)
+		if("Discipline - Unarmed")
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_MASTER, TRUE)
+			H.put_in_hands(new /obj/item/clothing/gloves/roguetown/bandages/pugilist(H))
+		if("Knuckledusters")
+			H.put_in_hands(new /obj/item/clothing/gloves/roguetown/knuckles(H))
+		if("Paintbrush")
+			r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint

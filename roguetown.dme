@@ -2175,7 +2175,6 @@
 #include "code\modules\jobs\job_types\roguetown\church\priest.dm"
 #include "code\modules\jobs\job_types\roguetown\church\painter.dm"
 #include "code\modules\jobs\job_types\roguetown\church\templar.dm"
-#include "code\modules\jobs\job_types\roguetown\church\templar\templar_maris.dm"
 #include "code\modules\jobs\job_types\roguetown\church\martyr\martyr.dm"
 #include "code\modules\jobs\job_types\roguetown\church\martyr\martyr_component.dm"
 #include "code\modules\jobs\job_types\roguetown\church\martyr\martyr_items.dm"
