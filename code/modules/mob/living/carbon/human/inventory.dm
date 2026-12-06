@@ -378,7 +378,7 @@
 	if(I.flags_inv & HIDEEYES || forced)
 		update_inv_glasses()
 	if(I.flags_inv & HIDEEARS || forced)
-		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+		update_body()
 	..()
 
 /mob/living/carbon/human/proc/equipOutfit(outfit, visualsOnly = FALSE)

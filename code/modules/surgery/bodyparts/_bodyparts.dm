@@ -64,6 +64,7 @@
 	var/render_dirty = TRUE
 	var/list/rendered_appearance
 	var/aux_hidden = FALSE
+	var/obscured_mask = NONE
 #ifdef VERIFY_BODY_RENDERS
 	var/rendered_key
 #endif

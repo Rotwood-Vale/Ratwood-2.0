@@ -2065,7 +2065,7 @@ generate/load female uniform sprites matching all previously decided variables
 
 #ifdef VERIFY_BODY_RENDERS
 /mob/living/carbon/human/body_render_key()
-	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]-[age]-[obscured_flags]"
+	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]-[age]"
 	if(sexcon)
 		. += "-[jointext(sexcon.hidden_genitals, "")]"
 #endif

@@ -532,10 +532,13 @@
 		if(!redraw && !BP.render_dirty)
 			continue
 		BP.update_limb()
+		BP.obscured_mask = NONE
+		rendering_bodypart = BP
 		BP.rendered_appearance = BP.get_limb_icon(hideaux = BP.aux_hidden)
+		rendering_bodypart = null
 		BP.render_dirty = FALSE
 #ifdef VERIFY_BODY_RENDERS
-		BP.rendered_key = "[body_render_key()]-[BP.generate_render_key()]"
+		BP.rendered_key = "[body_render_key()]-[obscured_flags & BP.obscured_mask]-[BP.generate_render_key()]"
 #endif
 		changed = TRUE
 	if(!changed)
@@ -560,7 +563,7 @@
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		if(BP.render_dirty || BP.no_update)
 			continue
-		var/current_key = "[body_render_key()]-[BP.generate_render_key()]"
+		var/current_key = "[body_render_key()]-[obscured_flags & BP.obscured_mask]-[BP.generate_render_key()]"
 		if(current_key != BP.rendered_key)
 			stack_trace("[src] ([type]) [BP.body_zone] changed appearance without being marked dirty. Rendered: [BP.rendered_key] Current: [current_key]")
 			BP.rendered_key = current_key
