@@ -880,9 +880,11 @@
 	else
 		fixedeye = 1
 		nodirchange = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-		eyet.update_icon(src)
+	update_eye_intent_hud()
 	playsound_local(src, 'sound/misc/click.ogg', 100)
+
+/mob/proc/update_eye_intent_hud()
+	hud_used?.eye_intent?.update_icon()
 ///Moves a mob upwards in z level
 
 /mob/proc/ghost_up()
