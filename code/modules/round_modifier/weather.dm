@@ -21,7 +21,6 @@
 	name = "Stormy"
 	desc = "It's gonna storm."
 	weight = 8
-	min_chaos = 2
 	weather_weights = list(
 		/datum/particle_weather/rain_storm = 4,
 		/datum/particle_weather/snow_storm = 3,
