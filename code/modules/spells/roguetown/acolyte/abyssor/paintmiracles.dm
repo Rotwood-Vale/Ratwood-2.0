@@ -1,6 +1,48 @@
-/datum/action/cooldown/spell/ink_presence
-	var/list/modes
+/datum/action/cooldown/spell/abyssor_modal
 	var/current_mode = 1
+	var/list/modes = list()
+
+/datum/action/cooldown/spell/abyssor_modal/Grant(mob/grant_to)
+	. = ..()
+	apply_mode(current_mode)
+
+/datum/action/cooldown/spell/abyssor_modal/proc/apply_mode(index)
+	if(!length(modes))
+		return
+	var/list/mode = modes[index]
+	var/mode_invocation = mode["invocation"]
+	if(islist(mode_invocation))
+		var/list/invocation_list = mode_invocation
+		invocations = invocation_list.Copy()
+	else if(mode_invocation)
+		invocations = list(mode_invocation)
+	if(mode["invocation_type"])
+		invocation_type = mode["invocation_type"]
+	build_all_button_icons()
+	update_mode_maptext(mode["tag"], mode["color"] || spell_color)
+
+/datum/action/cooldown/spell/abyssor_modal/toggle_alt_mode(mob/user)
+	current_mode = (current_mode % length(modes)) + 1
+	apply_mode(current_mode)
+	to_chat(user, span_notice("[name]: [modes[current_mode]["name"]] mode."))
+	return TRUE
+
+/datum/action/cooldown/spell/abyssor_modal/proc/update_mode_maptext(tag, text_color)
+	for(var/datum/hud/hud as anything in viewers)
+		var/atom/movable/screen/movable/action_button/B = viewers[hud]
+		var/atom/movable/screen/arc_maptext_holder/holder
+		for(var/atom/movable/screen/arc_maptext_holder/existing in B.vis_contents)
+			holder = existing
+			break
+		if(!holder)
+			holder = new(B)
+			B.vis_contents.Add(holder)
+		holder.maptext = MAPTEXT(tag)
+		holder.maptext_x = 5
+		holder.color = text_color
+
+/datum/action/cooldown/spell/ink_presence
+	parent_type = /datum/action/cooldown/spell/abyssor_modal
 	name = "Ink Presence"
 	desc = "Start leaving paint trails as you move in TRAIL mode, or lob a ball of ink to coat a 3x3 area in SPLASH mode. You and those with paint affinity are sped up and regain a smidge of nutrition for walking over paint, everyone else is slowed."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
@@ -26,24 +68,6 @@
 		list("tag" = "SPLSH", "name" = "Splash", "invocation" = list("N'gai, n'gha'ghaa, fhtagn!", "K'rnul, the painter bleeds!"), "color" = PATRON_COLOR_ABYSSOR),
 	)
 
-/datum/action/cooldown/spell/ink_presence/Grant(mob/grant_to)
-	. = ..()
-	apply_mode()
-
-/datum/action/cooldown/spell/ink_presence/proc/apply_mode()
-	var/list/mode = modes[current_mode]
-	if(mode["invocation"])
-		invocations = mode["invocation"]
-	if(mode["color"])
-		spell_color = mode["color"]
-	build_all_button_icons()
-
-/datum/action/cooldown/spell/ink_presence/toggle_alt_mode(mob/user)
-	current_mode = (current_mode % length(modes)) + 1
-	apply_mode()
-	to_chat(user, span_notice("[name]: [modes[current_mode]["name"]] mode."))
-	return TRUE
-
 /datum/action/cooldown/spell/ink_presence/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/user = owner
@@ -54,17 +78,28 @@
 		user.apply_status_effect(/datum/status_effect/buff/ink_presence)
 		return TRUE
 
-	var/obj/projectile/paint_splat/myorb = new /obj/projectile/paint_splat(get_turf(user))
+	var/turf/origin = get_turf(user)
+	var/turf/target_turf = get_turf(cast_on)
+	if(!origin || !target_turf)
+		to_chat(user, span_warning("I need to pick a spot to splash."))
+		return FALSE
+
+	var/obj/projectile/paint_splat/myorb = new /obj/projectile/paint_splat(origin)
 	myorb.firer = user
 	myorb.arcshot = TRUE
-	myorb.range = get_dist_euclidian(cast_on, myorb)
-	myorb.fire(Get_Angle(myorb, cast_on))
+	myorb.range = max(1, get_dist_euclidian(origin, target_turf))
+	myorb.original = target_turf
+	myorb.fire(Get_Angle(origin, target_turf))
 	return TRUE
 
 /obj/projectile/paint_splat
 	icon_state = "pulse1"
+	var/splashed = FALSE
 
-/obj/projectile/paint_splat/on_range()
+/obj/projectile/paint_splat/proc/splash()
+	if(splashed)
+		return
+	splashed = TRUE
 	for(var/turf/open/ground in range(1, get_turf(src)))
 		var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in ground
 
@@ -72,11 +107,14 @@
 			existing_trail.refresh_lifetime()
 		else
 			new /obj/effect/ink_trail(ground, firer)
+
+/obj/projectile/paint_splat/on_range()
+	splash()
 	. = ..()
 
 /obj/projectile/paint_splat/on_hit(atom/target, blocked)
 	. = ..()
-	on_range()
+	splash()
 
 /datum/action/cooldown/spell/paint_attunement
 	name = "Paint Attunement"
@@ -203,8 +241,7 @@
 #define ARROW_MODE_GRASP 3
 
 /datum/action/cooldown/spell/dreamwakers_bow
-	var/list/modes
-	var/current_mode = 1
+	parent_type = /datum/action/cooldown/spell/abyssor_modal
 	name = "Dreamwaker's Bow"
 	desc = "Imagine a short-lived bow preloaded with a single arrow; the mode determines arrow type. SHARD mode fires a dream shard, which harms and causes anyone hit to bleed paint trails. COAT mode fires a glob of shielding paint, which coats the target, absorbing the next hit they take; however, it can't affect those with skin armor or wards. GRASP mode fires an abyssal tendril which yanks the target to you; however, it can only affect those with paint affinity, such as allies you've granted Paint Attunement."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
@@ -234,11 +271,6 @@
 		list("tag" = "GRASP", "name" = "Grasp", "color" = PATRON_COLOR_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/grasp),
 	)
 
-/datum/action/cooldown/spell/dreamwakers_bow/toggle_alt_mode(mob/user)
-	current_mode = (current_mode % length(modes)) + 1
-	to_chat(user, span_notice("[name]: [modes[current_mode]["name"]] mode."))
-	return TRUE
-
 /datum/action/cooldown/spell/dreamwakers_bow/cast(atom/cast_on)
 	. = ..()
 	var/mob/living/user = owner
@@ -267,31 +299,12 @@
 	if(L?.mind)
 		L.mind.RemoveSpell(src)
 
-/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint
-	name = "painted ward"
-	desc = "A thick coating of shielding paint. Looks protective, but fragile."
-	break_sound = 'sound/magic/slimesquish.ogg'
-	armor = ARMOR_INDESTRUCTIBLE
-	max_integrity = 1
-	ward_color = "#5c0099"
-
-/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint/obj_break(damage_flag)
-	if(obj_broken)
-		return
-	obj_broken = TRUE
-	if(ward_owner)
-		ward_owner.visible_message(span_yellow("<i>[ward_owner]'s painted coating fades away!</i>"))
-	if(break_sound)
-		playsound(get_turf(src), break_sound, 120, TRUE)
-	addtimer(CALLBACK(src, PROC_REF(shatter_delete)), 0)
-
 #undef ARROW_MODE_GRASP
 #undef ARROW_MODE_COAT
 #undef ARROW_MODE_SHARD
 
 /datum/action/cooldown/spell/ink_blessing
-	var/list/modes
-	var/current_mode = 1
+	parent_type = /datum/action/cooldown/spell/abyssor_modal
 	name = "Ink Blessing"
 	desc = "In Bless mode, manage your dream fragments: brief glimpses of dream you recall upon waking. Each time you sleep, you may choose one of three fragments to remember, replacing an older fragment if you had one. These dreams contain guidance, which can be bestowed upon another by casting this miracle on them. Cast on yourself to recall your currently-held fragment.\nIn Transmute mode, purify nearby abyssal paint trails within your immediate surroundings, turning them into healing trails for the attuned. The more paint affected (up to 10), the longer the cooldown. If you pull targets, those attuned will get healed in your stead. If you use a paint brush staff, you can heal via pulling regardless."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
@@ -316,23 +329,8 @@
 	var/transmute_range = 4
 	var/temp_cooldown_multiplier = 1.0
 
-/datum/action/cooldown/spell/ink_blessing/proc/apply_mode()
-	var/list/mode = modes[current_mode]
-	if(mode["invocation"])
-		invocations = islist(mode["invocation"]) ? mode["invocation"] : list(mode["invocation"])
-	if(mode["invocation_type"])
-		invocation_type = mode["invocation_type"]
-	build_all_button_icons()
-
-/datum/action/cooldown/spell/ink_blessing/toggle_alt_mode(mob/user)
-	current_mode = (current_mode % length(modes)) + 1
-	apply_mode()
-	to_chat(user, span_notice("[name]: [modes[current_mode]["name"]] mode."))
-	return TRUE
-
 /datum/action/cooldown/spell/ink_blessing/Grant(mob/grant_to)
 	. = ..()
-	apply_mode()
 	ADD_TRAIT(grant_to, TRAIT_DREAM_FRAGMENTS, TRAIT_MIRACLE) // there's a more bespoke way to add this to "only abyssorites of t3 or above who chose painted path" but like, we can also just do this and it's simpler
 	RegisterSignal(grant_to, COMSIG_MOB_SLEEP, PROC_REF(on_mob_sleep))
 
@@ -341,12 +339,14 @@
 	REMOVE_TRAIT(remove_from, TRAIT_DREAM_FRAGMENTS, TRAIT_MIRACLE)
 	UnregisterSignal(remove_from, list(COMSIG_MOB_SLEEP, COMSIG_LIVING_STATUS_SLEEP))
 
-/datum/action/cooldown/spell/ink_blessing/proc/on_mob_sleep(mob/source, amount, updating, ignore_canstun) // we handle dream fragment gain/overwrite here
+/datum/action/cooldown/spell/ink_blessing/proc/on_mob_sleep() // we handle dream fragment gain/overwrite here
 	set waitfor = FALSE
 	var/datum/component/dream_fragment/current_fragment = owner.GetComponent(/datum/component/dream_fragment)
 	var/list/options = list()
 	var/list/frags = GLOB.dream_fragments.Copy()
-	for(var/i in 1 to 3)
+	if(!length(frags))
+		return
+	for(var/i in 1 to min(3, length(frags)))
 		var/datum/component/dream_fragment/path = pick(frags)
 		frags -= path
 		options["...[path::dream_blurb]..."] = path
@@ -445,9 +445,6 @@
 	var/static/list/ancient_roles = list("Bishop")
 	var/static/list/ancient_advjobs = list("Heretic", "Heretic Spy")
 
-/mob/living/simple_animal/hostile/rogue/dreamfiend/ancient/summoned/death()
-	qdel(src)
-
 /datum/action/cooldown/spell/wake_dreamfiend/cast(atom/cast_on)
 	. = ..()
 	if(fiend)
@@ -461,7 +458,6 @@
 	if(!ishuman(owner))
 		return FALSE
 	var/mob/living/target = cast_on
-	RegisterSignal(owner, COMSIG_MOB_POINTED, PROC_REF(handle_point))
 
 	if(!istype(target) || target.stat == DEAD)
 		to_chat(owner, span_warning("This spell only works on lyving creatures!"))
@@ -479,6 +475,7 @@
 	if(!fiend)
 		to_chat(owner, span_warning("No valid space to manifest the dreamfiend!"))
 		return FALSE
+	RegisterSignal(owner, COMSIG_MOB_POINTED, PROC_REF(handle_point))
 	ADD_TRAIT(fiend, TRAIT_INK_AFFINITY, TRAIT_MIRACLE) // it's a friend!
 	RegisterSignal(fiend, COMSIG_MOB_DEATH, PROC_REF(handle_death))
 	RegisterSignal(fiend, COMSIG_QDELETING, PROC_REF(handle_death)) // despite the name this is a generic proc for 'the fiend is gone'; if it vanishes on its own it gets qdel'd without calling death()
@@ -496,6 +493,8 @@
 
 /datum/action/cooldown/spell/wake_dreamfiend/proc/handle_death()
 	SIGNAL_HANDLER
+	if(fiend)
+		UnregisterSignal(fiend, list(COMSIG_MOB_DEATH, COMSIG_QDELETING))
 	UnregisterSignal(owner, COMSIG_MOB_POINTED)
 	fiend = null
 	StartCooldown()
@@ -604,7 +603,7 @@
 	real_name = "Undine"
 	maxHealth = 1
 	health = 1
-	pass_flags = PASSTABLE | PASSGLASS | PASSGRILLE // Can't leave the water, but bars and grates won't stop it.
+	pass_flags = PASS_ALL // can't leave the water, but bars/grates won't stop you
 	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, INTENT_HARM)
 	held_items = list(null, null)
 	dextrous = TRUE

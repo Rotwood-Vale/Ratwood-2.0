@@ -252,6 +252,11 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	name = "Keeper"
 	icon_state = "arrow"
 
+/obj/effect/landmark/start/painter
+	name = "Painter"
+	icon_state = "arrow"
+	jobspawn_override = list("Painter")
+
 /obj/effect/landmark/start/priest
 	name = "Bishop"
 	icon_state = "arrow"

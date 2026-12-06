@@ -389,7 +389,7 @@
 	F.ai_controller.set_blackboard_key(BB_MAIN_TARGET, target)
 	
 	F.visible_message(span_notice("A [F] manifests following after [target]... countless teeth bared with hostility!"))
-	return TRUE
+	return F
 
 // No chargetime given this can be cast well in advance.
 /obj/effect/proc_holder/spell/invoked/abyssal_infusion

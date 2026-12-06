@@ -393,6 +393,7 @@
 	/datum/job/roguetown/druid,\
 	/datum/job/roguetown/monk,\
 	/datum/job/roguetown/priest,\
+	/datum/job/roguetown/painter,\
 	/datum/job/roguetown/templar
 
 #define PEASANT_ROLES \
