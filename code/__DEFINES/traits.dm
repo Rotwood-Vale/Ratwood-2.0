@@ -185,7 +185,7 @@
 #define TRAIT_LIGHT_SENSITIVITY "Light Sensitivity"
 #define TRAIT_ANCESTOR_GUARDIAN "Ancestor Guardian"
 #define TRAIT_SCOMGNET_AUTHORIZED "SCOMgnet Authorized" //If the inquisitor deems someone worthy of their communications.
-#define TRAIT_BOGBOUND "bogbound" // be minor antag
+#define TRAIT_BOGBOUND "Bogbound" // be minor antag
 
 //travel zone traits
 #define TRAIT_BANDITCAMP "banditcamp"

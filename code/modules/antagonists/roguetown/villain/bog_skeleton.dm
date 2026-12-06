@@ -4,15 +4,13 @@
 	spawn_positions = 0
 	job_reopens_slots_on_death = TRUE
 	same_job_respawn_delay = 15 MINUTES
+	respawn_delay_on_spawn = TRUE
 	allowed_races = RACES_ALL_KINDS
 	can_random = FALSE
 	antag_job = TRUE
-	no_virtue = TRUE
 	announce_latejoin = FALSE
 	give_bank_account = FALSE
 	show_in_credits = FALSE
-	advclass_cat_rolls = null
-	job_subclasses = null
 
 	job_traits = list(TRAIT_OUTLANDER, TRAIT_MEDIUMARMOR, TRAIT_INFINITE_STAMINA, TRAIT_BOGBOUND, TRAIT_DUSTABLE)
 	outfit = /datum/outfit/job/roguetown/greater_skeleton/bog
@@ -30,6 +28,8 @@
 	H.cure_blind("advsetup")
 	H.become_skeleton()
 
+	H.set_patron(/datum/patron/inhumen/zizo)
+
 	H.job = title
 	if(H.mind)
 		H.mind.assigned_role = title
@@ -45,6 +45,7 @@
 	H.STAWIL = 10
 	H.STAPER = 5
 	H.STAINT = 3
+	H.STALUC = 10
 
 	H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -60,8 +61,10 @@
 	H.remove_all_languages()
 	H.grant_language(/datum/language/otavan)
 	H.grant_language(/datum/language/undead)
+
 	var/datum/language_holder/language_holder = H.get_language_holder()
 	language_holder.selected_default_language = /datum/language/undead
+
 	H.mind?.AddSpell(new /datum/action/cooldown/spell/bog_fury)
 
 /datum/outfit/job/roguetown/greater_skeleton/bog
@@ -83,4 +86,3 @@
 		/obj/item/rogueweapon/sword/short/iron/chipped,
 		/obj/item/rogueweapon/mace/spiked,
 	)
-

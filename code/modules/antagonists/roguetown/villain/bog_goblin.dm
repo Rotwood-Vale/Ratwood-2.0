@@ -4,15 +4,15 @@
 	spawn_positions = 0
 	job_reopens_slots_on_death = TRUE
 	same_job_respawn_delay = 15 MINUTES
+	respawn_delay_on_spawn = TRUE
 	allowed_races = RACES_ALL_KINDS
 	allowed_sexes = list(MALE, FEMALE)
-	min_pq = 0 //certified retard
+	min_pq = 0 //be a retard
 	can_random = FALSE
 	antag_job = TRUE
 	announce_latejoin = FALSE
 	give_bank_account = FALSE
 	show_in_credits = FALSE
-	hidden_job = TRUE
 
 	job_traits = list(TRAIT_OUTLANDER, TRAIT_LONGSTRIDER, TRAIT_BOGBOUND, TRAIT_DUSTABLE)
 	outfit = /datum/outfit/job/roguetown/bog_goblin
@@ -25,6 +25,12 @@
 		return
 
 	var/mob/living/carbon/human/H = L
+
+	ADD_TRAIT(H, TRAIT_OUTLANDER, TRAIT_GENERIC)
+	ADD_TRAIT(H, TRAIT_LONGSTRIDER, TRAIT_GENERIC)
+	ADD_TRAIT(H, TRAIT_BOGBOUND, TRAIT_GENERIC)
+	ADD_TRAIT(H, TRAIT_DUSTABLE, TRAIT_GENERIC)
+
 	H.job = title
 
 	if(H.mind)
@@ -35,12 +41,15 @@
 	H.name = "Bog Goblin"
 	H.real_name = "Bog Goblin"
 
+	H.set_patron(/datum/patron/inhumen/graggar)
+
 	H.STASTR = 7
 	H.STASPD = 13
 	H.STACON = 6
 	H.STAWIL = 12
 	H.STAPER = 10
 	H.STAINT = 5
+	H.STALUC = 10
 
 	H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_APPRENTICE, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_APPRENTICE, TRUE)
@@ -72,6 +81,8 @@
 	H.faction = list("orcs", "undead", "wolfs", "spiders", "trolls", "crabs", "bears", "boars", "rats", "beetles", "ifrit", "mimic", "zombie")
 	H.remove_all_languages()
 	H.grant_language(/datum/language/orcish)
+	var/datum/language_holder/language_holder = H.get_language_holder()
+	language_holder.selected_default_language = /datum/language/orcish
 	H.mind?.AddSpell(new /datum/action/cooldown/spell/bog_fury)
 
 /datum/outfit/job/roguetown/bog_goblin
@@ -104,8 +115,8 @@
 	cooldown_time = 1 MINUTES
 	associated_skill = null
 	associated_stat = null
-
-
+	ignore_armor_penalty = TRUE
+	spell_requirements = SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_NO_MOVE
 
 /datum/action/cooldown/spell/bog_fury/can_cast_spell(feedback = TRUE)
 	var/mob/living/carbon/human/H = owner
