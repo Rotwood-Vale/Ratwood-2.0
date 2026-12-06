@@ -43,8 +43,8 @@
 		STATKEY_SPD = 1
 	)
 	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/staves = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/medicine = SKILL_LEVEL_NOVICE,
@@ -87,14 +87,12 @@
 	switch(weapon_choice)
 		if("Discipline - Unarmed")
 			r_hand = /obj/item/clothing/gloves/roguetown/bandages/pugilist
-			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
 		if("Knuckledusters")
 			r_hand = /obj/item/clothing/gloves/roguetown/knuckles
 		if("Sylveric Trident")
 			r_hand = /obj/item/rogueweapon/spear/dreamscape_trident
 			backr = /obj/item/rogueweapon/scabbard/gwstrap
-			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_MASTER, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 			if(H.mind)
 				// Basically bind weapon for dream items. Works on the trident.
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dream_bind)

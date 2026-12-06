@@ -6409,7 +6409,7 @@
 "bmX" = (
 /obj/structure/lever/wall{
 	pixel_x = 16;
-	redstone_id = "abyssorgate"
+	redstone_id = "abbigate"
 	},
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/cobble/mossy,
@@ -52181,7 +52181,7 @@
 /area/rogue/indoors/shelter/bog)
 "koF" = (
 /obj/structure/bars/passage{
-	redstone_id = "abyssorgate"
+	redstone_id = "abbigate"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cavewet)
@@ -77224,7 +77224,7 @@
 "pnC" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	name = "Painter Vault";
-	lockid = "paintervault"
+	lockid = paintervault
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cavewet)
@@ -225237,7 +225237,7 @@ xzn
 jxS
 dVs
 kYH
-xzn
+koF
 hjP
 sum
 koF
