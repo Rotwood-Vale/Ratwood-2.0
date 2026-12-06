@@ -15631,6 +15631,11 @@
 /obj/item/clothing/cloak/abyssortabard,
 /obj/item/clothing/cloak/abyssortabard,
 /obj/item/clothing/cloak/abyssortabard,
+/obj/item/storage/keyring/painter,
+/obj/item/storage/keyring/painter,
+/obj/item/storage/keyring/painter,
+/obj/item/storage/keyring/painter,
+/obj/item/storage/keyring/painter,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cavewet)
 "dbq" = (
