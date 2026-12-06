@@ -30,7 +30,6 @@
 
 /mob/living/carbon/human/species/orc/npc/Initialize(mapload)
 	. = ..()
-	set_species(/datum/species/orc)
 	addtimer(CALLBACK(src, PROC_REF(after_creation)), 1 SECONDS)
 
 /mob/living/carbon/human/species/orc/npc/after_creation()

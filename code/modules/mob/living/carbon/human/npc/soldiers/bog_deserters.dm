@@ -134,7 +134,6 @@
 
 /mob/living/carbon/human/species/human/northern/bog_deserters/Initialize(mapload)
 	. = ..()
-	set_species(/datum/species/human/northern)
 	addtimer(CALLBACK(src, PROC_REF(after_creation)), 1 SECONDS)
 	is_silent = TRUE
 

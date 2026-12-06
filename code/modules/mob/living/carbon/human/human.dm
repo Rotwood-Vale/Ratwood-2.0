@@ -96,9 +96,7 @@
 	create_bodyparts()
 
 	setup_human_dna()
-
-	if(dna.species)
-		set_species(dna.species.type)
+	setup_species()
 
 	//initialise organs
 	create_internal_organs() //most of it is done in set_species now, this is only for parent call
@@ -186,6 +184,10 @@
 		to_chat(src, chat_message)
 
 	AdjustKnockdown(levels * 15)
+
+/mob/living/carbon/human/proc/setup_species()
+	if(dna.species)
+		set_species(dna.species.type)
 
 /mob/living/carbon/human/proc/setup_human_dna()
 	//initialize dna. for spawned humans; overwritten by other code
@@ -1132,6 +1134,10 @@
 
 /mob/living/carbon/human/species
 	var/race = null
+
+/mob/living/carbon/human/species/setup_species()
+	if(!race)
+		return ..()
 
 /mob/living/carbon/human/species/Initialize(mapload)
 	. = ..()
