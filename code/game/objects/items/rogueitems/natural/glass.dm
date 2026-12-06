@@ -184,6 +184,39 @@
 	AddComponent(/datum/component/caltrop, force)
 	AddComponent(/datum/component/butchering, 150, 65)
 
+// Aim at the mouth outside of combat mode to eat it. This is a terrible idea.
+/obj/item/natural/glass_shard/attack(mob/living/M, mob/living/user)
+	if(user.cmode || user.zone_selected != BODY_ZONE_PRECISE_MOUTH || !iscarbon(M))
+		return ..()
+	var/mob/living/carbon/C = M
+	if(!C.get_bodypart(BODY_ZONE_HEAD))
+		return ..()
+	if(C.is_mouth_covered())
+		to_chat(user, span_warning("[C == user ? "My" : "[C.p_their(TRUE)]"] mouth is covered."))
+		return FALSE
+
+	if(C == user)
+		user.visible_message(span_warning("[user] raises [src] to [user.p_their()] lips..."), \
+							span_warning("I raise [src] to my lips. Surely this is fine."))
+		if(!do_after(user, 2 SECONDS, target = C))
+			return FALSE
+	else
+		C.visible_message(span_danger("[user] tries to force [src] down [C]'s throat!"), \
+						span_userdanger("[user] tries to force [src] down my throat!"))
+		if(!do_mob(user, C, double_progress = TRUE, can_move = FALSE))
+			return FALSE
+		log_combat(user, C, "force-fed a glass shard to")
+
+	C.visible_message(span_danger("[C] crunches down on [src]. Blood wells up between [C.p_their()] teeth."), \
+					span_userdanger("I crunch down on [src]. My mouth fills with blood."))
+	playsound(C, 'sound/misc/eat.ogg', 60, TRUE)
+	playsound(C, 'sound/foley/glass_step.ogg', 60, TRUE)
+	C.apply_damage(8, BRUTE, BODY_ZONE_PRECISE_MOUTH)
+	C.emote("painscream")
+	C.apply_status_effect(/datum/status_effect/debuff/glass_gut)
+	qdel(src)
+	return TRUE
+
 /obj/item/natural/glass_shard/Crossed(mob/living/L)
 	if(istype(L))
 		playsound(loc, 'sound/foley/glass_step.ogg', HAS_TRAIT(L, TRAIT_LIGHT_STEP) ? 30 : 50, TRUE)
