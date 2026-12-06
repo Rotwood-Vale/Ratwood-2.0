@@ -941,6 +941,15 @@
 	icon = 'icons/mob/roguehud.dmi'
 	icon_state = "eye"
 	var/iris_color
+	var/atom/movable/screen/hud_component/layer/iris
+
+/atom/movable/screen/eye_intent/New()
+	. = ..()
+	iris = create_hud_component_layer(layer_offset = 0.01)
+
+/atom/movable/screen/eye_intent/Destroy()
+	QDEL_NULL(iris)
+	return ..()
 
 /atom/movable/screen/eye_intent/handle_click(location,control,params)
 	var/list/modifiers = params2list(params)
@@ -990,14 +999,9 @@
 		return
 	icon_state = new_state
 	iris_color = new_color
-	return ..()
-
-/atom/movable/screen/eye_intent/update_overlays()
-	. = ..()
-	if(iris_color)
-		var/mutable_appearance/iris = mutable_appearance(icon, "o[icon_state]")
-		iris.color = iris_color
-		. += iris
+	iris.icon = icon
+	iris.icon_state = iris_color ? "o[icon_state]" : null
+	iris.color = iris_color
 
 /atom/movable/screen/eye_intent/proc/toggle(mob/user)
 	if(isobserver(user))
