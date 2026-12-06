@@ -123,7 +123,7 @@ GLOBAL_LIST_INIT(church_positions, list(
 
 GLOBAL_LIST_INIT(dreamer_positions, list(
 	"Painter",
-	"Herald of the Abyss",
+	"Inkbearer",
 	"Maris",
 ))
 

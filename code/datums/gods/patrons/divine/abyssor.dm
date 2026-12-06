@@ -31,6 +31,7 @@
 		/datum/action/cooldown/spell/ink_blessing					= CLERIC_T3,
 		/datum/action/cooldown/spell/wake_dreamfiend				= CLERIC_T3,
 		/datum/action/cooldown/spell/undine_projection				= CLERIC_T4,
+		/obj/effect/proc_holder/spell/invoked/resurrect/abyssor		= CLERIC_T4,
 	)
 	energy_color = COLOR_PATRON_ABYSSOR
 	confess_lines = list(

@@ -318,7 +318,7 @@
 	primary_resource_cost = SPELLCOST_STAT_BUFF
 
 	modes = list(
-		list("tag" = "TRANS", "name" = "Transmute", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = INVOCATION_SHOUT),
+		list("tag" = "TRNSMTE", "name" = "Transmute", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = INVOCATION_SHOUT),
 		list("tag" = "BLESS", "name" = "Fragment", "invocation" = "Had'aal, let the depths guide us.", "invocation_type" = INVOCATION_WHISPER)
 	)
 	// Hefty cooldown given we can heal a lot of people.
@@ -427,7 +427,7 @@
 // better version of call dreamfiend, also /action/cooldown ified; their only actually-dangerous combat miracle. can be given basic commands via pointing, and dismissed, unlike the non-painter dreamfiends
 /datum/action/cooldown/spell/wake_dreamfiend
 	name = "Wake Dreamfiend"
-	desc = "Summons a Dreamfiend to hound your target. Its power depends on your connection to the depths: Heretics and the Bishop will call stronger fiends than Acolytes or Missionaries. Point in combat mode to change its target; cast the spell again to banish it. The cooldown starts once it dies or is banished."
+	desc = "Summons a Dreamfiend to hound your target. Its power depends on your connection to the depths: Heretics and Painters will call stronger fiends than Acolytes or Missionaries. Point in combat mode to change its target; cast the spell again to banish it. The cooldown starts once it dies or is banished."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	background_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	button_icon_state = "dreamfiend"
@@ -451,7 +451,7 @@
 	var/include_teleport_restricted = FALSE
 
 	var/mob/living/simple_animal/hostile/rogue/dreamfiend/fiend
-	var/static/list/ancient_roles = list("Bishop")
+	var/static/list/ancient_roles = list("Painter")
 	var/static/list/ancient_advjobs = list("Heretic", "Heretic Spy")
 
 /datum/action/cooldown/spell/wake_dreamfiend/cast(atom/cast_on)
