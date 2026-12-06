@@ -761,13 +761,58 @@
 	required_structure = /obj/structure/fluff/psycross/zizocross
 
 /obj/effect/proc_holder/spell/invoked/resurrect/zizo/cast(list/targets, mob/living/user)
+	var/mob/living/carbon/human/target = targets[1]
+	// risen deadites are hers already, she can call them back without them dying first
+	if(ishuman(target) && target.stat != DEAD && target.mind?.has_antag_datum(/datum/antagonist/zombie))
+		return reclaim_deadite(target, user)
 	. = ..()
 	if(!.)
 		return
-	var/mob/living/carbon/human/target = targets[1]
 	if(!ishuman(target) || target.stat == DEAD)
 		return
+	target.fully_heal() // no admin_revive, so missing limbs and organs stay missing
 	claim_limb(target)
+
+/obj/effect/proc_holder/spell/invoked/resurrect/zizo/proc/reclaim_deadite(mob/living/carbon/human/target, mob/living/user)
+	SEND_SIGNAL(user, COMSIG_MOB_CAST_SPELL)
+	record_featured_object_stat(FEATURED_STATS_SPELLS, name)
+
+	var/validation_result = validate_items(target)
+	if(validation_result != "")
+		to_chat(user, span_warning("[validation_result] on the floor next to or on top of [target]"))
+		revert_cast()
+		return FALSE
+
+	var/found_structure = FALSE
+	for(var/obj/structure/S in range(structure_range, target))
+		if(istype(S, required_structure))
+			found_structure = TRUE
+			break
+	if(!found_structure)
+		var/atom/temp_structure = required_structure
+		to_chat(user, span_warning("I need a holy [initial(temp_structure.name)] near [target]."))
+		revert_cast()
+		return FALSE
+
+	if(!target.mind.active)
+		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
+		revert_cast()
+		return FALSE
+
+	target.mind.remove_antag_datum(/datum/antagonist/zombie)
+	target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
+	target.remove_status_effect(/datum/status_effect/zombie_infection)
+	target.fully_heal()
+	target.emote("breathgasp")
+	target.Jitter(100)
+	target.update_body()
+	target.visible_message(span_notice("[target] shudders as the hunger leaves them!"), span_green("The hunger fades. She has called me back."))
+	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
+		adjust_playerquality(revive_pq, user.ckey)
+		ADD_TRAIT(target, TRAIT_IWASREVIVED, "[type]")
+	consume_items(target)
+	claim_limb(target)
+	return TRUE
 
 /// Strips one random arm or leg to bone. Sets MOB_UNDEAD so the bone limb stays usable (see bodypart is_disabled()).
 /obj/effect/proc_holder/spell/invoked/resurrect/zizo/proc/claim_limb(mob/living/carbon/human/target)

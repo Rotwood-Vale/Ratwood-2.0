@@ -1540,11 +1540,12 @@
 	force = 16
 	force_wielded = 30
 	possible_item_intents = list(/datum/intent/spear/cut/naginata, SPEAR_BASH) // no stab for you little chuddy, it's a slashing weapon
-	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/spear/cut/naginata, /datum/intent/spear/cut/naginata/sweep, SPEAR_BASH)
+	gripped_intents = list(/datum/intent/spear/cut/baotha/rend, /datum/intent/spear/cut/naginata, /datum/intent/spear/cut/naginata/sweep, SPEAR_THRUST)
+	wbalance = WBALANCE_SWIFT
 	icon_state = "naginata"
 	icon = 'icons/roguetown/weapons/64.dmi'
 	minstr = 7
-	max_blade_int = 150 //Nippon suteeru (dogshit)
+	max_blade_int = 200
 	wdefense = 5
 	throwforce = 12	//Not a throwing weapon.
 	icon_angle_wielded = 50
@@ -1714,7 +1715,7 @@
 	throwforce = 45 //Pierce the heavens!
 	wdefense = 5
 	wdefense_wbonus = 5
-	wbalance = WBALANCE_NORMAL
+	wbalance = WBALANCE_SWIFT
 	unenchantable = TRUE
 	smeltresult = null
 	slot_flags = ITEM_SLOT_BACK //No need for a supplemental greatweapon strap.

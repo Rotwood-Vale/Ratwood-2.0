@@ -19,7 +19,7 @@
 	var/datum/component/riding/human/riding = mount.GetComponent(/datum/component/riding)
 
 	TEST_ASSERT(/mob/living/carbon/human/proc/dismount_rider in mount.verbs, "Mountable did not grant the dismount verb")
-	mount.resist()
+	mount.execute_resist()
 	TEST_ASSERT_EQUAL(rider.buckled, mount, "Ordinary Resist ejected the rider")
 	TEST_ASSERT(!rider.IsParalyzed(), "Ordinary Resist paralyzed the rider")
 	mount.next_move = 0

@@ -9,8 +9,8 @@ SUBSYSTEM_DEF(machines)
 	fire()
 	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/machines/stat_entry()
-	..("M:[processing.len]")
+/datum/controller/subsystem/machines/stat_entry(msg)
+	return ..("M:[processing.len]")
 
 
 /datum/controller/subsystem/machines/fire(resumed = 0)

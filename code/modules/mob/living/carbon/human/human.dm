@@ -86,7 +86,7 @@
 #ifdef MATURESERVER
 	sexcon = new /datum/sex_controller(src)
 #endif
-	verbs += /mob/living/proc/lay_down
+	add_verb(src, /mob/living/proc/lay_down)
 	RegisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_PONYGIRL_RIDEABLE), SIGNAL_REMOVETRAIT(TRAIT_PONYGIRL_RIDEABLE)), PROC_REF(update_rider_steering_verb))
 	update_rider_steering_verb()
 
@@ -125,9 +125,9 @@
 
 /mob/living/carbon/human/proc/update_keen_ears_verb()
 	var/verb_path = /mob/living/carbon/human/verb/toggle_keen_ears_ic
-	verbs -= verb_path
+	remove_verb(src, verb_path)
 	if(HAS_TRAIT(src, TRAIT_KEENEARS))
-		verbs += verb_path
+		add_verb(src, verb_path)
 
 /mob/living/carbon/human/proc/toggle_keen_ears()
 	if(!HAS_TRAIT(src, TRAIT_KEENEARS))
@@ -230,18 +230,16 @@
 	// after the parent chain, or damage overlay updates during it put us straight back in
 	STOP_PROCESSING(SSdamoverlays, src)
 
-/mob/living/carbon/human/Stat()
-	..()
-	if(mind)
-		var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
-		if(VD)
-			if(statpanel("Stats"))
-				stat("Vitae:", bloodpool)
-		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
-			if(statpanel("Status"))
-				stat("Confessions sent: [GLOB.confessors.len]")
+/mob/living/carbon/human/get_stats_tab_items()
+	. = ..()
+	if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		. += "Vitae: [bloodpool]"
 
-	return //RTchange
+/mob/living/carbon/human/get_status_tab_items()
+	. = ..()
+	if(mind)
+		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
+			. += "Confessions sent: [GLOB.confessors.len]"
 
 /mob/living/carbon/human/show_inv(mob/user)
 	user.set_machine(src)

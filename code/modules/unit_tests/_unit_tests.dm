@@ -113,6 +113,7 @@
 #include "silk_bed.dm"
 #include "sound_playback.dm"
 #include "spawn_humans.dm"
+#include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
 #include "surgery_diagnosis.dm"

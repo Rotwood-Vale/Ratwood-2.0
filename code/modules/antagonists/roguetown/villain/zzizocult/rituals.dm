@@ -407,7 +407,11 @@ GLOBAL_LIST_INIT(ritualslist, build_zizo_rituals())
 	desc = "Call for the aid of new cultists! A new cult member will be drawn to the land. Requires a dark crystal, and extra if your cult has over 3 members."
 
 /datum/ritual/servantry/offering/invoke(mob/living/user, turf/center)
-	var/cost = max(length(SSmapping.retainer.cultists) - 3, 0) + 1
+	var/living_cultists = 0
+	for(var/datum/mind/M in SSmapping.retainer.cultists)
+		if(M.current && M.current.stat != DEAD)
+			living_cultists++
+	var/cost = round(max(living_cultists - 3, 0) / 2) + 1
 	var/list/crystals = list()
 	for(var/obj/item/necro_relics/necro_crystal/C in center)
 		crystals += C
@@ -931,7 +935,6 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		fed_from = user
 	ADD_TRAIT(user, TRAIT_MUTE, "silencer_leech")
 	to_chat(user, span_userdanger("MY VOICE GOES STILL!"))
-	addtimer(CALLBACK(src, PROC_REF(fall_off)), 2 MINUTES)
 
 /obj/item/natural/worms/leech/silencer/forceMove(atom/newloc)
 	. = ..()
@@ -2191,10 +2194,9 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		if(A.light_on && A.light_outer_range)
 			zizo_flicker(A)
 	if(stage == 3)
-		if(HAS_TRAIT(target, TRAIT_WARLOCK))
-			grant_poke_spell_zizo_warlock(target)
-		else
-			grant_poke_spell_zizo(target)
+		grant_poke_spell_zizo_warlock(target)
+	else if(stage == 2)
+		grant_poke_spell_zizo(target)
 
 /datum/ritual/fleshcrafting/immortality
 	lesser = TRUE
@@ -2664,7 +2666,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 
 /mob/living/carbon/human/proc/draw_sigil()
 	set name = "Draw Sigil"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!HAS_TRAIT(src, TRAIT_BLOODBOUND) && !bloody_hands && !get_bleed_rate())
