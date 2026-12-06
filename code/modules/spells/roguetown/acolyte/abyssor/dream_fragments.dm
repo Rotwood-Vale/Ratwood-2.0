@@ -112,9 +112,9 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 // various things to "look" out for - hence the per boost. the realm's going bankrupt soon, or there are antags, or 'stuff is just going to go poorly in general be careful'
 /datum/component/dream_fragment/per/generate_dream_text()
 	if(SStreasury.discretionary_fund.balance < (SStreasury.get_expected_wage_outlay() * 2)) // abyssor can predict the stock market, because it's funny. this takes priority over 'the antag' because i say so
-		return "You soar over the capital of Azuria, where all and sundry are in the streets weeping. 'Malum has forsaken us,' they cry, 'for our work now earns no reward, and the treasury runs dry.' You wake with a keener eye for opportunity..."
+		return "You soar over the capital of Ferentia, where all and sundry are in the streets weeping. 'Malum has forsaken us,' they cry, 'for our work now earns no reward, and the treasury runs dry.' You wake with a keener eye for opportunity..."
 	if(length(SSmapping.retainer.dreamwalkers)) // these uniquely get a special message as they're also connected to the Dream
-		return "You see a strange sight indeed: Azure Peak, and all its bustling souls, deep within a lightless abyss. Its buildings and inhabitants alike shimmer like illusions as it is all subsumed into Dream, and you wake with a feeling of foreboding..."
+		return "You see a strange sight indeed: Ferentia, and all its bustling souls, deep within a lightless abyss. Its buildings and inhabitants alike shimmer like illusions as it is all subsumed into Dream, and you wake with a feeling of foreboding..."
 	var/major_antags = (SSmapping.retainer.vampire_lord || length(SSmapping.retainer.bandits) || length(SSmapping.retainer.werewolves) || length(SSmapping.retainer.liches))
 	var/plural = (isnum(major_antags) && major_antags > 1)
 	if(major_antags) // note that this doesn't tell you the type, or who they are. never said the omens would be USEFUL information!
@@ -299,6 +299,10 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 /datum/component/dream_fragment/con/apply_buff()
 	var/mob/living/carbon/human/H = parent
 	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_CON = 1))
+
+/datum/component/dream_fragment/wil/apply_buff()
+	var/mob/living/carbon/human/H = parent
+	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_WIL = 1))
 
 /datum/component/dream_fragment/str
 	dream_blurb = "a dream of struggle"

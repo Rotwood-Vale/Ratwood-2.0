@@ -328,6 +328,8 @@
 	associated_skill = /datum/skill/magic/holy
 	var/transmute_range = 4
 	var/temp_cooldown_multiplier = 1.0
+	var/dream_prompt_open = FALSE
+	var/next_dream_prompt = 0
 
 /datum/action/cooldown/spell/ink_blessing/Grant(mob/grant_to)
 	. = ..()
@@ -341,11 +343,15 @@
 
 /datum/action/cooldown/spell/ink_blessing/proc/on_mob_sleep() // we handle dream fragment gain/overwrite here
 	set waitfor = FALSE
-	var/datum/component/dream_fragment/current_fragment = owner.GetComponent(/datum/component/dream_fragment)
-	var/list/options = list()
+	if(!owner || dream_prompt_open || world.time < next_dream_prompt)
+		return
 	var/list/frags = GLOB.dream_fragments.Copy()
 	if(!length(frags))
 		return
+	dream_prompt_open = TRUE
+	next_dream_prompt = world.time + 10 MINUTES
+	var/datum/component/dream_fragment/current_fragment = owner.GetComponent(/datum/component/dream_fragment)
+	var/list/options = list()
 	for(var/i in 1 to min(3, length(frags)))
 		var/datum/component/dream_fragment/path = pick(frags)
 		frags -= path
@@ -353,6 +359,9 @@
 	if(current_fragment)
 		options["Keep current fragment."] = /datum/component/dream_fragment // dummy value
 	var/choice = tgui_input_list(owner, "Which dream are you drawn to?", "DREDGE THE DEPTHS", options, "Keep current fragment.", 30 SECONDS)
+	dream_prompt_open = FALSE
+	if(!owner)
+		return
 	if(choice && choice != "Keep current fragment.")
 		qdel(owner.GetComponent(/datum/component/dream_fragment))
 		owner.AddComponent(options[choice])
