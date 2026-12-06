@@ -23,7 +23,7 @@
 	vitae_per_blood_tick = THINBLOOD_VITAE_PER_BLOOD_TICK
 	can_frenzy = FALSE
 	endless_blood = FALSE
-	bloodheal_max_level = 1
+	bloodheal_type = /datum/coven/bloodheal/thinblood
 
 /datum/component/vampirism/thinblood/Initialize(generation = GENERATION_THINBLOOD, list/traits = THINBLOOD_TRAITS)
 	return ..()

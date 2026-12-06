@@ -16,8 +16,8 @@
 	var/endless_blood = TRUE
 	/// Their generation, read it off the mob with get_vampire_generation()
 	var/generation
-	/// Caps their Bloodheal if set
-	var/bloodheal_max_level
+	/// The Bloodheal coven they are given
+	var/bloodheal_type = /datum/coven/bloodheal
 	/// Color of the vitae bar
 	var/vitae_bar_color = "#510000"
 	/// Traits applied when you gain this
@@ -76,7 +76,7 @@
 	qdel(vampire.GetComponent(/datum/component/vampire_torpor))
 	remove_verb(vampire, /mob/living/carbon/human/proc/disguise_verb)
 
-	vampire.remove_coven(/datum/coven/bloodheal)
+	vampire.remove_coven(bloodheal_type)
 	// not just our own share of it, so whatever a lord's rank or the bloodpool piled on top goes as well
 	vampire.reset_maxbloodpool()
 	vampire.set_bloodpool(vampire.get_bloodpool())
@@ -106,10 +106,7 @@
 /// Every vampire can mend their own flesh with vitae
 /datum/component/vampirism/proc/grant_bloodheal()
 	var/mob/living/carbon/human/vampire = parent
-	var/datum/coven/bloodheal/bloodheal = new(1)
-	if(bloodheal_max_level)
-		bloodheal.max_level = bloodheal_max_level
-	vampire.give_coven(bloodheal)
+	vampire.give_coven(bloodheal_type)
 
 /datum/component/vampirism/proc/on_life(mob/living/carbon/human/vampire)
 	SIGNAL_HANDLER
