@@ -486,27 +486,27 @@
 			if(N.dna.species.id == "human")
 				switch(N.skin_tone)
 					if("african1")
-						N.skin_tone = "african2"
+						N.set_skin_tone("african2")
 					if("indian")
-						N.skin_tone = "african1"
+						N.set_skin_tone("african1")
 					if("arab")
-						N.skin_tone = "indian"
+						N.set_skin_tone("indian")
 					if("asian2")
-						N.skin_tone = "arab"
+						N.set_skin_tone("arab")
 					if("asian1")
-						N.skin_tone = "asian2"
+						N.set_skin_tone("asian2")
 					if("mediterranean")
-						N.skin_tone = "african1"
+						N.set_skin_tone("african1")
 					if("latino")
-						N.skin_tone = "mediterranean"
+						N.set_skin_tone("mediterranean")
 					if("caucasian3")
-						N.skin_tone = "mediterranean"
+						N.set_skin_tone("mediterranean")
 					if("caucasian2")
-						N.skin_tone = pick("caucasian3", "latino")
+						N.set_skin_tone(pick("caucasian3", "latino"))
 					if("caucasian1")
-						N.skin_tone = "caucasian2"
+						N.set_skin_tone("caucasian2")
 					if ("albino")
-						N.skin_tone = "caucasian1"
+						N.set_skin_tone("caucasian1")
 
 			if(MUTCOLORS in N.dna.species.species_traits) //take current alien color and darken it slightly
 				var/newcolor = ""
@@ -529,7 +529,7 @@
 						else
 							break
 				if(ReadHSV(newcolor)[3] >= ReadHSV("#7F7F7F")[3])
-					N.dna.features["mcolor"] = newcolor
+					N.set_mutant_color(newcolor)
 			N.regenerate_icons()
 
 
@@ -552,9 +552,9 @@
 		if(!(HAIR in N.dna.species.species_traits)) //No hair? No problem!
 			N.dna.species.species_traits += HAIR
 		if(N.dna.species.use_skintones)
-			N.skin_tone = "orange"
+			N.set_skin_tone("orange")
 		else if(MUTCOLORS in N.dna.species.species_traits) //Aliens with custom colors simply get turned orange
-			N.dna.features["mcolor"] = "f80"
+			N.set_mutant_color("f80")
 		N.regenerate_icons()
 		if(prob(7))
 			if(N.wear_pants)
@@ -913,7 +913,7 @@
 				var/mob/living/carbon/human/H = M
 				if(H.lip_style)
 					H.lip_style = null
-					H.update_body()
+					H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			for(var/obj/item/I in C.held_items)
 				SEND_SIGNAL(I, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD)
 			if(C.wear_mask)

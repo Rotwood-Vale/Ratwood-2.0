@@ -88,7 +88,7 @@
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/lizardfolk/psy_vault_guard)
 	patron = /datum/patron/old_god
 	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	update_overlays()
 	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
 	head.sellprice = 50 // Big sellprice for these guys
@@ -118,7 +118,7 @@
 /datum/outfit/job/roguetown/human/species/lizardfolk/psy_vault_guard/pre_equip(mob/living/carbon/human/H)
 	..()
 	//Body Stufff
-	H.skin_tone = "e9d298"
+	H.set_skin_tone("e9d298")
 	//Stat Stuff
 	H.STASTR = 15
 	H.STASPD = 13

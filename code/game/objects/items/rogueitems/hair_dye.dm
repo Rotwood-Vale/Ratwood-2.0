@@ -56,9 +56,8 @@
 						head.add_bodypart_feature(new_hair)
 						use_cream()
 						H.dna.species.handle_body(H)
-						H.update_body()
+						H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						H.update_hair()
-						H.update_body_parts()
 						user.visible_message(span_notice("[user] dyes [H]'s hair."), span_notice("You dye [H == user ? "your" : "[H]'s"] hair."))
 
 		if("facial hair color")
@@ -90,9 +89,8 @@
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
 						use_cream()
-						H.update_body()
+						H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						H.update_hair()
-						H.update_body_parts()
 						user.visible_message(span_notice("[user] dyes [H]'s facial hair."), span_notice("You dye [H == user ? "your" : "[H]'s"] facial hair."))
 
 		if("natural gradient")

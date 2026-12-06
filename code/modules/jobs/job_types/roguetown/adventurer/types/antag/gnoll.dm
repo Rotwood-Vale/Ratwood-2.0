@@ -170,7 +170,7 @@
 		breasts.Remove(src)
 		qdel(breasts)
 
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	ambushable = FALSE
 	clear_mob_descriptors()
 	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)

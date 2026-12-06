@@ -40,7 +40,7 @@
 	ADD_TRAIT(src, TRAIT_LEECHIMMUNE, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/human/northern/thief)
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 	regenerate_icons()
 
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
@@ -89,7 +89,7 @@
 	else
 		real_name = pick(world.file2list("strings/names/first_male.txt"))
 	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	head.sellprice = 30
 
 /mob/living/carbon/human/species/human/northern/thief/npc_idle()

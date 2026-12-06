@@ -427,7 +427,7 @@
 	else
 		facial_hairstyle = "Shaved"
 	hairstyle = pick("Bedhead", "Bedhead 2", "Bedhead 3")
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	update_hair()
 
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/C)
@@ -1047,12 +1047,12 @@
 	job = target.job // NOT assigned_role
 	faction = target.faction
 	deathsound = target.deathsound
-	gender = target.gender
+	set_gender(target.gender)
 	real_name = target.real_name
 	voice_color = target.voice_color
 	voice_pitch = target.voice_pitch
 	detail_color = target.detail_color
-	skin_tone = target.skin_tone
+	set_skin_tone(target.skin_tone)
 	lip_style = target.lip_style
 	lip_color = target.lip_color
 	age = target.age

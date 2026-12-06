@@ -255,7 +255,7 @@
 	wearer.update_inv_pants_real()
 	wearer.update_inv_cloak_real()
 	wearer.update_inv_belt()
-	wearer.update_body_parts(TRUE)
+	wearer.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/item/clothing/proc/lower_hem()
 	if(!hiked)

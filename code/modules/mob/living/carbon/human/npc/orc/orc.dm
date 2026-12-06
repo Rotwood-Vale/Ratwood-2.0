@@ -37,7 +37,7 @@
 	..()
 	job = "Savage Orc"
 	equipOutfit(new orc_outfit)
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
 	var/hairf = pick(list(/datum/sprite_accessory/hair/head/lowbraid, 
 						/datum/sprite_accessory/hair/head/countryponytailalt))
@@ -63,7 +63,7 @@
 		organ_eyes.eye_color = "#FF0000"
 		organ_eyes.accessory_colors = "#FF0000#FF0000"
 
-	skin_tone = "50715C"
+	set_skin_tone("50715C")
 
 	if(organ_ears)
 		organ_ears.accessory_colors = "#50715C"
@@ -90,7 +90,7 @@
 	else
 		real_name = pick(world.file2list("strings/rt/names/other/halforcm.txt"))
 	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/outfit/job/roguetown/orc/npc/pre_equip(mob/living/carbon/human/H) //gives some default skills and equipment for player controlled orcs
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather

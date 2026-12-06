@@ -133,8 +133,7 @@
 		chastity_feature.accessory_type = new_sprite_acc
 
 	// Force a visual refresh so genital sprites become visible when an opening is exposed.
-	H.update_body()
-	H.update_body_parts(TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	return TRUE
 
