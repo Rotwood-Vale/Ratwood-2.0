@@ -115,7 +115,6 @@
 /datum/round_modifier/zizocult
 	name = "Cultists"
 	desc = "Vile heretics steal the power of gods!"
-	hidden = TRUE // not a queued role: players are never told
 	cost = 5
 	min_chaos = 2
 	weight = 20
