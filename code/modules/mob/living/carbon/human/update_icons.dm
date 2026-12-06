@@ -2081,13 +2081,6 @@ generate/load female uniform sprites matching all previously decided variables
 	dna.features["mcolor"] = new_color
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-#ifdef VERIFY_BODY_RENDERS
-/mob/living/carbon/human/body_render_key()
-	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]"
-	if(sexcon)
-		. += "-[jointext(sexcon.hidden_genitals, "")]"
-#endif
-
 /mob/proc/update_body_parts_head_only()
 	return
 

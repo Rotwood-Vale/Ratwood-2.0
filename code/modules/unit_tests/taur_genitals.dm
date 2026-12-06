@@ -16,25 +16,25 @@
 	member.erect_state = ERECT_STATE_HARD
 
 	person.Taurize(/obj/item/bodypart/taur/horse)
-	var/base_key = member.get_icon_cache_key(null)
+	var/base_key = organ_sprite_appearance(member)
 	var/obj/item/organ/testicles/testicles = allocate(/obj/item/organ/testicles)
 	testicles.Insert(person, TRUE, FALSE)
 	testicles.accessory_type = /datum/sprite_accessory/testicles/taur
 	person.dna.features["standard_penis"] = TRUE
 	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/knotted, "Standard mode must render ordinary sprites on a taur.")
 	TEST_ASSERT_EQUAL(testicles.get_render_accessory_type(), /datum/sprite_accessory/testicles/taur, "The penis toggle must leave testicle sprites unchanged.")
-	TEST_ASSERT(member.get_icon_cache_key(null) != base_key, "Sprite modes must not share an appearance cache key.")
+	TEST_ASSERT(organ_sprite_appearance(member) != base_key, "Sprite modes must not share an appearance cache key.")
 	person.dna.features["standard_penis"] = FALSE
 	person.dna.features["standard_testicles"] = TRUE
 	TEST_ASSERT_EQUAL(testicles.get_render_accessory_type(), /datum/sprite_accessory/testicles/pair, "Testicles may use Standard mode independently.")
 	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/taur/knotted, "The testicle toggle must leave penis sprites unchanged.")
-	TEST_ASSERT_EQUAL(member.get_icon_cache_key(null), base_key, "Restoring Taur mode must restore the appearance key.")
+	TEST_ASSERT_EQUAL(organ_sprite_appearance(member), base_key, "Restoring Taur mode must restore the appearance key.")
 	person.dna.features["standard_testicles"] = FALSE
 	var/list/keys = list(base_key)
 	var/list/body_types = list(/obj/item/bodypart/taur/canine, /obj/item/bodypart/taur/deer, /obj/item/bodypart/taur/sloog)
 	for(var/body_type in body_types)
 		person.Taurize(body_type)
-		var/placed_key = member.get_icon_cache_key(null)
+		var/placed_key = organ_sprite_appearance(member)
 		TEST_ASSERT(!(placed_key in keys), "Different placements must have distinct limb cache keys.")
 		keys += placed_key
 
@@ -69,35 +69,36 @@
 		member.penis_size = DEFAULT_PENIS_SIZE
 		member.erect_state = ERECT_STATE_NONE
 		member.sheath_type = SHEATH_TYPE_NORMAL
-		var/original_key = member.get_icon_cache_key(null)
-		TEST_ASSERT_EQUAL(member.get_icon_cache_key(null), original_key, "Unchanged appearance must reuse its cache key.")
+		var/original_key = organ_sprite_appearance(member)
+		TEST_ASSERT_EQUAL(organ_sprite_appearance(member), original_key, "Unchanged appearance must reuse its cache key.")
 		member.erect_state = ERECT_STATE_HARD
-		TEST_ASSERT(member.get_icon_cache_key(null) != original_key, "Erection changes must not reuse the relaxed image's cache key.")
-		member.erect_state = ERECT_STATE_NONE
+		TEST_ASSERT(organ_sprite_appearance(member) != original_key, "Erection changes must not reuse the relaxed image's cache key.")
+		var/hard_key = organ_sprite_appearance(member)
 		member.penis_size = MIN_PENIS_SIZE
-		TEST_ASSERT(member.get_icon_cache_key(null) != original_key, "Different member sizes must not share a cache key.")
+		TEST_ASSERT(organ_sprite_appearance(member) != hard_key, "Different member sizes must not share a cache key.")
+		member.erect_state = ERECT_STATE_NONE
 		member.penis_size = DEFAULT_PENIS_SIZE
 		member.sheath_type = SHEATH_TYPE_SLIT
-		TEST_ASSERT(member.get_icon_cache_key(null) != original_key, "Slit and sheath must not share a cache key.")
+		TEST_ASSERT(organ_sprite_appearance(member) != original_key, "Slit and sheath must not share a cache key.")
 		member.sheath_type = SHEATH_TYPE_NORMAL
-		TEST_ASSERT_EQUAL(member.get_icon_cache_key(null), original_key, "Restoring appearance must restore its reusable key.")
+		TEST_ASSERT_EQUAL(organ_sprite_appearance(member), original_key, "Restoring appearance must restore its reusable key.")
 	member.penis_size = MAX_PENIS_SIZE
 	member.erect_state = ERECT_STATE_HARD
 	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/penis/taur/knotted)
-	var/unpaid_key = member.get_icon_cache_key(null)
+	var/unpaid_key = organ_sprite_appearance(member)
 	TEST_ASSERT_EQUAL(accessory.get_icon_state(member, null, null), "m_penis_knotted_2_1", "Large uses the ordinary frame until Massive is active.")
 	member.set_massive(TRUE)
-	TEST_ASSERT(member.get_icon_cache_key(null) != unpaid_key, "Massive must invalidate the cache.")
+	TEST_ASSERT(organ_sprite_appearance(member) != unpaid_key, "Massive must invalidate the cache.")
 	TEST_ASSERT_EQUAL(accessory.get_icon_state(member, null, null), "m_penis_knotted_3_1", "Massive enables the largest taur frame.")
 	var/obj/item/organ/testicles/testicles = allocate(/obj/item/organ/testicles)
 	for(var/accessory_type in list(/datum/sprite_accessory/testicles/pair, /datum/sprite_accessory/testicles/taur))
 		testicles.accessory_type = accessory_type
 		testicles.ball_size = MIN_TESTICLES_SIZE
-		var/original_key = testicles.get_icon_cache_key(null)
+		var/original_key = organ_sprite_appearance(testicles)
 		testicles.ball_size = MAX_TESTICLES_SIZE
-		TEST_ASSERT(testicles.get_icon_cache_key(null) != original_key, "Different testicle sizes must not share a cache key.")
+		TEST_ASSERT(organ_sprite_appearance(testicles) != original_key, "Different testicle sizes must not share a cache key.")
 		testicles.ball_size = MIN_TESTICLES_SIZE
-		TEST_ASSERT_EQUAL(testicles.get_icon_cache_key(null), original_key, "Restoring testicle size must restore its reusable key.")
+		TEST_ASSERT_EQUAL(organ_sprite_appearance(testicles), original_key, "Restoring testicle size must restore its reusable key.")
 
 /datum/unit_test/taur_genital_customizer_anatomy/Run()
 	var/datum/preferences/prefs = allocate(/datum/preferences/taur_genital_test)
@@ -237,3 +238,7 @@
 				if(a.GetPixel(x, y) != b.GetPixel(x, y))
 					return TRUE
 	return FALSE
+
+/proc/organ_sprite_appearance(obj/item/organ/organ)
+	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(organ.get_render_accessory_type())
+	return render_appearance(accessory.get_overlay(accessory.get_icon_state(organ, null, organ.owner), organ.accessory_colors))

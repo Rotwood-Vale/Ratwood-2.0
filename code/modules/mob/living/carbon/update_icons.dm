@@ -537,14 +537,10 @@
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		if(!redraw && !BP.render_dirty)
 			continue
-		BP.update_limb()
-		BP.obscured_mask = NONE
-		rendering_bodypart = BP
-		BP.rendered_appearance = BP.get_limb_icon(hideaux = BP.aux_hidden)
-		rendering_bodypart = null
+		BP.rendered_appearance = render_bodypart(BP)
 		BP.render_dirty = FALSE
 #ifdef VERIFY_BODY_RENDERS
-		BP.rendered_key = "[body_render_key()]-[obscured_flags & BP.obscured_mask]-[BP.generate_render_key()]"
+		BP.rendered_snapshot = render_appearance(BP.rendered_appearance)
 #endif
 		changed = TRUE
 	if(!changed)
@@ -561,16 +557,24 @@
 	update_damage_overlays()
 	resume_overlay_vision_updates()
 
+/mob/living/carbon/proc/render_bodypart(obj/item/bodypart/BP)
+	BP.update_limb()
+	BP.obscured_mask = NONE
+	rendering_bodypart = BP
+	. = BP.get_limb_icon(hideaux = BP.aux_hidden)
+	rendering_bodypart = null
+
 #ifdef VERIFY_BODY_RENDERS
-/mob/living/carbon/proc/body_render_key()
-	return "[HAS_TRAIT(src, TRAIT_HUSK)]-[HAS_TRAIT(src, TRAIT_ROTMAN)]-[gender]"
+/proc/render_appearance(list/parts)
+	var/mutable_appearance/holder = new
+	holder.overlays += parts
+	return holder.appearance
 
 /mob/living/carbon/proc/verify_body_render()
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		if(BP.render_dirty || BP.no_update)
+		if(BP.render_dirty)
 			continue
-		var/current_key = "[body_render_key()]-[obscured_flags & BP.obscured_mask]-[BP.generate_render_key()]"
-		if(current_key != BP.rendered_key)
-			stack_trace("[src] ([type]) [BP.body_zone] changed appearance without being marked dirty. Rendered: [BP.rendered_key] Current: [current_key]")
-			BP.rendered_key = current_key
+		if(render_appearance(render_bodypart(BP)) != BP.rendered_snapshot)
+			stack_trace("[src] ([type]) [BP.body_zone] changed appearance without being marked dirty.")
+			BP.render_dirty = TRUE
 #endif

@@ -24,13 +24,6 @@
 	if(HAS_TRAIT(M, TRAIT_MASSIVE_PINTLE))
 		set_massive(TRUE)
 
-/obj/item/organ/penis/get_icon_cache_key(obj/item/bodypart/bodypart)
-	. = "[..()]-[sheath_type]-[erect_state]-[penis_size]-[massive]"
-	var/obj/item/bodypart/taur/body = owner?.get_bodypart(BODY_ZONE_TAUR)
-	var/placement = get_taur_penis_placement(body?.type)
-	if(placement && ispath(get_render_accessory_type(), /datum/sprite_accessory/penis/taur))
-		. += "-[placement]"
-
 /obj/item/organ/penis/proc/get_sprite_size()
 	return massive ? penis_size : clamp(penis_size, SMALL_PENIS_SIZE, DEFAULT_PENIS_SIZE)
 
@@ -39,6 +32,7 @@
 
 /obj/item/organ/penis/proc/set_massive(new_massive)
 	massive = new_massive && can_be_massive()
+	set_render_dirty()
 
 /// Sets the size, dropping massive if the new size can't carry it.
 /obj/item/organ/penis/proc/set_penis_size(new_size)
@@ -266,9 +260,6 @@
 	stop_jiggle()
 	return ..()
 
-/obj/item/organ/breasts/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[breast_size]-[is_jiggling]"
-
 /obj/item/organ/breasts/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
 	stop_jiggle()
 	return ..()
@@ -400,6 +391,3 @@
 	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
 	var/standard_sprites = owner?.dna?.features?["standard_testicles"]
 	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)
-
-/obj/item/organ/testicles/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[ball_size]"

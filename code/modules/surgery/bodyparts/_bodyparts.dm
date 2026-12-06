@@ -66,7 +66,7 @@
 	var/aux_hidden = FALSE
 	var/obscured_mask = NONE
 #ifdef VERIFY_BODY_RENDERS
-	var/rendered_key
+	var/rendered_snapshot
 #endif
 
 	//Damage messages used by help_shake_act()
@@ -613,32 +613,6 @@
 			LAZYADD(bodypart_organs, organ_check) // this way if we don't have any, it'll just return null
 
 	return bodypart_organs
-
-#ifdef VERIFY_BODY_RENDERS
-/obj/item/bodypart/proc/generate_render_key()
-	. = "[type]-[species_icon]-[body_zone]-[body_gender]-[aux_hidden]-[skeletonized]-[species_id]-[use_digitigrade]-[status]-[should_draw_greyscale]-[rotted]-[species_color]-[mutation_color]-[skin_tone]-[limb_material]-[json_encode(markings)]-[json_encode(aux_markings)]"
-	// todo: cache these on the bodypart and update in set_species
-	var/draw_organ_features = TRUE
-	var/draw_bodypart_features = TRUE
-	if(owner?.dna?.species)
-		var/datum/species/owner_species = owner.dna.species
-		if(NO_ORGAN_FEATURES in owner_species.species_traits)
-			draw_organ_features = FALSE
-		if(NO_BODYPART_FEATURES in owner_species.species_traits)
-			draw_bodypart_features = FALSE
-	// Organ overlays
-	if(!skeletonized && draw_organ_features)
-		// i don't know if this will actually work since these aren't sorted?
-		for(var/obj/item/organ/organ as anything in owner?.internal_organs)
-			if(organ.zone_checked == body_zone && organ.is_visible())
-				. += "-[organ.get_icon_cache_key(src)]"
-
-	if(!skeletonized && draw_bodypart_features)
-		for(var/datum/bodypart_feature/feature as anything in bodypart_features)
-			var/extra_keys = feature.get_icon_cache_key(src)
-			if(extra_keys)
-				. += "-[extra_keys]"
-#endif
 
 /obj/item/bodypart/proc/set_render_dirty()
 	render_dirty = TRUE
