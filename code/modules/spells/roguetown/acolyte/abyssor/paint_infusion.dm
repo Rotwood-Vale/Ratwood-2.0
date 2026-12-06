@@ -32,7 +32,6 @@
 	if(pylon_outline)
 		if(owner?.client)
 			owner.client.images -= pylon_outline
-		qdel(pylon_outline)
 		pylon_outline = null
 	return ..()
 
@@ -69,7 +68,6 @@
 				if(pylon_outline)
 					if(owner?.client)
 						owner.client.images -= pylon_outline
-					qdel(pylon_outline)
 					pylon_outline = null
 
 				var/new_color = new_pylon.pylon_color ? new_pylon.pylon_color : "#7A288A"

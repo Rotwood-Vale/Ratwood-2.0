@@ -18,7 +18,7 @@
 	round_contrib_points = 3
 	quest_claim_barred = TRUE
 
-	job_traits = list(TRAIT_WATERBREATHING, TRAIT_RITUALIST, TRAIT_CLERGY)
+	job_traits = list(TRAIT_WATERBREATHING, TRAIT_RITUALIST, TRAIT_VOTARY)
 
 	advclass_cat_rolls = list(CTAG_PAINTER = 2)
 	job_subclasses = list(
