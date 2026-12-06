@@ -1,6 +1,7 @@
 // Quirks are mostly for flavor or provide very little (or focused on roleplay) benefits.
 // At best they should be very minor conveniences as a reward for leaning into vices.
 // The baseline point_cost is one.
+// The bronze limbs are the exception to the above, and are priced to match.
 
 /datum/quirk/acquiredtastes
 	name = "Acquired Tastes"
@@ -13,6 +14,46 @@
 	desc = "I am cursed with an odd voice and appearance."
 	point_cost = 0
 	added_traits = list(TRAIT_COMICSANS)
+
+/datum/quirk/bronzearm_r
+	name = "Bronze Arm (R)"
+	desc = "Through connections or wealth, my right arm has been replaced by one of bronze and gears."
+	custom_text = "Replaces your right arm with a bronze prosthetic. It feels no pain and cannot bleed, but it does not heal on its own, can jam, and can be twisted off if unarmored. Anyone can repair it with a hammer, slowly without Engineering. Incompatible with the Wood Arm (R) vice."
+	warning_text = "This quirk costs nothing and does not apply to constructs, dolls, oozes or risen skeletons!"
+	point_cost = 3
+	fitted_prosthetics = list(/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r)
+	incompatible_virtues = list(/datum/virtue/utility/bronzegolem)
+
+/datum/quirk/bronzearm_l
+	name = "Bronze Arm (L)"
+	desc = "Through connections or wealth, my left arm has been replaced by one of bronze and gears."
+	custom_text = "Replaces your left arm with a bronze prosthetic. It feels no pain and cannot bleed, but it does not heal on its own, can jam, and can be twisted off if unarmored. Anyone can repair it with a hammer, slowly without Engineering. Incompatible with the Wood Arm (L) vice."
+	warning_text = "This quirk costs nothing and does not apply to constructs, dolls, oozes or risen skeletons!"
+	point_cost = 3
+	fitted_prosthetics = list(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_l)
+	incompatible_virtues = list(/datum/virtue/utility/bronzegolem)
+
+/datum/quirk/bronzeleg_r
+	name = "Bronze Leg (R)"
+	desc = "Through connections or wealth, my right leg has been replaced by one of bronze and gears."
+	custom_text = "Replaces your right leg with a bronze prosthetic. It feels no pain and cannot bleed, but it does not heal on its own, can jam, and can be twisted off if unarmored. Anyone can repair it with a hammer, slowly without Engineering. Incompatible with the Wood Leg (R) vice."
+	warning_text = "This quirk costs nothing and does not apply to constructs, dolls, oozes, risen skeletons, harpies, or bodies with a tail in place of legs!"
+	point_cost = 2
+	fitted_prosthetics = list(/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_r)
+	incompatible_virtues = list(/datum/virtue/utility/bronzegolem)
+
+/datum/quirk/bronzeleg_l
+	name = "Bronze Leg (L)"
+	desc = "Through connections or wealth, my left leg has been replaced by one of bronze and gears."
+	custom_text = "Replaces your left leg with a bronze prosthetic. It feels no pain and cannot bleed, but it does not heal on its own, can jam, and can be twisted off if unarmored. Anyone can repair it with a hammer, slowly without Engineering. Incompatible with the Wood Leg (L) vice."
+	warning_text = "This quirk costs nothing and does not apply to constructs, dolls, oozes, risen skeletons, harpies, or bodies with a tail in place of legs!"
+	point_cost = 2
+	fitted_prosthetics = list(/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_l)
+	incompatible_virtues = list(/datum/virtue/utility/bronzegolem)
 
 /datum/quirk/deadnose
 	name = "Dead Nose"
@@ -70,9 +111,8 @@
 	name = "Oviposition"
 	desc = "My species reproduces via egg-laying. Getting pregnant will fill me with eggs. If I have a penis, I shall deposit eggs inside my partner during climax."
 	point_cost = 0
-	added_traits = list(TRAIT_OVIPOSITOR)
-	// there MUSTN'T be egg-laying humens. I shan't stand for it !
-	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth)
+	added_traits = list(TRAIT_OVIPOSITOR) 
+	allowed_species = list(/datum/species/anthromorph, /datum/species/kobold, /datum/species/harpy, /datum/species/akula, /datum/species/anthromorphsmall, /datum/species/lamia, /datum/species/arachnid, /datum/species/dullahan, /datum/species/ooze, /datum/species/moth, /datum/species/demihuman, /datum/species/dracon, /datum/species/lizardfolk)
 
 /datum/quirk/linguist
 	name = "Trilingual"
@@ -412,6 +452,58 @@
 	desc = "I've always preferred Noc over his other half."
 	added_traits = list(TRAIT_NIGHT_OWL)
 
+/datum/quirk/resident
+	name = "Resident"
+	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
+	point_cost = 3
+	added_traits = list(TRAIT_RESIDENT)
+
+/datum/quirk/resident/apply_to_human(mob/living/carbon/human/recipient)
+	if(!recipient?.mind)
+		return
+
+	var/assigned_role = recipient.mind.assigned_role
+	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
+		return
+
+	sync_towner_knowledge(recipient)
+	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
+
+/datum/quirk/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
+	if(!recipient?.mind)
+		return
+
+	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
+	if(!towner_job)
+		return
+
+	for(var/known_mind_ref in towner_job.peopleknowme)
+		for(var/datum/mind/known_mind in get_minds(known_mind_ref))
+			if(isnull(recipient.mind?.special_role) && (known_mind?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+				continue
+			recipient.mind.person_knows_me(known_mind)
+
+	for(var/known_mind_ref in towner_job.peopleiknow)
+		for(var/datum/mind/known_mind in get_minds(known_mind_ref))
+			if(isnull(recipient.mind?.special_role) && (known_mind?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+				continue
+			recipient.mind.i_know_person(known_mind)
+
+/datum/quirk/resident/apply_generic_effects(mob/living/carbon/human/recipient)
+	if(!..())
+		return FALSE
+
+	if(HAS_TRAIT(recipient, TRAIT_RESIDENT))
+		if(recipient in SStreasury.bank_accounts)
+			SStreasury.generate_money_account(20, recipient)
+		else
+			SStreasury.create_bank_account(recipient, 20)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, ADVENTURER_TRAIT)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, JOB_TRAIT)
+		REMOVE_TRAIT(recipient, TRAIT_OUTLANDER, TRAIT_GENERIC)
+
+	return TRUE
+
 // Gives minor nobility, but what is a minor noble anyways?
 // If we were being realistic then only the grand duke and baron would be real nobles.
 // I guess we're saying that real nobility is people who are recognized by Astrata??????????
@@ -473,6 +565,17 @@
 	point_cost = 0
 	added_traits = list(TRAIT_SCARRED)
 
+/datum/quirk/sealbearer
+	name = "Seal Bearer"
+	desc = "I keep a custom seal of my own, for marking my letters and documents."
+	custom_text = "Adds a blank custom seal, a tallowpot and a lump of soft tallow to your stash. Incompatible with the Intellectual virtue, which already stashes them."
+	added_stashed_items = list(
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+	incompatible_virtues = list(/datum/virtue/utility/linguist)
+
 /datum/quirk/secondvoice
 	name = "Second Voice"
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
@@ -480,8 +583,8 @@
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/tolerant
 	name = "Tolerant"

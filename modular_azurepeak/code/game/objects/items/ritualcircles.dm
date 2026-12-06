@@ -26,7 +26,16 @@
 	if(!cult || target.loc != circle.loc || target.stat == DEAD)
 		return
 	if(!cult.islesser || alert(target, "Will you refuse the Dark Lady, and free your soul?", "CLEANSING", "YIELD", "RESIST") == "RESIST")
+		new /obj/effect/temp_visual/heal(get_turf(target), "#000000")
+		target.add_filter("deconvert_fail", 2, list(type = "outline", color = "#000000", size = 2))
+		target.transition_filter("deconvert_fail", list(size = 0), 2 SECONDS)
+		addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_fail"), 2 SECONDS)
+		target.visible_message(span_notice("Nothing happens."))
 		return
+	new /obj/effect/temp_visual/heal(get_turf(target), "#ffd700")
+	target.add_filter("deconvert_win", 2, list(type = "outline", color = "#ffd700", size = 2))
+	target.transition_filter("deconvert_win", list(size = 0), 2 SECONDS)
+	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_win"), 2 SECONDS)
 	to_chat(target, span_userdanger("I am free from the Dark Lady's service, and any chance for greater power..."))
 	cult.on_removal()
 	target.set_patron(new patron_type)
@@ -703,7 +712,7 @@
 		marked_location = T
 		visible_message(span_warning("[src] shatters on impact!"))
 		playsound(src, 'sound/magic/lightning.ogg', 50, TRUE)
-		var/mob/thrower = throwingdatum?.thrower
+		var/mob/thrower = throwingdatum?.get_thrower()
 		if(thrower && HAS_TRAIT(thrower, TRAIT_HERESIARCH) && upgraded_rune_type)
 			rune_type = upgraded_rune_type
 		new rune_type(T)
@@ -1676,11 +1685,23 @@
 	H.drop_all_held_items()
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/full/matthios
 	pants = /obj/item/clothing/under/roguetown/platelegs/matthios
+	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/matthios
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/matthios
 	gloves = /obj/item/clothing/gloves/roguetown/plate/matthios
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/matthios
 	head = /obj/item/clothing/head/roguetown/helmet/heavy/matthios
-	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
-	backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
+	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios
+	var/weapons = list("Gilded Warflail", "Emancipator (Longsword)", "Drakkyrmaw (Katar)", "Kingslayer (Kriegmesser)")
+	var/weapon_choice = input(H, "Choose your weapon.", "ARMS OF MATTHIOS") as anything in weapons
+	switch(weapon_choice)
+		if("Gilded Warflail")
+			backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
+		if("Emancipator (Longsword)")
+			backr = /obj/item/rogueweapon/sword/long/matthios
+		if("Drakkyrmaw (Katar)")
+			l_hand = /obj/item/rogueweapon/katar/drakkyrmaw
+		if("Kingslayer (Kriegmesser)")
+			backr = /obj/item/rogueweapon/sword/long/oathbreaker_matthios
 	if(istype(H.wear_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))//prevents getting free gilded armor for your hedge knight buddy if you have natural armor
 		armor = null
 	if(istype(H.wear_shirt, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))
@@ -2300,7 +2321,7 @@
 			to_chat(target, span_userdanger("UNIMAGINABLE PAIN!"))
 			target.emote("Agony")
 			target.apply_damage(100, BURN, BODY_ZONE_HEAD)
-			loc.visible_message(span_cult("[target] is violently thrashing atop the rune, writhing, as their former patron punishes their defiance."))
+			loc.visible_message(span_cult("[target] violently thrashes atop the rune, writhing as their former patron punishes their defiance!!"))
 		addtimer(CALLBACK(src, PROC_REF(psydonconversion_stage2), target), 20)
 	if(prompt == "NAE")
 		to_chat(target, span_warning("You brace. Why do you brace? Nothing comes."))

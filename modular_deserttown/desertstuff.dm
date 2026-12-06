@@ -568,7 +568,7 @@
 
 /client/proc/admin_move_oasis()
 	set name = "Move Mirage Oasis"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set desc = "Force the mirage oasis to relocate to a random marker now"
 
 	if(!GLOB.mirage_controller)

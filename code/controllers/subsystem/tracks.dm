@@ -2,7 +2,7 @@ PROCESSING_SUBSYSTEM_DEF(tracks)
 	name = "Tracks"
 	priority = FIRE_PRIORITY_TRACKS
 	wait = 100
-	flags = SS_BACKGROUND
+	ss_flags = SS_BACKGROUND
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	// Object pooling
@@ -21,11 +21,12 @@ PROCESSING_SUBSYSTEM_DEF(tracks)
 	pool_max_size = 1000
 	tracks_recycled = 0
 	tracks_created = 0 
-	return ..()
+	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/processing/tracks/stat_entry()
+/datum/controller/subsystem/processing/tracks/stat_entry(msg)
 	if(processing)
-		..("P:[length(processing)] | Pool:[length(track_pool)+length(structure_track_pool)+length(thievescant_pool)] | R:[tracks_recycled] | N:[tracks_created]")
+		return ..("P:[length(processing)] | Pool:[length(track_pool)+length(structure_track_pool)+length(thievescant_pool)] | R:[tracks_recycled] | N:[tracks_created]")
+	return ..()
 
 /datum/controller/subsystem/processing/tracks/fire(resumed = 0)
 	if (!resumed)

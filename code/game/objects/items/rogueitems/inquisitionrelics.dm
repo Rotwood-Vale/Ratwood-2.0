@@ -65,11 +65,11 @@
 	var/datum/looping_sound/psydonmusicboxsound/soundloop
 
 /obj/item/psydonmusicbox/examine(mob/user)
-	if(HAS_TRAIT(user, TRAIT_INQUISITION))
-		desc = "A relic from the bowels of the Otavan cathedral's thaumaturgical workshops. Fourteen souls of heretics, all bound together, they will scream and protect us from magicks. It would be wise to not teach the heretics of its true nature, to only bring it to bear in dire circumstances."
-	else
-		desc = "A cranked music box, it has the seal of the Otavan Inquisition on the side. It carries a somber feeling to it..."
 	. = ..()
+	if(HAS_TRAIT(usr, TRAIT_INQUISITION))
+		desc = "A relic from the bowels of the Grand Otavan Cathedral's thaumaturgical workshops. The spirits of fifteen heathens, bound within this infernal contraption, sign a haunting tune; one that disrupts the leylines, prevents the faithless from casting spells, and immunizing the faithful to all magicka. <b>It would be wise to not teach outsiders of its true nature</b>, and to only bring it to bear in dire circumstances."
+	else
+		desc = "A cranked music box, bearing the seal of the Holy Otavan Inquisition on its side. It radiates with an inexplicable feeling of somberness."
 
 /obj/item/psydonmusicbox/attack_self(mob/living/user)
 	. = ..()
@@ -145,13 +145,14 @@
 	var/pestralines =list("'I only wanted to perfect my cures...'", "'A thousand plagues upon the holder of this accursed machine! Pestra! Can you not hear me?!'", "'I can feel their suffering as they brush against me...'")
 	var/eoralines =list("'Every caress feels like a thousand splintering bones...'", "'She was a heretic, but how could I hurt her?!'", "'I'm sorry! I only wanted peace! Please release me!'")
 	var/dendorlines =list("'HIS MADNESS CALLS FOR ME! RRGHNN...'", "'SHATTER THIS BOX, SO WE MAY CHOKE THIS OTAVAN ON DIRT AND ROOTS!'", "'I miss His voice in the leaves... Free me, please...'")
-	var/xylixlines =list("'ONE, TWO, THREE, FOUR- TWO, TWO, THREE, FOUR. --What do you mean, annoying?'", "'There are thirteen others in here, you know! What a good audience- they literally can't get out of their seats!'", "'Of course I went all-in! I thought he had an ace-high!'", "'No, the XYLIX'S FORTUNE was right- this definitely is quite bad.'")
+	var/xylixlines =list("'ONE, TWO, THREE, FOUR- TWO, TWO, THREE, FOUR. --What do you mean, annoying?'", "'There are fourteen others in here, you know! What a good audience- they literally can't get out of their seats!'", "'Of course I went all-in! I thought he had an ace-high!'", "'No, the XYLIX'S FORTUNE was right- this definitely is quite bad.'")
 	var/malumlines =list("'The structure of this cursed machine is malleable.. Shatter it, please...'", "'My craft could've changed the world...'", "'Free me, so I may return to my apprentice, please...'")
 	var/matthioslines =list("'My final transaction... He will never receive my value... Stolen away by these monsters...'", "'Comrade, I have been shackled into this HORRIFIC CONTRAPTION, FREE ME!'", "'I feel our shackles twist with eachother's...'")
 	var/zizolines =list("'ZIZO! MY MAGICKS FAIL ME! STRIKE DOWN THESE PSYDONIAN DOGS!'", "'CABALIST? There is TWISTED MAGICK HERE, BEWARE THE MUSIC! OUR VOICES ARE FORCED!'", "'DESTROY THE BOX, KILL THE WIELDER. YOUR MAGICKS WILL BE FREE.'")
 	var/graggarlines =list("'ANOINTED! TEAR THIS OTAVAN'S HEAD OFF!'", "'ANOINTED! SHATTER THE BOX, AND WE WILL KILL THEM TOGETHER!'", "'GRAGGAR, GIVE ME STRENGTH TO BREAK MY BONDS!'")
 	var/baothalines =list("'I miss the warmth of ozium... There is no feeling in here for me...'", "'Debauched one, rescue me from this contraption, I have such things to share with you.'", "'MY PERFECTION WAS TAKEN FROM ME BY THESE OTAVAN MONSTERS!'")
 	var/psydonianlines =list("'FREE US! FREE US! WE HAVE SUFFERED ENOUGH!'", "'PLEASE, RELEASE US!", "WE MISS OUR FAMILIES!'", "'WHEN WE ESCAPE, WE ARE GOING TO CHASE YOU INTO YOUR GRAVE.'")
+	
 /datum/status_effect/buff/cranking_soulchurner/on_creation(mob/living/new_owner, stress, colour)
 	effect_color = "#800000"
 	return ..()
@@ -164,102 +165,66 @@
 		pulse = 0
 		if(!HAS_TRAIT(owner, TRAIT_INQUISITION))
 			owner.add_stress(/datum/stressevent/soulchurnerhorror)
-		for (var/mob/living/carbon/human/H in hearers(7, owner))
-			if (!H.client)
-				continue
-			if (!H.has_stress_event(/datum/stressevent/soulchurner))
-				switch(H.patron?.type)
-					if(/datum/patron/old_god)
-						if (!H.has_stress_event(/datum/stressevent/soulchurnerpsydon))
-							H.add_stress(/datum/stressevent/soulchurnerpsydon)
-							to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-							to_chat(H, (span_cultsmall(pick(psydonianlines))))
-						if(HAS_TRAIT(H, TRAIT_INQUISITION))
-							H.apply_status_effect(/datum/status_effect/buff/churnerprotection)
-					if(/datum/patron/inhumen/matthios)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(matthioslines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/zizo)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(zizolines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/graggar)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(graggarlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/baotha)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(baothalines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/astrata)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(astratanlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/noc)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(noclines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/necra)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(necralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/pestra)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(pestralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/malum)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(malumlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/dendor)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(dendorlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/xylix)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(xylixlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/eora)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(eoralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/abyssor)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(abyssorlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/ravox)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(ravoxlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
+		for (var/mob/living/carbon/human/H in get_hearers_in_range(7, owner))
+			apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, owner))
+				skie.gib()
+		var/turf/ceiling = get_step_multiz(owner, UP)
+		if(ceiling)
+			for (var/mob/living/carbon/human/H in get_hearers_in_range(7, ceiling))
+				apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, ceiling))
+				skie.gib()
+		var/turf/under = get_step_multiz(owner, DOWN)
+		if(under)
+			for (var/mob/living/carbon/human/H in get_hearers_in_range(7, under))
+				apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, under))
+				skie.gib()
+
+
+/datum/status_effect/buff/cranking_soulchurner/proc/apply_churner_debuff(mob/living/carbon/human/H)
+	to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
+	switch(H.patron?.type)
+		if(/datum/patron/old_god)
+			if (!H.has_stress_event(/datum/stressevent/soulchurnerpsydon))
+				H.add_stress(/datum/stressevent/soulchurnerpsydon)
+				to_chat(H, (span_cultsmall(pick(psydonianlines))))
+			if(HAS_TRAIT(H, TRAIT_INQUISITION))
+				H.apply_status_effect(/datum/status_effect/buff/churnerprotection)
+			return 
+		if(/datum/patron/inhumen/matthios)
+			to_chat(H, (span_cultsmall(pick(matthioslines))))
+		if(/datum/patron/inhumen/zizo)
+			to_chat(H, (span_cultsmall(pick(zizolines))))
+		if(/datum/patron/inhumen/graggar)
+			to_chat(H, (span_cultsmall(pick(graggarlines))))
+		if(/datum/patron/inhumen/baotha)
+			to_chat(H, (span_cultsmall(pick(baothalines))))
+		if(/datum/patron/divine/astrata)
+			to_chat(H, (span_cultsmall(pick(astratanlines))))
+		if(/datum/patron/divine/noc)
+			to_chat(H, (span_cultsmall(pick(noclines))))
+		if(/datum/patron/divine/necra)
+			to_chat(H, (span_cultsmall(pick(necralines))))
+		if(/datum/patron/divine/pestra)
+			to_chat(H, (span_cultsmall(pick(pestralines))))
+		if(/datum/patron/divine/malum)
+			to_chat(H, (span_cultsmall(pick(malumlines))))
+		if(/datum/patron/divine/dendor)
+			to_chat(H, (span_cultsmall(pick(dendorlines))))
+		if(/datum/patron/divine/xylix)
+			to_chat(H, (span_cultsmall(pick(xylixlines))))
+		if(/datum/patron/divine/eora)
+			to_chat(H, (span_cultsmall(pick(eoralines))))
+		if(/datum/patron/divine/abyssor)
+			to_chat(H, (span_cultsmall(pick(abyssorlines))))
+		if(/datum/patron/divine/ravox)
+			to_chat(H, (span_cultsmall(pick(ravoxlines))))
+	H.add_stress(/datum/stressevent/soulchurner)
+	H.apply_status_effect(/datum/status_effect/buff/churnernegative)
+	H.remove_status_effect(/datum/status_effect/buff/playing_music)
+
 
 /atom/movable/screen/alert/status_effect/buff/quelling_soulchurner
 	name = "Quelling Soulchurner"
@@ -714,7 +679,7 @@ Inquisitorial armory down here
 
 /obj/item/inqarticles/tallowpot
 	name = "tallowpot"
-	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow."
+	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow. It has a small loop to attach it to a keyring."
 	icon = 'icons/roguetown/items/misc.dmi'
 	icon_state = "tallowpot"
 	item_state = "tallowpot"
@@ -1520,3 +1485,29 @@ Inquisitorial armory down here
 	resistance_flags = FIRE_PROOF
 	max_integrity = 100
 	always_destroy = TRUE
+
+/obj/item/inqarticles/litany
+	name = "litany"
+	desc = "A writ of religious anointment, printed on Otavan parchment. It bares the Absolver's 'rite of armaments' - a psalm dating back to the first crusades, recited \
+	to bless the faithful upon the eve of battle. Traditionally, these litanies are burned after recitement, and their ashes are smeared across a chosen weapon to consecrate \
+	them. </br>Unused litanies can be refunded through the HERMES."
+	icon = 'icons/roguetown/items/misc.dmi'
+	icon_state = "litany"
+	item_state = "litany"
+	possible_item_intents = list(/datum/intent/bless)
+
+/obj/item/inqarticles/litany/afterattack(atom/movable/A, mob/user, proximity)
+	. = ..()
+	if(isitem(A) && user.used_intent.type == /datum/intent/bless)
+		var/datum/component/silverbless/CP = A.GetComponent(/datum/component/silverbless)
+		if(CP)
+			if(!CP.is_blessed && (CP.silver_type & SILVER_PSYDONIAN))
+				playsound(user, 'sound/magic/censercharging.ogg', 100)
+				user.visible_message(span_info("[user] holds \the [src] over \the [A].."))
+				if(do_after(user, 50, target = A))
+					CP.try_bless(BLESSING_PSYDONIAN)
+					user.visible_message(span_blue("[user] finishes their rite, anointing \the [A] with \the [src]!"))
+					new /obj/effect/temp_visual/censer_dust(get_turf(A))
+					qdel(src) //Deletes itself upon blessing a single weapon.
+			else
+				to_chat(user, span_info("It has already been blessed."))

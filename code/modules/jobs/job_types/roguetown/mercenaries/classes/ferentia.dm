@@ -365,7 +365,7 @@
 
 /datum/advclass/mercenary/ferentia/crossbowman
 	name = "Light Crossbowman"
-	tutorial = "Once a member of a guard mayhaps - you recieved training in bludgeons and crossbows, serving as a ferentia yet numerous and effective ranged service to the mercenary guild."
+	tutorial = "Once a member of a guard mayhaps - you recieved training in bludgeons and crossbows, providing a simple yet effective ranged service to the mercenary guild."
 	outfit = /datum/outfit/job/roguetown/mercenary/ferentia_crossbowman
 	traits_applied = list(TRAIT_KEENEARS) //Guardmaxing
 	subclass_stats = list( //You're a little bit more tailored to the crossbowman identity than the Grenzelhoft crossbowman which is more of a utility role

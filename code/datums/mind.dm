@@ -134,11 +134,12 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		/datum/ritual/transmutation/summonoutfit, /datum/ritual/transmutation/raiseshrine,
 		/datum/ritual/servantry/guidance,
 		/datum/ritual/servantry/sleepcurse, /datum/ritual/transmutation/silencerleech, /datum/ritual/transmutation/propaganda,
-		/datum/ritual/servantry/misfortune,
+		/datum/ritual/servantry/misfortune, /datum/ritual/servantry/offering,
 		)
 	var/zizo_points = 0
 	var/list/antag_setup_stats
 	var/antag_setup_trait
+	var/list/antag_setup_skills
 
 /datum/mind/New(key)
 	src.key = key
@@ -429,6 +430,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	SEND_SIGNAL(new_character, COMSIG_MOB_MIND_TRANSFERRED_INTO, old_current)
 	if(!isnull(old_current))
 		SEND_SIGNAL(old_current, COMSIG_MOB_MIND_TRANSFERRED_OUT_OF, current)
+	update_spawn_refund_indicator(old_current)
 
 /datum/mind/proc/set_death_time()
 	last_death = world.time
@@ -532,6 +534,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient = current
 	var/output = "<B>[current.real_name]'s Memories:</B><br>"
 	output += memory
+	if(window && recipient.mind == src)
+		output += "<br><a href='?src=[REF(src)];memory_edit_self=1'>Edit Memories</a><br>"
 
 	if(personal_objectives.len)
 		output += "<B>Personal Objectives:</B>"
@@ -635,6 +639,23 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient << browse(output,"window=memory")
 
 /datum/mind/Topic(href, href_list)
+	if(href_list["memory_edit_self"])
+		if(!usr)
+			return
+		if(usr.mind != src)
+			to_chat(usr, span_warning("You can only edit your own memories."))
+			return
+		var/new_memory = input(usr, "Edit your memories:", "Memories", memory) as null|message
+		if(isnull(new_memory))
+			return
+		if(!usr || usr.mind != src)
+			if(usr)
+				to_chat(usr, span_warning("You can only edit your own memories."))
+			return
+		memory = copytext(sanitize(new_memory), 1, MAX_MESSAGE_LEN * 100)
+		show_memory(usr)
+		return
+
 	if(!check_rights(R_ADMIN))
 		return
 
@@ -1144,6 +1165,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/path2item = user.mind.special_items[item]
 						user.mind.special_items -= item
 						var/obj/item/I = new path2item(user.loc)
+						user.mind.forfeit_spawn_triumph_refund(TRUE)
 
 						// Check if this is a loadout item and reduce armor if applicable
 						var/is_loadout_item = FALSE
@@ -1219,13 +1241,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
 						if (custom_name)
 							I.original_name = I.name // Store original name before renaming
-							I.name = sanitize(custom_name)
+							I.name = sanitize(html_decode(custom_name))
 							// Log to game log
 							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
 						// Apply custom description if set
 						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
 						if (custom_desc)
-							I.desc = html_encode(custom_desc)
+							I.desc = html_encode(html_decode(custom_desc))
 
 						user.put_in_hands(I)
 

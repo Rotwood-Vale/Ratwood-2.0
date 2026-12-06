@@ -62,8 +62,7 @@
 
 	var/empowered = FALSE
 	var/datum/status_effect/buff/arcyne_momentum/M = H.has_status_effect(/datum/status_effect/buff/arcyne_momentum)
-	if(M && M.stacks >= momentum_cost)
-		M.consume_stacks(momentum_cost)
+	if(M?.try_spend(momentum_cost))
 		empowered = TRUE
 		to_chat(H, span_notice("[momentum_cost] momentum released - empowered advance!"))
 
@@ -83,7 +82,6 @@
 	H.pass_flags |= PASSMOB
 	H.throwing = TRUE
 	var/prev_pixel_z = H.pixel_z
-	var/prev_transform = H.transform
 
 	animate(H, pixel_z = prev_pixel_z + 18, time = 1, easing = EASE_OUT)
 
@@ -107,6 +105,7 @@
 
 	// Slam down - fast drop with impact tilt
 	var/land_angle = pick(-20, -15, 15, 20)
+	var/matrix/prev_transform = matrix(H.transform)
 	animate(H, pixel_z = prev_pixel_z, transform = turn(prev_transform, land_angle), time = 1, easing = EASE_IN)
 	animate(transform = prev_transform, time = 2)
 

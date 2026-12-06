@@ -816,15 +816,6 @@ All foods are distributed among various categories. Use common sense.
 		stored_item = 1
 		return 1 // no afterattack here
 
-/obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
-	else
-		return ..()
-
-
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"
 	desc = "A craggled affront to the culinary arts."
