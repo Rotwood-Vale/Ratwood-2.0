@@ -105,7 +105,7 @@
 			l_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
 
 /datum/job/roguetown/dreamer_herald
-	title = "Herald of the Abyss"
+	title = "Inkbearer"
 	tutorial = "One of Abyssor's acolytes dedicated to the path of the dream painter. You are among the most studious of the dreamers, capable of casting the most powerful miracles. Detail your visions, bring great tidings, and prepare the greatest rituals."
 	flag = DREAMHERALD
 	department_flag = DREAMERS
@@ -127,7 +127,7 @@
 	job_subclasses = list(/datum/advclass/herald)
 
 /datum/advclass/herald
-	name = "Herald of the Abyss"
+	name = "Inkbearer"
 	tutorial = "One of Abyssor's acolytes dedicated to the path of the dream painter. You are amongst the most studious of the cult, capable of casting the most powerful miracles. Detail your visions, bring great tidings... Perform the grunt work to prepare the greatest rituals."
 	outfit = /datum/outfit/job/roguetown/herald
 	category_tags = list(CTAG_DREAMHERALD)
