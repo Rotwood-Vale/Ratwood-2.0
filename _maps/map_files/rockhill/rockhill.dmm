@@ -77229,7 +77229,7 @@
 "pnC" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	name = "Painter Vault";
-	lockid = paintervault
+	lockid = "paintervault"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cavewet)
