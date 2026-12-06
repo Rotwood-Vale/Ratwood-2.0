@@ -48,8 +48,18 @@
 	color = "#3FBAFD" // spooky magic blue color that's also used by presti
 	picklvl = 0.99
 	max_integrity = 30
+	can_break_while_lockpicking = TRUE
+	always_destroy = TRUE
 	destroy_sound = 'sound/items/pickbreak.ogg'
 	resistance_flags = FIRE_PROOF
+
+/obj/item/melee/touch_attack/lesserknock/afterattack(atom/target, mob/user, proximity)
+	if(proximity && isliving(user))
+		var/obj/lock = target
+		var/mob/living/lockpicker = user
+		if(lock && lock.can_be_picked(lockpicker))
+			return
+	return ..()
 
 /obj/item/melee/touch_attack/lesserknock/attack_self()
 	qdel(src)

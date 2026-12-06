@@ -398,7 +398,14 @@
 
 /obj/structure/mineral_door/attackby(obj/item/I, mob/user, autobump = FALSE)
 	user.changeNext_move(CLICK_CD_FAST)
+	if(lockpick_obstructed && istype(I, /obj/item/rogueweapon/huntingknife))
+		clear_lockpick_fragment(user, I)
+		return
 	if(istype(I, /obj/item/roguekey) || istype(I, /obj/item/storage/keyring))
+		if(lockpick_obstructed)
+			to_chat(user, span_warning("Something is blocking the keyhole."))
+			door_rattle()
+			return
 		if(!locked)
 			to_chat(user, span_warning("It won't turn this way. Try turning to the right."))
 			door_rattle()
@@ -411,8 +418,10 @@
 			return
 	if(istype(I, /obj/item/lockpick))
 		trypicklock(I, user)
+		return
 	if(istype(I, /obj/item/melee/touch_attack/lesserknock))
 		trypicklock(I, user)
+		return
 	if(istype(I,/obj/item/lockpickring))
 		var/obj/item/lockpickring/pickring = I
 		if(pickring.picks.len)
@@ -584,6 +593,10 @@
 	return FALSE
 
 /obj/structure/mineral_door/proc/trykeylock(obj/item/I, mob/user, autobump = FALSE)
+	if(lockpick_obstructed)
+		to_chat(user, span_warning("Something is blocking the keyhole."))
+		door_rattle()
+		return
 	if(door_opened || isSwitchingStates)
 		return
 	if(!keylock)
@@ -667,85 +680,35 @@
 	if(lockbroken)
 		to_chat(user, "<span class='warning'>The lock to this door is broken.</span>")
 		user.changeNext_move(CLICK_CD_INTENTCAP)
-	else
-		var/lockprogress = 0
-		var/locktreshold = lock_strength
+	else if(isliving(user))
+		var/mob/living/picker = user
+		picker.try_pick_lock(src, I, 6 - lockdifficulty)
+	return
 
-		var/obj/item/lockpick/P = I
-		var/mob/living/L = user
+/obj/structure/mineral_door/can_be_picked(mob/living/user)
+	return keylock && !lockbroken && !door_opened && !isSwitchingStates
 
-		var/pickskill = user.get_skill_level(/datum/skill/misc/lockpicking)
-		var/perbonus = L.STAPER/5
-		var/picktime = 70
-		var/pickchance = 35
-		var/moveup = 10
-
-		picktime -= (pickskill * 10)
-		picktime = clamp(picktime, 10, 70)
-
-		moveup += (pickskill * 3)
-		moveup = clamp(moveup, 10, 30)
-
-		pickchance += pickskill * 10
-		pickchance += perbonus
-		pickchance *= P.picklvl
-		pickchance = clamp(pickchance, 1, 95)
-
-		if (lockdifficulty > 1) //each time the difficulty goes up, the harder the lock
-			picktime = picktime+(10*lockdifficulty)//add a flat 10 per level
-			pickchance = pickchance/(lockdifficulty*0.75)//reduce the chance by .75 per level
-
-		if(HAS_TRAIT(user, TRAIT_GILDED_SIGHT))
-			picktime = 15
-
-		if(lockdifficulty > 2 && P.picklvl < 1) //disallowing lesser knock and poor locks from being used
-			to_chat(user, "<span class='warning'>my lockpick is too poor to handle this lock</span>")
-			playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
-			I.take_damage(1, BRUTE, "blunt")
-			to_chat(user, "<span class='warning'>Clack.</span>")
-			return
-
-		var/picked = FALSE
-		user.log_message("attempting to lockpick door \"[src.name]\" (currently [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-
-		while(!QDELETED(I) &&(lockprogress < locktreshold))
-			if(!do_after(user, picktime, target = src))
-				break
-			if(prob(pickchance))
-				lockprogress += moveup
-				playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
-				to_chat(user, "<span class='warning'>Click...</span>")
-				if(L.mind)
-					add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/2)
-				if(lockprogress >= locktreshold)
-					picked = TRUE
-					to_chat(user, "<span class='deadsay'>The locking mechanism gives.</span>")
-					if(ishuman(user))
-						var/mob/living/carbon/human/H = user
-						message_admins("[H.real_name]([key_name(user)]) successfully lockpicked [src.name] & [locked ? "unlocked" : "locked"] it. [ADMIN_JMP(src)]")
-						log_admin("[H.real_name]([key_name(user)]) successfully lockpicked [src.name].")
-						record_featured_stat(FEATURED_STATS_CRIMINALS, user)
-						record_round_statistic(STATS_LOCKS_PICKED)
-						var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
-						new_track.handle_creation(user)
-					add_forensic_action(user, "lockpicked")
-					lock_toggle(user)
-					break
-				else
-					continue
-			else
-				if(!HAS_TRAIT(user, TRAIT_SILENT_LOCKPICK))
-					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
-				I.take_damage(1, BRUTE, "blunt")
-				to_chat(user, "<span class='warning'>Clack.</span>")
-				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)
-				continue
-		if(!picked)
-			add_forensic_action(user, "tried to lockpick")
-			user.log_message("stopped/failed lockpicking door \"[src.name]\" (remains [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-		return
+/obj/structure/mineral_door/picked(mob/living/user, obj/item/pick, skill_level, difficulty)
+	if(!can_be_picked(user))
+		being_picked = FALSE
+		return FALSE
+	if(!..())
+		return FALSE
+	add_forensic_action(user, "lockpicked")
+	user.log_message("successfully lockpicked door \"[src.name]\".", LOG_ATTACK)
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		message_admins("[H.real_name]([key_name(user)]) successfully lockpicked [src.name]. [ADMIN_JMP(src)]")
+		log_admin("[H.real_name]([key_name(user)]) successfully lockpicked [src.name].")
+		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
+		new_track.handle_creation(user)
+	lock_toggle(user)
+	return TRUE
 
 /obj/structure/mineral_door/proc/tryskeletonlock(mob/user)
+	if(lockpick_obstructed)
+		to_chat(user, span_warning("Something is blocking the keyhole."))
+		return
 	if(door_opened || isSwitchingStates)
 		return
 	if(!keylock)
