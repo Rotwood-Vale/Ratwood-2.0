@@ -19,6 +19,7 @@
 	var/obj/item/stabilizer = null
 	/// Weak string REF of the ingredient whose rune color is currently suppressed.
 	var/suppressed_ingredient_ref = null
+	var/suppressed_rune_color = null
 
 /datum/alch_brewer/New(obj/machinery/owner, max_ingredients = 2, allow_rainbow = FALSE, allow_high_tier = FALSE, xp_multiplier = 2, is_lab = FALSE)
 	src.owner = owner
