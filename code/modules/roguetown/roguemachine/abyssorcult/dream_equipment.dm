@@ -14,7 +14,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 
-/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter/Initialize()
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
 
@@ -34,7 +34,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 
-/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea/Initialize()
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
 
@@ -54,7 +54,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 
-/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_leader/Initialize()
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_leader/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
 
@@ -262,6 +262,7 @@
 /obj/item/dream_material/parchment_abyssal/examine(mob/user)
 	. = ..()
 	. += span_purple("Using this item will decipher its ancient text, granting you knowledge of the Abyssal tongue.")
+
 /obj/item/natural/worms/dream
 	name = "painted bait"
 	desc = "A dreamlike bait that glimmers with Abyssor's sacred paint."
