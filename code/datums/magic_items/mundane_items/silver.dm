@@ -9,7 +9,7 @@
 	. = ..()
 	if(ishuman(target))
 		var/mob/living/H = target
-		if(HAS_TRAIT(H, TRAIT_SILVER_WEAK) && !H.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+		if(HAS_TRAIT(H, TRAIT_SILVER_WEAK))
 			H.visible_message(span_silver("The unholy strike weakens the curse temporarily!"))
 			to_chat(H, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
 			H.adjust_fire_stacks(2, /datum/status_effect/fire_handler/fire_stacks/sunder)
@@ -22,7 +22,7 @@
 	scorch(user)
 
 /datum/magic_item/mundane/silver/proc/scorch(mob/living/user)
-	if(!isliving(user) || !HAS_TRAIT(user, TRAIT_SILVER_WEAK) || user.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+	if(!isliving(user) || !HAS_TRAIT(user, TRAIT_SILVER_WEAK))
 		return
 	if(user.get_vampire_generation() >= GENERATION_METHUSELAH)
 		return
