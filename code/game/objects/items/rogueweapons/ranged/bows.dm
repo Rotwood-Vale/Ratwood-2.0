@@ -283,8 +283,8 @@
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint
 	name = "painted bow"
 	desc = "A strange painted bow, volatile enough to dissolve into liquid paint."
-	icon_state = "bow"
-	item_state = "bow"
+	icon_state = "paintbow"
+	item_state = "paintbow"
 	color = "#b04cff"
 	item_flags = DROPDEL
 	var/dust_timer_id

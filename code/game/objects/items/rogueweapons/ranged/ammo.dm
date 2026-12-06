@@ -276,7 +276,7 @@
 
 /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint
 	name = "dream shard"
-	icon_state = "ironarrow"
+	icon_state = "paint_arrow"
 	color = "#b04cff"
 	desc = "A painted arrow, it almost doesn't seem real, if not for the fact it reflects with iridescent light."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/shard
@@ -295,7 +295,7 @@
 /obj/projectile/bullet/reusable/arrow/iron/paint
 	name = "painted arrow"
 	ammo_type = null
-	icon_state = "arrow_proj"
+	icon_state = "paint_arrow"
 	color = "#b04cff"
 	damage = 10
 	armor_penetration = PEN_LIGHT
