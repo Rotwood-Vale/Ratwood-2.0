@@ -519,6 +519,12 @@
 /mob/living/carbon/update_body(redraw = FALSE)
 	update_body_parts(redraw)
 
+/mob/living/carbon/set_gender(new_gender)
+	if(gender == new_gender)
+		return
+	..()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
 /mob/living/carbon/proc/update_body_parts(redraw = FALSE)
 	if(pending_icon_updates & PENDING_UPDATE_BODY_REDRAW)
 		redraw = TRUE

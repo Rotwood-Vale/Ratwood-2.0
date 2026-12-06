@@ -76,7 +76,7 @@
 
 // Restore human appearance
 /datum/component/vampire_disguise/proc/restore_original_appearance(mob/living/carbon/human/H)
-	H.skin_tone = cache_skin
+	H.set_skin_tone(cache_skin)
 	if(islist(cache_hair))
 		H.set_hair_color(
 			cache_hair["hair_color"],

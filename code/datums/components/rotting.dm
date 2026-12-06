@@ -182,7 +182,7 @@
 		if(findonerotten)
 			if(ishuman(C))
 				var/mob/living/carbon/human/H = C
-				H.skin_tone = "878f79" //elf ears
+				H.set_skin_tone("878f79") //elf ears
 			set_flies(!is_zombie)
 		C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 

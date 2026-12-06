@@ -46,7 +46,7 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 			spawned_mobs += H
 			spawned++
 
-			H.gender = prob(50) ? MALE : FEMALE
+			H.set_gender(prob(50) ? MALE : FEMALE)
 			if(H.dna)
 				H.dna.update_dna_identity()
 			H.update_body(TRUE)

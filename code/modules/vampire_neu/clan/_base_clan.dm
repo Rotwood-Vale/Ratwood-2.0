@@ -120,7 +120,7 @@ And it also helps for the character set panel
 
 		if(alt_sprite)
 			if (!alt_sprite_greyscale)
-				H.skin_tone = "#fff4e6"
+				H.set_skin_tone("#fff4e6")
 			H.dna.species.limbs_id = alt_sprite
 			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
@@ -437,7 +437,7 @@ And it also helps for the character set panel
 /// Applies clan-specific vampire look.
 /datum/clan/proc/apply_vampire_look(mob/living/carbon/human/H)
 	SHOULD_CALL_PARENT(FALSE)
-	H.skin_tone = "c9d3de"
+	H.set_skin_tone("c9d3de")
 	H.set_hair_color("#181a1d", null, null, null, null, FALSE)
 	H.set_facial_hair_color("#181a1d", null, null, null, null, FALSE)
 	H.set_eye_color("#FF0000", "#FF0000", TRUE)

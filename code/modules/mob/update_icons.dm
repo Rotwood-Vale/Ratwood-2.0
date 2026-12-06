@@ -46,6 +46,9 @@
 /mob/proc/update_body(redraw = FALSE)
 	return
 
+/mob/proc/set_gender(new_gender)
+	gender = new_gender
+
 /mob/proc/update_hair()
 	// TODO: COMPLETELY REMOVE THIS PROC AND ALL CASES WHERE IT'S CALLED
 	return

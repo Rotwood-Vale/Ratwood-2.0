@@ -50,7 +50,7 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/elf/dark/drowraider)
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 	regenerate_icons()
 
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
@@ -91,7 +91,7 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 	if(organ_ears)
 		organ_ears.accessory_colors = "#5f5f70"
 	
-	skin_tone = "5f5f70"
+	set_skin_tone("5f5f70")
 
 	if(gender == FEMALE)
 		real_name = pick(world.file2list("strings/rt/names/elf/elfdf.txt"))

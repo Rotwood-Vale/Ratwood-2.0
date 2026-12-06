@@ -176,9 +176,9 @@
 			var/new_skin_color = color_pick_sanitized(H, "Choose your skin color", "Skin Color", old_skintone)
 			if(new_skin_color)
 				if(H.dna.species.use_skintones)
-					H.skin_tone = sanitize_hexcolor(new_skin_color, 6, FALSE)
+					H.set_skin_tone(sanitize_hexcolor(new_skin_color, 6, FALSE))
 				else
-					H.dna.features["mcolor"] = sanitize_hexcolor(new_skin_color, 6, TRUE)
+					H.set_mutant_color(sanitize_hexcolor(new_skin_color, 6, TRUE))
 				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 				should_update = TRUE
 

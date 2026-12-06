@@ -24,7 +24,7 @@
 	)
 
 	set_species(pick(species))
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 
 	var/obj/item/organ/ears/organ_ears = getorgan(/obj/item/organ/ears)
 	var/list/deadite_firstnames = world.file2list("strings/rt/names/other/deaditenpcfirst.txt")

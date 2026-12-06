@@ -58,6 +58,7 @@
 		their_head.bodypart_features = my_head.bodypart_features?.Copy()
 	destination.dna.body_markings = deepCopyList(body_markings)
 	destination.dna.update_body_size()
+	destination.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/dna/proc/copy_dna(datum/dna/new_dna)
 	new_dna.unique_enzymes = unique_enzymes
@@ -183,8 +184,8 @@
 
 /mob/living/carbon/human/set_species(datum/species/mrace, icon_update = TRUE, datum/preferences/pref_load = null)
 	if(pref_load)
-		skin_tone = pref_load.skin_tone
-		mutant_skin = pref_load.mutant_skin
+		set_skin_tone(pref_load.skin_tone)
+		set_mutant_skin(pref_load.mutant_skin)
 	..()
 	if(icon_update)
 		queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
@@ -234,11 +235,11 @@
 
 	switch(deconstruct_block(getblock(dna.uni_identity, DNA_GENDER_BLOCK), 3))
 		if(G_MALE)
-			gender = MALE
+			set_gender(MALE)
 		if(G_FEMALE)
-			gender = FEMALE
+			set_gender(FEMALE)
 		else
-			gender = PLURAL
+			set_gender(PLURAL)
 
 /mob/living/carbon/human/updateappearance(icon_update=1, mutcolor_update=0, mutations_overlay_update=0)
 	..()

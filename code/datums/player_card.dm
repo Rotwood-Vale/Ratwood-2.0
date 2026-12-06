@@ -146,7 +146,7 @@
 	stored_dna.transfer_identity(H)
 	H.real_name = stored_dna.real_name
 	H.name = H.real_name
-	H.skin_tone = skin_tone
+	H.set_skin_tone(skin_tone)
 	if(kept_head_features)
 		var/obj/item/bodypart/head/new_head = H.get_bodypart(BODY_ZONE_HEAD) // Refetched, a body plan change can swap the limb
 		if(new_head)

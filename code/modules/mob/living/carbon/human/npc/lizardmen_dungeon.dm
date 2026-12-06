@@ -118,7 +118,7 @@
 /datum/outfit/job/roguetown/human/species/lizardfolk/psy_vault_guard/pre_equip(mob/living/carbon/human/H)
 	..()
 	//Body Stufff
-	H.skin_tone = "e9d298"
+	H.set_skin_tone("e9d298")
 	//Stat Stuff
 	H.STASTR = 15
 	H.STASPD = 13

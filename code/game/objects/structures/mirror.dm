@@ -166,7 +166,7 @@
 					return
 
 				if(new_s_tone)
-					H.skin_tone = new_s_tone
+					H.set_skin_tone(new_s_tone)
 					H.dna.update_ui_block(DNA_SKIN_TONE_BLOCK)
 
 			if(MUTCOLORS in H.dna.species.species_traits)
@@ -177,7 +177,7 @@
 					var/temp_hsv = RGBtoHSV(new_mutantcolor)
 
 					if(ReadHSV(temp_hsv)[3] >= ReadHSV("#7F7F7F")[3]) // mutantcolors must be bright
-						H.dna.features["mcolor"] = sanitize_hexcolor(new_mutantcolor)
+						H.set_mutant_color(sanitize_hexcolor(new_mutantcolor))
 
 					else
 						to_chat(H, span_notice("Invalid color. Your color is not bright enough."))

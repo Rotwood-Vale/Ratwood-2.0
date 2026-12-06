@@ -2063,9 +2063,27 @@ generate/load female uniform sprites matching all previously decided variables
 			BP.render_dirty = TRUE
 	return ..()
 
+/mob/living/carbon/human/proc/set_skin_tone(new_skin_tone)
+	if(skin_tone == new_skin_tone)
+		return
+	skin_tone = new_skin_tone
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/mob/living/carbon/human/proc/set_mutant_skin(new_mutant_skin)
+	if(mutant_skin == new_mutant_skin)
+		return
+	mutant_skin = new_mutant_skin
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/mob/living/carbon/human/proc/set_mutant_color(new_color)
+	if(dna.features["mcolor"] == new_color)
+		return
+	dna.features["mcolor"] = new_color
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
 #ifdef VERIFY_BODY_RENDERS
 /mob/living/carbon/human/body_render_key()
-	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]-[age]"
+	. = "[..()]-[dna?.species?.limbs_id]-[skin_tone]-[mutant_skin]-[dna?.features["mcolor"]]"
 	if(sexcon)
 		. += "-[jointext(sexcon.hidden_genitals, "")]"
 #endif

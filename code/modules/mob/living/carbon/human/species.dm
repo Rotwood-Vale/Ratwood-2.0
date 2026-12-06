@@ -485,7 +485,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.hair_color = hairs[pick(hairs)]
 	H.facial_hair_color = H.hair_color
 	var/list/skins = get_skin_list()
-	H.skin_tone = skins[pick(skins)]
+	H.set_skin_tone(skins[pick(skins)])
 	H.eye_color = random_eye_color()
 	H.accessory = "Nothing"
 	if(H.dna)
@@ -499,7 +499,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear
 	if((AGENDER in species_traits))
-		C.gender = PLURAL
+		C.set_gender(PLURAL)
 	for(var/slot_id in no_equip)
 		var/obj/item/thing = C.get_item_by_slot(slot_id)
 		if(thing && (!thing.species_exception || !is_type_in_list(src,thing.species_exception)))
