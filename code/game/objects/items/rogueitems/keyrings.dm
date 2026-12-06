@@ -294,6 +294,9 @@
 /obj/item/storage/keyring/churchie
 	keys = list(/obj/item/roguekey/church, /obj/item/roguekey/graveyard, /obj/item/roguekey/keeper)
 
+/obj/item/storage/keyring/painter
+	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault)
+
 /obj/item/storage/keyring/keeper
 	keys = list(/obj/item/roguekey/keeper)
 

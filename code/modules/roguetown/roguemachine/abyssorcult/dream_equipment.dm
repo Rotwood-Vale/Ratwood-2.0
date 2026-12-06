@@ -14,6 +14,10 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter/Initialize()
+	. = ..()
+	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
+
 /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT|ITEM_SLOT_CLOAK
 	name = "sea robe"
@@ -29,6 +33,10 @@
 	color = null
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
+
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea/Initialize()
+	. = ..()
+	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
 
 /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_leader
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT|ITEM_SLOT_CLOAK
@@ -46,6 +54,10 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 
+/obj/item/clothing/suit/roguetown/shirt/robe/abyssor_leader/Initialize()
+	. = ..()
+	AddComponent(/datum/component/storage/concrete/roguetown/cloak)
+
 /obj/item/clothing/head/roguetown/roguehood/abyssor_painter
 	name = "quicksilver hood"
 	desc = "A hood worn by the followers of Abyssor, with a unique spiral wrapping. How do they even see out of this? \
@@ -56,7 +68,9 @@
 	item_state = "silverhood"
 	icon = 'icons/roguetown/clothing/special/abyssor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/abyssor.dmi'
-	body_parts_covered = NECK
+	blocksound = SOFTHIT
+	body_parts_covered = NECK|HAIR|EARS|HEAD
+	armor = ARMOR_PADDED //gambeson for head
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
@@ -261,4 +275,3 @@
 		"dangerFishingMod" = 1.2,
 		"ceruleanFishingMod" = 0
 	)
-

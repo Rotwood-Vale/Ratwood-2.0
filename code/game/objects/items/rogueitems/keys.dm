@@ -471,6 +471,18 @@
 	icon_state = "brownkey"
 	lockid = "church"
 
+/obj/item/roguekey/painter
+	name = "painter's key"
+	desc = "This key is used to open almost all doors in the painter's cove."
+	icon_state = "brownkey"
+	lockid = "painter"
+
+/obj/item/roguekey/paintervault
+	name = "painter's vault key"
+	desc = "This key is used to open the painter's vault."
+	icon_state = "brownkey"
+	lockid = "paintervault"
+
 /obj/item/roguekey/priest
 	name = "Bishop's key"
 	desc = "This is the master key of the church."

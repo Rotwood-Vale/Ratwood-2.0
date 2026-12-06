@@ -76,7 +76,6 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/mini_flagpole/church,
 		/obj/item/storage/keyring/churchie
 		)
 	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
@@ -116,7 +115,7 @@
 	allowed_races = ACCEPTED_RACES
 	allowed_patrons = list(/datum/patron/divine/abyssor)
 	allowed_sexes = list(MALE, FEMALE)
-	outfit = /datum/outfit/job/roguetown/herald
+	outfit = /datum/outfit/job/roguetown/monk
 	display_order = JDO_DREAMHERALD
 	give_bank_account = TRUE
 	min_pq = 1
@@ -134,7 +133,6 @@
 	category_tags = list(CTAG_DREAMHERALD)
 	allowed_patrons = list(/datum/patron/divine/abyssor)
 	traits_applied = list(TRAIT_WATERBREATHING, TRAIT_BLEED_PAINT)
-	// Let's not let the entire church be abysorrite encouraged.
 	maximum_possible_slots = 4
 	subclass_stats = list(
 		STATKEY_INT = 2,
@@ -180,7 +178,6 @@
 	r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/mini_flagpole/church,
 		/obj/item/storage/keyring/churchie
 		)
 	H.cmode_music = 'sound/music/cmode/church/combat_acolyte.ogg'
@@ -201,7 +198,7 @@
 	allowed_races = ACCEPTED_RACES
 	allowed_patrons = list(/datum/patron/divine/abyssor)
 	allowed_sexes = list(MALE, FEMALE)
-	outfit = /datum/outfit/job/roguetown/templar/maris
+	outfit = /datum/outfit/job/roguetown/templar
 	display_order = JDO_DREAMMARIS
 	give_bank_account = TRUE
 	min_pq = 1
@@ -255,8 +252,8 @@
 	cloak = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea
 	head = /obj/item/clothing/head/roguetown/headband/monk
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
-	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/black
-	armor = /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy
+	shirt = /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy
+	armor = /obj/item/clothing/suit/roguetown/armor/leather/studded/cuirbouilli
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
@@ -264,7 +261,6 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/mini_flagpole/church,
 		/obj/item/rogueweapon/huntingknife/paint
 		)
 	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
