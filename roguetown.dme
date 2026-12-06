@@ -1611,6 +1611,8 @@
 #include "code\modules\antagonists\roguetown\roleobjs\suitor.dm"
 #include "code\modules\antagonists\roguetown\roleobjs\wretch.dm"
 #include "code\modules\antagonists\roguetown\villain\aspirant.dm"
+#include "code\modules\antagonists\roguetown\villain\bog_goblin.dm"
+#include "code\modules\antagonists\roguetown\villain\bog_skeleton.dm"
 #include "code\modules\antagonists\roguetown\villain\bandit.dm"
 #include "code\modules\antagonists\roguetown\villain\choosename.dm"
 #include "code\modules\antagonists\roguetown\villain\chooseslotorname.dm"

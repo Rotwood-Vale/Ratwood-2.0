@@ -185,6 +185,7 @@
 #define TRAIT_LIGHT_SENSITIVITY "Light Sensitivity"
 #define TRAIT_ANCESTOR_GUARDIAN "Ancestor Guardian"
 #define TRAIT_SCOMGNET_AUTHORIZED "SCOMgnet Authorized" //If the inquisitor deems someone worthy of their communications.
+#define TRAIT_BOGBOUND "bogbound" // be minor antag
 
 //travel zone traits
 #define TRAIT_BANDITCAMP "banditcamp"
@@ -763,6 +764,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_LIGHT_SENSITIVITY = span_info("Living in the dim caverns of the underdark has caused my eyes to adjust. Though I can see well in the dark, bright lights are anathema to me!"),
 	TRAIT_BITENORECOIL = span_info("My fangs are sturdy, and I do not suffer recoil when biting."),
 	TRAIT_FORBIDDEN_RESEARCH = span_info("I am studying the forbidden Knowledge of the Ascendents."),
+	TRAIT_BOGBOUND = span_warning("The bog is my home. Its ancient power sustains me, and my strength fades whenever I leave it."),
 ))
 
 // trait accessor defines
