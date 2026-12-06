@@ -76,7 +76,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/storage/keyring/churchie
+		/obj/item/storage/keyring/painter
 		)
 	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
 	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
@@ -178,7 +178,7 @@
 	r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/storage/keyring/churchie
+		/obj/item/storage/keyring/painter
 		)
 	H.cmode_music = 'sound/music/cmode/church/combat_acolyte.ogg'
 	if(H.mind)
@@ -257,7 +257,7 @@
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
-	beltr = /obj/item/storage/keyring/churchie
+	beltr = /obj/item/storage/keyring/painter
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,

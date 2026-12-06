@@ -257,6 +257,16 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	icon_state = "arrow"
 	jobspawn_override = list("Painter")
 
+/obj/effect/landmark/start/dreamer_herald
+	name = "Herald of the Abyss"
+	icon_state = "arrow"
+	jobspawn_override = list("Herald of the Abyss")
+
+/obj/effect/landmark/start/dreamer_maris
+	name = "Maris"
+	icon_state = "arrow"
+	jobspawn_override = list("Maris")
+
 /obj/effect/landmark/start/priest
 	name = "Bishop"
 	icon_state = "arrow"
