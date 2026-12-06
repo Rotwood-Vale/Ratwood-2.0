@@ -26,6 +26,7 @@ export const GrimoireAspectPicker = () => {
     attuned_minors = [],
     selected_utilities = [],
     locked_aspects = [],
+    incompatible_aspects = {},
     staged_choices = {},
     live_choices = {},
     pointbuy_selections = {},
@@ -188,6 +189,7 @@ export const GrimoireAspectPicker = () => {
                   aspects={aspects}
                   attuned={tabAccessible ? attuned : []}
                   locked={tabAccessible ? locked_aspects : []}
+                  incompatible={tabAccessible ? incompatible_aspects : {}}
                   pendingUnbinds={tabAccessible ? staged_unbind_aspects : []}
                   selectedPath={selectedPath}
                   onSelect={setSelectedPath}
@@ -283,6 +285,7 @@ export const GrimoireAspectPicker = () => {
                   isLocked={isLocked}
                   isPendingUnbind={isPendingUnbind}
                   slotsFull={slotsFull}
+                  incompatibleWith={incompatible_aspects[selected.path]}
                   tab={tab}
                   userTier={user_tier}
                   initialSetup={initial_setup}
