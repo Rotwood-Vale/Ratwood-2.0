@@ -486,6 +486,8 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define CTAG_CHURCHLING		"CAT_CHURCHLING"
 #define CTAG_DRUID			"CAT_DRUID"
 #define CTAG_PAINTER		"CAT_PAINTER"
+#define CTAG_DREAMHERALD "dreamherald"
+#define CTAG_DREAMMARIS "dreammaris"
 
 #define CTAG_STEWARD		"CAT_STEWARD"
 #define CTAG_CLERK			"CAT_CLERK"
