@@ -103,7 +103,7 @@
 		barding.overlays += detail
 	return barding
 
-/obj/item/bodypart/taur/generate_limb_cache_key(dropped, hideaux)
+/obj/item/bodypart/taur/generate_limb_cache_key(dropped, hideaux, list/organs_by_zone)
 	. = ..()
 	. += jointext(list(
 		taur_icon_state,

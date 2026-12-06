@@ -2058,8 +2058,17 @@ generate/load female uniform sprites matching all previously decided variables
 	if(sexcon)
 		. += "hidden[jointext(sexcon.hidden_genitals, "")]"
 
+	var/list/organs_by_zone = list()
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		if(!organ.zone_checked)
+			continue
+		var/list/zone_organs = organs_by_zone[organ.zone_checked]
+		if(!zone_organs)
+			organs_by_zone[organ.zone_checked] = zone_organs = list()
+		zone_organs += organ
+
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		. += BP.generate_limb_cache_key()
+		. += BP.generate_limb_cache_key(organs_by_zone = organs_by_zone)
 
 	. += "[obscured_flags]"	//features are drawn through is_visible(), which reads this
 

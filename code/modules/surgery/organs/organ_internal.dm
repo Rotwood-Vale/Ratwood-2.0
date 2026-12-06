@@ -340,14 +340,7 @@
 	return accessory_type
 
 /obj/item/organ/proc/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return jointext(list(
-		bodypart_icon,
-		bodypart_icon_state,
-		bodypart_layer,
-		color,
-		get_render_accessory_type(),
-		accessory_colors
-	), "-")
+	return "[bodypart_icon]-[bodypart_icon_state]-[bodypart_layer]-[color]-[get_render_accessory_type()]-[accessory_colors]"
 
 /// Proc to customize the base icon of the organ.
 /obj/item/organ/proc/bodypart_icon(mutable_appearance/standing)

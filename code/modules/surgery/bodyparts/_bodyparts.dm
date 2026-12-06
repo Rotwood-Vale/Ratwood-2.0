@@ -620,29 +620,8 @@
 	return bodypart_organs
 
 /// Generates a cache key for this limb's base appearance
-/obj/item/bodypart/proc/generate_limb_cache_key(dropped, hideaux)
-	var/list/key_parts = list(
-		type,
-		icon,
-		species_icon,
-		body_zone,
-		body_gender,
-		dropped,
-		hideaux,
-		skeletonized,
-		species_id,
-		use_digitigrade,
-		status,
-		should_draw_greyscale,
-		rotted,
-		brutestate,
-		burnstate,
-		dmg_overlay_type,
-		species_color,
-		mutation_color,
-		skin_tone,
-		limb_material
-	)
+/obj/item/bodypart/proc/generate_limb_cache_key(dropped, hideaux, list/organs_by_zone)
+	. = "[type]-[icon]-[species_icon]-[body_zone]-[body_gender]-[dropped]-[hideaux]-[skeletonized]-[species_id]-[use_digitigrade]-[status]-[should_draw_greyscale]-[rotted]-[brutestate]-[burnstate]-[dmg_overlay_type]-[species_color]-[mutation_color]-[skin_tone]-[limb_material]"
 	// todo: cache these on the bodypart and update in set_species
 	var/draw_organ_features = TRUE
 	var/draw_bodypart_features = TRUE
@@ -655,17 +634,15 @@
 	// Organ overlays
 	if(!skeletonized && draw_organ_features)
 		// i don't know if this will actually work since these aren't sorted?
-		for(var/obj/item/organ/organ as anything in owner?.internal_organs)
+		for(var/obj/item/organ/organ as anything in (organs_by_zone ? organs_by_zone[body_zone] : owner?.internal_organs))
 			if(organ.zone_checked == body_zone && organ.is_visible())
-				var/extra_keys = organ.get_icon_cache_key(src)
-				key_parts += extra_keys
+				. += "-[organ.get_icon_cache_key(src)]"
 
 	if(!skeletonized && draw_bodypart_features)
 		for(var/datum/bodypart_feature/feature as anything in bodypart_features)
 			var/extra_keys = feature.get_icon_cache_key(src)
 			if(extra_keys)
-				key_parts += extra_keys
-	return key_parts.Join("-")
+				. += "-[extra_keys]"
 
 /// Invalidates the cached limb appearance
 /obj/item/bodypart/proc/invalidate_limb_cache()
