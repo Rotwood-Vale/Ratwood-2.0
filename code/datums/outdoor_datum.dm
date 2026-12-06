@@ -223,7 +223,7 @@ Sunlight System
 			sky_visible = istransparentturf(src) //If we are glass floor, we don't block
 			for(var/obj/structure/thing in src.contents) // Checks to see if weatherproof objects on the tile
 				if(thing.weatherproof == TRUE)
-					return CEILING_WEATHERPROOF // returns true to block the weather
+					return CEILING_WEATHERPROOF // blocks both the weather and the sun
 			weatherproof = src.weatherproof //If we are air or space, we aren't weatherproof
 		else //We are open, so assume open to the elements
 			sky_visible = TRUE
@@ -239,8 +239,6 @@ Sunlight System
 	if(pseudo_roof)
 		return CEILING_WEATHERPROOF
 
-	// EVERY turf must be transparent for sunlight - so &=
-	// ANY turf must be closed for weatherproof - so |=
 	var/turf/ceiling = get_step_multiz(src, UP)
 	if(!ceiling)
 		var/area/turf_area = get_area(src)
@@ -248,6 +246,8 @@ Sunlight System
 			return CEILING_WEATHERPROOF
 		return weatherproof ? CEILING_SKY_VISIBLE | CEILING_WEATHERPROOF : CEILING_SKY_VISIBLE
 
+	// EVERY turf must be transparent for sunlight
+	// ANY turf must be closed for weatherproof
 	var/ceiling_status = ceiling.get_ceiling_status(TRUE) //Pass TRUE because we are now acting as a ceiling
 	if(ceiling_status & CEILING_WEATHERPROOF)
 		weatherproof = TRUE
