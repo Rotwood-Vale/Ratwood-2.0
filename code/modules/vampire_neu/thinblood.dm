@@ -5,7 +5,7 @@
 	The sun burns me, silver is my bane, and sleep never finds me, though a day's rest in a coffin sharpens me. <br>\
 	Being struck down sends me into torpor, and a true death leaves nothing but ash. <br>\
 	My blood is cursed in the eyes of the Inquisition, and there is no cure for it. I can sire no spawn of my own, though a true vampyre may yet sire me in full.</small>"
-	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
+	incompatible_vices = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness, /datum/charflaw/sleepless)
 
 /datum/virtue/thinblood/apply_to_human(mob/living/carbon/human/recipient)
 	if(recipient.get_vampire_generation())
