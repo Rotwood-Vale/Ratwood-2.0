@@ -179,6 +179,8 @@
 /datum/outfit/proc/equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	if(!skip_pre_equip)
 		pre_equip(H, visualsOnly)
+		if(QDELETED(H))
+			return FALSE
 
 	// Replace silver items with non-silver alternatives for characters with silver weakness
 	handle_silver_weakness(H)
