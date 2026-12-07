@@ -7,7 +7,6 @@
 	name = "Portal: finger cunt"
 	category = SEX_CATEGORY_HANDS
 	target_sex_part = SEX_PART_CUNT
-	portal_focus = SEX_PART_CUNT
 	needs_free_hand = TRUE
 	var/hole_word = "cunt"
 	var/target_pain = 4
@@ -33,18 +32,11 @@
 /datum/sex_action/portal/finger/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I draw my hand back out of the portal."), \
-		span_notice("The distant touch on me fades away."), \
-		span_notice("I draw my hand back out of the portal."))
-
-/datum/sex_action/portal/finger/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return target.sexcon.finished_check()
+		span_notice("The distant touch on me fades away."))
 
 /datum/sex_action/portal/finger/anal
 	name = "Portal: finger ass"
 	target_sex_part = SEX_PART_ANUS
-	portal_focus = SEX_PART_ANUS
 	hole_word = "ass"
 	target_pain = 6
 
@@ -55,7 +47,6 @@
 	name = "Portal: lick cunt"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_CUNT
-	portal_focus = SEX_PART_CUNT
 	holder_vague_text = "presses a pulsing portal light to their lips."
 	twitch_text = "shivers, thighs twitching as if something unseen licks at them."
 
@@ -89,19 +80,12 @@
 /datum/sex_action/portal/lick/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I pull my mouth back from the portal."), \
-		span_notice("The sensations on me from the portal fade away."), \
-		span_notice("I pull my mouth back from the portal."))
-
-/datum/sex_action/portal/lick/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return target.sexcon.finished_check()
+		span_notice("The sensations on me from the portal fade away."))
 
 /datum/sex_action/portal/rim
 	name = "Portal: rim ass"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_ANUS
-	portal_focus = SEX_PART_ANUS
 	holder_vague_text = "presses a pulsing portal light to their lips."
 	twitch_text = "shivers, as if something unseen licks at their backside."
 
@@ -129,13 +113,7 @@
 /datum/sex_action/portal/rim/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I pull my mouth back from the portal."), \
-		span_notice("The tongue at my backside fades away."), \
-		span_notice("I pull my mouth back from the portal."))
-
-/datum/sex_action/portal/rim/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return target.sexcon.finished_check()
+		span_notice("The tongue at my backside fades away."))
 
 /**
  * THE HOLDER'S COCK IN THE WEARER'S HOLE
@@ -147,7 +125,7 @@
 	user_sex_part = SEX_PART_COCK
 	user_needs_functional = TRUE
 	target_sex_part = SEX_PART_CUNT
-	portal_focus = SEX_PART_CUNT
+	finishes_on_wearer_climax = FALSE
 	knot_on_finish = TRUE
 	holder_vague_text = "works a pulsing portal light over their groin."
 	twitch_text = "jolts, hips jerking to some unseen rhythm."
@@ -200,18 +178,11 @@
 /datum/sex_action/portal/fuck/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I pull my cock back out of the portal."), \
-		span_notice("The cock pulls out of me through the portal."), \
-		span_notice("I pull my cock back out of the portal."))
-
-/datum/sex_action/portal/fuck/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return user.sexcon.finished_check()
+		span_notice("The cock pulls out of me through the portal."))
 
 /datum/sex_action/portal/fuck/anal
 	name = "Portal: fuck ass"
 	target_sex_part = SEX_PART_ANUS
-	portal_focus = SEX_PART_ANUS
 	hole_word = "ass"
 
 /datum/sex_action/portal/fuck/anal/try_portal_impregnate(mob/living/carbon/human/user, mob/living/carbon/human/target)
@@ -223,10 +194,10 @@
  */
 /datum/sex_action/portal/grind
 	name = "Portal: grind cunts"
+	finishes_on_wearer_climax = FALSE
 	allow_self = FALSE
 	user_sex_part = SEX_PART_CUNT
 	target_sex_part = SEX_PART_CUNT
-	portal_focus = SEX_PART_CUNT
 	holder_vague_text = "grinds against a pulsing portal light."
 	twitch_text = "squirms, hips rocking against some slick, unseen weight."
 	var/hole_word = "cunt"
@@ -254,15 +225,9 @@
 		span_notice("I pull back from the portal, still tingling."), \
 		span_notice("The slick grinding through the portal fades away."))
 
-/datum/sex_action/portal/grind/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return user.sexcon.finished_check()
-
 /datum/sex_action/portal/grind/anal
 	name = "Portal: grind asses"
 	user_sex_part = SEX_PART_ANUS
 	target_sex_part = SEX_PART_ANUS
-	portal_focus = SEX_PART_ANUS
 	hole_word = "ass"
 	grind_pain = 3

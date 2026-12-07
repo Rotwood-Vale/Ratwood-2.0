@@ -3608,6 +3608,7 @@
 #include "modular\code\game\objects\items\items.dm"
 #include "modular\code\game\objects\items\lewd\dildo.dm"
 #include "modular\code\game\objects\items\lewd\dildo_belts.dm"
+#include "modular\code\game\objects\items\lewd\portal_focus.dm"
 #include "modular\code\game\objects\items\lewd\portal_panties.dm"
 #include "modular\code\game\objects\items\lewd\chastity\chastity_core.dm"
 #include "modular\code\game\objects\items\lewd\chastity\chastity_cursed.dm"

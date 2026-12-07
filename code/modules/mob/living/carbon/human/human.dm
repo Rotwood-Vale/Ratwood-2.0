@@ -1061,8 +1061,7 @@
 	lip_style = target.lip_style
 	lip_color = target.lip_color
 	age = target.age
-	// Keep our own underwear, moved onto the new chest. Taking target.underwear made two mobs wear one item,
-	// so deleting either left the other holding a deleted item (a hard delete).
+	// Keep our own underwear (sharing target's hard-deletes); re-attach its feature to the new chest.
 	if(underwear?.undies_feature)
 		get_bodypart(BODY_ZONE_CHEST)?.add_bodypart_feature(underwear.undies_feature)
 	shavelevel = target.shavelevel

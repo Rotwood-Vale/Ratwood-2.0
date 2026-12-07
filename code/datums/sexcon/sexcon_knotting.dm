@@ -120,11 +120,9 @@
 		user.sexcon.knotted_status = KNOTTED_AS_TOP
 		user.sexcon.knotted_forced_by_bottom = FALSE
 	if(knot_portal)
-		user.sexcon.knot_via_portal = TRUE
-		btm.sexcon.knot_via_portal = TRUE
 		user.sexcon.knot_portal_light = knot_portal
 		btm.sexcon.knot_portal_light = knot_portal
-		knot_portal.set_knot_lock(TRUE, user.sexcon)
+		knot_portal.set_knot_lock(user.sexcon)
 	log_combat(user, btm, "Started knot tugging[knot_portal ? " through a portal" : ""]")
 
 	if(force > SEX_FORCE_MID) // if using force above default
@@ -218,7 +216,7 @@
 	if(isnull(top.client) || !top.client?.prefs.sexable || isnull(btm.client) || !btm.client?.prefs.sexable) // we respect safewords here, let the players untie themselves
 		knot_remove()
 		return
-	if(top.sexcon.knot_via_portal) // nothing tethers the bodies; the light and panties stay locked instead
+	if(top.sexcon.knot_portal_light) // nothing tethers the bodies; the light and panties stay locked instead
 		if(top.stat >= SOFT_CRIT || top.sexcon.considered_limp())
 			knot_remove()
 		return
@@ -306,7 +304,7 @@
 	if(top.stat >= SOFT_CRIT) // only removed if the knot owner is injured/asleep/dead
 		knot_remove()
 		return
-	if(top.sexcon.knot_via_portal) // nothing tethers the bodies; the light and panties stay locked instead
+	if(top.sexcon.knot_portal_light) // nothing tethers the bodies; the light and panties stay locked instead
 		if(top.sexcon.considered_limp())
 			knot_remove()
 		return
@@ -380,7 +378,7 @@
 		return
 	if(ishuman(btm) && !QDELETED(btm) && ishuman(top) && !QDELETED(top))
 		// Through a portal, every sound plays at the light holder's end and the load lines stay private.
-		var/mob/living/carbon/human/portal_holder = top.sexcon.knot_via_portal ? (top.sexcon.knot_portal_light?.get_holder() || top) : null
+		var/mob/living/carbon/human/portal_holder = top.sexcon.get_knot_portal_holder()
 		if(forceful_removal)
 			var/damage = top.sexcon.knotted_part_partner&SEX_PART_JAWS ? 10 : 30 // base damage value
 			if (top.sexcon.arousal > MAX_AROUSAL / 4 || top.sexcon.manual_arousal > SEX_MANUAL_AROUSAL_PARTIAL) // considered still hard, let it rip like a beyblade
@@ -397,8 +395,8 @@
 			playsound_erp(portal_holder || btm, 'sound/misc/mat/pop.ogg', 100, TRUE, -2)
 			playsound_erp(portal_holder || top, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
 			btm.emote_erp("paincrit", travel = SOUND_TRAVEL_LEAKING)
-			if(notify && top.sexcon.knot_via_portal)
-				portal_knot_remove_message(top, btm, TRUE, btm_removed)
+			if(notify && portal_holder)
+				top.sexcon.portal_knot_remove_message(btm, TRUE, btm_removed)
 			else if(notify)
 				var/knot_word_yank = top.sexcon.get_knot_synonym()
 				if(btm_removed)
@@ -406,9 +404,9 @@
 				else
 					top.visible_message(span_notice("[top] yanks their [knot_word_yank] out of [btm]!"), span_notice("I yank my [knot_word_yank] out from [btm]."))
 			btm.sexcon.try_do_pain_effect(PAIN_HIGH_EFFECT, FALSE)
-		else if(notify && top.sexcon.knot_via_portal)
+		else if(notify && portal_holder)
 			playsound_erp(portal_holder, 'sound/misc/mat/insert (1).ogg', 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
-			portal_knot_remove_message(top, btm, FALSE, btm_removed)
+			top.sexcon.portal_knot_remove_message(btm, FALSE, btm_removed)
 			btm.emote_erp("painmoan")
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 		else if(notify)
@@ -596,7 +594,7 @@
 	if(!istype(L) || !L.sexcon)
 		return FALSE
 	// The bottom of a portal knot can't take the panties off, so they can always pull free of the portal.
-	if(L.sexcon.knotted_status == KNOTTED_AS_BTM && (L.sexcon.knotted_forced_by_bottom || L.sexcon.knot_via_portal))
+	if(L.sexcon.knotted_status == KNOTTED_AS_BTM && (L.sexcon.knotted_forced_by_bottom || L.sexcon.knot_portal_light))
 		var/mob/living/carbon/human/top = L.sexcon.knotted_owner
 		if(istype(top) && top.sexcon)
 			var/do_forceful_removal = L.sexcon.wants_forceful_unknot()

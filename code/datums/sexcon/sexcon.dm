@@ -461,7 +461,7 @@
 		"[user] clenches hard and steadies [user.p_their()] breathing, choosing the Saints' discipline over indulgence.",
 		"[user] shudders and whispers a penitent prayer, meeting suffering with patience instead of surrender.",
 	)
-	if(!doing_portal_action())
+	if(!in_portal_action())
 		user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
 	to_chat(user, span_notice("PSYDON, grant me silence and endurance; I will not yield."))
 	set_arousal(60)
@@ -511,8 +511,8 @@
 	egg.color = "#[user.voice_color]"
 	egg.name = "[user.dna.species.name] eggs"
 
+/// portal_holder: set when this happens through a portal light. Sounds play at the holder's end and the receiver's line is private.
 /datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, mob/living/carbon/human/portal_holder = null)
-	// portal_holder: set when this happens through a portal light. Sounds play at the holder's end and the receiver's line is private.
 	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_TAIL_MAW) && !get_manticore_tail(effective_target))
@@ -741,14 +741,13 @@
 	if(!from_tailmaw && modular_try_handle_chastity_ejaculation())
 		return
 	if(!from_tailmaw && (has_chastity_cage() || has_chastity_anal()) && prob(50))
-		var/self_mess_msg = "[user] spills over [user.p_their()] own chastity!"
-		user.visible_message(span_love(self_mess_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		climax_message("[user] spills over [user.p_their()] own chastity!", "I spill over my own chastity!")
 		cum_onto(user)
 		return
 	if(!from_tailmaw && user.getorganslot(ORGAN_SLOT_PENIS) && knotted_status == KNOTTED_AS_TOP && knotted_owner == user && ishuman(knotted_recipient) && !QDELETED(knotted_recipient) && knotted_recipient?.sexcon)
 		var/orifice = knotted_part_partner
 		var/is_oral_knot = (orifice & SEX_PART_JAWS) != SEX_PART_NULL
-		if(knot_via_portal)
+		if(knot_portal_light)
 			portal_knot_climax_message(is_oral_knot)
 		else
 			var/knotted_climax_msg = is_oral_knot ? "[user] climaxes down [knotted_recipient]'s throat!" : "[user] climaxes deep inside [knotted_recipient]!"
@@ -759,8 +758,7 @@
 				user.try_impregnate(knotted_recipient)
 			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(knotted_recipient, TRAIT_BAOTHA_FERTILITY_BOON) && !knotted_recipient.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(knotted_recipient)
-		var/mob/living/carbon/human/knot_portal_holder = knot_via_portal ? (knot_portal_light?.get_holder() || user) : null
-		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE, portal_holder = knot_portal_holder)
+		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE, portal_holder = get_knot_portal_holder())
 		return
 	var/climax_msg = "[user] makes a mess!"
 	var/modular_climax_msg = from_tailmaw ? null : modular_get_chastity_climax_message(climax_msg)
@@ -772,10 +770,8 @@
 	var/mob/living/carbon/human/mess_at = portal_holder || user
 	if(portal_holder)
 		portal_climax_message(portal_holder)
-	else if(doing_portal_action())
-		to_chat(user, span_love("I cum all over myself...!"))
 	else
-		user.visible_message(span_love(climax_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		climax_message(climax_msg, "I cum all over myself...!")
 	playsound_erp(mess_at, 'sound/misc/mat/endout.ogg', suppress_moan ? 12 : 50, TRUE, extrarange = 0)
 	var/semen_vol = get_semen_volume()
 	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)

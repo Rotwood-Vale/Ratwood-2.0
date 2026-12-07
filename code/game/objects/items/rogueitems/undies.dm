@@ -43,7 +43,7 @@
 				undies_feature.accessory_colors = color
 
 /obj/item/undies/Destroy()
-	// Deleted while worn by someone who stays: drop every reference they hold, or this item hard-deletes.
+	// Still worn: clear the wearer's refs so this doesn't hard-delete.
 	if(iscarbon(loc))
 		var/mob/living/carbon/wearer = loc
 		if(wearer.underwear == src && !QDELETED(wearer))

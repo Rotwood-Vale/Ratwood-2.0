@@ -7,12 +7,11 @@
 	name = "Portal: stroke cock"
 	category = SEX_CATEGORY_HANDS
 	target_sex_part = SEX_PART_COCK
-	portal_focus = SEX_PART_COCK
 	needs_free_hand = TRUE
 	twitch_text = "twitches, hips bucking at some unseen touch."
 
 /datum/sex_action/portal/stroke/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon.show_progress = 0
+	user.sexcon.show_progress = FALSE
 	portal_tell(user, target, \
 		span_warning("I reach through the portal and wrap my hand around their cock."), \
 		span_love("A distant hand wraps around my cock through the portal!"), \
@@ -36,13 +35,7 @@
 /datum/sex_action/portal/stroke/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I let go and draw my hand back out of the portal."), \
-		span_notice("The hand on my cock lets go."), \
-		span_notice("I let go and draw my hand back out of the portal."))
-
-/datum/sex_action/portal/stroke/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return target.sexcon.finished_check()
+		span_notice("The hand on my cock lets go."))
 
 /**
  * SUCKING
@@ -52,7 +45,6 @@
 	category = SEX_CATEGORY_PENETRATE
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_COCK
-	portal_focus = SEX_PART_COCK
 	knot_on_finish = TRUE
 	holder_vague_text = "presses a pulsing portal light to their lips."
 	twitch_text = "shivers, hips twitching as if something unseen sucks at them."
@@ -97,13 +89,7 @@
 /datum/sex_action/portal/suck/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
 		span_notice("I pull my mouth back from the portal."), \
-		span_notice("The lips on my cock pull away."), \
-		span_notice("I pull my mouth back from the portal."))
-
-/datum/sex_action/portal/suck/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return target.sexcon.finished_check()
+		span_notice("The lips on my cock pull away."))
 
 /**
  * RIDING: THE HOLDER'S HOLE ON THE WEARER'S COCK
@@ -111,12 +97,12 @@
 /datum/sex_action/portal/ride
 	name = "Portal: ride cock (cunt)"
 	stamina_cost = 1.0
+	finishes_on_wearer_climax = FALSE
 	allow_self = FALSE // same act as fucking your own hole through the portal
 	category = SEX_CATEGORY_PENETRATE
 	user_sex_part = SEX_PART_CUNT
 	target_sex_part = SEX_PART_COCK
 	target_needs_functional = TRUE
-	portal_focus = SEX_PART_COCK
 	knot_on_finish = TRUE
 	holder_vague_text = "sinks down onto a pulsing portal light."
 	twitch_text = "jolts, hips jerking up into something unseen."
@@ -167,11 +153,6 @@
 	portal_tell(user, target, \
 		span_notice("I lift myself off their cock and away from the portal."), \
 		span_notice("The slick warmth slides off my cock."))
-
-/datum/sex_action/portal/ride/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(..())
-		return TRUE
-	return user.sexcon.finished_check()
 
 /datum/sex_action/portal/ride/anal
 	name = "Portal: ride cock (ass)"
