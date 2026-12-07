@@ -711,7 +711,7 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	name = "Yohei"
 	desc = "Violence and greed, feeding into one another. Perpetuate the cycle."
 	shortname = "Yohei"
-	credits = "Metal Gear Rising Revengeance - The Only Thing I Know For Real (Acoustic + Demo)"
+	credits = "Metal Gear Rising Revengeance - The Only Thing I Know For Real Traditional Japanese Version"
 	musicpath = list('sound/music/combat_yohei.ogg')
 
 /datum/combat_music/heishi
