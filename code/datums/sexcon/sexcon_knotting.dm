@@ -70,7 +70,9 @@
 	if(!btm.client?.prefs?.sexable)
 		return
 	// A knot tied through a portal locks the light and the panties instead of tethering the two bodies.
-	var/obj/item/portal_light/knot_portal = istype(action, /datum/sex_action/portal) ? find_portal_light_between(user, btm) : null
+	var/obj/item/portal_light/knot_portal = action.remote_action ? find_portal_light_between(user, btm) : null
+	if(action.remote_action && !knot_portal) // the light left their hands mid-climax; never tie a physical knot across the distance
+		return
 	var/self_knot = (btm == user)
 	if(self_knot && !knot_portal) // only a portal lets someone knot themselves
 		return
