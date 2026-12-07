@@ -90,13 +90,15 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/staves, SKILL_LEVEL_EXPERT, TRUE)
 			H.put_in_hands(new /obj/item/rogueweapon/woodstaff/quarterstaff/bostaff)
 			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/gwstrap, SLOT_BACK_R, TRUE)
-	var/masks = list("Half-Mask", "Full Mask")
+	var/masks = list("Half-Mask", "Full Mask", "Oni")
 	var/mask_choice = input("Choose your mask.", "HIDE OR REVEAL YOUR STRIKE.") as anything in masks
 	switch(mask_choice)
 		if("Half-Mask")
 			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/kazengun, SLOT_WEAR_MASK, TRUE)
 		if("Full Mask")
 			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/kazengun/full/ogre, SLOT_WEAR_MASK, TRUE)
+		if("Oni")
+			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/kazengun/full/yohei, SLOT_WEAR_MASK, TRUE)
 
 /datum/advclass/mercenary/yohei
 	name = "Kagekiri-Yōhei"
