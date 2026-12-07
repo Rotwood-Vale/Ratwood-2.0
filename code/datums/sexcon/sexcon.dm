@@ -461,7 +461,8 @@
 		"[user] clenches hard and steadies [user.p_their()] breathing, choosing the Saints' discipline over indulgence.",
 		"[user] shudders and whispers a penitent prayer, meeting suffering with patience instead of surrender.",
 	)
-	user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+	if(!doing_portal_action())
+		user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
 	to_chat(user, span_notice("PSYDON, grant me silence and endurance; I will not yield."))
 	set_arousal(60)
 	user.emote_erp("groan")
@@ -771,6 +772,8 @@
 	var/mob/living/carbon/human/mess_at = portal_holder || user
 	if(portal_holder)
 		portal_climax_message(portal_holder)
+	else if(doing_portal_action())
+		to_chat(user, span_love("I cum all over myself...!"))
 	else
 		user.visible_message(span_love(climax_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
 	playsound_erp(mess_at, 'sound/misc/mat/endout.ogg', suppress_moan ? 12 : 50, TRUE, extrarange = 0)

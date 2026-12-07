@@ -593,13 +593,8 @@
 	var/mob/living/L = usr
 	if(!istype(L) || !L.sexcon)
 		return FALSE
-	if(L.sexcon.knotted_status == KNOTTED_AS_BTM && L.sexcon.knotted_forced_by_bottom)
-		var/mob/living/carbon/human/top = L.sexcon.knotted_owner
-		if(istype(top) && top.sexcon)
-			var/do_forceful_removal = L.sexcon.wants_forceful_unknot()
-			top.sexcon.knot_remove(forceful_removal = do_forceful_removal, remover = L)
-	else if(L.sexcon.knotted_status == KNOTTED_AS_BTM && L.sexcon.knot_via_portal)
-		// The bottom can't take the panties off while knotted, so they can always pull free of the portal.
+	// The bottom of a portal knot can't take the panties off, so they can always pull free of the portal.
+	if(L.sexcon.knotted_status == KNOTTED_AS_BTM && (L.sexcon.knotted_forced_by_bottom || L.sexcon.knot_via_portal))
 		var/mob/living/carbon/human/top = L.sexcon.knotted_owner
 		if(istype(top) && top.sexcon)
 			var/do_forceful_removal = L.sexcon.wants_forceful_unknot()

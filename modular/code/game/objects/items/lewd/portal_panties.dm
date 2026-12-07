@@ -102,7 +102,7 @@ GLOBAL_LIST_INIT(portal_foci, list(
 /obj/item/portal_light
 	name = "portal light"
 	desc = "A softly pulsing arcane device."
-	icon = 'modular/icons/obj/lewd/portal.dmi'
+	icon = 'modular/icons/obj/lewd/portal.dmi' // Art: Rivermist Hollow, CC-BY-SA 3.0
 	icon_state = "unpaired"
 	w_class = WEIGHT_CLASS_SMALL
 	grid_width = 32
@@ -385,7 +385,7 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 /obj/item/portal_pair_case
 	name = "portal pair case"
 	desc = "A small gilded case holding a portal light and a pair of portal panties, already bound to one another."
-	icon = 'modular/icons/obj/lewd/portal.dmi'
+	icon = 'modular/icons/obj/lewd/portal.dmi' // Art: Rivermist Hollow, CC-BY-SA 3.0
 	icon_state = "box"
 	w_class = WEIGHT_CLASS_SMALL
 	grid_width = 32
@@ -408,7 +408,7 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 /obj/item/undies/portal
 	name = "portal panties"
 	desc = "Laced with unstable portal magic."
-	icon = 'modular/icons/obj/lewd/portal.dmi'
+	icon = 'modular/icons/obj/lewd/portal.dmi' // Art: Rivermist Hollow, CC-BY-SA 3.0
 	icon_state = "panties"
 	sprite_acc = /datum/sprite_accessory/underwear/portal
 	var/obj/item/portal_light/linked_light
@@ -487,7 +487,7 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 
 /datum/sprite_accessory/underwear/portal
 	name = "Portal Panties"
-	icon = 'modular/icons/mob/lewd/portal_panties.dmi'
+	icon = 'modular/icons/mob/lewd/portal_panties.dmi' // Art: Rivermist Hollow, CC-BY-SA 3.0
 	icon_state = "panties"
 	underwear_type = /obj/item/undies/portal
 	color_disabled = TRUE

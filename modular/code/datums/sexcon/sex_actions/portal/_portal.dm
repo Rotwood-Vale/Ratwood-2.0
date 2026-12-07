@@ -9,6 +9,13 @@
 	/// world.time after which the next portal twitch line may show.
 	var/next_portal_twitch = 0
 
+/// TRUE while this controller is running a portal action, so its user's own climax lines stay private.
+/datum/sex_controller/proc/doing_portal_action()
+	if(!current_action)
+		return FALSE
+	var/datum/sex_action/action = SEX_ACTION(current_action)
+	return action?.remote_action
+
 /datum/sex_action/portal
 	abstract_type = /datum/sex_action/portal
 	check_same_tile = FALSE

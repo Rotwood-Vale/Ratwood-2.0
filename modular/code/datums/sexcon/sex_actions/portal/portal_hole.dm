@@ -223,7 +223,6 @@
  */
 /datum/sex_action/portal/grind
 	name = "Portal: grind cunts"
-	stamina_cost = 0.4
 	allow_self = FALSE
 	user_sex_part = SEX_PART_CUNT
 	target_sex_part = SEX_PART_CUNT
