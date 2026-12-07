@@ -1,16 +1,10 @@
-// Portal light and portal panties, made separately at the artificer's table.
-// Touch the light to the panties to link them.
+// A linked portal pair, made by mages in the Arcana tab, as sending stones are.
 
-/datum/artificer_recipe/contraptions/portal_light
-	name = "Portal Light (+1 Amythortz, +1 Glass)"
-	required_item = /obj/item/ingot/bronze
-	additional_items = list(/obj/item/roguegem/amethyst, /obj/item/natural/glass)
-	created_item = /obj/item/portal_light
-	skill_level = 3
-
-/datum/artificer_recipe/contraptions/portal_panties
-	name = "Portal Panties (+2 Silk, +1 Amythortz)"
-	required_item = /obj/item/ingot/gold
-	additional_items = list(/obj/item/natural/silk, /obj/item/natural/silk, /obj/item/roguegem/amethyst)
-	created_item = /obj/item/undies/portal
-	skill_level = 3
+/datum/crafting_recipe/roguetown/arcana/portal_pair
+	name = "portal pair"
+	result = /obj/item/portal_pair_case
+	reqs = list(/obj/item/natural/silk = 2,
+				/obj/item/natural/glass = 1,
+				/obj/item/roguegem/amethyst = 2,
+				/obj/item/magic/melded/t1 = 1)
+	craftdiff = 2

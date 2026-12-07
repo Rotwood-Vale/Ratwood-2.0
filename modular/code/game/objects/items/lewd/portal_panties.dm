@@ -295,7 +295,7 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 
 /**
  * PORTAL PAIR CASE
- * A one-use case holding a light and panties that are already linked. Sold by the brassface and taken from loadout.
+ * A one-use case holding a light and panties that are already linked. Crafted by mages, sold by the brassface and taken from loadout.
  */
 /obj/item/portal_pair_case
 	name = "portal pair case"
