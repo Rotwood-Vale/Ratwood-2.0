@@ -215,7 +215,7 @@
 		pants =	/obj/item/clothing/under/roguetown/trou/beltpants
 		belt = /obj/item/storage/belt/rogue/leather/black
 		wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
-	H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE) //SKILL_LEVEL_JOURNEYMAN in their preferred combat skills seems to be in line for towner-y roles
+	H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE) //SKILL_LEVEL_JOURNEYMAN in their preferred combat skills seems to be in line for towner-y roles
 	H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE) //can't be an amateur at this sort of thing
 	H.adjust_skillrank(/datum/skill/combat/maces, SKILL_LEVEL_NOVICE, TRUE) //for caning purposes
