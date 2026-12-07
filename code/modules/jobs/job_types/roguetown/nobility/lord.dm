@@ -169,7 +169,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	l_hand = /obj/item/rogueweapon/lordscepter
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/seal/crown = 1)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 
 /**
 	Merchant Lord subclass. Consider this an evolution from Sheltered Aristocrat.
@@ -293,10 +293,10 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/quiver/bullet/lead,
 		/obj/item/powderflask,)
-	H.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/firearms, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,SKILL_LEVEL_NOVICE), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/firearms, pick(0,SKILL_LEVEL_NOVICE), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,SKILL_LEVEL_NOVICE), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/athletics, pick(0,SKILL_LEVEL_NOVICE), TRUE)
 
 /datum/outfit/job/roguetown/lord/visuals/pre_equip(mob/living/carbon/human/H)
 	..()

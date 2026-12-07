@@ -215,17 +215,17 @@
 		pants =	/obj/item/clothing/under/roguetown/trou/beltpants
 		belt = /obj/item/storage/belt/rogue/leather/black
 		wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
-	H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE) //3 in their preferred combat skills seems to be in line for towner-y roles
-	H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE) //can't be an amateur at this sort of thing
-	H.adjust_skillrank(/datum/skill/combat/maces, 1, TRUE) //for caning purposes
-	H.adjust_skillrank(/datum/skill/misc/sneaking, 1, TRUE)//worse than the other whores but still a bit tricksy
-	H.adjust_skillrank(/datum/skill/misc/stealing, 1, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/riding, 3, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/medicine, 2, TRUE) //tempted to make it 3. Need to provide aftercare yknow
+	H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE) //SKILL_LEVEL_JOURNEYMAN in their preferred combat skills seems to be in line for towner-y roles
+	H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+	H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE) //can't be an amateur at this sort of thing
+	H.adjust_skillrank(/datum/skill/combat/maces, SKILL_LEVEL_NOVICE, TRUE) //for caning purposes
+	H.adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_NOVICE, TRUE)//worse than the other whores but still a bit tricksy
+	H.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_NOVICE, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_NOVICE, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/riding, SKILL_LEVEL_JOURNEYMAN, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/medicine, SKILL_LEVEL_APPRENTICE, TRUE) //tempted to make it SKILL_LEVEL_JOURNEYMAN. Need to provide aftercare yknow
 
 /datum/advclass/nightmaiden/courtesan
 	name = "Courtesan"

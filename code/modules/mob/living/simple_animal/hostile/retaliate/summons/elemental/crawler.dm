@@ -47,7 +47,7 @@
 	STASPD = 8
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler/Initialize(mapload)
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
 	. = ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/crawler/death(gibbed)

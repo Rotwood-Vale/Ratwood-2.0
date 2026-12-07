@@ -49,18 +49,18 @@
 			if("Naginata")
 				r_hand = /obj/item/rogueweapon/spear/naginata
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast/mentorsuit
 			if("Quarterstaff")
 				backr = /obj/item/rogueweapon/woodstaff/quarterstaff/steel
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast/mentorsuit
 			if("Hwando")
 				beltl = /obj/item/rogueweapon/sword/sabre/mulyeog
 				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
-				H.adjust_skillrank_up_to(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 			if("Nodachi")
 				r_hand = /obj/item/rogueweapon/greatsword/nodachi
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
@@ -115,11 +115,11 @@
 			if("Tanto")
 				beltr = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
 				beltl = /obj/item/rogueweapon/scabbard/sheath/kazengun
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
 			if("Kodachi")
 				beltr = /obj/item/rogueweapon/sword/short/kazengun
 				beltl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 		var/masks = list("Oni","Kitsune")
 		var/mask_choice = input(H, "Choose your mask.", "HIDE YOURSELF") as anything in masks
 		switch(mask_choice)

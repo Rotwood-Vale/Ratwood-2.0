@@ -51,7 +51,7 @@
 	inherent_spells = list(/obj/effect/proc_holder/spell/invoked/ele_quake)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/Initialize(mapload)
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
 	. = ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/death(gibbed)

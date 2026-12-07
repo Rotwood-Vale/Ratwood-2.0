@@ -54,6 +54,6 @@
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
 
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/craft/sewing, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/craft/sewing, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/craft/sewing, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/craft/sewing, SKILL_LEVEL_LEGENDARY, TRUE)

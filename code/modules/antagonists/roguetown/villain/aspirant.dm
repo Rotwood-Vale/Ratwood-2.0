@@ -28,14 +28,14 @@
 			owner.special_items["Poison"] = /obj/item/reagent_containers/glass/bottle/rogue/poison
 			owner.special_items["Killer's Knife"] = /obj/item/rogueweapon/huntingknife/idagger/steel/corroded
 			to_chat(owner, span_notice("I can retrieve my item from a statue, tree or clock by right clicking it."))
-			aspirant_mob.adjust_skillrank_up_to(/datum/skill/combat/knives, 4, TRUE)	//Expert knives cus you're not getting much else.
+			aspirant_mob.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)	//Expert knives cus you're not getting much else.
 		if(CHOICE_SKILLS)
 			owner.special_items["Mace"] = /obj/item/rogueweapon/mace/cudgel		//Go knock him out lol
 			owner.special_items["Chains"] = /obj/item/rope/chain
 			owner.special_items["Lockpicks"] = /obj/item/lockpickring/mundane
 			to_chat(owner, span_notice("I can retrieve my item from a statue, tree or clock by right clicking it."))
-			aspirant_mob.adjust_skillrank_up_to(/datum/skill/combat/maces, 5)	//Kinda huge with how maces are but - you're kinda not a frag-lord, you're to coup so. Works.
-			aspirant_mob.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, 5)
+			aspirant_mob.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER)	//Kinda huge with how maces are but - you're kinda not a frag-lord, you're to coup so. Works.
+			aspirant_mob.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, SKILL_LEVEL_MASTER)
 
 
 /datum/antagonist/aspirant/supporter

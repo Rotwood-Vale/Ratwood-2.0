@@ -62,8 +62,8 @@
 			if("Escape the Cycle | Shield and Spear")
 				H.change_stat(STATKEY_PER, 2)
 				H.change_stat(STATKEY_STR, 1)//Total of 6 stats, as 1 STR/SPD counts for 2.
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/shields, 4, TRUE)//Only adventurer, as of adding, to have expert shields. Wild.
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)//Only adventurer, as of adding, to have expert shields. Wild.
 				r_hand = /obj/item/rogueweapon/spear/nomad
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				backr = /obj/item/rogueweapon/shield/iron/nomad
@@ -72,8 +72,8 @@
 				C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_DEVOTEE, devotion_limit = CLERIC_REQ_1)
 				H.change_stat(STATKEY_PER, 2)
 				H.change_stat(STATKEY_SPD, 1)//As above, 6 stats total.
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/magic/holy, 3, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 				backl = /obj/item/storage/backpack/rogue/satchel
 				backr = /obj/item/rogueweapon/scabbard/gwstrap

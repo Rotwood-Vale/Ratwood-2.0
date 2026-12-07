@@ -90,13 +90,13 @@
 	switch(weapon_choice)
 		if("Path of the Preacher")//Discount homesteader. No trait so you can't level these skills up, nor do you have starting tools.
 			H.put_in_hands(new /obj/item/rogueweapon/woodstaff(H), TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/craft/cooking, 3, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, 3, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/craft/masonry, 1, TRUE)//just so you can make pretty floors easier
-			H.adjust_skillrank_up_to(/datum/skill/craft/sewing, 3, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/cooking, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/craft/masonry, SKILL_LEVEL_NOVICE, TRUE)//just so you can make pretty floors easier
+			H.adjust_skillrank_up_to(/datum/skill/craft/sewing, SKILL_LEVEL_JOURNEYMAN, TRUE)
 		if("Path of the Shepard")//The "combat" variant. The core stat spread should keep this class from ever overshadowing the others, but it's worth keeping an eye out anyway.
 			H.put_in_hands(new /obj/item/rogueweapon/woodstaff/quarterstaff/iron(H), TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 3, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 3, TRUE)//Good luck fighting like a monk without monk stats or Dodge Expert.
+			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)//Good luck fighting like a monk without monk stats or Dodge Expert.
 	wretch_select_bounty(H)

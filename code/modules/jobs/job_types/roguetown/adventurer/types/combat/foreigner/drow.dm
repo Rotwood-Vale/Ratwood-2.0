@@ -162,9 +162,9 @@
 	if(H.age == AGE_OLD)//since these guys just get journeyman save for crossbows, they get the old age skill buff like exorcist. We want drow hags, sire.
 		ADD_TRAIT(H, TRAIT_GOODLOVER, TRAIT_GENERIC) // YEARS & YEARS of experience
 		ADD_TRAIT(H, TRAIT_BEAUTIFUL, TRAIT_GENERIC) // no comment
-		H.adjust_skillrank(/datum/skill/misc/riding, 1, TRUE)//sex joke
-		H.adjust_skillrank(/datum/skill/combat/swords, 1, TRUE)
-		H.adjust_skillrank(/datum/skill/combat/whipsflails, 1, TRUE)
-		H.adjust_skillrank(/datum/skill/combat/knives, 1, TRUE)
-		H.adjust_skillrank(/datum/skill/combat/shields, 1, TRUE)
-		H.adjust_skillrank(/datum/skill/combat/crossbows, 1, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/riding, SKILL_LEVEL_NOVICE, TRUE)//sex joke
+		H.adjust_skillrank(/datum/skill/combat/swords, SKILL_LEVEL_NOVICE, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_NOVICE, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_NOVICE, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_NOVICE, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/crossbows, SKILL_LEVEL_NOVICE, TRUE)

@@ -59,21 +59,21 @@
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Archery")
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
 				backr = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 				beltl = /obj/item/quiver/pyroarrows
 			if("Crossbows")
-				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
 				backr = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				beltl = /obj/item/quiver/pyrobolts
 			if("LET THERE BE FLAME!!!")
-				H.adjust_skillrank_up_to(/datum/skill/magic/arcane, 2, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/magic/arcane, SKILL_LEVEL_APPRENTICE, TRUE)
 				ADD_TRAIT(H, TRAIT_ARCYNE, TRAIT_GENERIC)
 				H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 1, "minor" = 0, "utilities" = 2, "locked_aspects" = list(/datum/magic_aspect/pyromancy)))
 				backr = /obj/item/rogueweapon/woodstaff/implement
 			if("BOMBS") //30 bombs. 18 fire, 4 tnt, 4 impacts, 4 firegas.
 				ADD_TRAIT(H, TRAIT_BOMBER_EXPERT, TRAIT_GENERIC)
-				H.adjust_skillrank_up_to(/datum/skill/craft/engineering, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/craft/engineering, SKILL_LEVEL_EXPERT, TRUE)
 				backr = /obj/item/bmbstrap/firebomb
 				r_hand = /obj/item/bmbstrap/bomb_and_fire
 				l_hand = /obj/item/bmbstrap/bomb_and_fire

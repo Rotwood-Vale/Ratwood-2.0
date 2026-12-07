@@ -67,6 +67,6 @@
 		head = /obj/item/clothing/head/roguetown/turban/random
 		shoes = /obj/item/clothing/shoes/roguetown/sandals
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/lumberjacking, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/lumberjacking, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/labor/lumberjacking, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/lumberjacking, SKILL_LEVEL_LEGENDARY, TRUE)

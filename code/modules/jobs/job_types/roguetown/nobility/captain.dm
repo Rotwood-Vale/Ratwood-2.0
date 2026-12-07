@@ -152,12 +152,12 @@
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Sabre")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 				r_hand = /obj/item/rogueweapon/sword/capsabre
 				l_hand = /obj/item/rogueweapon/shield/capbuckler
 				beltr = /obj/item/rogueweapon/scabbard/sword/royal
 			if("Glaive")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 5, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_MASTER, TRUE)
 				r_hand = /obj/item/rogueweapon/halberd/capglaive
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 	if(H.mind && !H.mind.has_spell(/obj/effect/proc_holder/spell/self/choose_riding_virtue_mount))

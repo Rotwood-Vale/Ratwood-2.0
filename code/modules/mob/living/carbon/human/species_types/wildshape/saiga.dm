@@ -15,10 +15,10 @@
 /mob/living/carbon/human/species/wildshape/saiga/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/swimming, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/athletics, 5, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_MASTER, TRUE)
 
 		src.STASTR = 10
 		src.STACON = 13

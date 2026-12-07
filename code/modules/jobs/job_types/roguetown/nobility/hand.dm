@@ -99,7 +99,7 @@
 		/obj/item/storage/keyring/hand = 1,
 	)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 		H.change_stat(STATKEY_LCK, 2)
 
 
@@ -159,9 +159,9 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/leather/vest/hand
 		pants = /obj/item/clothing/under/roguetown/tights/black
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/misc/sneaking, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/misc/stealing, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/misc/sneaking, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/misc/stealing, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, SKILL_LEVEL_LEGENDARY, TRUE)
 	if(SSmapping.current_map.map_name == "Desert Town")
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		head = /obj/item/clothing/head/roguetown/turban/fancypurple

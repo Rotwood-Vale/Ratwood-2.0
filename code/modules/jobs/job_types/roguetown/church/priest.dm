@@ -130,7 +130,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		/obj/item/mini_flagpole/church,
 	)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/magic/holy, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_LEGENDARY, TRUE)
 
 	add_verb(H, /mob/living/carbon/human/proc/coronate_lord)
 	add_verb(H, /mob/living/carbon/human/proc/churchannouncement)

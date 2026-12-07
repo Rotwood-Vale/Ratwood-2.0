@@ -46,8 +46,8 @@
 
 /datum/outfit/job/roguetown/adventurer/whitecheese/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.adjust_skillrank(/datum/skill/craft/carpentry, rand(4,5), TRUE)
-	H.adjust_skillrank(/datum/skill/craft/masonry, rand(1,2), TRUE)
+	H.adjust_skillrank(/datum/skill/craft/carpentry, rand(SKILL_LEVEL_EXPERT,SKILL_LEVEL_MASTER), TRUE)
+	H.adjust_skillrank(/datum/skill/craft/masonry, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_APPRENTICE), TRUE)
 
 
 	belt = /obj/item/storage/belt/rogue/leather

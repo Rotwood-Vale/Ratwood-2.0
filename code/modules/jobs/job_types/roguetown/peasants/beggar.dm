@@ -57,11 +57,11 @@
 		shoes = /obj/item/clothing/shoes/roguetown/shalal // wise boots
 		r_hand = /obj/item/rogueweapon/woodstaff/wise // dog beating staff
 		l_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/special // dog butchering knife
-		H.adjust_skillrank(/datum/skill/misc/sneaking, rand(2,5), TRUE)
-		H.adjust_skillrank(/datum/skill/misc/stealing, 5, TRUE)
-		H.adjust_skillrank(/datum/skill/misc/climbing, rand(2,5), TRUE)
-		H.adjust_skillrank(/datum/skill/misc/reading, 4, TRUE) //very good reading he is wise
-		H.adjust_skillrank(/datum/skill/combat/polearms, rand(2,5), TRUE) // dog beating staff
+		H.adjust_skillrank(/datum/skill/misc/sneaking, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_MASTER), TRUE)
+		H.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_MASTER, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/climbing, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_MASTER), TRUE)
+		H.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_EXPERT, TRUE) //very good reading he is wise
+		H.adjust_skillrank(/datum/skill/combat/polearms, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_MASTER), TRUE) // dog beating staff
 		H.STASTR = rand(1, 20)
 		H.STAINT = rand(5, 20)
 		H.STALUC = rand(1, 20)
@@ -104,10 +104,10 @@
 		if(prob(50))
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/vagrant/l
 	if(H.mind)
-		H.adjust_skillrank(/datum/skill/misc/sneaking, rand(1,5), TRUE)
-		H.adjust_skillrank(/datum/skill/misc/stealing, 3, TRUE)
-		H.adjust_skillrank(/datum/skill/misc/climbing, rand(1,5), TRUE)
-		H.adjust_skillrank(/datum/skill/misc/lockpicking, pick (1,2,3,4,5), TRUE) // thug lyfe
+		H.adjust_skillrank(/datum/skill/misc/sneaking, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
+		H.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/climbing, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
+		H.adjust_skillrank(/datum/skill/misc/lockpicking, pick (SKILL_LEVEL_NOVICE,SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_JOURNEYMAN,SKILL_LEVEL_EXPERT,SKILL_LEVEL_MASTER), TRUE) // thug lyfe
 		H.STALUC = rand(1, 20)
 	if(prob(5))
 		r_hand = /obj/item/rogueweapon/mace/woodclub

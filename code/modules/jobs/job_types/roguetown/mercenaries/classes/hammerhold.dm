@@ -75,13 +75,13 @@
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				l_hand = /obj/item/rogueweapon/sword/short/hammerhold //New heavy shortsword.
 				neck = /obj/item/clothing/neck/roguetown/leather
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/shields, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 2, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
 				H.change_stat(STATKEY_STR, 2)
 				H.change_stat(STATKEY_PER, 2) //You technically wield a shortsword
 				H.change_stat(STATKEY_WIL, 2)
@@ -100,14 +100,14 @@
 				wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 				pants = /obj/item/clothing/under/roguetown/trou/leather/hammerhold
 				neck = /obj/item/clothing/neck/roguetown/coif/heavypadding
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/knives, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, 3, TRUE)//Ditto
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, SKILL_LEVEL_JOURNEYMAN, TRUE)//Ditto
 				H.change_stat(STATKEY_CON, 1)
 				H.change_stat(STATKEY_WIL, 2)
 				H.change_stat(STATKEY_SPD, 2)

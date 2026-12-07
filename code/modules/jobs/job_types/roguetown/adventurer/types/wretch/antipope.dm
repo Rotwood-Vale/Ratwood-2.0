@@ -74,7 +74,7 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 	)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/magic/holy, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_LEGENDARY, TRUE)
 
 	if(H.mind)
 		wretch_select_bounty(H)

@@ -10,10 +10,10 @@
 /mob/living/carbon/human/species/wildshape/bat/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/sneaking, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/climbing, 4, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_NOVICE, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_EXPERT, TRUE)
 
 		src.STASTR = 1
 		src.STACON = 2
@@ -150,11 +150,11 @@
 /mob/living/carbon/human/species/wildshape/crow/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/sneaking, 5, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/climbing, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_NOVICE, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_MASTER, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_APPRENTICE, TRUE)
 
 		src.STASTR = 1
 		src.STACON = 2

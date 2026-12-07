@@ -67,6 +67,6 @@
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/bisht/bluegrey
 		head = /obj/item/clothing/head/roguetown/tagelmust
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/mining, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/mining, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/labor/mining, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/mining, SKILL_LEVEL_LEGENDARY, TRUE)

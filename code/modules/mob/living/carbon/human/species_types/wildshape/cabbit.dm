@@ -13,11 +13,11 @@
 	if(!mind)
 		return
 
-	adjust_skillrank(/datum/skill/combat/wrestling, 1, TRUE)
-	adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
-	adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE)
-	adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-	adjust_skillrank(/datum/skill/misc/sneaking, 3, TRUE) //Run and hide if you can
+	adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_NOVICE, TRUE)
+	adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_NOVICE, TRUE)
+	adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_APPRENTICE, TRUE)
+	adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+	adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_JOURNEYMAN, TRUE) //Run and hide if you can
 
 	STASTR = 2
 	STACON = 2

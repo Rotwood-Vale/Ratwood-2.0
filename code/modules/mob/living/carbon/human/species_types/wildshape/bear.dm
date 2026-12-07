@@ -15,10 +15,10 @@
 /mob/living/carbon/human/species/wildshape/bear/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/swimming, 4, TRUE) //Bears are good swimmers
-		src.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE) //Bears are good swimmers
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 
 		src.STASTR = 15 //Might be too high, but then again you're a bear, and you gotta wrestle
 		src.STACON = 10

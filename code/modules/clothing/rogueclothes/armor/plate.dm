@@ -105,7 +105,7 @@
 			if(current_arcane < 6) // Only add if not already capped
 				active_item = TRUE
 				legendaryarcane = FALSE
-				user.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
+				user.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_NOVICE, TRUE)
 				user.change_stat("intelligence", 3)
 				to_chat(user, span_notice("Magicks flow throughout your body."))
 				icon_state ="artificerplate_powered"
@@ -125,7 +125,7 @@
 		var/current_athletics = user.get_skill_level(/datum/skill/misc/athletics)
 		if(current_athletics)
 			if(current_athletics < 6)// Only add if not already capped
-				user.adjust_skillrank(/datum/skill/misc/athletics, 1, TRUE)
+				user.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_NOVICE, TRUE)
 				legendaryathletics = FALSE
 				icon_state ="artificerplate_powered"
 				item_state = "artificerplate_powered"

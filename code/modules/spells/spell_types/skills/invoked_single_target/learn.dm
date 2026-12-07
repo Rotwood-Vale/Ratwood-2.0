@@ -73,10 +73,10 @@
 						teacher_skill = teacher.get_skill_level(real_skill)
 						user_skill = user.get_skill_level(real_skill)
 						if(teacher_skill - user_skill > 2) //if the teacher has over two levels over the user, add 2 levels of skill to the user
-							user.adjust_skillrank(real_skill, 2, FALSE)
+							user.adjust_skillrank(real_skill, SKILL_LEVEL_APPRENTICE, FALSE)
 							user.visible_message(span_notice("[teacher] teaches [user] about [skill_choice]."), span_notice("I grow much more proficient in [skill_choice]!"))
 						else //if the teacher has 2 or 1 levels over the user, only add 1 level
-							user.adjust_skillrank(real_skill, 1, FALSE)
+							user.adjust_skillrank(real_skill, SKILL_LEVEL_NOVICE, FALSE)
 							user.visible_message(span_notice("[teacher] teaches [user] about [skill_choice]."), span_notice("I grow more proficient in [skill_choice]!"))
 						ADD_TRAIT(user, TRAIT_STUDENT, TRAIT_GENERIC)
 	revert_cast()

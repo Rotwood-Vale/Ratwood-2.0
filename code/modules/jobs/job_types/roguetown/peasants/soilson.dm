@@ -80,10 +80,10 @@
 		/obj/item/flint = 1,
 		)
 	if(H.age == AGE_OLD)//So ppl have reason to pick this I guess?
-		H.adjust_skillrank_up_to(/datum/skill/labor/farming, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/farming, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_LEGENDARY, TRUE)
 	if(H.patron?.type == /datum/patron/divine/dendor)
-		H.adjust_skillrank_up_to(/datum/skill/magic/druidic, 2, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_APPRENTICE, TRUE)
 	if(should_wear_femme_clothes(H))
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/gen/random
 		shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/random
