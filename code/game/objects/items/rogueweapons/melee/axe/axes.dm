@@ -1,5 +1,5 @@
 #define POLEAXE_STOCK_INTENTS list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/mace/strike)
-#define POLEAXE_STOCK_GRIPPED_INTENTS list(/datum/intent/axe/cut/long, /datum/intent/axe/chop/long, /datum/intent/mace/strike/poleaxe, /datum/intent/spear/thrust/militia)
+#define POLEAXE_STOCK_GRIPPED_INTENTS list(/datum/intent/axe/cut/long/poleaxe, /datum/intent/axe/chop/long/poleaxe, /datum/intent/mace/strike/poleaxe, /datum/intent/spear/thrust)
 
 //axe objs ฅ^•ﻌ•^ฅ
 
@@ -643,7 +643,7 @@
 /datum/intent/mace/strike/poleaxe
 	damfactor = 1.2
 
-
+// See 'Le Jeu de la Hache' , the 15th century French manual on poleaxe combat, on why this functions as an AXE and not a POLEARM.
 /obj/item/rogueweapon/greataxe/poleaxe
 	possible_item_intents = POLEAXE_STOCK_INTENTS
 	gripped_intents = POLEAXE_STOCK_GRIPPED_INTENTS
@@ -718,7 +718,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silver
 
@@ -740,7 +739,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 	special = /datum/special_intent/polearm_backstep
