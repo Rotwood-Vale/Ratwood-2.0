@@ -83,7 +83,7 @@
 /datum/advclass/proc/equipme(mob/living/carbon/human/H, dummy = FALSE)
 	// input sleeps....
 	set waitfor = FALSE
-	if(!H)
+	if(!QDELETED(H))
 		return FALSE
 
 	if(outfit)
@@ -91,7 +91,7 @@
 		O.skip_pre_equip = dummy
 		H.equipOutfit(O, dummy)
 
-		if(dummy || QDELETED(H))	//This means we're doing a Char Sheet preview. We don't need to equip the dummy with anything else, the outfits are likely to runtime on their own.
+		if(dummy)	//This means we're doing a Char Sheet preview. We don't need to equip the dummy with anything else, the outfits are likely to runtime on their own.
 			return
 
 	post_equip(H)
