@@ -65,6 +65,7 @@
 			"Longsword + Shield",
 			"Lucerne",
 			"Battle Axe + Shield",
+			"Poleaxe",
 			"Lance + Kite Shield",
 			"Shamshir",
 			"Ssangsudo",
@@ -105,6 +106,10 @@
 			if("Battle Axe + Shield")
 				r_hand = /obj/item/rogueweapon/stoneaxe/battle
 				backr = /obj/item/rogueweapon/shield/tower/metal
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
+				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
 			if("Lance + Kite Shield")
 				r_hand = /obj/item/rogueweapon/spear/lance
@@ -263,7 +268,7 @@
 /datum/outfit/job/roguetown/wretch/deserter_maa/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)
-		var/weapons = list("Warhammer & Shield","Sabre & Shield","Axe & Shield","Billhook","Greataxe","Halberd","Crossbow")
+		var/weapons = list("Warhammer & Shield","Sabre & Shield","Axe & Shield","Billhook","Greataxe","Poleaxe","Halberd","Crossbow")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		H.set_blindness(0)
 		switch(weapon_choice)
@@ -285,6 +290,9 @@
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Greataxe")
 				r_hand = /obj/item/rogueweapon/greataxe
+				backl = /obj/item/rogueweapon/scabbard/gwstrap
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Crossbow")
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
