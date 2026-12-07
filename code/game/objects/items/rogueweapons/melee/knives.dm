@@ -412,7 +412,7 @@
 	item_d_type = "stab"
 
 /datum/intent/dagger/thrust/pick/rondel
-	name = "rondel pick"
+	name = "narrow pick"
 	desc = "Manipulate your dagger's narrow length to wedge a strike through armor with exceptional dexterity; The follow-through leaves you briefly exposed, however."
 	icon_state = "inpick"
 	attack_verb = list("swiftly penetrates", "tactfully impales")
