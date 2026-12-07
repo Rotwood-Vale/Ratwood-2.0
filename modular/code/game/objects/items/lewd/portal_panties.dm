@@ -431,7 +431,7 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 
 /obj/item/undies/portal/examine(mob/user)
 	. = ..()
-	. += span_info(linked_light ? "It is linked to a portal light." : "It isn't linked. Touch a portal light to it to link them.")
+	. += span_info((linked_light ? "It is linked to a portal light." : "It isn't linked. Touch a portal light to it to link them."))
 
 /obj/item/undies/portal/proc/get_wearer()
 	if(!ishuman(loc))

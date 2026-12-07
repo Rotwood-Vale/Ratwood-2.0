@@ -43,10 +43,10 @@
 /// The top climaxes while knotted. Called on the top's controller.
 /datum/sex_controller/proc/portal_knot_climax_message(is_oral_knot)
 	if(knotted_recipient == user)
-		to_chat(user, span_love(is_oral_knot ? "I climax down my own throat through the portal!" : "I climax deep inside myself through the portal!"))
+		to_chat(user, span_love((is_oral_knot ? "I climax down my own throat through the portal!" : "I climax deep inside myself through the portal!")))
 		return
 	to_chat(user, span_love("I climax deep through the portal!"))
-	to_chat(knotted_recipient, span_love(is_oral_knot ? "Someone climaxes down my throat through the portal!" : "Someone climaxes deep inside me through the portal!"))
+	to_chat(knotted_recipient, span_love((is_oral_knot ? "Someone climaxes down my throat through the portal!" : "Someone climaxes deep inside me through the portal!")))
 
 /// A climax that spills out of a portal at portal_holder's end. Called on the climaxer's controller.
 /datum/sex_controller/proc/portal_climax_message(mob/living/carbon/human/portal_holder)
@@ -60,9 +60,9 @@
 /datum/sex_controller/proc/portal_knot_remove_message(mob/living/carbon/human/btm, forceful, btm_removed)
 	var/knot_word = get_knot_synonym()
 	if(btm_removed && btm != user)
-		to_chat(btm, span_notice(forceful ? "I yank myself free of the [knot_word] through the portal!" : "I slip free of the [knot_word] through the portal."))
-		to_chat(user, span_notice(forceful ? "Something yanks itself free of my [knot_word] through the portal!" : "Something slips free of my [knot_word] through the portal."))
+		to_chat(btm, span_notice((forceful ? "I yank myself free of the [knot_word] through the portal!" : "I slip free of the [knot_word] through the portal.")))
+		to_chat(user, span_notice((forceful ? "Something yanks itself free of my [knot_word] through the portal!" : "Something slips free of my [knot_word] through the portal.")))
 		return
-	to_chat(user, span_notice(forceful ? "I yank my [knot_word] free through the portal!" : "My [knot_word] slips free through the portal."))
+	to_chat(user, span_notice((forceful ? "I yank my [knot_word] free through the portal!" : "My [knot_word] slips free through the portal.")))
 	if(btm != user)
-		to_chat(btm, span_notice(forceful ? "The [knot_word] is yanked out of me through the portal!" : "The [knot_word] slips out of me through the portal."))
+		to_chat(btm, span_notice((forceful ? "The [knot_word] is yanked out of me through the portal!" : "The [knot_word] slips out of me through the portal.")))

@@ -539,7 +539,7 @@
 		if(!splashed_type)
 			splashed_user.apply_status_effect(status_type)
 			if(portal_holder)
-				to_chat(splashed_user, span_love(oral ? "I take a load down my throat!" : "I take a load inside me!"))
+				to_chat(splashed_user, span_love((oral ? "I take a load down my throat!" : "I take a load inside me!")))
 			else if(oral)
 				splashed_user.visible_message(span_love("[splashed_user] takes a load down their throat!"), span_love("I take a load down my throat!"))
 			else
