@@ -26,6 +26,13 @@
 	required_runes = list(ALCH_RUNE_GREEN = 4)
 	output_reagents = list(/datum/reagent/medicine/strong_antidote = 100)
 
+/datum/alch_cauldron_recipe/rotcure
+	name = "Rot-Cure"
+	skill_required = SKILL_LEVEL_JOURNEYMAN
+	required_base = /datum/reagent/medicine/antidote
+	required_runes = list(ALCH_RUNE_GREEN = 4, ALCH_RUNE_BLUE = 2, ALCH_RUNE_RED = 2)
+	output_reagents = list(/datum/reagent/rotcure = 30)
+
 /datum/alch_cauldron_recipe/mana_potion
 	name = "Elixir of Mana I"
 	skill_required = SKILL_LEVEL_APPRENTICE
@@ -161,9 +168,9 @@
 
 /datum/alch_cauldron_recipe/mythic_recall
 	name = "Chronowarp Tincture"
-	skill_required = SKILL_LEVEL_JOURNEYMAN
-	required_base = /datum/reagent/medicine/manapot
-	required_runes = list(ALCH_RUNE_BLUE = 3, ALCH_RUNE_RED = 1)
+	skill_required = SKILL_LEVEL_EXPERT
+	required_base = /datum/reagent/medicine/strongmana
+	required_runes = list(ALCH_RUNE_BLUE = 3, ALCH_RUNE_RED = 1, ALCH_RUNE_GREEN = 4)
 	output_reagents = list(/datum/reagent/magic/recall = 30)
 
 /datum/alch_cauldron_recipe/mythic_transmutation

@@ -491,9 +491,9 @@ GLOBAL_LIST_EMPTY(recall_cooldowns)
 			to_chat(carbon_mob, span_userdanger("My limbs refuse to respond! The poison paralyzes my spine!"))
 	..()
 
-/datum/reagent/magic/recall // Two-sip spatial recall potion: first sip sets an anchor turf, second sip teleports back to it.
+/datum/reagent/magic/recall // Spatial recall potion: first sip sets an anchor turf, subsequent sips teleport back once 15+ units are in the body.
 	name = "Chronowarp Tincture"
-	description = "A shimmering, iridescent liquid that hums with unstable spatial arcana. The first sip anchors your physical presence in space; the second snaps you back to that anchor."
+	description = "A shimmering, iridescent liquid that hums with unstable spatial arcana. The first sip anchors your physical presence in space; building up 15 units in your body snaps you back to that anchor."
 	color = "#7b1fa2"
 	taste_description = "ozone and metallic deja-vu"
 	metabolization_rate = REAGENTS_METABOLISM * 0.5
@@ -516,19 +516,25 @@ GLOBAL_LIST_EMPTY(recall_cooldowns)
 	var/last_sip = GLOB.recall_cooldowns[mob_key]
 	if(last_sip && (world.time < last_sip + 1 SECONDS))
 		return
-	GLOB.recall_cooldowns[mob_key] = world.time
 
 	if(!GLOB.recall_anchors[mob_key])
 		var/turf/anchor = get_turf(living_mob)
 		GLOB.recall_anchors[mob_key] = anchor
+		GLOB.recall_cooldowns[mob_key] = world.time
 
 		playsound(anchor, 'sound/magic/blink.ogg', 70, TRUE)
 		new /obj/effect/temp_visual/small_smoke(anchor)
 		to_chat(living_mob, span_boldnotice("A spatial rift imprints beneath your feet! Your presence is anchored to this location."))
 		return
 
+	// Require at least 15 units in the body before triggering the recall teleport.
+	if(round(volume, CHEMICAL_QUANTISATION_LEVEL) < 15)
+		to_chat(living_mob, span_notice("The spatial rift hums faintly, waiting for a stronger dose to pull you back..."))
+		return
+
 	var/turf/destination = GLOB.recall_anchors[mob_key]
 	GLOB.recall_anchors -= mob_key
+	GLOB.recall_cooldowns[mob_key] = world.time
 
 	if(istype(destination))
 		to_chat(living_mob, span_userdanger("Space bends violently around you, pulling you back to your anchor!"))
@@ -539,6 +545,8 @@ GLOBAL_LIST_EMPTY(recall_cooldowns)
 		new /obj/effect/temp_visual/small_smoke(destination)
 	else
 		to_chat(living_mob, span_warning("Your spatial anchor has collapsed!"))
+
+	holder?.remove_reagent(type, 15, safety = TRUE)
 
 /datum/reagent/magic/transmutation // Chaos potion that temporarily wildshapes a human into a random beast for 5 minutes.
 	name = "Beastblood Transmutagen"
