@@ -186,6 +186,7 @@ part "proper skillrank adjustment"
 if $grep 'adjust_skillrank.+\d' $code_files ; then
 	echo
 	echo -e $"${RED}ERROR: Skillrank adjustments must use the proper defines, not numbers.${NC}"
+	st=1
 fi;
 
 part "update_icon_updates_onmob element usage"
