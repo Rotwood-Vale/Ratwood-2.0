@@ -47,6 +47,8 @@
 	var/obj/item/portal_light/light = user?.get_active_held_item()
 	if(!istype(light) || !target || light.get_wearer() != target)
 		return null
+	if(!user.wants_portal_devices() || !target.wants_portal_devices())
+		return null
 	var/datum/portal_focus/focus = light.linked_underwear.focus
 	if(focus.part != target_sex_part || !focus.available_on(target))
 		return null
@@ -114,7 +116,15 @@
 /datum/sex_action/portal/proc/portal_holder_vague(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!holder_vague_text)
 		return
-	user.visible_message(span_notice("[user] [holder_vague_text]"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = list(user, target))
+	var/range = user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+	user.visible_message(span_notice("[user] [holder_vague_text]"), vision_distance = range, ignored_mobs = portal_unseen_by(user, range, list(user, target)))
+
+/// ignored_mobs for a bystander line: the two ends, plus everyone in range with portal devices off.
+/datum/sex_action/portal/proc/portal_unseen_by(atom/center, range, list/ends)
+	. = ends
+	for(var/mob/viewer in hearers(range, center))
+		if(!viewer.wants_portal_devices())
+			. |= viewer
 
 /// Now and then, people right beside the wearer notice them twitch.
 /datum/sex_action/portal/proc/portal_twitch(mob/living/carbon/human/user, mob/living/carbon/human/target)
@@ -126,7 +136,7 @@
 	if(!panties || world.time < panties.next_twitch)
 		return
 	panties.next_twitch = world.time + PORTAL_TWITCH_COOLDOWN
-	target.visible_message(span_notice("[target] [twitch_text]"), vision_distance = PORTAL_TWITCH_RANGE, ignored_mobs = list(user, target))
+	target.visible_message(span_notice("[target] [twitch_text]"), vision_distance = PORTAL_TWITCH_RANGE, ignored_mobs = portal_unseen_by(target, PORTAL_TWITCH_RANGE, list(user, target)))
 
 #undef PORTAL_TWITCH_COOLDOWN
 #undef PORTAL_TWITCH_RANGE

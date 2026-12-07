@@ -102,6 +102,7 @@
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PLAYER_LOGIN, src)
 	log_message("Client [key_name(src)] has taken ownership of mob [src]([src.type])", LOG_OWNERSHIP)
 	enable_client_mobs_in_contents(client)
+	client?.sync_portal_views()
 	SEND_SIGNAL(src, COMSIG_MOB_CLIENT_LOGIN, client)
 	client?.init_verbs()
 	client?.preload_music()

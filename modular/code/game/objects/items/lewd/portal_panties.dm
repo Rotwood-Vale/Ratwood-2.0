@@ -21,6 +21,49 @@
 				return light
 	return null
 
+/// This player's preferences, found by ckey while they are disconnected so their choices still hold.
+/mob/proc/get_portal_prefs()
+	RETURN_TYPE(/datum/preferences)
+	if(client)
+		return client.prefs
+	return ckey ? GLOB.preferences_datums[ckey] : null
+
+/// Whether this player opted in to portal devices: using them, being used through them, and seeing what they show.
+/mob/proc/wants_portal_devices()
+	return get_portal_prefs()?.portal_devices
+
+/**
+ * Whether this person can be reached through a portal: their portal devices and ERP preferences are both on.
+ * It also gates what passes through on its own: their body and arousal on the light, the examine line and the emote relay.
+ */
+/mob/living/carbon/human/proc/portal_erp_allowed()
+	var/datum/preferences/prefs = get_portal_prefs()
+	return prefs?.sexable && prefs.portal_devices
+
+/// Every portal light, so a player who turns portal devices on, or logs in with it on, can be shown their views.
+GLOBAL_LIST_EMPTY(portal_lights)
+
+/// Shows this player every portal light's view if they have portal devices on, or hides them all.
+/client/proc/sync_portal_views()
+	for(var/obj/item/portal_light/light as anything in GLOB.portal_lights)
+		sync_portal_view(light)
+
+/client/proc/sync_portal_view(obj/item/portal_light/light)
+	if(!prefs?.portal_devices)
+		images -= light.portal_view
+	else if(!(light.portal_view in images))
+		images += light.portal_view
+
+/// After the portal devices toggle: update what they see, redraw a light showing them, and end their portal knot if they opted out.
+/client/proc/portal_devices_changed()
+	sync_portal_views()
+	var/mob/living/carbon/human/human_mob = mob
+	if(!istype(human_mob))
+		return
+	human_mob.refresh_portal_light()
+	if(!prefs.portal_devices && human_mob.sexcon?.knot_portal_light)
+		human_mob.sexcon.knot_remove()
+
 /// This person's portal panties, if they are wearing a pair right now.
 /mob/living/carbon/human/proc/get_worn_portal_panties()
 	RETURN_TYPE(/obj/item/undies/portal)
@@ -45,14 +88,28 @@
 	var/datum/sex_controller/knot_sexcon
 	/// world.time after which the "can't let go" reason may show again, so one attempt doesn't print it twice.
 	var/next_knot_lock_notice = 0
-	/// Which portal_glow_[n] colour the light shows, from the wearer's arousal. 0 while unlinked.
+	/// Which portal_glow_[n] colour the view shows, from the wearer's arousal. 0 while no one wears the pair.
 	var/glow_step = 0
+	/// Drawn over the plain light for players with portal devices on: the wearer's arousal glow, flesh and focused part.
+	var/image/portal_view
+
+/obj/item/portal_light/Initialize(mapload)
+	. = ..()
+	portal_view = image(icon, src, icon_state)
+	portal_view.override = TRUE
+	GLOB.portal_lights += src
+	for(var/client/viewer in GLOB.clients)
+		viewer.sync_portal_view(src)
 
 /obj/item/portal_light/Destroy()
 	break_knot_on_destroy()
 	if(linked_underwear?.linked_light == src)
 		linked_underwear.linked_light = null
 	linked_underwear = null
+	GLOB.portal_lights -= src
+	for(var/client/viewer in GLOB.clients)
+		viewer.images -= portal_view
+	portal_view = null
 	return ..()
 
 /// Destroy helper: unlock both items now, then yank the knot free async (knot_remove sleeps).
@@ -65,6 +122,8 @@
 
 /obj/item/portal_light/examine(mob/user)
 	. = ..()
+	if(!user.wants_portal_devices())
+		return
 	var/view_line = portal_view_line(user)
 	if(view_line)
 		var/list/lines = .
@@ -84,7 +143,7 @@
 /// The focused part seen through the light, via the wearer's own examine descriptor.
 /obj/item/portal_light/proc/portal_view_line(mob/user)
 	var/mob/living/carbon/human/wearer = get_wearer()
-	if(!wearer)
+	if(!wearer?.portal_erp_allowed())
 		return null
 	var/datum/portal_focus/focus = linked_underwear.focus
 	if(!focus.available_on(wearer))
@@ -148,29 +207,40 @@
 	var/list/sources = color_key_source_list_from_carbon(wearer)
 	return sanitize_hexcolor(sources[KEY_CHEST_COLOR], 6, TRUE, "#ffffff")
 
+/// Redraws the light. Everyone sees the plain device: unpaired, or a dark, empty portal while the pair is worn.
 /obj/item/portal_light/proc/update_portal_icon()
 	cut_overlays()
 	icon_state = "unpaired"
-	glow_step = 0
 	var/mob/living/carbon/human/wearer = get_wearer()
+	if(wearer)
+		icon_state = "paired_body"
+		add_overlay(mutable_appearance(icon, "portal_glow_1"))
+	portal_view.icon_state = icon_state
+	portal_view.overlays = portal_view_layers(wearer)
+
+/// What players with portal devices on see over the brass body. Nothing of the wearer shows unless they can be reached.
+/obj/item/portal_light/proc/portal_view_layers(mob/living/carbon/human/wearer)
+	glow_step = 0
 	if(!wearer)
-		return
-	icon_state = "paired_body"
+		return list()
+	if(!wearer.portal_erp_allowed())
+		glow_step = 1
+		return list(mutable_appearance(icon, "portal_glow_1"))
 	glow_step = portal_glow_step(wearer.sexcon?.arousal)
-	add_overlay(mutable_appearance(icon, "portal_glow_[glow_step]"))
+	. = list(mutable_appearance(icon, "portal_glow_[glow_step]"))
 	var/flesh = portal_flesh_color(wearer)
 	var/mutable_appearance/sleeve = mutable_appearance(icon, "portal_sleeve_normal")
 	sleeve.color = flesh
-	add_overlay(sleeve)
+	. += sleeve
 	var/datum/portal_focus/focus = linked_underwear.focus
 	if(!focus.overlay_state)
 		var/mutable_appearance/cock = portal_cock_overlay(wearer)
 		if(cock) // no usable sprite leaves the sleeve bare
-			add_overlay(cock)
+			. += cock
 		return
 	var/mutable_appearance/organ = mutable_appearance(icon, focus.overlay_state)
 	organ.color = gradient("#f37272", flesh, 0.35) // pink, warmed toward their own flesh
-	add_overlay(organ)
+	. += organ
 
 /// The wearer's arousal changed; their light redraws only when that crosses into another glow colour.
 /datum/sex_controller/proc/portal_arousal_changed()
@@ -178,7 +248,7 @@
 	if(!istype(wearer))
 		return
 	var/obj/item/portal_light/light = wearer.get_worn_portal_panties()?.linked_light
-	if(light && light.glow_step != portal_glow_step(arousal))
+	if(light && light.glow_step != portal_glow_step(arousal) && wearer.portal_erp_allowed())
 		light.update_portal_icon()
 
 /// Side-on portal cocks, built once per look: "[accessory type]-[icon state]-[colours]" = icon.
@@ -230,6 +300,10 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 	overlay.pixel_y = 5
 	return overlay
 
+/// The wearer toggled their ERP or portal devices preference; their light shows or hides them to match.
+/mob/living/carbon/human/proc/refresh_portal_light()
+	get_worn_portal_panties()?.linked_light?.update_portal_icon()
+
 /// The wearer's cock changed state; a light focused on it redraws to match.
 /mob/living/carbon/human/proc/refresh_portal_cock()
 	var/obj/item/undies/portal/portal_undies = get_worn_portal_panties()
@@ -258,6 +332,9 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 	if(!holder.client?.prefs?.sexable)
 		to_chat(holder, span_warning("I don't want to touch anyone. (Your ERP preference, in the options)"))
 		return
+	if(!holder.client.prefs.portal_devices)
+		to_chat(holder, span_warning("I don't want to use this. (Your portal devices preference, in the options)"))
+		return
 	if(!wearer.client?.prefs)
 		to_chat(holder, span_warning("No one answers on the other side."))
 		log_combat(holder, wearer, "tried portal ERP menu against d/ced")
@@ -265,6 +342,10 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 	if(!wearer.client.prefs.sexable)
 		to_chat(holder, span_warning("The portal won't open. (Their ERP preference, in the options)"))
 		log_combat(holder, wearer, "tried unwanted portal ERP menu against")
+		return
+	if(!wearer.client.prefs.portal_devices)
+		to_chat(holder, span_warning("The portal won't open. (Their portal devices preference, in the options)"))
+		log_combat(holder, wearer, "tried portal ERP menu against portal-devices-off")
 		return
 	holder.sexcon.start(wearer)
 
@@ -372,7 +453,8 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 		if(candidate.available_on(wearer))
 			focus = candidate
 			break
-	to_chat(wearer, span_info(focus.worn_line))
+	if(wearer.wants_portal_devices())
+		to_chat(wearer, span_info(focus.worn_line))
 	linked_light?.update_portal_icon()
 
 /obj/item/undies/portal/can_be_removed(mob/user)
@@ -420,6 +502,8 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 		return
 	var/mob/living/carbon/human/holder = get_worn_portal_panties()?.linked_light?.get_holder()
 	if(!holder || holder == src || !holder.client)
+		return
+	if(!portal_erp_allowed() || !holder.portal_erp_allowed())
 		return
 	if(holder in hearers(DEFAULT_MESSAGE_RANGE, src)) // close enough to have seen it anyway
 		return
