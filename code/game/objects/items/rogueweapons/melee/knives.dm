@@ -436,7 +436,7 @@
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/kukri
 	name = "kukri dagger"
-	desc = "The Zybantian evolution on developing an extension to the traditional dagger. The curvature is specifically designed to fit around a victim's throat."
+	desc = "An evolution of the traditional steel dagger, from the courtesy of Zybantian smiths. The curvature is specifically designed to fit around a victim's throat."
 	icon_state = "kukri"
 	sheathe_icon = "dagger_trainer"
 	possible_item_intents = list(/datum/intent/dagger/cut/rend, /datum/intent/dagger/chop/cleaver, /datum/intent/dagger/cut/heavy, /datum/intent/dagger/sucker_punch)
