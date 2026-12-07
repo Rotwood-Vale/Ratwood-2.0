@@ -76,7 +76,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
-		/obj/item/storage/keyring/painter
+		/obj/item/storage/keyring/painterleader
 		)
 	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
 	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
