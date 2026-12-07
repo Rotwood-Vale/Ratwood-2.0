@@ -660,7 +660,7 @@
 /obj/item/rogueweapon/huntingknife/idagger/dtace
 	name = "'De Tace'"
 	desc = "The right hand of the right hand, this narrow length of steel serves as a quick solution to petty greviences."
-	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust, /datum/intent/dagger/thrust/pick/rondel, /datum/intent/dagger/sucker_punch)
+	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/cut, /datum/intent/dagger/thrust/pick/rondel, /datum/intent/dagger/sucker_punch)
 	icon_state = "stiletto"
 	sheathe_icon = "stiletto"
 	force = 25
