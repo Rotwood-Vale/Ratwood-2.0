@@ -521,10 +521,7 @@
 		owner.become_blind("eyelids")
 	else
 		owner.cure_blind("eyelids")
-	if(!owner.hud_used)
-		return
-	for(var/atom/movable/screen/eye_intent/eye_button in owner.hud_used.static_inventory)
-		eye_button.update_icon(owner)
+	owner.update_eye_intent_hud()
 
 /datum/status_effect/vampire_torpor/proc/update_alert()
 	if(!linked_alert)
