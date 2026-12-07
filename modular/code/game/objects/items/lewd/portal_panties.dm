@@ -457,6 +457,15 @@ GLOBAL_DATUM(portal_cock_root_shade, /icon)
 		to_chat(wearer, span_info(focus.worn_line))
 	linked_light?.update_portal_icon()
 
+/obj/item/undies/portal/can_be_worn_by(mob/living/carbon/human/new_wearer, mob/user)
+	if(new_wearer.wants_portal_devices())
+		return TRUE
+	if(user == new_wearer)
+		to_chat(user, span_warning("I don't want to wear these. (Your portal devices preference, in the options)"))
+	else
+		to_chat(user, span_warning("[new_wearer] can't wear these. (Their portal devices preference, in the options)"))
+	return FALSE
+
 /obj/item/undies/portal/can_be_removed(mob/user)
 	if(linked_light?.knot_sexcon)
 		to_chat(user, span_warning("[src] won't budge while something is knotted through the portal!"))

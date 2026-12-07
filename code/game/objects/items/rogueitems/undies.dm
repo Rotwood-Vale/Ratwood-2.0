@@ -29,12 +29,16 @@
 		if(!H.underwear)
 			if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 				return
+			if(!can_be_worn_by(H, user))
+				return
 			if(!undies_feature)
 				var/datum/bodypart_feature/underwear/undies_new = new /datum/bodypart_feature/underwear()
 				undies_new.set_accessory_type(sprite_acc, color, H)
 				undies_feature = undies_new
 			user.visible_message(span_notice("[user] tries to put [src] on [H]..."))
 			if(do_after(user, 50, needhand = 1, target = H))
+				if(H.underwear || !can_be_worn_by(H, user)) // asked again, as either may have changed meanwhile
+					return
 				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
 				chest.add_bodypart_feature(undies_feature)
 				user.dropItemToGround(src)
@@ -54,6 +58,10 @@
 		undies_feature.underwear_item = null
 	undies_feature = null
 	return ..()
+
+/// Whether these can be put on new_wearer. Called before and after putting them on takes its time.
+/obj/item/undies/proc/can_be_worn_by(mob/living/carbon/human/new_wearer, mob/user)
+	return TRUE
 
 /// Whether these can be taken off right now. Called by both ways of stripping underwear.
 /obj/item/undies/proc/can_be_removed(mob/user)
