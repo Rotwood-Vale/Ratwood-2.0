@@ -9,8 +9,8 @@
 	/// Stores weapon
 	var/obj/item/rogueweapon/sheathed
 
-	var/locked_sheath = FALSE // stops drawing of blade while true
-	var/hidden_blade = FALSE // no examine giving away blade sheathed
+	var/locked_sheath = FALSE /// stops drawing of blade while true
+	var/hidden_blade = FALSE /// no examine giving away blade sheathed
 
 	var/sheathe_time = 0.1 SECONDS
 	var/sheathe_sound = 'sound/foley/equip/scabbard_holster.ogg'
