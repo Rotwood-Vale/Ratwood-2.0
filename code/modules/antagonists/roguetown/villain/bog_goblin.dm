@@ -3,7 +3,7 @@
 	total_positions = 3
 	spawn_positions = 0
 	job_reopens_slots_on_death = TRUE
-	same_job_respawn_delay = 3 MINUTES
+	same_job_respawn_delay = 30 MINUTES // 
 	allowed_races = RACES_ALL_KINDS
 	allowed_sexes = list(MALE, FEMALE)
 	min_pq = 0 //be a retard
