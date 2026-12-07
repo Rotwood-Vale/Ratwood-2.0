@@ -101,13 +101,13 @@ export const MESSAGE_TYPES = [
     type: MESSAGE_TYPE_LOOC,
     name: 'LOOC',
     description: 'LOOC messages',
-    selector: '.looc',
+    selector: '.looc, .adminlooc, .adminobserverlooc',
   },
   {
     type: MESSAGE_TYPE_SLOOC,
     name: 'SLOOC',
     description: 'Sublte LOOC messages',
-    selector: '.slooc',
+    selector: '.slooc, .adminslooc, .adminobserverslooc',
   },
   {
     type: MESSAGE_TYPE_ADMINPM,
