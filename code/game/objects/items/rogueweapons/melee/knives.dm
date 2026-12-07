@@ -408,7 +408,6 @@
 	penfactor = PEN_NONE
 	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
 	chargetime = 0
-	clickcd = CLICK_CD_QUICK
 	item_d_type = "stab"
 
 /datum/intent/dagger/thrust/pick/rondel
