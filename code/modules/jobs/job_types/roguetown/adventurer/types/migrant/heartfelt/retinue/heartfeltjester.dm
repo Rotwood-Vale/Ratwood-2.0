@@ -32,7 +32,8 @@
 	H.adjust_skillrank(/datum/skill/misc/climbing, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_LEGENDARY), TRUE)
 	H.adjust_skillrank(/datum/skill/misc/athletics, rand(SKILL_LEVEL_EXPERT,SKILL_LEVEL_LEGENDARY), TRUE) //a showman like no other. you need to be fit to perform.
 	H.adjust_skillrank(/datum/skill/misc/music, rand(SKILL_LEVEL_EXPERT,SKILL_LEVEL_LEGENDARY), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/unarmed, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE) // is this a good idea? Probably not, but the idea of a master fighter jester with SKILL_LEVEL_APPRENTICE0 str is too good to pass on, this can only go well
+	// is this a good idea? Probably not, but the idea of a master fighter jester with 0 str is too good to pass on, this can only go well
+	H.adjust_skillrank(/datum/skill/combat/unarmed, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
 	H.adjust_skillrank(/datum/skill/combat/wrestling, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
 	H.adjust_skillrank(/datum/skill/misc/lockpicking, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_EXPERT), TRUE)
 	H.adjust_skillrank(/datum/skill/craft/cooking, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_JOURNEYMAN), TRUE)
