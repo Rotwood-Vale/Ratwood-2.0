@@ -1,6 +1,7 @@
 /datum/asset/simple/roguefonts
 	keep_local_name = TRUE
 	assets = list(
+		"Mookmania.otf" = 'interface/fonts/Mookmania.otf',
 		"lora-regular.ttf" = 'interface/fonts/lora-regular.ttf',
 		"lora-italic.ttf" = 'interface/fonts/lora-italic.ttf',
 		"lora-bold.ttf" = 'interface/fonts/lora-bold.ttf',

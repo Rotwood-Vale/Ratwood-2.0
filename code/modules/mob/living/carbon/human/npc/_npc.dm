@@ -116,7 +116,7 @@
 		resisting = TRUE
 		walk_to(src,0)
 		NPC_THINK("Starting to resist!")
-		resist()
+		execute_resist()
 		resisting = FALSE
 		return // Resisting passes your turn, you can't attack.
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
@@ -450,6 +450,7 @@
 		back_to_idle()
 		return FALSE
 	pathfinding_target = new_target
+	watch_target(new_target)
 	var/turf/turf_of_target = get_turf(new_target)
 	if(!turf_of_target)
 		back_to_idle()
@@ -603,7 +604,7 @@
 		NPC_THINK("Failed juke roll ([base_juke_chance + juke_spd_bonus]%)!")
 		return FALSE
 	NPC_THINK("Succeeded juke roll ([base_juke_chance + juke_spd_bonus]%)!")
-	tempfixeye = TRUE //Change icon to 'target' red eye
+	set_tempfixeye(TRUE) //Change icon to 'target' red eye
 	if(!fixedeye) //If fixedeye isn't already enabled, we need to set this var
 		nodirchange = TRUE
 	var/list/newPath = list()
@@ -625,7 +626,7 @@
 	pathfinding_target = myPath[1]
 	steps_moved_this_turn += move_along_path()
 	pathfinding_target = old_pathfinding_target
-	tempfixeye = FALSE
+	set_tempfixeye(FALSE)
 	if(!fixedeye)
 		nodirchange = FALSE
 	return TRUE // juke succeeded
@@ -731,6 +732,7 @@
 					// don't flee from a cow or chicken just because you hate them
 					if(should_flee_from(bystander))
 						target = bystander // We're trying to run from this person now
+						watch_target(target)
 			if(!target || get_dist(src, target) >= NPC_FLEE_DISTANCE)
 				NPC_THINK("Done fleeing!")
 				back_to_idle()
@@ -745,6 +747,16 @@
 
 	return IsStandingStill()
 
+
+/mob/living/carbon/human/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(source == target)
+		target = null
+	if(source == pathfinding_target)
+		clear_path()
+
+/mob/living/carbon/human/is_watched_target(datum/thing)
+	return thing == target || thing == pathfinding_target
 
 /mob/living/carbon/human/proc/back_to_idle()
 	last_aggro_loss = world.time
@@ -1002,7 +1014,8 @@
 		target = L
 		if(pathfinding_target != target)
 			clear_path() // Cancel pathfinding so that we can pursue our new enemy.
-		add_enemy(L)
+		if(faction_check_mob(L)) // only remember allies that attacked us, anyone outside our faction is already a target
+			add_enemy(L)
 
 
 /mob/living/carbon/human/attackby(obj/item/W, mob/user, params)

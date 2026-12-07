@@ -314,6 +314,8 @@
 	. = ..()
 	owner.add_stress(/datum/stressevent/high)
 	SEND_SIGNAL(owner, COMSIG_LUX_TASTED)
+	if(ishuman(owner))
+		complete_zgoal(owner, /datum/zizogoal/drinklux)
 
 /datum/status_effect/buff/vitae/on_remove()
 	owner.remove_stress(/datum/stressevent/high)
@@ -730,7 +732,7 @@
 		var/mob/living/carbon/human/HM = owner
 		var/obj/item/bodypart/most_damaged
 		for(var/obj/item/bodypart/BP in HM.bodyparts)
-			if(QDELETED(BP))
+			if(QDELETED(BP) || !BP.is_organic_limb())
 				continue
 			if(!most_damaged || (BP.brute_dam + BP.burn_dam) > (most_damaged.brute_dam + most_damaged.burn_dam))
 				most_damaged = BP
@@ -1323,12 +1325,14 @@
 		owner.add_filter(CRANKBOX_FILTER, 2, list("type" = "outline", "color" = outline_colour, "alpha" = 200, "size" = 1))
 	to_chat(owner, span_warning("I feel the wailing box distorting magicks around me!"))
 	ADD_TRAIT(owner, TRAIT_ANTIMAGIC, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_SPELL_DISPERSION, TRAIT_STATUS_EFFECT(id))
 
 /datum/status_effect/buff/churnerprotection/on_remove()
 	. = ..()
 	to_chat(owner, span_warning("The wailing box's protection fades..."))
 	owner.remove_filter(CRANKBOX_FILTER)
 	REMOVE_TRAIT(owner, TRAIT_ANTIMAGIC, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_SPELL_DISPERSION, TRAIT_STATUS_EFFECT(id))
 
 #undef CRANKBOX_FILTER
 #undef MIRACLE_HEALING_FILTER
@@ -1667,42 +1671,54 @@
 	desc = "A death worthy of song!"
 	icon_state = "buff"
 
-/datum/status_effect/buff/journey_ending
+/datum/status_effect/buff/journey_ending //stage 1, self inflictable - 3 weighted
 	id = "journey_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
-	effectedstats = list(STATKEY_SPD = 2, STATKEY_WIL = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	effectedstats = list(STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end
+/datum/status_effect/buff/journey_end //stage 2, strongest in relative terms - 7 weighted + fortitude
 	id = "journey_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
-	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 3, STATKEY_WIL = 2, STATKEY_CON = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
+	effectedstats = list(STATKEY_STR = 1, STATKEY_SPD = 1, STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end_final //takes ages for them to die to bloodloss, but they *do* die to it
+/datum/status_effect/buff/journey_end_final //stage 3, win now or die soon - 11 weighted + fortitude + guidance
 	id = "journey_end_final"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
-	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 4, STATKEY_WIL = 4, STATKEY_CON = 4)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
+	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 2, STATKEY_CON = 3)
 	duration = -1
 
 /datum/status_effect/buff/journey_end_final/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	ADD_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC) //your final moment, budget master skill without feint bonus
+	ADD_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
+	owner.balloon_alert_to_viewers("TEMPESTUOUS.", "TEMPESTUOUS.")
 	to_chat(owner, span_warning("You feel a wave of calming tides throughout your body... Are you truly free?"))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_are(FALSE)] drawing from [owner.p_their(FALSE)] final reserves, pushing the body to its limits!</font>"
 
 /datum/status_effect/buff/journey_end_final/on_remove()
 	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
 	to_chat(owner, span_warning("The tides of your failures were too strong.. It seems your freedom will have to wait another dae.."))
 
 /datum/status_effect/buff/journey_end/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC) //strike hard, strike fast
+	owner.balloon_alert_to_viewers("RISING.", "RISING.")
 	to_chat(owner, span_warning("You feel the raging currents coursing through your veins.."))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_have(FALSE)] steadied [owner.p_their(FALSE)] resolve, clinging to fading embers!</font>"
 
 /datum/status_effect/buff/journey_ending/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("You feel the lake of guilt swallowing you whole."))
+
+/datum/status_effect/buff/journey_end/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
 
 /datum/status_effect/buff/stagehands_silence
 	id = "Stagehand"
@@ -2053,9 +2069,11 @@
 
 		if(!owner.cmode)
 			remove_self()
+			return // owner is nulled once removed
 		//We lost the shield we used this with from our hands.
 		if((owner.get_inactive_held_item() != shield_origin) && (owner.get_active_held_item() != shield_origin))
 			remove_self()
+			return
 		if(!owner.stamina_add(0.2))	//It essentially halts green regen. Token price so it can't be maintained forever.
 			remove_self()
 
@@ -2554,6 +2572,21 @@
 	desc = "My body feels better than ever!"
 	icon_state = "buff"
 
+/datum/status_effect/buff/ravox_vow
+	id = "ravox_vow"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/ravox_vow
+	effectedstats = list(STATKEY_WIL = 1)
+	status_type = STATUS_EFFECT_UNIQUE
+	duration = 30 MINUTES
+	tick_interval = -1
+
+/datum/status_effect/buff/ravox_vow/proc/on_life()
+	owner.heal_wounds(0.6)
+
+/atom/movable/screen/alert/status_effect/buff/ravox_vow
+	name = "Ravox Vow"
+	desc = "I vowed to Ravox. I shall bring justice to Grimoria."
+
 
 /datum/status_effect/buff/refocus
 	id = "refocus"
@@ -2852,5 +2885,7 @@
 
 /datum/status_effect/buff/dagger_boost/process()
 	. = ..()
+	if(QDELETED(owner))
+		return
 	if(!istype(owner.get_active_held_item(), held_dagger))
 		owner.remove_status_effect(/datum/status_effect/buff/dagger_boost)

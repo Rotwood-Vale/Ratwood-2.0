@@ -2,6 +2,9 @@
 #define SKY_VISIBLE 1
 #define SKY_VISIBLE_BORDER 2
 
+#define CEILING_SKY_VISIBLE (1<<0)
+#define CEILING_WEATHERPROOF (1<<1)
+
 #define PARTICLEWEATHER_RAIN "weather_rain"
 #define PARTICLEWEATHER_SNOW "weather_snow"
 #define PARTICLEWEATHER_BLOODRAIN "weather_blood"

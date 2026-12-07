@@ -41,6 +41,15 @@
 	var/obj/effect/proc_holder/spell/user_required_spell_type
 	/// If solo is TRUE, user must equal target.
 	var/solo = FALSE
+	/// TRUE for acts that use both cocks of a double pintle. Only used for wording.
+	var/uses_both_cocks = FALSE
+
+/// TRUE if this action penetrates with the user's cock, or with the target's cock when cock_on_target is set.
+/datum/sex_action/proc/is_cock_penetration(cock_on_target = FALSE)
+	if(!(category & SEX_CATEGORY_PENETRATE))
+		return FALSE
+	var/cock_part = cock_on_target ? target_sex_part : user_sex_part
+	return (cock_part & SEX_PART_COCK) != 0
 
 /datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(solo)
@@ -116,19 +125,30 @@
 		if(self && !is_part_self_accessible(actor, SEX_PART_JAWS))
 			return FALSE
 	if((parts_to_check & SEX_PART_CUNT))
+		if(ORGAN_SLOT_VAGINA in actor.sexcon.hidden_genitals)
+			return FALSE
 		if(!actor.getorganslot(ORGAN_SLOT_VAGINA))
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_vagina())
 			return FALSE
-	if((parts_to_check & SEX_PART_BALLS) && !actor.getorganslot(ORGAN_SLOT_TESTICLES))
-		return FALSE
+	if((parts_to_check & SEX_PART_BALLS))
+		if(ORGAN_SLOT_TESTICLES in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!actor.getorganslot(ORGAN_SLOT_TESTICLES))
+			return FALSE
 	var/obj/item/organ/penis/penis = actor.getorganslot(ORGAN_SLOT_PENIS)
 	if(parts_to_check & SEX_PART_SLIT_SHEATH)
+		if(ORGAN_SLOT_PENIS in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!penis)
+			return FALSE
 		if(penis?.sheath_type != SHEATH_TYPE_SLIT)
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_penis())
 			return FALSE
 	if(parts_to_check & SEX_PART_COCK)
+		if(ORGAN_SLOT_PENIS in actor.sexcon.hidden_genitals)
+			return FALSE
 		if(!penis)
 			return FALSE
 		if(needs_chastity != !!actor.sexcon.has_chastity_penis())

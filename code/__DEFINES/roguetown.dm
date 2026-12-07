@@ -173,12 +173,30 @@ Balloon Alert / Floating Text defines
 	/datum/species/demihuman,\
 	/datum/species/halforc,\
 	/datum/species/harpy,\
-	/datum/species/construct/metal,\
-	/datum/species/construct/metal/porcelain,\
 	/datum/species/dullahan,\
 	/datum/species/lamia,\
 	/datum/species/arachnid,\
 )
+
+// This mostly exists due to sprite limitations involved in hammerholdian armor, and also to blacklist races that already have their own culturally-relevant mercenary class.
+#define RACES_HAMMERHOLD list(\
+	/datum/species/human/northern,\
+	/datum/species/human/halfelf,\
+	/datum/species/aasimar,\
+	/datum/species/lizardfolk,\
+	/datum/species/vulpkanin,\
+	/datum/species/akula,\
+	/datum/species/anthromorph,\
+	/datum/species/goblinp,\
+	/datum/species/dwarf/gnome,\
+	/datum/species/dwarf/mountain,\
+	/datum/species/demihuman,\
+	/datum/species/halforc,\
+	/datum/species/harpy,\
+	/datum/species/construct/metal,\
+	/datum/species/construct/metal/porcelain,\
+)
+
 
 #define RACES_ALL_KINDS list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE)	//Truely no restrictions
 
@@ -302,6 +320,8 @@ Balloon Alert / Floating Text defines
 #define ALL_DIVINE_PATRONS list(/datum/patron/divine/astrata, /datum/patron/divine/noc, /datum/patron/divine/dendor, /datum/patron/divine/abyssor, /datum/patron/divine/ravox, /datum/patron/divine/necra, /datum/patron/divine/xylix, /datum/patron/divine/pestra, /datum/patron/divine/malum, /datum/patron/divine/eora)
 
 #define ALL_GRONNIC_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha, /datum/patron/divine/abyssor, /datum/patron/divine/dendor)
+
+#define ALL_ATGERVI_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha, /datum/patron/divine/abyssor, /datum/patron/divine/dendor) //No functional difference outside of avoiding confusion on regional lore.
 
 #define ALL_INHUMEN_PATRONS list(/datum/patron/inhumen/zizo, /datum/patron/inhumen/graggar, /datum/patron/inhumen/matthios, /datum/patron/inhumen/baotha)
 
@@ -499,6 +519,13 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define TRIUMPH_CAT_CHARACTER "CHARACTER"
 #define TRIUMPH_CAT_MISC "MISC!"
 #define TRIUMPH_CAT_ACTIVE_DATUMS "ACTIVE"
+
+// Triumph sinks: things players spend triumphs on, tallied per wipe season for the admin Triumphs panel.
+// To track a new sink, add a define, add it to TRIUMPH_SINK_SOURCES, and call SStriumphs.record_triumph_sink() where it's spent.
+#define TRIUMPH_SINK_MASSIVE_PINTLE "Massive pintle"
+#define TRIUMPH_SINK_SOURCES list(\
+	TRIUMPH_SINK_MASSIVE_PINTLE,\
+	)
 
 #define ARMOR_CLASS_NONE 0
 #define ARMOR_CLASS_LIGHT 1

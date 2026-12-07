@@ -53,6 +53,9 @@
 	sharedSoullinks = null
 	if(craftingthing)
 		QDEL_NULL(craftingthing)
+	if(simple_wounds)
+		for(var/datum/wound/wound as anything in simple_wounds.Copy())
+			qdel(wound)
 	clear_enemies()
 	enemies = null
 	return ..()
@@ -62,7 +65,7 @@
 	if(!new_enemy || new_enemy == src || (new_enemy in enemies))
 		return
 	LAZYSET(enemies, new_enemy, null)
-	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed), override = TRUE)
 
 /// As add_enemy, but stores an associated value against the mob.
 /mob/living/proc/set_enemy(mob/living/new_enemy, value)
@@ -75,13 +78,25 @@
 	for(var/mob/living/new_enemy as anything in new_enemies)
 		add_enemy(new_enemy)
 
+/// Also drops AI targets, since one QDELETING registration per atom has to serve both
 /mob/living/proc/on_enemy_destroyed(datum/source)
 	SIGNAL_HANDLER
-	enemies -= source
+	if(enemies)
+		enemies -= source
+
+/// Drops our AI target reference if the target is ever destroyed, even while our AI is asleep.
+/mob/living/proc/watch_target(atom/new_target)
+	if(isatom(new_target) && !isturf(new_target) && new_target != src)
+		RegisterSignal(new_target, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed), override = TRUE)
+
+/// Whether on_enemy_destroyed still needs to hear about this atom for a non-enemy reason.
+/mob/living/proc/is_watched_target(datum/thing)
+	return FALSE
 
 /mob/living/proc/clear_enemies()
 	for(var/mob/living/enemy as anything in enemies)
-		UnregisterSignal(enemy, COMSIG_QDELETING)
+		if(!is_watched_target(enemy))
+			UnregisterSignal(enemy, COMSIG_QDELETING)
 	enemies = list()
 
 /mob/living/onZImpact(turf/T, levels)
@@ -261,7 +276,7 @@
 			if(L.apply_damage(15, BRUTE, "chest", L.run_armor_check("chest", "blunt", damage = 10)))
 				playsound = TRUE
 			if(instafail)
-				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20)))
+				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20, no_debuff = TRUE)))
 					playsound = TRUE
 			if(playsound)
 				playsound(src, "genblunt", 100, TRUE)
@@ -687,7 +702,6 @@
 
 /mob/living/verb/stop_pulling1()
 	set name = "Stop Pulling"
-	set category = "IC"
 	set hidden = 1
 	stop_pulling()
 
@@ -755,7 +769,6 @@
 
 /mob/living/proc/mob_sleep()
 	set name = "Sleep"
-	set category = "IC"
 	set hidden = 1
 	if(IsSleeping())
 		to_chat(src, span_warning("I am already sleeping!"))
@@ -771,7 +784,6 @@
 
 /mob/living/proc/lay_down()
 	set name = "Lay down"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -783,7 +795,6 @@
 
 /mob/living/proc/stand_up()
 	set name = "Stand up"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -802,7 +813,6 @@
 
 /mob/living/proc/toggle_rest()
 	set name = "Rest/Stand"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -1179,8 +1189,12 @@
 
 /mob/living/verb/resist()
 	set name = "Resist"
-	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
+
+///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
+/mob/living/proc/execute_resist()
 	//giving up on a struggle must not wait on the breakout cooldown that same struggle charged up front
 	if(cancel_restraint_struggle())
 		return
@@ -1229,18 +1243,10 @@
 				src:resist_leash()
 				return
 		if(last_special <= world.time)
-			resist_restraints() //trying to remove cuffs.
-			if(restrained() && !prob(5))
-				return
-			var/datum/component/riding/human/riding_datum = GetComponent(/datum/component/riding/human)
-			if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && riding_datum)
-				for(var/mob/M in buckled_mobs)
-					riding_datum.force_dismount(M)
-			return
+			resist_restraints()
 
 /mob/living/proc/submit(instant = FALSE)
 	set name = "Yield"
-	set category = "IC"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
 		return
@@ -1274,7 +1280,6 @@
 
 /mob/living/proc/toggle_compliance()
 	set name = "Toggle Compliance"
-	set category = "IC"
 	set hidden = 1
 
 	var/notifyme = TRUE
@@ -1320,6 +1325,16 @@
 /mob/proc/resist_grab(moving_resist)
 	return TRUE //returning 0 means we successfully broke free
 
+/mob/living/proc/grapple_str()
+	if(HAS_TRAIT(src, TRAIT_PEAK_GRAPPLER))
+		return 20
+	return STASTR
+
+/mob/living/proc/grapple_con()
+	if(HAS_TRAIT(src, TRAIT_PEAK_GRAPPLER))
+		return 20
+	return STACON
+
 /mob/living/resist_grab(moving_resist, freeresist = FALSE)
 	. = TRUE
 
@@ -1330,6 +1345,25 @@
 		return TRUE
 	var/combat_modifier = 1
 	var/agg_grab = FALSE
+
+	if(HAS_TRAIT(L, TRAIT_PACIFISM) && !restrained())
+		// Pacifist grips cannot restrain anyone by themselves, unless the target is already restrained of course.
+		// Always break free; skip all resistance calculations.
+		if(L.cmode)
+			visible_message(span_warning("[src] roughly breaks free, slamming [L] down!"), \
+				span_warning("I roughly break free, slamming [L] down!"), null, null, L)
+			log_combat(src, L, "broke pacifist grab & combat punished")
+			playsound(src.loc, 'sound/combat/tf2crit.ogg', 50, TRUE, -1) // free dopamine shot for ruining a grappler pacifist's day
+			L.Knockdown(20)
+		else
+			visible_message(span_warning("[src] easily slips free from [L]'s careful grip!"), \
+				span_warning("I easily slip free from [L]'s careful grip!"), null, null, L)
+			log_combat(src, L, "broke pacifist grab")
+
+		L.changeNext_move(CLICK_CD_GRABBING)
+		playsound(src.loc, 'sound/combat/grabbreak.ogg', 50, TRUE, -1)
+		L.stop_pulling()
+		return TRUE
 
 	if(mind)
 		wrestling_diff += (get_skill_level(/datum/skill/combat/wrestling)) //NPCs don't use this
@@ -1362,9 +1396,13 @@
 
 	resist_chance += max((wrestling_diff * 10), -20)
 	if(HAS_TRAIT(src, TRAIT_GARROTED))
-		resist_chance += (STACON - L.STASPD) * 5
+		resist_chance += (grapple_con() - L.STASPD) * 5
 	else
-		resist_chance += (STACON - (agg_grab ? L.STASTR : L.STAWIL)) * 5
+		resist_chance += (grapple_con() - (agg_grab ? L.grapple_str() : L.STAWIL)) * 5
+
+	if(HAS_TRAIT(src, TRAIT_PACIFISM)) // pacifists can't bait nor feint anymore, so this is necessary to make them not total pushovers
+		resist_chance = max(resist_chance, 25) // 25% base chance to slip free from grapples, number can be jakked freely based on how it feels
+
 	resist_chance *= combat_modifier
 	resist_chance = clamp(resist_chance, 5, 95)
 
@@ -1727,6 +1765,10 @@
 	if(!blessed_sunder?.on_fire)
 		blessed_sunder?.ignite(silent)
 
+	var/datum/status_effect/fire_handler/fire_stacks/dark/dark_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/dark)
+	if(!dark_status?.on_fire)
+		dark_status?.ignite(silent)
+
 /mob/living/proc/SoakMob(locations)
 	if(locations & CHEST)
 		extinguish_mob()
@@ -1747,6 +1789,9 @@
 	var/datum/status_effect/fire_handler/fire_stacks/sunder/blessed/blessed_sunder = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 	if(blessed_sunder?.on_fire)
 		remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
+	var/datum/status_effect/fire_handler/fire_stacks/dark/dark_status = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/dark)
+	if(dark_status?.on_fire)
+		remove_status_effect(/datum/status_effect/fire_handler/fire_stacks/dark)
 
 /**
  * Handles effects happening when mob is on normal fire
@@ -1991,10 +2036,6 @@
 	A.on_lose(src)
 	if(A.action)
 		A.action.Remove(src)
-
-/mob/living/proc/add_abilities_to_panel()
-	for(var/obj/effect/proc_holder/A in abilities)
-		statpanel("[A.panel]",A.get_panel_text(),A)
 
 /mob/living/lingcheck()
 	return LINGHIVE_NONE

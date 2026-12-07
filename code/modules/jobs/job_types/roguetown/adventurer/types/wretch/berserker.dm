@@ -7,7 +7,7 @@
 	cmode_music = 'sound/music/cmode/antag/combat_darkstar.ogg'
 	class_select_category = CLASS_CAT_WARRIOR
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_STRONGBITE, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_NOPAINSTUN, TRAIT_RAGE)
+	traits_applied = list(TRAIT_STRONGBITE, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_NOPAINSTUN, TRAIT_BLOOD_RESISTANCE, TRAIT_RAGE)
 	maximum_possible_slots = 2 //Obligatory people-pleasing slot limitation. Master skills is scawwy. 
 	// Literally same stat spread as Atgervi Shaman
 	subclass_stats = list(
@@ -66,11 +66,9 @@
 		switch(armor_choice)
 			if("Light Armor")
 				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
-				ADD_TRAIT(H, TRAIT_BLOOD_RESISTANCE, TRAIT_GENERIC)
 			if("Unstoppable Skin")
-				armor = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/chest/berzerker
-				shirt = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/body/berzerker
-				ADD_TRAIT(H, TRAIT_CRITICAL_RESISTANCE, TRAIT_GENERIC)
+				armor = /obj/item/clothing/suit/roguetown/armor/manual/resting/chest/berzerker //light steel maille
+				shirt = /obj/item/clothing/suit/roguetown/armor/manual/resting/body/berzerker //fullbody leather armor
 		var/list/main_choices = list("Unarmed Master", "Martial Expert") // Unarmed focuses on master punching and wrestling moves, Martial gives you two expert weapon skills to be flexible
 		var/category_choice = input(H, "Choose your MEANS OF VIOLENCE.", "SMASH OR SLASH!!") as anything in main_choices
 		switch(category_choice)
@@ -91,10 +89,10 @@
 						H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_MASTER, TRUE)
 						ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
 						H.change_stat(STATKEY_INT, 2)//no stat malus for pure unarmed
-						H.change_stat(STATKEY_WIL, 1)//nice little bonus for our fist only chuds
-						H.change_stat(STATKEY_CON, 1)
+						H.change_stat(STATKEY_WIL, 2)//nice little bonus for our fist only chuds
+						H.change_stat(STATKEY_SPD, -1) //We are not COMPLETELY breaking the 9 weighted rule for "pure fists".
 						if(armor_choice == "Unstoppable Skin")
-							ADD_TRAIT(H, TRAIT_BLOOD_RESISTANCE, TRAIT_GENERIC)//you'll need it if you're going pure unarmed.
+							H.change_stat(STATKEY_CON, 2)//nice little bonus for our fist only chuds
 				var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
 				var/technique_choice = input(H,"Choose your TECHNIQUE.", "TOSS THEM.") as anything in techniques
 				switch(technique_choice)
@@ -107,7 +105,7 @@
 					if("Headbutt - Vulnerable Debuff")
 						H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
 			if("Martial Expert") // designed to compete with unarmed by giving you alternatives to approaching fights- only expert
-				var/list/martial_options = list("Greatsword", "HUNK OF IRON", "Battle Axe", "Grand Mace", "Grand Maul, 15 STR MIN", "Broadsword")
+				var/list/martial_options = list("Greatsword", "HUNK OF IRON", "Battle Axe", "Grand Mace", "Grand Maul, 15 STR MIN", "SAWTOOTHED SLABSWORD")
 				var/weapon_choice = input(H, "Choose your WEAPONS of WAR!", "SPILL THEIR ENTRAILS.") as anything in martial_options
 				switch(weapon_choice)
 					if("Greatsword")
@@ -128,10 +126,10 @@
 						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
 						r_hand = /obj/item/rogueweapon/mace/maul/grand
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
-					if("Broadsword") //Swapped out the falx for this, it's a primary weapon afterall
+					if("SAWTOOTHED SLABSWORD") //Swapped out the falx for this, it's a primary weapon afterall
 						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 						beltr = /obj/item/rogueweapon/scabbard/sword
-						r_hand = /obj/item/rogueweapon/sword/long/broadsword/steel
+						r_hand = /obj/item/rogueweapon/sword/long/exe/sawtooth
 				var/list/sidearm_options = list("An Arming Sword", "An Axe", "Mace")
 				var/sidearm_choice = input(H, "Choose your secondary WEAPON!", "SPILL THEIR ENTRAILS.") as anything in sidearm_options
 				switch(sidearm_choice)

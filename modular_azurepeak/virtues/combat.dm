@@ -199,7 +199,7 @@
 	added_traits = list(TRAIT_COMBAT_AWARE)
 
 /datum/virtue/combat/combat_aware/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.verbs += /mob/living/carbon/human/proc/togglecombatawareness
+	add_verb(recipient, /mob/living/carbon/human/proc/togglecombatawareness)
 
 /datum/virtue/combat/tough_hide
 	name = "Natural Armor"
@@ -241,7 +241,7 @@
 		qdel(shirt)
 
 	// Equip the skin armor
-	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/hide = new(recipient)
+	var/obj/item/clothing/suit/roguetown/armor/manual/resting/body/weak/hide = new(recipient)
 	if(hide_name)
 		hide.name = hide_name
 	if(hide_desc)

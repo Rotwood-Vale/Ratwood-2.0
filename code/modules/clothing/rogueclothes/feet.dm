@@ -53,6 +53,9 @@
 	. += span_smallnotice("Knives and lockpicks can be stowed inside.")
 
 /obj/item/clothing/shoes/roguetown/boots/attackby(obj/item/storing_item, mob/living/carbon/user, params)
+	if(user.used_intent?.type == /datum/intent/snip)
+		return ..()
+
 	if(istype(storing_item, /obj/item/rogueweapon/huntingknife))
 		if(!isnull(holdingknife))
 			to_chat(user, span_warning("My boot already holds a knife."))
@@ -86,9 +89,9 @@
 	playsound(user, 'sound/foley/equip/swordsmall1.ogg')
 	return TRUE
 
-/obj/item/clothing/shoes/roguetown/boots/MiddleClick(mob/user)
+/obj/item/clothing/shoes/roguetown/boots/MiddleClick(mob/user, params)
 	if(isnull(holdinglockpick))
-		return
+		return ..()
 	user.visible_message(span_warning("[user] is drawing something from [src]!"), span_warning("I begin drawing a lockpick from [src]!"))
 	if(!do_after(user, 2 SECONDS))
 		return
@@ -307,15 +310,16 @@
 /obj/item/clothing/shoes/roguetown/boots/elven_boots
 	name = "woad elven boots"
 	desc = "The living trunks still blossom in the spring. They let water through, but it is never cold."
-	armor = ARMOR_BLACKOAK //Resistant to blunt and stab, but very weak to slash.
-	max_integrity = ARMOR_INT_SIDE_IRON
+	armor = ARMOR_LEATHER
+	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	resistance_flags = FIRE_PROOF
 	blocksound = SOFTHIT
 	icon = 'icons/roguetown/clothing/special/race_armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/race_armor.dmi'
 	icon_state = "welfshoes"
 	item_state = "welfshoes"
-	anvilrepair = /datum/skill/craft/carpentry
+	anvilrepair = null
+	sewrepair = TRUE
 	smeltresult = /obj/item/rogueore/coal
 
 /obj/item/clothing/shoes/roguetown/boots/elven_boots/Initialize(mapload)

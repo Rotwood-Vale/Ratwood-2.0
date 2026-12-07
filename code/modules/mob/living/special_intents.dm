@@ -89,6 +89,8 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 	/// Whether our howner needs to be wielding the weapon. DO NOT USE THIS FOR ESOTERIC SPECIALS WITHOUT A MOB (TRAPS, ETC)
 	var/requires_wielding = FALSE
 
+	var/active_timer
+
 ///To be called by EXTERNAL SOURCES, preferably. We don't want to bog this datum down with built-in costs, but I won't stop you.
 /datum/special_intent/proc/apply_cost(mob/living/L)
 	if(L.has_status_effect(/datum/status_effect/buff/clash/limbguard))	//TODO: A more standardised way of checking for toggle Specials that should prevent others from being used.
@@ -319,6 +321,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 	if(ishuman(target))
 		var/mob/living/carbon/human/HT = target
 		var/obj/item/bodypart/affecting = HT.get_bodypart(zone)
+		HT.got_attacked_effects(W, howner)
 		var/armor_block = HT.run_armor_check(zone, d_type, 0, damage = dam, used_weapon = W, armor_penetration = (no_pen ? PEN_NONE : 0))
 		if(full_pen)
 			armor_block = 0		//You block NOTHING, sir!
@@ -1222,6 +1225,160 @@ SPECIALS START HERE
 	playsound(T, sfx_post_delay, 100, TRUE)
 	..()
 
+/obj/effect/temp_visual/dendor_vines_begin
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "vines_begin"
+	layer = BELOW_MOB_LAYER
+	duration = 1.5 SECONDS
+	alpha = 255
+	pixel_y = 0
+
+/obj/effect/temp_visual/dendor_vines_mid
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "vines_mid"
+	layer = ABOVE_MOB_LAYER
+	duration = 7 SECONDS
+	alpha = 255
+	pixel_y = 0
+
+/obj/effect/temp_visual/dendor_vines_end
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "vines_end"
+	layer = ABOVE_MOB_LAYER
+	duration = 0.3 SECONDS
+	alpha = 255
+	pixel_y = 0
+
+/datum/special_intent/martyr_dendor_vine_reap
+	name = "Dendor's Vine Reap"
+	desc = "You sweep the scythe in front of you, and Dendor's vines burst from the earth. They seize their victims by the legs and hold them in place for a while. "
+	tile_coordinates = list(
+		list(-1,0), list(0,0), list(1,0),
+		list(-2,1), list(-1,1), list(0,1), list(1,1), list(2,1)
+	)
+
+	use_clickloc = FALSE
+	respect_adjacency = TRUE
+	respect_dir = TRUE
+
+	delay = 0.5 SECONDS
+	fade_delay = 0.4 SECONDS
+
+	pre_icon_state = "trap"
+	post_icon_state = "sweep_fx"
+
+	sfx_pre_delay = 'sound/combat/parry/bladed/bladedsmall (3).ogg'
+	sfx_post_delay = 'sound/misc/vines.ogg'
+
+	cooldown = 45 SECONDS
+	stamcost = 25
+
+	var/base_dam = 0
+	var/constrict_dam = 0
+	var/list/entangled_targets = list()
+
+	var/self_commit = 0.7 SECONDS
+
+	var/vine_begin_delay = 1.5 SECONDS
+	var/vine_mid_duration = 3 SECONDS
+	var/vine_end_duration = 0.3 SECONDS
+	var/entangle_dur = 3.3 SECONDS
+
+	var/exposed_dur = 3 SECONDS
+	var/vulnerable_dur = 3 SECONDS
+
+	var/list/dendor_cries = list(
+		"Dendor, entwine them with root and vine!",
+		"Let Dendor's thicket rise against you!",
+		"Dendor, bind them with the will of the forest!",
+		"May Dendor's vines close around you!"
+	)
+
+/datum/special_intent/martyr_dendor_vine_reap/_reset()
+	entangled_targets = list()
+	. = ..()
+
+/datum/special_intent/martyr_dendor_vine_reap/process_attack()
+	var/obj/item/rogueweapon/W = iparent
+	var/scalemod = max(((howner.STASTR + howner.STAPER + howner.STAWIL) / 30), 1)
+
+	base_dam = W.force_dynamic * scalemod * 0.8
+	constrict_dam = W.force_dynamic * scalemod * 1.05
+
+	. = ..()
+
+/datum/special_intent/martyr_dendor_vine_reap/on_create()
+	. = ..()
+	howner.Immobilize(self_commit)
+	howner.say(pick(dendor_cries))
+
+/datum/special_intent/martyr_dendor_vine_reap/apply_hit(turf/T)
+	for(var/mob/living/L in get_hearers_in_view(0, T))
+		if(L == howner)
+			continue
+		if(L in entangled_targets)
+			continue
+
+		entangled_targets += L
+
+		if(L.mobility_flags & MOBILITY_STAND)
+			apply_generic_weapon_damage(L, base_dam, "slash", BODY_ZONE_CHEST, bclass = BCLASS_CUT)
+
+		L.apply_status_effect(/datum/status_effect/debuff/exposed, exposed_dur)
+
+		var/turf/mark_turf = get_turf(L)
+		if(mark_turf)
+			new /obj/effect/temp_visual/dendor_vines_begin(mark_turf)
+
+		L.visible_message(
+			span_warning("Dendor's vines swiftly begin to sprout beneath [L]!"),
+			span_userdanger("Vines are sprouting beneath me!")
+		)
+
+		addtimer(CALLBACK(src, PROC_REF(begin_entangle), L), vine_begin_delay)
+
+	..()
+
+/datum/special_intent/martyr_dendor_vine_reap/proc/begin_entangle(mob/living/L)
+	if(!howner || QDELETED(howner))
+		return
+	if(!L || QDELETED(L))
+		return
+	if(L.stat == DEAD)
+		return
+
+	var/turf/T = get_turf(L)
+	if(T)
+		new /obj/effect/temp_visual/dendor_vines_mid(T)
+
+	L.Immobilize(entangle_dur)
+	L.apply_status_effect(/datum/status_effect/debuff/vulnerable, vulnerable_dur)
+	L.apply_status_effect(/datum/status_effect/debuff/exposed, exposed_dur)
+
+	if(L.mobility_flags & MOBILITY_STAND)
+		apply_generic_weapon_damage(L, constrict_dam, "slash", BODY_ZONE_CHEST, bclass = BCLASS_CHOP)
+
+	L.visible_message(
+		span_danger("Dendor's vines suddenly close around [L]!"),
+		span_userdanger("The vines tighten sharply around me and bind me!")
+	)
+
+	if(T)
+		playsound(T, sfx_post_delay, 70, TRUE)
+
+	addtimer(CALLBACK(src, PROC_REF(begin_release), L), vine_mid_duration)
+
+/datum/special_intent/martyr_dendor_vine_reap/proc/begin_release(mob/living/L)
+	if(!L || QDELETED(L))
+		return
+	if(L.stat == DEAD)
+		return
+
+	var/turf/T = get_turf(L)
+	if(T)
+		new /obj/effect/temp_visual/dendor_vines_end(T)
+
+
 /* 				EXAMPLES
 /datum/special_intent/another_example_cast
 	name = "Expanding Rectangle Pattern"
@@ -1463,3 +1620,40 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 	howner.apply_status_effect(/datum/status_effect/buff/dagger_dash)
 	playsound(howner, 'sound/combat/dagger_boost.ogg', 100, TRUE)
 	apply_cooldown()
+
+/datum/special_intent/drakkyrmaw_bite
+	name = "Drakkyrmaw: Hoardbite"
+	desc = "The golden maw snaps shut in a four-pace bite-line. Bite marks appear one-by-one before the whole line activates at once. Victims are dragged closer, exposed, and burned. Always targets the aimed zone."
+	tile_coordinates = list(list(0,0), list(0,1, 0.15 SECONDS), list(0,2, 0.3 SECONDS), list(0,3, 0.45 SECONDS))
+	post_icon_state = "bite"
+	pre_icon_state = "bite"
+	respect_adjacency = FALSE
+	delay = 0.85 SECONDS
+	cooldown = 30 SECONDS
+	stamcost = 20
+	var/dam = 0
+	var/fire_stacks = 2
+
+/datum/special_intent/drakkyrmaw_bite/on_create()
+	. = ..()
+	howner.Immobilize(0.9 SECONDS)
+	howner.apply_status_effect(/datum/status_effect/debuff/clickcd, 0.9 SECONDS)
+	playsound(howner, 'sound/combat/rend_start.ogg', 100, TRUE)
+	to_chat(howner, span_warning("YOU KNOW WHAT TO DO."))
+
+/datum/special_intent/drakkyrmaw_bite/apply_hit(turf/T)
+	for(var/mob/living/L in get_hearers_in_view(0, T))
+		if(L == howner)
+			continue
+		L.Slowdown(3)
+		L.adjust_fire_stacks(fire_stacks)
+		L.ignite_mob()
+		var/turf/pull_turf = get_step_towards(L, howner)
+		if(pull_turf)
+			L.safe_throw_at(pull_turf, 1, 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG)
+		if(L.mobility_flags & MOBILITY_STAND)
+			apply_generic_weapon_damage(L, dam, "stab", check_zone(howner.zone_selected), bclass = BCLASS_BITE, full_pen = TRUE)
+		L.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
+	var/sfx = pick('sound/combat/sp_axe_swing1.ogg','sound/combat/sp_axe_swing2.ogg','sound/combat/sp_axe_swing3.ogg')
+	playsound(T, sfx, 100, TRUE)
+	..()

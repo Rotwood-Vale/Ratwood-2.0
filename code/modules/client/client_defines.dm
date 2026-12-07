@@ -4,6 +4,8 @@
 		//BLACK MAGIC THINGS//
 		//////////////////////
 	parent_type = /datum
+	/// hides the byond verb panel as we use our own custom version
+	show_verb_panel = FALSE
 		////////////////
 		//ADMIN THINGS//
 		////////////////
@@ -150,6 +152,23 @@
 	/// Messages currently seen by this client
 	var/list/seen_messages
 
+	/// our current tab
+	var/stat_tab
+
+	/// list of all tabs
+	var/list/panel_tabs = list()
+
+	var/datum/tgui_window/stat_panel
+
+	var/listedturf_sig
+	var/list/listedturf_looks
+	var/listedturf_dirty = FALSE
+	var/list/listedturf_appearances
+
+	var/statbrowser_stats_shown = FALSE
+	var/statbrowser_admin_tabs_shown = FALSE
+	var/statbrowser_split_tabs = FALSE
+
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0
 
@@ -177,6 +196,8 @@
 	var/last_turn = 0
 	/// A rolling buffer of any keys held currently
 	var/list/keys_held = list()
+	/// Active hold bindings by name, with the physical keys for each active chord.
+	var/list/held_keybindings = list()
 	/// The direction we WANT to move, based off our keybinds
 	/// Will be udpated to be the actual direction later on
 	var/intended_direction = NONE

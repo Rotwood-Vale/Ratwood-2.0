@@ -1,7 +1,7 @@
 SUBSYSTEM_DEF(sun)
 	name = "Sun"
 	wait = 600
-	flags = SS_NO_TICK_CHECK|SS_NO_INIT|SS_NO_FIRE
+	ss_flags = SS_NO_INIT|SS_NO_FIRE
 	var/angle
 	var/dx
 	var/dy
@@ -15,7 +15,7 @@ SUBSYSTEM_DEF(sun)
 		rate = -rate
 
 /datum/controller/subsystem/sun/stat_entry(msg)
-	..("P:[solars.len]")
+	return ..("P:[solars.len]")
 
 /datum/controller/subsystem/sun/fire()
 	angle = (360 + angle + rate * 6) % 360	 // increase/decrease the angle to the sun, adjusted by the rate
