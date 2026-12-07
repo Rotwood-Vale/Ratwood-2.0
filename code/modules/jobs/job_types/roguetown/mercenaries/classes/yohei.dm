@@ -160,7 +160,7 @@
 
 /datum/outfit/job/roguetown/mercenary/yohei/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
-	var/weapons = list("Greatsword", "Dual Wield Hookswords", "Bow")
+	var/weapons = list("Greatsword", "Dual Wield Hookswords", "Bow", "Naginata")
 	var/weapon_choice = input("Choose your weapon.", "THE BLADE DECIDES...") as anything in weapons
 	switch(weapon_choice) //A large selection of exotic starter options, as per the class gimmick.
 		if ("Greatsword")
@@ -179,6 +179,10 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
 			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/hankyu)
 			H.equip_to_slot_or_del(new /obj/item/quiver/arrows, SLOT_BELT_L, TRUE)
+		if ("Naginata")
+			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
+			H.put_in_hands(new /obj/item/rogueweapon/spear/naginata, TRUE) 
+			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/gwstrap, SLOT_BACK_R, TRUE)
 	var/masks = list("Half-Mask", "Oni", "Kitsune")
 	var/mask_choice = input("Choose your mask.", "...BEHIND THE HORN AND STEEL.") as anything in masks
 	switch(mask_choice)
