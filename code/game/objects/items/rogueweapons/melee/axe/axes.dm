@@ -1,5 +1,5 @@
 #define POLEAXE_STOCK_INTENTS list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/mace/strike)
-#define POLEAXE_STOCK_GRIPPED_INTENTS list(/datum/intent/axe/cut/long, /datum/intent/axe/chop/long, /datum/intent/mace/strike/poleaxe, /datum/intent/spear/thrust/militia)
+#define POLEAXE_STOCK_GRIPPED_INTENTS list(/datum/intent/axe/cut/long/poleaxe, /datum/intent/axe/chop/long/poleaxe, /datum/intent/mace/strike/poleaxe, /datum/intent/spear/thrust)
 
 //axe objs ฅ^•ﻌ•^ฅ
 
