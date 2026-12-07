@@ -382,17 +382,46 @@
 	desc = "This is the traditional sidearm of a knight: a lightweight dagger of solid steel, well-balanced for delivering rapid thrusts that can shuck grapplers like oysters."
 	icon_state = "rondel"
 	sheathe_icon = "dagger_trainer"
-	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust/pick, /datum/intent/dagger/sucker_punch, /datum/intent/dagger/cut)
+	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust/rondel, /datum/intent/dagger/thrust/pick/rondel, /datum/intent/dagger/sucker_punch)
 	wdefense = 4 //Slightly more defense than a regular dagger. Intended to function as a tool for countering grapplers or finishing off armored opponents with broken pieces.
 	smeltresult = /obj/item/ingot/steel
 
 /datum/intent/dagger/thrust/quick
 	name = "quick thrust"
+	desc = "Shank the fleshy interior of your opponent with reckless abandon; Strikes exceptionally quick, but the lack of technique will leave you dealing little damage to armour."
 	attack_verb = list("thrusts", "shanks")
 	penfactor = PEN_LIGHT
 	intent_intdamage_factor = 0.1
-	clickcd = 4 //Halved penetration, doubled attack speed. This is either going to be extremely funny, or extremely evil.
+	clickcd = 4 //Less penetration, doubled attack speed. This is either going to be extremely funny, or extremely evil.
 	misscost = 10
+
+/datum/intent/dagger/thrust/rondel
+	name = "maillebreaker"
+	desc = "Wedge the dagger between interlinked zones of armour and force it apart; Works especially well when wedged between maille links and plate armour."
+	icon_state = "incarve"
+	attack_verb = list("forcibly thrusts")
+	animname = "stab"
+	clickcd = CLICK_CD_CHARGED
+	misscost = 10
+	blade_class = BCLASS_STAB
+	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
+	penfactor = PEN_NONE
+	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
+	chargetime = 0
+	item_d_type = "stab"
+
+/datum/intent/dagger/thrust/pick/rondel
+	name = "narrow pick"
+	desc = "Manipulate your dagger's narrow length to wedge a strike through armor with exceptional dexterity; The follow-through leaves you briefly exposed, however."
+	icon_state = "inpick"
+	attack_verb = list("swiftly penetrates", "tactfully impales")
+	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
+	penfactor = PEN_BSTEEL
+	clickcd = CLICK_CD_MELEE
+	swingdelay = 0.6 SECONDS
+	damfactor = 1
+	blade_class = BCLASS_PICK
+	swingdelay_type = SWINGDELAY_PENALTY
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/kris
 	name = "kris dagger"
@@ -406,7 +435,7 @@
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/kukri
 	name = "kukri dagger"
-	desc = "The Zybantian evolution to developing an extension to the traditional dagger. The curvature is specifically designed to fit around a victim's throat."
+	desc = "An evolution of the traditional steel dagger, from the courtesy of Zybantian smiths. The curvature is specifically designed to fit around a victim's throat."
 	icon_state = "kukri"
 	sheathe_icon = "dagger_trainer"
 	possible_item_intents = list(/datum/intent/dagger/cut/rend, /datum/intent/dagger/chop/cleaver, /datum/intent/dagger/cut/heavy, /datum/intent/dagger/sucker_punch)
@@ -492,7 +521,6 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/baotha
 	name = "saccharine misericorde"
 	desc = "Does thou not wish to live deliciously?"
-	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust/pick, /datum/intent/dagger/sucker_punch, /datum/intent/dagger/cut)
 	icon_state = "baothamisericorde"
 	sheathe_icon = "baothamisericorde"
 	force = 25
@@ -631,6 +659,7 @@
 /obj/item/rogueweapon/huntingknife/idagger/dtace
 	name = "'De Tace'"
 	desc = "The right hand of the right hand, this narrow length of steel serves as a quick solution to petty greviences."
+	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/cut, /datum/intent/dagger/thrust/pick/rondel, /datum/intent/dagger/sucker_punch)
 	icon_state = "stiletto"
 	sheathe_icon = "stiletto"
 	force = 25
@@ -657,6 +686,7 @@
 	name = "blacksteel misericorde"
 	desc = "A magnificent armor-piercing dagger of blacksteel. The curved handle is said to naturally improve one's aim, while locked in a \
 	lyfe-or-death struggle with plate-armored opponents."
+	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust/rondel, /datum/intent/dagger/thrust/pick/rondel, /datum/intent/dagger/sucker_punch)
 	icon_state = "bs_misericorde"
 	sheathe_icon = "bs_misericorde"
 	force = 25
