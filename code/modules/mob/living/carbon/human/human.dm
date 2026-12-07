@@ -91,7 +91,7 @@
 #ifdef MATURESERVER
 	sexcon = new /datum/sex_controller(src)
 #endif
-	verbs += /mob/living/proc/lay_down
+	add_verb(src, /mob/living/proc/lay_down)
 	RegisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_PONYGIRL_RIDEABLE), SIGNAL_REMOVETRAIT(TRAIT_PONYGIRL_RIDEABLE)), PROC_REF(update_rider_steering_verb))
 	update_rider_steering_verb()
 
@@ -130,9 +130,9 @@
 
 /mob/living/carbon/human/proc/update_keen_ears_verb()
 	var/verb_path = /mob/living/carbon/human/verb/toggle_keen_ears_ic
-	verbs -= verb_path
+	remove_verb(src, verb_path)
 	if(HAS_TRAIT(src, TRAIT_KEENEARS))
-		verbs += verb_path
+		add_verb(src, verb_path)
 
 /mob/living/carbon/human/proc/toggle_keen_ears()
 	if(!HAS_TRAIT(src, TRAIT_KEENEARS))
@@ -149,6 +149,15 @@
 	set name = "Toggle Keen Ears"
 	set category = "IC"
 	toggle_keen_ears()
+
+/mob/living/carbon/human/verb/relationship_board()
+	set name = "Relationship Board"
+	set category = "IC"
+	if(!client)
+		return
+	if(!client.prefs.family_menu)
+		client.prefs.family_menu = new(client.prefs)
+	client.prefs.family_menu.show(src)
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
@@ -202,6 +211,7 @@
 	QDEL_NULL(sunder_light_obj)
 	QDEL_NULL(devotion)
 	GLOB.human_list -= src
+	SSfamilytree.viable_spouses -= src
 	if(current_fellowship)
 		current_fellowship.remove_member(src, reason = FELLOWSHIP_REASON_DESTROYED)
 		current_fellowship = null
@@ -211,22 +221,30 @@
 			if(F)
 				F.remove_pending_invite(real_name)
 		incoming_fellowship_invites.Cut()
+	var/mob/living/carbon/human/spouse = spouse_mob
+	spouse_mob = null
+	if(istype(spouse) && spouse.spouse_mob == src)
+		spouse.spouse_mob = null
+		if(spouse.spouse_indicator)
+			spouse.client?.images -= spouse.spouse_indicator
+			spouse.spouse_indicator = null
+	if(spouse_indicator)
+		client?.images -= spouse_indicator
+		spouse_indicator = null
 	. = ..()
 	// after the parent chain, or damage overlay updates during it put us straight back in
 	STOP_PROCESSING(SSdamoverlays, src)
 
-/mob/living/carbon/human/Stat()
-	..()
-	if(mind)
-		var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
-		if(VD)
-			if(statpanel("Stats"))
-				stat("Vitae:", bloodpool)
-		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
-			if(statpanel("Status"))
-				stat("Confessions sent: [GLOB.confessors.len]")
+/mob/living/carbon/human/get_stats_tab_items()
+	. = ..()
+	if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		. += "Vitae: [bloodpool]"
 
-	return //RTchange
+/mob/living/carbon/human/get_status_tab_items()
+	. = ..()
+	if(mind)
+		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
+			. += "Confessions sent: [GLOB.confessors.len]"
 
 /mob/living/carbon/human/show_inv(mob/user)
 	user.set_machine(src)
@@ -790,10 +808,12 @@
 							nsfw_img_gallery = list()
 							client.prefs?.img_gallery = list()
 							client.prefs?.nsfw_img_gallery = list()
+							client.prefs?.blocked_links = list()
 						else
 							return
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 
 	if(href_list[VV_HK_PURGE_SLOT])
 		if(!check_rights(R_SPAWN))
@@ -831,8 +851,10 @@
 					client.prefs?.song_title = null
 					client.prefs?.img_gallery = list()
 					client.prefs?.nsfw_img_gallery = list()
+					client.prefs?.blocked_links = list()
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 					to_chat(usr, span_warn("Slot purged successfully."))
 				else
 					to_chat(usr, span_warn("Slot purged partially. (Client inaccessible -- likely disconnected)"))
@@ -1046,8 +1068,8 @@
 	shavelevel = target.shavelevel
 	socks = target.socks
 	has_stubble = target.has_stubble
-	headshot_link = target.headshot_link
 	flavortext = target.flavortext
+	clear_gallery_images()
 
 	var/obj/item/bodypart/head/target_head = target.get_bodypart(BODY_ZONE_HEAD)
 	if(!isnull(target_head))
@@ -1055,6 +1077,25 @@
 		user_head.bodypart_features = target_head.bodypart_features
 
 	regenerate_icons()
+
+/mob/living/carbon/human/proc/clear_gallery_images()
+	headshot_link = null
+	reset_gallery_frame(src)
+	headshot_frame_chat = FALSE
+	image_backdrop = GALLERY_BACKDROP_TAVERN
+	ooc_extra_img = null
+	ooc_extra_img_link = null
+	nsfw_ooc_extra_img = null
+	nsfw_ooc_extra_img_link = null
+	img_gallery = list()
+	nsfw_img_gallery = list()
+	card_backgrounds = list()
+	art_view_settings = list()
+
+/mob/living/carbon/human/proc/chat_headshot_markup()
+	if(!headshot_frame_chat)
+		return chat_headshot(GALLERY_ATTRIBUTE_LINK(headshot_link))
+	return "<div class='chat_headshot'><div class='chat_headshot_frame'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='[headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'/></div></div>"
 
 
 /mob/living/carbon/human/proc/copy_bodyparts(mob/living/carbon/human/target)

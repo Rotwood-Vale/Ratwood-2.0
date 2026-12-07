@@ -735,7 +735,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -743,7 +743,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))
@@ -754,7 +754,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -768,7 +768,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -780,7 +780,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob

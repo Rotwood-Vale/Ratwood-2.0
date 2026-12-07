@@ -77,7 +77,7 @@
 	if(H.mind)
 		// Skillset is a combo of Artificer + Blacksmith with Labor Skills.
 		// And Tailor / Leathercrafting
-		H.verbs += /mob/living/carbon/human/proc/guild_announcement
+		add_verb(H, /mob/living/carbon/human/proc/guild_announcement)
 		armor = /obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket
 		pants = /obj/item/clothing/under/roguetown/trou/artipants
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
@@ -110,7 +110,7 @@
 
 /mob/living/carbon/human/proc/guild_announcement()
 	set name = "Announcement"
-	set category = "GUILDMASTER"
+	set category = "RoleUnique.Guildmaster"
 	if(stat)
 		return
 	var/announcementinput = input("Bellow to the realm", "Make an Announcement") as text|null

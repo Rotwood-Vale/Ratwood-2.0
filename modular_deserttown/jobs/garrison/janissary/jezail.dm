@@ -79,4 +79,4 @@
 				beltl = /obj/item/rogueweapon/whip
 			if("Club")
 				beltl = /obj/item/rogueweapon/mace/cudgel
-		H.verbs |= /mob/proc/haltyell
+		add_verb(H, /mob/proc/haltyell)

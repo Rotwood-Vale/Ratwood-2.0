@@ -644,3 +644,100 @@
   - bugfix: Absolution now gives proper person the feedback when used on inqusition
       member
   - rscadd: Adds ability for keepers to make new organs and limbs with their heartbeast
+2026-11-25:
+  hugmeorelse:
+  - rscadd: Added a Character Gallery editor for character and gnoll images.
+  - rscadd: Added headshot framing controls and a choice of original or square portraits
+      in chat examine.
+  - rscadd: Added alternate image URLs with individual and form-wide swapping.
+  - qol: Added adjustable OOC Extra widths and reorderable SFW/NSFW galleries supporting
+      up to four images each.
+  - qol: Improved gallery layouts, image controls, previews, and loading and save
+      feedback.
+  - admin: Added an original-headshot view in Examine Closer and headshot framing
+      logs.
+2026-11-26:
+  CentralSmith:
+  - bugfix: Dipped daggers no longer poison human targets through fully blocked hits,
+      misses or successful defenses.
+  - bugfix: Punching with a dipped dagger no longer delivers its poison, including
+      against unarmored targets.
+  SirSwagmeyer:
+  - balance: Changed Poison Gas to drain medicine and stamina instead of dealing direct
+      toxin damage.
+  Useroth:
+  - rscadd: Added a wielded intent to scythes that lets them harvest grown plants
+      in an area.
+  Xander3359:
+  - bugfix: Bad eyesight stashes spectacles instead of deleting items on your face
+  - rscadd: Adds a non-silver ring to loadout options
+  mushy:
+  - balance: Elven boots and gloves now have the same integrity and protection as
+      hardened leather.
+  - balance: Black Oak Pariah now spawns with hardened leather pants and bracers.
+2026-11-28:
+  CentralSmith:
+  - bugfix: Loyalist Bishops can pick Arcyne Affinity as a Tier 3 miracle again.
+  Ilmir037:
+  - bugfix: The hem of the clothes will not drops after the step
+  Kroto-Ker:
+  - rscadd: Reworks Family System + Adds Relationship Menu
+  Skuyno:
+  - bugfix: Fixed Australian Shepherd tail alignment.
+  Teragenic:
+  - qol: Apple added to Equestrian Virtue Stash
+  Tzi23:
+  - rscadd: ear penetration sexverb
+  - rscadd: new "perverse" category for extreme content that doesn't fit other categories
+  WolfOrion:
+  - rscadd: Added recipes for leather and steel poleyns
+  wikimody:
+  - rscadd: Diagnose will now inform you if somone is ooze or construct/doll
+  - rscadd: Caughtery can be used on some more wounds and removes bleed instead of
+      setting it to clotting range
+  - qol: Cautgery surgery is now only performable if any wound on selected limb can
+      be healed with it
+2026-11-29:
+  AlucardHellsingChapel:
+  - rscadd: Added Siegecrossbow and quiver of heavy bolts to Knave hordemaster
+  - rscadd: Added ferentian pilum (freeze projectile) to the Newmoon
+  - balance: Removed -2 CON from Newmoon statline
+  Ilmir037:
+  - rscadd: flick ears animations for "Fennec (Big), Fennec (Bigger), Rabbit Ears
+      (Large), Acrador (Long), Acrador (Short), Sandfox" type ears.
+  RandomGooberCoder:
+  - bugfix: Fixes broken matrix transformation with Advance! spell that caused inverted
+      spellblades
+  - bugfix: Fixes spellblade weapon recall that caused sheaths to still store the
+      recalled weapon
+  Skuyno:
+  - rscadd: "Ported Skyrat\u2019s genital sprites for supported taur bodies."
+  - rscadd: Added a Hidden option for the taur testicle sprite.
+  Slav-ie:
+  - rscadd: Added a new hairstyle called "Librarian" for humanoid characters.
+  annikaRU:
+  - rscadd: Added five new dolabra types to be smithed, that being copper, iron, steel,
+      silver and gold
+  - qol: Dolabras are now able to be smithed at an additional cost compared to visiting
+      an engineer
+  - balance: Dolabras no longer has 1200 sharpness as this was an oversight when it
+      was necessary
+  - code_imp: Take apprentice should now work as intended for engineer's allowing
+      them to grant people TRAIT_ENGINEER
+  eirenxiv:
+  - bugfix: Adds the Full chain coif and heavy leather boots to the silverface
+  ronfino:
+  - qol: You can now edit Memories. IC Tab -> Notes.
+  trueroguan:
+  - bugfix: revenant soul no longer disappears when you take your head off a second
+      time
+  - bugfix: revenant soul sprite now goes out when they die headless
+2026-11-30:
+  AlucardHellsingChapel:
+  - bugfix: fixed revenant head verbs!
+  Useroth:
+  - bugfix: certain characters now render correctly in the mouserover text and item
+      description tooltips
+  Xander3359:
+  - qol: Dust runner / Drug supply now grant their package when the cycle advances
+      rather than only after you sleep

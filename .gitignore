@@ -252,3 +252,6 @@ tools/tgs_test/obj/project.nuget.cache
 tools/tgs_test/obj/Tgstation.TgsTest.csproj.nuget.dgspec.json
 tools/tgs_test/obj/Tgstation.TgsTest.csproj.nuget.g.props
 tools/tgs_test/obj/Tgstation.TgsTest.csproj.nuget.g.targets
+
+# Written by tools/deploy_asset_bundles.sh
+config/resource_urls.json
