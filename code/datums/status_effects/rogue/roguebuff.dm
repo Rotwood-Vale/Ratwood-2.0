@@ -2893,7 +2893,7 @@
 /datum/status_effect/buff/anal_weakness
 	id = "anal weakness"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/anal_weakness
-	effectedstats = list("endurance" = 2)
+	effectedstats = list(STATKEY_STR = 1, STATKEY_WIL = 1)
 	duration = 20 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/anal_weakness
