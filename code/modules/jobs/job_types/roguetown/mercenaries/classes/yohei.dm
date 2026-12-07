@@ -337,7 +337,7 @@
 	desc = "A practical lightweight cuirass favored by disciplined mercenaries and provincial retainers of Kazengun. Layered blacksteel-coated steel plates to dull the shine of war, offer reliable protection without the burden of full battle harness."
 	icon = 'icons/roguetown/clothing/armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/armor.dmi'
-	icon_state = "kazengunlight"
+	icon_state = "kazengunlight" // Funilly enough it's medium armor
 	boobed = TRUE
 	item_state = "kazengunlight"
 	color = "#FFFFFF"
@@ -395,7 +395,7 @@
 	minstr = 11
 	slot_flags = ITEM_SLOT_BACK
 
-/obj/item/rogueweapon/greatsword/miaodao/getonmobprop(tag)
+/obj/item/rogueweapon/mace/goden/steel/tetsubo/getonmobprop(tag)
 	. = ..()
 	if(tag)
 		switch(tag)

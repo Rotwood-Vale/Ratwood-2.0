@@ -54,10 +54,35 @@
 	cost = 200
 	contains = list(/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo)
 
+/datum/supply_pack/rogue/merc_weapons/miaodao
+	name = "Kazengun Miaodao (Greatsword)"
+	cost = 200
+	contains = list(/obj/item/rogueweapon/greatsword/miaodao)
+
 /datum/supply_pack/rogue/merc_weapons/katana
 	name = "Kazengun Hwando (Sword)"
 	cost = 120
 	contains = list(/obj/item/rogueweapon/sword/sabre/mulyeog)
+
+/datum/supply_pack/rogue/merc_weapons/tetsubo
+	name = "Kazengun Tetsubo (Mace)"
+	cost = 200
+	contains = list(/obj/item/rogueweapon/mace/goden/steel/tetsubo)
+
+/datum/supply_pack/rogue/merc_weapons/yari
+	name = "Kazengun Yari (Spear)"
+	cost = 140
+	contains = list(/obj/item/rogueweapon/spear/boar/kazengun)
+
+/datum/supply_pack/rogue/merc_weapons/yumibow	
+	name = "Yumi Bow"
+	cost = 100
+	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/yumi)
+
+/datum/supply_pack/rogue/merc_weapons/hankyu
+	name = "Hankyu Bow"
+	cost = 50 
+	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/hankyu)
 
 /datum/supply_pack/rogue/merc_weapons/kazengunkodachi
 	name = "Kazengun Kodachi (Shortsword)"
@@ -88,6 +113,11 @@
 	name = "Small Lacquer Sheath"
 	cost = 20
 	contains = list(/obj/item/rogueweapon/scabbard/sheath/kazengun)
+
+/datum/supply_pack/rogue/merc_weapons/miaodao_sheath
+	name = "lacquered kazengun scabbard"
+	cost = 60
+	contains = list(/obj/item/rogueweapon/scabbard/sword/kazengun/miaodao)
 
 /datum/supply_pack/rogue/merc_weapons/nagaika
 	name = "Nagaika Whip"
