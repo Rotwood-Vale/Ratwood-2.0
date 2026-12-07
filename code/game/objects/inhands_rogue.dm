@@ -49,8 +49,6 @@
 	var/cache_key = "[type]|[icon]|[color]|[tag]|[current_alt_grip?.type]|[behind]|[mirrored]|[used_index]|[get_onmob_overlay_signature()]"
 	var/icon/onmob = onmob_sprites[cache_key]
 	if(!onmob || force_reupdate_inhand)
-		if(force_reupdate_inhand)
-			has_behind_state = null
 		onmob = fcopy_rsc(generateonmob(tag, prop, behind, mirrored))
 		onmob_sprites[cache_key] = onmob
 		force_reupdate_inhand = FALSE
@@ -140,7 +138,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		GLOB.icon_state_cache[checkkey] = check
 	. = check[checkstate]
 
-/obj/item/var/has_behind_state
+GLOBAL_LIST_EMPTY(has_behind_cache)
 
 /obj/item/proc/generateonmob(tag, prop, behind = FALSE, mirrored = FALSE, used_index = null)
 	if(!used_index)
@@ -155,9 +153,12 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	var/skipoverlays = FALSE
 
 	if(behind)
-		if(isnull(has_behind_state))
-			has_behind_state = check_state_in_icon("[used_index]_behind", icon)
-		if(has_behind_state)
+		var/behind_key = "[icon]|[used_index]"
+		var/has_behind = GLOB.has_behind_cache[behind_key]
+		if(isnull(has_behind))
+			has_behind = check_state_in_icon("[used_index]_behind", icon) ? TRUE : FALSE
+			GLOB.has_behind_cache[behind_key] = has_behind
+		if(has_behind)
 			blended = icon("icon"=icon, "icon_state"="[used_index]_behind")
 			skipoverlays = TRUE
 		else
