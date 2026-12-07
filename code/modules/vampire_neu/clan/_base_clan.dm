@@ -7,7 +7,6 @@ And it also helps for the character set panel
 /datum/clan
 	var/name = "Caitiff"
 	var/desc = "The clanless. The rabble. Of no importance."
-	var/tagline = "An ancient curse carried through blood"
 	var/clanicon
 
 	var/list/clane_covens = list() //coven datums
@@ -237,17 +236,7 @@ And it also helps for the character set panel
 	if(hierarchy_root)
 		return
 
-	apply_hierarchy_layout(vampire_clan_public_layout())
-	if(hierarchy_root)
-		return
-
-	// Create the root leadership position
-	hierarchy_root = new /datum/clan_hierarchy_node("Clan Leader", "The supreme leader of the clan", 0)
-	hierarchy_root.position_color = "#gold"
-	hierarchy_root.can_assign_positions = TRUE
-	hierarchy_root.max_subordinates = 10
-	all_positions += hierarchy_root
-
+	apply_hierarchy_layout(vampire_clan_public_layout(leader_title))
 
 /datum/clan/proc/create_position(position_name, position_desc, datum/clan_hierarchy_node/superior_position, rank_level)
 	if(!superior_position || !superior_position.can_assign_positions)

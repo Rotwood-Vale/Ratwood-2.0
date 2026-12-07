@@ -178,7 +178,6 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 // Custom clan datum for player-created clans
 /datum/clan/custom
 	name = "Custom Clan"
-	tagline = "Forge your own cursed bloodline"
 	selectable_by_vampires = FALSE
 
 /datum/clan/custom/proc/set_covens_for_generation(generation)

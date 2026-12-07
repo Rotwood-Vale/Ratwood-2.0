@@ -56,7 +56,7 @@ const ZoneList = memo(
       : zones;
 
     if (!shown.length) {
-      return <NoticeBox>No zone matches that name.</NoticeBox>;
+      return <NoticeBox>No matching zones.</NoticeBox>;
     }
 
     return (
@@ -97,7 +97,7 @@ export const VampireRiftGate = () => {
   if (riftOpen) {
     blockedReason = 'A rift is already open';
   } else if (!hasVitae) {
-    blockedReason = 'I lack the vitae';
+    blockedReason = 'Not enough vitae';
   }
 
   return (
@@ -113,9 +113,9 @@ export const VampireRiftGate = () => {
                 <LabeledList.Item label="Lasts">
                   {formatDuration(portalDuration)}
                 </LabeledList.Item>
-                <LabeledList.Item label="Way back">
-                  A gate amulet worn about the neck, one charge per passage, for
-                  its bearer and whoever they carry on their shoulder
+                <LabeledList.Item label="Return">
+                  Wear a Gate Amulet. Each return uses a charge, and you can
+                  carry one person with you.
                 </LabeledList.Item>
                 <LabeledList.Item
                   label="Status"
@@ -123,7 +123,7 @@ export const VampireRiftGate = () => {
                 >
                   {riftOpen
                     ? `Open to ${toTitle(riftZone || '')}, closes in ${formatDuration(riftSecondsLeft)}`
-                    : 'Dormant'}
+                    : 'Closed'}
                 </LabeledList.Item>
               </LabeledList>
               <Button
@@ -138,8 +138,8 @@ export const VampireRiftGate = () => {
                 Close the Rift
               </Button>
               <Box mt={1} italic color="label">
-                My sight enters the chosen place first, so I can pick the spot
-                before the rift opens.
+                You see the place first and pick the exact tile before the rift
+                opens.
               </Box>
             </Section>
           </Stack.Item>
@@ -148,12 +148,12 @@ export const VampireRiftGate = () => {
               danger
               style={{ visibility: hasVitae ? 'hidden' : 'visible' }}
             >
-              I lack the vitae to tear a rift.
+              Not enough vitae to open a rift.
             </NoticeBox>
           </Stack.Item>
           {amulets.length > 0 && (
             <Stack.Item>
-              <Section title="Amulet Bearers">
+              <Section title="Gate Amulets">
                 {amulets.map((amulet) => (
                   <Stack key={amulet.ref} align="center" mb={1}>
                     <Stack.Item grow>
@@ -173,7 +173,7 @@ export const VampireRiftGate = () => {
                           act('open_amulet', { amulet: amulet.ref })
                         }
                       >
-                        Open Near
+                        Open Here
                       </Button>
                     </Stack.Item>
                   </Stack>

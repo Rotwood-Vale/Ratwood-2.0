@@ -184,7 +184,7 @@
 		if(current >= get_cup_capacity())
 			to_chat(user, span_warning("The cup is already full."))
 		else
-			to_chat(user, span_warning("The last [CRUCIBLE_VITAE_RESERVE] vitae cannot be given to the cup."))
+			to_chat(user, span_warning("I need to keep at least [CRUCIBLE_VITAE_RESERVE] vitae."))
 		return
 
 	var/amount = tgui_input_number(user, "How much vitae to pour into the cup? (Max: [max_pour])", "THE CUP", max_pour, max_pour, 0)
@@ -197,7 +197,7 @@
 
 	max_pour = get_max_pour(user)
 	if(max_pour <= 0)
-		to_chat(user, span_warning("I can pour no more into the cup."))
+		to_chat(user, span_warning("I can't pour any more into the cup."))
 		return
 
 	amount = clamp(round(amount), 1, max_pour)
@@ -225,10 +225,10 @@
 		if(current >= get_cup_capacity())
 			to_chat(user, span_warning("The cup is already full."))
 		else
-			to_chat(user, span_warning("The crucible takes no less than [CRUCIBLE_MIN_DONATION] vitae, and I have too little blood to give."))
+			to_chat(user, span_warning("I don't have enough blood to give. The minimum is [CRUCIBLE_MIN_DONATION] vitae."))
 		return
 
-	var/amount = tgui_input_number(user, "How much vitae to give? Every [CRUCIBLE_DONATION_VITAE] vitae costs [CRUCIBLE_DONATION_BLOOD] blood. (Max: [max_gift])", "THE CUP", max_gift, max_gift, CRUCIBLE_MIN_DONATION)
+	var/amount = tgui_input_number(user, "How much vitae to give? [CRUCIBLE_DONATION_VITAE] vitae costs [CRUCIBLE_DONATION_BLOOD] blood. (Max: [max_gift])", "THE CUP", max_gift, max_gift, CRUCIBLE_MIN_DONATION)
 	if(!amount || amount < CRUCIBLE_MIN_DONATION)
 		return
 
@@ -238,15 +238,15 @@
 
 	max_gift = get_max_blood_gift(user)
 	if(max_gift <= 0)
-		to_chat(user, span_warning("The crucible will take no more of my blood."))
+		to_chat(user, span_warning("I can't give any more blood."))
 		return
 
 	amount = clamp(round(amount), CRUCIBLE_MIN_DONATION, max_gift)
 	user.adjust_bloodpool(-CEILING(amount / CLIENT_VITAE_MULTIPLIER, 1))
 	user.set_blood_volume(max(user.get_blood_volume() - CEILING(amount * CRUCIBLE_DONATION_BLOOD / CRUCIBLE_DONATION_VITAE, 1), CRUCIBLE_MIN_DONOR_BLOOD))
 	current += amount
-	to_chat(user, span_userdanger("Cursed magic drains my strength."))
-	to_chat(user, span_notice("The cup drinks [amount] vitae from my blood. ([current]/[get_cup_capacity()])"))
+	to_chat(user, span_userdanger("I feel weak."))
+	to_chat(user, span_notice("Gave [amount] vitae to the cup. ([current]/[get_cup_capacity()])"))
 	return TRUE
 
 /obj/structure/vampire/bloodpool/proc/get_active_project(project_type_text)
@@ -296,12 +296,19 @@
 		witnesses |= contributor
 	if(!QDELETED(project.initiator))
 		witnesses |= project.initiator
-	for(var/mob/living/witness as anything in witnesses)
-		to_chat(witness, span_boldannounce("[project.display_name] has been completed!"))
-		witness.playsound_local(get_turf(src), project.completion_sound, 100, FALSE, pressure_affected = FALSE)
+	var/turf/crucible_turf = get_turf(src)
 
 	// Execute project completion
 	project.on_complete(src)
+
+	for(var/mob/living/witness as anything in witnesses)
+		if(QDELETED(witness))
+			continue
+		if(project.failed)
+			to_chat(witness, span_warning("[project.display_name] failed. The vitae was returned."))
+			continue
+		to_chat(witness, span_boldannounce("[project.display_name] has been completed!"))
+		witness.playsound_local(crucible_turf, project.completion_sound, 100, FALSE, pressure_affected = FALSE)
 
 	qdel(project)
 
@@ -323,6 +330,7 @@
 	var/total_cost = 1000
 	var/paid_amount = 0
 	var/cup_paid_amount = 0
+	var/failed = FALSE
 	/// Assoc list of contributor mob -> vitae they personally paid in, so refunds can't mint blood
 	var/list/contributors = list()
 	var/obj/structure/vampire/bloodpool/bloodpool
@@ -412,7 +420,7 @@
 	paid_amount += contribution
 
 	if(cup_part > 0)
-		to_chat(user, span_greentext("Directed [contribution] vitae into [display_name], [cup_part] of it from the cup. ([paid_amount]/[total_cost])"))
+		to_chat(user, span_greentext("Contributed [contribution] vitae to [display_name], [cup_part] of it from the cup. ([paid_amount]/[total_cost])"))
 	else
 		to_chat(user, span_greentext("Contributed [contribution] vitae to [display_name]. ([paid_amount]/[total_cost])"))
 
@@ -422,6 +430,10 @@
 
 /datum/vampire_project/proc/on_complete()
 	return
+
+/datum/vampire_project/proc/fail()
+	failed = TRUE
+	on_cancel()
 
 /datum/vampire_project/proc/on_cancel()
 	// Refund each contributor exactly what they paid in, then zero the ledger so it can't be paid out twice
@@ -434,7 +446,7 @@
 
 	contributors.Cut()
 	if(cup_paid_amount > 0 && !QDELETED(bloodpool))
-		bloodpool.current += cup_paid_amount
+		bloodpool.current = min(bloodpool.current + cup_paid_amount, bloodpool.get_cup_capacity())
 	cup_paid_amount = 0
 	paid_amount = 0
 
@@ -445,7 +457,7 @@
 	category = CRUCIBLE_CATEGORY_ASCENSION
 	total_cost = VAMPCOST_ONE
 	completion_sound = 'sound/misc/batsound.ogg'
-	start_failure_message = "Only the Methuselah may perform this rite."
+	start_failure_message = "Only a Methuselah can start this rite."
 
 /datum/vampire_project/power_growth/get_start_lock_reason(mob/living/carbon/human/user, obj/structure/vampire/bloodpool/pool)
 	var/datum/antagonist/vampire/lord/lord = user?.mind?.has_antag_datum(/datum/antagonist/vampire/lord)
@@ -558,14 +570,14 @@
 
 /datum/vampire_project/gate_amulet
 	display_name = "World Anchor"
-	description = "Forge a Gate Amulet from crystallized blood. Worn about the neck, it lets the Rift Gate carry its bearer home, and whoever they bear upon their shoulder, until its charges are spent."
+	description = "Makes a Gate Amulet. Wear it to come back through a rift opened by the Rift Gate."
 	category = CRUCIBLE_CATEGORY_SUMMONING
 	total_cost = VAMPCOST_GATE_AMULET
 	completion_sound = 'sound/misc/vcraft.ogg'
 
 /datum/vampire_project/gate_amulet/on_complete(atom/movable/creation_point)
 	new /obj/item/clothing/neck/portalamulet(bloodpool.loc)
-	creation_point.visible_message(span_notice("A gate amulet congeals within the crimson crucible."))
+	creation_point.visible_message(span_notice("A Gate Amulet forms in the crucible."))
 
 /datum/vampire_project/sunsteal
 	display_name = "Steal the Sun"
@@ -592,7 +604,7 @@
 	if(QDELETED(sunstealer))
 		sunstealer = initiator
 	if(QDELETED(sunstealer) || !SSticker.sunsteal(sunstealer))
-		on_cancel()
+		fail()
 		return
 	bloodpool.sunstolen = TRUE
 	bloodpool.available_project_types -= type
@@ -611,12 +623,12 @@
 
 /datum/vampire_project/servant/proc/get_summon_lock_reason(obj/structure/vampire/bloodpool/pool)
 	if(waits_for_summon(pool))
-		return "The crucible is already calling a [pool.summoning_role] from beyond. This rite must wait until that call is answered or fades."
+		return "A [pool.summoning_role] is already being summoned. Wait until it finishes."
 	return null
 
 /datum/vampire_project/servant/proc/pick_summon_candidate(list/candidates)
 	for(var/mob/dead/candidate in shuffle(candidates))
-		if(QDELETED(candidate) || !candidate.client || !candidate.key)
+		if(QDELETED(candidate) || !candidate.client || !candidate.key || istype(candidate, /mob/dead/observer/rogue/arcaneeye))
 			continue
 		if(isnewplayer(candidate))
 			var/mob/dead/new_player/lobby_player = candidate
@@ -673,7 +685,7 @@
 
 /datum/vampire_project/servant/servant_t1/on_complete(obj/structure/vampire/bloodpool/creation_point)
 	if(!summon("Vampire Servant", creation_point))
-		on_cancel()
+		fail()
 
 /datum/vampire_project/servant/servant_t2
 	display_name = "Summon Guard"
@@ -684,7 +696,7 @@
 
 /datum/vampire_project/servant/servant_t2/on_complete(obj/structure/vampire/bloodpool/creation_point)
 	if(!summon("Vampire Guard", creation_point))
-		on_cancel()
+		fail()
 
 /datum/vampire_project/servant/servant_t3
 	display_name = "Summon Knight Spawn"
@@ -695,4 +707,4 @@
 
 /datum/vampire_project/servant/servant_t3/on_complete(obj/structure/vampire/bloodpool/creation_point)
 	if(!summon("Vampire Spawn", creation_point))
-		on_cancel()
+		fail()

@@ -432,7 +432,7 @@
 		return ""
 
 	var/can_load = (user == user_clan.clan_leader)
-	var/list/public_layout = vampire_clan_public_layout()
+	var/list/public_layout = vampire_clan_public_layout(user_clan.leader_title)
 	var/list/rows = list()
 	var/list/slots = get_vampire_clan_layouts(user.ckey)
 	for(var/slot in 1 to CLAN_LAYOUT_PERSONAL_SLOTS)
@@ -497,7 +497,7 @@
 
 	var/list/layout
 	if(slot_text == CLAN_LAYOUT_PUBLIC_SLOT)
-		layout = vampire_clan_public_layout()
+		layout = vampire_clan_public_layout(user_clan.leader_title)
 	else
 		var/slot = parse_layout_slot(slot_text)
 		var/list/slots = slot ? get_vampire_clan_layouts(user.ckey) : null
@@ -505,7 +505,7 @@
 	if(!islist(layout))
 		return
 
-	if(tgui_alert(user, "Load \"[layout["name"]]\"? Every position is replaced, and everyone but you loses their post.", "Load Layout", list("Load", "Cancel")) != "Load")
+	if(tgui_alert(user, "Load \"[layout["name"]]\"? This replaces all positions, and other members lose their posts.", "Load Layout", list("Load", "Cancel")) != "Load")
 		return
 	if(QDELETED(src) || user.clan != user_clan || user != user_clan.clan_leader)
 		return
@@ -514,7 +514,7 @@
 	to_chat(user, span_notice(user_clan.apply_hierarchy_layout(layout, user)))
 	for(var/mob/living/carbon/human/member in user_clan.clan_members)
 		if(member != user)
-			to_chat(member, span_notice("[user.real_name] has reshaped the hierarchy of [user_clan.name]."))
+			to_chat(member, span_notice("[user.real_name] loaded a new hierarchy for [user_clan.name]. Your position was reset."))
 	refresh_hierarchy()
 
 /datum/clan_hierarchy_interface/proc/generate_position_details_html()

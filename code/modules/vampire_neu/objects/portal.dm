@@ -13,7 +13,7 @@
 /obj/structure/vampire/portalmaker/attack_hand(mob/living/user)
 	. = TRUE
 	if(!user.is_kindred())
-		to_chat(user, span_warning("The obelisk is cold to my touch."))
+		to_chat(user, span_warning("Nothing happens."))
 		return
 	ui_interact(user)
 
@@ -102,11 +102,11 @@
 		to_chat(user, span_warning("This costs [RIFT_GATE_VITAE_COST] vitae, I lack that."))
 		return
 	if(!get_rift_home() || !length(get_rift_mouths()))
-		to_chat(user, span_warning("The rift finds no anchor within my domain."))
+		to_chat(user, span_warning("There is no place in the lair for the rift to open."))
 		return
 
 	user.visible_message("[user] begins to summon a portal.", "I begin to summon a portal.")
-	if(!do_after(user, 3 SECONDS, src))
+	if(!do_after(user, 3 SECONDS, target = src))
 		return
 	if(length(rift_portals) || !user.has_bloodpool_cost(RIFT_GATE_VITAE_COST) || !user.client)
 		return
@@ -114,7 +114,7 @@
 	if(!arrival)
 		arrival = pick_rift_arrival(zone_areas)
 	if(!arrival)
-		to_chat(user, span_warning("The rift finds no footing in [zone_name]."))
+		to_chat(user, span_warning("The rift can't open anywhere in [zone_name]."))
 		return
 
 	SStgui.close_user_uis(user, src)
@@ -130,7 +130,7 @@
 /obj/structure/vampire/portalmaker/proc/finish_rift(mob/dead/observer/rogue/arcaneeye/rift/eye, turf/destination)
 	var/mob/living/user = eye.vampirelord
 	if(!rift_can_open_at(destination, eye.anchor, eye.zone_areas))
-		to_chat(eye, span_warning("The rift will not open here."))
+		to_chat(eye, span_warning("The rift can't open here."))
 		return
 	if(length(rift_portals))
 		to_chat(eye, span_warning("A rift is already open."))
@@ -138,7 +138,7 @@
 	var/turf/home = get_rift_home()
 	var/list/mouths = get_rift_mouths()
 	if(QDELETED(user) || user.stat == DEAD || get_dist(user, src) > 1 || !user.has_bloodpool_cost(RIFT_GATE_VITAE_COST) || !home || !length(mouths))
-		to_chat(eye, span_warning("The rift collapses before it can open."))
+		to_chat(eye, span_warning("The rift failed to open."))
 		eye.return_from_rift()
 		return
 
@@ -251,10 +251,10 @@
 	if(came_from && get_dist(came_from, src) > 1)
 		return
 	if(!can_pass(traveler))
-		to_chat(traveler, span_warning("The rift will not carry me without a gate amulet about my neck."))
+		to_chat(traveler, span_warning("I need to wear a Gate Amulet to go through."))
 		return
 	if(!get_worn_gate_amulet(traveler))
-		to_chat(traveler, span_warning("Without a gate amulet about my neck, the rift will not carry me back."))
+		to_chat(traveler, span_warning("I'm not wearing a Gate Amulet, so I can't come back this way."))
 	INVOKE_ASYNC(src, PROC_REF(begin_passage), traveler)
 
 /obj/structure/vampire/portal/proc/can_pass(mob/living/traveler)
@@ -299,7 +299,7 @@
 
 /obj/item/clothing/neck/portalamulet
 	name = "Gate Amulet"
-	desc = "A clot of crystallized blood strung on a cord. Worn about the neck, it lets the Rift Gate carry its bearer home, and whoever they bear upon their shoulder."
+	desc = "Wear it on the neck to come back through a rift from the Rift Gate, along with anyone you carry. Each trip back uses a charge."
 	icon_state = "bloodtooth"
 	icon = 'icons/roguetown/clothing/neck.dmi'
 	var/uses = GATE_AMULET_CHARGES
@@ -314,7 +314,7 @@
 
 /obj/item/clothing/neck/portalamulet/examine(mob/user)
 	. = ..()
-	. += span_notice("It holds [uses] more passage\s home.")
+	. += span_notice("Charges left: [uses].")
 
 /obj/item/clothing/neck/portalamulet/proc/spend_charge()
 	uses--
@@ -380,7 +380,7 @@
 /mob/dead/observer/rogue/arcaneeye/rift/Login()
 	. = ..()
 	show_placement()
-	to_chat(src, span_notice("My sight settles in [zone_name]. I may drift up to [RIFT_GATE_PLACEMENT_RANGE] paces from here: <b>Open Rift Here</b> tears the rift where I stand, <b>Return to Body</b> abandons it."))
+	to_chat(src, span_notice("I'm looking at [zone_name] and can move up to [RIFT_GATE_PLACEMENT_RANGE] tiles. <b>Open Rift Here</b> opens the rift where I am, <b>Return to Body</b> cancels."))
 
 /mob/dead/observer/rogue/arcaneeye/rift/Logout()
 	hide_placement()
@@ -391,6 +391,17 @@
 	if(!anchor || !destination || destination.z != anchor.z || get_dist(destination, anchor) > RIFT_GATE_PLACEMENT_RANGE)
 		return FALSE
 	return ..()
+
+/mob/dead/observer/rogue/arcaneeye/rift/Moved(atom/OldLoc, Dir, Forced = FALSE)
+	. = ..()
+	if(!QDELETED(src) && anchor && (z != anchor.z || get_dist(src, anchor) > RIFT_GATE_PLACEMENT_RANGE))
+		forceMove(anchor)
+
+/mob/dead/observer/rogue/arcaneeye/rift/ManualFollow(atom/movable/target)
+	to_chat(src, span_warning("I can't follow anything while placing the rift."))
+
+/mob/dead/observer/rogue/arcaneeye/rift/do_observe(mob/mob_eye)
+	to_chat(src, span_warning("I can't follow anything while placing the rift."))
 
 /mob/dead/observer/rogue/arcaneeye/rift/proc/show_placement()
 	hide_placement()

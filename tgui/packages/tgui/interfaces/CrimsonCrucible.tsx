@@ -100,12 +100,12 @@ const getPourTooltip = (
   vitaeReserve: number,
 ) => {
   if (maxPour > 0) {
-    return `I can pour up to ${formatVitae(maxPour)} vitae`;
+    return `Up to ${formatVitae(maxPour)} vitae`;
   }
   if (cup >= cupCapacity) {
     return 'The cup is full';
   }
-  return `The last ${formatVitae(vitaeReserve)} vitae stay with me`;
+  return `You must keep ${formatVitae(vitaeReserve)} vitae`;
 };
 
 const getContributeTooltip = (
@@ -116,10 +116,10 @@ const getContributeTooltip = (
     return project.lockedReason;
   }
   if (project.maxContribution <= 0) {
-    return 'I have nothing left to give to this ritual';
+    return 'Not enough vitae';
   }
-  const source = drawsFromCup ? ', the cup first' : '';
-  return `I can give up to ${formatVitae(project.maxContribution)} vitae${source}`;
+  const source = drawsFromCup ? ', cup first' : '';
+  return `Up to ${formatVitae(project.maxContribution)} vitae${source}`;
 };
 
 const getGiveTooltip = (data: Data) => {
@@ -136,12 +136,12 @@ const getGiveTooltip = (data: Data) => {
       donationVitae > 0
         ? Math.ceil((maxGive * donationBlood) / donationVitae)
         : 0;
-    return `I can give up to ${formatVitae(maxGive)} vitae for ${formatVitae(bloodCost)} blood`;
+    return `Up to ${formatVitae(maxGive)} vitae for ${formatVitae(bloodCost)} blood`;
   }
   if (cup >= cupCapacity) {
     return 'The cup is full';
   }
-  return `The crucible takes no less than ${formatVitae(minDonation)} vitae`;
+  return `Not enough blood, the minimum is ${formatVitae(minDonation)} vitae`;
 };
 
 const ActiveProjectSection = (props: {
@@ -369,7 +369,7 @@ const MortalCrucible = () => {
             </LabeledList.Item>
           </LabeledList>
           <Box mt={1} italic color="label">
-            {`The crucible drinks mortal blood into its cup: every ${formatVitae(donationVitae)} vitae costs ${formatVitae(donationBlood)} blood. Only Kaine's children may turn it to their rites.`}
+            {`${formatVitae(donationVitae)} vitae costs ${formatVitae(donationBlood)} blood. Only the clan's lord can spend what is in the cup.`}
           </Box>
         </Section>
       </Window.Content>
@@ -413,20 +413,22 @@ const KindredCrucible = () => {
   if (data.sunStolen) {
     sunHeader = (
       <NoticeBox danger>
-        The sun is torn from the sky. It returns only when its thief is slain.
+        The sun is stolen. It comes back when the vampire who stole it dies.
       </NoticeBox>
     );
   } else if (data.sunRiteDone) {
     sunHeader = (
-      <NoticeBox>The sun has returned. It cannot be stolen twice.</NoticeBox>
+      <NoticeBox>
+        The sun is back. It can only be stolen once per round.
+      </NoticeBox>
     );
   }
 
-  let ascensionEmpty = 'No rite of ascension is underway.';
+  let ascensionEmpty = 'No ascension rite in progress.';
   if (lordIsWhole) {
-    ascensionEmpty = 'The Lord is whole. No rite of ascension remains.';
+    ascensionEmpty = 'All ascension rites are done.';
   } else if (isLord) {
-    ascensionEmpty = 'No rite of ascension is available.';
+    ascensionEmpty = 'No ascension rite available.';
   }
 
   return (
@@ -474,8 +476,8 @@ const KindredCrucible = () => {
               </LabeledList>
               <Box mt={1} italic color="label">
                 {isLord
-                  ? 'Right of Dominion: I begin rituals and direct the cup into them.'
-                  : 'Right of Sacrifice: I pour vitae into the cup and feed the rituals my lord has begun.'}
+                  ? 'You start and cancel rituals. Your contributions take from the cup first.'
+                  : 'Only the lord starts rituals. You can pour vitae into the cup or add to running rituals.'}
               </Box>
             </Section>
           </Stack.Item>
@@ -488,14 +490,14 @@ const KindredCrucible = () => {
                     !!summoning && (
                       <Box inline nowrap color="average">
                         <Icon name="hourglass-half" mr={0.5} />
-                        {`Calling a ${summoning}...`}
+                        {`Summoning a ${summoning}...`}
                       </Box>
                     )
                   }
                   emptyText={
                     isLord
-                      ? 'No summoning rite is available.'
-                      : 'No summoning rite is underway.'
+                      ? 'Nothing to summon right now.'
+                      : 'No summoning in progress.'
                   }
                   {...columnProps('summoning')}
                 />
@@ -510,10 +512,10 @@ const KindredCrucible = () => {
                         maxValue={Math.max(ascensionTotal, 1)}
                         color="bad"
                       >
-                        {`Rites fulfilled: ${ascensions} / ${ascensionTotal}`}
+                        {`Rites done: ${ascensions} / ${ascensionTotal}`}
                       </ProgressBar>
                       <Box mt={0.5} italic color="label">
-                        {`Each fulfilled rite widens the cup by ${formatVitae(capacityPerAscension)} vitae.`}
+                        {`Each rite adds ${formatVitae(capacityPerAscension)} to the cup's capacity.`}
                       </Box>
                     </Box>
                   }
@@ -525,7 +527,7 @@ const KindredCrucible = () => {
                 <ProjectColumn
                   title="The Sun"
                   header={sunHeader}
-                  emptyText={sunHeader ? '' : 'The sun still rules the sky.'}
+                  emptyText={sunHeader ? '' : 'Nothing in progress.'}
                   {...columnProps('sun')}
                 />
               </Stack.Item>

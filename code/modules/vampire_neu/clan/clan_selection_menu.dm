@@ -119,7 +119,6 @@
 		"curse" = clan.curse,
 		"downside" = clan.get_downside_string(),
 		"bloodPreference" = clan.get_blood_preference_string(),
-		"tagline" = clan.tagline,
 		"isCustom" = FALSE,
 		"covensToSelect" = clan.covens_to_select,
 		"covenIds" = coven_ids,
@@ -152,19 +151,8 @@
 	var/obj/effect/proc_holder/spell/spell = spell_type
 	return list(
 		"name" = initial(spell.name),
-		"desc" = get_lord_form_flavor(spell_type) || initial(spell.desc),
+		"desc" = initial(spell.desc),
 	)
-
-/datum/vampire_clan_selection_menu/proc/get_lord_form_flavor(spell_type)
-	switch(spell_type)
-		if(/obj/effect/proc_holder/spell/targeted/shapeshift/rat)
-			return "Shed your kindred shape for that of a sewer rat — slip through cracks no man could pass."
-		if(/obj/effect/proc_holder/spell/targeted/shapeshift/vampire/bat)
-			return "Take wing as a winged shadow — quick, elusive, hard to strike."
-		if(/obj/effect/proc_holder/spell/targeted/shapeshift/gaseousform)
-			return "Dissolve into mist — untouchable, but thinly bound to this world."
-		if(/obj/effect/proc_holder/spell/targeted/shapeshift/cabbit)
-			return "A graceful, deceptively meek shape — beauty as camouflage, fang behind a smile."
 
 /datum/vampire_clan_selection_menu/proc/traits_to_ui(list/traits)
 	var/list/result = list()

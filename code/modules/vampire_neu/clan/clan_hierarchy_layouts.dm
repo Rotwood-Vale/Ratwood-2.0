@@ -12,16 +12,16 @@ GLOBAL_LIST_EMPTY(vampire_clan_layout_cache)
 		"position_color" = position_color,
 	)
 
-/proc/vampire_clan_public_layout()
+/proc/vampire_clan_public_layout(leader_name = "Clan Leader")
 	var/list/nodes = list(
-		vampire_clan_layout_node("jarl", null, "The Jarl", "Sovereign of the hall. Every oath sworn within the clan ends at their feet.", 0, 10, TRUE, "#e02020"),
+		vampire_clan_layout_node("leader", null, leader_name, "Leads the clan.", 0, 10, TRUE, "#e02020"),
 	)
 	var/list/flanks = list("left" = "Left", "right" = "Right")
 	for(var/flank in flanks)
 		var/hersir_id = "[flank]_hersir"
-		nodes += list(vampire_clan_layout_node(hersir_id, "jarl", "The [flanks[flank]] Hersir", "A sworn war-leader who holds the [flank] flank and commands the thralls upon it.", 1, 5, TRUE, "#a83232"))
+		nodes += list(vampire_clan_layout_node(hersir_id, "leader", "The [flanks[flank]] Hersir", "Answers to the leader. Can assign the thralls under them.", 1, 5, TRUE, "#a83232"))
 		for(var/i in 1 to 3)
-			nodes += list(vampire_clan_layout_node("[hersir_id]_thrall_[i]", hersir_id, "Thrall Warrior", "A bound warrior who fights wherever their Hersir commands.", 2, 5, FALSE, "#6e2a2a"))
+			nodes += list(vampire_clan_layout_node("[hersir_id]_thrall_[i]", hersir_id, "Thrall Warrior", "Serves under a Hersir.", 2, 5, FALSE, "#6e2a2a"))
 	return list(
 		"name" = "Basic Clan",
 		"format" = CLAN_LAYOUT_FORMAT,
@@ -199,7 +199,7 @@ GLOBAL_LIST_EMPTY(vampire_clan_layout_cache)
 	if(istype(leader_to_restore) && leader_to_restore.clan == src)
 		hierarchy_root.assign_member(leader_to_restore)
 
-	return "The clan now follows \"[html_encode(layout["name"] || "the chosen layout")]\": [length(new_positions)] positions."
+	return "Loaded \"[html_encode(layout["name"] || "layout")]\": [length(new_positions)] positions."
 
 /datum/clan/proc/clear_hierarchy_selections()
 	for(var/mob/living/carbon/human/member in clan_members)

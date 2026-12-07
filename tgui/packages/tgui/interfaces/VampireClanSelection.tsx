@@ -45,7 +45,6 @@ type Clan = {
   curse: string;
   downside: string;
   bloodPreference: string;
-  tagline: string;
   isCustom: BooleanLike;
   covensToSelect: number;
   covenIds: string[];
@@ -101,7 +100,7 @@ const CovenEntry = (props: { coven: Coven }) => {
           ))}
         </LabeledList>
       ) : (
-        <Box color="label">No powers documented.</Box>
+        <Box color="label">No powers listed.</Box>
       )}
     </Collapsible>
   );
@@ -119,30 +118,25 @@ const ClanDetails = (props: {
     .map((covenId) => covens.find((coven) => coven.id === covenId))
     .filter(isCoven);
   const vitaeText =
-    clan.vitaeBonus > 0
-      ? `, endowed with an extra ${clan.vitaeBonus} vitae`
-      : '';
+    clan.vitaeBonus > 0 ? ` Extra vitae: ${clan.vitaeBonus}.` : '';
 
   return (
     <>
-      <Box italic color="label" mb={1}>
-        {clan.tagline}
-      </Box>
       {!!clan.isCustom && (
         <Section title="Clan Name">
           <Input
             fluid
             value={customName}
             onChange={onCustomNameChange}
-            placeholder="Name your Caitiff bloodline..."
+            placeholder="Clan name"
             maxLength={maxNameLength}
           />
           <Box mt={0.5} italic color="label">
-            Leave blank to be known simply as the Custom Clan.
+            Leave it empty to be called Custom Clan.
           </Box>
         </Section>
       )}
-      <Section title="Lineage">
+      <Section title="Clan">
         <LabeledList>
           <LabeledList.Item label="Description">
             {capFirst(clan.desc)}
@@ -158,30 +152,30 @@ const ClanDetails = (props: {
           </LabeledList.Item>
         </LabeledList>
       </Section>
-      <Section title="Lord of the Clan">
-        <Box mb={1}>{`Hailed as the ${clan.lordTitle}${vitaeText}.`}</Box>
+      <Section title="Leader">
+        <Box mb={1}>{`Title: ${clan.lordTitle}.${vitaeText}`}</Box>
         {clan.lordForms.length > 0 && <TraitList traits={clan.lordForms} />}
         {clan.lordTraits.length > 0 && (
           <Box mt={1}>
             <Box color="label" mb={0.5}>
-              Lord-only Boons
+              Leader traits
             </Box>
             <TraitList traits={clan.lordTraits} />
           </Box>
         )}
       </Section>
       {clan.clanTraits.length > 0 && (
-        <Section title="Special Clan Traits">
+        <Section title="Clan Traits">
           <TraitList traits={clan.clanTraits} />
         </Section>
       )}
-      <Section title="Disciplines & Powers">
+      <Section title="Disciplines">
         {clanCovens.length > 0 ? (
           clanCovens.map((coven) => <CovenEntry key={coven.id} coven={coven} />)
         ) : (
           <Box italic color="label">
             {clan.isCustom
-              ? `A Caitiff chooses ${clan.covensToSelect} disciplines later.`
+              ? `You pick ${clan.covensToSelect} disciplines later.`
               : 'None.'}
           </Box>
         )}
@@ -203,7 +197,7 @@ export const VampireClanSelection = () => {
   const [customName, setCustomName] = useState('');
 
   const selected = clans.find((clan) => clan.id === selectedId) || clans[0];
-  const fallbackText = `If no clan is chosen, you will be claimed by the ${defaultClanName}.`;
+  const fallbackText = `If you close this window, you join the ${defaultClanName}.`;
 
   return (
     <Window title="Clan Selection" width={900} height={680}>
@@ -219,8 +213,6 @@ export const VampireClanSelection = () => {
                       fluid
                       icon={clan.isCustom ? 'question' : 'tint'}
                       selected={clan.id === selected?.id}
-                      tooltip={clan.tagline}
-                      tooltipPosition="right"
                       onClick={() => setSelectedId(clan.id)}
                     >
                       {clan.name}
