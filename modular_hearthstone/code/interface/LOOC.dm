@@ -119,9 +119,9 @@
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)] [mute_slooc_link] [mute_looc_link]"
 	var/prefix_text = span_prefix("[pfx]:")
 
-	var/msg_reg = span_slooc("[prefix_text] [s_name] → [recipient_label]:[msg]")
-	var/msg_adm = span_adminobserverslooc("[prefix_text] [s_name][admin_info] → [recipient_admin_label]:[msg]")
-	var/msg_rem = span_adminslooc("(R) [prefix_text] [s_name][admin_info] → [recipient_admin_label]:[msg]")
+	var/msg_reg = span_slooc("[prefix_text] [s_name] → [recipient_label]: [msg]")
+	var/msg_adm = span_adminobserverslooc("[prefix_text] [s_name][admin_info] → [recipient_admin_label]: [msg]")
+	var/msg_rem = span_adminslooc("(R) [prefix_text] [s_name][admin_info] → [recipient_admin_label]: [msg]")
 
 	var/list/seen = list()
 
@@ -226,9 +226,9 @@
 
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)] <A href='?_src_=holder;[HrefToken()];mute=[s_ckey];mute_type=[MUTE_LOOC]'><font color='[(prefs.muted & MUTE_LOOC) ? "red" : "blue"]'>\[MUTE\]</font></a>"
 
-	var/msg_reg = span_looc("[pfx]: [s_name]:[msg]")
-	var/msg_adm = span_adminobserverlooc("[pfx]: [s_name][admin_info]:[msg]")
-	var/msg_rem = span_adminlooc("(R)[pfx]: [s_name][admin_info]:[msg]")
+	var/msg_reg = span_looc("[pfx]: [s_name]: [msg]")
+	var/msg_adm = span_adminobserverlooc("[pfx]: [s_name][admin_info]: [msg]")
+	var/msg_rem = span_adminlooc("(R)[pfx]: [s_name][admin_info]: [msg]")
 
 	var/list/hearers = wp ? get_hearers_in_range(7, S) : get_hearers_in_view(7, S)
 	var/list/seen = list()
