@@ -308,3 +308,9 @@
 		list(/datum/skill/craft/cooking, 1, 2),
 		list(/datum/skill/combat/knives, 1, 2)
 	)
+
+/datum/virtue/utility/anal_weakness
+	name = "Anal Weakness"
+	desc = "My back door has never been particularly strong."
+	custom_text = "Grants endurance bonus for a day after a specific intimate interaction."
+	added_traits = list(TRAIT_ANAL_WEAKNESS)

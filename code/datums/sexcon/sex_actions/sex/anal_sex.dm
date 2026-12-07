@@ -32,6 +32,8 @@
 				user.try_impregnate(target)
 			sleep(10)
 		user.virginity = FALSE
+		if(HAS_TRAIT(target, TRAIT_ANAL_WEAKNESS))
+			target.apply_status_effect(/datum/status_effect/buff/anal_weakness)
 
 	if(user.sexcon.considered_limp())
 		user.sexcon.perform_sex_action(target, 1.2, 4, FALSE)

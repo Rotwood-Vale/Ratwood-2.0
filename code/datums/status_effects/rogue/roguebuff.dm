@@ -2889,3 +2889,14 @@
 		return
 	if(!istype(owner.get_active_held_item(), held_dagger))
 		owner.remove_status_effect(/datum/status_effect/buff/dagger_boost)
+
+/datum/status_effect/buff/anal_weakness
+	id = "anal weakness"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/anal_weakness
+	effectedstats = list("endurance" = 2)
+	duration = 20 MINUTES
+
+/atom/movable/screen/alert/status_effect/buff/anal_weakness
+	name = "My Back Is Satisfied"
+	desc = "I feel physically invigorated."
+	icon_state = "nymphomaniac"

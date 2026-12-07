@@ -46,6 +46,7 @@
 #define TRAIT_JOURNEYS_END "Journey's End"
 /// Source-scoped pressure from an intact rescue cocoon; never changes wound data.
 #define TRAIT_SILK_COMPRESSION "silk_compression"
+#define TRAIT_ANAL_WEAKNESS "Weak backdoor"
 
 #define TRAIT_BLOOD_RESISTANCE "Thick Blooded" //50% less bleeding
 #define TRAIT_RAGE "Rage"
@@ -763,6 +764,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_LIGHT_SENSITIVITY = span_info("Living in the dim caverns of the underdark has caused my eyes to adjust. Though I can see well in the dark, bright lights are anathema to me!"),
 	TRAIT_BITENORECOIL = span_info("My fangs are sturdy, and I do not suffer recoil when biting."),
 	TRAIT_FORBIDDEN_RESEARCH = span_info("I am studying the forbidden Knowledge of the Ascendents."),
+	TRAIT_ANAL_WEAKNESS = span_warning("My back door has never been particularly strong."),
 ))
 
 // trait accessor defines
