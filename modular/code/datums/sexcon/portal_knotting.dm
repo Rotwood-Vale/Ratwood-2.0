@@ -34,8 +34,8 @@
 		to_chat(user, span_notice("My [knot_word] swells and ties inside me through the portal!"))
 		return
 	if(btm_forced)
-		to_chat(btm, span_notice("I force myself down onto the [knot_word] through the portal!"))
-		to_chat(user, span_notice("Something forces itself down onto my [knot_word] through the portal!"))
+		to_chat(btm, span_notice("I force the [knot_word] in the portal into myself!"))
+		to_chat(user, span_notice("Someone forces themselves onto my [knot_word] through the portal!"))
 	else
 		to_chat(user, span_notice("My [knot_word] swells and ties through the portal."))
 		to_chat(btm, span_notice("Something swells and ties inside me through the portal!"))

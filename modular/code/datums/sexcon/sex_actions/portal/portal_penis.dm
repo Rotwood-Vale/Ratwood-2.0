@@ -92,10 +92,10 @@
 		span_notice("The lips on my cock pull away."))
 
 /**
- * RIDING: THE HOLDER'S HOLE ON THE WEARER'S COCK
+ * FUCKING YOURSELF WITH IT: THE HOLDER WORKS THE WEARER'S COCK INTO THEIR OWN HOLE
  */
-/datum/sex_action/portal/ride
-	name = "Portal: ride cock (cunt)"
+/datum/sex_action/portal/fuck_self
+	name = "Portal: fuck yourself (cunt)"
 	stamina_cost = 1.0
 	finishes_on_wearer_climax = FALSE
 	allow_self = FALSE // same act as fucking your own hole through the portal
@@ -104,26 +104,26 @@
 	target_sex_part = SEX_PART_COCK
 	target_needs_functional = TRUE
 	knot_on_finish = TRUE
-	holder_vague_text = "sinks down onto a pulsing portal light."
+	holder_vague_text = "works a pulsing portal light between their legs."
 	twitch_text = "jolts, hips jerking up into something unseen."
 	var/hole_word = "cunt"
 
-/datum/sex_action/portal/ride/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/portal/fuck_self/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
-		span_warning("I sink my [hole_word] down onto their cock through the portal."), \
-		span_love("Something slick sinks down onto my cock through the portal!"))
+		span_warning("I work the cock in the portal into my [hole_word]."), \
+		span_love("Something slick swallows my cock through the portal!"))
 	portal_holder_vague(user, target)
 	playsound_erp(user, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, extrarange = 0, travel = SOUND_TRAVEL_LEAKING)
 
-/datum/sex_action/portal/ride/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/portal/fuck_self/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!user.sexcon.do_knot_action_as_bottom)
 		portal_action_message(user, target, \
-			"I %FORCE% ride their cock with my [hole_word] through the portal.", \
-			"Someone %FORCE% rides my cock through the portal.")
+			"I %FORCE% fuck my [hole_word] with the cock in the portal.", \
+			"Someone %FORCE% fucks themselves on my cock through the portal.")
 	else
 		portal_action_message(user, target, \
-			"I %FORCE% knot-ride their cock with my [hole_word] through the portal.", \
-			"Someone %FORCE% knot-rides my cock through the portal.")
+			"I %FORCE% fuck my [hole_word] with the knotted cock in the portal.", \
+			"Someone %FORCE% fucks themselves on my knot through the portal.")
 	user.sexcon.intercourse_noise(user)
 
 	var/obj/item/organ/penis/their_cock = target.getorganslot(ORGAN_SLOT_PENIS)
@@ -146,19 +146,19 @@
 	user.sexcon.handle_passive_ejaculation()
 	portal_twitch(user, target)
 
-/datum/sex_action/portal/ride/proc/try_portal_impregnate(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/portal/fuck_self/proc/try_portal_impregnate(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	target.try_impregnate(user)
 
-/datum/sex_action/portal/ride/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/portal/fuck_self/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	portal_tell(user, target, \
-		span_notice("I lift myself off their cock and away from the portal."), \
+		span_notice("I ease the cock in the portal out of my [hole_word]."), \
 		span_notice("The slick warmth slides off my cock."))
 
-/datum/sex_action/portal/ride/anal
-	name = "Portal: ride cock (ass)"
+/datum/sex_action/portal/fuck_self/anal
+	name = "Portal: fuck yourself (ass)"
 	user_sex_part = SEX_PART_ANUS
 	hole_word = "ass"
 
-/datum/sex_action/portal/ride/anal/try_portal_impregnate(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/portal/fuck_self/anal/try_portal_impregnate(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(HAS_TRAIT(user, TRAIT_BAOTHA_FERTILITY_BOON) && !user.getorganslot(ORGAN_SLOT_VAGINA))
 		target.try_impregnate(user)
