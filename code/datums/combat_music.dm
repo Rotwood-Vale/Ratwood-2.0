@@ -706,3 +706,17 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	credits = "Studio EIM - Canto VII Boss 3 Battle Theme"
 	shortname = "Fallen Knight"
 	musicpath = list('sound/music/cmode/antag/combat_disgraced.ogg')
+
+/datum/combat_music/yohei
+	name = "Yohei"
+	desc = "Violence and greed, feeding into one another. Perpetuate the cycle."
+	shortname = "Yohei"
+	credits = "Metal Gear Rising Revengeance - The Only Thing I Know For Real (Acoustic + Demo)"
+	musicpath = list('sound/music/combat_yohei.ogg')
+
+/datum/combat_music/heishi
+	name = "Heishi"
+	desc = "Blades cross, sparks fly."
+	shortname = "Heishi"
+	credits = "Rapid As Wildfires - Yu-peng Chen"
+	musicpath = list('sound/music/combat_heishi.ogg')
