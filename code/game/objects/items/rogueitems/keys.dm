@@ -483,6 +483,12 @@
 	icon_state = "brownkey"
 	lockid = "paintervault"
 
+/obj/item/roguekey/painterleader
+	name = "painter's leader key"
+	desc = "This key is used to open the Painter's room."
+	icon_state = "cheesekey"
+	lockid = "painterleader"
+
 /obj/item/roguekey/priest
 	name = "Bishop's key"
 	desc = "This is the master key of the church."
