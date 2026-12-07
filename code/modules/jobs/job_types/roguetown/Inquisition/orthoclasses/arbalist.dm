@@ -88,7 +88,7 @@
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/psydonic_sacrosanctity)//To get your blood back, m'lord.
 		if("Fusilier")
 			ADD_TRAIT(H, TRAIT_FUSILIER, TRAIT_GENERIC)
-			H.adjust_skillrank(/datum/skill/combat/crossbows, -1, TRUE)
+			H.adjust_skillrank(/datum/skill/combat/crossbows, -SKILL_LEVEL_NOVICE, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_MASTER, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)// To parry with the Rifle
 			H.equip_to_slot_or_del(new /obj/item/storage/belt/rogue/leather/entropy_sphere_belt, SLOT_BELT, TRUE) // stakes < concept of entropy

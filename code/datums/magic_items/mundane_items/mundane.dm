@@ -41,7 +41,7 @@
 	if(active_item)
 		active_item = FALSE
 		if (!max_skill)
-			user.adjust_skillrank(/datum/skill/labor/mining, -1, TRUE) //stripping them a level since they weren't max
+			user.adjust_skillrank(/datum/skill/labor/mining, -SKILL_LEVEL_NOVICE, TRUE) //stripping them a level since they weren't max
 		user.change_stat(STATKEY_WIL, -1)
 		to_chat(user, span_notice("I feel mundane once more"))
 

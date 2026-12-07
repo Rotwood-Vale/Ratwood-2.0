@@ -529,9 +529,9 @@
 	character.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
 	character.adjust_skillrank(/datum/skill/combat/swords, 2, TRUE)
 	character.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
-	character.adjust_skillrank(/datum/skill/misc/reading, -2, TRUE)
-	character.adjust_skillrank(/datum/skill/misc/sneaking, -2, TRUE)
-	character.adjust_skillrank(/datum/skill/misc/stealing, -2, TRUE)
+	character.adjust_skillrank(/datum/skill/misc/reading, -SKILL_LEVEL_APPRENTICE, TRUE)
+	character.adjust_skillrank(/datum/skill/misc/sneaking, -SKILL_LEVEL_APPRENTICE, TRUE)
+	character.adjust_skillrank(/datum/skill/misc/stealing, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 /datum/special_trait/vengantbum
 	name = "Vengant Bum"

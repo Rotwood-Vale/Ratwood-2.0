@@ -282,7 +282,7 @@
 			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/eora(H), TRUE)
 			H.put_in_hands(new /obj/item/rogueweapon/sword/short(H), TRUE)
 			H.adjust_skillrank(/datum/skill/combat/bows, 2, TRUE) //Expert bow, Journeyman otherwise
-			H.adjust_skillrank(/datum/skill/combat/wrestling, -1, TRUE)//Haha... no.
+			H.adjust_skillrank(/datum/skill/combat/wrestling, -SKILL_LEVEL_NOVICE, TRUE)//Haha... no.
 			H.change_stat(STATKEY_SPD, 1)
 			H.change_stat(STATKEY_PER, 2)
 			H.change_stat(STATKEY_STR, -1)
@@ -294,7 +294,7 @@
 			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/eora(H), TRUE)
 			H.put_in_hands(new /obj/item/rogueweapon/sword/short(H), TRUE)
 			H.adjust_skillrank(/datum/skill/combat/bows, 2, TRUE) //Expert bow, Journeyman otherwise
-			H.adjust_skillrank(/datum/skill/combat/wrestling, -1, TRUE)//Haha... no.
+			H.adjust_skillrank(/datum/skill/combat/wrestling, -SKILL_LEVEL_NOVICE, TRUE)//Haha... no.
 			H.change_stat(STATKEY_SPD, 1)
 			H.change_stat(STATKEY_PER, 2)
 			H.change_stat(STATKEY_STR, -1)
@@ -318,10 +318,10 @@
 			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow(H), TRUE)
 			H.put_in_hands(new /obj/item/rogueweapon/sword/short(H), TRUE)
 			H.adjust_skillrank(/datum/skill/combat/crossbows, 2, TRUE) //Expert Crossbow, but Journeyman Swords and Apprentice-level combat skills elsewhere.
-			H.adjust_skillrank(/datum/skill/combat/maces, -1, TRUE)
-			H.adjust_skillrank(/datum/skill/combat/axes, -1, TRUE)
-			H.adjust_skillrank(/datum/skill/combat/whipsflails, -1, TRUE)
-			H.adjust_skillrank(/datum/skill/combat/wrestling, -1, TRUE)//Haha... no.
+			H.adjust_skillrank(/datum/skill/combat/maces, -SKILL_LEVEL_NOVICE, TRUE)
+			H.adjust_skillrank(/datum/skill/combat/axes, -SKILL_LEVEL_NOVICE, TRUE)
+			H.adjust_skillrank(/datum/skill/combat/whipsflails, -SKILL_LEVEL_NOVICE, TRUE)
+			H.adjust_skillrank(/datum/skill/combat/wrestling, -SKILL_LEVEL_NOVICE, TRUE)//Haha... no.
 
 //Helmets. This BLOWS with how it checks, but I'm lazy and it works.
 //TODO: Remove this for a universal helmet select, once we have sprites for the others.

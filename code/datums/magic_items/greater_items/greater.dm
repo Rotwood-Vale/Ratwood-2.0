@@ -198,23 +198,23 @@
 		//correct bows
 		if (!legendbow)
 			if (masterbow)
-				user.adjust_skillrank(/datum/skill/combat/bows -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/bows, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//correct crossbows
 		if (!legendcrossbow)
 			if (mastercrossbow)
-				user.adjust_skillrank(/datum/skill/combat/crossbows -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/crossbows, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//correct slings
 		if (!legendsling)
 			if (mastersling)
-				user.adjust_skillrank(/datum/skill/combat/slings -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/slings, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		to_chat(user, span_notice("I feel mundane once more"))
 

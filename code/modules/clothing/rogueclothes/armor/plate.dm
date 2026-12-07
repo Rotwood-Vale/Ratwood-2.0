@@ -148,7 +148,7 @@
 			if(user.get_skill_level(/datum/skill/magic/arcane))
 				var/mob/living/carbon/human/H = user
 				if(!legendaryarcane)
-					H.adjust_skillrank(/datum/skill/magic/arcane, -1, TRUE)
+					H.adjust_skillrank(/datum/skill/magic/arcane, -SKILL_LEVEL_NOVICE, TRUE)
 				if(H.get_item_by_slot(SLOT_ARMOR) == src)
 					to_chat(H, span_notice("Gone is the arcane magicks enhancing thine abilities..."))
 					H.change_stat("intelligence", -3)
@@ -160,7 +160,7 @@
 			if(user.get_skill_level(/datum/skill/misc/athletics))
 				var/mob/living/carbon/human/H = user
 				if(!legendaryathletics)
-					H.adjust_skillrank(/datum/skill/misc/athletics, -1, TRUE)
+					H.adjust_skillrank(/datum/skill/misc/athletics, -SKILL_LEVEL_NOVICE, TRUE)
 				if(H.get_item_by_slot(SLOT_ARMOR) == src)
 					to_chat(H, span_notice("Gone is the strength enhancing thine abilities..."))
 					user.change_stat("strength", -2)
