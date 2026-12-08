@@ -3,17 +3,18 @@
 	total_positions = 3
 	spawn_positions = 0
 	job_reopens_slots_on_death = TRUE
-	same_job_respawn_delay = 30 MINUTES // 
+	same_job_respawn_delay = 30 MINUTES
 	allowed_races = RACES_ALL_KINDS
 	allowed_sexes = list(MALE, FEMALE)
-	min_pq = 0 //be a retard
+	min_pq = 0
 	can_random = FALSE
 	antag_job = TRUE
+	no_virtue = TRUE
 	announce_latejoin = FALSE
 	give_bank_account = FALSE
 	show_in_credits = FALSE
 
-	job_traits = list(TRAIT_OUTLANDER, TRAIT_LONGSTRIDER, TRAIT_BOGBOUND, TRAIT_DUSTABLE)
+	job_traits = list(TRAIT_OUTLANDER, TRAIT_LONGSTRIDER, TRAIT_BOGBOUND)
 	outfit = /datum/outfit/job/roguetown/bog_goblin
 
 	tutorial = "You are a filthy, vicious goblin of the Rockhill bog. Little more than a feral beast, driven by hunger, greed and bloodlust. Ambush the weak, butcher trespassers, rob their corpses and drag your spoils back into the mire. Alone, you are vermin. Together, you are a menace. The bog is your home. Everything beyond it is prey. Apes. Together. Strong."
@@ -24,11 +25,6 @@
 		return
 
 	var/mob/living/carbon/human/H = L
-
-	ADD_TRAIT(H, TRAIT_OUTLANDER, TRAIT_GENERIC)
-	ADD_TRAIT(H, TRAIT_LONGSTRIDER, TRAIT_GENERIC)
-	ADD_TRAIT(H, TRAIT_BOGBOUND, TRAIT_GENERIC)
-	ADD_TRAIT(H, TRAIT_DUSTABLE, TRAIT_GENERIC)
 
 	H.job = title
 
@@ -55,8 +51,12 @@
 	H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_APPRENTICE, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_APPRENTICE, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_APPRENTICE, TRUE)
-	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_NOVICE, TRUE)
-	H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_NOVICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/misc/sneaking, SKILL_LEVEL_EXPERT, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/misc/climbing, SKILL_LEVEL_EXPERT, TRUE)
 	H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
@@ -78,10 +78,13 @@
 			V.Insert(H)
 
 	H.faction = list("orcs", "undead", "wolfs", "spiders", "trolls", "crabs", "bears", "boars", "rats", "beetles", "ifrit", "mimic", "zombie")
+
 	H.remove_all_languages()
 	H.grant_language(/datum/language/orcish)
+
 	var/datum/language_holder/language_holder = H.get_language_holder()
 	language_holder.selected_default_language = /datum/language/orcish
+
 	H.mind?.AddSpell(new /datum/action/cooldown/spell/bog_fury)
 
 /datum/outfit/job/roguetown/bog_goblin
@@ -143,3 +146,32 @@
 		return FALSE
 	H.apply_status_effect(/datum/status_effect/buff/bogfury)
 	return TRUE
+
+//their death element i suppose fdor some reasons the nice game not makes the slot empty if nice guy dies
+
+/datum/element/bog_death
+	element_flags = ELEMENT_DETACH_ON_HOST_DESTROY
+
+/datum/element/bog_death/Attach(datum/target)
+	. = ..()
+	if(!isliving(target))
+		return ELEMENT_INCOMPATIBLE
+	RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+
+/datum/element/bog_death/Detach(datum/source, ...)
+	. = ..()
+	UnregisterSignal(source, COMSIG_LIVING_DEATH)
+
+/datum/element/bog_death/proc/on_death(mob/living/source, gibbed)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, COMSIG_LIVING_DEATH)
+	if(!gibbed)
+		addtimer(CALLBACK(src, PROC_REF(turn_to_ash), source), 1 SECONDS)
+
+/datum/element/bog_death/proc/turn_to_ash(mob/living/source)
+	if(QDELETED(source) || source.stat != DEAD)
+		return
+
+	source.ghostize(FALSE, TRUE)
+	source.visible_message(span_warning("[source] crumbles into ash!"))
+	source.dust(TRUE, TRUE)
