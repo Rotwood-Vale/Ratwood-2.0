@@ -50,7 +50,7 @@
 	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/renegade
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
 	backl = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather/black
+	belt = /obj/item/storage/belt/rogue/leather/magical_pistols
 	gloves = /obj/item/clothing/gloves/roguetown/angle
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
