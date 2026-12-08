@@ -16,14 +16,12 @@
 	qdel(GetComponent(/datum/component/vampirism/thinblood))
 
 /datum/component/vampirism/thinblood
-	vitae_fed = THINBLOOD_VITAE_FED
-	vitae_hungry = THINBLOOD_VITAE_HUNGRY
-	vitae_starving = THINBLOOD_VITAE_STARVING
 	vitae_drain = THINBLOOD_VITAE_DRAIN
 	vitae_per_blood_tick = THINBLOOD_VITAE_PER_BLOOD_TICK
 	can_frenzy = FALSE
 	endless_blood = FALSE
 	bloodheal_type = /datum/coven/bloodheal/thinblood
+	var/blood_skill_granted = 0
 
 /datum/component/vampirism/thinblood/Initialize(generation = GENERATION_THINBLOOD, list/traits = THINBLOOD_TRAITS)
 	return ..()
@@ -37,6 +35,8 @@
 	thinblood.AddComponent(/datum/component/vampire_disguise/thinblood, 0, THINBLOOD_DISGUISE_VITAE)
 	thinblood.AddComponent(/datum/component/vitae_blood, THINBLOOD_VITAE_PER_BLOOD_LOST)
 	thinblood.set_bloodpool(THINBLOOD_START_VITAE)
+	blood_skill_granted = max(0, SKILL_LEVEL_APPRENTICE - thinblood.get_skill_level(/datum/skill/magic/blood))
+	thinblood.adjust_skillrank_up_to(/datum/skill/magic/blood, SKILL_LEVEL_APPRENTICE, TRUE)
 	to_chat(thinblood, span_bloody("My thin blood stirs. I must drink of the living, shun the sun and silver, and find a coffin to rest in."))
 
 /datum/component/vampirism/thinblood/UnregisterFromParent()
@@ -46,6 +46,8 @@
 		thinblood.remove_status_effect(/datum/status_effect/debuff/vitae_starved)
 		qdel(thinblood.GetComponent(/datum/component/vitae_blood))
 		thinblood.remove_vampire_weaknesses()
+		if(blood_skill_granted)
+			thinblood.adjust_skillrank(/datum/skill/magic/blood, -blood_skill_granted, TRUE)
 	return ..()
 
 /// True vampires know thin blood when they see it, disguise or not
@@ -58,7 +60,6 @@
 	examine_list += span_boldnotice("A thinblood. The Curse runs too weak in [thinblood.p_them()] to sire spawn, though [thinblood.p_they()] could yet be sired in full.")
 
 /datum/component/vampirism/thinblood/handle_thirst(mob/living/carbon/human/vampire)
-	. = ..()
 	if(vampire.get_bloodpool() > 0)
 		vampire.remove_status_effect(/datum/status_effect/debuff/vitae_starved)
 	else if(!vampire.has_status_effect(/datum/status_effect/debuff/vitae_starved))

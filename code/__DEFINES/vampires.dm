@@ -74,6 +74,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 	TRAIT_STRONGBITE,\
 	TRAIT_VAMPBITE,\
 	TRAIT_NOHUNGER,\
+	TRAIT_NOBREATH,\
 	TRAIT_NOSLEEP,\
 	TRAIT_VAMP_DREAMS,\
 	TRAIT_SILVER_WEAK,\
@@ -86,12 +87,9 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 #define VAMPIRISM_FOOD_VITAE_LOSS 50
 
 /// Vitae cap of the thinblooded
-#define THINBLOOD_MAX_VITAE 500
-#define THINBLOOD_START_VITAE 250
-#define THINBLOOD_VITAE_FED 250
-#define THINBLOOD_VITAE_HUNGRY 125
-#define THINBLOOD_VITAE_STARVING 50
-/// Vitae lost every life tick, empties a full bar in roughly an hour
+#define THINBLOOD_MAX_VITAE 1000
+#define THINBLOOD_START_VITAE 500
+/// Vitae lost every life tick
 #define THINBLOOD_VITAE_DRAIN 0.1
 /// Vitae per sip from the living, multiplied by CLIENT_VITAE_MULTIPLIER for anyone with a mind
 #define THINBLOOD_VITAE_PER_SIP 30
@@ -104,7 +102,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 /// The mortal guise fails below this, and the sun burns through it below twice this
 #define THINBLOOD_DISGUISE_VITAE 50
 #define THINBLOOD_SUN_DAMAGE 5
-#define THINBLOOD_SUN_DRAIN 2
+#define THINBLOOD_SUN_DRAIN 0.5
 
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 	"Thin Blood",
