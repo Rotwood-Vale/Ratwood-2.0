@@ -613,8 +613,6 @@ GLOBAL_LIST_EMPTY(species_list)
 	if(set_original_dir)
 		AM.setDir(originaldir)
 
-// Ratwood has no tiered arcyne traits, so this approximates Azure's spell tiers.
-// 0 = no arcyne ability, 1 = some arcane skill, 2+ = trained mage (TRAIT_ARCYNE), rising with arcane skill.
 /proc/get_user_spell_tier(mob/living/target)
 	if(!istype(target))
 		return 0
