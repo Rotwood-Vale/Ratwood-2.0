@@ -8,7 +8,7 @@
 	allowed_races = RACES_NO_CONSTRUCT //Same as Inquisitor's.
 	outfit = /datum/outfit/job/roguetown/wretch/renegade
 	subclass_languages = list(/datum/language/otavan)
-	cmode_music = 'sound/music/inquisitorcombat.ogg'
+	cmode_music = 'combat_renegade.ogg'
 	class_select_category = CLASS_CAT_RANGER
 	category_tags = list(CTAG_WRETCH)
 	traits_applied = list(TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT) //GRIT + FUSILIER lets them channel the runelock.
