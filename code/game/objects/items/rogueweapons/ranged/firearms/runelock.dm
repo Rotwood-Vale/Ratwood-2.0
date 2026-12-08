@@ -403,8 +403,8 @@
 	desc = "A small spectral weapon, conjured by particularly advanced magic. Weaker than a real pistol, but just as intimidating."
 	mag_type = /obj/item/ammo_box/magazine/internal/shot/twilight_runelock/spectral
 	damfactor = 0.5
-
-/obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral/Initialize()
+	
+/obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral/Initialize(mapload)
 	. = ..()
 	cocked = TRUE
 	update_icon()
