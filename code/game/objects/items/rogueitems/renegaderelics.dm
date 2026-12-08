@@ -60,7 +60,7 @@
 		. += span_danger("The tear is silent, the dreams it once contained are now one with oblivion. I can use lux to reinvigorate it.")
 
 /obj/item/renegade_relics/life_crystal/Initialize(mapload)
-	..()
+	. = ..()
 	set_light(2, 2, 1, l_color = "#0D7BD7")
 
 /obj/item/renegade_relics/life_crystal/proc/recharge(obj/item/reagent_containers/lux/L, mob/user)
