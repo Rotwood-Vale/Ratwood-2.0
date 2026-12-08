@@ -102,7 +102,7 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 /// The mortal guise fails below this, and the sun burns through it below twice this
 #define THINBLOOD_DISGUISE_VITAE 50
 #define THINBLOOD_SUN_DAMAGE 5
-#define THINBLOOD_SUN_DRAIN 0.5
+#define THINBLOOD_SUN_DRAIN 1
 
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 	"Thin Blood",
