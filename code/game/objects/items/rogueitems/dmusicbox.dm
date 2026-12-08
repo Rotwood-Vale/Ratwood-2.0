@@ -168,3 +168,12 @@ GLOBAL_VAR_INIT(musicboxes_last_play, 0) //last time of the last played track, t
 			user.log_message("stopped jukebox song: [curfile]", LOG_GAME)
 	update_icon()
 
+/obj/item/dmusicbox/compact
+	name = "compact dwarven music box"
+	desc = "A travelling model of the dwarven music box, small enough to hang from a belt. It is essential that the deepest caves be tuned to the right frequency of vibrations."
+	w_class = WEIGHT_CLASS_SMALL
+	slot_flags = ITEM_SLOT_HIP
+	twohands_required = FALSE
+	force = 5
+	throwforce = 5
+	throw_range = 4

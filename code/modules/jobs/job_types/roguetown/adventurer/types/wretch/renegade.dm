@@ -79,6 +79,7 @@
 				var/relic_choice = input(H, "Choose your relic.", "[relic_count] CHOICES REMAIN") as anything in relics
 				switch(relic_choice)
 					if("Matrimony (Rapier)")
+						ADD_TRAIT(H, TRAIT_RENEGADE, TRAIT_GENERIC)	
 						new /obj/item/rogueweapon/sword/rapier/renegade(TU)
 						new /obj/item/rogueweapon/scabbard/sword(TU)
 						relics -= "Matrimony (Rapier)"
@@ -113,6 +114,6 @@
 						relics -= "Drow Screaming Bell"
 						relic_count--
 					if("PSYDON's Music Box (Replica)") // Highly valuable relic for TRUE WARRIORS OF PSYDON.
-						new /obj/item/dmusicbox(TU)
+						new /obj/item/dmusicbox/compact(TU)
 						relics -= "PSYDON's Music Box (Replica)"
 						relic_count--

@@ -157,27 +157,43 @@
 //Infinite Brace of Pistols (magical_pistols) - UNLIMITED GUN WORKS. Lets the wearer conjure weak pistols. Only one pistol may exist at any given moment. The only relic that the Renegade gets for free.
 /obj/item/storage/belt/rogue/leather/magical_pistols
 	name = "infinite brace of pistols"
-	desc = "A magical brace that conjures arcyne pistols on demand, albeit only one may exist at a time. The pistol fire concentrated magical energy, which is weaker than real lead."
-	icon_state = "magical_pistols"
-	item_state = "magical_pistols"
+	desc = "A magical brace that conjures spectral runelock pistols on demand, albeit only one may exist at a time. The pistol fires concentrated magical energy, which is weaker than real lead."
+	icon_state = "bandoliertogether"
+	item_state = "bandoliertogether"
 	strip_delay = 30
 	sewrepair = TRUE
 	component_type = /datum/component/storage/concrete/roguetown/belt/knife_belt // 1x3 space
 	var/last_use_time = 0
-	var/use_cooldown = 300 // 15 seconds, since it's a bit stronger but much slower arcyne bolt (4s CD).
-	var/obj/item/rogueweapon/conjured_gun = null
+	var/use_cooldown = 300 // 30 seconds
+	var/obj/item/gun/ballistic/revolver/rune/twilight_runelock/conjured_gun = null
+	var/icon_state_ready = "bandoliertogether" // pistols in the belt
+	var/icon_state_empty = "bandolier" // pistols gone, on cooldown
+
+/obj/item/storage/belt/rogue/leather/magical_pistols/proc/is_ready()
+	return (world.time - last_use_time >= use_cooldown)
+
+/obj/item/storage/belt/rogue/leather/magical_pistols/proc/refresh_belt_icon()
+	if(QDELETED(src))
+		return
+	var/new_state = is_ready() ? icon_state_ready : icon_state_empty
+	icon_state = new_state
+	item_state = new_state
+	if(isliving(loc))
+		var/mob/living/L = loc
+		L.regenerate_clothes()
 
 /obj/item/storage/belt/rogue/leather/magical_pistols/attack_right(mob/user)
-	if(world.time - src.last_use_time < src.use_cooldown)
+	if(!is_ready())
 		to_chat(user, span_warning("The belt isn't ready to conjure another pistol!"))
 		return FALSE
-	else
-		src.last_use_time = world.time
-		if(src.conjured_gun)
-			qdel(src.conjured_gun)
-		var/obj/item/rogueweapon/R = new /obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral(user.drop_location())
-		if(!QDELETED(R))
-			R.AddComponent(/datum/component/conjured_item)
-		user.put_in_hands(R)
-		src.conjured_gun = R
-		return TRUE
+	last_use_time = world.time
+	if(conjured_gun)
+		qdel(conjured_gun)
+	var/obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral/R = new(user.drop_location())
+	if(!QDELETED(R))
+		R.AddComponent(/datum/component/conjured_item)
+	user.put_in_hands(R)
+	conjured_gun = R
+	refresh_belt_icon() // pistols leave the belt
+	addtimer(CALLBACK(src, PROC_REF(refresh_belt_icon)), use_cooldown) // pistols return when the cooldown ends
+	return TRUE

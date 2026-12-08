@@ -1866,6 +1866,10 @@
 	wdefense = 8
 	smeltresult = /obj/item/ingot/aaslag // You ruined it!
 
+/obj/item/rogueweapon/sword/rapier/renegade/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_RENEGADE, "SWORD")
+
 /obj/item/rogueweapon/sword/rapier/lord
 	name = "sword of the Mad Duke"
 	desc = "A royal heirloom whose spiraling basket hilt is inlaid with fine cut gems. It bears the burnish of \
