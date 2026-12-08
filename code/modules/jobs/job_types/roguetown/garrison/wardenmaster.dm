@@ -39,7 +39,6 @@
 	belt = /obj/item/storage/belt/rogue/leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	backr = /obj/item/storage/backpack/rogue/satchel
-	beltl = /obj/item/rogueweapon/stoneaxe/woodcut/wardenpick
 	id = /obj/item/scomstone/garrison
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/warden_machete = 1,
@@ -110,6 +109,8 @@
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		var/armor = list("Light Armor", "Medium Armor")
 		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMS") as anything in armor
+		var/sidearm = list(("Seax"), ("Steel Shortsword"), ("Warden Axe"))
+		var/sidearm_choice = input(H, "Choose your sidearm.", "TAKE UP ARMS") as anything in sidearm
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Oath(Greataxe)")
@@ -139,6 +140,16 @@
 				wrists = /obj/item/clothing/wrists/roguetown/splintarms
 				gloves = /obj/item/clothing/gloves/roguetown/chain
 				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+
+		switch(sidearm_choice)
+			if("Seax")
+				beltl = /obj/item/rogueweapon/huntingknife/combat
+			if("Steel Shortsword")
+				beltl = /obj/item/rogueweapon/sword/short
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 3, TRUE)
+			if("Warden Axe")
+				beltl = /obj/item/rogueweapon/stoneaxe/woodcut/wardenpick
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 3, TRUE)
 
 /datum/advclass/wardenmaster/huntmaster
 	name = "Huntmaster"
@@ -182,6 +193,8 @@
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		var/armor = list("Light Armor", "Medium Armor")
 		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMS") as anything in armor
+		var/sidearm = list(("Seax"), ("Steel Shortsword"), ("Warden Axe"))
+		var/sidearm_choice = input(H, "Choose your sidearm.", "TAKE UP ARMS") as anything in sidearm
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Longbow")
@@ -206,7 +219,17 @@
 				pants = /obj/item/clothing/under/roguetown/chainlegs
 				wrists = /obj/item/clothing/wrists/roguetown/splintarms
 				gloves = /obj/item/clothing/gloves/roguetown/chain
-				ADD_TRAIT(H,TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+
+		switch(sidearm_choice)
+			if("Seax")
+				beltl = /obj/item/rogueweapon/huntingknife/combat
+			if("Steel Shortsword")
+				beltl = /obj/item/rogueweapon/sword/short
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 3, TRUE)
+			if("Warden Axe")
+				beltl = /obj/item/rogueweapon/stoneaxe/woodcut/wardenpick
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 3, TRUE)
 
 /datum/outfit/job/roguetown/wardenmaster/pre_equip(mob/living/carbon/human/H)
 	..()
