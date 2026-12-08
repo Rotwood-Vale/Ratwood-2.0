@@ -397,3 +397,18 @@
 		/datum/intent/sword/thrust/rapier/lunge,
 		/datum/intent/sword/strike/bash/mordhau/smash,
 	)
+
+/obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral
+	name = "spectral runelock pistol"
+	desc = "A small spectral weapon, conjured by particularly advanced magic. Weaker than a real pistol, but just as intimidating."
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/twilight_runelock/spectral
+	damfactor = 0.5
+
+/obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral/Initialize()
+	. = ..()
+	cocked = TRUE
+	update_icon()
+
+/obj/item/ammo_box/magazine/internal/shot/twilight_runelock/spectral
+	name = "spectral runelock internal magazine"
+	start_empty = FALSE

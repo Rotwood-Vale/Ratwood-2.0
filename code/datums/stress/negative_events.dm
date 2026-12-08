@@ -553,6 +553,11 @@
 	desc = span_boldred("The proof of my oath! It's been stolen!")
 	timer = INFINITY
 
+/datum/stressevent/drowbell
+	timer = 3 MINUTES
+	stressadd = 10
+	desc = span_boldred("I have heard something horrible!")
+
 // this generally only happens if you're below 10 FOR, this is a little nudge to work on your luck stat
 /datum/stressevent/xylixian_pity
 	timer = 5 MINUTES
