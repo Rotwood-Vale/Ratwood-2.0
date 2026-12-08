@@ -1485,9 +1485,9 @@ Inquisitorial armory down here
 	resistance_flags = FIRE_PROOF
 	max_integrity = 100
 	always_destroy = TRUE
-	var/last_use_time = -300 // ready right after spawn
-	var/use_cooldown = 300 // 30 seconds
-	var/unlock_time = 15 SECONDS
+	var/last_use_time = -151
+	var/use_cooldown = 150 // 15 seconds
+	var/unlock_time = 5 SECONDS
 	var/in_use = FALSE
 
 /obj/item/skeleton_key/proc/try_unlock(atom/target, mob/user)
