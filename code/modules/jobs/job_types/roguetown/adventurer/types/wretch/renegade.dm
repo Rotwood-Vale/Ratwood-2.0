@@ -11,7 +11,7 @@
 	cmode_music = 'sound/music/combat_renegade.ogg'
 	class_select_category = CLASS_CAT_RANGER
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_RENEGADE, TRAIT_PSYDONIAN_GRIT, TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT) //GRIT SO THEY DO NOT GET SET ABLAZE
+	traits_applied = list(TRAIT_RENEGADE, TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT)
 	maximum_possible_slots = 1 //Snowflake class with guns and some unusual items.
 	subclass_stats = list(
 		STATKEY_PER = 3,

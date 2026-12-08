@@ -163,7 +163,7 @@
 	strip_delay = 30
 	sewrepair = TRUE
 	component_type = /datum/component/storage/concrete/roguetown/belt/knife_belt // 1x3 space
-	var/last_use_time = 0
+	var/last_use_time = -300 // ready right after spawn
 	var/use_cooldown = 300 // 30 seconds
 	var/obj/item/gun/ballistic/revolver/rune/twilight_runelock/conjured_gun = null
 	var/icon_state_ready = "bandoliertogether" // pistols in the belt
@@ -183,6 +183,9 @@
 		L.regenerate_clothes()
 
 /obj/item/storage/belt/rogue/leather/magical_pistols/attack_right(mob/user)
+	if(!HAS_TRAIT(user, TRAIT_RENEGADE))
+		to_chat(user, span_warning("The brace does not answer my call."))
+		return FALSE
 	if(!is_ready())
 		to_chat(user, span_warning("The belt isn't ready to conjure another pistol!"))
 		return FALSE
@@ -197,7 +200,3 @@
 	refresh_belt_icon() // pistols leave the belt
 	addtimer(CALLBACK(src, PROC_REF(refresh_belt_icon)), use_cooldown) // pistols return when the cooldown ends
 	return TRUE
-
-/obj/item/storage/belt/rogue/leather/magical_pistols/Initialize(mapload)
-	. = ..()
-	AddComponent(/datum/component/cursed_item, TRAIT_RENEGADE, "BELT")

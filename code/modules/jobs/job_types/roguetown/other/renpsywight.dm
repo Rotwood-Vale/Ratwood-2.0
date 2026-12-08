@@ -1,3 +1,10 @@
+//Renegade's Psydonic Wight minion
+/datum/job/roguetown/renpsywight
+	title = "Psydonic Wight"
+	advclass_cat_rolls = list(CTAG_PSYWIGHT = 2)
+	tutorial = "You died a long time ago, cared for by PSYDON until your last breathe. Now you return to the mortal realm to fulfill HIS last will."
+	outfit = /datum/outfit/job/roguetown/renpsywight
+
 /datum/outfit/job/roguetown/renpsywight
 	head = /obj/item/clothing/head/roguetown/helmet/heavy/psysallet/ceruleansallet
 	mask = /obj/item/clothing/mask/rogue/facemask
@@ -16,10 +23,19 @@
 	gloves = /obj/item/clothing/gloves/roguetown/chain/iron
 	id = /obj/item/clothing/neck/roguetown/psicross
 
+/datum/advclass/job/roguetown/renpsywight/crusader
+	name = "Wight Crusader"
+	tutorial = "When ZIZO and PSYDON met in battle, you were far away from them, wielding your blade and shield against the Dark Lady's legions. You died. \
+	Yet your duty continues on..."
+	outfit = /datum/outfit/job/roguetown/renpsywight/crusader
+	category_tags = list(CTAG_PSYWIGHT)
+
 /datum/outfit/job/roguetown/renpsywight/crusader/pre_equip(mob/living/carbon/human/H)
 	H.set_patron(/datum/patron/old_god)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1)
+	H.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydon/enduring_blast)
+	H.mind.AddSpell(new /datum/action/cooldown/spell/mending/lesser)
 	H.STASTR = 10
 	H.STASPD = 10
 	H.STACON = 12
