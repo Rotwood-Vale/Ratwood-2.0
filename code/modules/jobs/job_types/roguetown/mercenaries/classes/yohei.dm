@@ -84,7 +84,7 @@
 		if ("Longbow")
 			H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
-			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/yumi)
+			H.put_in_hands(new /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/daikyu)
 			H.equip_to_slot_or_del(new /obj/item/quiver/arrows, SLOT_BELT_L, TRUE)
 		if ("Quarterstaff")
 			H.adjust_skillrank_up_to(/datum/skill/combat/staves, SKILL_LEVEL_EXPERT, TRUE)
@@ -322,8 +322,8 @@
 	icon_state = "kazengunkitsune"
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/hankyu
-	name = "hankyu bow"
-	desc = "A smaller version of the asymmetrical bow named Yumi. It must be shot overhead, and it is perfect for horseback use."
+	name = "hankyu"
+	desc = "A smaller version of the asymmetrical bow named Daikyu. It must be shot overhead, and it is perfect for horseback use."
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "hankyu_bow"
 
@@ -420,8 +420,8 @@
 	gripped_intents = list(/datum/intent/spear/thrust, /datum/intent/spear/cut/naginata, /datum/intent/rend/reach/partizan)
 	wdefense = 7
 
-/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/yumi
-	name = "yumi bow"
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/daikyu
+	name = "daikyu"
 	desc = "The asymmetrical and elegant relic from Kazengun, hard-hitting and powerful, bringing fear to orcish hordes and demons on a whim."
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "yumi_bow"

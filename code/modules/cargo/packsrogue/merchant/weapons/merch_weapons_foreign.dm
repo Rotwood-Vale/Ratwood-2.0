@@ -74,10 +74,10 @@
 	cost = 140
 	contains = list(/obj/item/rogueweapon/spear/boar/kazengun)
 
-/datum/supply_pack/rogue/merc_weapons/yumibow	
-	name = "Yumi Bow"
+/datum/supply_pack/rogue/merc_weapons/daikyubow	
+	name = "Daikyu Bow"
 	cost = 100
-	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/yumi)
+	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/daikyu)
 
 /datum/supply_pack/rogue/merc_weapons/hankyu
 	name = "Hankyu Bow"
