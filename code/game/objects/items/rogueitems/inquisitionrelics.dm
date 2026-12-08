@@ -1485,8 +1485,8 @@ Inquisitorial armory down here
 	resistance_flags = FIRE_PROOF
 	max_integrity = 100
 	always_destroy = TRUE
-	var/last_use_time = -151
-	var/use_cooldown = 150 // 15 seconds
+	var/last_use_time = -15 SECONDS
+	var/use_cooldown = 15 SECONDS
 	var/unlock_time = 5 SECONDS
 	var/in_use = FALSE
 
