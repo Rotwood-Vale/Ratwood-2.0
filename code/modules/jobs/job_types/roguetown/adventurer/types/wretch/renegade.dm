@@ -43,7 +43,7 @@
 /datum/outfit/job/roguetown/wretch/renegade/pre_equip(mob/living/carbon/human/H)
 	H.set_patron(/datum/patron/old_god)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
-	C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Piss-weak Devotion, just for ENDURE miracle and TRAIT_PSYDONITE.
+	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Piss-weak Devotion, just for ENDURE miracle and TRAIT_PSYDONITE.
 	head = /obj/item/clothing/head/roguetown/helmet/leather/advanced/renegadetricorn // Hardened leather helmet reskin.
 	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/renegade
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
