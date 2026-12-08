@@ -27,8 +27,10 @@
 
 	COOLDOWN_DECLARE(shield_bang)
 
-	var/locked_sheath = FALSE /// stops drawing of blade while true
-	var/hidden_blade = FALSE /// no examine giving away blade sheathed
+	/// stops drawing of blade while true
+	var/locked_sheath = FALSE 
+	/// no examine giving away blade sheathed
+	var/hidden_blade = FALSE 
 
 	/// Weapon path and its children that are allowed
 	var/obj/item/rogueweapon/valid_blade
