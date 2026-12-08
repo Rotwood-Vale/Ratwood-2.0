@@ -11,7 +11,7 @@
 	cmode_music = 'sound/music/combat_renegade.ogg'
 	class_select_category = CLASS_CAT_RANGER
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT) //GRIT + FUSILIER lets them channel the runelock.
+	traits_applied = list(TRAIT_RENEGADE, TRAIT_PSYDONIAN_GRIT, TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT) //GRIT SO THEY DO NOT GET SET ABLAZE
 	maximum_possible_slots = 1 //Snowflake class with guns and some unusual items.
 	subclass_stats = list(
 		STATKEY_PER = 3,
@@ -67,6 +67,7 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpotnew = 1, // Can't heal using Miracles, so you get a vial of STRONG health potion instead.
 	)
 	if(H.mind)
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydon/enduring_blast)
 		wretch_select_bounty(H)
 
 /datum/outfit/job/roguetown/wretch/renegade/choose_loadout(mob/living/carbon/human/H)
@@ -79,7 +80,6 @@
 				var/relic_choice = input(H, "Choose your relic.", "[relic_count] CHOICES REMAIN") as anything in relics
 				switch(relic_choice)
 					if("Matrimony (Rapier)")
-						ADD_TRAIT(H, TRAIT_RENEGADE, TRAIT_GENERIC)	
 						new /obj/item/rogueweapon/sword/rapier/renegade(TU)
 						new /obj/item/rogueweapon/scabbard/sword(TU)
 						relics -= "Matrimony (Rapier)"

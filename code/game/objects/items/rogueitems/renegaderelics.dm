@@ -197,3 +197,7 @@
 	refresh_belt_icon() // pistols leave the belt
 	addtimer(CALLBACK(src, PROC_REF(refresh_belt_icon)), use_cooldown) // pistols return when the cooldown ends
 	return TRUE
+
+/obj/item/storage/belt/rogue/leather/magical_pistols/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_RENEGADE, "BELT")
