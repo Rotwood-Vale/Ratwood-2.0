@@ -1856,11 +1856,11 @@
 	desc = "A profane rapier made of an alloy of avantyne darksteel and sanctified silver. Sacrilegious to Zizoists and Psydonics alike, this blade \
 	isn't as effective against the monstrous as pure silver, but it rends faith itself, baneful to the aforementioned zealots. \
 	</br>'This world could not have been the work of an all-loving being, but that of a devil, who had brought creatures into existence in order to delight in the sight of their sufferings.'"
-	icon_state = "evilrapier"
+	icon_state = "matrimony"
 	sheathe_icon = "evilrapier"
-	max_integrity = 225
-	max_blade_int = 225
-	force = 25 // On par with avantyne longsword
+	max_integrity = 333 
+	max_blade_int = 333
+	force = 25 // On par with avantyne rapier
 	force_wielded = 25
 	minstr = 8
 	wdefense = 8

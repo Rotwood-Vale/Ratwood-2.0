@@ -412,3 +412,10 @@
 /obj/item/ammo_box/magazine/internal/shot/twilight_runelock/spectral
 	name = "spectral runelock internal magazine"
 	start_empty = FALSE
+
+/obj/item/gun/ballistic/revolver/rune/twilight_runelock/rifle/lesser
+	name = "\"Deacon\""
+	desc = "A lesser sibling of the Abbot, turned out in great numbers for the militias of Otava. The runes along its barrel are shallow and the channeling inefficient, but it still carries the faith's fury into battle."
+	damfactor = 0.8
+	critfactor = 0.8
+	force_wielded = 12

@@ -175,7 +175,7 @@
 		src.last_use_time = world.time
 		if(src.conjured_gun)
 			qdel(src.conjured_gun)
-		var/obj/item/rogueweapon/R = new /obj/item/gun/ballistic/firearm/arquebus_pistol/arcyne(user.drop_location())
+		var/obj/item/rogueweapon/R = new /obj/item/gun/ballistic/revolver/rune/twilight_runelock/spectral(user.drop_location())
 		if(!QDELETED(R))
 			R.AddComponent(/datum/component/conjured_item)
 		user.put_in_hands(R)

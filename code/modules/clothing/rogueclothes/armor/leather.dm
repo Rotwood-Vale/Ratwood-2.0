@@ -203,7 +203,7 @@
 	item_state = "renegadecoat"
 	body_parts_covered = COVERAGE_FULL
 	sleeved = 'icons/roguetown/clothing/onmob/armor.dmi'
-	armor = ARMOR_LEATHER_STUDDED
+	armor = ARMOR_LEATHER
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT | LEG_LEFT | LEG_RIGHT
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/zyb

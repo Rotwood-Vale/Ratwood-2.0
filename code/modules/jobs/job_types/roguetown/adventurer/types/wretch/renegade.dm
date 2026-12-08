@@ -1,4 +1,4 @@
-//Psydonic-exclusive 1-slot gunslinger. Gets a gun of choice, a special item to summon disposable one-use pistols, and can choose two relics.
+//Psydonic-exclusive 1-slot gunslinger. Starts with the Daecon runelock rifle, and can choose two relics.
 //Mediocre statblock and poor skills, so reliant on their weapon and relics to get anything done.
 /datum/advclass/wretch/renegade
 	name = "Renegade Inquisitor"
@@ -11,7 +11,7 @@
 	cmode_music = 'sound/music/inquisitorcombat.ogg'
 	class_select_category = CLASS_CAT_RANGER
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT)
+	traits_applied = list(TRAIT_BLACKBAGGER, TRAIT_FUSILIER, TRAIT_PSYDONIAN_GRIT, TRAIT_ZOMBIE_IMMUNE, TRAIT_DODGEEXPERT) //GRIT + FUSILIER lets them channel the runelock.
 	maximum_possible_slots = 1 //Snowflake class with guns and some unusual items.
 	subclass_stats = list(
 		STATKEY_PER = 3,
@@ -34,7 +34,6 @@
 		/datum/skill/misc/lockpicking = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/sneaking = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/traps = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
 	)
 
@@ -52,11 +51,12 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather/black
-	beltr = /obj/item/powderflask
 	gloves = /obj/item/clothing/gloves/roguetown/angle
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 	id = /obj/item/clothing/neck/roguetown/psicross/silver
+	l_hand = /obj/item/gun/ballistic/revolver/rune/twilight_runelock/rifle/lesser
+	beltl = /obj/item/quiver/twilight_bullet/runicbag/daecon
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/flashlight/flare/torch/lantern/prelit = 1,
@@ -67,21 +67,6 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpotnew = 1, // Can't heal using Miracles, so you get a vial of STRONG health potion instead.
 	)
 	if(H.mind)
-		var/guns = list("Pistol", "Arquebus", "Blunderbuss", "Handgonne")
-		var/guns_choice = input(H, "Choose your firearm.", "THE SMELL OF SULFUR") as anything in guns
-		switch(guns_choice)
-			if("Pistol")
-				l_hand = /obj/item/gun/ballistic/firearm/arquebus_pistol
-				beltl = /obj/item/quiver/bullet/lead
-			if("Arquebus")
-				l_hand = /obj/item/gun/ballistic/firearm/arquebus
-				beltl = /obj/item/quiver/bullet/lead
-			if("Blunderbuss")
-				l_hand = /obj/item/gun/ballistic/firearm/blunderbuss
-				beltl = /obj/item/quiver/bullet/grapeshot
-			if("Handgonne")
-				l_hand = /obj/item/gun/ballistic/firearm/handgonne
-				beltl = /obj/item/quiver/bullet/lead
 		wretch_select_bounty(H)
 
 /datum/outfit/job/roguetown/wretch/renegade/choose_loadout(mob/living/carbon/human/H)
@@ -94,7 +79,7 @@
 				var/relic_choice = input(H, "Choose your relic.", "[relic_count] CHOICES REMAIN") as anything in relics
 				switch(relic_choice)
 					if("Matrimony (Rapier)")
-						new /obj/item/rogueweapon/sword/rapier/evil(TU)
+						new /obj/item/rogueweapon/sword/rapier/renegade(TU)
 						new /obj/item/rogueweapon/scabbard/sword(TU)
 						relics -= "Matrimony (Rapier)"
 						relic_count--

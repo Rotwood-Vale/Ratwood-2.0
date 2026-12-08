@@ -228,7 +228,6 @@
 	desc = "A tough leather collar concealing linked steel rings, meant to be paired with its jacket. This one also covers not only the neck and mouth, but also the nose and ears."
 	icon_state = "renegadecollar"
 	body_parts_covered = NECK|EARS|MOUTH|NOSE
-	cansnout = FALSE
 
 /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
 	name = "chain mantle"
