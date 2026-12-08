@@ -484,6 +484,19 @@
 	no_early_release = TRUE
 	blade_class = BCLASS_PICK
 
+/datum/intent/pick/ranged/bad
+	name = "ranged pick"
+	icon_state = "inpick"
+	attack_verb = list("stabs", "impales")
+	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
+	penfactor = PEN_BSTEEL
+	damfactor = 0.8
+	clickcd = CLICK_CD_CHARGED
+	releasedrain = 4
+	reach = 2
+	no_early_release = TRUE
+	blade_class = BCLASS_PICK
+
 /datum/intent/shoot //shooting crossbows or other guns, no parrydrain
 	name = "shoot"
 	icon_state = "inshoot"
