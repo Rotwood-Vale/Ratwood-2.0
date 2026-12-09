@@ -147,7 +147,6 @@
 	drop_sound = 'sound/foley/dropsound/wooden_drop.ogg'
 	smeltresult = /obj/item/ingot/iron
 	hoe_damage = null
-	work_time = 3 SECONDS
 	is_tool = TRUE
 
 /obj/item/rogueweapon/hoe/decrepit
@@ -243,7 +242,7 @@
 		user.changeNext_move(CLICK_CD_INTENTCAP)
 		if(istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -253,7 +252,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -263,7 +262,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/desert_grass))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -273,7 +272,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/dirt))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if(do_after(user, get_hoe_tilling_time(user, work_time), target = src))
+			if(do_after(user, get_hoe_tilling_time(user), target = src))
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 				var/obj/structure/soil/soil = get_soil_on_turf(T)
 				if(soil)
