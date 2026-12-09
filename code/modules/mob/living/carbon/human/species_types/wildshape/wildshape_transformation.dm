@@ -89,6 +89,16 @@
 	W.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
 	W.update_a_intents()
 
+	for(var/datum/status_effect/status_effect in status_effects)
+		if(!istype(status_effect, /datum/status_effect/buff/dendor_vigil) && !istype(status_effect, /datum/status_effect/buff/lesserwolf))
+			continue
+		var/datum/status_effect/copied_effect = W.apply_status_effect(status_effect.type)
+		if(!copied_effect)
+			continue
+		copied_effect.duration = status_effect.duration
+		if(copied_effect.linked_alert)
+			copied_effect.linked_alert.update_countdown(max(copied_effect.duration - world.time, 0))
+
 	ADD_TRAIT(src, TRAIT_NOSLEEP, TRAIT_GENERIC) //If we don't do this, the original body will fall asleep and snore on us
 
 	invisibility = oldinv
