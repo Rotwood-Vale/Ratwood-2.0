@@ -62,12 +62,14 @@
 	RegisterSignal(vampire, COMSIG_LIVING_STAKED, PROC_REF(on_staked))
 	RegisterSignal(vampire, COMSIG_LIVING_GET_SUCCUMB_WARNINGS, PROC_REF(on_get_succumb_warnings))
 	RegisterSignal(vampire, COMSIG_LIVING_SUCCUMBED, PROC_REF(on_succumbed))
+	RegisterSignal(vampire, COMSIG_LIVING_MIRACLE_SEAR, PROC_REF(on_miracle_sear))
+	RegisterSignal(vampire, COMSIG_CARBON_PRE_VOMIT, PROC_REF(on_pre_vomit))
 	vampire.clan?.disable_covens(vampire)
 	vampire.exit_frenzymod()
 	if(mode == TORPOR_DEATH)
 		apply_death_torpor()
 	else
-		to_chat(vampire, span_notice("I sink into the horrible slumber of deathless Torpor. To any eye I am a corpse[mends_at_rest() ? ", and I will mend what hurts me" : ""]. I wake when I open my eyes."))
+		to_chat(vampire, span_notice("I sink into the horrible slumber of deathless Torpor. To any eye I am a corpse, and I will mend what hurts me. I wake when I open my eyes."))
 	vampire.update_stat()
 
 /datum/status_effect/vampire_torpor/on_remove()
@@ -87,6 +89,8 @@
 		COMSIG_LIVING_STAKED,
 		COMSIG_LIVING_GET_SUCCUMB_WARNINGS,
 		COMSIG_LIVING_SUCCUMBED,
+		COMSIG_LIVING_MIRACLE_SEAR,
+		COMSIG_CARBON_PRE_VOMIT,
 	))
 	owner.update_stat()
 	owner.update_damage_hud()
@@ -121,6 +125,14 @@
 	torpor_comp.final_death = FALSE
 	set_eyes_closed(FALSE)
 	qdel(src)
+
+/datum/status_effect/vampire_torpor/proc/on_miracle_sear(mob/living/source, mob/living/caster)
+	SIGNAL_HANDLER
+	return COMPONENT_MIRACLE_SEAR_REFUSED
+
+/datum/status_effect/vampire_torpor/proc/on_pre_vomit(mob/living/source)
+	SIGNAL_HANDLER
+	return COMPONENT_CANCEL_VOMIT
 
 /datum/status_effect/vampire_torpor/proc/on_stake_check(mob/living/source, mob/living/user, obj/item/stake)
 	SIGNAL_HANDLER
@@ -191,10 +203,6 @@
 /datum/status_effect/vampire_torpor/proc/can_regrow()
 	return owner.get_vampire_generation() >= GENERATION_ANCILLAE
 
-/// Whether willing torpor mends them
-/datum/status_effect/vampire_torpor/proc/mends_at_rest()
-	return owner.get_vampire_generation() > GENERATION_THINBLOOD
-
 /// Whether the vampire's mind is in their body. Decapitation or cutting out the brain carries it off with the brain
 /datum/status_effect/vampire_torpor/proc/is_mind_home()
 	var/datum/mind/vampire_mind = torpor_comp.get_mind()
@@ -225,7 +233,7 @@
 		if(!vampire.eyesclosed)
 			wake()
 			return
-		if(mends_at_rest() && !is_mended())
+		if(!is_mended())
 			mend(delta_time)
 		notify_on_change("restored", is_mended() ? "My body is whole again. I can open my eyes whenever I wish." : null, "notice")
 		return
@@ -259,10 +267,12 @@
 	if(!vampire.eyesclosed)
 		try_rise_early()
 		return
+	var/rise_notice
 	if(is_mended())
-		wake()
-		return
-	notify_on_change("can_rise", can_rise() ? "I am whole enough to rise. I can open my eyes to rise now, or keep mending until I am fully restored." : null, "notice")
+		rise_notice = "My body is whole again. I can open my eyes to rise whenever I wish."
+	else if(can_rise())
+		rise_notice = "I am whole enough to rise. I can open my eyes to rise now, or keep mending until I am fully restored."
+	notify_on_change("can_rise", rise_notice, "notice")
 
 /// Puts this tick's mending into a new head, telling the vampire and anyone watching as it takes shape
 /datum/status_effect/vampire_torpor/proc/grow_head(mended)
@@ -575,7 +585,7 @@
 			linked_alert.desc = "My [lost_vital_name()] has been taken. My blood is too thin to grow it anew, and I cannot rise until it is returned to me."
 		if(TORPOR_PHASE_MENDING)
 			linked_alert.name = "Torpor (Mending)"
-			linked_alert.desc = "My flesh knits itself back together. [can_rise() ? "I am whole enough to rise - I can open my eyes to do so now, or rest until I am fully restored." : "I will rise once fully restored."]"
+			linked_alert.desc = "My flesh knits itself back together. [is_mended() ? "I am fully restored, and can open my eyes to rise." : (can_rise() ? "I am whole enough to rise - I can open my eyes to do so now, or rest until I am fully restored." : "I am not yet whole enough to rise.")]"
 	if(phase != TORPOR_PHASE_RESTING && phase != TORPOR_PHASE_DORMANT)
 		var/blocker = last_notices["blocker"]
 		linked_alert.desc += "[blocker ? "<br><br>[blocker]" : ""]<br><br>If I give up at death's door, I will crumble to ash."
