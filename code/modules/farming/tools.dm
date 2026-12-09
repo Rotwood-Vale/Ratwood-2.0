@@ -180,10 +180,8 @@
 	icon_state = "stonehoe"
 	//dropshrink = 0.8
 	smeltresult = null
-	anvilrepair = null
 	max_integrity = 100
-	hoe_damage = 25
-	work_time = 15 SECONDS
+	hoe_damage = 10
 
 /obj/item/rogueweapon/hoe/examine(mob/user)
 	. = ..()
@@ -242,13 +240,10 @@
 
 /obj/item/rogueweapon/attack_turf(turf/T, mob/living/user)
 	if(user.used_intent.type == /datum/intent/till)
-		if(user.get_skill_level(/datum/skill/labor/farming) == SKILL_LEVEL_LEGENDARY) //check if the user has legendary farming skill
-			work_time = 0.5 SECONDS //if legendary skill, do_afters take half a second instead of 3
-
 		user.changeNext_move(CLICK_CD_INTENTCAP)
 		if(istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -258,7 +253,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -268,7 +263,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/desert_grass))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+			if (do_after(user, get_hoe_tilling_time(user, work_time), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
@@ -278,7 +273,7 @@
 			return
 		if(istype(T, /turf/open/floor/rogue/dirt))
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if(do_after(user, work_time, target = src))
+			if(do_after(user, get_hoe_tilling_time(user, work_time), target = src))
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 				var/obj/structure/soil/soil = get_soil_on_turf(T)
 				if(soil)
