@@ -164,10 +164,9 @@
 	if(suppress_grants)
 		return FALSE
 	if(istype(patron, /datum/patron/divine/abyssor) && level >= CLERIC_T1)
-		var/datum/patron/divine/abyssor/abyssor = patron
 		if(HAS_TRAIT(holder, TRAIT_INK_AFFINITY))
-			grant_paint_miracles(abyssor, silent)
-			lock_down_progression()
+			grant_paint_miracles(patron, silent)
+			able_to_progress = FALSE
 		else if(!path_choice_prompt)
 			path_choice_prompt = TRUE
 			handle_abyssor_paths(silent)
@@ -190,11 +189,12 @@
 		if(required_tier > level || holder.mind.has_spell(spell_type))
 			continue
 
-		var/datum/newspell = new spell_type
-		if(istype(newspell, /obj/effect/proc_holder/spell))
-			var/obj/effect/proc_holder/spell/holder_spell = newspell
-			if(istype(patron, /datum/patron/divine/xylix) && holder_spell.miracle)
-				holder_spell.mute_allowed = TRUE
+		var/obj/effect/proc_holder/spell/newspell = new spell_type
+		if(!istype(newspell))
+			qdel(newspell)
+			CRASH("Non-spell type [spell_type] in spell list")
+		if(istype(patron, /datum/patron/divine/xylix) && newspell.miracle)
+			newspell.mute_allowed = TRUE
 		if(!silent)
 			to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
 		holder.mind.AddSpell(newspell, holder)
@@ -204,7 +204,6 @@
 	if(!holder || !holder.mind || !patron)
 		return
 
-	var/datum/patron/divine/abyssor/abyssor = patron
 	var/choice
 	if(HAS_TRAIT(holder, TRAIT_INK_AFFINITY))
 		choice = "Path of the Painter (support)"
@@ -217,8 +216,8 @@
 
 	switch(choice)
 		if("Path of the Painter (support)")
-			grant_paint_miracles(abyssor, silent)
-			lock_down_progression()
+			grant_paint_miracles(patron, silent)
+			able_to_progress = FALSE
 			ADD_TRAIT(holder, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
 		if("Path of the Dreamer (offense)")
 			if(!silent)
@@ -226,10 +225,7 @@
 			if(!HAS_TRAIT(holder, TRAIT_HERESIARCH))
 				ADD_TRAIT(holder, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
 			allocate_standard_miracles(silent)
-			lock_down_progression()
-
-/datum/devotion/proc/lock_down_progression()
-	able_to_progress = FALSE
+			able_to_progress = FALSE
 
 /datum/devotion/proc/grant_paint_miracles(datum/patron/divine/abyssor/abyssor, silent = FALSE)
 	if(!abyssor || !holder?.mind)
