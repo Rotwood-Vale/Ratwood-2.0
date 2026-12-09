@@ -48,7 +48,9 @@
 	var/list/granted_spells
 	///suppress granting miracles updating from devotion level up
 	var/suppress_grants = FALSE
+	/// Whether or not we can progress devotion spells
 	var/able_to_progress = TRUE
+	/// Whether the prompt is active
 	var/path_choice_prompt = FALSE
 
 /datum/devotion/New(mob/living/carbon/human/holder, datum/patron/patron)
