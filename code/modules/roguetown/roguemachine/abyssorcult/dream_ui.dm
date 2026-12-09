@@ -32,8 +32,8 @@
 			var/reward_path = params["reward_path"]
 			var/selected_entry = null
 			for(var/entry in selection_data.available_choices)
-				var/datum/vision_quest/Q = entry["quest"]
-				if("[Q.type]" == quest_id)
+				var/datum/vision_quest/quest = entry["quest"]
+				if("[quest.type]" == quest_id)
 					selected_entry = entry
 					break
 
@@ -41,7 +41,7 @@
 				to_chat(selection_data.user, span_warning("The vision has faded..."))
 				return TRUE
 
-			var/datum/vision_quest/Q = selected_entry["quest"]
+			var/datum/vision_quest/quest = selected_entry["quest"]
 			var/mob/target_mob = selected_entry["target"]
 			var/bonus_path = selected_entry["bonus"]
 
@@ -51,10 +51,10 @@
 			var/datum/component/vision_quest_tracker/existing = selection_data.user.GetComponent(/datum/component/vision_quest_tracker)
 			if(existing)
 				qdel(existing)
-			selection_data.user.AddComponent(/datum/component/vision_quest_tracker, Q, target_mob, selection_data.source_rune, text2path(reward_path), bonus_path)
+			selection_data.user.AddComponent(/datum/component/vision_quest_tracker, quest, target_mob, selection_data.source_rune, text2path(reward_path), bonus_path)
 			selection_data.user.Sleeping(10 SECONDS)
 
-			to_chat(selection_data.user, span_notice("<b>Your mind floods with a vision:</b> [Q.vision_text]"))
+			to_chat(selection_data.user, span_notice("<b>Your mind floods with a vision:</b> [quest.vision_text]"))
 			if(selection_data.source_rune && selection_data.source_rune.cached_choices)
 				var/tier_key = "[selection_data.selected_tier]"
 				selection_data.source_rune.cached_choices -= tier_key
@@ -100,12 +100,12 @@
 	var/list/ritual_choices = list()
 
 	for(var/ritual_name in GLOB.abyssal_rituals)
-		var/datum/abyssal_ritual/R = GLOB.abyssal_rituals[ritual_name]
+		var/datum/abyssal_ritual/ritual = GLOB.abyssal_rituals[ritual_name]
 
 		// Compile ingredient breakdown for React transparency
 		var/list/ingredients_data = list()
-		for(var/ing_type in R.required_ingredients)
-			var/qty_needed = R.required_ingredients[ing_type]
+		for(var/ing_type in ritual.required_ingredients)
+			var/qty_needed = ritual.required_ingredients[ing_type]
 			var/obj/item/dummy_item = initial(ing_type)
 			ingredients_data += list(list(
 				"name" = initial(dummy_item.name),
@@ -113,11 +113,11 @@
 			))
 
 		ritual_choices += list(list(
-			"id" = R.name,
-			"name" = R.name,
-			"desc" = R.desc || "A mysterious chant querying the void.",
-			"channel_time" = R.base_channel_time / 10, // convert deciseconds to seconds
-			"has_materials" = R.check_ingredients(pool),
+			"id" = ritual.name,
+			"name" = ritual.name,
+			"desc" = ritual.desc || "A mysterious chant querying the void.",
+			"channel_time" = ritual.base_channel_time / 10, // convert deciseconds to seconds
+			"has_materials" = ritual.check_ingredients(pool),
 			"ingredients" = ingredients_data
 		))
 

@@ -1,7 +1,7 @@
 /proc/initialize_abyssal_rituals()
 	GLOB.abyssal_rituals = list()
-	for(var/datum/abyssal_ritual/R as anything in subtypesof(/datum/abyssal_ritual))
-		var/datum/abyssal_ritual/instance = new R()
+	for(var/datum/abyssal_ritual/ritual_type as anything in subtypesof(/datum/abyssal_ritual))
+		var/datum/abyssal_ritual/instance = new ritual_type()
 		if(instance.name == "Generic Ritual")
 			qdel(instance)
 			continue
@@ -38,10 +38,10 @@
 
 	var/abyssorite_count = 0
 	var/holy_count = 0
-	for(var/mob/living/M in channelers)
-		if(M.get_skill_level(/datum/skill/magic/holy) < 1)
+	for(var/mob/living/channeler in channelers)
+		if(channeler.get_skill_level(/datum/skill/magic/holy) < 1)
 			continue
-		if(istype(M.patron, /datum/patron/divine/abyssor))
+		if(istype(channeler.patron, /datum/patron/divine/abyssor))
 			abyssorite_count++
 		else
 			holy_count++
@@ -84,23 +84,23 @@
 
 	return discounted_ingredients
 
-/datum/abyssal_ritual/proc/has_amount_var(obj/item/I)
+/datum/abyssal_ritual/proc/has_amount_var(obj/item/item)
 	var/static/list/amount_types = list()
-	var/cached = amount_types[I.type]
+	var/cached = amount_types[item.type]
 	if(isnull(cached))
-		cached = hasvar(I, "amount")
-		amount_types[I.type] = cached
+		cached = hasvar(item, "amount")
+		amount_types[item.type] = cached
 	return cached
 
-/datum/abyssal_ritual/proc/check_ingredients(obj/structure/roguemachine/dream_pool/P)
+/datum/abyssal_ritual/proc/check_ingredients(obj/structure/roguemachine/dream_pool/pool)
 	if(!length(required_ingredients))
 		return TRUE
 	var/list/pool_inventory = list()
-	for(var/turf/T in P.get_outer_rim_turfs())
-		for(var/obj/item/I in T)
-			var/count = has_amount_var(I) ? I:amount : 1
+	for(var/turf/rim_turf in pool.get_outer_rim_turfs())
+		for(var/obj/item/item in rim_turf)
+			var/count = has_amount_var(item) ? item:amount : 1
 			for(var/req_type in required_ingredients)
-				if(istype(I, req_type))
+				if(istype(item, req_type))
 					pool_inventory[req_type] += count
 	for(var/req_type in required_ingredients)
 		var/required_amount = required_ingredients[req_type]
@@ -109,35 +109,35 @@
 			return FALSE
 	return TRUE
 
-/datum/abyssal_ritual/proc/consume_ingredients(obj/structure/roguemachine/dream_pool/P, list/mob/living/channelers)
+/datum/abyssal_ritual/proc/consume_ingredients(obj/structure/roguemachine/dream_pool/pool, list/mob/living/channelers)
 	if(!length(required_ingredients))
 		return
 
 	var/list/to_consume = get_calculated_ingredients(channelers)
 
-	for(var/turf/T in P.get_outer_rim_turfs())
-		for(var/obj/item/I in T)
+	for(var/turf/rim_turf in pool.get_outer_rim_turfs())
+		for(var/obj/item/item in rim_turf)
 			for(var/req_type in to_consume)
 				if(!to_consume[req_type])
 					continue
-				if(istype(I, req_type))
+				if(istype(item, req_type))
 					var/needed = to_consume[req_type]
-					if(has_amount_var(I))
-						var/stack_amount = I:amount
+					if(has_amount_var(item))
+						var/stack_amount = item:amount
 						if(stack_amount > needed)
-							I:amount -= needed
+							item:amount -= needed
 							to_consume[req_type] = 0
 						else
 							to_consume[req_type] -= stack_amount
-							qdel(I)
+							qdel(item)
 					else
 						to_consume[req_type]--
-						qdel(I)
+						qdel(item)
 					break
 
-/datum/abyssal_ritual/proc/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
+/datum/abyssal_ritual/proc/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	if(success_sound)
-		playsound(P, success_sound, 100, TRUE)
+		playsound(pool, success_sound, 100, TRUE)
 
 	var/turf/spawn_turf = get_turf(leader)
 	if(spawn_turf)
@@ -149,5 +149,5 @@
 				new reward_type(spawn_turf)
 	return TRUE
 
-/datum/abyssal_ritual/proc/can_commence_ritual(obj/structure/roguemachine/dream_pool/P, mob/living/leader)
+/datum/abyssal_ritual/proc/can_commence_ritual(obj/structure/roguemachine/dream_pool/pool, mob/living/leader)
 	return TRUE

@@ -13,8 +13,8 @@
 		"#Depth coral, bloom for us."
 	)
 
-/datum/abyssal_ritual/cultivate_dream_seed/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
-	P.visible_message(span_purple("The surrounding dreamspikes dissolve into the pool, rushing into the center vortex before solidifying into a glowing seed!"))
+/datum/abyssal_ritual/cultivate_dream_seed/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
+	pool.visible_message(span_purple("The surrounding dreamspikes dissolve into the pool, rushing into the center vortex before solidifying into a glowing seed!"))
 	return ..()
 
 /datum/abyssal_ritual/seed_transmutation/fortune
@@ -152,8 +152,8 @@
 		"Iä! Iä! Abyssor fhtagn!"
 	)
 
-/datum/abyssal_ritual/imagine_parchment/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
-	P.visible_message(span_purple("The materials stretch out and dry into a thin, tough looking material. Parchment.. It resembles a strange, leathery texture, like the hide of a foreign creature."))
+/datum/abyssal_ritual/imagine_parchment/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
+	pool.visible_message(span_purple("The materials stretch out and dry into a thin, tough looking material. Parchment.. It resembles a strange, leathery texture, like the hide of a foreign creature."))
 	return ..()
 
 /datum/abyssal_ritual/imagine_parchment/silver
@@ -251,16 +251,16 @@
 	)
 	success_sound = 'sound/magic/abyssor_splash.ogg'
 
-/datum/abyssal_ritual/communal_viscosity/can_commence_ritual(obj/structure/roguemachine/dream_pool/P, mob/living/leader)
-	var/list/turf/outer_rim = P.get_outer_rim_turfs()
+/datum/abyssal_ritual/communal_viscosity/can_commence_ritual(obj/structure/roguemachine/dream_pool/pool, mob/living/leader)
+	var/list/turf/outer_rim = pool.get_outer_rim_turfs()
 	var/list/mob/living/eligible_targets = list()
 
-	for(var/mob/living/M in range(2, P))
-		if(M.stat != CONSCIOUS)
+	for(var/mob/living/channeler in range(2, pool))
+		if(channeler.stat != CONSCIOUS)
 			continue
-		if(M == leader || (get_turf(M) in outer_rim))
-			if(!M.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow) && !M.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow/single_use))
-				eligible_targets += M
+		if(channeler == leader || (get_turf(channeler) in outer_rim))
+			if(!channeler.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow) && !channeler.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow/single_use))
+				eligible_targets += channeler
 
 	if(!length(eligible_targets))
 		to_chat(leader, span_warning("The vortex finds no minds requiring the Umbral Gift here! The ritual refuses to begin."))
@@ -268,24 +268,24 @@
 
 	return TRUE
 
-/datum/abyssal_ritual/communal_viscosity/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
+/datum/abyssal_ritual/communal_viscosity/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	..()
 
-	var/list/turf/outer_rim = P.get_outer_rim_turfs()
+	var/list/turf/outer_rim = pool.get_outer_rim_turfs()
 	var/dolphins_blessed = 0
 
-	for(var/mob/living/M in range(2, P))
-		if(M.stat != CONSCIOUS)
+	for(var/mob/living/channeler in range(2, pool))
+		if(channeler.stat != CONSCIOUS)
 			continue
-		if(M == leader || (get_turf(M) in outer_rim))
-			if(!M.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow) && !M.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow/single_use))
-				var/datum/action/cooldown/spell/dreamwakers_bow/B = new /datum/action/cooldown/spell/dreamwakers_bow/single_use()
-				M.mind.AddSpell(B, M)
-				to_chat(M, span_purple("An oily vision washes over your mind! You have been gifted the Umbral Paint."))
-				M.visible_message(span_purple("[M]'s eyes momentarily flash a dark, ink-like purple."))
+		if(channeler == leader || (get_turf(channeler) in outer_rim))
+			if(!channeler.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow) && !channeler.mind?.has_spell(/datum/action/cooldown/spell/dreamwakers_bow/single_use))
+				var/datum/action/cooldown/spell/dreamwakers_bow/bow_spell = new /datum/action/cooldown/spell/dreamwakers_bow/single_use()
+				channeler.mind.AddSpell(bow_spell, channeler)
+				to_chat(channeler, span_purple("An oily vision washes over your mind! You have been gifted the Umbral Paint."))
+				channeler.visible_message(span_purple("[channeler]'s eyes momentarily flash a dark, ink-like purple."))
 				dolphins_blessed++
 
-	P.visible_message(span_purple("The pool fountains violently, embedding [dolphins_blessed] soul\s with abyssal gifts!"))
+	pool.visible_message(span_purple("The pool fountains violently, embedding [dolphins_blessed] soul\s with abyssal gifts!"))
 	return TRUE
 
 /datum/abyssal_ritual/beach_inundation
@@ -307,8 +307,8 @@
 		"TIDES EMBRACE US!!! SWEEP US ALONG!!!"
 	)
 
-/datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
-	P.visible_message(span_purple("The pool violently boils over as the stars shatter the veil, opening a rift to the coast!"))
+/datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
+	pool.visible_message(span_purple("The pool violently boils over as the stars shatter the veil, opening a rift to the coast!"))
 
 	var/static/list/beach_areas = list(
 		/area/rogue/outdoors/beach,
@@ -318,12 +318,12 @@
 
 	var/list/water_turfs = list()
 	for(var/area_path in beach_areas)
-		var/area/A = GLOB.areas_by_type[area_path]
-		if(!A)
+		var/area/beach_area = GLOB.areas_by_type[area_path]
+		if(!beach_area)
 			continue
-		for(var/turf/T in get_area_turfs(A))
-			if(istype(T, /turf/open/water/ocean))
-				water_turfs += T
+		for(var/turf/candidate_turf in get_area_turfs(beach_area))
+			if(istype(candidate_turf, /turf/open/water/ocean))
+				water_turfs += candidate_turf
 
 	if(!water_turfs.len)
 		to_chat(leader, span_warning("The tides fail to find a shoreline connection..."))
@@ -335,7 +335,7 @@
 		return ..()
 	eye.forceMove(starting_turf)
 	eye.scry_center_turf = starting_turf
-	eye.source_pool = P
+	eye.source_pool = pool
 
 	to_chat(leader, span_purple("Your vision expands to the shores! Navigate the coastline and choose a water tile to unleash the inundation."))
 	return ..()
@@ -355,13 +355,13 @@
 /datum/status_effect/debuff/waterlogged/on_apply()
 	. = ..()
 	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.add_movespeed_modifier(MOVESPEED_ID_WATERLOG_SLOW, update=TRUE, priority=11, multiplicative_slowdown=1.2)
+		var/mob/living/carbon/human/human_owner = owner
+		human_owner.add_movespeed_modifier(MOVESPEED_ID_WATERLOG_SLOW, update=TRUE, priority=11, multiplicative_slowdown=1.2)
 
 /datum/status_effect/debuff/waterlogged/on_remove()
 	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.remove_movespeed_modifier(MOVESPEED_ID_WATERLOG_SLOW)
+		var/mob/living/carbon/human/human_owner = owner
+		human_owner.remove_movespeed_modifier(MOVESPEED_ID_WATERLOG_SLOW)
 	return ..()
 
 /datum/abyssal_ritual/dream_knife
@@ -464,14 +464,14 @@
 		"TIDES EMBRACE US!!! DREAM ENGULF US!!!"
 	)
 
-/datum/abyssal_ritual/oneiric_sanctuary/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
+/datum/abyssal_ritual/oneiric_sanctuary/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	..()
 
 	to_chat(leader, span_purple("A sense of primal terror washes over you, then recedes... you are granted passage!"))
 	var/datum/action/cooldown/spell/oneiric_sanctuary/spell = new /datum/action/cooldown/spell/oneiric_sanctuary()
 	leader.mind.AddSpell(spell, leader)
 
-	P.visible_message(span_purple("The pool fountains violently, embedding [leader]'s soul with an abyssal gift!"))
+	pool.visible_message(span_purple("The pool fountains violently, embedding [leader]'s soul with an abyssal gift!"))
 	return TRUE
 
 /datum/abyssal_ritual/imbue_abyssal_talisman
@@ -489,11 +489,11 @@
 		"Let the tides bind my fate!",
 	)
 
-/datum/abyssal_ritual/imbue_abyssal_talisman/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
+/datum/abyssal_ritual/imbue_abyssal_talisman/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	..()
 
 	var/talisman_type = (leader.mind.has_spell(/datum/action/cooldown/spell/undine_projection) ? /obj/item/abyssal_talisman/greater : /obj/item/abyssal_talisman)
-	P.visible_message(span_purple("An abyssal talisman materializes, bound to [leader]'s spirit!"))
+	pool.visible_message(span_purple("An abyssal talisman materializes, bound to [leader]'s spirit!"))
 	var/obj/item/abyssal_talisman/talisman = new talisman_type(leader.drop_location())
 	talisman.creator = leader
 	return TRUE
@@ -513,7 +513,7 @@
 	)
 	var/dream_messages = list() // alist: mob ref → dream message
 
-/datum/abyssal_ritual/dream_ripples/on_success(obj/structure/roguemachine/dream_pool/P, mob/living/leader, list/mob/living/channelers)
+/datum/abyssal_ritual/dream_ripples/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	..()
 
 	if(!leader.mind.known_people.len)
@@ -545,14 +545,14 @@
 
 	dream_messages[target] = message
 	log_game("[key_name(leader)] sent a dream vision to [key_name(target)] with contents [message]")
-	RegisterSignal(target, COMSIG_MOB_SLEEP, PROC_REF(on_sleep))
-	P.visible_message(span_purple("[P] flares softly, carrying your message away!"))
+	RegisterSignal(target, COMSIG_LIVING_STATUS_SLEEP, PROC_REF(on_sleep))
+	pool.visible_message(span_purple("[pool] flares softly, carrying your message away!"))
 	return TRUE
 
 /datum/abyssal_ritual/dream_ripples/proc/on_sleep(mob/source)
 	if(source in dream_messages)
 		to_chat(source, span_purple("Your dreams turn strange, giving way to a vision... [dream_messages[source]]"))
 		dream_messages -= source
-	UnregisterSignal(source, COMSIG_MOB_SLEEP)
+	UnregisterSignal(source, COMSIG_LIVING_STATUS_SLEEP)
 
 #undef MOVESPEED_ID_WATERLOG_SLOW

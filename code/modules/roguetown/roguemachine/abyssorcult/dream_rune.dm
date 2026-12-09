@@ -81,39 +81,39 @@
 		return FALSE
 
 	if(ishuman(user))
-		var/mob/living/carbon/human/H = user
-		if(!(H.patron?.type == /datum/patron/divine/abyssor) && !HAS_TRAIT(H, TRAIT_INK_AFFINITY))
+		var/mob/living/carbon/human/human_user = user
+		if(!(human_user.patron?.type == /datum/patron/divine/abyssor) && !HAS_TRAIT(human_user, TRAIT_INK_AFFINITY))
 			to_chat(user, span_warning("You must have some connection to Abyssor or His paints to call forth visions."))
 			return FALSE
 
 	return TRUE
 
-/obj/structure/roguemachine/ritual_rune/proc/get_parchment_tier(obj/item/I)
-	if(istype(I, /obj/item/dream_material/parchment_silver))
+/obj/structure/roguemachine/ritual_rune/proc/get_parchment_tier(obj/item/item)
+	if(istype(item, /obj/item/dream_material/parchment_silver))
 		return 1
-	if(istype(I, /obj/item/dream_material/parchment_gold))
+	if(istype(item, /obj/item/dream_material/parchment_gold))
 		return 2
-	if(istype(I, /obj/item/dream_material/parchment_dream))
+	if(istype(item, /obj/item/dream_material/parchment_dream))
 		return 3
 	return 0
 
-/obj/structure/roguemachine/ritual_rune/proc/try_activate_rune(mob/user, obj/item/I)
+/obj/structure/roguemachine/ritual_rune/proc/try_activate_rune(mob/user, obj/item/item)
 	if(!can_use_rune(user))
 		return FALSE
 
-	var/tier = get_parchment_tier(I)
+	var/tier = get_parchment_tier(item)
 	if(!tier)
 		to_chat(user, span_warning("The rune doesn't recognize this material."))
 		return FALSE
 
-	attempt_vision_quest(user, tier, I)
+	attempt_vision_quest(user, tier, item)
 	return TRUE
 
-/obj/structure/roguemachine/ritual_rune/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/dream_material))
-		var/obj/item/dream_material/D = I
-		if(D.is_parchment)
-			try_activate_rune(user, D)
+/obj/structure/roguemachine/ritual_rune/attackby(obj/item/item, mob/user, params)
+	if(istype(item, /obj/item/dream_material))
+		var/obj/item/dream_material/dream_item = item
+		if(dream_item.is_parchment)
+			try_activate_rune(user, dream_item)
 			return TRUE
 	return ..()
 
@@ -140,34 +140,34 @@
 		var/list/existing_types = list()
 		for(var/i in 1 to length(tier_choices))
 			var/list/entry = tier_choices[i]
-			var/datum/vision_quest/existing_Q = entry["quest"]
-			if(existing_Q)
-				existing_types += existing_Q.type
+			var/datum/vision_quest/existing_quest_datum = entry["quest"]
+			if(existing_quest_datum)
+				existing_types += existing_quest_datum.type
 
 		var/list/available = list()
-		for(var/datum/vision_quest/Q in GLOB.all_vision_quests)
-			if(Q.required_tier == tier && !(Q.type in existing_types))
-				available += Q
+		for(var/datum/vision_quest/quest in GLOB.all_vision_quests)
+			if(quest.required_tier == tier && !(quest.type in existing_types))
+				available += quest
 
 		while(length(available) && length(tier_choices) < 3)
-			var/datum/vision_quest/Q = pick(available)
-			available -= Q
+			var/datum/vision_quest/quest = pick(available)
+			available -= quest
 
-			var/mob/living/carbon/human/valid_target = find_valid_target_for_quest(Q, user)
+			var/mob/living/carbon/human/valid_target = find_valid_target_for_quest(quest, user)
 			if(!valid_target)
 				continue
 
-			Q.required_phrase = pick(Q.possible_phrases)
+			quest.required_phrase = pick(quest.possible_phrases)
 			var/chosen_bonus_path
 			var/list/bonus_keys = list()
-			for(var/key in Q.possible_bonus_rewards)
+			for(var/key in quest.possible_bonus_rewards)
 				bonus_keys += key
 
 			if(length(bonus_keys))
 				chosen_bonus_path = pick(bonus_keys)
 
 			tier_choices.Add(list(list(
-				"quest" = Q,
+				"quest" = quest,
 				"target" = valid_target,
 				"bonus" = chosen_bonus_path
 			)))
@@ -178,11 +178,11 @@
 	var/list/valid_entries = list()
 	for(var/i in 1 to length(tier_choices))
 		var/list/entry = tier_choices[i]
-		var/datum/vision_quest/Q = entry["quest"]
+		var/datum/vision_quest/quest = entry["quest"]
 		var/mob/living/carbon/human/target_mob = entry["target"]
 
 		if(!target_mob || target_mob.stat == DEAD || !(target_mob in GLOB.human_list))
-			var/mob/living/carbon/human/new_target = find_valid_target_for_quest(Q, user)
+			var/mob/living/carbon/human/new_target = find_valid_target_for_quest(quest, user)
 			if(new_target)
 				entry["target"] = new_target
 				valid_entries.Add(list(entry))
@@ -201,16 +201,16 @@
 
 	open_quest_selection_ui(user, tier_choices, src.parchment_used, tier)
 
-/obj/structure/roguemachine/ritual_rune/proc/find_valid_target_for_quest(datum/vision_quest/Q, mob/living/carbon/human/seeker)
+/obj/structure/roguemachine/ritual_rune/proc/find_valid_target_for_quest(datum/vision_quest/quest, mob/living/carbon/human/seeker)
 	var/list/valid_targets = list()
 
-	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(H == seeker || H.stat == DEAD)
+	for(var/mob/living/carbon/human/candidate in GLOB.player_list)
+		if(candidate == seeker || candidate.stat == DEAD)
 			continue
-		if(!H.mind || !H.mind.assigned_role)
+		if(!candidate.mind || !candidate.mind.assigned_role)
 			continue
-		if(Q.is_valid_target(H, seeker))
-			valid_targets += H
+		if(quest.is_valid_target(candidate, seeker))
+			valid_targets += candidate
 
 	if(length(valid_targets))
 		return pick(valid_targets)
@@ -232,26 +232,26 @@
 /obj/structure/roguemachine/ritual_rune/proc/open_quest_selection_ui(mob/living/carbon/human/user, list/available_choices, used_parchment, tier)
 	var/list/display_data = list()
 	for(var/entry in available_choices)
-		var/datum/vision_quest/Q = entry["quest"]
+		var/datum/vision_quest/quest = entry["quest"]
 		var/mob/target_mob = entry["target"]
 		var/bonus_path = entry["bonus"]
 		var/list/reward_options = list()
-		for(var/reward_path in Q.possible_rewards)
+		for(var/reward_path in quest.possible_rewards)
 			reward_options += list(list(
 				"path" = "[reward_path]",
-				"name" = Q.possible_rewards[reward_path]
+				"name" = quest.possible_rewards[reward_path]
 			))
 
-		var/bonus_name = Q.possible_bonus_rewards[bonus_path]
+		var/bonus_name = quest.possible_bonus_rewards[bonus_path]
 
 		display_data += list(list(
-			"id" = "[Q.type]",
-			"name" = Q.name,
-			"summary" = Q.summary,
-			"description" = Q.description,
+			"id" = "[quest.type]",
+			"name" = quest.name,
+			"summary" = quest.summary,
+			"description" = quest.description,
 			"target_name" = target_mob.real_name,
-			"target_description" = Q.target_description,
-			"required_tier" = Q.required_tier,
+			"target_description" = quest.target_description,
+			"required_tier" = quest.required_tier,
 			"rewards" = reward_options,
 			"bonus_reward_name" = bonus_name
 		))
@@ -270,11 +270,11 @@
 /obj/structure/roguemachine/ritual_rune/proc/reclaim_quest_parchment(mob/living/carbon/human/user, datum/component/vision_quest_tracker/existing_quest)
 	if(!linked_pool || !existing_quest)
 		return
-	var/datum/vision_quest/Q = existing_quest.quest
-	if(!Q)
+	var/datum/vision_quest/quest = existing_quest.quest
+	if(!quest)
 		return
 	var/parchment_path
-	switch(Q.required_tier)
+	switch(quest.required_tier)
 		if(1)
 			parchment_path = /obj/item/dream_material/parchment_silver
 		if(2)

@@ -122,11 +122,11 @@
 	creation_time = world.time
 
 	if(ishuman(seeker))
-		var/mob/living/carbon/human/H = seeker
-		H.verbs += /mob/living/carbon/human/proc/recall_vision_quest
+		var/mob/living/carbon/human/human_seeker = seeker
+		human_seeker.verbs += /mob/living/carbon/human/proc/recall_vision_quest
 
 	RegisterSignal(parent, COMSIG_MOB_SAY, PROC_REF(on_say))
-	RegisterSignal(parent, COMSIG_MOB_SLEEP, PROC_REF(on_mob_sleep))
+	RegisterSignal(parent, COMSIG_LIVING_STATUS_SLEEP, PROC_REF(on_mob_sleep))
 
 	to_chat(seeker, span_purple("Vision granted: [quest.name]"))
 	to_chat(seeker, span_notice("[quest.description]"))
@@ -192,14 +192,14 @@
 /datum/component/vision_quest_tracker/proc/complete_quest()
 	var/obj/structure/roguemachine/ritual_rune/rune = reward_rune_ref?.resolve()
 	if(rune && !QDELETED(rune))
-		var/turf/T = get_turf(rune)
-		if(T)
+		var/turf/rune_turf = get_turf(rune)
+		if(rune_turf)
 			if(chosen_reward_path)
 				for(var/i in 1 to 3)
-					new chosen_reward_path(T)
+					new chosen_reward_path(rune_turf)
 			if(bonus_reward_path)
 				for(var/i in 1 to 2)
-					new bonus_reward_path(T)
+					new bonus_reward_path(rune_turf)
 			to_chat(seeker, span_green("The vision solidifies! Your rewards appear at the ritual rune."))
 			record_round_statistic(STATS_ABYSSOR_REMEMBERED)
 			quest?.on_complete(src)
@@ -211,8 +211,8 @@
 
 /datum/component/vision_quest_tracker/Destroy()
 	if(ishuman(seeker))
-		var/mob/living/carbon/human/H = seeker
-		H.verbs -= /mob/living/carbon/human/proc/recall_vision_quest
+		var/mob/living/carbon/human/human_seeker = seeker
+		human_seeker.verbs -= /mob/living/carbon/human/proc/recall_vision_quest
 	UnregisterSignal(parent, COMSIG_MOB_SAY)
 	quest = null
 	target_ref = null
@@ -252,13 +252,13 @@
 		to_chat(src, span_warning("You do not currently have an active vision quest."))
 		return
 
-	var/datum/vision_quest/Q = tracker.quest
+	var/datum/vision_quest/active_quest = tracker.quest
 	var/mob/target = tracker.target_ref?.resolve()
 
-	to_chat(src, span_purple("--- Vision Quest: [Q.name] ---"))
-	to_chat(src, span_notice("Summary: [Q.summary]"))
+	to_chat(src, span_purple("--- Vision Quest: [active_quest.name] ---"))
+	to_chat(src, span_notice("Summary: [active_quest.summary]"))
 	if(target)
 		to_chat(src, span_boldnotice("Target: [target.real_name]"))
-		to_chat(src, span_boldnotice("Required Phrase: \"[Q.required_phrase]\" (Must say within 2 tiles)"))
+		to_chat(src, span_boldnotice("Required Phrase: \"[active_quest.required_phrase]\" (Must say within 2 tiles)"))
 	else
-		to_chat(src, span_danger("Target: [Q.target_description] (Faded from this world)"))
+		to_chat(src, span_danger("Target: [active_quest.target_description] (Faded from this world)"))

@@ -29,14 +29,14 @@
 
 /datum/action/cooldown/spell/abyssor_modal/proc/update_mode_maptext(tag, text_color)
 	for(var/datum/hud/hud as anything in viewers)
-		var/atom/movable/screen/movable/action_button/B = viewers[hud]
+		var/atom/movable/screen/movable/action_button/mode_button = viewers[hud]
 		var/atom/movable/screen/arc_maptext_holder/holder
-		for(var/atom/movable/screen/arc_maptext_holder/existing in B.vis_contents)
+		for(var/atom/movable/screen/arc_maptext_holder/existing in mode_button.vis_contents)
 			holder = existing
 			break
 		if(!holder)
-			holder = new(B)
-			B.vis_contents.Add(holder)
+			holder = new(mode_button)
+			mode_button.vis_contents.Add(holder)
 		holder.maptext = MAPTEXT(tag)
 		holder.maptext_x = 5
 		holder.color = text_color
@@ -150,9 +150,9 @@
 		return FALSE
 
 	for(var/ref_str in beneficiaries)
-		var/datum/weakref/W = beneficiaries[ref_str]
-		var/mob/living/L = W?.resolve()
-		if(!L || QDELETED(L) || L.stat == DEAD)
+		var/datum/weakref/ref = beneficiaries[ref_str]
+		var/mob/living/beneficiary = ref?.resolve()
+		if(!beneficiary || QDELETED(beneficiary) || beneficiary.stat == DEAD)
 			beneficiaries -= ref_str
 
 	var/mob/living/target = cast_on
@@ -163,20 +163,20 @@
 
 		var/list/revoke_options = list()
 		for(var/ref_str in beneficiaries)
-			var/datum/weakref/W = beneficiaries[ref_str]
-			var/mob/living/L = W.resolve()
-			if(L && !(L.patron.type == /datum/patron/divine/abyssor))
-				revoke_options[L.name] = ref_str
-			else if(L)
-				revoke_options[L.real_name] = ref_str
+			var/datum/weakref/ref = beneficiaries[ref_str]
+			var/mob/living/beneficiary = ref.resolve()
+			if(beneficiary && !(beneficiary.patron.type == /datum/patron/divine/abyssor))
+				revoke_options[beneficiary.name] = ref_str
+			else if(beneficiary)
+				revoke_options[beneficiary.real_name] = ref_str
 
 		var/chosen_name = tgui_input_list(user, "Select a blessing to revoke:", "Manage Paint Blessings", revoke_options)
 		if(!chosen_name || !user || QDELETED(src))
 			return FALSE
 
 		var/target_ref_str = revoke_options[chosen_name]
-		var/datum/weakref/target_W = beneficiaries[target_ref_str]
-		var/mob/living/revoked_mob = target_W?.resolve()
+		var/datum/weakref/target_ref = beneficiaries[target_ref_str]
+		var/mob/living/revoked_mob = target_ref?.resolve()
 
 		beneficiaries -= target_ref_str
 		if(revoked_mob)
@@ -229,10 +229,10 @@
 /datum/action/cooldown/spell/paint_attunement/Destroy()
 	var/mob/living/user = owner
 	for(var/ref_str in beneficiaries)
-		var/datum/weakref/W = beneficiaries[ref_str]
-		var/mob/living/L = W?.resolve()
-		if(L && user)
-			REMOVE_TRAIT(L, TRAIT_INK_AFFINITY, TRAIT_MIRACLE)
+		var/datum/weakref/ref = beneficiaries[ref_str]
+		var/mob/living/beneficiary = ref?.resolve()
+		if(beneficiary && user)
+			REMOVE_TRAIT(beneficiary, TRAIT_INK_AFFINITY, TRAIT_MIRACLE)
 	beneficiaries.Cut()
 	return ..()
 
@@ -278,8 +278,8 @@
 		return FALSE
 
 	var/bow_type = modes[current_mode]["bow"]
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/P = new bow_type(user.loc)
-	if(user.put_in_hands(P))
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/bow = new bow_type(user.loc)
+	if(user.put_in_hands(bow))
 		user.visible_message(span_purple("Shimmering, abyssal paint coalesces in [user]'s empty hand, forming a volatile bow!"))
 		return TRUE
 	return FALSE
@@ -295,9 +295,9 @@
 		var/mob/living/user = owner
 		addtimer(CALLBACK(src, PROC_REF(self_consume), user), 1)
 
-/datum/action/cooldown/spell/dreamwakers_bow/single_use/proc/self_consume(mob/living/L)
-	if(L?.mind)
-		L.mind.RemoveSpell(src)
+/datum/action/cooldown/spell/dreamwakers_bow/single_use/proc/self_consume(mob/living/caster)
+	if(caster?.mind)
+		caster.mind.RemoveSpell(src)
 
 #undef ARROW_MODE_GRASP
 #undef ARROW_MODE_COAT
@@ -334,12 +334,12 @@
 /datum/action/cooldown/spell/ink_blessing/Grant(mob/grant_to)
 	. = ..()
 	ADD_TRAIT(grant_to, TRAIT_DREAM_FRAGMENTS, TRAIT_MIRACLE) // there's a more bespoke way to add this to "only abyssorites of t3 or above who chose painted path" but like, we can also just do this and it's simpler
-	RegisterSignal(grant_to, COMSIG_MOB_SLEEP, PROC_REF(on_mob_sleep))
+	RegisterSignal(grant_to, COMSIG_LIVING_STATUS_SLEEP, PROC_REF(on_mob_sleep))
 
 /datum/action/cooldown/spell/ink_blessing/Remove(mob/living/remove_from)
 	. = ..()
 	REMOVE_TRAIT(remove_from, TRAIT_DREAM_FRAGMENTS, TRAIT_MIRACLE)
-	UnregisterSignal(remove_from, list(COMSIG_MOB_SLEEP, COMSIG_LIVING_STATUS_SLEEP))
+	UnregisterSignal(remove_from, COMSIG_LIVING_STATUS_SLEEP)
 
 /datum/action/cooldown/spell/ink_blessing/proc/on_mob_sleep() // we handle dream fragment gain/overwrite here
 	set waitfor = FALSE
@@ -412,8 +412,8 @@
 		to_chat(owner, span_purple(current_fragment.dream_text))
 		return FALSE // no cooldown/cost for just recalling your fragment
 	else // cast on a humanmob: give them the buff
-		var/mob/living/carbon/human/H = cast_on
-		if(H.cmode)
+		var/mob/living/carbon/human/human_target = cast_on
+		if(human_target.cmode)
 			to_chat(owner, span_warning("They are too tense!"))
 			return FALSE
 		cast_on.TakeComponent(current_fragment)
@@ -463,7 +463,7 @@
 		StartCooldown()
 		return FALSE
 
-	var/mob/living/carbon/human/H = owner
+	var/mob/living/carbon/human/human_owner = owner
 	if(!ishuman(owner))
 		return FALSE
 	var/mob/living/target = cast_on
@@ -475,7 +475,7 @@
 	fiend = summon_dreamfiend(
 		target = target,
 		user = owner,
-		F = ((H.job in ancient_roles) || (H.advjob in ancient_advjobs)) ? /mob/living/simple_animal/hostile/rogue/dreamfiend/ancient/summoned : /mob/living/simple_animal/hostile/rogue/dreamfiend/major,
+		F = ((human_owner.job in ancient_roles) || (human_owner.advjob in ancient_advjobs)) ? /mob/living/simple_animal/hostile/rogue/dreamfiend/ancient/summoned : /mob/living/simple_animal/hostile/rogue/dreamfiend/major,
 		outer_tele_radius = outer_tele_radius,
 		inner_tele_radius = inner_tele_radius,
 		include_dense = FALSE,
@@ -716,27 +716,27 @@
 
 /datum/action/cooldown/spell/oneiric_sanctuary/cast(atom/cast_on)
 	. = ..()
-	var/mob/living/carbon/human/H = owner
-	var/obj/item/grabbing/grab = locate() in H.held_items
+	var/mob/living/carbon/human/human_owner = owner
+	var/obj/item/grabbing/grab = locate() in human_owner.held_items
 	if(!grab || !grab.grabbed || !ishuman(grab.grabbed))
-		to_chat(H, span_warning("I must be grabbing someone to pull into the Dream!"))
+		to_chat(human_owner, span_warning("I must be grabbing someone to pull into the Dream!"))
 		return FALSE
 	var/mob/living/carbon/human/target = grab.grabbed
-	if(H.cmode || target.cmode)
-		to_chat(H, span_warning("[H.cmode ? "I am" : "they are"] too tense!"))
+	if(human_owner.cmode || target.cmode)
+		to_chat(human_owner, span_warning("[human_owner.cmode ? "I am" : "they are"] too tense!"))
 		return FALSE
-	if(alert(target, "You feel a tug from [H]... do you wish to enter the Divine Dream?", "THE ABYSS YAWNS", "Yes", "No") != "Yes")
-		to_chat(H, span_warning("[target] resists!"))
+	if(alert(target, "You feel a tug from [human_owner]... do you wish to enter the Divine Dream?", "THE ABYSS YAWNS", "Yes", "No") != "Yes")
+		to_chat(human_owner, span_warning("[target] resists!"))
 		return FALSE
-	teleport_to_dream(H, force = TRUE, silent = TRUE, weapons = FALSE)
+	teleport_to_dream(human_owner, force = TRUE, silent = TRUE, weapons = FALSE)
 	teleport_to_dream(target, force = TRUE, silent = TRUE, weapons = FALSE)
 
-	addtimer(CALLBACK(src, PROC_REF(self_consume), H), 1)
+	addtimer(CALLBACK(src, PROC_REF(self_consume), human_owner), 1)
 	return TRUE
 
-/datum/action/cooldown/spell/oneiric_sanctuary/proc/self_consume(mob/living/L)
-	if(L?.mind)
-		L.mind.RemoveSpell(src)
+/datum/action/cooldown/spell/oneiric_sanctuary/proc/self_consume(mob/living/target_mob)
+	if(target_mob?.mind)
+		target_mob.mind.RemoveSpell(src)
 
 /obj/item/abyssal_talisman
 	name = "Abyssal Talisman"

@@ -89,37 +89,37 @@
 	expiration_timer_id = null
 	qdel(src)
 
-/obj/effect/ink_trail/Crossed(atom/movable/AM)
+/obj/effect/ink_trail/Crossed(atom/movable/crosser)
 	. = ..()
-	if(AM.throwing || !isliving(AM))
+	if(crosser.throwing || !isliving(crosser))
 		return
-	var/mob/living/L = AM
+	var/mob/living/living_crosser = crosser
 	// If configured, attempt to hit the pulled mob first
-	if(apply_to_pulled && isliving(L.pulling))
-		var/mob/living/pulled_mob = L.pulling
+	if(apply_to_pulled && isliving(living_crosser.pulling))
+		var/mob/living/pulled_mob = living_crosser.pulling
 		if(pulled_mob.stat == CONSCIOUS)
 			trigger_ink_effect(pulled_mob)
 			return
 	// Otherwise, apply to the person stepping on it
-	trigger_ink_effect(L)
+	trigger_ink_effect(living_crosser)
 
-/obj/effect/ink_trail/proc/trigger_ink_effect(mob/living/L)
-	if(!L || L.stat != CONSCIOUS)
+/obj/effect/ink_trail/proc/trigger_ink_effect(mob/living/target)
+	if(!target || target.stat != CONSCIOUS)
 		return
 
 	// For efficiency sake, let's only check this if it's actually needed.
 	var/mob/living/caster = null
-	if(!HAS_TRAIT(L, TRAIT_INK_AFFINITY))
+	if(!HAS_TRAIT(target, TRAIT_INK_AFFINITY))
 		caster = caster_ref?.resolve()
 
-	if(HAS_TRAIT(L, TRAIT_INK_AFFINITY) || (caster && L == caster))
+	if(HAS_TRAIT(target, TRAIT_INK_AFFINITY) || (caster && target == caster))
 		if(buff_payload)
-			L.apply_status_effect(buff_payload)
+			target.apply_status_effect(buff_payload)
 			if(consume_buff)
 				consume()
 	else
 		if(debuff_payload)
-			L.apply_status_effect(debuff_payload)
+			target.apply_status_effect(debuff_payload)
 		if(deny_buff)
 			consume()
 
@@ -209,9 +209,9 @@
 	effectedstats = list(STATKEY_SPD = -1)
 	owner.blur_eyes(2)
 	if(iscarbon(owner))
-		var/mob/living/carbon/C = owner
+		var/mob/living/carbon/carbon_owner = owner
 		// Slight loss of stamina to make chasing down a corridor harder
-		C.stamina_add(2)
+		carbon_owner.stamina_add(2)
 	return ..()
 
 /atom/movable/screen/alert/status_effect/buff/ink_surge
@@ -311,23 +311,23 @@
 	if(!ishuman(owner) || stacks <= 0)
 		return
 
-	var/mob/living/carbon/human/H = owner
+	var/mob/living/carbon/human/human_owner = owner
 	var/healing_amount = INK_HEAL_BASE + (stacks * INK_HEAL_PER_STACK)
-	var/obj/effect/temp_visual/heal_rogue/H_heal = new /obj/effect/temp_visual/heal_rogue(get_turf(H))
-	H_heal.color = COLOR_LUMINOUS_ABYSSAL_INK
-	H.adjustBruteLoss(-healing_amount, 0)
-	H.adjustFireLoss(-healing_amount, 0)
-	H.adjustOxyLoss(-healing_amount, 0)
-	H.adjustToxLoss(-healing_amount, 0)
-	H.adjustOrganLoss(ORGAN_SLOT_BRAIN, -healing_amount)
-	H.adjustCloneLoss(-healing_amount, 0)
-	var/blood_volume = H.get_blood_volume()
+	var/obj/effect/temp_visual/heal_rogue/heal_visual = new /obj/effect/temp_visual/heal_rogue(get_turf(human_owner))
+	heal_visual.color = COLOR_LUMINOUS_ABYSSAL_INK
+	human_owner.adjustBruteLoss(-healing_amount, 0)
+	human_owner.adjustFireLoss(-healing_amount, 0)
+	human_owner.adjustOxyLoss(-healing_amount, 0)
+	human_owner.adjustToxLoss(-healing_amount, 0)
+	human_owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -healing_amount)
+	human_owner.adjustCloneLoss(-healing_amount, 0)
+	var/blood_volume = human_owner.get_blood_volume()
 	if(blood_volume < BLOOD_VOLUME_NORMAL)
-		H.set_blood_volume(min(blood_volume + healing_amount, BLOOD_VOLUME_NORMAL))
-	var/list/wCount = H.get_wounds()
+		human_owner.set_blood_volume(min(blood_volume + healing_amount, BLOOD_VOLUME_NORMAL))
+	var/list/wCount = human_owner.get_wounds()
 	if(wCount.len > 0)
-		H.heal_wounds(healing_amount, list(/datum/wound/slash, /datum/wound/puncture, /datum/wound/bite, /datum/wound/bruise, /datum/wound/dynamic))
-		H.update_damage_overlays()
+		human_owner.heal_wounds(healing_amount, list(/datum/wound/slash, /datum/wound/puncture, /datum/wound/bite, /datum/wound/bruise, /datum/wound/dynamic))
+		human_owner.update_damage_overlays()
 
 /datum/status_effect/buff/umbral_recovery/proc/check_decay()
 	if(world.time < next_decay_time)
@@ -343,15 +343,15 @@
 	return FALSE
 
 /datum/status_effect/buff/umbral_recovery/proc/update_ink_visuals()
-	var/mob/living/carbon/human/H = owner
-	if(!istype(H))
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner))
 		return
 
-	H.cut_overlay(ink_overlay_mesh)
+	human_owner.cut_overlay(ink_overlay_mesh)
 	if(stacks > 0)
 		ink_overlay_mesh = image('icons/mob/moboverlays/paintoverlay.dmi', "paint[stacks]")
 		//ink_overlay_mesh.appearance_flags = RESET_COLOR
-		H.add_overlay(ink_overlay_mesh)
+		human_owner.add_overlay(ink_overlay_mesh)
 
 /datum/status_effect/buff/umbral_recovery/proc/notify_stack_gain(old_stacks)
 	if(stacks <= old_stacks || !owner)
@@ -366,8 +366,8 @@
 
 /datum/status_effect/buff/umbral_recovery/on_remove()
 	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.cut_overlay(ink_overlay_mesh)
+		var/mob/living/carbon/human/human_owner = owner
+		human_owner.cut_overlay(ink_overlay_mesh)
 	UnregisterSignal(owner, COMSIG_MOB_APPLY_DAMGE)
 	return ..()
 
@@ -409,30 +409,30 @@
 
 	var/damage_to_deal = ink_damage
 	if(ishuman(target))
-		var/mob/living/carbon/human/C = target
+		var/mob/living/carbon/human/human_owner = target
 		var/chosen_zone = pick(BODY_ZONE_CHEST, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		chosen_zone = check_zone(chosen_zone)
-		var/obj/item/bodypart/hit_part = C.get_bodypart(chosen_zone)
+		var/obj/item/bodypart/hit_part = human_owner.get_bodypart(chosen_zone)
 		if(!target.mind || !target.ckey)
 			damage_to_deal = INK_SPIKE_MINDLESS_DAMAGE
 
 		if(!hit_part)
-			hit_part = C.get_bodypart(BODY_ZONE_CHEST)
+			hit_part = human_owner.get_bodypart(BODY_ZONE_CHEST)
 
 		if(hit_part)
-			C.visible_message(
-				span_purple("Sharp tendrils of paint burst upward and stab into [C]'s [hit_part.name]!"),
+			human_owner.visible_message(
+				span_purple("Sharp tendrils of paint burst upward and stab into [human_owner]'s [hit_part.name]!"),
 				span_danger("Sharp tendrils of paint burst upward and stab into your [hit_part.name]!")
 			)
 
 			// We kind of just check if there's any armor or not.
 			// I do not know why, but only BCLASS_PICK works, instead of BCLASS_STAB.
-			var/armor_tier = C.getarmor(chosen_zone, BCLASS_PICK)
+			var/armor_tier = human_owner.getarmor(chosen_zone, BCLASS_PICK)
 			var/bclass_to_use = (armor_tier > 0) ? BCLASS_BLUNT : BCLASS_PICK
 
 			// If armored, simply deal a blunt hit to the armor piece that blocked us.
 			if(armor_tier > 0)
-				var/obj/item/clothing/armor_piece = C.get_best_worn_armor(chosen_zone, BCLASS_PICK)
+				var/obj/item/clothing/armor_piece = human_owner.get_best_worn_armor(chosen_zone, BCLASS_PICK)
 				if(armor_piece)
 					armor_piece.take_damage(damage_to_deal, BRUTE, bclass_to_use, 0)
 
@@ -448,7 +448,7 @@
 					crit_message = TRUE
 				)
 		else
-			C.take_bodypart_damage(brute = damage_to_deal)
+			human_owner.take_bodypart_damage(brute = damage_to_deal)
 	else
 		target.adjustBruteLoss(damage_to_deal)
 

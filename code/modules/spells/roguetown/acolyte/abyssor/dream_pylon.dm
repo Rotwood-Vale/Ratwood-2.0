@@ -62,8 +62,8 @@
 	var/uses_text = (amount_of_charges > 0) ? amount_of_charges : "No"
 
 	if(istype(src, /obj/structure/dream_pylon/geyser))
-		var/obj/structure/dream_pylon/geyser/G = src
-		var/effect_name = initial(G.trail_type.name)
+		var/obj/structure/dream_pylon/geyser/geyser_pylon = src
+		var/effect_name = initial(geyser_pylon.trail_type.name)
 		. += "\n<span class='notice'>It is charged with geyser energy to erupt into <b>[effect_name]</b>. It appears to have <b>[uses_text]</b> uses left.</span>"
 	else if(infusion_payload)
 		var/infusion_name = initial(infusion_payload.id)
@@ -80,12 +80,12 @@
 	if(!new_icon || !new_icon_state)
 		return
 
-	var/obj/effect/pylon_overlay/O = new(src)
-	O.icon = new_icon
-	O.icon_state = new_icon_state
+	var/obj/effect/pylon_overlay/overlay = new(src)
+	overlay.icon = new_icon
+	overlay.icon_state = new_icon_state
 	if(pylon_color)
-		O.color = pylon_color
-	active_overlay = O
+		overlay.color = pylon_color
+	active_overlay = overlay
 	add_overlay(active_overlay)
 
 /obj/effect/pylon_overlay
@@ -99,8 +99,8 @@
 		return
 
 	var/datum/status_effect/infusion/existing_effect
-	for(var/datum/status_effect/infusion/I in user.status_effects)
-		existing_effect = I
+	for(var/datum/status_effect/infusion/infusion in user.status_effects)
+		existing_effect = infusion
 		break
 
 	if(existing_effect)
@@ -122,12 +122,12 @@
 	src.visible_message(span_purple("[user] absorbs a pulsing splash of paint from [src]!"))
 	update_pylon_appearance()
 
-/obj/structure/dream_pylon/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/dream_material/dream_seed))
+/obj/structure/dream_pylon/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/dream_material/dream_seed))
 		if(!do_after(user, 1 SECONDS))
 			to_chat(user, span_warning("I was interrupted!"))
 			return
-		var/obj/item/dream_material/dream_seed/seed = I
+		var/obj/item/dream_material/dream_seed/seed = attacking_item
 		seed.apply_to_pylon(src, user)
 		return TRUE
 
@@ -183,15 +183,15 @@
 		return
 
 	var/list/turf/target_turfs = list()
-	for(var/turf/T in range(GEYSER_SPREAD_RADIUS, epicenter))
-		if(T != epicenter && !T.density)
-			target_turfs += T
+	for(var/turf/candidate_turf in range(GEYSER_SPREAD_RADIUS, epicenter))
+		if(candidate_turf != epicenter && !candidate_turf.density)
+			target_turfs += candidate_turf
 
 	if(!target_turfs.len)
 		return
 
-	for(var/i in 1 to geyser_projectile_count)
-		var/delay = (i - 1) * 0.1 SECONDS
+	for(var/projectile_index in 1 to geyser_projectile_count)
+		var/delay = (projectile_index - 1) * 0.1 SECONDS
 		addtimer(CALLBACK(src, PROC_REF(fire_geyser_projectile), epicenter, target_turfs), delay)
 
 /obj/structure/dream_pylon/geyser/proc/fire_geyser_projectile(turf/epicenter, list/turf/target_turfs)
@@ -199,12 +199,12 @@
 		return
 
 	var/turf/target = pick(target_turfs)
-	var/obj/projectile/ink_geyser/P = new(epicenter)
-	P.spawn_trail_type = trail_type
-	P.color = pylon_color
-	P.range = rand(1, 4)
-	P.preparePixelProjectile(target, src)
-	P.fire()
+	var/obj/projectile/ink_geyser/glob = new(epicenter)
+	glob.spawn_trail_type = trail_type
+	glob.color = pylon_color
+	glob.range = rand(1, 4)
+	glob.preparePixelProjectile(target, src)
+	glob.fire()
 
 /obj/structure/dream_pylon/geyser/proc/set_geyser_type(new_trail_type, new_max_charge, new_charge, new_pylon_color, ink_puddle_spawn_amount)
 	trail_type = new_trail_type
@@ -248,20 +248,20 @@
 	return ..()
 
 /obj/projectile/ink_geyser/on_range()
-	var/turf/T = get_turf(src)
-	if(T)
-		spawn_puddle(T)
+	var/turf/current_turf = get_turf(src)
+	if(current_turf)
+		spawn_puddle(current_turf)
 	qdel(src)
 
-/obj/projectile/ink_geyser/proc/spawn_puddle(turf/T)
-	if(!T || T.density)
+/obj/projectile/ink_geyser/proc/spawn_puddle(turf/puddle_turf)
+	if(!puddle_turf || puddle_turf.density)
 		return
 
-	var/obj/effect/ink_trail/existing = locate(spawn_trail_type) in T
+	var/obj/effect/ink_trail/existing = locate(spawn_trail_type) in puddle_turf
 	if(existing)
 		existing.refresh_lifetime()
 	else
-		new spawn_trail_type(T)
+		new spawn_trail_type(puddle_turf)
 
 /obj/structure/dream_pylon/geyser/healing
 	pylon_color = "#b6e6b6"

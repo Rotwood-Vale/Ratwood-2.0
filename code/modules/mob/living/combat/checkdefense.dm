@@ -7,7 +7,6 @@
 		return FALSE
 	if(attacker == src)
 		return FALSE
-	SEND_SIGNAL(src, COMSIG_MOB_CHECKDEFENSE, intenty, attacker)
 
 	// Rigid swings are interrupted by any hit, regardless of combat mode or parry/dodge ability.
 	var/datum/status_effect/swingdelay/disrupt/SW = has_status_effect(/datum/status_effect/swingdelay/disrupt)
