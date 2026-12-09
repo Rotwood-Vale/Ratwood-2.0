@@ -7,4 +7,4 @@
 				/obj/item/natural/glass = 1,
 				/obj/item/roguegem/amethyst = 2,
 				/obj/item/magic/melded/t1 = 1)
-	craftdiff = 2
+	craftdiff = 4

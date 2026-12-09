@@ -1068,11 +1068,6 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Cursed Chastity Device"
 	path = /obj/item/chastity/cursed
 
-/datum/loadout_item/portal_pair
-	name = "Portal Pair (Boxed)"
-	path = /obj/item/portal_pair_case
-	triumph_cost = 5
-
 /datum/loadout_item/wooddildo
 	name = "Wooden Dildo"
 	path = /obj/item/dildo/wood
