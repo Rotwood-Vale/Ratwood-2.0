@@ -19,12 +19,12 @@
 	if(!is_parchment)
 		return
 
-	var/obj/structure/roguemachine/ritual_rune/R = locate() in range(1, user)
-	if(!R)
+	var/obj/structure/roguemachine/ritual_rune/focal_rune = locate() in range(1, user)
+	if(!focal_rune)
 		to_chat(user, span_warning("There is no focal rune nearby to channel this parchment."))
 		return
 
-	R.try_activate_rune(user, src)
+	focal_rune.try_activate_rune(user, src)
 
 // Tier 1
 /obj/item/dream_material/dream_spike
@@ -122,49 +122,49 @@
 		icon_state = "seed_grey"
 		color = pylon_color
 
-/obj/item/dream_material/dream_seed/proc/apply_to_pylon(obj/structure/dream_pylon/P, mob/user)
+/obj/item/dream_material/dream_seed/proc/apply_to_pylon(obj/structure/dream_pylon/pylon, mob/user)
 	// Geyser Seed Logic
 	if(pylon_type)
-		if(!istype(P, /obj/structure/dream_pylon/geyser))
+		if(!istype(pylon, /obj/structure/dream_pylon/geyser))
 			to_chat(user, span_warning("[src] can only be used on geyser pylons!"))
 			return FALSE
 
-		var/obj/structure/dream_pylon/geyser/G = P
+		var/obj/structure/dream_pylon/geyser/geyser_pylon = pylon
 
 		// Recharging the exact same geyser type
-		if(G.trail_type == trail_type)
-			if(G.charge >= G.max_charge)
-				to_chat(user, span_warning("[G] is already fully charged!"))
+		if(geyser_pylon.trail_type == trail_type)
+			if(geyser_pylon.charge >= geyser_pylon.max_charge)
+				to_chat(user, span_warning("[geyser_pylon] is already fully charged!"))
 				return FALSE
 
-			G.charge = min(G.max_charge, G.charge + charge_grant)
-			G.update_pylon_appearance()
-			to_chat(user, span_notice("You channel [src] into [G], replenishing its charge."))
+			geyser_pylon.charge = min(geyser_pylon.max_charge, geyser_pylon.charge + charge_grant)
+			geyser_pylon.update_pylon_appearance()
+			to_chat(user, span_notice("You channel [src] into [geyser_pylon], replenishing its charge."))
 			qdel(src)
 			return TRUE
 
 		// Reconfigure existing geyser in-place
-		G.set_geyser_type(trail_type, max_charge_grant, charge_grant, pylon_color, ink_puddle_spawn_amount)
-		to_chat(user, span_notice("You reconfigure [G] using the essence of [src]!"))
+		geyser_pylon.set_geyser_type(trail_type, max_charge_grant, charge_grant, pylon_color, ink_puddle_spawn_amount)
+		to_chat(user, span_notice("You reconfigure [geyser_pylon] using the essence of [src]!"))
 		qdel(src)
 		return TRUE
 
 	// Standard Infusion Seed Logic
-	if(istype(P, /obj/structure/dream_pylon/geyser))
+	if(istype(pylon, /obj/structure/dream_pylon/geyser))
 		to_chat(user, span_warning("[src] cannot be used on a geyser pylon!"))
 		return FALSE
 
-	if(P.infusion_payload == infusion_type)
-		if(P.charge >= P.max_charge)
-			to_chat(user, span_warning("[P] is already fully charged!"))
+	if(pylon.infusion_payload == infusion_type)
+		if(pylon.charge >= pylon.max_charge)
+			to_chat(user, span_warning("[pylon] is already fully charged!"))
 			return FALSE
 
-		P.charge = min(P.max_charge, P.charge + charge_grant)
-		P.update_pylon_appearance()
-		to_chat(user, span_notice("You channel [src] into [P], replenishing its charge."))
+		pylon.charge = min(pylon.max_charge, pylon.charge + charge_grant)
+		pylon.update_pylon_appearance()
+		to_chat(user, span_notice("You channel [src] into [pylon], replenishing its charge."))
 	else
-		P.set_infusion(infusion_type, max_charge_grant, charge_grant, pylon_color)
-		to_chat(user, span_notice("You overwrite the core of [P] with the essence of [src]!"))
+		pylon.set_infusion(infusion_type, max_charge_grant, charge_grant, pylon_color)
+		to_chat(user, span_notice("You overwrite the core of [pylon] with the essence of [src]!"))
 
 	qdel(src)
 	return TRUE
@@ -174,18 +174,18 @@
 	plant_pylon(user)
 
 /obj/item/dream_material/dream_seed/proc/plant_pylon(mob/user)
-	var/turf/T = get_step(user, user.dir)
-	if(!T || !isopenturf(T) || T.density)
+	var/turf/target_turf = get_step(user, user.dir)
+	if(!target_turf || !isopenturf(target_turf) || target_turf.density)
 		to_chat(user, span_warning("You need an open space in front of you to plant a dream pylon!"))
 		return
 
-	for(var/obj/structure/S in T)
-		if(S.density)
+	for(var/obj/structure/blocking_structure in target_turf)
+		if(blocking_structure.density)
 			to_chat(user, span_warning("Something is in the way."))
 			return
 
-	for(var/obj/machinery/M in T)
-		if(M.density)
+	for(var/obj/machinery/blocking_machine in target_turf)
+		if(blocking_machine.density)
 			to_chat(user, span_warning("Something is in the way."))
 			return
 
@@ -196,13 +196,13 @@
 	to_chat(user, span_purple("You channel energy through [src], manifesting a pylon..."))
 
 	if(pylon_type)
-		var/obj/structure/dream_pylon/geyser/G = new pylon_type(T)
-		G.charge = charge_grant
-		G.max_charge = max_charge_grant
-		G.update_pylon_appearance()
+		var/obj/structure/dream_pylon/geyser/new_geyser = new pylon_type(target_turf)
+		new_geyser.charge = charge_grant
+		new_geyser.max_charge = max_charge_grant
+		new_geyser.update_pylon_appearance()
 	else
-		var/obj/structure/dream_pylon/P = new /obj/structure/dream_pylon(T)
-		P.set_infusion(infusion_type, max_charge_grant, charge_grant, pylon_color)
+		var/obj/structure/dream_pylon/new_pylon = new /obj/structure/dream_pylon(target_turf)
+		new_pylon.set_infusion(infusion_type, max_charge_grant, charge_grant, pylon_color)
 
 	qdel(src)
 

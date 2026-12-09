@@ -108,8 +108,8 @@
 	to_chat(user, span_notice("You adjust [src] [sleek ? "into a sleek" : "back to its standard"] configuration."))
 	update_icon()
 	if(loc == user && ishuman(user))
-		var/mob/living/carbon/human/H = user
-		H.update_inv_head()
+		var/mob/living/carbon/human/human_user = user
+		human_user.update_inv_head()
 
 /obj/item/clothing/head/roguetown/helmet/heavy/abyssor_painter/build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, icon/clip_mask)
 	if(sleek)
@@ -122,22 +122,22 @@
 	icon_state = "paint_dagger"
 	icon = 'icons/roguetown/weapons/dream_weapons.dmi'
 	item_state = "paint_dagger"
-	var/enchant_cooldown
+	COOLDOWN_DECLARE(enchant_cooldown)
 
 /obj/item/rogueweapon/huntingknife/paint/attack_self(mob/user)
 	. = ..()
 	if(.)
 		return TRUE
 
-	if(world.time < enchant_cooldown)
-		var/time_left = (enchant_cooldown - world.time) / (1 MINUTES)
+	if(!COOLDOWN_FINISHED(src, enchant_cooldown))
+		var/time_left = COOLDOWN_TIMELEFT(src, enchant_cooldown) / (1 MINUTES)
 		var/minutes_left = round(time_left, 0.1)
 		to_chat(user, span_warning("[src] feels inert. It will take about [minutes_left] more minute\s before it can be empowered again."))
 		return TRUE
 
 	if(AddComponent(/datum/component/umbral_enchant, user))
 		visible_message(span_purple("[src]'s aura turns purple, oozing thick droplets of paint."), span_purple("The [src] in my hand starts oozing abyssal paint."))
-		enchant_cooldown = world.time + 2 MINUTES
+		COOLDOWN_START(src, enchant_cooldown, 2 MINUTES)
 		return TRUE
 	else
 		to_chat(user, span_warning("[src] fails to take the abyssal enchantment!"))
@@ -145,8 +145,8 @@
 
 /obj/item/rogueweapon/huntingknife/paint/examine(mob/user)
 	. = ..()
-	if(enchant_cooldown && world.time < enchant_cooldown)
-		var/time_left = (enchant_cooldown - world.time) / (1 MINUTES)
+	if(!COOLDOWN_FINISHED(src, enchant_cooldown))
+		var/time_left = COOLDOWN_TIMELEFT(src, enchant_cooldown) / (1 MINUTES)
 		var/minutes_left = round(time_left, 0.1)
 		. += span_notice("It feels inert. About [minutes_left] more minute\s required before it can ooze paint again.")
 	else
@@ -193,11 +193,17 @@
 		list(0, 4, 0.4 SECONDS),
 		list(0, 5, 0.5 SECONDS)
 	)
+	/// Status effect applied to existing paint trails by default
 	var/paint_payload_buff = /datum/status_effect/debuff/ink_spike/weak
+	/// Status effect applied to targets standing in the trail
 	var/paint_payload_debuff = /datum/status_effect/debuff/ink_spike
+	/// Whether the trail's buff is consumed when triggered
 	var/paint_consume_buff = FALSE
+	/// Whether the trail denies its buff to those without paint affinity
 	var/paint_deny_buff = FALSE
+	/// Color of the paint trail
 	var/paint_color = "#580000"
+	/// Whether the trail effect also applies to mobs being pulled
 	var/paint_apply_to_pulled = FALSE
 
 /datum/special_intent/ground_smash/paint_line/healing
@@ -209,13 +215,13 @@
 	paint_color = "#b6e6b6"
 	paint_apply_to_pulled = TRUE
 
-/datum/special_intent/ground_smash/paint_line/apply_hit(turf/T)
+/datum/special_intent/ground_smash/paint_line/apply_hit(turf/target_turf)
 	. = ..()
 
-	if(!T || !isopenturf(T))
+	if(!isopenturf(target_turf))
 		return
 
-	var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in T
+	var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in target_turf
 
 	if(existing_trail)
 		var/new_dur = (howner && HAS_TRAIT(howner, TRAIT_INK_AFFINITY)) ? 15 SECONDS : 8 SECONDS
@@ -233,7 +239,7 @@
 			to_pulled = paint_apply_to_pulled
 		)
 	else
-		new /obj/effect/ink_trail(T, howner)
+		new /obj/effect/ink_trail(target_turf, howner)
 
 /obj/item/dream_material/parchment_abyssal
 	name = "abyssal parchment"
@@ -245,19 +251,24 @@
 	if(.)
 		return TRUE
 
-	if(user && ishuman(user))
-		var/mob/living/carbon/human/H = user
-		if(!H.can_speak_in_language(/datum/language/abyssal))
-			to_chat(H, span_purple("You begin to study the scroll, it's almost as if the words engrave themselves onto your mind's eye."))
-			if(do_after(H, 8 SECONDS))
-				H.grant_language(/datum/language/abyssal)
-				to_chat(H, span_purple("As you study the abyssal script, the guttural tones of the Abyssal language suddenly make sense to you."))
-				visible_message(span_notice("[user] studies [src], their eyes glowing briefly as they absorb the knowledge of the scroll."))
-				qdel(src)
-			return TRUE
-		else
-			to_chat(H, span_warning("You already understand the abyssal text written upon [src]."))
+	if(!ishuman(user))
+		return
+
+	var/mob/living/carbon/human/human_user = user
+	if(human_user.can_speak_in_language(/datum/language/abyssal))
+		to_chat(human_user, span_warning("You already understand the abyssal text written upon [src]."))
 		return TRUE
+
+	to_chat(human_user, span_purple("You begin to study the scroll, it's almost as if the words engrave themselves onto your mind's eye."))
+	if(!do_after(human_user, 8 SECONDS))
+		to_chat(human_user, span_warning("You lose focus on the scroll."))
+		return TRUE
+
+	human_user.grant_language(/datum/language/abyssal)
+	to_chat(human_user, span_purple("As you study the abyssal script, the guttural tones of the Abyssal language suddenly make sense to you."))
+	visible_message(span_notice("[human_user] studies [src], their eyes glowing briefly as they absorb the knowledge of the scroll."))
+	qdel(src)
+	return TRUE
 
 /obj/item/dream_material/parchment_abyssal/examine(mob/user)
 	. = ..()

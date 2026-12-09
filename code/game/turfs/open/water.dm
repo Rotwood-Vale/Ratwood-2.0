@@ -640,7 +640,6 @@
 /turf/open/water/river/ocean/flow/north
 	dir = 1
 
-
 /turf/open/water/river/update_icon()
 	if(water_overlay)
 		water_overlay.color = water_color

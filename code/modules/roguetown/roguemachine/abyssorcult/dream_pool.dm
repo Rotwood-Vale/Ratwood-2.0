@@ -31,9 +31,9 @@
 	STOP_PROCESSING(SSmachines, src)
 	// Dump any stored parchments so they aren't silently deleted
 	var/list/turf/outer_rim = get_outer_rim_turfs()
-	for(var/obj/item/I in contents)
+	for(var/obj/item/stored_item in contents)
 		var/turf/dump = length(outer_rim) ? pick(outer_rim) : get_turf(src)
-		I.forceMove(dump)
+		stored_item.forceMove(dump)
 	return ..()
 
 /obj/structure/roguemachine/dream_pool/process()
@@ -64,14 +64,14 @@
 	var/list/turf/outer_rim = get_outer_rim_turfs()
 	var/refunded = 0
 	if(length(outer_rim))
-		for(var/obj/item/I in contents)
+		for(var/obj/item/stored_item in contents)
 			var/list/turf/valid = list()
-			for(var/turf/T in outer_rim)
-				if(!T.density)
-					valid += T
+			for(var/turf/rim_turf in outer_rim)
+				if(!rim_turf.density)
+					valid += rim_turf
 			if(!length(valid))
 				valid = outer_rim
-			I.forceMove(pick(valid))
+			stored_item.forceMove(pick(valid))
 			refunded++
 	if(refunded)
 		visible_message(span_purple("The dream pool shudders, expelling [refunded] parchment(s) onto its rim!"))
@@ -85,9 +85,9 @@
 	var/turf/center = get_turf(src)
 	if(!center)
 		return outer_rim
-	for(var/turf/T in range(2, center))
-		if(get_dist(center, T) == 2)
-			outer_rim += T
+	for(var/turf/nearby_turf in range(2, center))
+		if(get_dist(center, nearby_turf) == 2)
+			outer_rim += nearby_turf
 	return outer_rim
 
 /obj/structure/roguemachine/dream_pool/examine(mob/user)
@@ -112,16 +112,16 @@
 		to_chat(user, span_notice("The swirling visions remain a nonsensical blur of colors and noise."))
 		return
 
-	var/mob/living/carbon/human/H = user
-	var/datum/patron/P = H.patron
+	var/mob/living/carbon/human/human_user = user
+	var/datum/patron/patron = human_user.patron
 
-	if(!P)
+	if(!patron)
 		to_chat(user, span_notice("You gaze into the depths, but without a patron to guide your mind, you feel only a hollow sensation in your lux."))
 		return
 
 	var/out_text = ""
 
-	switch(P.type)
+	switch(patron.type)
 		// Divine Patrons
 		if(/datum/patron/divine/abyssor)
 			out_text = skill_check_text("Abyssor", TRUE, "It is like gazing into the depths, shimmers of the ocean floor seen through the darkness. Ancient civilizations lay at rest down here, the artefacts of their people, the ruins of their shelter. Strange creatures behold you, as if questioning what an interloper is doing down here.")
@@ -159,7 +159,7 @@
 			out_text = skill_check_text("Psydon", TRUE, "The pool remains perfectly still for a moment. An extremely faint silouette of something- terrifying... Lurks underneath in the darkwater depths. You feel watched. Judged. Doubted.")
 
 		else
-			out_text = skill_check_text(P.name, FALSE, "My devotion is too weak, the whispers of the void remain silent.")
+			out_text = skill_check_text(patron.name, FALSE, "My devotion is too weak, the whispers of the void remain silent.")
 
 	to_chat(user, out_text)
 
@@ -254,16 +254,16 @@
 	var/datum/tgui_module/vortex_ritual_selection/module = new(src, user)
 	module.ui_interact(user)
 
-/obj/structure/roguemachine/dream_pool/proc/coordinate_channeling_loop(mob/living/carbon/human/leader, datum/abyssal_ritual/R)
+/obj/structure/roguemachine/dream_pool/proc/coordinate_channeling_loop(mob/living/carbon/human/leader, datum/abyssal_ritual/ritual)
 	ritual_active = TRUE
 	visible_message(span_purple("[leader] begins chanting, calling upon the abyssal currents…"))
 
-	var/duration = R.base_channel_time
+	var/duration = ritual.base_channel_time
 	var/list/turf/outer_rim = get_outer_rim_turfs()
 	var/list/mob/living/active_channelers
 	var/list/datum/beam/active_beams
 
-	var/list/invocations = R.invocation_phases
+	var/list/invocations = ritual.invocation_phases
 	if(!length(invocations))
 		invocations = list("Abyssor, hwja'ajaba!")
 	var/phases = invocations.len
@@ -273,11 +273,11 @@
 
 	for(var/phase in 1 to phases)
 		active_channelers = list(leader)
-		for(var/mob/living/carbon/human/M in range(2, src))
-			if(M == leader || M.stat != CONSCIOUS)
+		for(var/mob/living/carbon/human/candidate in range(2, src))
+			if(candidate == leader || candidate.stat != CONSCIOUS)
 				continue
-			if(get_turf(M) in outer_rim)
-				active_channelers += M
+			if(get_turf(candidate) in outer_rim)
+				active_channelers += candidate
 
 		if(!active_channelers.len)
 			visible_message(span_warning("No one remains to channel the ritual! It collapses."))
@@ -285,41 +285,41 @@
 			return
 
 		var/phase_invocation = invocations[phase] || "Abyssor, hwja'ajaba!"
-		for(var/mob/living/P in active_channelers)
-			P.say(phase_invocation, language = /datum/language/abyssal, ignore_spam = TRUE)
+		for(var/mob/living/channeler in active_channelers)
+			channeler.say(phase_invocation, language = /datum/language/abyssal, ignore_spam = TRUE)
 
 		active_beams = list()
 		var/turf/pool_turf = get_turf(src)
-		for(var/mob/living/P in active_channelers)
-			active_beams += pool_turf.Beam(P, icon_state = "b_beam", time = phase_time, maxdistance = 10)
+		for(var/mob/living/channeler in active_channelers)
+			active_beams += pool_turf.Beam(channeler, icon_state = "b_beam", time = phase_time, maxdistance = 10)
 
 		var/drain_per_phase = 15
-		for(var/mob/living/P in active_channelers)
-			if(P.energy)
-				P.energy_add(-drain_per_phase)
+		for(var/mob/living/channeler in active_channelers)
+			if(channeler.energy)
+				channeler.energy_add(-drain_per_phase)
 
 		if(!do_after(leader, phase_time, target = src, extra_checks = CALLBACK(src, PROC_REF(channel_check), leader, outer_rim)))
 			to_chat(leader, span_warning("Your connection falters! The ritual is interrupted."))
-			for(var/datum/beam/B in active_beams)
-				qdel(B)
+			for(var/datum/beam/active_beam in active_beams)
+				qdel(active_beam)
 			collapse_ritual()
 			return
 
-		for(var/datum/beam/B in active_beams)
-			qdel(B)
+		for(var/datum/beam/active_beam in active_beams)
+			qdel(active_beam)
 
-		if(linked_door?.gate_closed || !R.check_ingredients(src))
+		if(linked_door?.gate_closed || !ritual.check_ingredients(src))
 			visible_message(span_warning("The pool's configuration changed mid-ritual! The abyss recoils."))
 			collapse_ritual()
 			return
 
 	var/list/mob/living/final_channelers = list()
-	for(var/mob/living/M in range(2, src))
-		if(M.stat == CONSCIOUS && (get_turf(M) in outer_rim))
-			final_channelers += M
+	for(var/mob/living/nearby_mob in range(2, src))
+		if(nearby_mob.stat == CONSCIOUS && (get_turf(nearby_mob) in outer_rim))
+			final_channelers += nearby_mob
 
-	if(R.on_success(src, leader, final_channelers))
-		R.consume_ingredients(src, final_channelers)
+	if(ritual.on_success(src, leader, final_channelers))
+		ritual.consume_ingredients(src, final_channelers)
 	playsound(src, 'sound/magic/cosmic_expansion.ogg', 100, TRUE)
 	ritual_active = FALSE
 
@@ -347,10 +347,10 @@
 	var/deep_one_path = pick(deep_ones_pool)
 	var/turf/spawn_turf = pick(landing_spots)
 
-	var/mob/living/D = new deep_one_path(spawn_turf)
-	if(D)
-		D.setDir(pick(NORTH, SOUTH, EAST, WEST))
-		D.visible_message(span_purple("A secondary undertow surges, leaving [D] onto the ground!"))
+	var/mob/living/deep_one = new deep_one_path(spawn_turf)
+	if(deep_one)
+		deep_one.setDir(pick(NORTH, SOUTH, EAST, WEST))
+		deep_one.visible_message(span_purple("A secondary undertow surges, leaving [deep_one] onto the ground!"))
 		generate_inundation_loot(spawn_turf)
 		if(prob(50))
 			generate_inundation_loot(spawn_turf)
@@ -469,18 +469,18 @@
 	var/turf/target_turf = get_ranged_target_turf(src, rebound_dir, 5)
 	if(istype(target_turf, /turf/open/rebound))
 		var/list/safe_landings = list()
-		for(var/turf/T in orange(2, target_turf))
-			if(T.density || istype(T, /turf/open/rebound))
+		for(var/turf/landing_turf in orange(2, target_turf))
+			if(landing_turf.density || istype(landing_turf, /turf/open/rebound))
 				continue
-			safe_landings += T
+			safe_landings += landing_turf
 		if(length(safe_landings))
 			target_turf = pick(safe_landings)
 	if(target_turf)
 		if(isliving(AM))
-			var/mob/living/L = AM
-			to_chat(L, span_userdanger("The currents reject you!"))
+			var/mob/living/rebounded_mob = AM
+			to_chat(rebounded_mob, span_userdanger("The currents reject you!"))
 			playsound(src, 'sound/magic/abyssor_splash.ogg', 70, TRUE)
-			L.Knockdown(1 SECONDS)
+			rebounded_mob.Knockdown(1 SECONDS)
 		AM.throw_at(target_turf, 5, 1)
 
 /obj/structure/roguemachine/dream_pool/redstone_triggered(mob/user)

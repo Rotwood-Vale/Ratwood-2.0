@@ -63,8 +63,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 /datum/component/dream_fragment/PostTransfer()
 	if(!ishuman(parent))
 		return COMPONENT_INCOMPATIBLE
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/debuff/mishap_blindness/abyssor) // instead of putting you to sleep we just blind you for a bit so it's less jarring/abusable (not that it's rly that abusable in the first place)
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/debuff/mishap_blindness/abyssor) // instead of putting you to sleep we just blind you for a bit so it's less jarring/abusable (not that it's rly that abusable in the first place)
 	to_chat(parent, span_purple(dream_text))
 	apply_buff()
 	QDEL_IN(src, DREAM_BUFF_DURATION) // only start the timer once the buff is actually applied
@@ -80,6 +80,7 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	alert_type = /atom/movable/screen/alert/status_effect/waking_dream
 
 /datum/component/dream_fragment/Destroy(force, silent)
+	STOP_PROCESSING(SSobj, src)
 	to_chat(parent, span_warning("The guidance of dream fades..."))
 	remove_buff()
 	return ..()
@@ -88,8 +89,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	return
 
 /datum/component/dream_fragment/proc/remove_buff()
-	var/mob/living/carbon/human/H = parent
-	H.remove_status_effect(/datum/status_effect/buff/dream_fragment)
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.remove_status_effect(/datum/status_effect/buff/dream_fragment)
 
 // actual dream fragment definitions start here
 /datum/component/dream_fragment/spd
@@ -103,8 +104,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 
 // the buffs aren't incredibly impactful, but they ARE nice to have
 /datum/component/dream_fragment/spd/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_SPD = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_SPD = 1))
 
 /datum/component/dream_fragment/per
 	dream_blurb = "a dream of ruin"
@@ -122,8 +123,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	return "Myriad images flicker past your mind: a farmer wakes to tend to his crops, only to find them locust-eaten... a warrior dodges a strike, only to trip over a rock... a smith misses the anvil, shattering their knee... you wake with a feeling of wariness." // default
 
 /datum/component/dream_fragment/per/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_PER = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_PER = 1))
 
 /datum/component/dream_fragment/swimming
 	dream_blurb = "a dream of abyssal predation"
@@ -142,13 +143,13 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	icon_state = "buff"
 
 /datum/component/dream_fragment/swimming/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment/swim, list())
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment/swim, list())
 	ADD_TRAIT(parent, TRAIT_ABYSSOR_SWIM, TRAIT_MIRACLE)
 
 /datum/component/dream_fragment/swimming/remove_buff()
-	var/mob/living/carbon/human/H = parent
-	H.remove_status_effect(/datum/status_effect/buff/dream_fragment/swim)
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.remove_status_effect(/datum/status_effect/buff/dream_fragment/swim)
 	REMOVE_TRAIT(parent, TRAIT_ABYSSOR_SWIM, TRAIT_MIRACLE)
 
 /datum/component/dream_fragment/lck
@@ -206,8 +207,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	return "You dream of the Ten in council, the Four in their schemes, PSYDON in his rest... a quiet wind blows, and all seem equal, for a time. You wake with a feeling of enlightenment." // default; probably won't be reached?
 
 /datum/component/dream_fragment/lck/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_LCK = 3)) // equivalent to a luck potion, which are easy to make - and FOR isn't really impactful beyond 1-2 anyway
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_LCK = 3)) // equivalent to a luck potion, which are easy to make - and FOR isn't really impactful beyond 1-2 anyway
 
 // tells you what category of thing has been killed most, like the roundend "blood toll" chronicle. useful? no. potentially interesting? yes. this gives you WIL because you're inspired to courage, or something
 /datum/component/dream_fragment/wil
@@ -267,7 +268,7 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	if(!LAZYLEN(sages)) // VERY VERY UNLIKELY this means nobody has  crafteed/fished/farmed/spoken/etc this round
 		return "You dream of a wise sage, hovering in an empty void. They shake their head sadly, and you hear their words—though you do not see their lips move—\"Noc's wisdom and Malum's diligence forsake you and yours. Go forth and fill the void; learn, create, and see the truth of the world.\" You wake with a brief glimmer of moonlight behind your eyes..."
 	. = "You dream of a wise sage, hovering in an empty void. You hear their words, though you do not see their lips move: \""
-	for(var/i in 1 to min(3, LAZYLEN(sages)))
+	for(var/sage_index in 1 to min(3, LAZYLEN(sages)))
 		var/discipline = pick(sages)
 		. += "To learn the way of [discipline], seek the guidance of [sages[discipline]]... "
 		sages -= discipline
@@ -286,8 +287,8 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	return splittext(entries[1]["name"], "(")[1] // basicaly we just trim off the (job title) here bcs we just want the name
 
 /datum/component/dream_fragment/int/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_INT = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_INT = 1))
 
 /datum/component/dream_fragment/con
 	dream_blurb = "a dream of a boundary"
@@ -297,12 +298,12 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 	return "You dream of a great field, from which rises a great wall. Workers come by in a line, each one depositing a block onto the wall, which grows glacially ever-taller. Some leave, passing over the horizon; some climb atop the wall, and begin to man it. It is slow, thankless work; but the wall grows all the same, and stands strong in the face of all beyond. You wake with a feeling of resolution, the boundaries of the world appear sharper."
 
 /datum/component/dream_fragment/con/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_CON = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_CON = 1))
 
 /datum/component/dream_fragment/wil/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_WIL = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_WIL = 1))
 
 /datum/component/dream_fragment/str
 	dream_blurb = "a dream of struggle"
@@ -316,12 +317,12 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 // unlike most dream datums, we actually change the dream desc here. this is because when we assign a rival, we want to measure them up to the recipient of the boon
 // we DO NOT call parent here, as we want this one to have a different del timer attached
 /datum/component/dream_fragment/str/PostTransfer()
-	var/mob/living/carbon/human/H = parent
+	var/mob/living/carbon/human/dreamer = parent
 	if(!ishuman(parent)) // should be impossible but just in case admins do something weird
 		return COMPONENT_INCOMPATIBLE
 	// tldr for this algo is we take your statweight and adjust it by whether you have a combat trait (armor training, dexpert, etc) and what your highest wskill is to get a general 'power level'
 	// then we pick a batch of players, find the one closest to your 'power level', and send you at each other
-	var/target_weight = estimate_power(H)
+	var/target_weight = estimate_power(dreamer)
 	var/closest_diff = 300 // arbitrary high number
 	var/mob/living/carbon/human/closest
 	for(var/mob/living/carbon/human/candidate in GLOB.player_list)
@@ -340,48 +341,55 @@ GLOBAL_DATUM_INIT(dream_omens_handler, /datum/dream_omens_handler, new)
 			closest_diff = abs(weight - target_weight)
 	if(!closest) // how
 		return
-	dream_text = "You dream of... nothing. There is probably scenery around you; you no longer even perceive it. Your focus has narrowed the world to the edge of your blade as you face your rival, heart pounding, body straining. You know their name, their face: [closest.real_name], as much a warrior as yourself. A feeling of exhilarating purity washes over you as you clash again and again, each intent on ending the other. You unleash a blinding flurry of blows and they respond in kind, both pushing each other past your limits... you awake, feeling invigorated. Whispers of [H.patron.associated_faith == /datum/faith/inhumen ? "a chance to grow strong through sanguine delight" : "a chance to hone your skills in the sight of Malum and Ravox"] linger in your mind, pointing you towards [closest.prepare_deathsight_message(H)]."
+	dream_text = "You dream of... nothing. There is probably scenery around you; you no longer even perceive it. Your focus has narrowed the world to the edge of your blade as you face your rival, heart pounding, body straining. You know their name, their face: [closest.real_name], as much a warrior as yourself. A feeling of exhilarating purity washes over you as you clash again and again, each intent on ending the other. You unleash a blinding flurry of blows and they respond in kind, both pushing each other past your limits... you awake, feeling invigorated. Whispers of [dreamer.patron.associated_faith == /datum/faith/inhumen ? "a chance to grow strong through sanguine delight" : "a chance to hone your skills in the sight of Malum and Ravox"] linger in your mind, pointing you towards [closest.prepare_deathsight_message(dreamer)]."
 	to_chat(closest, span_info("A wave of drowsiness washes over you, a waking dream overtaking you momentarily..."))
-	to_chat(closest, span_purple("You dream of... nothing. There is probably scenery around you; you no longer even perceive it. Your focus has narrowed the world to the edge of your blade as you face your rival, heart pounding, body straining. You know their name, their face: [H.real_name], as much a warrior as yourself. A feeling of exhilarating purity washes over you as you clash again and again, each intent on ending the other. You unleash a blinding flurry of blows and they respond in kind, both pushing each other past your limits... you awake, feeling invigorated. Whispers of [closest.patron.associated_faith == /datum/faith/inhumen ? "a chance to grow strong through sanguine delight" : "a chance to hone your skills in the sight of Malum and Ravox"] linger in your mind, pointing you towards [H.prepare_deathsight_message(closest)]."))
+	to_chat(closest, span_purple("You dream of... nothing. There is probably scenery around you; you no longer even perceive it. Your focus has narrowed the world to the edge of your blade as you face your rival, heart pounding, body straining. You know their name, their face: [dreamer.real_name], as much a warrior as yourself. A feeling of exhilarating purity washes over you as you clash again and again, each intent on ending the other. You unleash a blinding flurry of blows and they respond in kind, both pushing each other past your limits... you awake, feeling invigorated. Whispers of [closest.patron.associated_faith == /datum/faith/inhumen ? "a chance to grow strong through sanguine delight" : "a chance to hone your skills in the sight of Malum and Ravox"] linger in your mind, pointing you towards [dreamer.prepare_deathsight_message(closest)]."))
 	closest.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_STR = 1))
 	rival = closest
-	RegisterSignal(H, COMSIG_MOB_CHECKDEFENSE, PROC_REF(handle_clash))
-	RegisterSignal(closest, COMSIG_MOB_CHECKDEFENSE, PROC_REF(handle_clash))
-	H.Sleeping(3 SECONDS) // aura
+	dreamer.lastattacker_weakref = null
+	closest.lastattacker_weakref = null
+	START_PROCESSING(SSobj, src)
+	dreamer.Sleeping(3 SECONDS) // aura
 	to_chat(parent, span_purple(dream_text))
 	apply_buff()
 	addtimer(CALLBACK(src, PROC_REF(remove_buff)), DREAM_BUFF_DURATION) // the buff fades after the usual timer, but we keep the datum around for the rival quest!
 
-/datum/component/dream_fragment/str/proc/handle_clash(mob/living/carbon/human/attacked, datum/intent/attack_intent, mob/living/attacker)
-	if((attacked == rival && attacker == parent) || (attacker == rival && attacked == parent)) // let's die.
-		UnregisterSignal(parent, COMSIG_MOB_CHECKDEFENSE)
-		UnregisterSignal(rival, COMSIG_MOB_CHECKDEFENSE)
-		to_chat(list(parent, rival), span_green("You clash with your rival, as was fated; the gods smile upon your bout!"))
-		attacked.adjust_triumphs(3) // decent boon, because it's often _hard_ to track people down for this kind of thing. ik from experience playing graggarite
-		attacker.adjust_triumphs(3)
-		QDEL_IN(src, 5 MINUTES) // don't end immediately, we want you to have the buff for the actual fight!
+/datum/component/dream_fragment/str/process()
+	if(QDELETED(rival))
+		return PROCESS_KILL
+	var/mob/living/carbon/human/dreamer = parent
+	if(rival.lastattacker_weakref?.resolve() == dreamer || dreamer.lastattacker_weakref?.resolve() == rival) // let's die.
+		handle_clash()
+		return PROCESS_KILL
 
-/datum/component/dream_fragment/str/proc/estimate_power(mob/living/carbon/human/H)
-	var/statweight = H.STACON + H.STAINT + H.STALUC + H.STAPER + H.STASPD * 2 + H.STASTR * 2 + H.STAWIL - 90 // standard statweight calc, each stat - 10 added up except str and spd count for 2 pts each
+/datum/component/dream_fragment/str/proc/handle_clash()
+	var/mob/living/carbon/human/dreamer = parent
+	to_chat(list(dreamer, rival), span_green("You clash with your rival, as was fated; the gods smile upon your bout!"))
+	dreamer.adjust_triumphs(3) // decent boon, because it's often _hard_ to track people down for this kind of thing. ik from experience playing graggarite
+	rival.adjust_triumphs(3)
+	QDEL_IN(src, 5 MINUTES) // don't end immediately, we want you to have the buff for the actual fight!
+
+/datum/component/dream_fragment/str/proc/estimate_power(mob/living/carbon/human/contestant)
+	var/statweight = contestant.STACON + contestant.STAINT + contestant.STALUC + contestant.STAPER + contestant.STASPD * 2 + contestant.STASTR * 2 + contestant.STAWIL - 90 // standard statweight calc, each stat - 10 added up except str and spd count for 2 pts each
 	var/combat_trait_weight = 0
-	if(HAS_TRAIT(H, TRAIT_MEDIUMARMOR) || HAS_TRAIT(H, TRAIT_HEAVYARMOR) || HAS_TRAIT(H, TRAIT_DODGEEXPERT) || HAS_TRAIT(H, TRAIT_CRITICAL_RESISTANCE) || HAS_TRAIT(H, TRAIT_BLOOD_RESISTANCE) || HAS_TRAIT(H, TRAIT_NOPAIN) || HAS_TRAIT(H, TRAIT_NOPAINSTUN))
+	if(HAS_TRAIT(contestant, TRAIT_MEDIUMARMOR) || HAS_TRAIT(contestant, TRAIT_HEAVYARMOR) || HAS_TRAIT(contestant, TRAIT_DODGEEXPERT) || HAS_TRAIT(contestant, TRAIT_CRITICAL_RESISTANCE) || HAS_TRAIT(contestant, TRAIT_BLOOD_RESISTANCE) || HAS_TRAIT(contestant, TRAIT_NOPAIN) || HAS_TRAIT(contestant, TRAIT_NOPAINSTUN))
 		combat_trait_weight = 5
 	var/highest_wskill_weight = 0
-	for(var/i in subtypesof(/datum/skill/combat))
-		if((H.get_skill_level(i) * 2) > highest_wskill_weight)
-			highest_wskill_weight = (H.get_skill_level(i) * 2)
+	for(var/combat_skill in subtypesof(/datum/skill/combat))
+		if((contestant.get_skill_level(combat_skill) * 2) > highest_wskill_weight)
+			highest_wskill_weight = (contestant.get_skill_level(combat_skill) * 2)
 	return statweight + combat_trait_weight + highest_wskill_weight
 
 /datum/component/dream_fragment/str/apply_buff()
-	var/mob/living/carbon/human/H = parent
-	H.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_STR = 1))
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.apply_status_effect(/datum/status_effect/buff/dream_fragment, list(STATKEY_STR = 1))
 
 /datum/component/dream_fragment/str/remove_buff()
 	if(removed)
 		return
 	removed = TRUE
-	var/mob/living/carbon/human/H = parent
-	H.remove_status_effect(/datum/status_effect/buff/dream_fragment)
+	var/mob/living/carbon/human/dreamer = parent
+	dreamer.remove_status_effect(/datum/status_effect/buff/dream_fragment)
 	if(rival)
 		rival.remove_status_effect(/datum/status_effect/buff/dream_fragment)
 
