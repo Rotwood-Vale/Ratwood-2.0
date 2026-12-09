@@ -250,7 +250,7 @@
 			if(dualwield_penalty)
 				text += " (-5%)"
 			if(water_penalty)
-				text += " (-50% water)"
+				text += " (-50% from shallow water)"
 
 			to_chat(src, span_info(text))
 
