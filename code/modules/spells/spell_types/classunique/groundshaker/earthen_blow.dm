@@ -33,13 +33,11 @@
 	var/damage_mult = 1.75
 
 /datum/status_effect/buff/empowered_strike/earthen_blow/on_attack(mob/living/source, mob/living/target, mob/living/user, obj/item/weapon)
-	SIGNAL_HANDLER
 	if(target != owner && target.stat != DEAD)
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(groundshaker_earthen_blow_followup), owner, target, weapon, damage_mult)
 	return ..()
 
 /datum/status_effect/buff/empowered_strike/earthen_blow/on_unarmed_attack(mob/living/source, atom/target, proximity)
-	SIGNAL_HANDLER
 	if(isliving(target) && target != owner)
 		var/mob/living/victim = target
 		if(victim.stat != DEAD)
