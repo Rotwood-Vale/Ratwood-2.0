@@ -56,6 +56,8 @@
 			victim.Knockdown(stun_time)
 		shake_camera(victim, 10, 3)
 
+	groundshaker_shockwave(get_turf(caster), slam_range)
+
 	for(var/mob/living/onlooker in view(7, caster))
 		if(onlooker == caster || (onlooker in victims))
 			continue

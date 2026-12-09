@@ -403,6 +403,7 @@
 #define TRAIT_STANDARD_BEARER "Standard Bearer"//Can use the keep's standard to provide buffs and rally the retinue.
 #define TRAIT_WHITE_STAG "Stag Protection"
 #define TRAIT_EDIT_DESCRIPTORS "Edit Descriptors"
+#define TRAIT_AFTERSHOCK "Aftershock" //Groundshaker passive, their spells quake the ground around them
 
 // Economic Roles Traits
 // Most of these should NOT be given to any true combat roles (I.E. anything with Dexpert or Miracle / Good Magic) with very few exceptions
@@ -497,6 +498,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_THROWINGARM = span_info("I throw items slightly faster, farther, and harder."),
 	TRAIT_IGNORESLOWDOWN = span_info("Nothing stops this carriage!"),
 	TRAIT_IGNOREDAMAGESLOWDOWN = span_info("Hits slow me down no longer."),
+	TRAIT_AFTERSHOCK = span_info("When I cast Fissure, Earthen Blow, or Ground Shake the ground quakes around me, hurting and briefly holding everyone within two paces. If it reaches my Fissure rocks, the whole line quakes with it."),
 	TRAIT_NOBLE = span_blue("I'm of noble blood."),
 	TRAIT_PACIFISM = span_info("I cannot harm another living being."),
 	TRAIT_LUX_FREAK = span_warning("I possess the ability to manipulate the lux of others."),

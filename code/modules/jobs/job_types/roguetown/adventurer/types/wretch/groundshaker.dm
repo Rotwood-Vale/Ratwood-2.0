@@ -9,7 +9,7 @@
 	class_select_category = CLASS_CAT_MAGE
 	category_tags = list(CTAG_WRETCH)
 	maximum_possible_slots = 1
-	traits_applied = list(TRAIT_IGNOREDAMAGESLOWDOWN)
+	traits_applied = list(TRAIT_AFTERSHOCK, TRAIT_LEGENDARY_MINER)
 	subclass_stats = list(
 		STATKEY_STR = 1,
 		STATKEY_CON = 1,
@@ -45,8 +45,8 @@
 	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/iron
-	backr = /obj/item/storage/backpack/rogue/satchel
-	backl = /obj/item/rogueweapon/woodstaff/quarterstaff/steel
+	backr = /obj/item/rogueweapon/woodstaff/quarterstaff/steel
+	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather
 	beltl = /obj/item/rogueweapon/pick/steel
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel

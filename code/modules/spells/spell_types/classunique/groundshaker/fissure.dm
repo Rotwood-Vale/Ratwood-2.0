@@ -1,7 +1,7 @@
 /datum/action/cooldown/spell/groundshaker/fissure
 	name = "Fissure"
 	desc = "Split the ground in a line in front of you. After a moment the earth erupts, holding anyone on the line in place and leaving a ridge of rock that blocks the way for a few seconds. \
-	The rocks echo your Aftershock if you cast near them."
+	If your Aftershock reaches the rocks, the whole line quakes with it."
 	button_icon_state = "magicians_rock"
 	sound = 'sound/magic/groundshaker/fissure.ogg'
 	invocations = list("Findere terram!")
@@ -34,26 +34,24 @@
 
 	caster.visible_message(span_danger("[caster] drives a heel into the ground and it starts to split!"))
 	aftershock(caster)
-	addtimer(CALLBACK(src, PROC_REF(erupt), caster, line), warning_time)
+	addtimer(CALLBACK(src, PROC_REF(erupt), caster, line, facing), warning_time)
 	return TRUE
 
-/datum/action/cooldown/spell/groundshaker/fissure/proc/erupt(mob/living/caster, list/line)
+/datum/action/cooldown/spell/groundshaker/fissure/proc/erupt(mob/living/caster, list/line, facing)
 	if(!length(line))
 		return
 	playsound(line[1], 'sound/combat/ground_smash_start.ogg', 80, TRUE)
 	var/list/shaken = list()
+	var/list/rocks = list()
 	for(var/turf/T in line)
-		var/occupied = FALSE
 		for(var/mob/living/victim in T)
-			occupied = TRUE
 			if(!groundshaker_can_quake(caster, victim))
 				continue
 			groundshaker_quake_damage(victim, fissure_damage)
 			victim.Immobilize(fissure_hold)
 		for(var/mob/living/nearby in view(2, T))
 			shaken |= nearby
-		// no rock on someone's head, they just stay held on the line
-		if(occupied || T.density)
+		if(T.density)
 			continue
 		var/blocked = FALSE
 		for(var/obj/O in T)
@@ -61,6 +59,6 @@
 				blocked = TRUE
 				break
 		if(!blocked)
-			new /obj/structure/roguerock/fissure(T, caster)
+			new /obj/structure/roguerock/fissure(T, caster, facing, rocks)
 	for(var/mob/living/nearby in shaken)
 		shake_camera(nearby, 3, 2)
