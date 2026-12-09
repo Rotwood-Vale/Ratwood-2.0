@@ -131,7 +131,6 @@
 #define MONK		(1<<1)
 #define GRAVEDIGGER	(1<<2)
 #define DRUID		(1<<3)
-#define PAINTER		(1<<4)
 
 #define COURTIERS	(1<<3)
 
@@ -220,8 +219,9 @@
 
 #define DREAMERS	(1<<12)
 
-#define DREAMHERALD	(1<<5)
-#define DREAMMARIS	(1<<6)
+#define PAINTER		(1<<0)
+#define DREAMHERALD	(1<<1)
+#define DREAMMARIS	(1<<2)
 #define GUILDMASTER (1<<1)
 #define GUILDSMAN  	(1<<2)
 #define TAILOR		(1<<3)

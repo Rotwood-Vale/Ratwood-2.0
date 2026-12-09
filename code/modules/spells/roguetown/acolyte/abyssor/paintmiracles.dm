@@ -62,10 +62,10 @@
 	cooldown_time = 22 SECONDS
 	devotion_cost = 25
 	associated_skill = /datum/skill/magic/holy
-
+	
 	modes = list(
-		list("tag" = "TRAIL", "name" = "Trail", "invocation" = list("Shogg sp'gai! Swift steps from beyond!", "Y'gathil mor, speed my step!"), "color" = PATRON_COLOR_ABYSSOR),
-		list("tag" = "SPLSH", "name" = "Splash", "invocation" = list("N'gai, n'gha'ghaa, fhtagn!", "K'rnul, the painter bleeds!"), "color" = PATRON_COLOR_ABYSSOR),
+		list("tag" = "TRAIL", "name" = "Trail", "invocation" = list("Shogg sp'gai! Swift steps from beyond!", "Y'gathil mor, speed my step!"), "color" = COLOR_PATRON_ABYSSOR),
+		list("tag" = "SPLSH", "name" = "Splash", "invocation" = list("N'gai, n'gha'ghaa, fhtagn!", "K'rnul, the painter bleeds!"), "color" = COLOR_PATRON_ABYSSOR),
 	)
 
 /datum/action/cooldown/spell/ink_presence/cast(atom/cast_on)
