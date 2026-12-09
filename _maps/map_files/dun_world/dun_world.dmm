@@ -63877,6 +63877,7 @@
 /area/rogue/under/cave/mazedungeon)
 "lwc" = (
 /obj/structure/rack/rogue/shelf/biggest,
+/obj/item/portal_pair_case,
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/magician)
 "lwe" = (
