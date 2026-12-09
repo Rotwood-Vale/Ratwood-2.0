@@ -558,7 +558,9 @@
 /obj/item/clothing/ring/chameleon_ring
 	name = "ring of chameleon"
 	icon_state = "chameleonring"
-	desc = "An avantyne darksteel ring with unintelligible inscriptions on its inner surface. It's imbued with particularly potent dark magic, allowing its user to turn invisible for a short amount of time."
+	desc = "Divine and Profane was this tool, coiling with silver and avantyne linings, intelligible inscriptions stain its inner and outer make. \
+	Whatever magicks bound silver and avantyne together in unison are beyond ruin or redemption. It can turn its wearer unseen to the mortal world. \
+	</br><font color='#A50021'>Should a metal scream like this one does in its quiet moments?</font>"
 	smeltresult = /obj/item/ash
 	sellprice = 0 // So that Renegade doesn't sell it for roundstart money.
 	var/active_item

@@ -1852,10 +1852,11 @@
 	)
 
 /obj/item/rogueweapon/sword/rapier/renegade
-	name = "Matrimony"
-	desc = "A profane rapier made of an alloy of avantyne darksteel and sanctified silver. Sacrilegious to Zizoists and Psydonics alike, this blade \
-	isn't as effective against the monstrous as pure silver, but it rends faith itself, baneful to the aforementioned zealots. \
-	</br>'This world could not have been the work of an all-loving being, but that of a devil, who had brought creatures into existence in order to delight in the sight of their sufferings.'"
+	name = "'Matrimony'"
+	desc = "This world could not have been the work of an all-loving being, but that of a devil, who had brought creatures into existence in order to delight in the sight of their sufferings. \
+	</br>In Otava's darkest recesses lies a sect without names, rules or boundaries. Therein was this profane interweave of silver and darksteel forged, vilified by heretic, heathen and clergy alike. \
+	Its existence puts into question all there is, was Psydon truly what the Inquisition makes him to be, is The Archnemesis' means not able to be put to more... Righteous use? \
+	</br><font color='#A50021'>Should a metal scream like this one does in its quiet moments?</font>"
 	icon_state = "matrimony"
 	sheathe_icon = "evilrapier"
 	max_integrity = 333 
