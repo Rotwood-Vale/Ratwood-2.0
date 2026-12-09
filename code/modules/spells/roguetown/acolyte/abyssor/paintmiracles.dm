@@ -266,9 +266,9 @@
 	associated_skill = /datum/skill/magic/holy
 
 	modes = list(
-		list("tag" = "SHARD", "name" = "Shard", "color" = PATRON_COLOR_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint),
-		list("tag" = "COAT", "name" = "Coat", "color" = PATRON_COLOR_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/coat),
-		list("tag" = "GRASP", "name" = "Grasp", "color" = PATRON_COLOR_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/grasp),
+		list("tag" = "SHARD", "name" = "Shard", "color" = COLOR_PATRON_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint),
+		list("tag" = "COAT", "name" = "Coat", "color" = COLOR_PATRON_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/coat),
+		list("tag" = "GRASP", "name" = "Grasp", "color" = COLOR_PATRON_ABYSSOR, "bow" = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/grasp),
 	)
 
 /datum/action/cooldown/spell/dreamwakers_bow/cast(atom/cast_on)

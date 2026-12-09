@@ -16,7 +16,6 @@
 
 	init_faiths()
 	init_patrons()
-	init_dream_fragments()
 	init_statpacks()
 
 	init_combat_music()
@@ -96,9 +95,10 @@
 		if(patron.preference_accessible)
 			GLOB.preference_patrons[path] = patron
 
-/proc/init_dream_fragments()
+	// Abyssor dream fragments
 	for(var/path in subtypesof(/datum/component/dream_fragment))
-		GLOB.dream_fragments += path
+		if(!is_abstract(path))
+			GLOB.dream_fragments += path // these are stored as paths, and instantiated on mobs later; we need the list to pick from randomly
 
 //Species
 /proc/init_species()
