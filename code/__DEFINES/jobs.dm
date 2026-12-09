@@ -217,14 +217,15 @@
 
 #define GUILDSMEN	(1<<11)
 
+#define GUILDMASTER (1<<1)
+#define GUILDSMAN  	(1<<2)
+#define TAILOR		(1<<3)
+
 #define DREAMERS	(1<<12)
 
 #define PAINTER		(1<<0)
 #define DREAMHERALD	(1<<1)
 #define DREAMMARIS	(1<<2)
-#define GUILDMASTER (1<<1)
-#define GUILDSMAN  	(1<<2)
-#define TAILOR		(1<<3)
 
 #define JCOLOR_NOBLE "#aa83b9"
 #define JCOLOR_COURTIER "#81adc8"
