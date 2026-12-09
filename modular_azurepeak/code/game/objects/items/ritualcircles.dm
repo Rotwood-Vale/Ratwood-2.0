@@ -621,10 +621,10 @@
 		var/current_skill = user.get_skill_level(skill_to_teach)
 		var/current_athletics = user.get_skill_level(/datum/skill/misc/athletics)
 		if(current_skill < 4)
-			user.adjust_skillrank_up_to(skill_to_teach, 4)
+			user.adjust_skillrank_up_to(skill_to_teach, SKILL_LEVEL_EXPERT)
 			to_chat(user, span_notice("Knowledge of [skill_to_teach.name] floods your mind!"))
 		if(current_athletics < 6)
-			user.adjust_skillrank_up_to(/datum/skill/misc/athletics, 6)
+			user.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_LEGENDARY)
 			to_chat(user, span_notice("Your endurance swells!"))
 	else
 		to_chat(user, span_warning("The dream fails to take shape."))
@@ -1464,7 +1464,7 @@
 			r_hand = /obj/item/rogueweapon/spear/billhook/zizo
 			l_hand = /obj/item/rogueweapon/shield/tower/metal/zizo
 			if(HAS_TRAIT(H, TRAIT_RITUALIST))
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 		if("Devotio - (arming sword)")
 			r_hand = /obj/item/rogueweapon/sword/arming/zizo
 			l_hand = /obj/item/rogueweapon/shield/tower/metal/zizo
@@ -2460,9 +2460,9 @@
 /obj/structure/ritualcircle/zizo/proc/zizoconversion_stage2(mob/living/carbon/human/target)
 	playsound(target, 'sound/health/slowbeat.ogg', 60)
 	playsound(loc, 'sound/ambience/creepywind.ogg', 80)
-	target.adjust_skillrank(/datum/skill/misc/reading, 2, TRUE)
-	target.adjust_skillrank(/datum/skill/craft/alchemy, 1, TRUE)
-	target.adjust_skillrank(/datum/skill/misc/medicine, 1, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_APPRENTICE, TRUE)
+	target.adjust_skillrank(/datum/skill/craft/alchemy, SKILL_LEVEL_NOVICE, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/medicine, SKILL_LEVEL_NOVICE, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(zizoconversion_stage3), target), 40)
 
 /obj/structure/ritualcircle/zizo/proc/zizoconversion_stage3(mob/living/carbon/human/target)
@@ -2500,9 +2500,9 @@
 
 /obj/structure/ritualcircle/matthios/proc/matthiosconversion_stage2(mob/living/carbon/human/target)
 	playsound(loc, 'sound/combat/hits/onmetal/grille (2).ogg', 50)
-	target.adjust_skillrank(/datum/skill/misc/climbing, 1, TRUE) //fuck do they gotta get? a better grip
-	target.adjust_skillrank(/datum/skill/misc/lockpicking, 1, TRUE)
-	target.adjust_skillrank(/datum/skill/misc/stealing, 1, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_NOVICE, TRUE) //fuck do they gotta get? a better grip
+	target.adjust_skillrank(/datum/skill/misc/lockpicking, SKILL_LEVEL_NOVICE, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_NOVICE, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(matthiosconversion_stage3), target), 40)
 
 /obj/structure/ritualcircle/matthios/proc/matthiosconversion_stage3(mob/living/carbon/human/target)
@@ -2539,8 +2539,8 @@
 /obj/structure/ritualcircle/graggar/proc/graggarconversion_stage2(mob/living/carbon/human/target)
 	playsound(target, 'sound/misc/heroin_rush.ogg', 100)
 	playsound(target, 'sound/health/fastbeat.ogg', 100)
-	target.adjust_skillrank(/datum/skill/misc/athletics, 1, TRUE)
-	target.adjust_skillrank(/datum/skill/labor/butchering, 1, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_NOVICE, TRUE)
+	target.adjust_skillrank(/datum/skill/labor/butchering, SKILL_LEVEL_NOVICE, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(graggarconversion_stage3), target), 40)
 
 /obj/structure/ritualcircle/graggar/proc/graggarconversion_stage3(mob/living/carbon/human/target)
@@ -2569,9 +2569,9 @@
 /obj/structure/ritualcircle/baotha/proc/baothaconversion_stage2(mob/living/carbon/human/target)
 	playsound(target, 'sound/health/fastbeat.ogg', 60)
 	playsound(loc, 'sound/ambience/creepywind.ogg', 80)
-	target.adjust_skillrank(/datum/skill/misc/athletics, 1, TRUE)
-	target.adjust_skillrank(/datum/skill/misc/music, 1, TRUE)
-	target.adjust_skillrank(/datum/skill/misc/riding, 1, TRUE) // haha get it?
+	target.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_NOVICE, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/music, SKILL_LEVEL_NOVICE, TRUE)
+	target.adjust_skillrank(/datum/skill/misc/riding, SKILL_LEVEL_NOVICE, TRUE) // haha get it?
 	addtimer(CALLBACK(src, PROC_REF(baothaconversion_stage3), target), 40)
 
 /obj/structure/ritualcircle/baotha/proc/baothaconversion_stage3(mob/living/carbon/human/target)

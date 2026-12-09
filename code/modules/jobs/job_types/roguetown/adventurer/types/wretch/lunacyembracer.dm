@@ -85,7 +85,7 @@
 			ADD_TRAIT(H, TRAIT_STRENGTH_UNCAPPED, TRAIT_GENERIC)//experimental, they are still largely unarmored and cant use this for anything apart from unarmed weaponless punching.
 			H.change_stat(STATKEY_INT, 2)//true unarmed gets no stat malus
 			H.change_stat(STATKEY_PER, 2)
-			H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
+			H.adjust_skillrank(/datum/skill/magic/holy, SKILL_LEVEL_NOVICE, TRUE)
 			gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
 			wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
 	// -- Start of section for god specific bonuses --	
@@ -116,7 +116,7 @@
 		H.put_in_hands(new /obj/item/ritechalk(H))
 		neck = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 	if(H.patron?.type == /datum/patron/divine/astrata)//naked man must set himself on fire
-		H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
+		H.adjust_skillrank(/datum/skill/magic/holy, SKILL_LEVEL_NOVICE, TRUE)
 		neck = /obj/item/clothing/neck/roguetown/psicross/astrata
 	if(H.patron?.type == /datum/patron/divine/dendor)
 		H.adjust_skillrank_up_to(/datum/skill/misc/climbing, SKILL_LEVEL_EXPERT, TRUE)

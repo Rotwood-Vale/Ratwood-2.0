@@ -98,9 +98,9 @@
 		active_item = TRUE
 		if(user.get_skill_level(/datum/skill/misc/climbing)== 5)
 			masterclimber = TRUE
-			user.adjust_skillrank(/datum/skill/misc/climbing, 1, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_NOVICE, TRUE)
 		else
-			user.adjust_skillrank(/datum/skill/misc/climbing, 2, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_APPRENTICE, TRUE)
 		to_chat(user, span_notice("I feel almost spiderlike!"))
 
 /datum/magic_item/superior/climbing/on_drop(obj/item/i, mob/living/user)
@@ -108,9 +108,9 @@
 	if(active_item)
 		active_item = FALSE
 		if(masterclimber)
-			user.adjust_skillrank(/datum/skill/misc/climbing, -1, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/climbing, -SKILL_LEVEL_NOVICE, TRUE)
 		else
-			user.adjust_skillrank(/datum/skill/misc/climbing, -2, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/climbing, -SKILL_LEVEL_APPRENTICE, TRUE)
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/superior/thievery
@@ -136,15 +136,15 @@
 			legendstealer = TRUE
 			masterstealer = FALSE
 		if (user.get_skill_level(/datum/skill/misc/stealing)== 5)
-			user.adjust_skillrank(/datum/skill/misc/stealing, 1, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_NOVICE, TRUE)
 			masterstealer = TRUE
 		else
-			user.adjust_skillrank(/datum/skill/misc/stealing, 2, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/stealing, SKILL_LEVEL_APPRENTICE, TRUE)
 
 		if (user.get_skill_level(/datum/skill/misc/lockpicking)== 6)
 			legendlockpick = TRUE
 		else
-			user.adjust_skillrank(/datum/skill/misc/lockpicking, 1, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/lockpicking, SKILL_LEVEL_NOVICE, TRUE)
 
 		to_chat(user, span_notice("I feel more dexterious!"))
 
@@ -154,11 +154,11 @@
 		active_item = FALSE
 		if (!legendstealer)
 			if (masterstealer)
-				user.adjust_skillrank(/datum/skill/misc/stealing, -1, TRUE)
+				user.adjust_skillrank(/datum/skill/misc/stealing, -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/misc/stealing, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/misc/stealing, -SKILL_LEVEL_APPRENTICE, TRUE)
 		if(!legendlockpick)
-			user.adjust_skillrank(/datum/skill/misc/lockpicking, -1, TRUE)
+			user.adjust_skillrank(/datum/skill/misc/lockpicking, -SKILL_LEVEL_NOVICE, TRUE)
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/superior/trekk

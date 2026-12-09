@@ -47,7 +47,7 @@
 	var/drug_cd
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing/Initialize(mapload)
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	. = ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/glimmerwing/death(gibbed)

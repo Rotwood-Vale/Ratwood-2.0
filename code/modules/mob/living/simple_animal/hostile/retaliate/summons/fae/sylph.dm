@@ -58,7 +58,7 @@
 	speed = 6 //higher is slower
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sylph/Initialize(mapload)
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 	. = ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/fae/sylph/simple_add_wound(datum/wound/wound, silent = FALSE, crit_message = FALSE)	//no wounding the fiend

@@ -127,10 +127,10 @@
 	if(getorganslot(ORGAN_SLOT_VAGINA))
 		W.internal_organs_slot[ORGAN_SLOT_VAGINA] = /obj/item/organ/vagina
 
-	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
-	W.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
-	W.adjust_skillrank(/datum/skill/misc/climbing, 6, TRUE)
-	W.adjust_skillrank(/datum/skill/misc/swimming, 5, TRUE)
+	W.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_MASTER, TRUE)
+	W.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
+	W.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_LEGENDARY, TRUE)
+	W.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_MASTER, TRUE)
 
 	W.STASTR = 20
 	W.STACON = 20

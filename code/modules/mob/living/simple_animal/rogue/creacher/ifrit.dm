@@ -110,7 +110,7 @@
 	ADD_TRAIT(src, TRAIT_NOFALLDAMAGE1, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_GUIDANCE, TRAIT_GENERIC)	//The ifrit boss si dangerious
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/ifrit/matriarch/Destroy()
 	fire_breath.Remove(src)

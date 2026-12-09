@@ -54,15 +54,15 @@
 		var/weapon_choice = input(H, "Choose your ALLY", "WOE THE CONTRACT") as anything in grenzel_purpose
 		switch(weapon_choice)
 			if("Zweihander")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/greatsword/grenz
 			if("Hellebardier (Halberd)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/halberd
 			if("Armbrustschütze (Crossbow + Kriegsmesser)")
-				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/misc/tracking, 3, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/tracking, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				l_hand = /obj/item/rogueweapon/sword/long/kriegmesser
 				beltl = /obj/item/quiver/bolts
@@ -70,7 +70,7 @@
 				H.change_stat(STATKEY_STR, -1)
 				H.change_stat(STATKEY_PER, 2) // so the boy can aim his crossbow and see further, maintain +7 stats total.
 			if("Lucerne")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/eaglebeak
 /datum/advclass/foreigner/fencerguy
 	name = "Foreign Fencer"

@@ -73,14 +73,14 @@
 				beltl= /obj/item/rogueweapon/scabbard/sword
 				l_hand = /obj/item/rogueweapon/sword/sabre/steppesman
 				neck = /obj/item/clothing/neck/roguetown/chaincoif
-				H.adjust_skillrank(/datum/skill/combat/swords, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_APPRENTICE, TRUE)
 				H.change_stat(STATKEY_STR, 2)
 				H.change_stat(STATKEY_WIL, 1)
 				H.change_stat(STATKEY_CON, 2)
@@ -117,16 +117,16 @@
 					/obj/item/rogueweapon/huntingknife/combat,
 					/obj/item/rogueweapon/scabbard/sheath
 				)
-				H.adjust_skillrank(/datum/skill/combat/axes, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, 2, TRUE)		//To avoid virtue cheese
-				H.adjust_skillrank_up_to(/datum/skill/craft/masonry, 2, TRUE)		//Ditto
-				H.adjust_skillrank_up_to(/datum/skill/craft/crafting, 2, TRUE)		//Ditto
-				H.adjust_skillrank_up_to(/datum/skill/labor/mining, 3, TRUE)		//Ditto
+				H.adjust_skillrank(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, SKILL_LEVEL_APPRENTICE, TRUE)		//To avoid virtue cheese
+				H.adjust_skillrank_up_to(/datum/skill/craft/masonry, SKILL_LEVEL_APPRENTICE, TRUE)		//Ditto
+				H.adjust_skillrank_up_to(/datum/skill/craft/crafting, SKILL_LEVEL_APPRENTICE, TRUE)		//Ditto
+				H.adjust_skillrank_up_to(/datum/skill/labor/mining, SKILL_LEVEL_JOURNEYMAN, TRUE)		//Ditto
 				H.change_stat(STATKEY_STR, 2)		//Statblock prone to revision. Probably will be revised. Currently weighted for 7 points and not 9.
 				H.change_stat(STATKEY_WIL, 3)
 				H.change_stat(STATKEY_CON, 2)
@@ -167,15 +167,15 @@
 					/obj/item/storage/belt/rogue/pouch/coins/poor,
 					/obj/item/tntstick
 					)
-				H.adjust_skillrank(/datum/skill/combat/axes, 3, TRUE)//One less axe skill.
-				H.adjust_skillrank(/datum/skill/combat/shields, 2, TRUE)//One less shield skill.
-				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, 2, TRUE)		//To avoid virtue cheese
-				H.adjust_skillrank_up_to(/datum/skill/craft/crafting, 2, TRUE)		//Ditto
-				H.adjust_skillrank_up_to(/datum/skill/labor/mining, 3, TRUE)		//Ditto
+				H.adjust_skillrank(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)//One less axe skill.
+				H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_APPRENTICE, TRUE)//One less shield skill.
+				H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/craft/carpentry, SKILL_LEVEL_APPRENTICE, TRUE)		//To avoid virtue cheese
+				H.adjust_skillrank_up_to(/datum/skill/craft/crafting, SKILL_LEVEL_APPRENTICE, TRUE)		//Ditto
+				H.adjust_skillrank_up_to(/datum/skill/labor/mining, SKILL_LEVEL_JOURNEYMAN, TRUE)		//Ditto
 				H.change_stat(STATKEY_WIL, 3)		//Two less speed, no con, compared to 'elite' sappers. 7 spread.
 				H.change_stat(STATKEY_STR, 2)
 				H.change_stat(STATKEY_PER, 2)
@@ -203,8 +203,8 @@
 				if(grenade_choice != "None")
 					r_hand = special_grenade[grenade_choice]
 				else//Do they not take a grenade? Engineering skill and alchemy. They're a bomb factory.
-					H.adjust_skillrank_up_to(/datum/skill/craft/engineering, 2, TRUE)	//Eeyup.
-					H.adjust_skillrank_up_to(/datum/skill/craft/alchemy, 2, TRUE)	//This ain't a pie factory.
+					H.adjust_skillrank_up_to(/datum/skill/craft/engineering, SKILL_LEVEL_APPRENTICE, TRUE)	//Eeyup.
+					H.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_APPRENTICE, TRUE)	//This ain't a pie factory.
 
 
 			if("Zastrel'shchik - Light Archer")	//Tl;dr - light armor class for Tatar-style archery.
@@ -222,16 +222,16 @@
 				beltl = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/steppesman
 				neck = /obj/item/clothing/neck/roguetown/leather
-				H.adjust_skillrank(/datum/skill/combat/bows, 5, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/slings, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/whipsflails, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/tracking, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 1, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/bows, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/slings, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_NOVICE, TRUE)
 				H.change_stat(STATKEY_PER, 3)
 				H.change_stat(STATKEY_WIL, 2)
 				H.change_stat(STATKEY_SPD, 2)
@@ -249,14 +249,14 @@
 				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/steppe
 				cloak = /obj/item/clothing/cloak/volfmantle			//Crazed man, gives the look.
 				wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
-				neck = /obj/item/clothing/neck/roguetown/chaincoif	//Better neckpiece for slightly less skill variety. Based it off a cool piece of art...				H.adjust_skillrank(/datum/skill/combat/whipsflails, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)		//Bit high but he doesn't get huge strength boons so makes up for it. Same as a guard.
-				H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/shields, 1, TRUE)
+				neck = /obj/item/clothing/neck/roguetown/chaincoif	//Better neckpiece for slightly less skill variety. Based it off a cool piece of art...				H.adjust_skillrank(/datum/skill/combat/whipsflails, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)		//Bit high but he doesn't get huge strength boons so makes up for it. Same as a guard.
+				H.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, SKILL_LEVEL_NOVICE, TRUE)
 				H.change_stat(STATKEY_STR, 1)
 				H.change_stat(STATKEY_PER, 2)
 				H.change_stat(STATKEY_WIL, 1)
@@ -271,10 +271,10 @@
 						r_hand = /obj/item/rogueweapon/spear/boar/aav
 						l_hand = /obj/item/rogueweapon/katar/punchdagger/aav
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
-						H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)		//Use of the weapon.
+						H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)		//Use of the weapon.
 					if("Flail")//Or boring flail and buckler, whip.
 						beltl = /obj/item/rogueweapon/flail
 						beltr = /obj/item/rogueweapon/shield/buckler //Doesn't get good shield skill + no armor, so they get this to compensate for no parry on whip.
-						H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, 4, TRUE)	//Old whip skill.
+						H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)	//Old whip skill.
 
 	H.merctype = 11

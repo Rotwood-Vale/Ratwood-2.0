@@ -49,7 +49,7 @@
 	STASPD = 6
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/warden/Initialize(mapload)
-	src.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
+	src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	. = ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/warden/death(gibbed)

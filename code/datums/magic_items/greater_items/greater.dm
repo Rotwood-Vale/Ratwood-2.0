@@ -161,10 +161,10 @@
 			masterbow = FALSE
 		else
 			if (user.get_skill_level(/datum/skill/combat/bows) == 5)
-				user.adjust_skillrank(/datum/skill/combat/bows, 1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows, SKILL_LEVEL_NOVICE, TRUE)
 				masterbow = TRUE
 			else
-				user.adjust_skillrank(/datum/skill/combat/bows, 2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows, SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//crossbow boost
 		if (user.get_skill_level(/datum/skill/combat/crossbows) == 6)
@@ -172,10 +172,10 @@
 			mastercrossbow = FALSE
 		else
 			if (user.get_skill_level(/datum/skill/combat/crossbows) == 5)
-				user.adjust_skillrank(/datum/skill/combat/crossbows, 1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows, SKILL_LEVEL_NOVICE, TRUE)
 				mastercrossbow = TRUE
 			else
-				user.adjust_skillrank(/datum/skill/combat/crossbows, 2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows, SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//sling boost
 		if (user.get_skill_level(/datum/skill/combat/slings) == 6)
@@ -183,10 +183,10 @@
 			mastersling = FALSE
 		else
 			if (user.get_skill_level(/datum/skill/combat/slings) == 5)
-				user.adjust_skillrank(/datum/skill/combat/slings, 1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings, SKILL_LEVEL_NOVICE, TRUE)
 				mastersling = TRUE
 			else
-				user.adjust_skillrank(/datum/skill/combat/slings, 2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings, SKILL_LEVEL_APPRENTICE, TRUE)
 
 		to_chat(user, span_notice("I feel more dexterious!"))
 		active_item = TRUE
@@ -198,23 +198,23 @@
 		//correct bows
 		if (!legendbow)
 			if (masterbow)
-				user.adjust_skillrank(/datum/skill/combat/bows -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/bows, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/bows, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//correct crossbows
 		if (!legendcrossbow)
 			if (mastercrossbow)
-				user.adjust_skillrank(/datum/skill/combat/crossbows -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/crossbows, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/crossbows, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		//correct slings
 		if (!legendsling)
 			if (mastersling)
-				user.adjust_skillrank(/datum/skill/combat/slings -1, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings -SKILL_LEVEL_NOVICE, TRUE)
 			else
-				user.adjust_skillrank(/datum/skill/combat/slings, -2, TRUE)
+				user.adjust_skillrank(/datum/skill/combat/slings, -SKILL_LEVEL_APPRENTICE, TRUE)
 
 		to_chat(user, span_notice("I feel mundane once more"))
 

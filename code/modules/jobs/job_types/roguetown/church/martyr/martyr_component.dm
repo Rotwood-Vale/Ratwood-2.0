@@ -402,7 +402,7 @@
 				I.max_blade_int = 9999
 				I.blade_int = I.max_blade_int
 				
-				current_holder.adjust_skillrank(/datum/skill/misc/athletics, 6, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_LEGENDARY, FALSE)
 
 				current_holder.STASTR = 20
 				current_holder.STASPD = 20
@@ -416,11 +416,11 @@
 				current_holder.stamina = 0
 
 				current_holder.adjust_skillrank_down_to(/datum/skill/combat/wrestling, SKILL_LEVEL_NONE, TRUE)
-				current_holder.adjust_skillrank(/datum/skill/combat/swords, 6, FALSE)
-				current_holder.adjust_skillrank(/datum/skill/combat/axes, 6, FALSE)
-				current_holder.adjust_skillrank(/datum/skill/combat/polearms, 6, FALSE)
-				current_holder.adjust_skillrank(/datum/skill/combat/maces, 6, FALSE)
-				current_holder.adjust_skillrank(/datum/skill/combat/unarmed, 6, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/combat/swords, SKILL_LEVEL_LEGENDARY, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/combat/axes, SKILL_LEVEL_LEGENDARY, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/combat/polearms, SKILL_LEVEL_LEGENDARY, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/combat/maces, SKILL_LEVEL_LEGENDARY, FALSE)
+				current_holder.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_LEGENDARY, FALSE)
 
 				ADD_TRAIT(current_holder, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
 			else

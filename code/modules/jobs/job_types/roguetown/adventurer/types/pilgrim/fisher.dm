@@ -84,6 +84,6 @@
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/thawb/random
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/bisht/random
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/fishing, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/fishing, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/labor/fishing, 6, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/fishing, SKILL_LEVEL_LEGENDARY, TRUE)

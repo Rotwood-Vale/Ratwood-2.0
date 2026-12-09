@@ -98,7 +98,7 @@
 					if(do_after(usr, teachingtime, target = L))
 						user.visible_message("<font color='yellow'>[user] teaches [L] a lesson.</font>")
 						to_chat(usr, span_notice("My student has refocused, but lost insight on [item.name]!"))
-						L.adjust_skillrank(item, -1, FALSE)
+						L.adjust_skillrank(item, -SKILL_LEVEL_NOVICE, FALSE)
 						L.apply_status_effect(/datum/status_effect/buff/refocus)
 						L.mind.sleep_adv.sleep_adv_points += 3
 					else

@@ -66,10 +66,10 @@
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/bisht/bluegrey
 		head = /obj/item/clothing/head/roguetown/tagelmust
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/craft/tanning, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/craft/tanning, SKILL_LEVEL_EXPERT, TRUE)
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/huntersyell)
 		H.set_blindness(0)
@@ -89,10 +89,10 @@
 			if("Machete")
 				beltl = /obj/item/rogueweapon/scabbard/sword
 				l_hand = /obj/item/rogueweapon/sword/short/messer/iron
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 2, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_APPRENTICE, TRUE)
 			if("Hatchet")
 				beltl = /obj/item/rogueweapon/stoneaxe/handaxe
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 2, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_APPRENTICE, TRUE)
 
 /datum/advclass/hunter/spear
 	name = "Spear-Hunter"
@@ -158,10 +158,10 @@
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/bisht/bluegrey
 		head = /obj/item/clothing/head/roguetown/tagelmust
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 5, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_MASTER, TRUE)
 	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/craft/tanning, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/craft/tanning, SKILL_LEVEL_EXPERT, TRUE)
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/huntersyell)
 	return

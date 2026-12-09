@@ -840,9 +840,9 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	// Apply racial bonuses for reading (elves) and engineering (constructs)
 	if(H.dna?.species)
 		if(H.dna.species.name in list("Elf", "Half-Elf"))
-			H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+			H.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_NOVICE, TRUE)
 		if(H.dna.species.name in list("Metal Construct"))
-			H.adjust_skillrank(/datum/skill/craft/engineering, 2, TRUE)
+			H.adjust_skillrank(/datum/skill/craft/engineering, SKILL_LEVEL_APPRENTICE, TRUE)
 	
 	// Call after_spawn if job exists (latejoin=TRUE to skip spawn protection and ready-up bonuses)
 	if(job_datum && hascall(job_datum, "after_spawn"))
@@ -1038,9 +1038,9 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	// Apply racial skill bonuses first
 	if(H.dna?.species)
 		if(H.dna.species.name in list("Elf", "Half-Elf"))
-			H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+			H.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_NOVICE, TRUE)
 		if(H.dna.species.name in list("Metal Construct"))
-			H.adjust_skillrank(/datum/skill/craft/engineering, 2, TRUE)
+			H.adjust_skillrank(/datum/skill/craft/engineering, SKILL_LEVEL_APPRENTICE, TRUE)
 	
 	// Apply advclass skills if available
 	if(advclass_path)

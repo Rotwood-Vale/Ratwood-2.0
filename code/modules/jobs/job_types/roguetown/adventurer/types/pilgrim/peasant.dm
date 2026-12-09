@@ -68,8 +68,8 @@
 		pants = /obj/item/clothing/under/roguetown/sirwal/plainrandom
 		shoes = /obj/item/clothing/shoes/roguetown/sandals
 	if(H.age == AGE_MIDDLEAGED)
-		H.adjust_skillrank_up_to(/datum/skill/labor/farming, 5, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 3, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/farming, SKILL_LEVEL_MASTER, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	if(H.age == AGE_OLD)//So ppl have reason to pick this I guess?
-		H.adjust_skillrank_up_to(/datum/skill/labor/farming, 6, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/farming, SKILL_LEVEL_LEGENDARY, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/labor/butchering, SKILL_LEVEL_EXPERT, TRUE)

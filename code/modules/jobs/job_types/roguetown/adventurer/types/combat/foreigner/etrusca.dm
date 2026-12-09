@@ -50,7 +50,7 @@
 		switch(purpose_choice)
 			if("Navigator")
 				H.change_stat(STATKEY_PER, 2)
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 3, TRUE)//No shield skill, since you're buckler reliant.
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)//No shield skill, since you're buckler reliant.
 				r_hand = /obj/item/rogueweapon/sword/rapier/vaquero //You would've stolen this, probably.
 				beltl = /obj/item/rogueweapon/scabbard/sword
 				backr = /obj/item/rogueweapon/shield/buckler
@@ -64,7 +64,7 @@
 				I.grant_inspiration(H, bard_tier = BARD_T1)
 				H.change_stat(STATKEY_PER, 1)
 				H.change_stat(STATKEY_WIL, 1)
-				H.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, 3, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/misc/lockpicking, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				//You already know why...
 				backr = /obj/item/rogue/instrument/flute
 				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/parrying/vaquero

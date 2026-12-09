@@ -144,7 +144,7 @@
 	return TRUE
 
 /datum/action/cooldown/spell/zizo/rituos/proc/apply_progress_path(mob/living/carbon/human/user)
-	user.adjust_skillrank(/datum/skill/magic/arcane, 3, TRUE)
+	user.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_JOURNEYMAN, TRUE)
 
 	if(user.mind)
 		user.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 6))
@@ -205,7 +205,7 @@
 	eyes.Insert(user)
 	user.update_body_parts()
 
-	user.adjust_skillrank(/datum/skill/magic/arcane, 3, TRUE)
+	user.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_JOURNEYMAN, TRUE)
 
 	if(user.mind)
 		user.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4))

@@ -153,5 +153,5 @@
 		if("Arcyne Mastery")
 			ADD_TRAIT(H, TRAIT_LEYLINE_EXPERTISE, JOB_TRAIT)
 		if("Alchemical Artistry")
-			spawn(3 SECONDS) H.adjust_skillrank(/datum/skill/craft/alchemy, 1, TRUE) // otherwise this applies before advclass skills and does nothing
+			spawn(3 SECONDS) H.adjust_skillrank(/datum/skill/craft/alchemy, SKILL_LEVEL_NOVICE, TRUE) // otherwise this applies before advclass skills and does nothing
 		// if("Artificed Luxury") todo in part 2

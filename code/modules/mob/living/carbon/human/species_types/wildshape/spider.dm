@@ -11,12 +11,12 @@
 /mob/living/carbon/human/species/wildshape/spider/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE) //For the bog mainly
-		src.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/sneaking, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/climbing, 5, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_APPRENTICE, TRUE) //For the bog mainly
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_MASTER, TRUE)
 
 		src.STASTR = 10
 		src.STACON = 6

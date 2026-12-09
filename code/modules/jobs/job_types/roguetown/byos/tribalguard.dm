@@ -99,20 +99,20 @@
 			if("Bow")
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 				beltr = /obj/item/quiver/arrows
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/slings, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_EXPERT, TRUE)
 			if("Sling") 
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
 				beltr = /obj/item/quiver/sling/ancient
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/slings, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_EXPERT, TRUE)
 			if("Spear & Javelins") 
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				r_hand = /obj/item/rogueweapon/spear/ancient
 				beltr = /obj/item/quiver/javelin/ancient
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 3, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, 3, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				H.change_stat(STATKEY_SPD, -1)
 				H.change_stat(STATKEY_STR, 1)
 

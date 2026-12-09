@@ -191,10 +191,10 @@
 	RegisterSignal(boss, COMSIG_LIVING_DEATH, PROC_REF(on_player_boss_death))
 	// Prevent the mob from getting instaambushed
 	boss.ambushable = FALSE
-	boss.adjust_skillrank(/datum/skill/misc/tracking, 6, TRUE) //You should be able to hunt your hunters back!
-	boss.adjust_skillrank(/datum/skill/misc/climbing, 4, TRUE)
-	boss.adjust_skillrank(/datum/skill/misc/swimming, 4, TRUE)
-	boss.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+	boss.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_LEGENDARY, TRUE) //You should be able to hunt your hunters back!
+	boss.adjust_skillrank(/datum/skill/misc/climbing, SKILL_LEVEL_EXPERT, TRUE)
+	boss.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
+	boss.adjust_skillrank(/datum/skill/misc/reading, SKILL_LEVEL_NOVICE, TRUE)
 	// Signals to hunters that a player has taken the reins.
 	boss.add_filter("notorious_bounty_outline", 1, list("type" = "drop_shadow", "color" = "#ffee00", "size" = 0.1))
 	leash_origin = get_turf(boss)

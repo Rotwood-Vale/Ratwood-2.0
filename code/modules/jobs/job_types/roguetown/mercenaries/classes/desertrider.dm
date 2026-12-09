@@ -57,19 +57,19 @@
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Mace and Shield")
-				H.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				backl = /obj/item/rogueweapon/shield/tower/zyb
 				beltr = /obj/item/rogueweapon/mace/steel
 			if("Shamshir and Shield")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				backl = /obj/item/rogueweapon/shield/tower/zyb
 				beltr = /obj/item/rogueweapon/scabbard/sword
 			if("Spear and Shield")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/spear
 				backl = /obj/item/rogueweapon/shield/tower/zyb
 			if("Axe and Shield")
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, 4, TRUE)	//lets see if people pick it!
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)	//lets see if people pick it!
 				r_hand = /obj/item/rogueweapon/stoneaxe/woodcut
 				backl = /obj/item/rogueweapon/shield/tower/zyb
 

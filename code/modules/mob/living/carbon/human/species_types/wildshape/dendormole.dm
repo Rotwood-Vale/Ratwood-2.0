@@ -17,12 +17,12 @@
 /mob/living/carbon/human/species/wildshape/dendormole/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE) //We don't want this thing wrestling people.
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/misc/tracking, 5, TRUE) //'Tracker' transformation
-		src.adjust_skillrank(/datum/skill/misc/sneaking, 3, TRUE) //Stalking
+		src.adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_JOURNEYMAN, TRUE) //We don't want this thing wrestling people.
+		src.adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_APPRENTICE, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		src.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_MASTER, TRUE) //'Tracker' transformation
+		src.adjust_skillrank(/datum/skill/misc/sneaking, SKILL_LEVEL_JOURNEYMAN, TRUE) //Stalking
 //Give it miracles maybe as well if needed, but this boi is already good
 		src.STASTR = 13
 		src.STACON = 15

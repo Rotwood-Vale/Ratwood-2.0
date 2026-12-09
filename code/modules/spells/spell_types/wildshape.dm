@@ -79,8 +79,8 @@
 
 /mob/living/carbon/human/species/wildshape/proc/gain_inherent_skills()
 	if(mind)
-		adjust_skillrank(/datum/skill/magic/holy, 4, TRUE)
-		adjust_skillrank(/datum/skill/magic/holy, 4, TRUE)
+		adjust_skillrank(/datum/skill/magic/holy, SKILL_LEVEL_EXPERT, TRUE)
+		adjust_skillrank(/datum/skill/magic/holy, SKILL_LEVEL_EXPERT, TRUE)
 		var/datum/devotion/D = devotion
 		if(!D)
 			D = new /datum/devotion(src, patron)

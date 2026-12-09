@@ -72,8 +72,8 @@
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				r_hand = /obj/item/rogueweapon/halberd/bardiche
 				//Skills & Stats.
-				H.adjust_skillrank(/datum/skill/combat/polearms, 3, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/riding, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/riding, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				H.change_stat(STATKEY_STR, 3)
 				H.change_stat(STATKEY_INT, -2)
 				//The rest.
@@ -86,8 +86,8 @@
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow
 				l_hand = /obj/item/quiver/arrows
 				//Skills & Stats.
-				H.adjust_skillrank(/datum/skill/combat/bows, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/misc/tracking, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/tracking, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				H.change_stat(STATKEY_PER, 3)
 				H.change_stat(STATKEY_STR, 2)
 				//The rest.
@@ -98,7 +98,7 @@
 				armor = /obj/item/clothing/suit/roguetown/armor/leather/Huus_quyaq
 				r_hand = /obj/item/rogueweapon/stoneaxe/handaxe
 				//Skills & Stats.
-				H.adjust_skillrank(/datum/skill/magic/holy, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/magic/holy, SKILL_LEVEL_APPRENTICE, TRUE)
 				H.change_stat(STATKEY_STR, 2)
 				H.change_stat(STATKEY_SPD, 2)
 				//The rest.

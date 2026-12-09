@@ -46,7 +46,7 @@
 	)
 
 	if(H.mind)
-		H.adjust_skillrank(/datum/skill/craft/alchemy, rand(1,4), TRUE)
-		H.adjust_skillrank(/datum/skill/magic/arcane, rand(1,4), TRUE)
+		H.adjust_skillrank(/datum/skill/craft/alchemy, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_EXPERT), TRUE)
+		H.adjust_skillrank(/datum/skill/magic/arcane, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_EXPERT), TRUE)
 		H.STAINT = rand(8, 20)
 		H.STACON = rand(5, 10)

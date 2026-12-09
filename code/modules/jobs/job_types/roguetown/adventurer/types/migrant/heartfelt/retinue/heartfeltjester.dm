@@ -25,17 +25,18 @@
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/rich
 	head = /obj/item/clothing/head/roguetown/jester
 	neck = /obj/item/clothing/neck/roguetown/coif
-	H.adjust_skillrank(/datum/skill/combat/knives, rand(2,5), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/reading, rand(1,6), TRUE) 
-	H.adjust_skillrank(/datum/skill/misc/sneaking, rand(2,6), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/stealing, rand(1,6), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/climbing, rand(2,6), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/athletics, rand(4,6), TRUE) //a showman like no other. you need to be fit to perform.
-	H.adjust_skillrank(/datum/skill/misc/music, rand(4,6), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/unarmed, rand(1,5), TRUE) // is this a good idea? Probably not, but the idea of a master fighter jester with 20 str is too good to pass on, this can only go well
-	H.adjust_skillrank(/datum/skill/combat/wrestling, rand(1,5), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/lockpicking, rand(1,4), TRUE)
-	H.adjust_skillrank(/datum/skill/craft/cooking, rand(1,3), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/knives, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_MASTER), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/reading, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_LEGENDARY), TRUE) 
+	H.adjust_skillrank(/datum/skill/misc/sneaking, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_LEGENDARY), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/stealing, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_LEGENDARY), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/climbing, rand(SKILL_LEVEL_APPRENTICE,SKILL_LEVEL_LEGENDARY), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/athletics, rand(SKILL_LEVEL_EXPERT,SKILL_LEVEL_LEGENDARY), TRUE) //a showman like no other. you need to be fit to perform.
+	H.adjust_skillrank(/datum/skill/misc/music, rand(SKILL_LEVEL_EXPERT,SKILL_LEVEL_LEGENDARY), TRUE)
+	// is this a good idea? Probably not, but the idea of a master fighter jester with 0 str is too good to pass on, this can only go well
+	H.adjust_skillrank(/datum/skill/combat/unarmed, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/wrestling, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_MASTER), TRUE)
+	H.adjust_skillrank(/datum/skill/misc/lockpicking, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_EXPERT), TRUE)
+	H.adjust_skillrank(/datum/skill/craft/cooking, rand(SKILL_LEVEL_NOVICE,SKILL_LEVEL_JOURNEYMAN), TRUE)
 	H.STASTR = rand(3, 21) //Slightly better odds for a Heartfelter AKA a migrant
 	H.STAWIL = rand(3, 21)
 	H.STACON = rand(3, 21)

@@ -81,9 +81,9 @@
 	STALUC = 14
 
 	// Skills
-	adjust_skillrank(/datum/skill/combat/unarmed, 6, TRUE) // Legendary level
-	adjust_skillrank(/datum/skill/combat/wrestling, 6, TRUE)
-	adjust_skillrank(/datum/skill/misc/athletics, 6, TRUE)
+	adjust_skillrank(/datum/skill/combat/unarmed, SKILL_LEVEL_LEGENDARY, TRUE) // Legendary level
+	adjust_skillrank(/datum/skill/combat/wrestling, SKILL_LEVEL_LEGENDARY, TRUE)
+	adjust_skillrank(/datum/skill/misc/athletics, SKILL_LEVEL_LEGENDARY, TRUE)
 
 	// Giving them two in an attempt to prevent them from picking up other weapons.
 	for(var/i in 1 to 2)
