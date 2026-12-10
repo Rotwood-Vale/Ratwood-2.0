@@ -13,7 +13,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s stubble with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					has_stubble = FALSE
-					update_hair()
 				else
 					held_item.melee_attack_chain(user, src, params)
 			else if(facial_hairstyle != "None")
@@ -23,7 +22,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s facehairs with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					facial_hairstyle = "None"
-					update_hair()
 					record_round_statistic(STATS_BEARDS_SHAVED)
 					if(dna?.species)
 						if(dna.species.id == "dwarf")
@@ -430,7 +428,6 @@
 		facial_hairstyle = "Shaved"
 	hairstyle = pick("Bedhead", "Bedhead 2", "Bedhead 3")
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-	update_hair()
 
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/C)
 	CHECK_DNA_AND_SPECIES(C)

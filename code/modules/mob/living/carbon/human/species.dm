@@ -493,7 +493,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		H.dna.features = get_random_features()
 		H.dna.body_markings = get_random_body_markings(H.dna.features)
 	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-	H.update_hair()
 
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
@@ -1223,7 +1222,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(H.gender == FEMALE)
 		H.facial_hairstyle = "Nothing"
 	H.hairstyle = "Bald"
-	H.update_hair()
 
 //////////////////
 // ATTACK PROCS //

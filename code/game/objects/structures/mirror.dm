@@ -183,7 +183,6 @@
 						to_chat(H, span_notice("Invalid color. Your color is not bright enough."))
 
 			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-			H.update_hair()
 
 		if("hair")
 			var/hairchoice = alert(H, "Hairstyle or hair color?", "Change Hair", "Style", "Color")
@@ -204,7 +203,7 @@
 					if(new_face_color)
 						H.facial_hair_color = sanitize_hexcolor(new_face_color)
 						H.dna.update_ui_block(DNA_FACIAL_HAIR_COLOR_BLOCK)
-				H.update_hair()
+				H.queue_icon_update(PENDING_UPDATE_BODY)
 
 		if("eyes")
 			var/new_eye_color = color_pick_sanitized(user, "Choose your eye color", "Eye Color", H.eye_color)

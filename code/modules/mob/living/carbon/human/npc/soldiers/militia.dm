@@ -47,7 +47,6 @@
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
 	if(organ_eyes)
 		organ_eyes.eye_color = pick("27becc", "35cc27", "000000")
-	update_hair()
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/species/human/northern/militia/npc_idle()

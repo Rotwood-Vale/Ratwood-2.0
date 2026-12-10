@@ -281,7 +281,6 @@
 	RegisterSignal(H, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(on_jiggle_attacked_by_hand))
 	RegisterSignal(H, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_jiggle_damaged))
 	set_render_dirty()
-	H.update_body_parts()
 	jiggle_cycle()
 	return TRUE
 
@@ -321,7 +320,6 @@
 		return
 	is_jiggling = TRUE
 	set_render_dirty()
-	H.update_body_parts()
 	refresh_viewers(H)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_off()
@@ -343,7 +341,6 @@
 		return
 	UnregisterSignal(H, jiggle_interrupt_signals)
 	set_render_dirty()
-	H.update_body_parts()
 
 /obj/item/organ/breasts/proc/interrupt_jiggle(mob/living/attacker)
 	if(attacker?.used_intent?.type == INTENT_HELP)

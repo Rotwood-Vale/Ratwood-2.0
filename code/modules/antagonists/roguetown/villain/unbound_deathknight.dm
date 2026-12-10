@@ -38,7 +38,6 @@
 	L.update_a_intents()
 
 	L.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-	L.update_hair()
 
 	ADD_TRAIT(L, TRAIT_NOMOOD, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)

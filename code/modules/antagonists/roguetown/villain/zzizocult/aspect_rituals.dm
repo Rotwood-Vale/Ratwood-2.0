@@ -2740,7 +2740,6 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	target.dna.species.fixed_mut_color = "000000"
 	target.set_mutant_color("000000")
 	target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-	target.update_hair()
 	for(var/obj/item/bodypart/BP in target.bodyparts)
 		for(var/datum/bodypart_feature/F in BP.bodypart_features)
 			if(F.accessory_type)

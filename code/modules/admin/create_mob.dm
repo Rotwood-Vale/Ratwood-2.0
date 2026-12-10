@@ -24,8 +24,7 @@
 	H.eye_color = random_eye_color()
 	H.dna.blood_type = random_blood_type()
 
-	H.update_body(TRUE)
-	H.update_hair()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	H.set_bark(pick(GLOB.bark_random_list))
 	H.vocal_pitch = BARK_PITCH_RAND(H.gender)

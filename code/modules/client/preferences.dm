@@ -3111,8 +3111,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		preview_penis?.set_massive(wants_massive_pintle())
 
 	if(icon_updates)
-		character.update_body(TRUE)
-		character.update_hair()
+		character.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	if (character.char_accent in GLOB.character_accents)
 		character.char_accent = char_accent

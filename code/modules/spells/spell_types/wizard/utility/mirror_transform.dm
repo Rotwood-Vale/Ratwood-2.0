@@ -114,7 +114,6 @@
 
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
-						user.update_hair()
 						should_update = TRUE
 
 		if("Hair Primary Color")
@@ -147,7 +146,6 @@
 
 						user.dna.species.handle_body(user)
 						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-						user.update_hair()
 						should_update = TRUE
 
 		if("Facial Hair Color")
@@ -369,7 +367,6 @@
 
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
-						user.update_hair()
 						should_update = TRUE
 
 		if("Accessory")
@@ -1038,7 +1035,6 @@
 				should_update = TRUE
 
 	if(should_update)
-		user.update_hair()
 		user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Maps each selectable appearance to the organ to create if the slot is empty.

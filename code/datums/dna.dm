@@ -188,7 +188,7 @@
 		set_mutant_skin(pref_load.mutant_skin)
 	..()
 	if(icon_update)
-		queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/proc/has_dna()
 	return
@@ -220,7 +220,6 @@
 
 	if(mrace || newfeatures || ui)
 		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-		update_hair()
 
 /mob/living/carbon/proc/create_dna()
 	dna = new /datum/dna(src)
@@ -252,7 +251,6 @@
 //	hairstyle = GLOB.hairstyles_list[deconstruct_block(getblock(structure, DNA_HAIRSTYLE_BLOCK), GLOB.hairstyles_list.len)]
 	if(icon_update)
 		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-		update_hair()
 		if(mutcolor_update)
 			queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mark_zone_selector_hud_dirty()

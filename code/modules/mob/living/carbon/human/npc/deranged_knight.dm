@@ -159,7 +159,6 @@ GLOBAL_LIST_INIT(hedgeknight_aggro, world.file2list("strings/rt/hedgeknightaggro
 
 	if(prob(1))
 		real_name = "Taras Mura"
-	update_hair()
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	var/list/possible_turfs = list()

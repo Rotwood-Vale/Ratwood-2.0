@@ -346,22 +346,6 @@
 //			if(encumbrance < 0)
 //				encumbrance = 0
 
-/mob/living/carbon/human/wear_mask_update(obj/item/I, toggle_off = 1)
-	if((I.flags_inv & (HIDEHAIR|HIDEFACIALHAIR)) || (initial(I.flags_inv) & (HIDEHAIR|HIDEFACIALHAIR)))
-		update_hair()
-	..()
-
-/mob/living/carbon/human/head_update(obj/item/I, forced)
-	if((I.flags_inv & (HIDEHAIR|HIDEFACIALHAIR)) || forced)
-		update_hair()
-	else
-		var/obj/item/clothing/C = I
-		if(istype(C) && C.dynamic_hair_suffix)
-			update_hair()
-	if(I.flags_inv & HIDEEARS || forced)
-		update_body()
-	..()
-
 /mob/living/carbon/human/proc/equipOutfit(outfit, visualsOnly = FALSE)
 	if(QDELING(src))
 		return // nice try

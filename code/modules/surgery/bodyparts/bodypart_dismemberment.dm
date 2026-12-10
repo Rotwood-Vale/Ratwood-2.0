@@ -616,7 +616,7 @@
 		C.add_movespeed_modifier("[src.type]_slow", update=TRUE, priority=100, flags=NONE, override=FALSE, multiplicative_slowdown=organ_slowdown, movetypes=GROUND, blacklisted_movetypes=NONE, conflict=FALSE)
 	C.updatehealth()
 	C.mark_zone_selector_hud_dirty()
-	C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR | PENDING_UPDATE_DAMAGE)
+	C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_DAMAGE)
 	if(!special)
 		C.update_mobility()
 	return TRUE

@@ -87,7 +87,6 @@
 		real_name = pick(world.file2list("strings/names/first_female.txt"))
 	else
 		real_name = pick(world.file2list("strings/names/first_male.txt"))
-	update_hair()
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	head.sellprice = 30
 

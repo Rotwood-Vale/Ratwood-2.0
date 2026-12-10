@@ -10,11 +10,9 @@ As of the time of writing there are 20 layers within this list. Please try to ke
 
 Most of the time we only wish to update one overlay:
 	e.g. - we dropped the fireaxe out of our left hand and need to remove its icon from our mob
-	e.g.2 - our hair colour has changed, so we need to update our hair icons on our mob
 In these cases, instead of updating every overlay using the old behaviour (regenerate_icons), we instead call
 the appropriate update_X proc.
 	e.g. - update_l_hand()
-	e.g.2 - update_hair()
 
 Note: Recent changes by aranclanos+carn:
 	update_icons() no longer needs to be called.
@@ -42,8 +40,6 @@ There are several things that need to be remembered:
 		update_body()				//Handles updating your mob's body layer and mutant bodyparts
 									as well as sprite-accessories that didn't really fit elsewhere (underwear, undershirts, socks, lips, eyes)
 									//NOTE: update_mutantrace() is now merged into this!
-		update_hair()				//Handles updating your hair overlay (used to be update_face, but mouth and
-									eyes were merged into update_body())
 
 
 */
@@ -165,14 +161,10 @@ There are several things that need to be remembered:
 
 	var/list/offset_features = dna.species.offset_features
 
-	var/needs_hair_update = FALSE
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		var/list/damage_overlays = list()
 		var/list/legdam_overlays = list()
 		var/list/armdam_overlays = list()
-
-		if(BP.body_zone == BODY_ZONE_HEAD)
-			needs_hair_update = TRUE
 
 		var/bleed_checker = FALSE
 		var/body_zone = BP.body_zone
@@ -262,9 +254,6 @@ There are several things that need to be remembered:
 	apply_overlay(ARM_DAMAGE_LAYER)
 	resume_overlay_vision_updates()
 
-	if(needs_hair_update)
-		queue_icon_update(PENDING_UPDATE_HAIR)
-
 /* --------------------------------------- */
 //For legacy support.
 /mob/living/carbon/human/regenerate_icons()
@@ -273,8 +262,8 @@ There are several things that need to be remembered:
 	if(!..())
 		if(dna?.species?.regenerate_icons(src))
 			return
+		rebuild_obscured_flags()
 		update_body(TRUE)
-		update_hair()
 		update_inv_wear_id()
 		update_inv_gloves()
 		update_inv_shoes()
@@ -337,7 +326,6 @@ There are several things that need to be remembered:
 
 		update_hud_neck(wear_neck)
 	rebuild_obscured_flags()
-	update_hair()
 	// Snowflake check to stop species with custom body sprites of having ugly pouches appear on their sprite, unaccustomed to the shape.
 	if(dna.species.custom_base_icon)
 		return
@@ -564,10 +552,6 @@ There are several things that need to be remembered:
 
 //HAIR OVERLAY
 // NOTE Q2 2026 - REMOVE AND REPLACE WITH UPDATE_BODY EVENTUALLY
-/mob/living/carbon/human/update_hair()
-	rebuild_obscured_flags()
-	update_body()
-
 /mob/living/carbon/human/update_inv_head(hide_nonstandard = FALSE)
 	update_inv_head_real(hide_nonstandard)
 
@@ -610,7 +594,6 @@ There are several things that need to be remembered:
 		apply_overlay(HEAD_LAYER)
 
 	rebuild_obscured_flags()
-	update_hair() //hoodies
 	resume_overlay_vision_updates()
 
 /mob/living/carbon/human/update_inv_belt(hide_experimental = FALSE)
@@ -1920,16 +1903,6 @@ generate/load female uniform sprites matching all previously decided variables
 		return
 	dna.features["mcolor"] = new_color
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-
-/mob/proc/update_body_parts_head_only()
-	return
-
-
-// Only renders the head of the human
-// TEMPORARILY REPLACED, this proc didn't properly use the overlays system
-// and also doesn't use the limb icon cache.
-/mob/living/carbon/human/update_body_parts_head_only()
-	return update_body_parts()
 
 /mob/living/carbon/proc/has_boobed_overlay()
 	var/obj/item/organ/breasts/boobs = getorganslot(ORGAN_SLOT_BREASTS)

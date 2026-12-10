@@ -1380,7 +1380,7 @@
 			var/mob/living/carbon/human/H = M
 			H.hair_color = pick(potential_colors)
 			H.facial_hair_color = pick(potential_colors)
-			H.update_hair()
+			H.queue_icon_update(PENDING_UPDATE_BODY)
 
 /datum/reagent/barbers_aid
 	name = "Barber's Aid"

@@ -96,7 +96,6 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 		real_name = pick(world.file2list("strings/rt/names/elf/elfdf.txt"))
 	else
 		real_name = pick(world.file2list("strings/rt/names/elf/elfdm.txt"))
-	update_hair()
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/species/elf/dark/drowraider/npc_idle()

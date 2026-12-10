@@ -169,7 +169,6 @@
 		H.set_skin_tone(skin_tone)
 	else
 		H.set_skin_tone(random_skin_tone())
-	H.update_hair()
 	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(outfit)
 		var/static/list/slots = list("uniform", "r_hand", "l_hand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "r_pocket", "l_pocket", "back", "id", "neck", "backpack_contents", "suit_store")

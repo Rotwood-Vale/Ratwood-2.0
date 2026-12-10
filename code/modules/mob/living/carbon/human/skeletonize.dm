@@ -18,7 +18,6 @@
 	update_a_intents()
 
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-	update_hair()
 
 	ADD_TRAIT(src, TRAIT_NOMOOD, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)

@@ -719,7 +719,6 @@ BLIND     // can't see anything
 	if(ishuman(usr))
 		var/mob/living/carbon/human/H = usr
 		H.update_inv_pants()
-		H.update_body()
 
 /obj/item/clothing/under/proc/toggle_jumpsuit_adjust()
 	if(adjusted == DIGITIGRADE_STYLE)

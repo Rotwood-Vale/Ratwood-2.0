@@ -83,7 +83,7 @@
 	mannequin.regenerate_clothes()
 	apply_preview_erect_state_to_mannequin(mannequin)
 	mannequin.rebuild_obscured_flags()
-	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_HAIR)
+	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
 	parent.show_character_previews(new /mutable_appearance(mannequin))
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
