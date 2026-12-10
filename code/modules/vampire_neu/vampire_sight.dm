@@ -121,7 +121,7 @@ GLOBAL_VAR_INIT(blood_sight_viewers, 0)
 	if(!iscarbon(thing))
 		return FALSE
 	var/mob/living/carbon/carbon = thing
-	return carbon.clan || carbon.mind?.has_antag_datum(/datum/antagonist/vampire)
+	return carbon.clan || carbon.get_vampire_generation()
 
 /datum/component/blood_glow/proc/suppressed()
 	var/turf/here = get_turf(parent)
