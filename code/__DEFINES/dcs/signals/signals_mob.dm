@@ -1,4 +1,6 @@
 #define COMSIG_MOB_MOVESPEED_UPDATED "mob_updated_movespeed"
+
+#define COMSIG_MOB_VISIBLE_DRINK "mob_visible_drink"
 ///from base of /mob/Login(): ()
 #define COMSIG_MOB_LOGIN "mob_login"
 ///from base of /mob/Logout(): ()

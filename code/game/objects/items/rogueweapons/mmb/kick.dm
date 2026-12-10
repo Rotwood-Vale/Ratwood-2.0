@@ -37,6 +37,8 @@
 		sleep(kick_intent.swingdelay)
 		if(QDELETED(src) || QDELETED(M) || QDELETED(kick_intent))
 			return FALSE
+		if(SEND_SIGNAL(src, COMSIG_MOB_KICK_PRE_IMPACT, M, kick_intent) & COMPONENT_ITEM_NO_ATTACK)
+			return FALSE
 		if(!M.Adjacent(src))
 			return FALSE
 		if(src.incapacitated())
