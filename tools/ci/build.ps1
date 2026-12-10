@@ -5,6 +5,6 @@ if(!(Test-Path -Path "C:/byond")){
 }
 
 bash tools/ci/install_node.sh
-bash tools/build/build.sh -Werror
+tools/build/build.bat -Werror
 
 exit $LASTEXITCODE
