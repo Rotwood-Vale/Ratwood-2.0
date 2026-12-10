@@ -42,13 +42,11 @@
 	// whether this is actually a tool, like hoes and hammers, not a weapon proper. used to allow TRAIT_WEAPONLESS users to conduct repairs and such
 	var/is_tool = FALSE
 
-
 	/// the durability damage recieved for every work cycle
 	var/hoe_damage = null
 
 	/// Special datum holder
 	var/datum/special_intent/special
-
 
 
 /obj/item/rogueweapon/Initialize(mapload)
