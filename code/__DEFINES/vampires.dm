@@ -12,9 +12,11 @@
 #define BLOOD_PREFERENCE_FANCY (1<<5)
 #define BLOOD_PREFERENCE_RATS (1<<6)
 
-#define GENERATION_METHUSELAH 4
-#define GENERATION_ANCILLAE 3
-#define GENERATION_NEONATE 2
+#define GENERATION_METHUSELAH 5
+#define GENERATION_ANCILLAE 4
+#define GENERATION_NEONATE 3
+#define GENERATION_FLEDGLING 2
+/// Virtue only
 #define GENERATION_THINBLOOD 1
 
 #define GENERATION_MODIFIER 1
@@ -40,15 +42,71 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 ))
 
 /// Mandatory mofe_after() before a vampire can batform. (SHAPESHIFT_MOVEAFTER - vampire.generation) SECONDS
-#define SHAPESHIFT_MOVEAFTER 5
+#define SHAPESHIFT_MOVEAFTER 6
 
 /// Vitae drained from mobs **with client** is multiplied by this define
 #define CLIENT_VITAE_MULTIPLIER 3
 /// Given to the vampire in case their victim refuses to be converted. Given only once per unique vamp victim.
 #define VITAE_PER_UNIQUE_CONVERSION_REJECT 500
 
+/// Trait source for everything /datum/component/vampirism hands out
+#define VAMPIRISM_TRAIT "vampirism"
+/// Traits every vampire gets whatever their clan
+#define VAMPIRISM_TRAITS list(\
+	TRAIT_STRONGBITE,\
+	TRAIT_VAMPBITE,\
+	TRAIT_NOHUNGER,\
+	TRAIT_NOBREATH,\
+	TRAIT_NOPAIN,\
+	TRAIT_TOXIMMUNE,\
+	TRAIT_STEELHEARTED,\
+	TRAIT_NOSLEEP,\
+	TRAIT_VAMP_DREAMS,\
+	TRAIT_DARKVISION,\
+	TRAIT_LIMBATTACHMENT,\
+	TRAIT_SILVER_WEAK,\
+	TRAIT_VAMPMANSION,\
+	TRAIT_BITENORECOIL,\
+)
+/// Traits of the thinblooded
+#define THINBLOOD_TRAITS list(\
+	TRAIT_THINBLOOD,\
+	TRAIT_STRONGBITE,\
+	TRAIT_VAMPBITE,\
+	TRAIT_NOHUNGER,\
+	TRAIT_NOBREATH,\
+	TRAIT_NOSLEEP,\
+	TRAIT_VAMP_DREAMS,\
+	TRAIT_SILVER_WEAK,\
+	TRAIT_ZOMBIE_IMMUNE,\
+	TRAIT_NOWW,\
+)
+/// What becoming a vampire adds to the vitae cap
+#define VAMPIRISM_VITAE_CAP_BONUS 2000
+/// Vitae lost when mortal food is forced down
+#define VAMPIRISM_FOOD_VITAE_LOSS 50
+
+/// Vitae cap of the thinblooded
+#define THINBLOOD_MAX_VITAE 1000
+#define THINBLOOD_START_VITAE 500
+/// Vitae lost every life tick
+#define THINBLOOD_VITAE_DRAIN 0.1
+/// Vitae per sip from the living, multiplied by CLIENT_VITAE_MULTIPLIER for anyone with a mind
+#define THINBLOOD_VITAE_PER_SIP 30
+/// Extra blood a sip takes from the victim
+#define THINBLOOD_BLOOD_PER_SIP 20
+/// Vitae a point of their own lost blood costs them
+#define THINBLOOD_VITAE_PER_BLOOD_LOST 1
+/// Vitae per metabolism tick of drinking blood out of a container
+#define THINBLOOD_VITAE_PER_BLOOD_TICK 2
+/// The mortal guise fails below this, and the sun burns through it below twice this
+#define THINBLOOD_DISGUISE_VITAE 50
+#define THINBLOOD_SUN_DAMAGE 5
+#define THINBLOOD_SUN_DRAIN 1
+
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 	"Thin Blood",
+	"Fledgling",
 	"Neonate",
 	"Ancillae",
 	"Methuselah",
