@@ -35,6 +35,9 @@
 	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
 	src.forceMove(W)
 
+	if (stored_neck)
+		src.transferItemToLoc(stored_neck, W, force = TRUE)
+
 	// re-equip our stored neck and ring items, if we have them
 	if (stored_ring)
 		W.equip_to_slot_if_possible(stored_ring, SLOT_RING) // have to do this because we can wear psycrosses as rings even though we shouldn't be able to
