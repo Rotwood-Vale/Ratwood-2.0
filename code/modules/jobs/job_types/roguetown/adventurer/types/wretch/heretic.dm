@@ -52,32 +52,32 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
-					r_hand = /obj/item/rogueweapon/sword/long/oldpsysword
+					r_hand = /obj/item/rogueweapon/sword/long/psysword
 				else
 					r_hand = /obj/item/rogueweapon/sword/long
 			if("Mace")
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
-					r_hand = /obj/item/rogueweapon/mace/goden/psy/old
+					r_hand = /obj/item/rogueweapon/mace/cudgel/flanged/psy
 				else
 					r_hand = /obj/item/rogueweapon/mace/steel
 			if("Flail")
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
-					beltr = /obj/item/rogueweapon/flail/sflail/psyflail/old
+					beltr = /obj/item/rogueweapon/flail/sflail/psyflail
 				else
 					beltr = /obj/item/rogueweapon/flail/sflail
 			if("Axe")
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
-					beltr = /obj/item/rogueweapon/stoneaxe/battle/psyaxe/old
+					beltr = /obj/item/rogueweapon/stoneaxe/battle/psyaxe
 				else
 					beltr = /obj/item/rogueweapon/stoneaxe/woodcut/steel
 			if("Billhook")
 				l_hand = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
-					r_hand = /obj/item/rogueweapon/spear/psyspear/old
+					r_hand = /obj/item/rogueweapon/spear/psyspear
 				else
 					r_hand = /obj/item/rogueweapon/spear/billhook
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
@@ -263,6 +263,7 @@
 			if(H.mind)
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/psydonic_sacrosanctity)//To get your blood back, m'lord.
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/psydonic_retribution)//Rebuke, but blood cost and worse.
+				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydon/enduring_blast) //99% rock chance, 1% boulder, hilarious.
 			helmets += list("Psydonic Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/psydonbarbute,
 				"Psydonic Sallet" = /obj/item/clothing/head/roguetown/helmet/heavy/psysallet,
 				"Psydonic Armet" = /obj/item/clothing/head/roguetown/helmet/heavy/psydonhelm,
@@ -360,28 +361,27 @@
 		/obj/item/lockpickring/mundane = 1,
 		/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 		/obj/item/rope/chain = 1,
-		/obj/item/storage/roguebag = 1,
 		/obj/item/ritechalk = 1,
-		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,	//Small health vial
+		/obj/item/rogueweapon/huntingknife/idagger/steel/rondel = 1,
+		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
+		/obj/item/rogueweapon/scabbard/sheath = 1,
 		)
 	to_chat(H, span_warning("Nimble of dagger and foot both, you are the shadowy herald of the cabal. They will not see you coming."))
 	H.cmode_music = 'sound/music/cmode/antag/combat_cutpurse.ogg'
 	if(H.mind)
 		if(H.mind.current)
 			H.mind.current.faction += "[H.name]_faction"
-		var/weapons = list("Daggers", "Rapier", "Sabre","Whip", "Bow", "Crossbow", "Slurbow", "Urumi")
+		var/weapons = list("Dagger", "Rapier", "Sabre","Whip", "Bow", "Crossbow", "Slurbow", "Urumi")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		H.set_blindness(0)
 		switch(weapon_choice)
-			if("Daggers")
+			if("Dagger")
 				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
 					l_hand = /obj/item/rogueweapon/huntingknife/idagger/silver/psydagger
 				else
-					l_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/rondel
-				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/parrying
+					l_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/parrying
 				beltl = /obj/item/rogueweapon/scabbard/sheath
-				beltr = /obj/item/rogueweapon/scabbard/sheath
 			if("Rapier")
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				if(HAS_TRAIT(H, TRAIT_PSYDONIAN_GRIT))
@@ -543,7 +543,13 @@
 					H.equip_to_slot_or_del(new /obj/item/clothing/shoes/roguetown/boots/psydonboots, SLOT_SHOES, TRUE)
 					H.equip_to_slot_or_del(new /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan, SLOT_PANTS, TRUE)
 					H.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/psicross/silver, SLOT_RING, TRUE)
-					H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/confessor/lensed, SLOT_WEAR_MASK, TRUE) //Dark vision but bad. Still better than being entirely blind in the dark.
+					H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/confessor/lensed, SLOT_WEAR_MASK, TRUE) 
+					H.put_in_hands(new /obj/item/storage/belt/rogue/leather/twilight_holsterbelt, TRUE)
+					H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
+					H.equip_to_slot_or_del(new /obj/item/gun/ballistic/revolver/rune/twilight_runelock/lesser(H), SLOT_BELT_R, TRUE)
+					H.equip_to_slot_or_del(new /obj/item/quiver/twilight_bullet/runicbag/lesser, SLOT_BACK_R, TRUE)
+					ADD_TRAIT(H, TRAIT_FUSILIER, TRAIT_GENERIC)
+					//Dark vision but bad. Still better than being entirely blind in the dark.
 					//Perceptive players will see past your disguise: you lack the beltpack and the silver signet ring, and your gas mask is lensed from get-go.
 				if("Reformist") //You look like a Reformist Freifechter.
 					to_chat(H, span_warning("God is dead, but this world HE left is beautiful and worth of loving. Don't let the butchers from Otava tell you otherwise."))
@@ -650,26 +656,26 @@
 			if("Atgervi Shaman") //Pick this and Unarmed. Now you are a true Atgervi Shaman.
 				to_chat(H, span_warning("Unlike your more opportunistic fellows who bend their knees and betray their beast-gods for a coin, you haven't strayed from your path. Why grovel, when you can take what you want with unrestrained brutality?"))
 				head = /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood
-				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/atgervi
+				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi
 				shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 				pants = /obj/item/clothing/under/roguetown/trou/leather/atgervi
 				wrists = /obj/item/clothing/wrists/roguetown/bracers
-				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/atgervi
+				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/atgervi
 				switch(H.patron?.type)
 					if(/datum/patron/inhumen/zizo)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan
 					if(/datum/patron/inhumen/graggar)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/pagan
 					if(/datum/patron/inhumen/matthios)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/pagan
 					if(/datum/patron/inhumen/baotha)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/pagan
 					if(/datum/patron/divine/abyssor)
-						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/pagan
 					if(/datum/patron/divine/dendor)
-						id = /obj/item/clothing/neck/roguetown/psicross/dendor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/dendor/pagan
 					else
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn/special
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan/special
 			if("Disgraced Disciple (Natural Armor)") //Orthodoxist Disciple. You get Disciple's Natural Armor.
 				to_chat(H, span_warning("Once you served mortal men and their books. Today and from now on, you serve HIM and HIM alone."))
 				head = /obj/item/clothing/head/roguetown/roguehood/psydon
@@ -689,7 +695,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
 				switch(style_choice)
 					if("Atgervi Shaman")
-						beltr = /obj/item/rogueweapon/handclaw/gronn
+						beltr = /obj/item/rogueweapon/handclaw/hammerhold
 					if("Disgraced Disciple (Natural Armor)")
 						beltr = /obj/item/clothing/gloves/roguetown/knuckles/psydon/old //Worse than steel or bronze knuckledusters, that's the price you pay for the drip and the natural armor.
 					else
@@ -703,7 +709,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 5, TRUE)
 				switch(style_choice)
 					if("Atgervi Shaman")
-						gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi/heretic
+						gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi
 					if("Disgraced Disciple (Natural Armor)")
 						H.change_stat(STATKEY_WIL, 2)//puts it 1:1 with abboteer
 						H.change_stat(STATKEY_CON, 1)

@@ -12,21 +12,6 @@
 		if(V)
 			V.apply_generic_effects(recipient)
 
-// Bronze Golem Pack: Both Bronze Arms
-// For those who have replaced both arms with mechanical prosthetics
-/datum/virtue/pack/bronzegolem
-	name = "Bronze Golem (-3 TRI)"
-	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 3
-	granted_virtues = list(
-		/datum/virtue/utility/bronzearm_r,
-		/datum/virtue/utility/bronzearm_l
-	)
-	custom_text = "Grants both Bronze Arm virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
-
 // Enchanting Performer Pack: Socialite + Performer + Second Voice
 // For entertainers, bards, and charismatic performers
 /datum/virtue/pack/enchanter
@@ -53,7 +38,7 @@
 		/datum/virtue/utility/riding
 	)
 	custom_text = "Grants three virtues for the worldly traveler:\n\
-	- Intellectual: +1 INT, +3 Reading, choose 3 languages, assess with stats, book crafting kit stashed (INTELLECTUAL)\n\
+	- Intellectual: +3 Reading, choose 3 languages, assess with stats, book crafting kit stashed (INTELLECTUAL)\n\
 	- Rich and Shrewd: Appraise spell, see prices, coinpurse stashed (SEEPRICES)\n\
 	- Equestrian: Call and bond with a treasured mount, Apprentice Riding, saddle stashed, navigate doors while mounted (EQUESTRIAN)"
 
@@ -69,19 +54,6 @@
 	custom_text = "Grants two virtues for the hardened survivor:\n\
 	- Forester: Cooking, Athletics, Farming, Fishing, Lumberjacking skills, Trusty Hoe (HOMESTEAD_EXPERT trait)\n\
 	- Feral Appetite: Can safely eat raw, toxic or spoiled food (NASTY_EATER trait)"
-
-// Trusted Housekeeper Pack: Resident + Cunning Provisioner
-/datum/virtue/pack/housekeeper
-	name = "Trusted Housekeeper (-9 TRI)"
-	desc = "I've served the households of this city for years - cooking, cleaning, and managing provisions. I know every street, have a home here, and my skills in the kitchen are unmatched. The city trusts me, and I know how to make do."
-	triumph_cost = 9
-	granted_virtues = list(
-		/datum/virtue/utility/resident,
-		/datum/virtue/utility/granary
-	)
-	custom_text = "Grants two virtues for the city servant:\n\
-	- Resident: City residency, treasury account, home in the city\n\
-	- Cunning Provisioner: Cooking & Fishing skills, food bag stashed (HOMESTEAD_EXPERT)"
 
 // Broken Soul Pack: Tolerant + Deadened
 /datum/virtue/pack/brokensoul

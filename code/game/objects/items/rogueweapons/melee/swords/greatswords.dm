@@ -90,6 +90,7 @@
 /obj/item/rogueweapon/greatsword/zwei
 	name = "claymore"
 	desc = "This is much longer than a common greatsword, and well balanced too!"
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave/rend, /datum/intent/sword/cut/zwei/sweep)
 	icon_state = "claymore"
 	smeltresult = /obj/item/ingot/iron
 	smelt_bar_num = 3
@@ -101,6 +102,7 @@
 /obj/item/rogueweapon/greatsword/nodachi
 	name = "nodachi"
 	desc = "A single-edged blade of great length, from the overseas land of Kazengun. Known as the bane of cavalry, to use this weapon in pitched combat takes immense skill."
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave/rend, /datum/intent/sword/cut/zwei/sweep)
 	icon_state = "snodachi"
 	smeltresult = /obj/item/ingot/steel
 	smelt_bar_num = 3
@@ -131,6 +133,7 @@
 /obj/item/rogueweapon/greatsword/nodachi/iron
 	name = "western nodachi"
 	desc = "A single-edged blade of great length, a butchered recreation of the nodachi from the overseas land of Kazengun that has seen better days... Its worse than the original, but it still does the job."
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave, /datum/intent/sword/cut/zwei/sweep)
 	icon_state = "nodachi"
 	smeltresult = /obj/item/ingot/iron
 	max_blade_int = 200
@@ -146,6 +149,7 @@
 /obj/item/rogueweapon/greatsword/grenz
 	name = "zweihander"
 	icon_state = "steelzwei"
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave/rend, /datum/intent/sword/cut/zwei/sweep)
 	smeltresult = /obj/item/ingot/steel
 	smelt_bar_num = 3
 	max_blade_int = 240
@@ -399,8 +403,8 @@
 	icon_state = "zizogsw"
 	force = 20
 	force_wielded = 40
-	max_blade_int = 500
-	max_integrity = 500
+	max_blade_int = 350
+	max_integrity = 400
 
 /obj/item/rogueweapon/greatsword/avantyne/Initialize(mapload)
 	. = ..()
@@ -577,8 +581,8 @@
 	if(attack_type == THROWN_PROJECTILE_ATTACK)
 		if(istype(hitby, /obj/item))
 			I = hitby
-		if(I?.thrownby)
-			attacker = I.thrownby
+		if(I?.get_thrownby())
+			attacker = I.get_thrownby()
 	if(attack_type == PROJECTILE_ATTACK)
 		var/obj/projectile/P = hitby
 		if(P?.firer)

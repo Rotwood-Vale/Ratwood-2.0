@@ -21,7 +21,7 @@ import { createDefaultHighlightSetting } from './model';
 const defaultHighlightSetting = createDefaultHighlightSetting();
 
 const initialState = {
-  version: 1,
+  version: 2,
   fontSize: 19,
   fontFamily: FONTS[0],
   lineHeight: 1.2,
@@ -39,9 +39,13 @@ const initialState = {
     activeTab: SETTINGS_TABS[0].id,
   },
   initialized: false,
-  statLinked: true,
-  statFontSize: 12,
+  statLinked: false,
+  statFontSize: 16,
+  statTabFontSize: 27,
+  statVerbFontSize: 16,
   statTabsStyle: 'default',
+  settingsSeen: false,
+  statTabSeen: false,
 } as const;
 
 export function settingsReducer(
@@ -59,6 +63,15 @@ export function settingsReducer(
 
     case loadSettings.type: {
       {
+        if (payload) {
+          payload.settingsSeen ??= true;
+          payload.statTabSeen ??= true;
+        }
+        if (payload && (payload.version || 0) < 2) {
+          payload.statLinked = false;
+          payload.statFontSize = 16;
+          payload.version = 2;
+        }
         // Validate version and/or migrate state
         if (!payload?.version) {
           const nextState = {
@@ -93,10 +106,14 @@ export function settingsReducer(
 
         // Update the highlight settings for default highlight
         // settings compatibility
-        const highlightSetting =
-          nextState.highlightSettingById[defaultHighlightSetting.id];
-        highlightSetting.highlightColor = nextState.highlightColor;
-        highlightSetting.highlightText = nextState.highlightText;
+        nextState.highlightSettingById = {
+          ...nextState.highlightSettingById,
+          [defaultHighlightSetting.id]: {
+            ...nextState.highlightSettingById[defaultHighlightSetting.id],
+            highlightColor: nextState.highlightColor,
+            highlightText: nextState.highlightText,
+          },
+        };
 
         return nextState;
       }
@@ -172,8 +189,10 @@ export function settingsReducer(
       };
 
       if (id === defaultHighlightSetting.id) {
-        nextState.highlightSettings[defaultHighlightSetting.id] =
+        nextState.highlightSettingById[defaultHighlightSetting.id] =
           defaultHighlightSetting;
+        nextState.highlightText = initialState.highlightText;
+        nextState.highlightColor = initialState.highlightColor;
       } else {
         delete nextState.highlightSettingById[id];
         nextState.highlightSettings = nextState.highlightSettings.filter(
@@ -203,10 +222,10 @@ export function settingsReducer(
       // Transfer this data from the default highlight setting
       // so they carry over to other servers
       if (id === defaultHighlightSetting.id) {
-        if (settings.highlightText) {
+        if ('highlightText' in settings) {
           nextState.highlightText = settings.highlightText;
         }
-        if (settings.highlightColor) {
+        if ('highlightColor' in settings) {
           nextState.highlightColor = settings.highlightColor;
         }
       }

@@ -40,7 +40,7 @@
 			to_chat(H, span_smallgreen("I look great!"))
 		if(HAS_TRAIT(user, TRAIT_UNSETTLING))
 			H.add_stress(/datum/stressevent/uncanny)
-			to_chat(H, span_warning("[H] admires [H.p_their()] reflection in [src]."), span_warning("I look like a monster..."))
+			H.visible_message(span_warning("[H] admires [H.p_their()] reflection in [src]."), span_warning("I look like a monster..."))
 			// Apply Xylix buff when examining someone with the beautiful trait
 		if(HAS_TRAIT(H, TRAIT_XYLIX) && !H.has_status_effect(/datum/status_effect/buff/xylix_joy))
 			H.apply_status_effect(/datum/status_effect/buff/xylix_joy)
@@ -291,8 +291,7 @@
 
 	if(HAS_TRAIT(H, TRAIT_MIRROR_MAGIC))
 		to_chat(H, span_info("You gaze into the mirror, concentrating on the glamoring magicks limning your form..."))
-		if(do_after(H, 3 SECONDS))
-			perform_mirror_transform(H)
+		perform_mirror_transform(H)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_BEAUTIFUL))

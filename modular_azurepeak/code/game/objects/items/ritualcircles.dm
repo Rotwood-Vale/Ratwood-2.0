@@ -26,7 +26,16 @@
 	if(!cult || target.loc != circle.loc || target.stat == DEAD)
 		return
 	if(!cult.islesser || alert(target, "Will you refuse the Dark Lady, and free your soul?", "CLEANSING", "YIELD", "RESIST") == "RESIST")
+		new /obj/effect/temp_visual/heal(get_turf(target), "#000000")
+		target.add_filter("deconvert_fail", 2, list(type = "outline", color = "#000000", size = 2))
+		target.transition_filter("deconvert_fail", list(size = 0), 2 SECONDS)
+		addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_fail"), 2 SECONDS)
+		target.visible_message(span_notice("Nothing happens."))
 		return
+	new /obj/effect/temp_visual/heal(get_turf(target), "#ffd700")
+	target.add_filter("deconvert_win", 2, list(type = "outline", color = "#ffd700", size = 2))
+	target.transition_filter("deconvert_win", list(size = 0), 2 SECONDS)
+	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, remove_filter), "deconvert_win"), 2 SECONDS)
 	to_chat(target, span_userdanger("I am free from the Dark Lady's service, and any chance for greater power..."))
 	cult.on_removal()
 	target.set_patron(new patron_type)
@@ -703,7 +712,7 @@
 		marked_location = T
 		visible_message(span_warning("[src] shatters on impact!"))
 		playsound(src, 'sound/magic/lightning.ogg', 50, TRUE)
-		var/mob/thrower = throwingdatum?.thrower
+		var/mob/thrower = throwingdatum?.get_thrower()
 		if(thrower && HAS_TRAIT(thrower, TRAIT_HERESIARCH) && upgraded_rune_type)
 			rune_type = upgraded_rune_type
 		new rune_type(T)
@@ -1676,11 +1685,23 @@
 	H.drop_all_held_items()
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/full/matthios
 	pants = /obj/item/clothing/under/roguetown/platelegs/matthios
+	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/matthios
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/matthios
 	gloves = /obj/item/clothing/gloves/roguetown/plate/matthios
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/matthios
 	head = /obj/item/clothing/head/roguetown/helmet/heavy/matthios
-	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
-	backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
+	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios
+	var/weapons = list("Gilded Warflail", "Emancipator (Longsword)", "Drakkyrmaw (Katar)", "Kingslayer (Kriegmesser)")
+	var/weapon_choice = input(H, "Choose your weapon.", "ARMS OF MATTHIOS") as anything in weapons
+	switch(weapon_choice)
+		if("Gilded Warflail")
+			backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
+		if("Emancipator (Longsword)")
+			backr = /obj/item/rogueweapon/sword/long/matthios
+		if("Drakkyrmaw (Katar)")
+			l_hand = /obj/item/rogueweapon/katar/drakkyrmaw
+		if("Kingslayer (Kriegmesser)")
+			backr = /obj/item/rogueweapon/sword/long/oathbreaker_matthios
 	if(istype(H.wear_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))//prevents getting free gilded armor for your hedge knight buddy if you have natural armor
 		armor = null
 	if(istype(H.wear_shirt, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))
@@ -1953,7 +1974,7 @@
 	name = "Rune of Hedonism"
 	desc = "A Holy Rune of Baotha. Relief for the broken hearted."
 	icon_state = "baotha_chalky"
-	var/baotharites = list("Conversion", "Unholy Boon of Fertility", "Rite of Armaments")
+	var/baotharites = list("Conversion", "Unholy Boon of Fertility", "Rite of Armaments", "A Mote of Vice")
 
 /obj/structure/ritualcircle/baotha/attack_hand(mob/living/user)
 	if((user.patron?.type) != /datum/patron/inhumen/baotha)
@@ -2055,6 +2076,90 @@
 			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
 			baothaarmor(target, armor_choice, weapon_choice)
 			addtimer(VARSET_CALLBACK(src, icon_state, "pestra_chalky"), 120)
+		if("A Mote of Vice")
+			user.say("Lady of pleasure, spare us a mote of thy vice...")
+			if (user.has_status_effect(/datum/status_effect/debuff/ritesexpended))
+				return
+			if(!do_after(user, 5 SECONDS, target = src))
+				return
+			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
+			summon_mote_of_vice()
+
+/obj/structure/ritualcircle/baotha/proc/summon_mote_of_vice()
+	var/static/list/smokes_and_powders = list(
+		/obj/item/clothing/mask/cigarette/rollie/nicotine,
+		/obj/item/clothing/mask/cigarette/rollie/cannabis,
+		/obj/item/clothing/mask/cigarette/rollie/mentha,
+		/obj/item/clothing/mask/cigarette/rollie/apple,
+		/obj/item/clothing/mask/cigarette/rollie/blackberry,
+		/obj/item/clothing/mask/cigarette/rollie/chocolate,
+		/obj/item/clothing/mask/cigarette/rollie/strawberry,
+		/obj/item/clothing/mask/cigarette/rollie/carrot,
+		/obj/item/clothing/mask/cigarette/rollie/lime,
+		/obj/item/clothing/mask/cigarette/rollie/salvia,
+		/obj/item/clothing/mask/cigarette/rollie/salviavaleriana/cheroot,
+		/obj/item/clothing/mask/cigarette/rollie/calendula,
+		/obj/item/clothing/mask/cigarette/rollie/zigar,
+		/obj/item/clothing/mask/cigarette/rollie/jacksberries,
+		/obj/item/clothing/mask/cigarette/rollie/abyss,
+		/obj/item/clothing/mask/cigarette/rollie/shhig,
+		/obj/item/reagent_containers/powder/spice,
+		/obj/item/reagent_containers/powder/ozium,
+		/obj/item/reagent_containers/powder/moondust,
+		/obj/item/reagent_containers/powder/moondust_purest,
+		/obj/item/reagent_containers/powder/herozium,
+		/obj/item/reagent_containers/powder/starsugar,
+		/obj/item/reagent_containers/powder/starsugar/skysugar,
+	)
+	var/static/list/alcohol_bottles = list(
+		/obj/item/reagent_containers/glass/bottle/rogue/beer,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/zagul,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/blackgoat,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/ratkept,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/hagwoodbitter,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/aurorian,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/fireleaf,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/butterhairs,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/stonebeardreserve,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/sazdistal,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/voddena,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/jagdtrunk,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/apfelweinheim,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/rtoper,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/nred,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarmead,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarrice,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/saigamilk,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunlager,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunsake,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunplum,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunshochu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/huangjiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/baijiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/yaojiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/shejiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/murkwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/nocshine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/whipwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/komuchisake,
+		/obj/item/reagent_containers/glass/bottle/rogue/wine,
+		/obj/item/reagent_containers/glass/bottle/rogue/wine/sourwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/redwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/whitewine,
+		/obj/item/reagent_containers/glass/bottle/rogue/elfred,
+		/obj/item/reagent_containers/glass/bottle/rogue/elfblue,
+		/obj/item/reagent_containers/glass/bottle/rogue/luxwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/emberwine,
+		/obj/item/reagent_containers/glass/bottle/claybottle/beer,
+	)
+	var/turf/rune_turf = get_turf(src)
+	for(var/i in 1 to 5)
+		var/vice_type = pick(smokes_and_powders)
+		var/bottle_type = pick(alcohol_bottles)
+		new vice_type(rune_turf)
+		new bottle_type(rune_turf)
+	visible_message(span_cult("Violet smoke spills from the rune, leaving Baotha's gifts in its wake."))
 
 /obj/structure/ritualcircle/baotha/proc/baothaconversion(mob/living/carbon/human/target)
 	if(!target || QDELETED(target) || target.loc != loc)
@@ -2300,7 +2405,7 @@
 			to_chat(target, span_userdanger("UNIMAGINABLE PAIN!"))
 			target.emote("Agony")
 			target.apply_damage(100, BURN, BODY_ZONE_HEAD)
-			loc.visible_message(span_cult("[target] is violently thrashing atop the rune, writhing, as their former patron punishes their defiance."))
+			loc.visible_message(span_cult("[target] violently thrashes atop the rune, writhing as their former patron punishes their defiance!!"))
 		addtimer(CALLBACK(src, PROC_REF(psydonconversion_stage2), target), 20)
 	if(prompt == "NAE")
 		to_chat(target, span_warning("You brace. Why do you brace? Nothing comes."))

@@ -49,7 +49,7 @@
 	..()
 	to_chat(H, span_warning("You were once a venerated and revered knight - now, a traitor who abandoned your liege. You lyve the lyfe of an outlaw, shunned and looked down upon by society."))
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-	H.verbs |= list(/mob/living/carbon/human/mind/proc/setorderswretch)
+	add_verb(H, list(/mob/living/carbon/human/mind/proc/setorderswretch))
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -65,6 +65,7 @@
 			"Longsword + Shield",
 			"Lucerne",
 			"Battle Axe + Shield",
+			"Poleaxe",
 			"Lance + Kite Shield",
 			"Shamshir",
 			"Ssangsudo",
@@ -105,6 +106,10 @@
 			if("Battle Axe + Shield")
 				r_hand = /obj/item/rogueweapon/stoneaxe/battle
 				backr = /obj/item/rogueweapon/shield/tower/metal
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
+				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
 			if("Lance + Kite Shield")
 				r_hand = /obj/item/rogueweapon/spear/lance
@@ -263,7 +268,7 @@
 /datum/outfit/job/roguetown/wretch/deserter_maa/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)
-		var/weapons = list("Warhammer & Shield","Sabre & Shield","Axe & Shield","Billhook","Greataxe","Halberd","Crossbow")
+		var/weapons = list("Warhammer & Shield","Sabre & Shield","Axe & Shield","Billhook","Greataxe","Poleaxe","Halberd","Crossbow")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		H.set_blindness(0)
 		switch(weapon_choice)
@@ -286,13 +291,16 @@
 			if("Greataxe")
 				r_hand = /obj/item/rogueweapon/greataxe
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
+				backl = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Crossbow")
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				beltr = /obj/item/quiver/heavybluntbolts
 
-	H.verbs += /mob/proc/haltyell //Ex-Garrisoner
-	H.verbs += /mob/living/carbon/human/mind/proc/setorders //Kill if problematic
+	add_verb(H, /mob/proc/haltyell) //Ex-Garrisoner
+	add_verb(H, /mob/living/carbon/human/mind/proc/setorders) //Kill if problematic
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -560,7 +568,7 @@
 
 /mob/living/carbon/human/mind/proc/setorderswretch()
 	set name = "Rehearse Orders"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 	mind.retreattext = input("Send a message.", "Tactical Retreat!!") as text|null
 	if(!mind.retreattext)
 		to_chat(src, "I must rehearse something for this order...")

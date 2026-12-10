@@ -62,7 +62,7 @@
 		/obj/item/reagent_containers/glass/bottle/rogue/beer = 1,
 		)
 
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 
 //All iron exclusive, as with the armour.
 	if(H.mind)
