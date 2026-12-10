@@ -74,6 +74,7 @@
 	H.change_stat(STATKEY_STR, 2)
 	H.change_stat(STATKEY_CON, 3)
 	H.change_stat(STATKEY_WIL, 3)
+	H.change_stat(STATKEY_PER, 1)
 	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick) // they're batman they get all of them
 	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/chokeslam)
 	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
@@ -120,7 +121,7 @@
 	H.adjust_skillrank_up_to(/datum/skill/misc/climbing, 5, TRUE) // Escape routes
 	H.adjust_skillrank_up_to(/datum/skill/craft/engineering, 4, TRUE) //Make your own tinkering tools and smokebombs
 	H.adjust_skillrank_up_to(/datum/skill/craft/smelting, 3, TRUE) //Just so your smelted ingots aren't ruined
-	H.change_stat(STATKEY_CON, 1)
+	H.change_stat(STATKEY_CON, 3)
 	H.change_stat(STATKEY_INT, 2)
 	H.change_stat(STATKEY_WIL, 3)
 	H.change_stat(STATKEY_PER, 3)
@@ -154,6 +155,7 @@
 	ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC) // You LITERALLY get no weapon skills. You're throwing shit at enemies.
 	ADD_TRAIT(H, TRAIT_THROWINGARM, TRAIT_GENERIC) // throw shit better
 	H.change_stat(STATKEY_SPD, 2)
-	H.change_stat(STATKEY_WIL, 1)
+	H.change_stat(STATKEY_WIL, 2)
+	H.change_stat(STATKEY_CON, 1)
 	H.change_stat(STATKEY_INT, 4) //Hilarious
 	wretch_select_bounty(H)

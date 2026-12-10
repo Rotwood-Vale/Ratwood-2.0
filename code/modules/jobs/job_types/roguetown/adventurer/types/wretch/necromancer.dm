@@ -7,12 +7,13 @@
 	cmode_music = 'sound/music/combat_heretic.ogg'
 	class_select_category = CLASS_CAT_MAGE
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_ZOMBIE_IMMUNE, TRAIT_GRAVEROBBER, TRAIT_ALCHEMY_EXPERT, TRAIT_MEDICINE_EXPERT,TRAIT_RITUALIST,TRAIT_OUTLANDER, TRAIT_MAGEDEXTERITY, TRAIT_ARCYNE)
+	traits_applied = list(TRAIT_ZOMBIE_IMMUNE, TRAIT_GRAVEROBBER, TRAIT_ALCHEMY_EXPERT, TRAIT_RITUALIST, TRAIT_MAGEDEXTERITY, TRAIT_NOSTINK, TRAIT_ARCYNE)
 	maximum_possible_slots = 1
+	//+9 weighted total, 2 less than usual because spellcaster
 	subclass_stats = list(
 		STATKEY_INT = 4,
 		STATKEY_PER = 2,
-		STATKEY_WIL = 1,
+		STATKEY_WIL = 2,
 		STATKEY_SPD = 1
 	)
 	virtue_restrictions = list(/datum/virtue/combat/tough_hide)
@@ -28,7 +29,7 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_MASTER,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_EXPERT,
 		/datum/skill/magic/arcane = SKILL_LEVEL_EXPERT,
-		/datum/skill/misc/medicine = SKILL_LEVEL_JOURNEYMAN, //For lux extractions.
+		/datum/skill/misc/medicine = SKILL_LEVEL_EXPERT
 	)
 	subclass_stashed_items = list(
 		"Sewing Kit" = /obj/item/repair_kit,
@@ -73,7 +74,6 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/touch/lacrima/free)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic)
 		wretch_select_bounty(H)
-	H.grant_language(/datum/language/undead)
 
 	var/staffs = list(
 		"ronts-focused staff",

@@ -14,13 +14,13 @@
 	class_select_category = CLASS_CAT_RACIAL
 	category_tags = list(CTAG_WRETCH)
 	traits_applied = list(TRAIT_AZURENATIVE, TRAIT_OUTDOORSMAN, TRAIT_BLACKOAK, TRAIT_DODGEEXPERT, TRAIT_ARCYNE, TRAIT_WOODWALKER, TRAIT_EXPERT_HUNTER, TRAIT_LONGSTRIDER)
-	//lower-than-avg stats for wretch but their traits are insanely good
+	//+9 weighted total, 2 less than usual because spellcaster
 	subclass_stats = list(
 		STATKEY_INT = 1,
 		STATKEY_PER = 1,
-		STATKEY_SPD = 2, // 7 Weight instead of 9 full weight
+		STATKEY_SPD = 2,
 		STATKEY_CON = 1,
-		STATKEY_WIL = 1,
+		STATKEY_WIL = 2,
 	)
 	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 0, "utilities" = 4)
 	subclass_skills = list(
@@ -141,14 +141,14 @@
 
 	switch(subclass_selected)
 		if("blade")
-			var/weapons = list("Elvish Longsword", "Elvish sabre", "Elvish Curveblade", "Elvish Dirk")
+			var/weapons = list("Elvish Longsword", "Elvish Sabre", "Elvish Curveblade", "Elvish Dirk")
 			var/weapon_choice = input(H, "Choose your WEAPON.", "FOR THE OAKS AND THE PEAKS.") as anything in weapons
 			switch(weapon_choice)
 				if("Elvish Longsword")
 					r_hand = /obj/item/rogueweapon/sword/long/elf
 					beltr = /obj/item/rogueweapon/scabbard/sword
 					backr = /obj/item/rogueweapon/shield/wood
-				if("Elvish sabre")
+				if("Elvish Sabre")
 					r_hand = /obj/item/rogueweapon/sword/sabre/elf
 					beltr = /obj/item/rogueweapon/scabbard/sword
 					backr = /obj/item/rogueweapon/shield/wood
@@ -198,10 +198,10 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.change_stat(STATKEY_PER, 2)
-			var/sidearms = list("Elvish Saber", "Elvish Dagger")
+			var/sidearms = list("Elvish Sabre", "Elvish Dagger")
 			var/sidearm_choice = input(H, "Choose your SIDEARM.", "THE HIDDEN THORN") as anything in sidearms
 			switch(sidearm_choice)
-				if("Elvish Saber")
+				if("Elvish Sabre")
 					l_hand = /obj/item/rogueweapon/sword/sabre/elf
 					beltr = /obj/item/rogueweapon/scabbard/sword
 				if("Elvish Dagger")

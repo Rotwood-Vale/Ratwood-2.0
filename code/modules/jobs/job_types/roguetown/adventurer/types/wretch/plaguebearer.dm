@@ -6,10 +6,12 @@
 	cmode_music = 'sound/music/combat_physician.ogg'
 	class_select_category = CLASS_CAT_TRADER
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_CICERONE, TRAIT_NOSTINK, TRAIT_MEDICINE_EXPERT, TRAIT_ALCHEMY_EXPERT)
-	maximum_possible_slots = 1 //They spawn with killer's ice lol I'm limiting this shit 
+	traits_applied = list(TRAIT_NOSTINK, TRAIT_MEDICINE_EXPERT, TRAIT_ALCHEMY_EXPERT)
+	maximum_possible_slots = 1 //They spawn with killer's ice lol I'm limiting this shit
 	extra_context = "This subclass has a choice of starting with a poisonable dagger and a bow with poison arrows, a poisonable dagger and magic, or a rapier and the ability to dodge well."
+	//+11 weighted total
 	subclass_stats = list(
+		STATKEY_SPD = 1,
 		STATKEY_INT = 2,
 		STATKEY_PER = 3,
 		STATKEY_CON = 2,
@@ -47,7 +49,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 	backpack_contents = list(
-		/obj/item/reagent_containers/glass/bottle/rogue/poison = 1, // You get one epic poison. As a treat because you're valid. Don't waste it. 
+		/obj/item/reagent_containers/glass/bottle/rogue/poison = 1, // You get one epic poison. As a treat because you're valid. Don't waste it.
 		/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/stampoison = 1,
 		/obj/item/recipe_book/alchemy = 1,
@@ -76,7 +78,7 @@
 					if("Magic")
 						H.adjust_skillrank_up_to(/datum/skill/magic/arcane, SKILL_LEVEL_EXPERT, TRUE)
 						ADD_TRAIT(H, TRAIT_ARCYNE, TRAIT_GENERIC)
-						H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 1, "utilities" = 2))
+						H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 1, "utilities" = 4))
 						backr = /obj/item/rogueweapon/woodstaff/implement
 			if("A Cane-sword and Agility")
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)

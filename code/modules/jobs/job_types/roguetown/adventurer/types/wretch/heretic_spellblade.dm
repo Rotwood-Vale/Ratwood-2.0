@@ -14,12 +14,14 @@
 	class_select_category = CLASS_CAT_MAGE
 	category_tags = list(CTAG_WRETCH)
 	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_ARCYNE)
+	//+9 weighted total, 2 less than usual because spellcaster.
 	subclass_stats = list(
 		STATKEY_STR = 1,
-		STATKEY_INT = 1, // Weighted 7. But a very nice statblock
+		STATKEY_SPD = 1,
+		STATKEY_INT = 1,
 		STATKEY_PER = 1,
 		STATKEY_CON = 1,
-		STATKEY_WIL = 2, // With 2 Wil they should not be struggling
+		STATKEY_WIL = 2,
 	)
 	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 0, "utilities" = 8) // Mama Zizo said you get 2 more points on Utility!!!
 	subclass_skills = list(
