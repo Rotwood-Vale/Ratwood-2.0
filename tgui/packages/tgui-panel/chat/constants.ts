@@ -29,6 +29,8 @@ export const MESSAGE_TYPE_INFO = 'info';
 export const MESSAGE_TYPE_WARNING = 'warning';
 export const MESSAGE_TYPE_DEADCHAT = 'deadchat';
 export const MESSAGE_TYPE_OOC = 'ooc';
+export const MESSAGE_TYPE_LOOC = 'looc';
+export const MESSAGE_TYPE_SLOOC = 'slooc';
 export const MESSAGE_TYPE_ADMINPM = 'adminpm';
 export const MESSAGE_TYPE_COMBAT = 'combat';
 export const MESSAGE_TYPE_ADMINCHAT = 'adminchat';
@@ -94,6 +96,18 @@ export const MESSAGE_TYPES = [
     name: 'OOC',
     description: 'The bluewall of global OOC messages',
     selector: '.ooc, .adminooc, .adminobserverooc, .oocplain',
+  },
+  {
+    type: MESSAGE_TYPE_LOOC,
+    name: 'LOOC',
+    description: 'LOOC messages',
+    selector: '.looc, .adminlooc, .adminobserverlooc',
+  },
+  {
+    type: MESSAGE_TYPE_SLOOC,
+    name: 'SLOOC',
+    description: 'Sublte LOOC messages',
+    selector: '.slooc, .adminslooc, .adminobserverslooc',
   },
   {
     type: MESSAGE_TYPE_ADMINPM,

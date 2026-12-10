@@ -258,7 +258,7 @@
 					if(vampholder)
 						L.mind.add_antag_datum(vampholder)
 					else
-						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_THINBLOOD)
+						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_FLEDGLING)
 						L.mind.add_antag_datum(newvamp)
 						vampholder = newvamp
 						if(newvamp)

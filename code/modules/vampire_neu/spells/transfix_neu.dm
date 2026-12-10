@@ -89,18 +89,14 @@
 					to_chat(user, "[target] will not be able to resist much more.")
 					target.eyesclosed = TRUE
 					target.become_blind("eyelids")
-					if(target.hud_used)
-						for(var/atom/movable/screen/eye_intent/eyet in target.hud_used.static_inventory)
-							eyet.update_icon(target)
+					target.update_eye_intent_hud()
 					target.Slowdown(50)
 				if(91 to INFINITY)
 					to_chat(target, span_userdanger("You can't take it anymore. Your legs give out as you fall into the dreamworld."))
 					to_chat(user, "[target] is mine now.")
 					target.eyesclosed = TRUE
 					target.become_blind("eyelids")
-					if(target.hud_used)
-						for(var/atom/movable/screen/eye_intent/eyet in target.hud_used.static_inventory)
-							eyet.update_icon(target)
+					target.update_eye_intent_hud()
 					target.Slowdown(50)
 					addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, Sleeping), 1 MINUTES), 5 SECONDS)
 			continue
