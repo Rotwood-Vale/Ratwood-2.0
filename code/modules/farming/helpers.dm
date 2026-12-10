@@ -14,6 +14,16 @@
 /proc/get_farming_do_time(mob/user, time)
 	return time / get_farming_effort_multiplier(user, 3)
 
+/// Gets the amount of time to till soil, defaults to `3 SECONDS` and scales off farming skill over jman
+/proc/get_hoe_tilling_time(mob/user)
+	. = 3 SECONDS
+	if(!user)
+		return
+	var/farming_skill = user.get_skill_level(/datum/skill/labor/farming)
+	if(farming_skill < SKILL_LEVEL_JOURNEYMAN)
+		return
+	return 2 SECONDS - ((farming_skill - SKILL_LEVEL_JOURNEYMAN) * 0.5 SECONDS)
+
 /proc/get_cooking_effort_multiplier(mob/user, factor = 2)
 	return (10 + (user.get_skill_level(/datum/skill/craft/cooking) * factor)) * 0.1
 
