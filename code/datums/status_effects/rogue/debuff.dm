@@ -1494,3 +1494,20 @@
 	if(eggs.quantity <= 0)
 		eggs.Remove(H)
 		qdel(eggs)
+
+/datum/status_effect/debuff/bogbound
+	id = "bogbound"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/bogbound
+	effectedstats = list(STATKEY_STR = -3, STATKEY_PER = -3, STATKEY_INT = -3, STATKEY_CON = -2, STATKEY_WIL = -2, STATKEY_LCK = -5)
+	duration = -1
+
+/atom/movable/screen/alert/status_effect/debuff/bogbound
+	name = "Withering Curse"
+	desc = "Separated from the mire, I feel my strength withering away."
+	icon_state = "debuff"
+
+/datum/status_effect/debuff/bogbound/process()
+	. = ..()
+	var/area/rogue/our_area = get_area(owner)
+	if(istype(our_area) && our_area.warden_area)
+		owner.remove_status_effect(/datum/status_effect/debuff/bogbound)
