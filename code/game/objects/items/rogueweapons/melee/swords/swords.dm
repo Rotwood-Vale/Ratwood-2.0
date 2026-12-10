@@ -1726,7 +1726,6 @@
 	desc = "A strange, cheap ring devoid of purpose, yet carrying an uncanny sense of nostalgia of grand upsets, felled short.\n<i>'You shall know his name. You shall know his purpose. You shall die.'</i>"
 	icon_state = "decrapier"
 	sheathe_icon = "decrapier"
-	no_loot_taint = TRUE
 
 /obj/item/rogueweapon/sword/rapier/blacksteel
 	name = "blacksteel rapier"
@@ -1888,9 +1887,10 @@
 	grid_height = 64
 	dropshrink = 0
 	bigboy = FALSE
-	possible_item_intents = list(/datum/intent/sword/thrust/rapier, /datum/intent/sword/cut/rapier)
 	gripped_intents = null
 	force_wielded = 0
+	force = 28 // High force but little to no defence
+	wdefense = 2 
 
 /obj/item/rogueweapon/sword/rapier/hand
 	name = "dark sister"
@@ -1902,6 +1902,10 @@
 	icon_state = "staffblade"
 	item_state = "staffblade"
 	sheathe_icon = "staffblade"
+	force = 28 // High force but little to no defence
+	wdefense = 2
+	implement_tier = IMPLEMENT_TIER_GREATER // arcane focuss
+	implement_refund = IMPLEMENT_REFUND_GREATER
 
 /obj/item/rogueweapon/sword/cutlass
 	name = "cutlass"
@@ -2205,7 +2209,7 @@
 
 /obj/item/rogueweapon/sword/long/holysee
 	name = "eclipsum sword"
-	desc = "A masterworked longsword, forged from the same divine alloy that decorates the Bishop's hip. As your fingers curl around the shaft, a blessed sensation rolls through your very soul: the resolve to stand against evil, and the determination to see it vanquished from this world. </br>'..blessed to hold strength and bring hope, whether it be during the dae or the nite..'"
+	desc = "A masterworked longsword, forged from the same divine alloy that decorates the Bishop's hip. As your fingers curl around the shaft, a blessed sensation rolls through your very soul: the resolve to stand against evil, and the determination to see it vanquished from this world. </br>'..Forged in the aftermath of The First Eclipse, you wield a fragment of the worlds salvation..'"
 	icon_state = "seeblade"
 	force = 35
 	force_wielded = 50

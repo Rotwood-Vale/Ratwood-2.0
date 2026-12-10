@@ -10,12 +10,12 @@
 
 /datum/supply_pack/rogue/Sawbones/trustworthyhat
 	name = "Trustworthy Hat"
-	cost = 5
-	contains = list(/obj/item/clothing/head/roguetown/physician)
+	cost = 10
+	contains = list(/obj/item/clothing/head/roguetown/physician/plaguebearer)
 
 /datum/supply_pack/rogue/Sawbones/trustworthymask
 	name = "Trustworthy Mask"
-	cost = 20
+	cost = 10
 	contains = list(/obj/item/clothing/mask/rogue/physician/plaguebearer)
 
 /datum/supply_pack/rogue/Sawbones/leather/Lhelmet
@@ -58,7 +58,7 @@
 
 /datum/supply_pack/rogue/Sawbones/trustworthyrobes
 	name = "Trustworthy Robes"
-	cost = 20
+	cost = 15
 	contains = list(/obj/item/clothing/suit/roguetown/shirt/robe/physician/plaguebearer)
 
 /datum/supply_pack/rogue/Sawbones/gambeson

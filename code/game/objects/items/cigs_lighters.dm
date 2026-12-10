@@ -581,10 +581,10 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	name = "zigar"
 	desc = "Dried westleach and hypericum carefully wrapped in fine paper. It has a particularly smooth taste with a burns and scratches effect."
 	smoketime = 240
-	icon_state = "stogieoff"
-	icon_on = "stogieon"
-	icon_off = "stogieoff"
-	item_state = "stogieoff"
+	icon_state = "spliffoff"
+	icon_on = "spliffon"
+	icon_off = "spliffoff"
+	item_state = "spliffoff"
 	list_reagents = list(/datum/reagent/drug/nicotine = 30, /datum/reagent/drug/petun = 15)
 
 /obj/item/clothing/mask/cigarette/rollie/zigar/cheroot

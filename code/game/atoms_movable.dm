@@ -1289,6 +1289,9 @@
 	for(var/atom/movable/location as anything in get_nested_locs(src) + src)
 		LAZYREMOVEASSOC(location.important_recursive_contents, RECURSIVE_CONTENTS_AREA_SENSITIVE, src)
 
+/atom/movable/proc/get_crafting_contents()
+	return null
+
 ///propogates ourselves through our nested contents, similar to other important_recursive_contents procs
 ///main difference is that client contents need to possibly duplicate recursive contents for the clients mob AND its eye
 /mob/proc/enable_client_mobs_in_contents()
@@ -1306,6 +1309,8 @@
 
 ///Clears the clients channel of this mob
 /mob/proc/clear_important_client_contents()
+	if(!(src in LAZYACCESS(important_recursive_contents, RECURSIVE_CONTENTS_CLIENT_MOBS)))
+		return
 	var/turf/our_turf = get_turf(src)
 	SSspatial_grid.remove_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
 

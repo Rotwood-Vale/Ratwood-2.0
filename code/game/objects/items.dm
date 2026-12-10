@@ -170,7 +170,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/tmp/cleave_sharpness_mult = 1
 	/// Weapon's length. Indicates what limbs it can target without extra circumstances (like grabs / on a prone target).
 	var/wlength = WLENGTH_NORMAL
-	/// Weapon's balance. Swift uses SPD difference between attacker and defender to increase hit%. Heavy increases parry stamina drain based on STR diff.
+	/// Weapon's balance. Swift uses SPD or STR difference between attacker and defender to increase hit%. Heavy increases parry stamina drain based on STR diff.
 	var/wbalance = WBALANCE_NORMAL
 	/// Weapon's defense. Multiplied by 10 and added to the defender's parry / dodge %-age.
 	var/wdefense = 0
@@ -516,7 +516,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	if(href_list["explainbalance"])
 		var/output = span_info("A heavy weapon is easier to dodge, and inflicts [STAM_DRAIN_PER_STR_DIFF_HEAVY_BAL] stamina damage per level of strength difference on a parrying defender. \n\
-		A swift balance weapon reduces the enemy's parry chance depending on SPD difference. \n\
+		A swift balance weapon reduces the enemy's parry chance depending on STR/SPD difference, depending on which stat is higher. \n\
 		Targeting harder to hit zones such as hands, feet, stomach or face zones has a defense reduction cap at [SWIFTCAP_PRECISE]%. \n\
 		Targeting large limbs such as arms, head or legs has a defense reduction cap of [SWIFTCAP_LIMBS]%. \n\
 		Targeting the chest only has a cap of [SWIFTCAP_CHEST]% parry reduction. \n\
@@ -1072,9 +1072,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 //If you are making custom procs but would like to retain partial or complete functionality of this one, include a 'return ..()' to where you want this to happen.
 //Set disable_warning to TRUE if you wish it to not give you outputs.
 /obj/item/proc/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
-	if((is_silver || smeltresult == /obj/item/ingot/silver) && (HAS_TRAIT(M, TRAIT_SILVER_WEAK) &&  !M.has_status_effect(STATUS_EFFECT_ANTIMAGIC)))
-		var/datum/antagonist/vampire/V_lord = M.mind?.has_antag_datum(/datum/antagonist/vampire)
-		if(V_lord && V_lord.generation >= GENERATION_METHUSELAH)
+	if((is_silver || smeltresult == /obj/item/ingot/silver) && HAS_TRAIT(M, TRAIT_SILVER_WEAK))
+		if(M.get_vampire_generation() >= GENERATION_METHUSELAH)
 			return
 
 		to_chat(M, span_silver("I can't pick up the silver, it is my BANE!"))

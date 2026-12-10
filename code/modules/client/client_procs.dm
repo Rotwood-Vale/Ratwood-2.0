@@ -729,6 +729,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		log_access("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker")
 		message_admins(span_adminnotice("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker"))
 		to_chat(src, CONFIG_GET(string/whitelist_bunker_message))
+		qdel(query_client_in_db)
 		qdel(src)
 		return
 	if(!query_client_in_db.NextRow())
