@@ -95,6 +95,20 @@
 	icon_state = "wooden_floor2"
 	},
 /area/rogue/indoors/town/shop)
+"aao" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = -7;
+	pixel_y = 0
+	},
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/obj/structure/roguemachine/withdraw{
+	pixel_y = -32
+	},
+/obj/effect/spawner/lootdrop/apothecary_crate,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/indoors/town/physician)
 "aap" = (
 /obj/machinery/light/rogue/candle/green{
 	pixel_y = -32
@@ -87684,19 +87698,6 @@
 /obj/structure/bookcase/random,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/town)
-"rwb" = (
-/obj/structure/rack/rogue/shelf/biggest{
-	pixel_x = -7;
-	pixel_y = 0
-	},
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
-/obj/structure/roguemachine/withdraw{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/woodturned,
-/area/rogue/indoors/town/physician)
 "rwc" = (
 /obj/structure/chair/wood{
 	dir = 8
@@ -414670,7 +414671,7 @@ gjg
 oly
 eTG
 pGY
-rwb
+aao
 fdq
 qjU
 qup

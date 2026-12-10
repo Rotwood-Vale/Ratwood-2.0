@@ -108,6 +108,16 @@
 /obj/item/clothing/mask/cigarette/pipe/westman,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/physician)
+"aap" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = -7
+	},
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/obj/effect/spawner/lootdrop/apothecary_crate,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/indoors/town/physician)
 "aaq" = (
 /obj/structure/closet/crate/roguecloset/inn,
 /obj/item/kitchen/fork/iron,
@@ -22769,15 +22779,6 @@
 /obj/structure/deadbodyrandom/low,
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/under/cavewet/bogcaves/south)
-"ecg" = (
-/obj/structure/rack/rogue/shelf/biggest{
-	pixel_x = -7
-	},
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
-/turf/open/floor/rogue/woodturned,
-/area/rogue/indoors/town/physician)
 "ech" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/chair/stool/rogue,
@@ -440221,7 +440222,7 @@ jTz
 uHt
 mMs
 nWc
-ecg
+aap
 dkS
 bGf
 bGf

@@ -392,6 +392,24 @@ GLOBAL_LIST_INIT(alch_round_runes, init_alchemy_runes())
 /obj/item
 	var/rainbow_aura_applied = FALSE
 
+/// Forces this item to gain a rainbow rune of the given rank and applies its rainbow aura.
+/obj/item/proc/force_rainbow_rune(forced_tier = null)
+	var/rainbow_tier = forced_tier
+	if(!rainbow_tier)
+		rainbow_tier = 1
+		for(var/tier_type in GLOB.alch_tier_complex)
+			if(istype(src, tier_type))
+				rainbow_tier = 3
+				break
+		if(rainbow_tier == 1)
+			for(var/tier_type in GLOB.alch_tier_medium)
+				if(istype(src, tier_type))
+					rainbow_tier = 2
+					break
+
+	runes = list(ALCH_RUNE_RAINBOW = rainbow_tier)
+	apply_rainbow_visuals()
+
 /// Applies the rainbow gradient overlay to the item if it possesses a rainbow rune.
 /obj/item/proc/apply_rainbow_visuals()
 	if(rainbow_aura_applied || !runes?[ALCH_RUNE_RAINBOW])
