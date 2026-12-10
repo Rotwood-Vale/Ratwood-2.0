@@ -44,7 +44,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			research_points = 17
 		if(GENERATION_NEONATE)
 			research_points = 9
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			research_points = 0
 
 /datum/antagonist/vampire/get_antag_cap_weight()
@@ -55,7 +55,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			return 2
 		if(GENERATION_NEONATE)
 			return 0.75 // Licker Wretch
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			return 0.25 // You are not even an antagonist
 		else
 			return 1 // Default weight if generation not set
@@ -80,6 +80,8 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	owner.current.adjust_bloodpool()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
+		vampdude.shed_thin_blood()
+		vampdude.AddComponent(/datum/component/vampirism, generation)
 		vampdude.hud_used?.shutdown_bloodpool()
 		vampdude.hud_used?.initialize_bloodpool()
 		vampdude.hud_used?.bloodpool.set_fill_color("#510000")
@@ -141,8 +143,8 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 
 	var/datum/clan/custom/new_clan = new /datum/clan/custom()
 	new_clan.name = custom_clan_name
-	switch(vampdude.get_vampire_generation())
-		if(GENERATION_NEONATE, GENERATION_THINBLOOD)
+	switch(generation)
+		if(GENERATION_NEONATE, GENERATION_FLEDGLING)
 			new_clan.covens_to_select = COVENS_PER_WRETCH_CLAN
 
 	// Apply the custom clan
@@ -174,6 +176,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 		var/mob/living/carbon/human/vampdude = owner.current
 		// Remove the clan when losing antagonist status
 		vampdude.set_clan(null)
+		qdel(vampdude.GetComponent(/datum/component/vampirism))
 	owner.current?.hud_used?.shutdown_bloodpool()
 	if(!silent && owner.current)
 		to_chat(owner.current, span_danger("I am no longer a [job_rank]!"))
@@ -243,11 +246,11 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	icon_state = "x2"
 
 // Prefabs for admin
-/datum/antagonist/vampire/thinblood
-	name = "Thinblood"
+/datum/antagonist/vampire/fledgling
+	name = "Fledgling"
 	show_in_antagpanel = TRUE
 
-/datum/antagonist/vampire/thinblood/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_THINBLOOD)
+/datum/antagonist/vampire/fledgling/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_FLEDGLING)
 	. = ..(incoming_clan, forced_clan, generation)
 
 /// Similarly as before, just a prefab for admins to give them via Traitor Panel

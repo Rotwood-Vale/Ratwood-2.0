@@ -683,6 +683,8 @@
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
 		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
+		return TRUE
 
 	mob_timers["puke"] = world.time
 

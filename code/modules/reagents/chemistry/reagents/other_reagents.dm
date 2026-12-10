@@ -9,6 +9,8 @@
 	glass_name = "glass of tomato juice"
 	glass_desc = ""
 	shot_glass_icon_state = "shotglassred"
+	/// Whether the drinker made use of it this tick, rather than being sickened by it
+	var/digested = FALSE
 /datum/reagent/blood/shitty
 	name = "Dirty blood"
 	color = "#941010" // rgb: 148, 16, 16
@@ -58,6 +60,9 @@
 
 /datum/reagent/blood/on_mob_life(mob/living/carbon/H)//I hate you
 	..()
+	digested = SEND_SIGNAL(H, COMSIG_LIVING_DIGEST_BLOOD, src) & COMPONENT_BLOOD_DIGESTED
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
 		H.adjust_nutrition(12)
 		H.adjust_hydration(12)
@@ -73,9 +78,11 @@
 		..()
 /datum/reagent/blood/shitty/on_mob_life(mob/living/carbon/H)
 	..()
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE)) // this should be ass
 		H.adjust_nutrition(2)
-		H.adjust_hydration(2) 
+		H.adjust_hydration(2)
 		if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			H.set_blood_volume(min(H.get_blood_volume()+2, BLOOD_VOLUME_NORMAL))//Much less effective than just water.
 		if(prob(5))
