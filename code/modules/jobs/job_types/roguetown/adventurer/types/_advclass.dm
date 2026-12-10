@@ -83,7 +83,7 @@
 /datum/advclass/proc/equipme(mob/living/carbon/human/H, dummy = FALSE)
 	// input sleeps....
 	set waitfor = FALSE
-	if(!QDELETED(H))
+	if(!H)
 		return FALSE
 
 	if(outfit)
