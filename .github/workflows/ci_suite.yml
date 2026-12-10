@@ -117,6 +117,8 @@ jobs:
             ${{ runner.os }}-build-${{ secrets.CACHE_PURGE_KEY }}-
             ${{ runner.os }}-build-
             ${{ runner.os }}-
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
       - name: Compile
         run: pwsh tools/ci/build.ps1
         env:
