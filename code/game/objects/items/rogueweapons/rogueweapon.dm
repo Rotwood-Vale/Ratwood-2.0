@@ -45,8 +45,6 @@
 
 	/// the durability damage recieved for every work cycle
 	var/hoe_damage = null
-	/// the time it takes to make new soil or till soil
-	var/work_time = 3 SECONDS 
 
 	/// Special datum holder
 	var/datum/special_intent/special
