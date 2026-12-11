@@ -233,3 +233,4 @@
 	var/zizo_goals_cd = 0
 	var/list/zizo_goals = list()
 	var/list/zizo_goals_complete = list()
+	var/harddel_context

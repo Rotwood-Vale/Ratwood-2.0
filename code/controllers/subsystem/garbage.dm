@@ -102,7 +102,7 @@ SUBSYSTEM_DEF(garbage)
 		if (trash.no_hint)
 			dellog += "\tNo hint: [trash.no_hint] times"
 		if(LAZYLEN(trash.extra_details))
-			dellog += "\tExtra details: [trash.extra_details]"
+			dellog += "\tExtra details:\n\t\t[jointext(trash.extra_details, "\n\t\t")]"
 	log_qdel(dellog.Join("\n"))
 
 /datum/controller/subsystem/garbage/fire()
