@@ -69,9 +69,14 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	game_bag.visible_message(span_notice("[joiner] joined Baker's Dozen! ([players.len]/[max_players] players)"))
 	if(players.len >= max_players)
 		start_game()
+
+/datum/bakers_dozen_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
 
 /datum/bakers_dozen_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
@@ -82,6 +87,7 @@
 	var/was_current = (leaver_index == current_player_index)
 
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	scores -= leaver
 	mandatory_rolls -= leaver
 	stayed -= leaver
