@@ -66293,7 +66293,6 @@
 /obj/item/natural/feather{
 	pixel_y = 5
 	},
-/obj/item/storage/belt/rogue/pouch/coins/poor,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "lPD" = (
@@ -89835,10 +89834,6 @@
 	pixel_y = 2
 	},
 /obj/item/clothing/neck/roguetown/skullamulet,
-/obj/item/storage/belt/rogue/pouch/coins/veryrich{
-	pixel_x = 9;
-	pixel_y = 2
-	},
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors)
