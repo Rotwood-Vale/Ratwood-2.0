@@ -68,7 +68,7 @@
 		// If the vampire failed badly
 		var/knowledgable = (willroll - bloodroll) >= 3
 
-		if(!powerful && has_silver_cross(target))
+		if(!powerful && HAS_TRAIT(target, TRAIT_WORN_SILVER_PSICROSS))
 			var/extra = "!"
 			if(knowledgable)
 				extra = ", I sense the caster was [user]!"
@@ -114,5 +114,3 @@
 		to_chat(user, span_userdanger("I fail to ensnare the mind of [target]!"))
 		to_chat(target, span_userdanger("Something is wrong in this place."))
 
-/obj/effect/proc_holder/spell/targeted/transfix_neu/proc/has_silver_cross(mob/living/carbon/human/target)
-	return HAS_TRAIT(target, TRAIT_WORN_SILVER_PSICROSS)
