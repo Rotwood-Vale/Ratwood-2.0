@@ -714,8 +714,14 @@
 
 /obj/item/clothing/neck/roguetown/psicross/silver/equipped(mob/user, slot)
 	. = ..()
-	if(isliving(user) && (slot_flags & slotdefine2slotbit(slot))) //worn in a slot this cross actually goes in
-		ADD_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	if(src in H.held_items)
+		return
+	if(H.l_store == src || H.r_store == src)
+		return
+	ADD_TRAIT(H, TRAIT_WORN_SILVER_PSICROSS, REF(src))
 
 /obj/item/clothing/neck/roguetown/psicross/silver/dropped(mob/user)
 	. = ..()
