@@ -145,6 +145,7 @@
 
 	var/list/audio_entries = list(
 		list("id" = "lobby_music", "label" = "Lobby Music", "enabled" = !!(owner.prefs.toggles & SOUND_LOBBY), "desc" = "Play music while in the lobby."),
+		list("id" = "roundend_music", "label" = "Round End Music", "enabled" = !(owner.prefs.toggles & SOUND_MUTE_ROUNDEND), "desc" = "Play music when the round ends."),
 	)
 
 	var/list/content_entries = list(
@@ -266,6 +267,9 @@
 				owner.toggle_roleplay_ads()
 			if("lobby_music")
 				owner.toggle_lobby_music()
+			if("roundend_music")
+				owner.prefs.toggles ^= SOUND_MUTE_ROUNDEND
+				owner.prefs.save_preferences()
 			if("anthro_noises")
 				owner.mute_anthro_noises()
 			if("erp_panel")
