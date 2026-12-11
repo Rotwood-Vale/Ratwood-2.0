@@ -1,3 +1,4 @@
+//low levels
 /datum/round_modifier/low_bandits
 	name = "Low Bandits"
 	desc = "Some free men have come."
@@ -5,6 +6,19 @@
 	min_chaos = 1
 	job_slots = list("Bandit" = 4)
 
+/datum/round_modifier/low_gnolls
+	name = "Low Gnolls"
+	desc = "The dregs of a bloodbeast pack."
+	cost = 1
+	job_slots = list("Gnoll" = 2)
+
+/datum/round_modifier/low_wretches
+	name = "Low Wretches"
+	desc = "Heresy approaches."
+	cost = 1
+	job_slots = list("Wretch" = 2)
+
+//medium levels
 /datum/round_modifier/medium_bandits
 	name = "Medium Bandits"
 	desc = "The free men have come."
@@ -14,11 +28,13 @@
 	incompatible = list(/datum/round_modifier/low_bandits)
 	job_slots = list("Bandit" = 7)
 
-/datum/round_modifier/low_gnolls
-	name = "Low Gnolls"
-	desc = "The dregs of a bloodbeast pack."
-	cost = 1
-	job_slots = list("Gnoll" = 2)
+/datum/round_modifier/medium_wretches
+	name = "Medium Wretches"
+	desc = "Heresy comes!"
+	cost = 2
+	min_chaos = 1
+	incompatible = list(/datum/round_modifier/low_wretches)
+	job_slots = list("Wretch" = 4)
 
 /datum/round_modifier/medium_gnolls
 	name = "Medium Gnolls"
@@ -29,6 +45,7 @@
 	incompatible = list(/datum/round_modifier/low_gnolls)
 	job_slots = list("Gnoll" = 4)
 
+//high slots
 /datum/round_modifier/high_gnolls
 	name = "High Gnolls"
 	desc = "The bloodbeasts swarm! The GORESTAR laughs!"
@@ -41,8 +58,10 @@
 	name = "High Wretches"
 	desc = "Heresy spreads like a plague in the hearts of men!"
 	cost = 4
+	weight = 15
 	min_chaos = 3
-	job_slots = list("Wretch" = 5)
+	incompatible = list(/datum/round_modifier/medium_wretches, /datum/round_modifier/low_wretches, /datum/round_modifier/high_bandits)
+	job_slots = list("Wretch" = 7)
 
 /datum/round_modifier/high_bandits
 	name = "High Bandits"
@@ -50,8 +69,8 @@
 	cost = 4
 	weight = 15
 	min_chaos = 3
-	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 10)
+	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits, /datum/round_modifier/high_wretches)
+	job_slots = list("Bandit" = 9)
 
 /*
 /datum/round_modifier/werewolf
@@ -103,10 +122,10 @@
 /datum/round_modifier/zizocult
 	name = "Cultists"
 	desc = "Vile heretics steal the power of gods!"
-	cost = 5
+	cost = 8
 	min_chaos = 2
-	weight = 20
-	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
+	weight = 5
+	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/high_bandits, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
 
 /*
