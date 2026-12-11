@@ -5,6 +5,7 @@ export const GrimoireChapterList = ({
   aspects,
   attuned,
   locked,
+  incompatible = {},
   pendingUnbinds,
   selectedPath,
   onSelect,
@@ -12,6 +13,7 @@ export const GrimoireChapterList = ({
   aspects: Aspect[];
   attuned: string[];
   locked: string[];
+  incompatible?: Record<string, string>;
   pendingUnbinds: string[];
   selectedPath: string | null;
   onSelect: (path: string) => void;
@@ -21,6 +23,7 @@ export const GrimoireChapterList = ({
       const active = attuned.includes(aspect.path);
       const isLocked = locked.includes(aspect.path);
       const isPendingUnbind = pendingUnbinds.includes(aspect.path);
+      const conflict = incompatible[aspect.path];
       const viewing = selectedPath === aspect.path;
       return (
         <div
@@ -34,6 +37,8 @@ export const GrimoireChapterList = ({
             isLocked && 'AspectPicker__chapter-entry--locked',
             isPendingUnbind && 'AspectPicker__chapter-entry--unbinding',
           )}
+          style={conflict ? { opacity: 0.4 } : undefined}
+          title={conflict ? `Cannot be bound alongside ${conflict}` : undefined}
           onClick={() => onSelect(aspect.path)}
         >
           <span
@@ -60,6 +65,14 @@ export const GrimoireChapterList = ({
               style={{ marginLeft: '6px', opacity: 0.6 }}
             >
               attuned
+            </span>
+          )}
+          {conflict && (
+            <span
+              className="AspectPicker__spell-desc"
+              style={{ marginLeft: '6px' }}
+            >
+              incompatible
             </span>
           )}
           {isPendingUnbind && (

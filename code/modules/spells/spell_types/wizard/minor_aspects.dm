@@ -73,6 +73,31 @@
 		/datum/action/cooldown/spell/conjure_arcyne_ward/crystalhide,
 	)
 
+/datum/magic_aspect/armigery
+	name = "Armigery"
+	latin_name = "Minor Aspectus Armigeri"
+	desc = "Less a school of spellwork than a discipline of the body. Armigers drill their gestures within steel until the weight \
+	no longer fouls their casting - a practice most magi find vulgar, and most armigers find far less vulgar than a crossbow bolt. \
+	It grants no spells; it simply frees the bearer from the burden armour places upon their gestures. Finally, true mage dexterity. \
+	The discipline cannot be held alongside Autowardry or Ferramancy."
+	aspect_type = ASPECT_MINOR
+	school_color = GLOW_COLOR_METAL
+	binding_chants = list(
+		"Let steel be no burden upon my hands.",
+		"Ferrum, me non impedias!",
+	)
+	unbinding_chants = list(
+		"I lay down the harness and its burden.",
+		"Armiger, arma depono!",
+	)
+	incompatible_aspects = list(
+		/datum/magic_aspect/autowardry,
+		/datum/magic_aspect/ferramancy,
+	)
+	passive_effects = list(
+		"Unburdened Casting" = "Removes Mage's Dexterity, if you have it. Incompatible armour no longer lengthens your spell charge or raises your spell costs.",
+	)
+
 /datum/magic_aspect/lesser_augmentation
 	name = "Lesser Augmentation"
 	latin_name = "Minor Aspectus Augmenti"
