@@ -141,6 +141,9 @@
 		"Visored Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor,
 		"Great Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/great,
 		"Beaked Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/beakhelm,
+		"Owl Armet" = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/owl,
+		"Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/aventail,
+		"Aventailed Hounskull" = /obj/item/clothing/head/roguetown/helmet/heavy/aventail,
 		"None"
 		)
 

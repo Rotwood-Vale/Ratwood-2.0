@@ -94,6 +94,7 @@
 		"Sallet Helmet"		= /obj/item/clothing/head/roguetown/helmet/sallet,
 		"Winged Helmet" 	= /obj/item/clothing/head/roguetown/helmet/winged,
 		"Skull Cap"			= /obj/item/clothing/head/roguetown/helmet/skullcap,
+		"Iron Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/iron/aventail,
 		"None"
 		)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
