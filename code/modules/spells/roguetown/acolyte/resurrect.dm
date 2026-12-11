@@ -279,11 +279,11 @@
 	overlay_state = "resurrect"
 	sound = 'sound/magic/slimesquish.ogg'
 	required_items = list(
-		/obj/item/heart_blood_canister/filled = 1,
-		/obj/item/heart_blood_vial/filled = 2
+		/obj/item/compost/compost = 1,
+		/obj/item/natural/worms/leech = 3 // rot and leeches. this is so missionary and wretches arnt fucked for revivals
 	)
 	alt_required_items = list(
-		/obj/item/heart_blood_vial/filled = 2
+		/obj/item/natural/worms/leech = 2
 	)
 	pestrian_freaks = TRUE
 	harms_undead = FALSE   // cough, cough, there is a reason pestrians are looked at with suspicion
