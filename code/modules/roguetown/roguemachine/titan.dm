@@ -24,6 +24,8 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	max_integrity = 0
 	anchored = TRUE
 	var/mode = 0
+	var/list/rite_selection_data
+	var/mob/living/carbon/human/rite_selector
 
 /obj/structure/roguemachine/titan/obj_break(damage_flag)
 	..()
@@ -141,10 +143,15 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 			say("The key is summoned!")
 			playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
 			playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+
+	if(findtext(message, "i ascend"))
+		start_ascension(H)
+		return
+
 	switch(mode)
 		if(0)
 			if(findtext(message, "secrets of the throat"))
-				say("My commands are: Make Decree, Make Announcement, Set Taxes, Revise Charter, Declare Outlaw, Summon Crown, Summon Key, Set Laws, Make Law, Purge Laws, Purge Decrees, Become Regent, Change Colors, Nevermind")
+				say("My commands are: Make Decree, Make Announcement, Set Taxes, Revise Charter, Declare Outlaw, Summon Crown, Summon Key, Set Laws, Make Law, Purge Laws, Purge Decrees, Become Regent, Change Colors, I Ascend, Nevermind")
 				playsound(src, 'sound/misc/machinelong.ogg', 100, FALSE, -1)
 			if(findtext(message, "make announcement"))
 				if(nocrown)
@@ -427,3 +434,126 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	SSticker.regentmob = H
 	SSticker.regentday = GLOB.dayspassed
 
+/obj/structure/roguemachine/titan/proc/start_ascension(mob/living/carbon/human/user)
+	var/obj/structure/roguethrone/throne = GLOB.king_throne
+	if(!throne)
+		say("There is no throne to claim.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	if(throne.active_rite)
+		say("A rite of succession is already underway.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	if(!SSticker.had_ruler)
+		say("There is no ruler to usurp.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	if(SSticker.rulermob == user)
+		say("You already hold the throne.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	if(SSgamemode.roundvoteend)
+		say("The realm's fate is already sealed. It is too late for a change of power.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	// One rite per day, whether or not it succeeded
+	if(SSticker.rite_day == GLOB.dayspassed)
+		say("A rite of succession has already been attempted this dae. Let the dust settle.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+
+	var/static/list/available_rites = list(
+		/datum/usurpation_rite/solar_succession,
+		/datum/usurpation_rite/lunar_ascension,
+		/datum/usurpation_rite/martial_supercession,
+		/datum/usurpation_rite/golden_accord,
+		/datum/usurpation_rite/sacred_supercession,
+		/datum/usurpation_rite/progressive_dominion,
+		/datum/usurpation_rite/popular_acclaim,
+		/datum/usurpation_rite/psydonian_tribunal,
+		/datum/usurpation_rite/stolen_crown,
+		/datum/usurpation_rite/velvet_revel,
+	)
+
+	// One reusable copy of each rite, only for the menu's eligibility checks. can_invoke() doesn't change rite state.
+	var/static/list/rite_prototypes
+	if(!rite_prototypes)
+		rite_prototypes = list()
+		for(var/rite_type in available_rites)
+			rite_prototypes[rite_type] = new rite_type()
+
+	var/list/all_rites = list()
+	var/any_eligible = FALSE
+	for(var/rite_type in available_rites)
+		var/datum/usurpation_rite/prototype = rite_prototypes[rite_type]
+		var/can_use = prototype.can_invoke(user)
+		if(can_use)
+			any_eligible = TRUE
+		all_rites += list(list(
+			"name" = prototype.name,
+			"desc" = prototype.desc,
+			"explanation" = prototype.get_explanation(),
+			"type_path" = "[rite_type]",
+			"eligible" = can_use,
+		))
+
+	if(!any_eligible)
+		say("No rites of succession are available to you.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+
+	rite_selection_data = all_rites
+	rite_selector = user
+	ui_interact(user)
+
+/obj/structure/roguemachine/titan/proc/on_rite_chosen(mob/living/carbon/human/user, rite_type_path)
+	rite_selection_data = null
+	rite_selector = null
+
+	if(QDELETED(user) || user.stat != CONSCIOUS)
+		return
+	var/obj/structure/roguethrone/throne = GLOB.king_throne
+	if(!throne)
+		return
+	if(throne.active_rite)
+		say("A rite has already begun.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	// Re-check: another rite may have started and ended while this one was being chosen
+	if(SSticker.rite_day == GLOB.dayspassed)
+		say("A rite of succession has already been attempted this dae. Let the dust settle.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+
+	SSticker.rite_day = GLOB.dayspassed
+	var/datum/usurpation_rite/new_rite = new rite_type_path()
+	throne.active_rite = new_rite
+	new_rite.begin(user)
+	say("So it begins.")
+	playsound(src, 'sound/misc/machineyes.ogg', 100, FALSE, -1)
+
+/obj/structure/roguemachine/titan/ui_interact(mob/user, datum/tgui/ui)
+	if(!rite_selection_data)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RiteSelection", "Rites of Succession")
+		ui.open()
+
+/obj/structure/roguemachine/titan/ui_data(mob/user)
+	var/list/data = ..()
+	data["rites"] = rite_selection_data
+	return data
+
+/obj/structure/roguemachine/titan/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return TRUE
+	switch(action)
+		if("choose_rite")
+			var/type_path = text2path(params["type_path"])
+			if(!type_path)
+				return TRUE
+			var/mob/living/carbon/human/user = ui.user
+			ui.close()
+			on_rite_chosen(user, type_path)
+			return TRUE
