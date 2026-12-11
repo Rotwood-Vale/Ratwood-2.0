@@ -1516,20 +1516,20 @@
 /datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
 	if(!iscarbon(owner) || owner.stat == DEAD)
 		return
-	var/mob/living/carbon/C = owner
-	C.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
-	C.bleed(5 * shards)
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
 	if(prob(35))
-		C.vomit(0, TRUE)
+		victim.vomit(0, TRUE)
 		// Sometimes a shard comes up with the blood
 		if(prob(30))
 			shards--
-			to_chat(C, span_notice("Something sharp comes up with the blood. One less, at least."))
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
 			if(shards <= 0)
-				C.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
 		return
-	to_chat(C, span_danger(pick("Something tears inside my gut.", \
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
 		"I feel every shard as it moves.", \
 		"My stomach is full of knives.", \
 		"Each breath sends glass deeper into me.")))
-	C.emote(pick("painmoan", "groan", "cough"))
+	victim.emote(pick("painmoan", "groan", "cough"))
