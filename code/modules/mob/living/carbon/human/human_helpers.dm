@@ -360,6 +360,9 @@
 
 /mob/living/carbon/human/proc/undo_invisibility()
 	animate(src, alpha = initial(alpha), time = 1 SECONDS, easing = EASE_IN)
+	addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 1)
+	sneak_faded = FALSE
+	rogue_sneaking = FALSE
 
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
 	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
