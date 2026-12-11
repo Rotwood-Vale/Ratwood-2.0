@@ -82,6 +82,10 @@
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 	)
 
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+
 /datum/outfit/job/roguetown/marshal/classic/pre_equip(mob/living/carbon/human/H)
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/retinue
 	cloak = /obj/item/clothing/cloak/stabard/surcoat/bailiff
@@ -118,6 +122,10 @@
 		/datum/skill/combat/crossbows = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/riding = SKILL_LEVEL_EXPERT,
+	)
+
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
 	)
 
 /datum/outfit/job/roguetown/marshal/kcommander/pre_equip(mob/living/carbon/human/H)

@@ -67,6 +67,10 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_APPRENTICE,
 	)
 
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+
 /datum/outfit/job/roguetown/guildmaster
 	has_loadout = TRUE
 

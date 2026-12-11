@@ -60,6 +60,10 @@
 		/datum/skill/craft/crafting = SKILL_LEVEL_NOVICE,
 	)
 
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+
 /datum/outfit/job/roguetown/niteman/basic/pre_equip(mob/living/carbon/human/H)
 	..()
 	H.adjust_blindness(-3)

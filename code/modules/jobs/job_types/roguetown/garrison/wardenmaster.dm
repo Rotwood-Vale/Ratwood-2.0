@@ -97,6 +97,10 @@
 		/datum/skill/misc/tracking = SKILL_LEVEL_EXPERT,
 	)
 
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+
 /datum/outfit/job/roguetown/wardenmaster/wardenmaster/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)

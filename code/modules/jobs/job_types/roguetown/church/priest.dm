@@ -100,6 +100,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	pure_heart = TRUE
 	subclass_stashed_items = list(
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
 	)
 
 /datum/outfit/job/roguetown/priest

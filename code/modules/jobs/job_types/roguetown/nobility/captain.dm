@@ -109,7 +109,11 @@
 	virtue_restrictions = list(
 		/datum/virtue/utility/riding
 	)
-	subclass_stashed_items = list("Caparison (Saiga)" = /obj/item/caparison, "Caparison (Fogbeast)" = /obj/item/caparison/fogbeast)
+	subclass_stashed_items = list(
+		"Caparison (Saiga)" = /obj/item/caparison, 
+		"Caparison (Fogbeast)" = /obj/item/caparison/fogbeast,
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
 	extra_context = "This class gains Master skill in their weapon of choice. This subclass receives a caparison in its stash. Use the Saiga or Fogbeast version depending on your mount."
 
 /datum/outfit/job/roguetown/captain/infantry/pre_equip(mob/living/carbon/human/H)

@@ -50,6 +50,10 @@
 		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
 	)
 
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+
 /datum/advclass/councillor/huntmaster
 	name = "Huntmaster"
 	tutorial = "You organize hunts for the crown. You know the woods, the quarry, and how to keep a hunting party alive."
@@ -77,6 +81,10 @@
 		/datum/skill/misc/hunting = SKILL_LEVEL_MASTER,
 	)
 	traits_applied = list(TRAIT_MASTERFUL_HUNTER, TRAIT_SURVIVAL_EXPERT)
+
+	subclass_stashed_items = list(
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
 
 /datum/outfit/job/roguetown/councillor
 	job_bitflag = BITFLAG_ROYALTY
