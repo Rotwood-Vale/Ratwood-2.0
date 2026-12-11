@@ -457,7 +457,7 @@
 		bodypart_holder.enslavement_mark = should_enslave
 		if(should_enslave)
 			bodypart_holder.brand_owner_name = user.real_name
-			bodypart_holder.brand_owner = user
+			bodypart_holder.brand_owner = WEAKREF(user)
 		else
 			bodypart_holder.brand_owner_name = ""
 			bodypart_holder.brand_owner = null
@@ -467,7 +467,7 @@
 		organ_holder.enslavement_mark = should_enslave
 		if(should_enslave)
 			organ_holder.brand_owner_name = user.real_name
-			organ_holder.brand_owner = user
+			organ_holder.brand_owner = WEAKREF(user)
 		else
 			organ_holder.brand_owner_name = ""
 			organ_holder.brand_owner = null
