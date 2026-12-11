@@ -53,6 +53,11 @@
 	SSmapping.reg_in_areas_in_z(areas)
 	SSatoms.InitializeAtoms(atoms)
 
+	for(var/turf/T as anything in border)
+		queue_smooth(T)
+		for(var/atom/movable/AM as anything in T)
+			queue_smooth(AM)
+
 /datum/map_template/proc/load_new_z()
 	var/x = round((world.maxx - width)/2)
 	var/y = round((world.maxy - height)/2)

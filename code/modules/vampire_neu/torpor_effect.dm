@@ -363,8 +363,7 @@
 
 	set_eyes_closed(TRUE)
 	if(regrew_head)
-		vampire.update_body()
-		vampire.update_hair()
+		vampire.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		vampire.visible_message(span_danger("The last of the flesh atop [vampire]'s neck knits closed into a whole new head!"))
 		to_chat(vampire, span_notice("My new head is whole. I am back in my body, and I can feel it mending around me."))
 	else

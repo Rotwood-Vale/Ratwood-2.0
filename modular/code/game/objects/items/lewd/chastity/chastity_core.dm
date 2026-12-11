@@ -169,7 +169,7 @@ GLOBAL_LIST_INIT(chastity_standard_traits, list(
 	if(!chastity_victim)
 		return
 	// Chastity bodypart visuals and belt-layer dildo overlay both need refreshes.
-	chastity_victim.update_body_parts(TRUE)
+	chastity_victim.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	chastity_victim.update_inv_belt()
 
 // Restricts caging to valid player-controlled humans and disallows transformed werewolves.

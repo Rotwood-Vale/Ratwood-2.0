@@ -1174,7 +1174,6 @@
 	target.grab_ghost(force = TRUE)
 	target.emote("breathgasp")
 	target.Jitter(100)
-	target.update_body()
 	target.visible_message(span_notice("[target] JUMPS AWAKE! Spirits nearly break free from their shackles as they look for a exit in [target]!"), span_green("I BARELY MANAGED TO GET PAST OTHER DESPERATE SPIRITS TO MY EMPTY BODY... IT IS SO COLD"))
 	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 		adjust_playerquality(revive_pq, user.ckey)
@@ -2688,7 +2687,6 @@
 		else
 			marking_overlay.pixel_y -= 4
 	target.add_overlay(marking_overlay)
-	target.update_body_parts()
 	playsound(target, 'sound/health/fastbeat.ogg', 60)
 	addtimer(CALLBACK(src, PROC_REF(baothablessing_stage3), target), 40)
 

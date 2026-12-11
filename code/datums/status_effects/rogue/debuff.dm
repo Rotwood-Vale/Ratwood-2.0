@@ -1421,7 +1421,7 @@
 		egg_belly.Remove(H)
 		qdel(egg_belly)
 		egg_belly = null
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(!eggs)
 		qdel(src)
 		return
@@ -1433,7 +1433,7 @@
 		egg_belly = new()
 		egg_belly.Insert(H)
 		egg_belly.build_colors_for_accessory(null)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(eggs.quantity >= 10 && H.wear_shirt)
 		var/obj/item/clothing/shirt = H.wear_shirt
 		if(H.dropItemToGround(shirt))
