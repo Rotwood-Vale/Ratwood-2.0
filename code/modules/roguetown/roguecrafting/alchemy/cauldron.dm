@@ -12,7 +12,7 @@
 	var/maxingredients = 4
 	var/brewing = 0
 	var/waterneed = 90 
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 	fueluse = 20 MINUTES
 	crossfire = FALSE
 
@@ -88,14 +88,15 @@
 				if(outcomes.len && (outcomes[outcomes[1]] >= 5))
 					var/result_path = outcomes[1]
 					var/datum/alch_cauldron_recipe/found_recipe = new result_path
-					var/amt2raise = lastuser?.STAINT*2
+					var/mob/living/carbon/human/brewer = lastuser?.resolve()
+					var/amt2raise = brewer?.STAINT*2
 					var/in_cauldron = src?.reagents?.get_reagent_amount(/datum/reagent/water)
 					// Handle skillgating
-					if(!lastuser)
+					if(!brewer)
 						brewing = 0
 						src.visible_message(span_info("The cauldron can't brew anything without an alchemist to guide it."))
 						return
-					if(found_recipe.skill_required > lastuser?.get_skill_level(/datum/skill/craft/alchemy))
+					if(found_recipe.skill_required > brewer?.get_skill_level(/datum/skill/craft/alchemy))
 						brewing = 0
 						src.visible_message(span_warning("The ingredients in the cauldron melds together into a disgusting mess! Perhaps a more skilled alchemist is needed for this recipe."))
 						if(reagents)
@@ -105,7 +106,7 @@
 						ingredients = list()
 						src.reagents.add_reagent(/datum/reagent/yuck, in_cauldron) // 1 to 1 transmutation of yuck
 						// Learn from your failure (Yeah you can technically still grind this way you just blow through a lot of ingredients)
-						lastuser?.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE) 
+						brewer?.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE) 
 						return
 					for(var/obj/item/ing in src.ingredients)
 						qdel(ing)
@@ -118,11 +119,11 @@
 							new itempath(get_turf(src))
 					//handle player perception and reset for next time
 					src.visible_message("<span class='info'>The cauldron finishes boiling with a faint [found_recipe.smells_like] smell.</span>")
-					lastuser.log_message("brewed [found_recipe.type] in [src] (REAGENTS: [english_list(found_recipe.output_reagents, "none")]) (ITEMS: [english_list(found_recipe.output_items, "none")])", LOG_GAME)
-					record_featured_stat(FEATURED_STATS_ALCHEMISTS, lastuser)
+					brewer.log_message("brewed [found_recipe.type] in [src] (REAGENTS: [english_list(found_recipe.output_reagents, "none")]) (ITEMS: [english_list(found_recipe.output_items, "none")])", LOG_GAME)
+					record_featured_stat(FEATURED_STATS_ALCHEMISTS, brewer)
 					record_round_statistic(STATS_POTIONS_BREWED)
 					//give xp for /datum/skill/craft/alchemy
-					lastuser?.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
+					brewer?.adjust_experience(/datum/skill/craft/alchemy, amt2raise, FALSE)
 					playsound(src, "bubbles", 100, TRUE)
 					playsound(src,'sound/misc/smelter_fin.ogg', 30, FALSE)
 					ingredients = list()
@@ -147,7 +148,7 @@
 		to_chat(user, "<span class='info'>I add [I] to [src].</span>")
 		ingredients += I
 		brewing = 0
-		lastuser = user
+		lastuser = WEAKREF(user)
 		playsound(src, "bubbles", 100, TRUE)
 		cut_overlays()
 		var/mutable_appearance/filling = mutable_appearance(icon, "cauldron_boiling")

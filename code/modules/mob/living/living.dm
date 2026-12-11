@@ -456,11 +456,6 @@
 
 	if(isliving(AM))
 		var/mob/living/target = AM
-		if(!iscarbon(src))
-			target.LAssailant = null
-		else
-			target.LAssailant = usr
-
 		target.update_damage_hud()
 
 		if(target.has_status_effect(/datum/status_effect/buff/oiled))
@@ -2277,7 +2272,7 @@
 			if(marked)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
-					if(H.current_mark == M)
+					if(H.current_mark?.resolve() == M)
 						found_ping(get_turf(M), client, "trap")
 					else
 						found_ping(get_turf(M), client, "hidden")

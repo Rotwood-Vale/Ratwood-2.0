@@ -107,7 +107,7 @@
 	for(var/turf/closed/wall/damagedwalls in view(radius, fallzone))
 		damagedwalls.take_damage(structure_damage, BRUTE,"blunt",1)
 	for(var/turf/closed/mineral/aoemining in view(radius, fallzone))
-		aoemining.lastminer = usr
+		aoemining.lastminer = WEAKREF(usr)
 		aoemining.take_damage(structure_damage, BRUTE,"blunt",1)
 
 /obj/effect/proc_holder/spell/invoked/heatmetal/cast(list/targets, mob/user = usr)

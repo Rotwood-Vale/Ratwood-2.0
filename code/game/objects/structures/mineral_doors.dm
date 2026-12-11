@@ -51,7 +51,7 @@
 	var/obj/item/repair_cost_second = null
 	var/repair_skill = null
 	damage_deflection = 10
-	var/mob/last_bumper = null
+	var/datum/weakref/last_bumper = null
 	var/smashable = FALSE
 	/// Whether to grant a resident_key
 	var/grant_resident_key = FALSE
@@ -367,9 +367,10 @@
 	air_update_turf(1)
 	update_icon()
 	isSwitchingStates = FALSE
-	if(autobump && src.Adjacent(last_bumper))
-		if(istype(last_bumper.get_active_held_item(), /obj/item/roguekey) || istype(last_bumper.get_active_held_item(), /obj/item/storage/keyring))
-			src.attack_right(last_bumper)
+	var/mob/bumper = last_bumper?.resolve()
+	if(autobump && bumper && src.Adjacent(bumper))
+		if(istype(bumper.get_active_held_item(), /obj/item/roguekey) || istype(bumper.get_active_held_item(), /obj/item/storage/keyring))
+			src.attack_right(bumper)
 	last_bumper = null
 
 /obj/structure/mineral_door/update_icon()
@@ -635,7 +636,7 @@
 					src.Open()
 					add_forensic_action(user, "opened", routine = TRUE)
 					addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-					src.last_bumper = user
+					src.last_bumper = WEAKREF(user)
 				return
 			else
 				if(user.cmode)
@@ -651,7 +652,7 @@
 				src.Open()
 				add_forensic_action(user, "opened", routine = TRUE)
 				addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-				src.last_bumper = user
+				src.last_bumper = WEAKREF(user)
 			return
 		else
 			to_chat(user, span_warning("This is not the correct key that goes to this door."))
