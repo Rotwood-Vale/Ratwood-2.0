@@ -279,7 +279,7 @@
 	overlay_state = "resurrect"
 	sound = 'sound/magic/slimesquish.ogg'
 	required_items = list(
-		/obj/item/compost/compost = 1,
+		/obj/item/compost = 1,
 		/obj/item/natural/worms/leech = 3 // rot and leeches. this is so missionary and wretches arnt fucked for revivals
 	)
 	alt_required_items = list(
