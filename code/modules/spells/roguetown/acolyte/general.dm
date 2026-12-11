@@ -42,11 +42,15 @@
 		playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		return FALSE
 
+	var/feign_heal = FALSE
 	if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
-		target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
-		target.adjustFireLoss(10)
-		target.fire_act(1, 10)
-		return TRUE
+		if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
+			feign_heal = TRUE
+		else
+			target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
+			target.adjustFireLoss(10)
+			target.fire_act(1, 10)
+			return TRUE
 
 	if(target.has_status_effect(/datum/status_effect/buff/healing))
 		to_chat(user, span_warning("They are already under the effects of a healing aura!"))
@@ -61,6 +65,10 @@
 	var/message_self = span_notice("I am bathed in healing choral hymns!")
 
 	user.patron.on_lesser_heal(user, target, &message_out, &message_self, &conditional_buff, &situational_bonus, &is_inhumen)
+
+	if(feign_heal)
+		target.visible_message(message_out, message_self)
+		return TRUE
 
 	var/healing = 2.5
 
@@ -130,6 +138,9 @@
 			playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			return FALSE
 		if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD)) //positive energy harms the undead
+			if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
+				target.visible_message(span_info("A wreath of gentle light passes over [target]!"), span_notice("I'm bathed in holy light!"))
+				return TRUE
 			target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
 			target.adjustFireLoss(25)
 			target.fire_act(1,10)

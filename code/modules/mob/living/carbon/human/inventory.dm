@@ -127,7 +127,6 @@
 		if(SLOT_HEAD)
 
 			ears = I
-			update_inv_ears()
 		if(SLOT_GLASSES)
 			glasses = I
 			var/obj/item/clothing/glasses/G = I
@@ -140,7 +139,6 @@
 				clear_fullscreen("eye_damage")
 			if(G.vision_flags || G.darkness_view || G.invis_override || G.invis_view || !isnull(G.lighting_alpha))
 				update_sight()
-			update_inv_glasses()
 		if(SLOT_GLOVES)
 
 			gloves = I
@@ -186,13 +184,10 @@
 			update_inv_back()
 		if(SLOT_L_STORE)
 			l_store = I
-			update_inv_pockets()
 		if(SLOT_R_STORE)
 			r_store = I
-			update_inv_pockets()
 		if(SLOT_S_STORE)
 			s_store = I
-			update_inv_s_store()
 		if(SLOT_MOUTH)
 			mouth = I
 			update_inv_mouth()
@@ -252,7 +247,7 @@
 		wear_armor = null
 		if(!QDELETED(src)) //no need to update we're getting deleted anyway
 			if(I.flags_inv & HIDEJUMPSUIT)
-				update_inv_w_uniform()
+				update_inv_shirt()
 			update_inv_armor()
 	else if(I == wear_pants)
 		if(invdrop)
@@ -283,12 +278,8 @@
 				overlay_fullscreen("nearsighted", /atom/movable/screen/fullscreen/impaired, 1)
 		if(G.vision_flags || G.darkness_view || G.invis_override || G.invis_view || !isnull(G.lighting_alpha))
 			update_sight()
-		if(!QDELETED(src))
-			update_inv_glasses()
 	else if(I == ears)
 		ears = null
-		if(!QDELETED(src))
-			update_inv_ears()
 	else if(I == shoes)
 		shoes = null
 		if(!QDELETED(src))
@@ -310,16 +301,10 @@
 			update_inv_wrists()
 	else if(I == r_store)
 		r_store = null
-		if(!QDELETED(src))
-			update_inv_pockets()
 	else if(I == l_store)
 		l_store = null
-		if(!QDELETED(src))
-			update_inv_pockets()
 	else if(I == s_store)
 		s_store = null
-		if(!QDELETED(src))
-			update_inv_s_store()
 	else if(I == wear_shirt)
 		wear_shirt = null
 		if(!QDELETED(src))
@@ -360,26 +345,6 @@
 //			encumbrance -= I.eweight
 //			if(encumbrance < 0)
 //				encumbrance = 0
-
-/mob/living/carbon/human/wear_mask_update(obj/item/I, toggle_off = 1)
-	if((I.flags_inv & (HIDEHAIR|HIDEFACIALHAIR)) || (initial(I.flags_inv) & (HIDEHAIR|HIDEFACIALHAIR)))
-		update_hair()
-	if(I.flags_inv & HIDEEYES)
-		update_inv_glasses()
-	..()
-
-/mob/living/carbon/human/head_update(obj/item/I, forced)
-	if((I.flags_inv & (HIDEHAIR|HIDEFACIALHAIR)) || forced)
-		update_hair()
-	else
-		var/obj/item/clothing/C = I
-		if(istype(C) && C.dynamic_hair_suffix)
-			update_hair()
-	if(I.flags_inv & HIDEEYES || forced)
-		update_inv_glasses()
-	if(I.flags_inv & HIDEEARS || forced)
-		update_body()
-	..()
 
 /mob/living/carbon/human/proc/equipOutfit(outfit, visualsOnly = FALSE)
 	if(QDELING(src))

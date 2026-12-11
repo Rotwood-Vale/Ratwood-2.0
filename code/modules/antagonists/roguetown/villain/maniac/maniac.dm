@@ -225,8 +225,8 @@
 	if(spawnturf)
 		var/mob/living/carbon/human/trey_liam = new /mob/living/carbon/human/species/human/northern(spawnturf)
 		trey_liam.fully_replace_character_name(trey_liam.name, "Trey Liam")
-		trey_liam.gender = MALE
-		trey_liam.skin_tone = "ffe0d1"
+		trey_liam.set_gender(MALE)
+		trey_liam.set_skin_tone("ffe0d1")
 		trey_liam.hair_color = "999999"
 		trey_liam.hairstyle = "Plain Long"
 		trey_liam.facial_hair_color = "999999"

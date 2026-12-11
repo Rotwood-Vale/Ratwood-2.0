@@ -177,6 +177,8 @@
  * If visualsOnly is true, you can omit any work that doesn't visually appear on the character sprite
  */
 /datum/outfit/proc/equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	if(QDELETED(H))
+		return FALSE
 	if(!skip_pre_equip)
 		pre_equip(H, visualsOnly)
 
@@ -282,7 +284,7 @@
 		apply_fingerprints(H)
 
 	H.class_equip_finished = TRUE
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY)
 	return TRUE
 
 

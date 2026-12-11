@@ -58,6 +58,7 @@
 		their_head.bodypart_features = my_head.bodypart_features?.Copy()
 	destination.dna.body_markings = deepCopyList(body_markings)
 	destination.dna.update_body_size()
+	destination.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/dna/proc/copy_dna(datum/dna/new_dna)
 	new_dna.unique_enzymes = unique_enzymes
@@ -183,13 +184,11 @@
 
 /mob/living/carbon/human/set_species(datum/species/mrace, icon_update = TRUE, datum/preferences/pref_load = null)
 	if(pref_load)
-		skin_tone = pref_load.skin_tone
-		mutant_skin = pref_load.mutant_skin
+		set_skin_tone(pref_load.skin_tone)
+		set_mutant_skin(pref_load.mutant_skin)
 	..()
 	if(icon_update)
-		update_body()
-		update_hair()
-		update_body_parts(TRUE)	
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/proc/has_dna()
 	return
@@ -220,9 +219,7 @@
 		updateappearance(icon_update=0)
 
 	if(mrace || newfeatures || ui)
-		update_body()
-		update_hair()
-		update_body_parts()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/proc/create_dna()
 	dna = new /datum/dna(src)
@@ -237,11 +234,11 @@
 
 	switch(deconstruct_block(getblock(dna.uni_identity, DNA_GENDER_BLOCK), 3))
 		if(G_MALE)
-			gender = MALE
+			set_gender(MALE)
 		if(G_FEMALE)
-			gender = FEMALE
+			set_gender(FEMALE)
 		else
-			gender = PLURAL
+			set_gender(PLURAL)
 
 /mob/living/carbon/human/updateappearance(icon_update=1, mutcolor_update=0, mutations_overlay_update=0)
 	..()
@@ -253,10 +250,9 @@
 //	facial_hairstyle = GLOB.facial_hairstyles_list[deconstruct_block(getblock(structure, DNA_FACIAL_HAIRSTYLE_BLOCK), GLOB.facial_hairstyles_list.len)]
 //	hairstyle = GLOB.hairstyles_list[deconstruct_block(getblock(structure, DNA_HAIRSTYLE_BLOCK), GLOB.hairstyles_list.len)]
 	if(icon_update)
-		update_body()
-		update_hair()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		if(mutcolor_update)
-			update_body_parts()
+			queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mark_zone_selector_hud_dirty()
 
 
@@ -360,7 +356,7 @@
 		return FALSE
 	var/obj/item/organ/ears/E = H.getorganslot(ORGAN_SLOT_EARS)
 	E.is_flicking = TRUE
-	H.update_body_parts(TRUE)
+	E.set_render_dirty()
 	addtimer(CALLBACK(src, PROC_REF(stop_flick_ears), H), 0.5 SECONDS)
 
 /datum/species/proc/stop_flick_ears(mob/living/carbon/human/H)
@@ -368,7 +364,7 @@
 		return FALSE
 	var/obj/item/organ/ears/E = H.getorganslot(ORGAN_SLOT_EARS)
 	E.is_flicking = FALSE
-	H.update_body_parts(TRUE)
+	E.set_render_dirty()
 
 /datum/species/proc/can_jiggle_breasts(mob/living/carbon/human/H)
 	if(!H || H.cmode)

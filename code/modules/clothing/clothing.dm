@@ -255,7 +255,7 @@
 	wearer.update_inv_pants_real()
 	wearer.update_inv_cloak_real()
 	wearer.update_inv_belt()
-	wearer.update_body_parts(TRUE)
+	wearer.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/item/clothing/proc/lower_hem()
 	if(!hiked)
@@ -718,8 +718,7 @@ BLIND     // can't see anything
 		to_chat(usr, span_notice("I adjust the suit back to normal."))
 	if(ishuman(usr))
 		var/mob/living/carbon/human/H = usr
-		H.update_inv_w_uniform()
-		H.update_body()
+		H.update_inv_pants()
 
 /obj/item/clothing/under/proc/toggle_jumpsuit_adjust()
 	if(adjusted == DIGITIGRADE_STYLE)

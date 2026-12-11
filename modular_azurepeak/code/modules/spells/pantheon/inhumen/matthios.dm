@@ -1202,12 +1202,16 @@
 		var/obj/item/organ/penis/knotted/big/dragon_penis = new()
 		dragon_penis.Insert(W, TRUE, FALSE)
 		dragon_penis.set_massive(TRUE)
-	if(getorganslot(ORGAN_SLOT_TESTICLES))
-		W.internal_organs_slot[ORGAN_SLOT_TESTICLES] = /obj/item/organ/testicles
-	if(getorganslot(ORGAN_SLOT_BREASTS))
-		W.internal_organs_slot[ORGAN_SLOT_BREASTS] = /obj/item/organ/breasts
-	if(getorganslot(ORGAN_SLOT_VAGINA))
-		W.internal_organs_slot[ORGAN_SLOT_VAGINA] = /obj/item/organ/vagina
+	var/static/list/dragon_genitals = list(
+		ORGAN_SLOT_TESTICLES = /obj/item/organ/testicles,
+		ORGAN_SLOT_BREASTS = /obj/item/organ/breasts,
+		ORGAN_SLOT_VAGINA = /obj/item/organ/vagina,
+	)
+	for(var/slot in dragon_genitals)
+		if(getorganslot(slot) && !W.getorganslot(slot))
+			var/organ_type = dragon_genitals[slot]
+			var/obj/item/organ/genital = new organ_type()
+			genital.Insert(W, TRUE, FALSE)
 
 	// temporal traits so our body won't die or snore
 	ADD_TRAIT(src, TRAIT_NOSLEEP, TRAIT_SOURCE_WILDSHAPE)

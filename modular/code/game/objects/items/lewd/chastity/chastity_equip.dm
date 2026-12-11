@@ -146,7 +146,7 @@
 	// Handle cursed unbinding through the shared helper to avoid duplicated release logic.
 	if(chastity_cursed)
 		cleanup_cursed_binding(H)
-	old_wearer.update_body_parts(TRUE)
+	old_wearer.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	old_wearer.update_inv_belt()
 
 /**

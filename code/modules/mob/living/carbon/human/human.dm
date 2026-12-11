@@ -13,7 +13,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s stubble with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					has_stubble = FALSE
-					update_hair()
 				else
 					held_item.melee_attack_chain(user, src, params)
 			else if(facial_hairstyle != "None")
@@ -23,7 +22,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s facehairs with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					facial_hairstyle = "None"
-					update_hair()
 					record_round_statistic(STATS_BEARDS_SHAVED)
 					if(dna?.species)
 						if(dna.species.id == "dwarf")
@@ -96,9 +94,7 @@
 	create_bodyparts()
 
 	setup_human_dna()
-
-	if(dna.species)
-		set_species(dna.species.type)
+	setup_species()
 
 	//initialise organs
 	create_internal_organs() //most of it is done in set_species now, this is only for parent call
@@ -187,6 +183,10 @@
 
 	AdjustKnockdown(levels * 15)
 
+/mob/living/carbon/human/proc/setup_species()
+	if(dna.species)
+		set_species(dna.species.type)
+
 /mob/living/carbon/human/proc/setup_human_dna()
 	//initialize dna. for spawned humans; overwritten by other code
 	create_dna(src)
@@ -232,7 +232,7 @@
 
 /mob/living/carbon/human/get_stats_tab_items()
 	. = ..()
-	if(mind?.has_antag_datum(/datum/antagonist/vampire))
+	if(get_vampire_generation())
 		. += "Vitae: [bloodpool]"
 
 /mob/living/carbon/human/get_status_tab_items()
@@ -427,8 +427,7 @@
 	else
 		facial_hairstyle = "Shaved"
 	hairstyle = pick("Bedhead", "Bedhead 2", "Bedhead 3")
-	update_body()
-	update_hair()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/C)
 	CHECK_DNA_AND_SPECIES(C)
@@ -1047,12 +1046,12 @@
 	job = target.job // NOT assigned_role
 	faction = target.faction
 	deathsound = target.deathsound
-	gender = target.gender
+	set_gender(target.gender)
 	real_name = target.real_name
 	voice_color = target.voice_color
 	voice_pitch = target.voice_pitch
 	detail_color = target.detail_color
-	skin_tone = target.skin_tone
+	set_skin_tone(target.skin_tone)
 	lip_style = target.lip_style
 	lip_color = target.lip_color
 	age = target.age
@@ -1132,6 +1131,10 @@
 
 /mob/living/carbon/human/species
 	var/race = null
+
+/mob/living/carbon/human/species/setup_species()
+	if(!race)
+		return ..()
 
 /mob/living/carbon/human/species/Initialize(mapload)
 	. = ..()

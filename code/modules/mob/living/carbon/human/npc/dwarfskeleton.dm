@@ -64,7 +64,7 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	eyes.Insert(src)
 	for(var/obj/item/bodypart/B in src.bodyparts)
 		B.skeletonize(FALSE)
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(skel_outfit)
 		var/datum/outfit/OU = new skel_outfit
 		if(OU)

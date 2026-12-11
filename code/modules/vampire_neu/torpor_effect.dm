@@ -48,13 +48,22 @@
 	ADD_TRAIT(vampire, TRAIT_DEATHCOMA, id)
 	ADD_TRAIT(vampire, TRAIT_NODEATH, id)
 	ADD_TRAIT(vampire, TRAIT_FAKEDEATH, id)
+	ADD_TRAIT(vampire, TRAIT_NO_BLEEDING, id)
+	ADD_TRAIT(vampire, TRAIT_NO_BLOODLOSS_EFFECTS, id)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleeding)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+	vampire.remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+	vampire.bleeding_tier = 0
 	RegisterSignal(vampire, COMSIG_PARENT_EXAMINE, PROC_REF(on_examine))
 	RegisterSignal(vampire, COMSIG_LIVING_TRY_OPEN_EYES, PROC_REF(on_try_open_eyes))
 	RegisterSignal(vampire, COMSIG_LIVING_REVIVE, PROC_REF(on_revive))
+	RegisterSignal(vampire, COMSIG_LIVING_FULLY_HEALED, PROC_REF(on_fully_healed))
 	RegisterSignal(vampire, COMSIG_LIVING_CAN_BE_STAKED, PROC_REF(on_stake_check))
 	RegisterSignal(vampire, COMSIG_LIVING_STAKED, PROC_REF(on_staked))
 	RegisterSignal(vampire, COMSIG_LIVING_GET_SUCCUMB_WARNINGS, PROC_REF(on_get_succumb_warnings))
 	RegisterSignal(vampire, COMSIG_LIVING_SUCCUMBED, PROC_REF(on_succumbed))
+	RegisterSignal(vampire, COMSIG_LIVING_MIRACLE_SEAR, PROC_REF(on_miracle_sear))
+	RegisterSignal(vampire, COMSIG_CARBON_PRE_VOMIT, PROC_REF(on_pre_vomit))
 	vampire.clan?.disable_covens(vampire)
 	vampire.exit_frenzymod()
 	if(mode == TORPOR_DEATH)
@@ -68,15 +77,20 @@
 	REMOVE_TRAIT(owner, TRAIT_DEATHCOMA, id)
 	REMOVE_TRAIT(owner, TRAIT_NODEATH, id)
 	REMOVE_TRAIT(owner, TRAIT_FAKEDEATH, id)
+	REMOVE_TRAIT(owner, TRAIT_NO_BLEEDING, id)
+	REMOVE_TRAIT(owner, TRAIT_NO_BLOODLOSS_EFFECTS, id)
 	REMOVE_TRAIT(owner, TRAIT_DEATHS_DOOR, id)
 	UnregisterSignal(owner, list(
 		COMSIG_PARENT_EXAMINE,
 		COMSIG_LIVING_TRY_OPEN_EYES,
 		COMSIG_LIVING_REVIVE,
+		COMSIG_LIVING_FULLY_HEALED,
 		COMSIG_LIVING_CAN_BE_STAKED,
 		COMSIG_LIVING_STAKED,
 		COMSIG_LIVING_GET_SUCCUMB_WARNINGS,
 		COMSIG_LIVING_SUCCUMBED,
+		COMSIG_LIVING_MIRACLE_SEAR,
+		COMSIG_CARBON_PRE_VOMIT,
 	))
 	owner.update_stat()
 	owner.update_damage_hud()
@@ -99,7 +113,26 @@
 
 /datum/status_effect/vampire_torpor/proc/on_revive(mob/living/source, full_heal, admin_revive)
 	SIGNAL_HANDLER
+	if(!full_heal)
+		release()
+
+/datum/status_effect/vampire_torpor/proc/on_fully_healed(mob/living/source, admin_revive)
+	SIGNAL_HANDLER
+	release()
+
+/// Something outside of the Curse brought them back, so the torpor just ends
+/datum/status_effect/vampire_torpor/proc/release()
+	torpor_comp.final_death = FALSE
+	set_eyes_closed(FALSE)
 	qdel(src)
+
+/datum/status_effect/vampire_torpor/proc/on_miracle_sear(mob/living/source, mob/living/caster)
+	SIGNAL_HANDLER
+	return COMPONENT_MIRACLE_SEAR_REFUSED
+
+/datum/status_effect/vampire_torpor/proc/on_pre_vomit(mob/living/source)
+	SIGNAL_HANDLER
+	return COMPONENT_CANCEL_VOMIT
 
 /datum/status_effect/vampire_torpor/proc/on_stake_check(mob/living/source, mob/living/user, obj/item/stake)
 	SIGNAL_HANDLER
@@ -131,7 +164,7 @@
 	mode = TORPOR_DEATH
 	mending_time = 0
 	dormant_progress = 0
-	dormant_needed = max(GENERATION_METHUSELAH + 1 - torpor_comp.get_generation(), 1) * 1 MINUTES
+	dormant_needed = max(GENERATION_METHUSELAH + 1 - owner.get_vampire_generation(), 1) * 1 MINUTES
 	ADD_TRAIT(owner, TRAIT_DEATHS_DOOR, id)
 	set_eyes_closed(TRUE)
 	INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "deathgasp")
@@ -168,7 +201,7 @@
 
 /// Whether their blood is strong enough to grow back a head or brain, the weaker generations have to get their own back
 /datum/status_effect/vampire_torpor/proc/can_regrow()
-	return torpor_comp.get_generation() >= GENERATION_ANCILLAE
+	return owner.get_vampire_generation() >= GENERATION_ANCILLAE
 
 /// Whether the vampire's mind is in their body. Decapitation or cutting out the brain carries it off with the brain
 /datum/status_effect/vampire_torpor/proc/is_mind_home()
@@ -234,10 +267,12 @@
 	if(!vampire.eyesclosed)
 		try_rise_early()
 		return
+	var/rise_notice
 	if(is_mended())
-		wake()
-		return
-	notify_on_change("can_rise", can_rise() ? "I am whole enough to rise. I can open my eyes to rise now, or keep mending until I am fully restored." : null, "notice")
+		rise_notice = "My body is whole again. I can open my eyes to rise whenever I wish."
+	else if(can_rise())
+		rise_notice = "I am whole enough to rise. I can open my eyes to rise now, or keep mending until I am fully restored."
+	notify_on_change("can_rise", rise_notice, "notice")
 
 /// Puts this tick's mending into a new head, telling the vampire and anyone watching as it takes shape
 /datum/status_effect/vampire_torpor/proc/grow_head(mended)
@@ -328,8 +363,7 @@
 
 	set_eyes_closed(TRUE)
 	if(regrew_head)
-		vampire.update_body()
-		vampire.update_hair()
+		vampire.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		vampire.visible_message(span_danger("The last of the flesh atop [vampire]'s neck knits closed into a whole new head!"))
 		to_chat(vampire, span_notice("My new head is whole. I am back in my body, and I can feel it mending around me."))
 	else
@@ -374,6 +408,7 @@
 	vampire.adjustOxyLoss(-heal_amount, FALSE)
 	vampire.adjustToxLoss(-heal_amount, FALSE)
 	vampire.adjustCloneLoss(-heal_amount, FALSE)
+	vampire.set_blood_volume(min(vampire.get_blood_volume() + heal_amount * 4, BLOOD_VOLUME_NORMAL))
 	for(var/obj/item/organ/organ as anything in vampire.internal_organs)
 		organ.applyOrganDamage(-heal_amount)
 	vampire.updatehealth()
@@ -406,8 +441,8 @@
 		return
 	vampire.dna.species.regenerate_organs(vampire, null, FALSE)
 	var/obj/item/organ/eyes/eyes = vampire.getorganslot(ORGAN_SLOT_EYES)
-	if(vampire.clan && !istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
-		vampire.clan.implant_vampire_eyes(vampire)
+	if(!istype(eyes, /obj/item/organ/eyes/night_vision/vampire))
+		vampire.implant_vampire_eyes()
 
 /datum/status_effect/vampire_torpor/proc/get_missing_organ_slots()
 	var/mob/living/carbon/human/vampire = owner
@@ -456,6 +491,8 @@
 	var/datum/wound/crippling = get_crippling_wound()
 	if(crippling)
 		return "My [crippling.name] must close before I can rise."
+	if(torpor_comp.lacks_blood(vampire, BLOOD_VOLUME_BAD))
+		return "My veins are still too empty to rise."
 	return null
 
 /datum/status_effect/vampire_torpor/proc/update_blocker()
@@ -468,7 +505,7 @@
 
 /datum/status_effect/vampire_torpor/proc/can_rise()
 	var/mob/living/carbon/human/vampire = owner
-	if(is_missing_vitals() || get_crippling_wound())
+	if(is_missing_vitals() || get_crippling_wound() || torpor_comp.lacks_blood(vampire, BLOOD_VOLUME_BAD))
 		return FALSE
 	return vampire.health > vampire.crit_threshold
 
@@ -544,7 +581,7 @@
 			linked_alert.desc = "My [lost_vital_name()] has been taken. My blood is too thin to grow it anew, and I cannot rise until it is returned to me."
 		if(TORPOR_PHASE_MENDING)
 			linked_alert.name = "Torpor (Mending)"
-			linked_alert.desc = "My flesh knits itself back together. [can_rise() ? "I am whole enough to rise - I can open my eyes to do so now, or rest until I am fully restored." : "I will rise once fully restored."]"
+			linked_alert.desc = "My flesh knits itself back together. [is_mended() ? "I am fully restored, and can open my eyes to rise." : (can_rise() ? "I am whole enough to rise - I can open my eyes to do so now, or rest until I am fully restored." : "I am not yet whole enough to rise.")]"
 	if(phase != TORPOR_PHASE_RESTING && phase != TORPOR_PHASE_DORMANT)
 		var/blocker = last_notices["blocker"]
 		linked_alert.desc += "[blocker ? "<br><br>[blocker]" : ""]<br><br>If I give up at death's door, I will crumble to ash."

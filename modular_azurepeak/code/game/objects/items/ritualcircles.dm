@@ -1174,7 +1174,6 @@
 	target.grab_ghost(force = TRUE)
 	target.emote("breathgasp")
 	target.Jitter(100)
-	target.update_body()
 	target.visible_message(span_notice("[target] JUMPS AWAKE! Spirits nearly break free from their shackles as they look for a exit in [target]!"), span_green("I BARELY MANAGED TO GET PAST OTHER DESPERATE SPIRITS TO MY EMPTY BODY... IT IS SO COLD"))
 	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 		adjust_playerquality(revive_pq, user.ckey)
@@ -2472,7 +2471,7 @@
 			return
 
 	else if(Vamp)
-		if(Vamp.generation >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
+		if(target.get_vampire_generation() >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
 			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. An insult I shall never forget, for as long as I die."))
 			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
 			target.Stun(30)
@@ -2688,7 +2687,6 @@
 		else
 			marking_overlay.pixel_y -= 4
 	target.add_overlay(marking_overlay)
-	target.update_body_parts()
 	playsound(target, 'sound/health/fastbeat.ogg', 60)
 	addtimer(CALLBACK(src, PROC_REF(baothablessing_stage3), target), 40)
 

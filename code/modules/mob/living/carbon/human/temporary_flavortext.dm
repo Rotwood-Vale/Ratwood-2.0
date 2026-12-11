@@ -9,7 +9,7 @@
 	set name = "Set temporary flavortext"
 	set category = "IC"
 
-	var/new_temp_flavortext = input(usr, "Choose a new flavortext (Empty will remove any active ones)", "Temporary flavortext") as null|text
+	var/new_temp_flavortext = input(usr, "Choose a new flavortext (Empty will remove any active ones)", "Temporary flavortext") as message|null
 	if(isnull(new_temp_flavortext))
 		return
 	if(new_temp_flavortext == "")

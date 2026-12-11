@@ -49,7 +49,7 @@
 	)
 	return cache
 
-/mob/living/carbon/human/proc/set_hair_color(new_color, new_nat_gradient, new_nat_color, new_dye_gradient, new_dye_color, updates_body = TRUE)
+/mob/living/carbon/human/proc/set_hair_color(new_color, new_nat_gradient, new_nat_color, new_dye_gradient, new_dye_color)
 	var/datum/bodypart_feature/hair/feature = get_bodypart_feature_of_slot(BODYPART_FEATURE_HAIR)
 	if(!feature)
 		return
@@ -69,10 +69,9 @@
 	else
 		feature.hair_dye_gradient = /datum/hair_gradient/none
 	feature.hair_dye_color = new_dye_color
-	if(updates_body)
-		update_body_parts()
+	get_bodypart(feature.body_zone)?.set_render_dirty()
 
-/mob/living/carbon/human/proc/set_facial_hair_color(new_color, new_nat_gradient, new_nat_color, new_dye_gradient, new_dye_color, updates_body = TRUE)
+/mob/living/carbon/human/proc/set_facial_hair_color(new_color, new_nat_gradient, new_nat_color, new_dye_gradient, new_dye_color)
 	var/datum/bodypart_feature/hair/feature = get_bodypart_feature_of_slot(BODYPART_FEATURE_FACIAL_HAIR)
 	if(!feature)
 		return
@@ -87,8 +86,7 @@
 	feature.natural_color = new_nat_color
 	feature.hair_dye_gradient = new_dye_gradient
 	feature.hair_dye_color = new_dye_color
-	if(updates_body)
-		update_body_parts()
+	get_bodypart(feature.body_zone)?.set_render_dirty()
 
 /mob/living/carbon/human/proc/cache_eye_color()
 	var/obj/item/organ/eyes/eyes = getorganslot(ORGAN_SLOT_EYES)
@@ -102,7 +100,7 @@
 		cache["second_color"] = eyes.eye_color
 	return cache
 
-/mob/living/carbon/human/proc/set_eye_color(new_color, new_secondary_color, updates_body = TRUE)
+/mob/living/carbon/human/proc/set_eye_color(new_color, new_secondary_color)
 	var/obj/item/organ/eyes/eyes = getorganslot(ORGAN_SLOT_EYES)
 	if(!eyes)
 		return
@@ -111,10 +109,9 @@
 		eyes.second_color = new_secondary_color
 		eyes.heterochromia = TRUE
 	eyes.update_accessory_colors()
-	if(updates_body)
-		update_body_parts()
+	eyes.set_render_dirty()
 
-/mob/living/carbon/human/proc/set_hair_style(datum/sprite_accessory/hair/head/style, updates_body = TRUE)
+/mob/living/carbon/human/proc/set_hair_style(datum/sprite_accessory/hair/head/style)
 	if(!ispath(style) && !istype(style))
 		return
 	if(istype(style))
@@ -123,10 +120,9 @@
 	if(!feature)
 		return
 	feature.accessory_type = style
-	if(updates_body)
-		update_body_parts()
+	get_bodypart(feature.body_zone)?.set_render_dirty()
 
-/mob/living/carbon/human/proc/set_facial_hair_style(datum/sprite_accessory/hair/facial/style, updates_body = TRUE)
+/mob/living/carbon/human/proc/set_facial_hair_style(datum/sprite_accessory/hair/facial/style)
 	if(!ispath(style) && !istype(style))
 		return
 	if(istype(style))
@@ -135,5 +131,4 @@
 	if(!feature)
 		return
 	feature.accessory_type = style
-	if(updates_body)
-		update_body_parts()
+	get_bodypart(feature.body_zone)?.set_render_dirty()
