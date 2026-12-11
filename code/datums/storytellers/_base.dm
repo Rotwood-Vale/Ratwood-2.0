@@ -151,6 +151,9 @@
 		mode.forced_next_events -= track
 		are_forced = TRUE
 	else
+		// Peaceful-style gamemode presets block storyteller antagonist injection entirely.
+		if(track == EVENT_TRACK_CHARACTER_INJECTION && mode.gamemode_preset?.block_midround_antags)
+			return
 		mode.update_crew_infos()
 		var/pop_required = mode.min_pop_thresholds[track]
 		if(mode.active_players < pop_required)
