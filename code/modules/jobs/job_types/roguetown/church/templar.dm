@@ -326,26 +326,26 @@
 //Helmets. This BLOWS with how it checks, but I'm lazy and it works.
 //TODO: Remove this for a universal helmet select, once we have sprites for the others.
 	if(H.patron.name == "Astrata" || H.patron.name == "Necra" || H.patron.name == "Eora" || H.patron.name == "Ravox")
-		var/helmets = list("Visored / Sallet", "Helmet")
+		var/helmets = list("New Age", "Classical")
 		var/selected_helmet = input(H, "Choose a helmet...", "Helmet") as anything in helmets
 		switch(H.patron?.type)
 			if(/datum/patron/divine/astrata)
-				if(selected_helmet == "Visored / Sallet")
+				if(selected_helmet == "New Age")
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric(H), SLOT_HEAD)
 				else
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/astratan(H), SLOT_HEAD)
 			if(/datum/patron/divine/necra)
-				if(selected_helmet == "Visored / Sallet")
+				if(selected_helmet == "New Age")
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/necrahelm/hooded(H), SLOT_HEAD)
 				else
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/necran(H), SLOT_HEAD)
 			if(/datum/patron/divine/eora)
-				if(selected_helmet == "Visored / Sallet")
+				if(selected_helmet == "New Age")
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/sallet/eoran(H), SLOT_HEAD)
 				else
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/eoran(H), SLOT_HEAD)
 			if(/datum/patron/divine/ravox)
-				if(selected_helmet == "Visored / Sallet")
+				if(selected_helmet == "New Age")
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/ravox_visor(H), SLOT_HEAD)
 				else
 					H.equip_to_slot(new /obj/item/clothing/head/roguetown/helmet/heavy/ravoxhelm(H), SLOT_HEAD)

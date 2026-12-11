@@ -1364,6 +1364,12 @@
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/astratan
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
+/datum/anvil_recipe/armor/holysteel/astratahelmtemplar
+	name = "Astratan Templar's Plumed Helmet (+1 Feather)"
+	additional_items = list(/obj/item/natural/feather)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
 /datum/anvil_recipe/armor/holysteel/malumhelmtemplar
 	name = "Malumite Templar's Helmet (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
@@ -1428,6 +1434,12 @@
 	name = "Ravoxian Helmet (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/ravoxhelm
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/holysteel/ravoxhelmcleric
+	name = "Ravoxian Bull Helmet (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/ravoxhelm/cleric
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/holysteel/xylixhelm
