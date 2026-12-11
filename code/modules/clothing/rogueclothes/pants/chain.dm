@@ -4,6 +4,7 @@
 	gender = PLURAL
 	icon_state = "chain_legs"
 	item_state = "chain_legs"
+	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
 	sewrepair = FALSE
 	armor = ARMOR_MAILLE
 	blocksound = CHAINHIT
@@ -134,6 +135,32 @@
 			pic2.color = get_altdetail_color()
 		add_overlay(pic2)
 
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/ducal/Initialize(mapload)
+	. = ..()
+	if(GLOB.lordprimary)
+		lordcolor(GLOB.lordprimary, GLOB.lordsecondary)
+	GLOB.lordcolor += src
+
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/ducal/lordcolor(primary, secondary)
+	apply_hose_heraldry(primary, secondary)
+
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/ducal/Destroy()
+	GLOB.lordcolor -= src
+	return ..()
+
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/barony/Initialize(mapload)
+	. = ..()
+	if(GLOB.baronprimary)
+		baronycolor(GLOB.baronprimary, GLOB.baronsecondary)
+	GLOB.baronycolor += src
+
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/barony/baronycolor(primary, secondary)
+	apply_hose_heraldry(primary, secondary)
+
+/obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/barony/Destroy()
+	GLOB.baronycolor -= src
+	return ..()
+
 /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable
 	name = "steel chain hosen with coverings"
 	icon_state = "upchainhose"
@@ -165,6 +192,40 @@
 		if(get_altdetail_color())
 			pic2.color = get_altdetail_color()
 		add_overlay(pic2)
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal/Initialize(mapload)
+	. = ..()
+	if(GLOB.lordprimary)
+		lordcolor(GLOB.lordprimary, GLOB.lordsecondary)
+	GLOB.lordcolor += src
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal/lordcolor(primary, secondary)
+	apply_hose_heraldry(primary, secondary)
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal/Destroy()
+	GLOB.lordcolor -= src
+	return ..()
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/barony/Initialize(mapload)
+	. = ..()
+	if(GLOB.baronprimary)
+		baronycolor(GLOB.baronprimary, GLOB.baronsecondary)
+	GLOB.baronycolor += src
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/barony/baronycolor(primary, secondary)
+	apply_hose_heraldry(primary, secondary)
+
+/obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/barony/Destroy()
+	GLOB.baronycolor -= src
+	return ..()
+
+/obj/item/clothing/under/roguetown/chainlegs/proc/apply_hose_heraldry(primary, secondary)
+	detail_color = primary
+	altdetail_color = secondary
+	update_icon()
+	if(ismob(loc))
+		var/mob/wearer = loc
+		wearer.update_inv_pants()
 
 ///////// CRAFTING DATUMS FOR CHAIN / CLOTH HOSE COMBINATIONS /////////
 

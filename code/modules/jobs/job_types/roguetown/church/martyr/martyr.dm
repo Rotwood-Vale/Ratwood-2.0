@@ -118,7 +118,7 @@
 		)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	if(H.mind)
-		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet")
+		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet", "Holy Silver Barbute")
 		var/helmets_choice = input(H, "Choose your helmet.", "TAKE UP ARMS") as anything in helmets
 		H.set_blindness(0)
 		switch(helmets_choice)
@@ -126,6 +126,8 @@
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee
 			if("Holy Silver Armet")
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee/alt
+			if("Holy Silver Barbute")
+				head = /obj/item/clothing/head/roguetown/helmet/heavy/holyseebarbute
 				
 	if(H.mind)
 		var/obj/effect/proc_holder/spell/targeted/martyr_select_weapon/sel = new

@@ -94,7 +94,7 @@
 				armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue
 			if("Medium Cuirass")
 				shirt = /obj/item/clothing/suit/roguetown/armor/chainmail
-				pants = /obj/item/clothing/under/roguetown/chainlegs
+				pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
 				armor = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted
 
 		var/helmets = list(

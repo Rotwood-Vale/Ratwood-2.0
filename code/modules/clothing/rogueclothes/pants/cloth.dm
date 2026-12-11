@@ -159,3 +159,7 @@
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
+
+/obj/item/clothing/under/roguetown/tights/clothlegs/vanguard
+	color = "#685542"
+	detail_color = "#685542"
