@@ -1242,12 +1242,11 @@
 /datum/druid_ritual/winged_rebirth
 	name = "Winged Rebirth"
 	unique_tree_rite = TRUE // One unlocked form per tree
-	experience_payout = 0 // Need legendary so we don't even bother
-	druid_ritual_tier = SKILL_LEVEL_LEGENDARY
+	experience_payout = 100
+	druid_ritual_tier = SKILL_LEVEL_MASTER
 	specific_offerings = list(
 		/obj/item/natural/feather = 10,
 		/obj/item/alch/bonemeal = 10,
-		/obj/item/natural/cured/essence = 1,
 		/obj/item/alch/bloomstone = 1,
 	)
 
