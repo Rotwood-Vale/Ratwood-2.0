@@ -1237,64 +1237,18 @@
 	icon_state = "evilidol"
 	icon = 'icons/roguetown/misc/structure.dmi'
 	damage_deflection = INFINITY//We don't want this smashed normally. Prevents items from doing it damage, by mistake, too.
-// What items the idol will accept
+// What the idol will accept: mammons, and nothing else
 	var/treasuretypes = list(
-		/obj/item/roguecoin,
-		/obj/item/roguegem,
-		/obj/item/clothing/ring,
-		/obj/item/ingot/gold,
-		/obj/item/ingot/silver,
-		/obj/item/ingot/blacksteel,
-		/obj/item/clothing/neck/roguetown/psicross,
-		/obj/item/reagent_containers/glass/cup,
-		/obj/item/candle/gold,
-		/obj/item/candle/silver,
-		/obj/item/candle/candlestick/silver,
-		/obj/item/candle/candlestick/gold,
-		/obj/item/kitchen/fork/silver,
-		/obj/item/kitchen/fork/gold,
-		/obj/item/kitchen/spoon/silver,
-		/obj/item/kitchen/spoon/gold,
-		/obj/item/roguestatue,
-		/obj/item/riddleofsteel,
-		/obj/item/listenstone,
-		/obj/item/clothing/neck/roguetown/shalal,
-		/obj/item/clothing/neck/roguetown/horus,
-		/obj/item/rogue/painting,
-		/obj/item/clothing/head/roguetown/crown/serpcrown,
-		/obj/item/clothing/head/roguetown/vampire,
-		/obj/item/scomstone,
-		/obj/item/reagent_containers/lux,
-		/obj/item/cooking/platter/silver,
-		/obj/item/cooking/platter/gold,
-		/obj/item/reagent_containers/glass/bowl/silver,
-		/obj/item/reagent_containers/glass/bowl/gold,
-		/obj/item/kitchen/spoon/gold,
-		/obj/item/kitchen/spoon/silver,
-		/obj/item/candle/candlestick/gold,
-		/obj/item/candle/candlestick/silver,
-		/obj/item/rogueweapon/sword/long/judgement, // various unique weapons around from a few roles follows. Don't lose your fancy toys....
-		/obj/item/rogueweapon/sword/long/oathkeeper,
-		/obj/item/rogueweapon/woodstaff/implement/grand/magos, //bit dumb for a bandit mage to toss this toy away but whatever
-		/obj/item/clothing/head/roguetown/circlet,
-		/obj/item/carvedgem,  //Some of these aren't particularly worth much, but it'd be REALLY unintuitive for "valuables" to not actually be offerings
-		/obj/item/rogueweapon/huntingknife/stoneknife/kukri,
-		/obj/item/rogueweapon/huntingknife/stoneknife/opalknife,
-		/obj/item/rogueweapon/mace/cudgel/shellrungu,
-		/obj/item/clothing/mask/rogue/facemask/carved,
-		/obj/item/clothing/neck/roguetown/carved,
-		/obj/item/kitchen/fork/carved,
-		/obj/item/kitchen/spoon/carved,
-		/obj/item/clothing/wrists/roguetown/gem,
-		/obj/item/reagent_containers/glass/bowl/carved,
-		/obj/item/reagent_containers/glass/bucket/pot/carved,
-		/obj/item/clothing/mask/rogue/facemask/carved,
-		/obj/item/cooking/platter/carved,
-		/obj/item/detroyt_toll
+		/obj/item/roguecoin/copper,
+		/obj/item/roguecoin/silver,
+		/obj/item/roguecoin/gold
 	)
 
 /obj/structure/fluff/statue/evil/attackby(obj/item/W, mob/user, params)
 	if(!HAS_TRAIT(user, TRAIT_COMMIE))
+		return
+	if(!user.mind?.has_antag_datum(/datum/antagonist/bandit)) // Matthios's other faithful share the trait; the hoard is the band's alone
+		to_chat(user, span_warning("The idol does not stir. It takes offerings only from the Freefolk."))
 		return
 	var/donatedamnt = W.get_real_price()
 	if(user.mind)
@@ -1311,21 +1265,73 @@
 					proceed_with_offer = TRUE
 					break
 			if(proceed_with_offer)
+				if(SSticker.current_state >= GAME_STATE_FINISHED) // The hoard is paid out and reported; keep it as it was
+					to_chat(user, span_warning("The idol is still. Matthios has already counted his due."))
+					return
 				playsound(loc,'sound/items/carvty.ogg', 50, TRUE)
-				qdel(W)
-				for(var/mob/player in GLOB.player_list)
-					if(player.mind)
-						if(player.mind.has_antag_datum(/datum/antagonist/bandit))
-							var/datum/antagonist/bandit/bandit_players = player.mind.has_antag_datum(/datum/antagonist/bandit)
-							record_round_statistic(STATS_SHRINE_VALUE, W.get_real_price())
-							bandit_players.favor += donatedamnt
-							bandit_players.totaldonated += donatedamnt
-							to_chat(player, ("<font color='yellow'>[user.name] donates [donatedamnt] to the shrine! You now have [bandit_players.favor] favor.</font>"))
+				send_to_hoard(W, user)
+				record_round_statistic(STATS_SHRINE_VALUE, donatedamnt)
+				SSmapping.retainer.add_bandit_offering(user, donatedamnt)
+				return TRUE // The coins live on in the hoard; don't also hit the idol with them
 
 			else
-				to_chat(user, span_warning("This item isn't a good offering."))
+				to_chat(user, span_warning("Matthios wants coin, not trinkets. Sell it and bring him mammons."))
 				return
 	..()
+
+/**
+ * Takes an accepted coin offering from user's hand into the Bandit Hoard. It first tops up the hoard's stacks of the same metal;
+ * whatever is left lands as a new anchored stack on a random floor, preferring floors with no coins yet.
+ * If there is no hoard mapped, the coins still count, they just don't go anywhere.
+ */
+/obj/structure/fluff/statue/evil/proc/send_to_hoard(obj/item/roguecoin/offering, mob/user)
+	to_chat(user, span_notice("The idol swallows [offering]."))
+	var/area/hoard = GLOB.areas_by_type[/area/rogue/indoors/banditcamp/hoard]
+	var/list/floors = list()
+	var/list/bare_floors = list() // floors with no hoard coins on them yet
+	var/list/same_metal = list() // hoard stacks the offering can top up
+	if(hoard)
+		for(var/turf/open/floor/floor in hoard)
+			floors += floor
+			var/bare = TRUE
+			for(var/obj/item/roguecoin/stack in floor)
+				if(!stack.hoarded)
+					continue
+				bare = FALSE
+				if(stack.base_type == offering.base_type)
+					same_metal += stack
+			if(bare)
+				bare_floors += floor
+	if(!length(floors))
+		qdel(offering)
+		return
+
+	var/list/landed_on = list()
+	for(var/obj/item/roguecoin/stack as anything in same_metal)
+		if(stack.hoard_top_up(offering))
+			landed_on |= stack.loc
+		if(offering.quantity <= 0)
+			break
+
+	if(offering.quantity <= 0)
+		qdel(offering)
+	else
+		var/turf/destination = pick(length(bare_floors) ? bare_floors : floors)
+		offering.hoarded = TRUE // before the move, so it can't merge with anything on landing
+		if(user.transferItemToLoc(offering, destination))
+			offering.anchored = TRUE
+			offering.pixel_x = rand(-8, 8)
+			offering.pixel_y = rand(-8, 8)
+			landed_on |= destination
+		else
+			qdel(offering)
+
+	var/list/witnesses = list()
+	for(var/turf/landing as anything in landed_on)
+		for(var/mob/hearer in hearers(7, landing))
+			witnesses |= hearer
+	for(var/mob/hearer as anything in witnesses)
+		to_chat(hearer, span_notice("Coins rain from a glint of gold onto the hoard."))
 
 /obj/structure/fluff/psycross
 	name = "pantheon cross"
