@@ -20,7 +20,7 @@
 	social_rank = SOCIAL_RANK_MINOR_NOBLE
 	//No nobility for you, being a member of the clergy means you gave UP your nobility. It says this in many of the church tutorial texts.
 	quirk_restrictions = list(/datum/quirk/noble)
-	job_traits = list(TRAIT_RITUALIST, TRAIT_HOMESTEAD_EXPERT, TRAIT_CIVILIZEDBARBARIAN) //with unarmed rework not having expert pugulist makes it worthless. it allows better parrying and punching.)
+	job_traits = list(TRAIT_RITUALIST, TRAIT_HOMESTEAD_EXPERT) 
 	advclass_cat_rolls = list(CTAG_ACOLYTE = 2)
 	job_subclasses = list(
 		/datum/advclass/acolyte
