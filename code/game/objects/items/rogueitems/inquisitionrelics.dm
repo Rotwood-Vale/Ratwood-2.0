@@ -696,8 +696,7 @@ Inquisitorial armory down here
 	intdamage_factor = 0
 	embedding = null
 	var/obj/item/reagent_containers/food/snacks/tallow/loaded_tallow
-	var/loaded_inquisitorial_tallow = FALSE
-	var/remaining
+	var/remaining_tallow
 	var/heatedup
 	var/messageshown = 1
 	sellprice = 0
@@ -714,61 +713,57 @@ Inquisitorial armory down here
 /obj/item/inqarticles/tallowpot/process()
 	if(loaded_tallow && QDELETED(loaded_tallow))
 		loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
-		remaining = 0
+		remaining_tallow = 0
 		update_icon()
 
 	if(heatedup > 0)
 		heatedup -= 4
-		remaining = max(remaining - -20, 0)
 		messageshown = 0
 	else
 		if(loaded_tallow)
 			if(!messageshown)
-				visible_message(span_info("The [loaded_tallow] in [src] hardens again."))
+				visible_message(span_info("The [loaded_tallow.name] in the [src.name] hardens again."))
 				messageshown = 1
 			update_icon()
-	if(remaining == 0)
+	if(remaining_tallow == 0)
 		if(loaded_tallow && !QDELETED(loaded_tallow))
 			QDEL_NULL(loaded_tallow)
 		else
 			loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
 		update_icon()
+
+/obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/T)
+	loaded_tallow = T
+	remaining_tallow = 300
+	update_icon()
 
 /obj/item/inqarticles/tallowpot/attacked_by(obj/item/I, mob/living/user)
 	. = ..()
 	if(istype(I, /obj/item/reagent_containers/food/snacks/tallow))
 		if(!loaded_tallow)
 			if(user.transferItemToLoc(I, src, TRUE))
-				loaded_tallow = I
-				loaded_inquisitorial_tallow = istype(I, /obj/item/reagent_containers/food/snacks/tallow/red)
-				remaining = 300
-				update_icon()
+				load_tallow(I)
 		else
-			to_chat(user, span_info("The [src] already has [loaded_tallow] in it."))
+			to_chat(user, span_info("The [src.name] already has [loaded_tallow.name] in it."))
 
-	if(istype(I, /obj/item/flashlight/flare/torch/))
+	if(istype(I, /obj/item/flashlight/flare/torch/) || istype(I, /obj/item/candle/))
 		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
-		update_icon()
-
-	if(istype(I, /obj/item/candle/)) //Could optimize this, probably. Allows candles to be used in lighting up the tallow, too.	Remove if torches and lampterns suddenly stop working for this.
-		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
+		visible_message(span_info("[user] warms the [src.name] with [I]."))
 		update_icon()
 
 	if(istype(I, /obj/item/clothing/ring/signet))
-		if(loaded_tallow && !loaded_inquisitorial_tallow)
-			to_chat(user, span_warning("I must use Inquisitorial Tallow for official missives."))
+		if(loaded_tallow && !istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/red))
+			to_chat(user, span_warning("I must use Inquisitorial tallow for official missives."))
 			return
 		if(heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/clothing/ring/signet/ring = I
 			ring.tallowed = TRUE
 			ring.update_icon()
 
 	if(istype(I, /obj/item/seal))
 		if(loaded_tallow && heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/seal/seal = I
 			seal.tallowed = TRUE
 			seal.update_icon()
@@ -778,12 +773,8 @@ Inquisitorial armory down here
 	if(!loaded_tallow || QDELETED(loaded_tallow))
 		. += span_info("It is empty.")
 		return
-	if(loaded_inquisitorial_tallow)
-		. += span_info("It currently contains Inquisitorial Tallow.")
-	else if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/soft))
-		. += span_info("It currently contains soft tallow.")
 	else
-		. += span_info("It currently contains tallow.")
+		. += span_info("It currently contains [loaded_tallow.name].")
 	if(heatedup)
 		. += span_notice("The tallow is melted and ready for stamping.")
 	else
@@ -804,6 +795,17 @@ Inquisitorial armory down here
 	else
 		icon_state = "[initial(icon_state)]"
 
+/obj/item/inqarticles/tallowpot/prefilled
+	var/obj/item/reagent_containers/food/snacks/tallow/prefilled_tallow_type = null
+
+/obj/item/inqarticles/tallowpot/prefilled/Initialize(mapload)
+	. = ..()
+	if(prefilled_tallow_type)
+		var/obj/item/reagent_containers/food/snacks/tallow/T = new prefilled_tallow_type(src)
+		load_tallow(T)
+	
+/obj/item/inqarticles/tallowpot/prefilled/soft
+	prefilled_tallow_type = /obj/item/reagent_containers/food/snacks/tallow/soft
 
 /obj/item/rope/inqarticles/inquirycord
 	name = "inquiry cordage"
