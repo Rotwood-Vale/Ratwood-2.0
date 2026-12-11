@@ -114,3 +114,13 @@
 	owner.adjustCloneLoss(-4.5 * level, 0)
 
 	owner.heal_wounds(level * 5)
+
+/datum/coven/bloodheal/thinblood
+	max_level = 1
+	all_powers = list(/datum/coven_power/bloodheal/one/thinblood)
+
+/datum/coven_power/bloodheal/one/thinblood
+	vitae_cost = 2
+	coven_rank = FALSE
+
+#undef HEAL_MULTIPLIER

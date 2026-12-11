@@ -9,6 +9,8 @@
 	glass_name = "glass of tomato juice"
 	glass_desc = ""
 	shot_glass_icon_state = "shotglassred"
+	/// Whether the drinker made use of it this tick, rather than being sickened by it
+	var/digested = FALSE
 /datum/reagent/blood/shitty
 	name = "Dirty blood"
 	color = "#941010" // rgb: 148, 16, 16
@@ -58,6 +60,9 @@
 
 /datum/reagent/blood/on_mob_life(mob/living/carbon/H)//I hate you
 	..()
+	digested = SEND_SIGNAL(H, COMSIG_LIVING_DIGEST_BLOOD, src) & COMPONENT_BLOOD_DIGESTED
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
 		H.adjust_nutrition(12)
 		H.adjust_hydration(12)
@@ -73,9 +78,11 @@
 		..()
 /datum/reagent/blood/shitty/on_mob_life(mob/living/carbon/H)
 	..()
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE)) // this should be ass
 		H.adjust_nutrition(2)
-		H.adjust_hydration(2) 
+		H.adjust_hydration(2)
 		if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 			H.set_blood_volume(min(H.get_blood_volume()+2, BLOOD_VOLUME_NORMAL))//Much less effective than just water.
 		if(prob(5))
@@ -486,27 +493,27 @@
 			if(N.dna.species.id == "human")
 				switch(N.skin_tone)
 					if("african1")
-						N.skin_tone = "african2"
+						N.set_skin_tone("african2")
 					if("indian")
-						N.skin_tone = "african1"
+						N.set_skin_tone("african1")
 					if("arab")
-						N.skin_tone = "indian"
+						N.set_skin_tone("indian")
 					if("asian2")
-						N.skin_tone = "arab"
+						N.set_skin_tone("arab")
 					if("asian1")
-						N.skin_tone = "asian2"
+						N.set_skin_tone("asian2")
 					if("mediterranean")
-						N.skin_tone = "african1"
+						N.set_skin_tone("african1")
 					if("latino")
-						N.skin_tone = "mediterranean"
+						N.set_skin_tone("mediterranean")
 					if("caucasian3")
-						N.skin_tone = "mediterranean"
+						N.set_skin_tone("mediterranean")
 					if("caucasian2")
-						N.skin_tone = pick("caucasian3", "latino")
+						N.set_skin_tone(pick("caucasian3", "latino"))
 					if("caucasian1")
-						N.skin_tone = "caucasian2"
+						N.set_skin_tone("caucasian2")
 					if ("albino")
-						N.skin_tone = "caucasian1"
+						N.set_skin_tone("caucasian1")
 
 			if(MUTCOLORS in N.dna.species.species_traits) //take current alien color and darken it slightly
 				var/newcolor = ""
@@ -529,7 +536,7 @@
 						else
 							break
 				if(ReadHSV(newcolor)[3] >= ReadHSV("#7F7F7F")[3])
-					N.dna.features["mcolor"] = newcolor
+					N.set_mutant_color(newcolor)
 			N.regenerate_icons()
 
 
@@ -552,9 +559,9 @@
 		if(!(HAIR in N.dna.species.species_traits)) //No hair? No problem!
 			N.dna.species.species_traits += HAIR
 		if(N.dna.species.use_skintones)
-			N.skin_tone = "orange"
+			N.set_skin_tone("orange")
 		else if(MUTCOLORS in N.dna.species.species_traits) //Aliens with custom colors simply get turned orange
-			N.dna.features["mcolor"] = "f80"
+			N.set_mutant_color("f80")
 		N.regenerate_icons()
 		if(prob(7))
 			if(N.wear_pants)
@@ -913,7 +920,7 @@
 				var/mob/living/carbon/human/H = M
 				if(H.lip_style)
 					H.lip_style = null
-					H.update_body()
+					H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			for(var/obj/item/I in C.held_items)
 				SEND_SIGNAL(I, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD)
 			if(C.wear_mask)
@@ -929,7 +936,7 @@
 						H.update_inv_armor()
 				else if(H.wear_pants)
 					if(SEND_SIGNAL(H.wear_pants, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD))
-						H.update_inv_w_uniform()
+						H.update_inv_pants()
 				if(H.shoes)
 					if(SEND_SIGNAL(H.shoes, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD))
 						H.update_inv_shoes()
@@ -1373,7 +1380,7 @@
 			var/mob/living/carbon/human/H = M
 			H.hair_color = pick(potential_colors)
 			H.facial_hair_color = pick(potential_colors)
-			H.update_hair()
+			H.queue_icon_update(PENDING_UPDATE_BODY)
 
 /datum/reagent/barbers_aid
 	name = "Barber's Aid"

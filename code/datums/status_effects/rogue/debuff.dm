@@ -1421,7 +1421,7 @@
 		egg_belly.Remove(H)
 		qdel(egg_belly)
 		egg_belly = null
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(!eggs)
 		qdel(src)
 		return
@@ -1433,7 +1433,7 @@
 		egg_belly = new()
 		egg_belly.Insert(H)
 		egg_belly.build_colors_for_accessory(null)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(eggs.quantity >= 10 && H.wear_shirt)
 		var/obj/item/clothing/shirt = H.wear_shirt
 		if(H.dropItemToGround(shirt))
@@ -1494,3 +1494,42 @@
 	if(eggs.quantity <= 0)
 		eggs.Remove(H)
 		qdel(eggs)
+
+// Swallowed glass. Shards stack, and the only way out is coughing them up in blood.
+/datum/status_effect/debuff/glass_gut
+	id = "glass_gut"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/glass_gut
+	duration = 3 MINUTES
+	tick_interval = 10 SECONDS
+	var/shards = 1
+
+/atom/movable/screen/alert/status_effect/debuff/glass_gut
+	name = "Glass Gut"
+	desc = "I ate glass. It is still in there, cutting its way through."
+	icon_state = "bleed1"
+
+/datum/status_effect/debuff/glass_gut/refresh()
+	. = ..()
+	shards = min(shards + 1, 5)
+	to_chat(owner, span_userdanger("Another shard joins the others. My gut screams."))
+
+/datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
+	if(!iscarbon(owner) || owner.stat == DEAD)
+		return
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
+	if(prob(35))
+		victim.vomit(0, TRUE)
+		// Sometimes a shard comes up with the blood
+		if(prob(30))
+			shards--
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
+			if(shards <= 0)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+		return
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
+		"I feel every shard as it moves.", \
+		"My stomach is full of knives.", \
+		"Each breath sends glass deeper into me.")))
+	victim.emote(pick("painmoan", "groan", "cough"))

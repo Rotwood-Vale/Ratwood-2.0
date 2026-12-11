@@ -391,7 +391,7 @@
 		H.grab_ghost(force = TRUE) // even suicides
 		H.emote("breathgasp")
 		H.Jitter(100)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		record_round_statistic(STATS_LUX_REVIVALS)
 		ADD_TRAIT(H, TRAIT_IWASREVIVED, "[type]")
 		H.apply_status_effect(/datum/status_effect/buff/psyvived)

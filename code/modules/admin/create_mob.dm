@@ -17,16 +17,14 @@
 /proc/randomize_human(mob/living/carbon/human/H, include_gender = FALSE)
 	set waitfor = 0
 	if(include_gender)
-		H.gender = pick(MALE, FEMALE)
+		H.set_gender(pick(MALE, FEMALE))
 	H.real_name = random_unique_name(H.gender)
 	H.name = H.real_name
-	H.skin_tone = random_skin_tone()
+	H.set_skin_tone(random_skin_tone())
 	H.eye_color = random_eye_color()
 	H.dna.blood_type = random_blood_type()
 
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	H.set_bark(pick(GLOB.bark_random_list))
 	H.vocal_pitch = BARK_PITCH_RAND(H.gender)

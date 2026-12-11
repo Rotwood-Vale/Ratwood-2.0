@@ -112,9 +112,7 @@ GLOBAL_LIST_INIT(manticore_plain_tailmaw_accessories, list(
 	if(is_plain_tailmaw())
 		return
 	wagging = maw_engorged
-	if(ishuman(owner))
-		var/mob/living/carbon/human/H = owner
-		H.update_body_parts(TRUE)
+	set_render_dirty()
 
 /proc/get_manticore_tail(mob/living/carbon/human/H)
 	var/obj/item/organ/tail/manticore/tail = H?.getorganslot(ORGAN_SLOT_TAIL)

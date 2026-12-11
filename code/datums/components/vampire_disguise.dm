@@ -76,15 +76,14 @@
 
 // Restore human appearance
 /datum/component/vampire_disguise/proc/restore_original_appearance(mob/living/carbon/human/H)
-	H.skin_tone = cache_skin
+	H.set_skin_tone(cache_skin)
 	if(islist(cache_hair))
 		H.set_hair_color(
 			cache_hair["hair_color"],
 			cache_hair["natural_gradient"],
 			cache_hair["natural_color"],
 			cache_hair["hair_dye_gradient"],
-			cache_hair["hair_dye_color"],
-			FALSE
+			cache_hair["hair_dye_color"]
 		)
 	if(islist(cache_facial))
 		H.set_facial_hair_color(
@@ -92,8 +91,7 @@
 			cache_facial["natural_gradient"],
 			cache_facial["natural_color"],
 			cache_facial["hair_dye_gradient"],
-			cache_facial["hair_dye_color"],
-			FALSE
+			cache_facial["hair_dye_color"]
 		)
 
 	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
@@ -102,7 +100,7 @@
 	breasts?.accessory_colors = cache_boobs
 
 	if(islist(cache_eyes))
-		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"], TRUE)
+		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"])
 
 /datum/component/vampire_disguise/proc/remove_disguise(mob/living/carbon/human/H)
 	if(!disguised)
@@ -111,13 +109,16 @@
 	disguised = FALSE
 	COOLDOWN_START(src, transform_cooldown, 5 SECONDS)
 
+	apply_true_look(H)
+
+	to_chat(H, span_warning("My true nature is revealed!"))
+	return TRUE
+
+/datum/component/vampire_disguise/proc/apply_true_look(mob/living/carbon/human/H)
 	// Apply vampire appearance - get it from clan
 	if(H.clan && istype(H.clan, /datum/clan))
 		var/datum/clan/vclan = H.clan
 		vclan.apply_vampire_look(H)
-
-	to_chat(H, span_warning("My true nature is revealed!"))
-	return TRUE
 
 /datum/component/vampire_disguise/proc/force_undisguise(mob/living/carbon/human/H)
 	if(!disguised || (H.get_vampire_generation() >= GENERATION_METHUSELAH))
