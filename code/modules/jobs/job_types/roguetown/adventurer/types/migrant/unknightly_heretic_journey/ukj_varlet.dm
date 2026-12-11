@@ -69,6 +69,7 @@
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 		if(/datum/patron/inhumen/graggar)
 			H.cmode_music = 'sound/music/combat_graggar.ogg'
@@ -200,6 +201,7 @@
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 		if(/datum/patron/inhumen/graggar)
 			H.cmode_music = 'sound/music/combat_graggar.ogg'
@@ -325,6 +327,7 @@
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 		if(/datum/patron/inhumen/graggar)
 			H.cmode_music = 'sound/music/combat_graggar.ogg'

@@ -2272,6 +2272,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Lexicon of Her Truth"
 	path = /obj/item/book/rogue/bibble/zizo
 
+/datum/loadout_item/baothabible
+	name = "Book of Revelry"
+	path = /obj/item/book/rogue/bibble/baotha
+
 //COSMETICS (Perfumes & Lipsticks)
 
 /datum/loadout_item/perfume_lavender
