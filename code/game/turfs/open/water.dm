@@ -124,8 +124,6 @@
 	var/const/MIN_STAM_DRAIN = 2
 	var/const/STAM_PER_LEVEL = 5
 	var/const/UNSKILLED_ARMOR_PENALTY = 40
-	var/const/HEAVY_ARMOR_PENALTY = 30
-	var/const/MEDIUM_ARMOR_PENALTY = 20
 	var/const/BASE_XP_GAIN = 0.5
 	var/const/HEAVY_XP_GAIN = 0.01
 	var/const/MEDIUM_XP_GAIN = 0.05
@@ -149,19 +147,15 @@
 	var/mob/living/carbon/human/human_swimmer = swimmer
 	var/ac = human_swimmer.path_cached_highest_ac_worn(check_hands = TRUE)
 	var/xpmod = BASE_XP_GAIN
-	var/base_drain = BASE_STAM_DRAIN
-
 	switch(ac)
 		if(ARMOR_CLASS_HEAVY)
 			xpmod = HEAVY_XP_GAIN
-			base_drain = HEAVY_ARMOR_PENALTY
 		if(ARMOR_CLASS_MEDIUM)
 			xpmod = MEDIUM_XP_GAIN
-			base_drain = MEDIUM_ARMOR_PENALTY
 
 	var/abyssor_swim_bonus = HAS_TRAIT(human_swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0
 	var/swimming_skill_level = human_swimmer.path_cached_skill_level(/datum/skill/misc/swimming)
-	. = max(base_drain - (swimming_skill_level * STAM_PER_LEVEL) - abyssor_swim_bonus, MIN_STAM_DRAIN)
+	. = max(BASE_STAM_DRAIN - (swimming_skill_level * STAM_PER_LEVEL) - abyssor_swim_bonus, MIN_STAM_DRAIN)
 	if(human_swimmer.mind && !human_swimmer.get_path_cost_cache())
 		human_swimmer.mind.add_sleep_experience(/datum/skill/misc/swimming, human_swimmer.STAINT * xpmod)
 	if(!human_swimmer.path_cached_armor_skill())
@@ -172,6 +166,14 @@
 		for(var/D in GLOB.cardinals) //adjacent to a floor to hold onto
 			if(istype(get_step(src, D), /turf/open/floor))
 				return 0
+
+/mob/living/proc/get_defense_water()
+	var/turf/open/water/water = loc
+	if(!istype(water) || water.platform_atom_count > 0)
+		return null
+	if((movement_type & (FLYING|FLOATING)) || flying || HAS_TRAIT(src, TRAIT_ON_BOAT))
+		return null
+	return water
 
 // Mobs won't try to path through water if low on stamina,
 // and will take advantage of water flow to move faster.
