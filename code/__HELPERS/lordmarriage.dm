@@ -13,6 +13,11 @@
 	var/choice = input(src, "I am...", "ROGUETOWN - Marriage Options") as anything in marriage_choice
 	switch(choice)
 		if("Married (Consort)")
+			var/client/choosing_client = client
+			var/note = input(src, "Optional OOC preferences for prospective Consorts. Applicants will read these before submitting a request.", "Consort preferences", "") as message|null
+			if(QDELETED(src) || !client || client != choosing_client || SSticker.rulermob != src || stat == DEAD || consort_job.total_positions > 0 || suitor_job.total_positions > 0)
+				return
+			consort_preferences_note = copytext(isnull(note) ? "" : note, 1, 2001)
 			consort_job.total_positions = 1
 			consort_job.spawn_positions = 1
 		if("Single (Suitors)")
