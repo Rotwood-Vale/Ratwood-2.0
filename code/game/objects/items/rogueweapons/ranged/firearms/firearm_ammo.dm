@@ -749,3 +749,12 @@
 	ammo_type1 = /obj/item/ammo_casing/caseless/bullet/lead/runelock/blessed
 	ammo_type_name1 = "blessed"
 	recall_energy_cost = 25
+
+/obj/item/quiver/twilight_bullet/runicbag/daecon
+	name = "Daecon's pharetra"
+	desc = "A smaller lightweight leather pouch designed to store heavy runed spheres. The rune inscribed on the lock binds to the ammunition stored inside, and upon activation, returns spent spheres to the pouch for reuse."
+	max_storage = 6
+	has_types = FALSE
+	ammo_type1 = /obj/item/ammo_casing/caseless/bullet/lead/runelock/heavy/runed
+	ammo_type_name1 = "heavy runed"
+	recall_energy_cost = 25

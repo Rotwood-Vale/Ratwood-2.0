@@ -1485,6 +1485,26 @@ Inquisitorial armory down here
 	resistance_flags = FIRE_PROOF
 	max_integrity = 100
 	always_destroy = TRUE
+	var/last_use_time = -15 SECONDS
+	var/use_cooldown = 15 SECONDS
+	var/unlock_time = 5 SECONDS
+	var/in_use = FALSE
+
+/obj/item/skeleton_key/proc/try_unlock(atom/target, mob/user)
+	if(in_use)
+		return FALSE
+	if(world.time - last_use_time < use_cooldown)
+		to_chat(user, span_warning("The key needs a moment to recover. I should wait a bit."))
+		return FALSE
+	in_use = TRUE
+	user.visible_message(span_warning("[user] begins working [src] into [target]..."), span_notice("I begin working the key into [target]..."))
+	var/success = do_after(user, unlock_time, target)
+	in_use = FALSE
+	if(!success)
+		to_chat(user, span_warning("I lose my concentration, and the key slips free."))
+		return FALSE
+	last_use_time = world.time
+	return TRUE
 
 /obj/item/inqarticles/litany
 	name = "litany"

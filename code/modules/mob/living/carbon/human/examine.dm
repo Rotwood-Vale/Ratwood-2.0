@@ -1203,6 +1203,12 @@
 		if(name in GLOB.outlawed_players)
 			. += span_userdanger("OUTLAW!")
 
+		if(user != src && HAS_TRAIT(src, TRAIT_RENEGADE) && HAS_TRAIT(user, TRAIT_INQUISITION))
+			. += span_userdanger("TRAITOR!")
+
+		if(user != src && HAS_TRAIT(src, TRAIT_INQUISITION) && HAS_TRAIT(user, TRAIT_RENEGADE))
+			. += span_userdanger("SINNER!")
+		
 		if(HAS_TRAIT(user, TRAIT_JUSTICARSIGHT) && !HAS_TRAIT(src, TRAIT_GUARD_RAISED))
 			for(var/datum/bounty/b in GLOB.head_bounties) //I hate this.
 				if(b.target == real_name)

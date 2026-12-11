@@ -223,6 +223,15 @@
 	color = "#bb9696"
 	anvilrepair = null
 
+/obj/item/clothing/neck/roguetown/chaincoif/chainmantle/renegade
+	name = "high mantle"
+	desc = "A tough leather collar concealing linked steel rings, meant to be paired with its jacket. This one also covers not only the neck and mouth, but also the nose and ears."
+	icon = 'icons/roguetown/clothing/neck.dmi'
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/neck.dmi'
+	icon_state = "renegadecollar"
+	item_state = "renegadecollar"
+	body_parts_covered = NECK|EARS|MOUTH|NOSE
+
 /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
 	name = "chain mantle"
 	desc = "A thicker and more durable piece of neck protection that also covers the mouth when pulled up."

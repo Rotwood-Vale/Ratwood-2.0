@@ -958,6 +958,17 @@
 	max_integrity = ARMOR_INT_HELMET_HEAVY_STEEL
 	smeltresult = /obj/item/ingot/silver
 
+/obj/item/clothing/head/roguetown/helmet/heavy/psysallet/ceruleansallet
+	name = "cerulean sallet"
+	desc = "A boiled leather cap, crowned with steel and veiled with His cross. Fear not - He will show you the way, and He will see your blows well-struck."
+	icon_state = "ceruleansallet"
+	item_state = "ceruleansallet"	
+	smeltresult = null
+
+/obj/item/clothing/head/roguetown/helmet/heavy/psysallet/ceruleansallet/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
+
 /obj/item/clothing/head/roguetown/helmet/heavy/nochelm
 	name = "noc helmet"
 	desc = "Headwear commonly worn by Templars in service to Noc. Without the night there can be no day; without Noc there can be no light in the dark hours."
