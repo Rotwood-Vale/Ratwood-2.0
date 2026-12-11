@@ -194,10 +194,6 @@
 	dna.initialize_dna()
 
 /mob/living/carbon/human/Destroy()
-	var/list/deleted_by = list()
-	for(var/callee/frame = caller, frame && length(deleted_by) < 6, frame = frame.caller)
-		deleted_by += "[frame.proc.type]"
-	harddel_context = "[real_name] ([mind?.key || "no key"]), job [job || "none"], [stat == DEAD ? "dead" : "alive"][client ? ", had client" : ""], deleted by [deleted_by.Join(" <- ")]"
 	QDEL_NULL(unarmed_special)
 	if(SScity_assembly?.is_alderman(src))
 		var/departing_name = real_name
@@ -233,12 +229,6 @@
 	. = ..()
 	// after the parent chain, or damage overlay updates during it put us straight back in
 	STOP_PROCESSING(SSdamoverlays, src)
-
-/mob/living/carbon/human/dump_harddel_info()
-	if(harddel_deets_dumped)
-		return
-	harddel_deets_dumped = TRUE
-	return harddel_context
 
 /mob/living/carbon/human/get_stats_tab_items()
 	. = ..()
