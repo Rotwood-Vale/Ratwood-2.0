@@ -278,7 +278,7 @@
 			wrists = /obj/item/clothing/neck/roguetown/psicross/astrata
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
 			cloak = /obj/item/clothing/cloak/templar/astrata
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor // Added for Sublass Prewiew.
+			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric // Added for Sublass Prewiew.
 			if(H.mind)
 				var/helmets = list("Barbute", "Visored Barbute","Buckethelm")
 				var/helmet_choice = input(H, "Choose your HELMET.", "WALK IN HER LIGHT.") as anything in helmets
@@ -286,7 +286,7 @@
 					if("Barbute")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm
 					if("Visored Barbute")
-						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor
+						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric
 					if("Buckethelm")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratan
 		if(/datum/patron/divine/noc)

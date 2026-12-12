@@ -155,6 +155,9 @@
 			"Otavan Helmet" = /obj/item/clothing/head/roguetown/helmet/otavan,
 			"Cataphract Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/cataphract,
 			"Beaked Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/beakhelm,
+			"Owl Armet" = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/owl,
+			"Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/aventail,
+			"Aventailed Hounskull" = /obj/item/clothing/head/roguetown/helmet/heavy/aventail,
 			"None"
 		)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
@@ -172,6 +175,7 @@
 			"Lamellar Scalemail"		= /obj/item/clothing/suit/roguetown/armor/plate/scale/steppe,
 			"Haraate Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine/haraate,
 			"Cataphract's Armor"	= /obj/item/clothing/suit/roguetown/armor/plate/cataphract,
+			"Heavy Brigandine"	= /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/henry,
 		)
 		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		armor = armors[armorchoice]
@@ -350,7 +354,7 @@
 
 		wretch_select_bounty(H)
 
-	pants = /obj/item/clothing/under/roguetown/chainlegs
+	pants = /obj/item/clothing/under/roguetown/splintlegs
 	neck = /obj/item/clothing/neck/roguetown/bevor
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	gloves = /obj/item/clothing/gloves/roguetown/chain
