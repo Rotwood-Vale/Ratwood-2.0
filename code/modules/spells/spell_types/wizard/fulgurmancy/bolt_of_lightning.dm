@@ -66,8 +66,10 @@
 			var/mob/living/L = target
 			if(out_of_effective_range())
 				return
-			if(blocked < 100 && L.lightning_shock(src))
-				L.apply_status_effect(/datum/status_effect/debuff/clickcd, 2 SECONDS)
+			if(blocked < 100)
+				if(L.lightning_shock(src))
+					L.apply_status_effect(/datum/status_effect/debuff/clickcd, 2 SECONDS)
+				apply_charged_stack(L, 1, def_zone)
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()

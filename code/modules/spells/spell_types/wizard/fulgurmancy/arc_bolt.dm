@@ -125,6 +125,7 @@
 				return
 			if(blocked < 100)
 				L.electrocute_act(1, src, 1, SHOCK_NOSTUN)
+				apply_charged_stack(L, 1, def_zone)
 				if(arcs)
 					arc_to_targets(L)
 	else if(isatom(target))
@@ -182,6 +183,7 @@
 	else
 		L.electrocute_act(actual_damage, src, 1, SHOCK_NOSTUN)
 	L.electrocute_act(0, src, 1, SHOCK_NOSTUN|SHOCK_VISUAL_ONLY)
+	apply_charged_stack(L, 1, def_zone)
 	if(spell_impact_intensity > SPELL_IMPACT_NONE)
 		var/impact_color = spell_impact_color || light_color || "#FFFFFF"
 		new /obj/effect/temp_visual/spell_impact(get_turf(L), impact_color, spell_impact_intensity)

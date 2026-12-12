@@ -144,6 +144,7 @@
 		else
 			L.electrocute_act(actual_damage, src, 1, SHOCK_NOSTUN)
 		L.electrocute_act(0, src, 1, SHOCK_NOSTUN|SHOCK_VISUAL_ONLY)
+		apply_charged_stack(L, 2, target_zone)
 		new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 
 /datum/action/cooldown/spell/fulmination/proc/cast_thunderstrike(turf/centerpoint)
@@ -184,4 +185,5 @@
 			else
 				L.electrocute_act(damage, caster, 1, SHOCK_NOSTUN)
 			L.electrocute_act(0, caster, 1, SHOCK_NOSTUN|SHOCK_VISUAL_ONLY)
+			apply_charged_stack(L, 1, hit_zone)
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), GLOW_COLOR_LIGHTNING, SPELL_IMPACT_HIGH)
