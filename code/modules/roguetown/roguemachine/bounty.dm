@@ -457,11 +457,13 @@
 			say("COLLAR DISCARDED. FREEDOM, AT LAST...")
 			M.dropItemToGround(old_mask, TRUE)
 			playsound(src.loc, 'sound/misc/chain_snap.ogg', 100, TRUE, -1)
-			M.visible_message(span_warning("The collar's magic flares as it comes free, and [M] crumples, drained."))
-			M.Unconscious(2 SECONDS)
-			M.apply_status_effect(/datum/status_effect/debuff/devitalised)
-			M.apply_status_effect(/datum/status_effect/debuff/permadeath)
-			to_chat(M, span_userdanger("An otherworldly chill rolls through me. If I die before it passes, nothing will bring me back."))
+			// The penalty is for the living. On a corpse, permadeath's DNR would never be lifted.
+			if(M.stat != DEAD)
+				M.visible_message(span_warning("The collar's magic flares as it comes free, and [M] crumples, drained."))
+				M.Unconscious(2 SECONDS)
+				M.apply_status_effect(/datum/status_effect/debuff/devitalised)
+				M.apply_status_effect(/datum/status_effect/debuff/permadeath)
+				to_chat(M, span_userdanger("An otherworldly chill rolls through me. If I die before it passes, nothing will bring me back."))
 	else
 		say("ANALYSIS COMPLETE. NO CURSED COLLAR FOUND. ABORT.")
 		return
@@ -497,7 +499,7 @@
 		. += span_warning("This CASTIFICO is bound to no faction, and claims no bounties.")
 		return
 	. += span_info("Buckle a bounty target to the chair, then right-click to process them.")
-	. += span_info("This CASTIFICO only claims bounties posted by [get_bounty_faction(bounty_faction).name].")
+	. += span_info("This CASTIFICO only claims bounties posted by [get_bounty_faction(bounty_faction).name]. Someone wanted only by another faction is turned away.")
 	. += span_info("If they have an active bounty, they will be fitted with a castifico collar whose effects scale with their bounty, and you will receive a reward.")
 	. += span_info("The target can submit or resist. Resisting is fatal.")
 	. += span_info("Outlaws cannot operate this machine.")
@@ -538,6 +540,21 @@
 	headcheck = M.get_bodypart(check_zone(BODY_ZONE_HEAD))
 	if(!headcheck)
 		say("Subject is missing cranium. Aborting...")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+	// Someone wanted only by another faction is sent to that faction's machine instead of being
+	// crushed for nothing. People with no bounty at all still get the crush, as before.
+	var/datum/bounty/other_faction_bounty
+	for(var/datum/bounty/b as anything in GLOB.head_bounties)
+		if(!b.is_on(M.real_name))
+			continue
+		if(b.faction == bounty_faction)
+			other_faction_bounty = null
+			break
+		other_faction_bounty = b
+	if(other_faction_bounty)
+		var/datum/bounty_faction/other_faction = get_bounty_faction(other_faction_bounty.faction)
+		say("This skull is not ours to claim. Bring it before [other_faction ? "[other_faction.name]'s CASTIFICO" : "the authority that wants it"].")
 		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 		return
 	if(!do_after(A, 5 SECONDS, TRUE, M))
