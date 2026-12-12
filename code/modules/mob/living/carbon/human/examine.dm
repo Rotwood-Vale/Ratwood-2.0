@@ -1142,6 +1142,14 @@
 		if(HAS_TRAIT(src, TRAIT_LOOSE_STRAPS))
 			. += span_phobia("[capitalize(m2)] armor hangs on by a thread...")
 
+		// Anyone can see when someone is on the verge of a heart attack
+		if(user != src && stat == CONSCIOUS && near_heart_attack())
+			. += span_danger("[capitalize(m1)] deathly pale, slick with cold sweat and clutching at [m2] chest!")
+
+		// Only a trained physician up close notices a struggling heart
+		if(HAS_TRAIT(src, TRAIT_WEAK_HEART) && user != src && get_dist(user, src) <= 1 && user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_APPRENTICE && stamina >= max_stamina * 0.5)
+			. += span_warning("[capitalize(m2)] breathing is labored and [m2] pulse feels thready.")
+
 		if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
 			if(HAS_TRAIT(user, TRAIT_NOBLE))
 				. += span_phobia("A disgraced member of the nobility...")

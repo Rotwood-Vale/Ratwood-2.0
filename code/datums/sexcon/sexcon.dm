@@ -867,6 +867,8 @@
 	user.add_stress(/datum/stressevent/cumok)
 	user.emote_erp("sexmoanhvy")
 	user.playsound_local(user, 'sound/misc/mat/end.ogg', 100)
+	var/datum/charflaw/weak_heart/heart_flaw = user.get_flaw(/datum/charflaw/weak_heart)
+	heart_flaw?.climax_strain(user)
 	try_xylix_confetti_climax()
 	last_ejaculation_time = world.time
 	record_round_statistic(STATS_PLEASURES)
@@ -1757,17 +1759,20 @@
 			return 3
 
 /datum/sex_controller/proc/get_stamina_cost_multiplier()
+	var/multiplier = 1.0
 	switch(force)
 		if(SEX_FORCE_LOW)
-			return 1.0
+			multiplier = 1.0
 		if(SEX_FORCE_MID)
-			return 1.5
+			multiplier = 1.5
 		if(SEX_FORCE_HIGH)
-			return 2.0
-		if(SEX_FORCE_EXTREME)
-			return 2.5
-		if(SEX_FORCE_LUDICROUS)
-			return 2.5
+			multiplier = 2.0
+		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
+			multiplier = 2.5
+	// A weak heart can't keep up with a rough pace
+	if(force >= SEX_FORCE_HIGH && HAS_TRAIT(user, TRAIT_WEAK_HEART))
+		multiplier *= 1.5
+	return multiplier
 
 /datum/sex_controller/proc/get_force_pleasure_multiplier(passed_force, giving)
 	switch(passed_force)
