@@ -55,7 +55,7 @@
 	wing_organ.Remove(human)
 	wing_organ.accessory_colors = wings_entry.wings_color
 	wing_organ.Insert(human, TRUE, FALSE)
-	human.update_body()
+	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/customizer_choice/organ/wings/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()

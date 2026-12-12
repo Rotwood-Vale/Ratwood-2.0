@@ -180,7 +180,7 @@
 	added_traits = list(TRAIT_EASYDISMEMBER, TRAIT_NOPAIN, TRAIT_NOPAINSTUN, TRAIT_NOBREATH, TRAIT_TOXIMMUNE, TRAIT_ZOMBIE_IMMUNE, TRAIT_ROTMAN, TRAIT_SILVER_WEAK)
 
 /datum/virtue/combat/rotcured/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.update_body() // applies the rot skin tone stuff
+	recipient.queue_icon_update(PENDING_UPDATE_BODY) // applies the rot skin tone stuff
 
 /datum/virtue/combat/dualwielder
 	name = "Dual Wielder"

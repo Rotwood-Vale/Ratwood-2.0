@@ -68,14 +68,13 @@
 		// If the vampire failed badly
 		var/knowledgable = (willroll - bloodroll) >= 3
 
-		if(!powerful)
-			for(var/obj/item/clothing/neck/roguetown/psicross/silver/I in target.contents) //Subpath fix.
-				var/extra = "!"
-				if(knowledgable)
-					extra = ", I sense the caster was [user]!"
-				to_chat(target, span_silver("The silver cross shines and protects me from unholy magic[extra]"))
-				to_chat(user, span_silver("[target] has my BANE! It causes me to fail to ensnare their mind!"))
-				break
+		if(!powerful && HAS_TRAIT(target, TRAIT_WORN_SILVER_PSICROSS))
+			var/extra = "!"
+			if(knowledgable)
+				extra = ", I sense the caster was [user]!"
+			to_chat(target, span_silver("The silver cross shines and protects me from unholy magic[extra]"))
+			to_chat(user, span_silver("[target] has my BANE! It causes me to fail to ensnare their mind!"))
+			continue
 
 		if(bloodroll >= willroll)
 			target.drowsyness = min(target.drowsyness + 50, 150)
@@ -110,3 +109,4 @@
 
 		to_chat(user, span_userdanger("I fail to ensnare the mind of [target]!"))
 		to_chat(target, span_userdanger("Something is wrong in this place."))
+
