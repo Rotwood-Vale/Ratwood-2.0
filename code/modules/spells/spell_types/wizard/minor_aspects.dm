@@ -52,6 +52,7 @@
 	)
 	fixed_spells = list(
 		/datum/action/cooldown/spell/phase,
+		/datum/action/cooldown/spell/levitation,
 	)
 
 /datum/magic_aspect/autowardry

@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_kinesis.dmi'
 	name = "Crush"
 	expose_caster_on_deflect = FALSE
-	desc = "Compress gravitational force onto a single point, crushing the aimed body part. It is telegraphed and can be walked out of. \
+	desc = "Compress gravitational force onto a cross-shaped area, crushing the aimed body part of anyone inside. It is telegraphed and can be walked out of. \
 	Crushes through armor with exceptional force. Slows struck targets briefly."
 	button_icon_state = "crush"
 	sound = 'sound/magic/repulse.ogg'
@@ -58,29 +58,34 @@
 		to_chat(H, span_warning("I can't cast where I can't see!"))
 		return FALSE
 
-	new /obj/effect/temp_visual/kinetic_blast(T)
+	var/list/cross = kinesis_cross_turfs(T)
+	for(var/turf/CT in cross)
+		new /obj/effect/temp_visual/kinetic_blast(CT)
 	playsound(T, 'sound/magic/gravity.ogg', 60, TRUE, soundping = FALSE)
-	addtimer(CALLBACK(src, PROC_REF(crush_strike), T, H), telegraph_delay)
+	addtimer(CALLBACK(src, PROC_REF(crush_strike), cross, H), telegraph_delay)
 	return TRUE
 
-/datum/action/cooldown/spell/crush/proc/crush_strike(turf/T, mob/living/carbon/human/caster)
-	new /obj/effect/temp_visual/gravity(T)
-	playsound(T, 'sound/magic/repulse.ogg', 100, TRUE, soundping = FALSE)
-	for(var/mob/living/L in T.contents)
-		if(L.anti_magic_check())
-			L.visible_message(span_warning("The gravity fades away around [L]!"))
-			playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
-			continue
-		if(spell_guard_check(L, TRUE))
-			L.visible_message(span_warning("[L] stands firm against the crushing force!"))
-			continue
+/datum/action/cooldown/spell/crush/proc/crush_strike(list/cross, mob/living/carbon/human/caster)
+	if(!length(cross))
+		return
+	playsound(cross[1], 'sound/magic/repulse.ogg', 100, TRUE, soundping = FALSE)
+	for(var/turf/T in cross)
+		new /obj/effect/temp_visual/gravity(T)
+		for(var/mob/living/L in T.contents)
+			if(L.anti_magic_check())
+				L.visible_message(span_warning("The gravity fades away around [L]!"))
+				playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
+				continue
+			if(spell_guard_check(L, TRUE))
+				L.visible_message(span_warning("[L] stands firm against the crushing force!"))
+				continue
 
-		var/target_zone = caster?.zone_selected || pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST)
-		if(arcyne_strike(caster, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
-			spell_name = "Crushing Force", damage_type = BRUTE, \
-			skip_animation = TRUE, \
-			intdamage_factor = crush_intdamage_factor) == ARCYNE_STRIKE_WARDED)
-			continue
-		L.Slowdown(1)
-		to_chat(L, span_userdanger("Gravitational force compresses around me!"))
-		new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
+			var/target_zone = caster?.zone_selected || pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST)
+			if(arcyne_strike(caster, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
+				spell_name = "Crushing Force", damage_type = BRUTE, \
+				skip_animation = TRUE, \
+				intdamage_factor = crush_intdamage_factor) == ARCYNE_STRIKE_WARDED)
+				continue
+			L.Slowdown(1)
+			to_chat(L, span_userdanger("Gravitational force compresses around me!"))
+			new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
