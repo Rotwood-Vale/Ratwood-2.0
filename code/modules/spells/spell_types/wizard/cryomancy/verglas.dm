@@ -156,6 +156,8 @@
 		return
 	if(L.has_status_effect(/datum/status_effect/ice_slide))
 		return
+	if(L.m_intent == MOVE_INTENT_RUN && prob(30) && L.slip(2 SECONDS, src))
+		L.balloon_alert_to_viewers("<font color='#4cadee'>slipped!</font>")
 	var/slide_dir = get_dir(get_turf(old_loc), get_turf(L)) || L.dir
 	if(!slide_dir)
 		return
