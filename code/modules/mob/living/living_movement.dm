@@ -31,6 +31,8 @@
 	if(istype(mover, /obj/projectile))
 		var/obj/projectile/P = mover
 		return !P.can_hit_target(src, P.permutated, src == P.original, TRUE)
+	if(isliving(mover) && ratworld_encounter?.friendly_pass(src, mover, target))
+		return TRUE
 	// Riders and their mount must pass each other even during a jump/throw.
 	if(buckled == mover || (mover in buckled_mobs))
 		return TRUE

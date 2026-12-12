@@ -1,4 +1,3 @@
-
 /obj/item/reagent_containers/glass
 	name = "glass"
 	amount_per_transfer_from_this = 10
@@ -88,7 +87,9 @@
 				to_chat(user, span_notice("I carefully sip [src]."))
 			else
 				to_chat(user, span_notice("I swallow a gulp of [src]."))
-		addtimer(CALLBACK(reagents, TYPE_PROC_REF(/datum/reagents, trans_to), M, sneaking ? 1 : amount_per_gulp, TRUE, TRUE, FALSE, user, FALSE, INGEST, TRUE, spiked ? TRUE : FALSE), 5)
+		queue_drink(M, user, sneaking)
+		if(!sneaking)
+			SEND_SIGNAL(user, COMSIG_MOB_VISIBLE_DRINK, M, src)
 		spiked = FALSE
 		playsound(M.loc,pick(drinksounds), sneaking ? 50 : 100, TRUE)
 		if(user.client?.prefs.autoconsume)
@@ -99,6 +100,10 @@
 				INVOKE_ASYNC(src, PROC_REF(attack), M, user, target)
 				user.changeNext_move(CLICK_CD_MELEE)
 		return
+
+
+/obj/item/reagent_containers/glass/proc/queue_drink(mob/M, mob/user, sneaking)
+	addtimer(CALLBACK(reagents, TYPE_PROC_REF(/datum/reagents, trans_to), M, sneaking ? 1 : amount_per_gulp, TRUE, TRUE, FALSE, user, FALSE, INGEST, TRUE, spiked ? TRUE : FALSE), 5)
 
 /obj/item/reagent_containers/glass/attack_obj(obj/target, mob/living/user)
 	if(user.used_intent.type == INTENT_GENERIC)
