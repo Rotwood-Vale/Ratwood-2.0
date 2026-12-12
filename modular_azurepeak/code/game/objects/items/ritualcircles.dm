@@ -1174,7 +1174,6 @@
 	target.grab_ghost(force = TRUE)
 	target.emote("breathgasp")
 	target.Jitter(100)
-	target.update_body()
 	target.visible_message(span_notice("[target] JUMPS AWAKE! Spirits nearly break free from their shackles as they look for a exit in [target]!"), span_green("I BARELY MANAGED TO GET PAST OTHER DESPERATE SPIRITS TO MY EMPTY BODY... IT IS SO COLD"))
 	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 		adjust_playerquality(revive_pq, user.ckey)
@@ -1974,7 +1973,7 @@
 	name = "Rune of Hedonism"
 	desc = "A Holy Rune of Baotha. Relief for the broken hearted."
 	icon_state = "baotha_chalky"
-	var/baotharites = list("Conversion", "Unholy Boon of Fertility", "Rite of Armaments")
+	var/baotharites = list("Conversion", "Unholy Boon of Fertility", "Rite of Armaments", "A Mote of Vice")
 
 /obj/structure/ritualcircle/baotha/attack_hand(mob/living/user)
 	if((user.patron?.type) != /datum/patron/inhumen/baotha)
@@ -2076,6 +2075,90 @@
 			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
 			baothaarmor(target, armor_choice, weapon_choice)
 			addtimer(VARSET_CALLBACK(src, icon_state, "pestra_chalky"), 120)
+		if("A Mote of Vice")
+			user.say("Lady of pleasure, spare us a mote of thy vice...")
+			if (user.has_status_effect(/datum/status_effect/debuff/ritesexpended))
+				return
+			if(!do_after(user, 5 SECONDS, target = src))
+				return
+			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
+			summon_mote_of_vice()
+
+/obj/structure/ritualcircle/baotha/proc/summon_mote_of_vice()
+	var/static/list/smokes_and_powders = list(
+		/obj/item/clothing/mask/cigarette/rollie/nicotine,
+		/obj/item/clothing/mask/cigarette/rollie/cannabis,
+		/obj/item/clothing/mask/cigarette/rollie/mentha,
+		/obj/item/clothing/mask/cigarette/rollie/apple,
+		/obj/item/clothing/mask/cigarette/rollie/blackberry,
+		/obj/item/clothing/mask/cigarette/rollie/chocolate,
+		/obj/item/clothing/mask/cigarette/rollie/strawberry,
+		/obj/item/clothing/mask/cigarette/rollie/carrot,
+		/obj/item/clothing/mask/cigarette/rollie/lime,
+		/obj/item/clothing/mask/cigarette/rollie/salvia,
+		/obj/item/clothing/mask/cigarette/rollie/salviavaleriana/cheroot,
+		/obj/item/clothing/mask/cigarette/rollie/calendula,
+		/obj/item/clothing/mask/cigarette/rollie/zigar,
+		/obj/item/clothing/mask/cigarette/rollie/jacksberries,
+		/obj/item/clothing/mask/cigarette/rollie/abyss,
+		/obj/item/clothing/mask/cigarette/rollie/shhig,
+		/obj/item/reagent_containers/powder/spice,
+		/obj/item/reagent_containers/powder/ozium,
+		/obj/item/reagent_containers/powder/moondust,
+		/obj/item/reagent_containers/powder/moondust_purest,
+		/obj/item/reagent_containers/powder/herozium,
+		/obj/item/reagent_containers/powder/starsugar,
+		/obj/item/reagent_containers/powder/starsugar/skysugar,
+	)
+	var/static/list/alcohol_bottles = list(
+		/obj/item/reagent_containers/glass/bottle/rogue/beer,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/zagul,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/blackgoat,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/ratkept,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/hagwoodbitter,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/aurorian,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/fireleaf,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/butterhairs,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/stonebeardreserve,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/sazdistal,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/voddena,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/jagdtrunk,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/apfelweinheim,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/rtoper,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/nred,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarmead,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarrice,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/saigamilk,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunlager,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunsake,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunplum,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/kgunshochu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/huangjiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/baijiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/yaojiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/shejiu,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/murkwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/nocshine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/whipwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/komuchisake,
+		/obj/item/reagent_containers/glass/bottle/rogue/wine,
+		/obj/item/reagent_containers/glass/bottle/rogue/wine/sourwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/redwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/whitewine,
+		/obj/item/reagent_containers/glass/bottle/rogue/elfred,
+		/obj/item/reagent_containers/glass/bottle/rogue/elfblue,
+		/obj/item/reagent_containers/glass/bottle/rogue/luxwine,
+		/obj/item/reagent_containers/glass/bottle/rogue/emberwine,
+		/obj/item/reagent_containers/glass/bottle/claybottle/beer,
+	)
+	var/turf/rune_turf = get_turf(src)
+	for(var/i in 1 to 5)
+		var/vice_type = pick(smokes_and_powders)
+		var/bottle_type = pick(alcohol_bottles)
+		new vice_type(rune_turf)
+		new bottle_type(rune_turf)
+	visible_message(span_cult("Violet smoke spills from the rune, leaving Baotha's gifts in its wake."))
 
 /obj/structure/ritualcircle/baotha/proc/baothaconversion(mob/living/carbon/human/target)
 	if(!target || QDELETED(target) || target.loc != loc)
@@ -2388,7 +2471,7 @@
 			return
 
 	else if(Vamp)
-		if(Vamp.generation >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
+		if(target.get_vampire_generation() >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
 			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. An insult I shall never forget, for as long as I die."))
 			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
 			target.Stun(30)
@@ -2604,7 +2687,6 @@
 		else
 			marking_overlay.pixel_y -= 4
 	target.add_overlay(marking_overlay)
-	target.update_body_parts()
 	playsound(target, 'sound/health/fastbeat.ogg', 60)
 	addtimer(CALLBACK(src, PROC_REF(baothablessing_stage3), target), 40)
 

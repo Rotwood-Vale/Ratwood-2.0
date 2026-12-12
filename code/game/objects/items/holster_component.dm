@@ -9,12 +9,17 @@
 	/// Stores weapon
 	var/obj/item/rogueweapon/sheathed
 
+	/// stops drawing of blade while true
+	var/locked_sheath = FALSE 
+	/// no examine giving away blade sheathed
+	var/hidden_blade = FALSE 
+
 	var/sheathe_time = 0.1 SECONDS
 	var/sheathe_sound = 'sound/foley/equip/scabbard_holster.ogg'
 	var/use_icons = TRUE
 
 
-/datum/component/holster/Initialize(obj/item/rogueweapon/arg_validblade, list/arg_valid_blades, list/arg_invalid_blades, arg_sheathe_time)
+/datum/component/holster/Initialize(obj/item/rogueweapon/arg_validblade, list/arg_valid_blades, list/arg_invalid_blades, arg_sheathe_time, arg_locked_sheath, arg_hidden_blade)
 	if(!isitem(parent))
 		return COMPONENT_INCOMPATIBLE
 
@@ -26,6 +31,10 @@
 		invalid_blades = arg_invalid_blades.Copy()
 	if(arg_sheathe_time)
 		sheathe_time = arg_sheathe_time
+	if(arg_locked_sheath)
+		locked_sheath = arg_locked_sheath
+	if(arg_hidden_blade)
+		hidden_blade = arg_hidden_blade
 
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK_TURF, PROC_REF(search_turf))
 	RegisterSignal(parent, COMSIG_ATOM_ATTACK_HAND, PROC_REF(hand_check))
@@ -112,7 +121,7 @@
 	return
 
 /datum/component/holster/proc/puke_sword(mob/living/user)
-	if(!sheathed)
+	if(!sheathed || locked_sheath)
 		return FALSE
 	var/obj/item/I = parent
 	if(I.obj_broken)
@@ -148,12 +157,12 @@
 		is_in_slot = (I in (list(human.backl, human.backr, human.beltl, human.beltr) + human.get_inactive_held_item()))
 		if(!is_in_slot && isitem(I.loc) && (I.loc in user.GetAllContents()))
 			is_in_slot = TRUE // stored inside a container the user is carrying
-	if(sheathed && is_in_slot)
+	if(sheathed && is_in_slot && !locked_sheath)
 		puke_sword(user)
 		return COMPONENT_NO_ATTACK_HAND
 
 /datum/component/holster/proc/right_click(atom/source, mob/user)
-	if(sheathed)
+	if(sheathed && !locked_sheath)
 		puke_sword(user)
 
 /datum/component/holster/proc/attack_by(atom/source, obj/item/I, mob/user, params)
@@ -164,7 +173,7 @@
 
 
 /datum/component/holster/proc/examine_check(datum/source, mob/user, list/examine_list)
-	if(sheathed)
+	if(sheathed && !hidden_blade)
 		examine_list += span_notice("The sheath is occupied by [sheathed]. Left-click to pull it out.")
 
 

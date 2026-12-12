@@ -471,6 +471,7 @@ All foods are distributed among various categories. Use common sense.
 				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
+				SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src)
 				checkLiked(fraction, M)
 				if(bitecount >= bitesize)
 					qdel(src)

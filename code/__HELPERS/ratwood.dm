@@ -45,8 +45,7 @@
 			bp.aux_markings = markings[aux_zone].Copy()
 		else
 			bp.aux_markings = null
-	human.update_body()
-	human.update_body_parts()
+	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Turns a color string such as "#FFFFFF#00FFFF" into a list of ("#FFFFFF", #00FFFF)
 /proc/color_string_to_list(color_string)
@@ -77,6 +76,7 @@
 		return TRUE
 	if(flags_inv == NONE)
 		return TRUE
+	human.rendering_bodypart?.obscured_mask |= flags_inv
 	// this previously monumentally sucked and iterated over every item in a person's inventory every time their appearance needed to be checked, which was often.
 	// replaced it by checking what hide slots are obscured at any given point in a /mob/'s `obscured_flags` var, so we check that instead
 	return !(human.obscured_flags & flags_inv)
@@ -93,10 +93,13 @@
 
 	if(new_flags == obscured_flags)
 		return
+	var/changed_flags = obscured_flags ^ new_flags
 	obscured_flags = new_flags
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		H.update_body_parts()
+		for(var/obj/item/bodypart/BP as anything in H.bodyparts)
+			if(BP.obscured_mask & changed_flags)
+				BP.set_render_dirty()
 
 /// Tries to get the mob's displayed class title, and return it as a string.
 /// This should always return a string, even an empty one. CHECK ITS length()!

@@ -1176,7 +1176,7 @@
 	if(owner)
 		if(owner.ckey)
 			owner.log_message("started charging [name].", LOG_ATTACK)
-		owner.tempfixeye = TRUE
+		owner.set_tempfixeye(TRUE)
 		if(!owner.fixedeye)
 			owner.nodirchange = TRUE
 		owner.channeling_spell = src
@@ -1223,7 +1223,7 @@
 /// This does not mean we succeeded in charging the spell just that we did mouseUp/ended the do_after
 /datum/action/cooldown/spell/proc/on_end_charge(success, quiet = FALSE)
 	if(owner)
-		owner.tempfixeye = FALSE
+		owner.set_tempfixeye(FALSE)
 		if(!owner.fixedeye)
 			owner.nodirchange = FALSE
 	end_charging()

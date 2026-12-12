@@ -397,12 +397,12 @@
 	static_inventory += using
 	using.update_icon_state()
 
-	using = new /atom/movable/screen/eye_intent
-	using.icon = ui_style
-	using.icon_state = "eye"
-	using.screen_loc = rogueui_eye
-	using.hud = src
-	static_inventory += using
+	eye_intent = new /atom/movable/screen/eye_intent
+	eye_intent.icon = ui_style
+	eye_intent.screen_loc = rogueui_eye
+	eye_intent.hud = src
+	static_inventory += eye_intent
+	eye_intent.update_icon()
 
 	set_advclass()
 

@@ -189,6 +189,16 @@
 	armor_class = ARMOR_CLASS_HEAVY // Prevents slot-stoackage by those who aren't already specialzed in wearing plate armor.
 	max_integrity = ARMOR_INT_CHEST_PLATE_STEELLIGHT // To note, this is about 450 INT, or +150 over regular hauberk and -50 under regular plate.
 
+/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron/heavy
+	name = "iron plate-and-maille"
+	desc = "A maille-aketon of iron, snuggly fitted beneath a matching cuirass. Best paired with a gambeson and a mug of chilled \
+	ale, or - as is the case with most levymen and adventurers - last nite's rags."
+	slot_flags = ITEM_SLOT_ARMOR
+	icon_state = "icuirasshauberk"
+	item_state = "icuirasshauberk"
+	armor_class = ARMOR_CLASS_HEAVY
+	max_integrity = ARMOR_INT_CHEST_PLATE_IRONLIGHT // Roughly 325 INT. +150 over regular hauberk, and -50 under regular plate.
+
 /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/heavy/ancient/decrepit
 	name = "decrepit plate-and-maille"
 	desc = "Frayed bronze rings and rotting leather, woven together to form a sleeved maille-atekon; one that's been uncomfortably \
@@ -238,6 +248,14 @@
 				/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk = 1)
 	craftdiff = 0 //Straight-forward. Note that this is a copy of Draganfrukt's helmet-and-hat combination system, which also has the slight caveat..
 	req_table = TRUE //..of resetting the durability of both items, when crafted and uncrafted. This check helps to reduce a lot of potential cheese, but should be tweaked later.
+
+/datum/crafting_recipe/roguetown/survival/ironmailledhauberk
+	name = "layer a iron cuirass atop hauberk"
+	result = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron/heavy)
+	reqs = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron = 1,
+				/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron = 1)
+	craftdiff = 0
+	req_table = TRUE
 
 /datum/crafting_recipe/roguetown/survival/ancientmailledhauberk
 	name = "layer an ancient cuirass atop hauberk"
