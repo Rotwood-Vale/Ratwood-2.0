@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_kinesis.dmi'
 	name = "Gravity"
 	expose_caster_on_deflect = FALSE
-	desc = "Weighten space in a cross-shaped area, crushing the aimed body part of anyone inside and knocking them to the floor. Stronger opponents will resist and be off-balanced. Target can adapt to gravity for 15 seconds after being knocked down, making them stand firm against conseuctive hit."
+	desc = "Weighten space in a cross-shaped area, crushing the aimed body part of anyone inside and knocking them to the floor. Stronger opponents will resist and be off-balanced, unless they are already off-balanced. Target can adapt to gravity for 15 seconds after being knocked down, making them stand firm against conseuctive hit."
 	button_icon_state = "gravity"
 	sound = 'sound/magic/gravity.ogg'
 	spell_color = GLOW_COLOR_KINESIS
@@ -20,7 +20,7 @@
 
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
-	charge_time = CHARGETIME_MAJOR
+	charge_time = CHARGETIME_MINOR
 	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
@@ -94,7 +94,7 @@
 		if(adapted)
 			var/remaining = round((L.mob_timers[MT_GRAVITY_ADAPTATION] + GRAVITY_ADAPTATION_COOLDOWN - world.time) / 10)
 			L.balloon_alert_to_viewers("<font color='#7B68EE'>gravity adapted ([remaining]s)!</font>")
-		if(L.STASTR <= str_threshold)
+		if(L.STASTR <= str_threshold || L.IsOffBalanced())
 			if(arcyne_strike(owner, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
 				spell_name = "Gravity", damage_type = BRUTE, \
 				skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
