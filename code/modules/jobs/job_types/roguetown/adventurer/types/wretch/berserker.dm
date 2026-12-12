@@ -8,8 +8,8 @@
 	class_select_category = CLASS_CAT_WARRIOR
 	category_tags = list(CTAG_WRETCH)
 	traits_applied = list(TRAIT_STRONGBITE, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_NOPAINSTUN, TRAIT_BLOOD_RESISTANCE, TRAIT_RAGE)
-	maximum_possible_slots = 2 //Obligatory people-pleasing slot limitation. Master skills is scawwy. 
-	// Literally same stat spread as Atgervi Shaman
+	maximum_possible_slots = 2 //Obligatory people-pleasing slot limitation. Master skills is scawwy.
+	//+9 weighted total; subject to change, there is mixed feedback on Berserker's balance
 	subclass_stats = list(
 		STATKEY_STR = 3,
 		STATKEY_CON = 2,

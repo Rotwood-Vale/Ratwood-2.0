@@ -10,10 +10,10 @@
 
 	cmode_music = 'sound/music/cmode/antag/combat_disgraced.ogg' // New music since I had some unused oggs around anyway.
 	class_select_category = CLASS_CAT_WARRIOR
-	// Deserter are the knight-equivalence. They get a balanced, straightforward 11 weighted balance to endure and overcome.
+	//+11 weighted total
 	subclass_stats = list(
 		STATKEY_WIL = 3,
-		STATKEY_CON = 3,
+		STATKEY_CON = 2,
 		STATKEY_STR = 2,
 		STATKEY_PER = 2,
 	)
@@ -217,7 +217,7 @@
 		H.change_stat(STATKEY_PER, 2)
 		H.change_stat(STATKEY_CON, 2)
 		H.change_stat(STATKEY_SPD, -2) //We're crippling you little buddy
-		H.change_stat(STATKEY_LCK, -1) 
+		H.change_stat(STATKEY_LCK, -1)
 	if (H.mind)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/choose_riding_virtue_mount)
 
@@ -238,8 +238,9 @@
 	)
 
 	cmode_music = 'sound/music/cmode/antag/combat_cutpurse.ogg' // same as regular bandits
-	// Slightly more rounded. These can be nudged as needed.
+	//+11 weighted total
 	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_BOGWALKER)
+	maximum_possible_slots = -1 //Unslotcapped
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_WIL = 2,

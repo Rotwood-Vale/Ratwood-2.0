@@ -9,7 +9,7 @@
 	category_tags = list(CTAG_WRETCH)
 	maximum_possible_slots = 1 //Spellcaster in Luxarmour, with Master in swords. Zizo's top skeleton.
 	applies_post_equipment = TRUE
-	traits_applied = list(TRAIT_HEAVYARMOR, TRAIT_OVERTHERETIC)
+	traits_applied = list(TRAIT_HEAVYARMOR, TRAIT_ARCYNE, TRAIT_OVERTHERETIC)
 	subclass_stats = list(
 		STATKEY_STR = 3,
 		STATKEY_INT = 2,
@@ -59,7 +59,6 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
 	if(H.mind)
-		ADD_TRAIT(H, TRAIT_ARCYNE, TRAIT_GENERIC)
 		H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 1, "utilities" = 2, "locked_aspects" = list(/datum/magic_aspect/artifice)))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/suicidebomb/lesser)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic) //Voluntary conversion.
@@ -132,7 +131,7 @@
 		if("Devotio - (arming sword)")
 			r_hand = /obj/item/rogueweapon/sword/arming/zizo
 			l_hand = /obj/item/rogueweapon/shield/tower/metal/zizo
-			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)	
+			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
 
 /datum/outfit/job/roguetown/wretch/ancientchampion/choose_loadout(mob/living/carbon/human/H)
 	if(H.mind)
@@ -147,7 +146,7 @@
 				H.change_stat("willpower", 1)
 				H.change_stat("speed", 1)
 				H.change_stat("fortune", 1)
-			if("The Path of Magic (More Spells)") //Silence & Raise Deadite, plus choice between Bolt of Lightning and Ensnare.
+			if("The Path of Magic (More Spells)")
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/silence)
 				H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 1, "minor" = 1, "utilities" = 3, "locked_aspects" = list(/datum/magic_aspect/artifice)))
 
