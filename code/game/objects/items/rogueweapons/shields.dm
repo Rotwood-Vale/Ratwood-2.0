@@ -27,9 +27,13 @@
 	associated_skill = /datum/skill/combat/shields		//Trained via blocking or attacking dummys with; makes better at parrying w/ shields.
 	wdefense = 10										//should be pretty baller
 	var/coverage = 50
+	/// The icon state name of the heraldry that's currently applied to this shield
 	var/heraldry_state = null
+	/// The icon state name selected in the heraldry UI before it's applied
 	var/heraldry_preview = null
+	/// Horizontal pixel shift applied to flat heraldry for masking
 	var/heraldry_x_offset = 0
+	/// Vertical pixel shift applied to flat heraldry for masking
 	var/heraldry_y_offset = 0
 	parrysound = list('sound/combat/parry/shield/towershield (1).ogg','sound/combat/parry/shield/towershield (2).ogg','sound/combat/parry/shield/towershield (3).ogg')
 	parrysound = list('sound/combat/parry/shield/towershield (1).ogg','sound/combat/parry/shield/towershield (2).ogg','sound/combat/parry/shield/towershield (3).ogg')
@@ -133,10 +137,10 @@
 	var/static/list/cached_by_type = list()
 	if(!cached_by_type[icon_state])
 		var/list/options = list()
-		var/icon/J = new('icons/roguetown/weapons/legacy_shield_heraldry.dmi')
-		for(var/s in J.IconStates())
-			if(findtext(s, "[icon_state]_") == 1)
-				options += copytext(s, length("[icon_state]_") + 1)
+		var/icon/heraldry_icon = new('icons/roguetown/weapons/legacy_shield_heraldry.dmi')
+		for(var/heraldry_state_name in heraldry_icon.IconStates())
+			if(findtext(heraldry_state_name, "[icon_state]_") == 1)
+				options += copytext(heraldry_state_name, length("[icon_state]_") + 1)
 		cached_by_type[icon_state] = sortList(options)
 	return cached_by_type[icon_state]
 
@@ -152,14 +156,15 @@
 		cached_flat = sortList(cached_flat)
 	return cached_flat
 
-/* Mask a heraldry icon to only show within the paintable area of the shields. To create these masks, I copied the existing shield sprites and then applied a 7-color bright greyscale palette, mapping darkest to brightest in this order:
-- #B8B8B8, #C2C2C2, #CCCCCC, #D6D6D6, #E2E2E2, #EFEFEF, #FFFFFF
-- For kite shield I specifically applied dark edges to the side to create the illusion of edge
-- This was done with Aseprite's Replace Color tool. Wooden Shield has 7 colors, Kite & Heater had 8, and Iron had something like 15. I compressed the rest's range.
-- Iron Shield had like 7 colors that were just a tiny variation with one pixel it felt like - so I just compressed literally all of them into E2E2E2 with no actual loss of fidelity. 
-- If you want edge, boss, rims etc. to be dynamically excluded just paint them transparent.
-- This applies a shading and 3D depth to a flat heraldry, and allows us to in the future uses heraldry across multiple shields. For now, since I have no art skills I cannot retroactively convert the existing per shield heraldry to a flat heraldry that is then, applied dynamically on top.
-- But once artist catch up to my work this will enables us to share 1 heraldry across 4 or more shields with very simple work.
+/** 
+* Mask a heraldry icon to only show within the paintable area of the shields. To create these masks, I copied the existing shield sprites and then applied a 7-color bright greyscale palette, mapping darkest to brightest in this order:
+* #B8B8B8, #C2C2C2, #CCCCCC, #D6D6D6, #E2E2E2, #EFEFEF, #FFFFFF
+* For kite shield I specifically applied dark edges to the side to create the illusion of edge
+* This was done with Aseprite's Replace Color tool. Wooden Shield has 7 colors, Kite & Heater had 8, and Iron had something like 15. I compressed the rest's range.
+* Iron Shield had like 7 colors that were just a tiny variation with one pixel it felt like - so I just compressed literally all of them into E2E2E2 with no actual loss of fidelity. 
+* If you want edge, boss, rims etc. to be dynamically excluded just paint them transparent.
+* This applies a shading and 3D depth to a flat heraldry, and allows us to in the future uses heraldry across multiple shields. For now, since I have no art skills I cannot retroactively convert the existing per shield heraldry to a flat heraldry that is then, applied dynamically on top.
+* But once artist catch up to my work this will enables us to share 1 heraldry across 4 or more shields with very simple work.
 */
 /obj/item/rogueweapon/shield/proc/mask_heraldry_to_shield(heraldry_state_name)
 	var/icon/heraldry
@@ -191,9 +196,9 @@
 	heraldry_preview = null
 	if(full_state)
 		var/icon/masked = mask_heraldry_to_shield(full_state)
-		var/mutable_appearance/M = mutable_appearance(masked)
-		M.appearance_flags = NO_CLIENT_COLOR
-		add_overlay(M)
+		var/mutable_appearance/heraldry_overlay = mutable_appearance(masked)
+		heraldry_overlay.appearance_flags = NO_CLIENT_COLOR
+		add_overlay(heraldry_overlay)
 	update_icon()
 
 /obj/item/rogueweapon/shield/proc/open_heraldry_ui(mob/user)

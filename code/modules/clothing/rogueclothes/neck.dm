@@ -285,8 +285,6 @@
 			ResetAdjust(user)
 		if(ishuman(user))
 			var/mob/living/carbon/H = user
-			H.update_inv_neck()
-			H.update_inv_head()
 
 /obj/item/clothing/neck/roguetown/gorget/aventail/iron
 	name = "iron aventail"
