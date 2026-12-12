@@ -125,7 +125,7 @@
 		if(!ismob(A))
 			A.fire_act()
 	var/mob/living/carbon/human/caster = owner
-	var/target_zone = caster?.zone_selected || pick(BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+	var/target_zone = caster?.zone_selected || BODY_ZONE_CHEST
 	for(var/mob/living/L in T.contents)
 		if(L.anti_magic_check())
 			L.visible_message(span_warning("The lightning fades away around [L]!"))
@@ -152,13 +152,13 @@
 			continue
 		new /obj/effect/temp_visual/telegraph/pillar/fadein(T, ts_telegraph)
 	playsound(centerpoint, 'sound/magic/charging.ogg', 80, TRUE)
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(thunderstrike_erupt), centerpoint, owner, ts_radius, ts_damage, src), ts_telegraph)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(thunderstrike_erupt), centerpoint, owner, ts_radius, ts_damage, src, "Thunderstrike", owner.zone_selected), ts_telegraph)
 
-/proc/thunderstrike_erupt(turf/centerpoint, mob/living/carbon/human/caster, radius = 2, damage = 50, datum/action/cooldown/spell/guard_source, spell_name = "Thunderstrike")
+/proc/thunderstrike_erupt(turf/centerpoint, mob/living/carbon/human/caster, radius = 2, damage = 50, datum/action/cooldown/spell/guard_source, spell_name = "Thunderstrike", aim_zone)
 	if(!centerpoint)
 		return
 	playsound(centerpoint, 'sound/magic/lightning.ogg', 100, TRUE, 8)
-	var/static/list/random_zones = list(BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+	var/hit_zone = aim_zone || BODY_ZONE_CHEST
 	for(var/turf/T in range(radius, centerpoint))
 		if(!(T in get_hear(radius, centerpoint)))
 			continue
@@ -176,7 +176,7 @@
 				L.visible_message(span_warning("[L] weathers the lightning strike!"))
 				continue
 			if(istype(caster) && !QDELETED(caster) && ishuman(L))
-				if(arcyne_strike(caster, L, null, damage, pick(random_zones), \
+				if(arcyne_strike(caster, L, null, damage, hit_zone, \
 					BCLASS_BURN, spell_name = spell_name, \
 					damage_type = BURN, \
 					skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)

@@ -23,7 +23,7 @@
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
 	charge_sound = 'sound/magic/charging.ogg'
-	cooldown_time = 30 SECONDS
+	cooldown_time = 24 SECONDS
 
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 2
@@ -52,7 +52,7 @@
 		to_chat(H, span_warning("Invalid target!"))
 		return FALSE
 
-	dest = arcyne_find_max_blink_dest(H, dest, max_range)
+	dest = arcyne_find_max_blink_dest(H, dest, max_range, TRUE)
 	if(!dest)
 		to_chat(H, span_warning("I can't surge there!"))
 		return FALSE

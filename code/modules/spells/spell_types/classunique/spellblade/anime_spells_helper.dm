@@ -245,7 +245,7 @@ Returns null on success, or an error string. */
 
 /* Walks toward target up to max_range tiles, returning the farthest valid turf.
 Used by Caedo to clamp distance instead of failing when out of range. */
-/proc/arcyne_find_max_blink_dest(mob/user, turf/target, max_range)
+/proc/arcyne_find_max_blink_dest(mob/user, turf/target, max_range, skip_invalid_landings = FALSE)
 	var/turf/start = get_turf(user)
 	if(!start || !target)
 		return null
@@ -258,11 +258,13 @@ Used by Caedo to clamp distance instead of failing when out of range. */
 		steps++
 		if(steps > max_range)
 			break
-		var/err = arcyne_validate_blink_dest(T, user)
-		if(err)
-			break
 		var/path_err = arcyne_validate_blink_path(start, T)
 		if(path_err)
+			break
+		var/err = arcyne_validate_blink_dest(T, user)
+		if(err)
+			if(skip_invalid_landings)
+				continue
 			break
 		best = T
 	return best
