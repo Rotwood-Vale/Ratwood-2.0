@@ -22,6 +22,7 @@
 	round_contrib_points = 2
 	social_rank = SOCIAL_RANK_NOBLE
 	quirk_restrictions = list(/datum/quirk/hunted)
+	virtue_restrictions = list(/datum/virtue/thinblood)
 	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 	job_subclasses = list(
 		/datum/advclass/puritan/inspector,
@@ -49,7 +50,7 @@
 
 /mob/living/carbon/human/proc/faith_test()
 	set name = "Test Faith"
-	set category = "Interrogation"
+	set category = "RoleUnique.Interrogation"
 	var/obj/item/grabbing/I = get_active_held_item()
 	var/mob/living/carbon/human/H
 	var/obj/item/S = get_inactive_held_item()
@@ -115,7 +116,7 @@
 
 /mob/living/carbon/human/proc/torture_victim()
 	set name = "Reveal Allegiance"
-	set category = "Interrogation"
+	set category = "RoleUnique.Interrogation"
 	var/obj/item/grabbing/I = get_active_held_item()
 	var/mob/living/carbon/human/H
 	var/obj/item/S = get_inactive_held_item()

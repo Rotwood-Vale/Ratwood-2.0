@@ -37,7 +37,7 @@
 	job_bitflag = BITFLAG_ROYALTY
 
 /datum/outfit/job/roguetown/hand/pre_equip(mob/living/carbon/human/H)
-	H.verbs |= /datum/job/roguetown/hand/proc/remember_agents
+	add_verb(H, /datum/job/roguetown/hand/proc/remember_agents)
 
 /datum/job/roguetown/hand/after_spawn(mob/living/L, mob/M, latejoin = TRUE)
 	. = ..()
@@ -227,7 +227,7 @@
 
 /datum/job/roguetown/hand/proc/remember_agents()
 	set name = "Remember Agents"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 
 	to_chat(usr, span_boldnotice("I have these agents present:"))
 	for(var/name in GLOB.court_agents)
@@ -254,7 +254,7 @@
 	backr = /obj/item/storage/backpack/rogue/satchel/short
 	belt = /obj/item/storage/belt/rogue/leather/plaquegold
 	r_hand = /obj/item/rogueweapon/sword/rapier/hand
-	beltr = /obj/item/rogueweapon/scabbard/sheath/courtphysician/hand
+	beltr = /obj/item/rogueweapon/scabbard/sword/royal/courtphysician/hand
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/dtace
 	head = /obj/item/clothing/head/roguetown/chaperon/noble/hand
 	pants = /obj/item/clothing/under/roguetown/tights/black

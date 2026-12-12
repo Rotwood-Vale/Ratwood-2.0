@@ -150,7 +150,7 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 
-		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(H, /datum/skill/craft/blacksmithing) >= SKILL_EXP_EXPERT)
+		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(/datum/skill/craft/blacksmithing) >= SKILL_LEVEL_EXPERT)
 			is_smart = TRUE	//Most of this is determining integrity of objects + seeing multiple layers.
 		if(((H?.STAINT - 10) + round((H?.STAPER - 10) / 2) + H.get_skill_level(/datum/skill/misc/reading)) < 0 && !is_smart)
 			is_stupid = TRUE
@@ -716,6 +716,8 @@
 			for(var/obj/item/stuck_thing as anything in part.embedded_objects)
 				if(stuck_thing.w_class >= WEIGHT_CLASS_SMALL)
 					. += span_bloody("<b>[m3] \a [stuck_thing] stuck in [m2] [part.name]!</b>")
+		if(!part.is_organic_limb() && get_location_accessible(src, part.body_zone))
+			. += span_info("[m3] \a [part.name].")
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user

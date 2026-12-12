@@ -8,7 +8,7 @@
 #ifdef TESTSERVER
 
 /client/verb/textperp()
-	set category = "PAPER"
+	set category = "IC.Paper"
 	set name = "textper+"
 	set desc = ""
 
@@ -25,7 +25,7 @@
 			P.read(mob)
 
 /client/verb/textperm()
-	set category = "PAPER"
+	set category = "IC.Paper"
 	set name = "textper-"
 	set desc = ""
 
@@ -225,6 +225,7 @@
 /obj/item/paper/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
+		writer_action_seq = 0
 		ui = new(user, src, "PaperWriterPanel", "Letter Editor")
 		ui.set_autoupdate(FALSE)
 		ui.open()
@@ -272,7 +273,7 @@
 			// action instead of a separate update_draft + sign (avoids the race under
 			// server time dilation where the debounce timer fires in between).
 			if(!isnull(params["draft"]))
-				writer_draft = copytext(params["draft"], 1, maxlen + 1)
+				writer_draft = html_encode(copytext(params["draft"], 1, maxlen + 1))
 			if(!isnull(params["font"]))
 				writer_font = sanitize_writer_font(params["font"])
 			append_writer_chunk(user, TRUE)

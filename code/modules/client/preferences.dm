@@ -202,7 +202,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/lowest = 1
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice)
+		if(vice && vice.fits_preferences(src))
 			points += vice.point_value
 			lowest = min(lowest, vice.point_value)
 	return max(points - lowest, 0)
@@ -265,6 +265,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/ignoring = list()
 
 	var/clientfps = 100//0 is sync
+
+	var/list/emote_favourites = list()
 
 	var/parallax
 
@@ -2896,7 +2898,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
 		// Set gender to MALE as a neutral default. Gnoll pronouns override the displayed pronoun
-		character.gender = MALE
+		character.set_gender(MALE)
 		if(gnoll_prefs?.gnoll_pronouns)
 			character.pronouns = gnoll_prefs.gnoll_pronouns
 		var/gnoll_name = gnoll_prefs?.ensure_gnoll_name() || "Gnoll"
@@ -2925,6 +2927,13 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			qdel(O)
 		character.regenerate_limb(BODY_ZONE_R_ARM)
 		character.regenerate_limb(BODY_ZONE_L_ARM)
+		if(!character.get_taur_tail())
+			for(var/leg_zone in list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
+				O = character.get_bodypart(leg_zone)
+				if(O)
+					O.drop_limb(TRUE)
+					qdel(O)
+				character.regenerate_limb(leg_zone)
 
 	var/datum/species/chosen_species
 	chosen_species = pref_species.type
@@ -2939,7 +2948,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	character.age = age
 	character.dna.features = features.Copy()
-	character.gender = gender
+	character.set_gender(gender)
 	character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
 	character.dna.update_body_size()
 
@@ -2992,8 +3001,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			organ_eyes.eye_color = eye_color
 	character.hair_color = hair_color
 	character.facial_hair_color = facial_hair_color
-	character.skin_tone = skin_tone
-	character.mutant_skin = mutant_skin
+	character.set_skin_tone(skin_tone)
+	character.set_mutant_skin(mutant_skin)
 	character.hairstyle = hairstyle
 	character.facial_hairstyle = facial_hairstyle
 	character.detail = detail
@@ -3102,9 +3111,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		preview_penis?.set_massive(wants_massive_pintle())
 
 	if(icon_updates)
-		character.update_body()
-		character.update_hair()
-		character.update_body_parts(redraw = TRUE)
+		character.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	if (character.char_accent in GLOB.character_accents)
 		character.char_accent = char_accent

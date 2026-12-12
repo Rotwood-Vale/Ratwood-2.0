@@ -146,4 +146,4 @@
 			if(B)
 				B.drop_limb()
 				qdel(B)
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

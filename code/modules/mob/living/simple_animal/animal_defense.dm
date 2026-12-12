@@ -46,6 +46,7 @@
 	else
 		var/hitlim = simple_limb_hit(user.zone_selected)
 		I.funny_attack_effects(src, user)
+		got_attacked_effects(I, user)
 		if(I.force_dynamic)
 			var/newforce = get_complex_damage(I, user)
 			var/haha = user.used_intent.blade_class
@@ -150,6 +151,7 @@
 				return
 			M.do_attack_animation(src, M.used_intent.animname)
 			playsound(loc, attacked_sound, 25, TRUE, -1)
+			got_attacked_effects(null, M)
 			var/damage = M.get_punch_dmg()
 			next_attack_msg.Cut()
 			var/hitlim = simple_limb_hit(M.zone_selected)
@@ -242,6 +244,7 @@
 			to_chat(M, span_warning("I don't want to hurt [src]!"))
 			return
 		M.do_attack_animation(src, M.used_intent.animname)
+		got_attacked_effects(null, M)
 		playsound(loc, attacked_sound, 25, TRUE, -1)
 		var/damage = M.get_punch_dmg()
 		next_attack_msg.Cut()
@@ -271,6 +274,7 @@
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
 		attack_threshold_check(damage, hitlim, M.melee_damage_type, armor)
 		simple_woundcritroll(M.a_intent.blade_class, damage, M, hitlim)
+		got_attacked_effects(null, M)
 		visible_message(span_danger("\The [M] [pick(M.a_intent.attack_verb)] [src]![next_attack_msg.Join()]"), \
 					span_danger("\The [M] [pick(M.a_intent.attack_verb)] me![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 		next_attack_msg.Cut()
@@ -300,6 +304,7 @@
 	var/armor = run_armor_check(null, "stab", armor_penetration = 0, damage = damage)
 	if(armor > 0)
 		user.next_attack_msg += VISMSG_ARMOR_BLOCKED
+	got_attacked_effects(null, user)
 	if(src.apply_damage(damage, BRUTE, hitlim, armor))
 		if(istype(user, /mob/living/carbon/human/species/werewolf))
 			visible_message(span_danger("The werewolf bites into [src] and thrashes!"))
@@ -328,6 +333,7 @@
 		return FALSE
 	else
 		user.do_attack_animation(target, ATTACK_EFFECT_DISARM)
+		target.got_attacked_effects(null, user)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 
 		var/shove_dir = get_dir(user.loc, target.loc)

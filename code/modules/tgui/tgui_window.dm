@@ -380,14 +380,16 @@
 			client << link(href_list["url"])
 		if("cacheReloaded")
 			reinitialize()
-		// if("chat/resend")
-		// 	SSchat.handle_resend(client, payload)
+		if("chat/resend")
+			SSchat.handle_resend(client, payload)
 		if("oversizedPayloadRequest")
 			var/payload_id = payload["id"]
 			var/chunk_count = payload["chunkCount"]
 			var/permit_payload = chunk_count <= TGUI_MAX_CHUNKS
 			if(permit_payload)
 				create_oversized_payload(payload_id, payload["type"], chunk_count)
+			else
+				to_chat(client, span_warning("That was too long to send. Shorten it and try again."))
 			send_message("oversizePayloadResponse", list("allow" = permit_payload, "id" = payload_id))
 		if("payloadChunk")
 			var/payload_id = payload["id"]

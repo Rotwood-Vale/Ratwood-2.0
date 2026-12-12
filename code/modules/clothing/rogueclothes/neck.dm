@@ -245,6 +245,57 @@
 	smeltresult = /obj/item/ingot/iron
 	max_integrity = ARMOR_INT_SIDE_IRON
 
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full
+	name = "full iron chain coif"
+	icon_state = "ifullchaincoif"
+	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT
+	resistance_flags = FIRE_PROOF
+	body_parts_covered = NECK|MOUTH|NOSE|HAIR|EARS|HEAD
+	adjustable = CAN_CADJUST
+	smeltresult = /obj/item/ingot/iron
+
+/obj/item/clothing/neck/roguetown/chaincoif/iron/ComponentInitialize()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
+
+/obj/item/clothing/neck/roguetown/chaincoif/iron/AdjustClothes(mob/living/carbon/user)
+	if(loc != user)
+		return
+	if(adjustable == CAN_CADJUST)
+		adjustable = CADJUSTED
+		if(toggle_icon_state)
+			icon_state = "ichaincoif"
+		flags_inv = HIDEEARS|HIDEHAIR
+		body_parts_covered = NECK|HAIR|EARS|HEAD
+		body_parts_covered_dynamic = body_parts_covered
+	else if(adjustable == CADJUSTED)
+		adjustable = CADJUSTED_MORE
+		if(toggle_icon_state)
+			icon_state = "ichaincoif_t"
+		flags_inv = null
+		body_parts_covered = NECK
+		body_parts_covered_dynamic = body_parts_covered
+	else if(adjustable == CADJUSTED_MORE)
+		ResetAdjust(user)
+
+	if(!istype(user))
+		return
+	user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/obj/item/clothing/neck/roguetown/gorget/aventail/iron
+	name = "iron aventail"
+	desc = "A thick garment of iron maille and padding, traditionally attached to bascinets. It's burdensome on the shoulders of those who aren't properly \
+	trained to wear knightly garments."
+	icon_state = "iaventailbase"
+	body_parts_covered = NECK|MOUTH
+	slot_flags = ITEM_SLOT_NECK
+	max_integrity = ARMOR_INT_SIDE_IRON + ARMOR_INT_SIDE_COVERAGE_BONUS
+	flags_inv = HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
+	armor_class = ARMOR_CLASS_MEDIUM
+
+/obj/item/clothing/neck/roguetown/gorget/aventail/iron/ComponentInitialize()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_MAGEDEXTERITY)
+
 /obj/item/clothing/neck/roguetown/chaincoif/bronze
 	name = "bronze chain coif"
 	desc = "A maille-hood, fashioned from interlinked bronze rings. As preached by the Pantheon, these maille-hoods were originally made in mimicry of what was worn by the earliest priests."
@@ -499,7 +550,7 @@
 /obj/item/clothing/neck/roguetown/fencerguard/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -728,8 +779,14 @@
 
 /obj/item/clothing/neck/roguetown/psicross/silver/equipped(mob/user, slot)
 	. = ..()
-	if(isliving(user) && (slot_flags & slotdefine2slotbit(slot))) //worn in a slot this cross actually goes in
-		ADD_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	if(src in H.held_items)
+		return
+	if(H.l_store == src || H.r_store == src)
+		return
+	ADD_TRAIT(H, TRAIT_WORN_SILVER_PSICROSS, REF(src))
 
 /obj/item/clothing/neck/roguetown/psicross/silver/dropped(mob/user)
 	. = ..()

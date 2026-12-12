@@ -940,10 +940,20 @@
 	name = "eye intent"
 	icon = 'icons/mob/roguehud.dmi'
 	icon_state = "eye"
+	var/iris_color
+	var/atom/movable/screen/hud_component/layer/iris
+
+/atom/movable/screen/eye_intent/New()
+	. = ..()
+	iris = create_hud_component_layer(layer_offset = 0.01)
+
+/atom/movable/screen/eye_intent/Destroy()
+	QDEL_NULL(iris)
+	return ..()
 
 /atom/movable/screen/eye_intent/handle_click(location,control,params)
 	var/list/modifiers = params2list(params)
-	var/_y = text2num(params2list(params)["icon-y"])
+	var/_y = text2num(modifiers["icon-y"])
 
 	hud.mymob.playsound_local(hud.mymob, 'sound/misc/click.ogg', 100)
 	if(isliving(hud?.mymob))
@@ -973,38 +983,25 @@
 			var/mob/living/L = hud.mymob
 			L.look_around()
 
-/atom/movable/screen/eye_intent/update_icon_state()
-	. = ..()
-	var/mob/living/L = hud.mymob
-	if(!istype(L))
-		icon_state = "eye"
+/atom/movable/screen/eye_intent/update_icon()
+	var/mob/living/L = hud?.mymob
+	var/new_state = "eye"
+	if(istype(L))
+		if(L.eyesclosed)
+			new_state = "eye_closed"
+		else if(L.tempfixeye)
+			new_state = "eye_target"
+		else if(L.fixedeye)
+			new_state = "eye_fixed"
+	var/mob/living/carbon/human/human = L
+	var/new_color = ishuman(human) ? human.get_eye_color() : null
+	if(new_state == icon_state && new_color == iris_color)
 		return
-	if(L.eyesclosed)
-		icon_state = "eye_closed"
-	else if(L.tempfixeye)
-		icon_state = "eye_target"
-	else if(L.fixedeye)
-		icon_state = "eye_fixed"
-	else
-		icon_state = "eye"
-
-/atom/movable/screen/eye_intent/update_overlays()
-	. = ..()
-	var/mob/living/carbon/human/human = hud.mymob
-	if(!istype(human))
-		return
-	var/mutable_appearance/iris = mutable_appearance(src.icon, "oeye")
-	switch(icon_state)
-		if("eye_closed")
-			iris.icon_state = "oeye_closed"
-		if("eye_target")
-			iris.icon_state = "oeye_target"
-		if("eye_fixed")
-			iris.icon_state = "oeye_fixed"
-		else
-			iris.icon_state = "oeye"
-	iris.color = human.get_eye_color()
-	. += iris
+	icon_state = new_state
+	iris_color = new_color
+	iris.icon = icon
+	iris.icon_state = iris_color ? "o[icon_state]" : null
+	iris.color = iris_color
 
 /atom/movable/screen/eye_intent/proc/toggle(mob/user)
 	if(isobserver(user))
@@ -1527,7 +1524,7 @@
 			var/obj/item/bodypart/BP = X
 			if(BP.body_zone in missing_bodyparts_zones)
 				continue
-			var/damage = min(BP.burn_dam + BP.brute_dam, BP.max_damage)
+			var/damage = BP.is_organic_limb() ? min(BP.burn_dam + BP.brute_dam, BP.max_damage) : 0 // prosthetic damage only shows on self examine
 			var/comparison = BP.max_damage ? (damage / BP.max_damage) : 0
 			var/wound_alpha = clamp(round((comparison * 255) * 2), 0, 255)
 			var/has_bleed = BP.get_hud_bleed_rate() > 0
@@ -2371,6 +2368,11 @@
 	var/atom/movable/screen/readtext/textright
 	var/atom/movable/screen/readtext/textleft
 	var/reading
+
+/atom/movable/screen/read/Destroy()
+	textright = null
+	textleft = null
+	return ..()
 
 /atom/movable/screen/read/handle_click(location, control, params)
 	. = ..()

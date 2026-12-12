@@ -5,7 +5,7 @@
 	faction = "Station"
 	total_positions = 1 // THE ONE.
 	spawn_positions = 1
-	allowed_races = RACES_NO_CONSTRUCT
+	allowed_races = ALL_BUT_BLOODLESS
 	allowed_patrons = list(/datum/patron/old_god) //Requires the character to be a practicing Psydonite.
 	tutorial = "Once, you were alone in this monastery; a chapel of stone, protecting a shard of Psydon's divinity. Now, you've a whole sect to shepherd - and their propensity for violence oft-clashes with your own vows of pacifism. Temper the floch with your wisdom, siphon away their wounds with your blessings, and guide the wayard towards absolution."
 	selection_color = JCOLOR_INQUISITION
@@ -35,6 +35,7 @@
 		TRAIT_SELF_AWARE, //Shows full damage numbers on self-diagnosis, for QOL.
 		TRAIT_MEDICINE_EXPERT,
 	)
+	virtue_restrictions = list(/datum/virtue/thinblood)
 	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 
 	advclass_cat_rolls = list(CTAG_ABSOLVER = 2)

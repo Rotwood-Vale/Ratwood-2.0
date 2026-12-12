@@ -13,12 +13,12 @@
 	if(!entry || payload["channel"] == OOC_CHANNEL || payload["channel"] == ME_CHANNEL || payload["channel"] == LOOC_CHANNEL)
 		return pick(hurt_phrases)
 	/// Random trimming for larger sentences
-	if(length(entry) > 50)
+	if(length_char(entry) > 50)
 		entry = trim(entry, rand(40, 50))
 	else
 		/// Otherwise limit trim to just last letter
-		if(length(entry) > 1)
-			entry = trim(entry, length(entry))
+		if(length_char(entry) > 1)
+			entry = trim(entry, length_char(entry))
 	return entry + "-" + pick(hurt_phrases)
 
 /**

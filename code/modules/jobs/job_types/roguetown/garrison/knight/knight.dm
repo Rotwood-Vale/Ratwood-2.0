@@ -69,11 +69,11 @@
 
 /datum/outfit/job/roguetown/knight/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/take_squire
+	add_verb(H, /mob/living/carbon/human/proc/take_squire)
 
 /mob/living/carbon/human/proc/take_squire()
 	set name = "Take Squire"
-	set category = "Noble"
+	set category = "RoleUnique.Noble"
 
 	if(stat)
 		return
@@ -109,7 +109,7 @@
 				var/datum/status_effect/buff/squire_prox/new_squire = guy.apply_status_effect(/datum/status_effect/buff/squire_prox)
 				new_squire.knight = src
 				new_knight.squire = guy
-				src.verbs -= /mob/living/carbon/human/proc/take_squire//You get one chance at actually retaining this guy. Sorry, buddy.
+				remove_verb(src, /mob/living/carbon/human/proc/take_squire)//You get one chance at actually retaining this guy. Sorry, buddy.
 
 /*
 Firstly, the squire's buffs and boons or whatever.

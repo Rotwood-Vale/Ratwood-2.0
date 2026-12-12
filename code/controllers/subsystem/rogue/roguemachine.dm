@@ -74,7 +74,7 @@ PROCESSING_SUBSYSTEM_DEF(roguemachine)
 
 #ifdef TESTING
 /mob/living/verb/maxzcdec()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "IsInRoguetown"
 	set desc = ""
 	if(is_in_roguetown(src))

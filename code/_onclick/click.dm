@@ -828,8 +828,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /atom/proc/AltClickNoInteract(mob/user, atom/A)
 	var/turf/T = get_turf(A)
 	if(T && user.TurfAdjacent(T))
-		user.listed_turf = T
-		user.client.statpanel = T.name
+		user.client.open_listed_turf(T)
 
 /mob/proc/TurfAdjacent(turf/T)
 	return T.Adjacent(src)
@@ -864,8 +863,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 //	SEND_SIGNAL(src, COMSIG_CLICK_ALT, user)
 	var/turf/T = get_turf(src)
 	if(T && (isturf(loc) || isturf(src)) && user.TurfAdjacent(T))
-		user.listed_turf = T
-		user.client.statpanel = T.name
+		user.client.open_listed_turf(T)
 
 /mob/proc/CtrlRightClickOn(atom/A, params)
 	if(A.CtrlRightClick(src))
@@ -1049,14 +1047,12 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 		targetting = target
 		if(!fixedeye) //If fixedeye isn't already enabled, we need to set this var
 			nodirchange = TRUE
-		tempfixeye = TRUE //Change icon to 'target' red eye
+		set_tempfixeye(TRUE) //Change icon to 'target' red eye
 		targeti = image('icons/mouseover.dmi', targetting.loc, "target", ABOVE_HUD_LAYER+0.1)
 		var/icon/I = icon(icon, icon_state, dir)
 		targeti.pixel_y = I.Height() - world.icon_size - 4
 		targeti.pixel_x = -1
 		src.client.images |= targeti
-		// for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-		// 	eyet.update_icon(src) //Update eye icon
 	else
 		UntargetMob()
 
@@ -1069,13 +1065,10 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 
 /mob/proc/UntargetMob()
 	targetting = null
-	tempfixeye = FALSE
+	set_tempfixeye(FALSE)
 	if(!fixedeye)
 		nodirchange = FALSE
 	src.client.images -= targeti
-	//clear hud icon
-	// for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-	// 	eyet.update_icon(src)
 
 /mob/proc/ShiftRightClickOn(atom/A, params)
 //	pointed(A, params)
@@ -1116,9 +1109,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	targetting = swingtarget
 	if(!fixedeye)
 		nodirchange = TRUE
-	tempfixeye = TRUE
-	// for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-	// 	eyet.update_icon(src) //Update eye icon
+	set_tempfixeye(TRUE)
 
 /// A special proc to fire rmb_intents *before* checking click cooldown, since some intents (guard) should be used regardless of CD.
 /mob/proc/try_special_attack(atom/A, list/modifiers)

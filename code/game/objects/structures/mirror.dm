@@ -40,7 +40,7 @@
 			to_chat(H, span_smallgreen("I look great!"))
 		if(HAS_TRAIT(user, TRAIT_UNSETTLING))
 			H.add_stress(/datum/stressevent/uncanny)
-			to_chat(H, span_warning("[H] admires [H.p_their()] reflection in [src]."), span_warning("I look like a monster..."))
+			H.visible_message(span_warning("[H] admires [H.p_their()] reflection in [src]."), span_warning("I look like a monster..."))
 			// Apply Xylix buff when examining someone with the beautiful trait
 		if(HAS_TRAIT(H, TRAIT_XYLIX) && !H.has_status_effect(/datum/status_effect/buff/xylix_joy))
 			H.apply_status_effect(/datum/status_effect/buff/xylix_joy)
@@ -166,7 +166,7 @@
 					return
 
 				if(new_s_tone)
-					H.skin_tone = new_s_tone
+					H.set_skin_tone(new_s_tone)
 					H.dna.update_ui_block(DNA_SKIN_TONE_BLOCK)
 
 			if(MUTCOLORS in H.dna.species.species_traits)
@@ -177,14 +177,12 @@
 					var/temp_hsv = RGBtoHSV(new_mutantcolor)
 
 					if(ReadHSV(temp_hsv)[3] >= ReadHSV("#7F7F7F")[3]) // mutantcolors must be bright
-						H.dna.features["mcolor"] = sanitize_hexcolor(new_mutantcolor)
+						H.set_mutant_color(sanitize_hexcolor(new_mutantcolor))
 
 					else
 						to_chat(H, span_notice("Invalid color. Your color is not bright enough."))
 
-			H.update_body()
-			H.update_hair()
-			H.update_body_parts()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 		if("hair")
 			var/hairchoice = alert(H, "Hairstyle or hair color?", "Change Hair", "Style", "Color")
@@ -205,7 +203,7 @@
 					if(new_face_color)
 						H.facial_hair_color = sanitize_hexcolor(new_face_color)
 						H.dna.update_ui_block(DNA_FACIAL_HAIR_COLOR_BLOCK)
-				H.update_hair()
+				H.queue_icon_update(PENDING_UPDATE_BODY)
 
 		if("eyes")
 			var/new_eye_color = color_pick_sanitized(user, "Choose your eye color", "Eye Color", H.eye_color)
@@ -219,7 +217,7 @@
 				H.eye_color = new_eye_color
 				H.dna.features["eye_color"] = new_eye_color
 				H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-				H.update_body_parts()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 				should_update = TRUE
 
 		if("accessory")
@@ -269,7 +267,7 @@
 					should_update = TRUE
 
 	if(should_update)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/structure/mirror/magic/proc/curse(mob/living/user)
 	return
@@ -291,8 +289,7 @@
 
 	if(HAS_TRAIT(H, TRAIT_MIRROR_MAGIC))
 		to_chat(H, span_info("You gaze into the mirror, concentrating on the glamoring magicks limning your form..."))
-		if(do_after(H, 3 SECONDS))
-			perform_mirror_transform(H)
+		perform_mirror_transform(H)
 		return
 
 	if(HAS_TRAIT(user, TRAIT_BEAUTIFUL))

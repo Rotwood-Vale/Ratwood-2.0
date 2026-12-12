@@ -167,6 +167,11 @@
 	new /obj/item/natural/bundle/cloth/bandage/full(src)
 	new /obj/item/natural/bundle/cloth/bandage/full(src)
 
+/datum/inqports/supplies/revivalpotion
+	name = "Saint Eora's Elixir of Lyfe"
+	item_type = /obj/item/reagent_containers/glass/bottle/revival
+	marquescost = 10
+
 /datum/inqports/supplies/strongredbig
 	name = "3 Bottles of Strong Lifeblood"
 	item_type = /obj/structure/closet/crate/chest/inqcrate/supplies/strongredbig

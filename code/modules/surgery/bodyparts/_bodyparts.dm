@@ -10,6 +10,7 @@
 	layer = BELOW_MOB_LAYER //so it isn't hidden behind objects when on the floor
 	var/mob/living/carbon/owner = null
 	var/mob/living/carbon/original_owner = null
+	var/datum/weakref/dropped_from
 	var/status = BODYPART_ORGANIC
 	var/needs_processing = FALSE
 
@@ -60,10 +61,13 @@
 	var/species_flags_list = list()
 	var/dmg_overlay_type //the type of damage overlay (if any) to use when this bodypart is bruised/burned.
 
-	/// Cached key for limb appearance - invalidated when limb state changes
-	var/limb_appearance_cache_key
-	/// Cached base limb appearances (without organ/feature overlays)
-	var/list/cached_base_appearances
+	var/render_dirty = TRUE
+	var/list/rendered_appearance
+	var/aux_hidden = FALSE
+	var/obscured_mask = NONE
+#ifdef VERIFY_BODY_RENDERS
+	var/rendered_snapshot
+#endif
 
 	//Damage messages used by help_shake_act()
 	var/heavy_brute_msg = "MANGLED"
@@ -92,7 +96,7 @@
 	var/fingers = TRUE
 	var/organ_slowdown = 0 // Its here because this is first shared definition between two leg organ paths
 	var/is_prosthetic = FALSE
-	var/limb_material = "flesh" //used for icon_state
+	var/limb_material = "flesh" //what the limb is made of, used to pick the look of prosthetics on mob
 
 	/// Visaul markings to be rendered alongside the bodypart
 	var/list/markings
@@ -204,7 +208,7 @@
 
 /obj/item/bodypart/onbite(mob/living/carbon/human/user)
 	if((user.mind && user.mind.has_antag_datum(/datum/antagonist/zombie)) || istype(user.dna.species, /datum/species/werewolf))
-		if(owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		if(user.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || user.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 			to_chat(user, span_notice("My power is weakened, I cannot heal!"))
 			return
 		if(do_after(user, 50, target = src))
@@ -286,7 +290,8 @@
 		playsound(get_turf(src), 'sound/blank.ogg', 50, TRUE, -1)
 	pixel_x = rand(-3, 3)
 	pixel_y = rand(-3, 3)
-	if(!skeletonized && owner && !(NOBLOOD in owner.dna?.species?.species_traits))
+	var/mob/living/carbon/was_owner = owner || dropped_from?.resolve()
+	if(is_organic_limb() && !skeletonized && was_owner && !(NOBLOOD in was_owner.dna?.species?.species_traits))
 		new /obj/effect/decal/cleanable/blood/splatter(get_turf(src))
 
 //empties the bodypart from its organs and other things inside it
@@ -304,8 +309,7 @@
 		remove_embedded_object(I)
 	for(var/obj/item/I in src) //dust organs
 		qdel(I)
-	skeletonized = TRUE
-	invalidate_limb_cache()
+	set_skeletonized(TRUE)
 	for(var/datum/wound/bloody_wound as anything in wounds)
 		if(isnull(bloody_wound.bleed_rate))
 			continue
@@ -411,7 +415,7 @@
 //Damage cannot go below zero.
 //Cannot remove negative damage (i.e. apply damage)
 /obj/item/bodypart/proc/heal_damage(brute, burn, stamina, required_status, updating_health = TRUE)
-	if((HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC)) && owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && (owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 		return
 	update_HP()
 	var/old_brute_dam = brute_dam
@@ -476,9 +480,6 @@
 	last_disable = world.time
 	if(owner)
 		owner.update_health_hud() //update the healthdoll
-		if(ishuman(owner))
-			var/mob/living/carbon/human/H = owner
-			H.icon_render_key = null
 		owner.queue_icon_update(PENDING_UPDATE_BODY)
 		owner.update_mobility()
 		if(held_index)
@@ -495,14 +496,13 @@
 	if((tbrute != brutestate) || (tburn != burnstate))
 		brutestate = tbrute
 		burnstate = tburn
-		invalidate_limb_cache()
 		return TRUE
 	return FALSE
 
 //Change organ status
 /obj/item/bodypart/proc/change_bodypart_status(new_limb_status, heal_limb, change_icon_to_default)
 	status = new_limb_status
-	invalidate_limb_cache()
+	render_dirty = TRUE
 	if(heal_limb)
 		burn_dam = 0
 		brute_dam = 0
@@ -521,8 +521,7 @@
 			var/mob/living/carbon/human/H = owner
 			H.body_overlay_cache_key = null
 			H.damage_overlay_cache_key = null
-			H.icon_render_key = null
-		owner.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_HAIR | PENDING_UPDATE_DAMAGE)
+		owner.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_DAMAGE)
 
 /obj/item/bodypart/proc/is_organic_limb()
 	return (status == BODYPART_ORGANIC)
@@ -591,8 +590,6 @@
 	if(dropping_limb)
 		no_update = TRUE //when attached, the limb won't be affected by the appearance changes of its mob owner.
 
-	invalidate_limb_cache()
-
 //to update the bodypart's icon when not attached to a mob
 /obj/item/bodypart/proc/update_icon_dropped()
 	cut_overlays()
@@ -617,58 +614,25 @@
 
 	return bodypart_organs
 
-/// Generates a cache key for this limb's base appearance
-/obj/item/bodypart/proc/generate_limb_cache_key(dropped, hideaux)
-	var/list/key_parts = list(
-		type,
-		icon,
-		species_icon,
-		body_zone,
-		body_gender,
-		dropped,
-		hideaux,
-		skeletonized,
-		species_id,
-		use_digitigrade,
-		status,
-		should_draw_greyscale,
-		rotted,
-		brutestate,
-		burnstate,
-		dmg_overlay_type,
-		species_color,
-		mutation_color,
-		skin_tone,
-		limb_material
-	)
-	// todo: cache these on the bodypart and update in set_species
-	var/draw_organ_features = TRUE
-	var/draw_bodypart_features = TRUE
-	if(owner?.dna?.species)
-		var/datum/species/owner_species = owner.dna.species
-		if(NO_ORGAN_FEATURES in owner_species.species_traits)
-			draw_organ_features = FALSE
-		if(NO_BODYPART_FEATURES in owner_species.species_traits)
-			draw_bodypart_features = FALSE
-	// Organ overlays
-	if(!skeletonized && draw_organ_features)
-		// i don't know if this will actually work since these aren't sorted?
-		for(var/obj/item/organ/organ as anything in owner?.internal_organs)
-			if(organ.zone_checked == body_zone && organ.is_visible())
-				var/extra_keys = organ.get_icon_cache_key(src)
-				key_parts += extra_keys
+/obj/item/bodypart/proc/set_render_dirty()
+	render_dirty = TRUE
+	owner?.queue_icon_update(PENDING_UPDATE_BODY)
 
-	if(!skeletonized && draw_bodypart_features)
-		for(var/datum/bodypart_feature/feature as anything in bodypart_features)
-			var/extra_keys = feature.get_icon_cache_key(src)
-			if(extra_keys)
-				key_parts += extra_keys
-	return key_parts.Join("-")
+/obj/item/bodypart/proc/set_skeletonized(new_skeletonized)
+	if(skeletonized == new_skeletonized)
+		return
+	skeletonized = new_skeletonized
+	set_render_dirty()
 
-/// Invalidates the cached limb appearance
-/obj/item/bodypart/proc/invalidate_limb_cache()
-	limb_appearance_cache_key = null
-	cached_base_appearances = null
+/obj/item/bodypart/proc/set_rotted(new_rotted)
+	if(rotted == new_rotted)
+		return
+	rotted = new_rotted
+	set_render_dirty()
+
+#define PROSTHETIC_GREYSCALE_MATRIX list(0.3, 0.3, 0.3, 0.59, 0.59, 0.59, 0.11, 0.11, 0.11)
+#define PROSTHETIC_BRONZE_MATRIX list(0.42, 0.3, 0.15, 0.83, 0.59, 0.3, 0.15, 0.11, 0.06)
+#define PROSTHETIC_GOLD_MATRIX list(0.6, 0.5, 0.15, 1.18, 0.98, 0.3, 0.22, 0.18, 0.06)
 
 //Gives you a proper icon appearance for the dismembered limb
 /obj/item/bodypart/proc/get_limb_icon(dropped, hideaux = FALSE)
@@ -688,67 +652,68 @@
 	if(!dropped && (body_part == ARM_LEFT || body_part == ARM_RIGHT) && ishuman(owner) && istype(owner.get_taur_tail(), /obj/item/bodypart/taur/spider/weaver))
 		limb_layer = -BODY_ADJ_LAYER + 0.1
 
-	// Check cache for base appearances
-	var/new_cache_key = generate_limb_cache_key(dropped, hideaux)
-	if(limb_layer != -BODYPARTS_LAYER)
-		new_cache_key += "-layer[limb_layer]"
-	if(limb_appearance_cache_key == new_cache_key && cached_base_appearances)
-		. = cached_base_appearances.Copy()
-	else
-		// Generate base appearances
-		if(dropped && !skeletonized && dmg_overlay_type)
-			if(brutestate)
-				. += image('icons/mob/dam_mob.dmi', "[dmg_overlay_type]_[body_zone]_[brutestate]0_[icon_gender]", -DAMAGE_LAYER, image_dir)
-			if(burnstate)
-				. += image('icons/mob/dam_mob.dmi', "[dmg_overlay_type]_[body_zone]_0[burnstate]_[icon_gender]", -DAMAGE_LAYER, image_dir)
+	// Generate base appearances
+	if(dropped && !skeletonized && dmg_overlay_type)
+		if(brutestate)
+			. += image('icons/mob/dam_mob.dmi', "[dmg_overlay_type]_[body_zone]_[brutestate]0_[icon_gender]", -DAMAGE_LAYER, image_dir)
+		if(burnstate)
+			. += image('icons/mob/dam_mob.dmi', "[dmg_overlay_type]_[body_zone]_0[burnstate]_[icon_gender]", -DAMAGE_LAYER, image_dir)
 
-		var/image/limb = image(layer = limb_layer, dir = image_dir)
-		var/image/aux
-		. += limb
+	var/image/limb = image(layer = limb_layer, dir = image_dir)
+	var/image/aux
+	. += limb
 
-		should_draw_gender = TRUE
-		var/skel = skeletonized ? "_s" : ""
-		var/is_organic = is_organic_limb()
+	should_draw_gender = TRUE
+	var/skel = skeletonized ? "_s" : ""
+	var/is_organic = is_organic_limb()
 
-		if(is_organic)
-			if(should_draw_greyscale)
-				limb.icon = species_icon
-				if(use_digitigrade)
-					limb.icon_state = "digitigrade_[use_digitigrade]_[body_zone]"
-				else
-					limb.icon_state = "[body_zone][skel]"
-			else
-				limb.icon = 'icons/mob/human_parts.dmi'
-				limb.icon_state = should_draw_gender ? "[species_id]_[body_zone]_[icon_gender]" : "[species_id]_[body_zone]"
-			if(aux_zone && !hideaux)
-				aux = image(limb.icon, "[aux_zone][skel]", -aux_layer, image_dir)
-				. += aux
-		else
+	if(is_organic)
+		if(should_draw_greyscale)
 			limb.icon = species_icon
-			limb.icon_state = "[prosthetic_prefix]_[body_zone]"
-			if(aux_zone && !hideaux)
-				aux = image(limb.icon, "[prosthetic_prefix]_[aux_zone]", -aux_layer, image_dir)
-				. += aux
+			if(use_digitigrade)
+				limb.icon_state = "digitigrade_[use_digitigrade]_[body_zone]"
+			else
+				limb.icon_state = "[body_zone][skel]"
+		else
+			limb.icon = 'icons/mob/human_parts.dmi'
+			limb.icon_state = should_draw_gender ? "[species_id]_[body_zone]_[icon_gender]" : "[species_id]_[body_zone]"
+		if(aux_zone && !hideaux)
+			aux = image(limb.icon, "[aux_zone][skel]", -aux_layer, image_dir)
+			. += aux
+	else
+		var/state_prefix = prosthetic_prefix
+		var/limb_tint = (limb_material == "bronze") ? PROSTHETIC_BRONZE_MATRIX : null // bronze has no sprites of its own, so it recolours steel's
+		if(HARPY in species_flags_list) // harpy bodies only have wood and bronze prosthetic sprites
+			state_prefix = (limb_material == "wood") ? "pr_wood" : "pr_bronze"
+			if(limb_material == "steel" || limb_material == "iron")
+				limb_tint = PROSTHETIC_GREYSCALE_MATRIX
+			else if(limb_material == "gold")
+				limb_tint = PROSTHETIC_GOLD_MATRIX
+			else
+				limb_tint = null
+		limb.icon = species_icon
+		limb.icon_state = "[state_prefix]_[body_zone]"
+		limb.color = limb_tint
+		if(aux_zone && !hideaux)
+			aux = image(limb.icon, "[state_prefix]_[aux_zone]", -aux_layer, image_dir)
+			aux.color = limb_tint
+			. += aux
 
-		var/override_color = rotted ? SKIN_COLOR_ROT : null
-		if(is_organic && should_draw_greyscale && !skeletonized)
-			var/draw_color = mutation_color || species_color || skin_tone
-			if(rotted || (owner && HAS_TRAIT(owner, TRAIT_ROTMAN)))
-				draw_color = SKIN_COLOR_ROT
-			if(draw_color)
-				limb.color = "#[draw_color]"
-				if(aux)
-					aux.color = "#[draw_color]"
+	var/override_color = rotted ? SKIN_COLOR_ROT : null
+	if(is_organic && should_draw_greyscale && !skeletonized)
+		var/draw_color = mutation_color || species_color || skin_tone
+		if(rotted || (owner && HAS_TRAIT(owner, TRAIT_ROTMAN)))
+			draw_color = SKIN_COLOR_ROT
+		if(draw_color)
+			limb.color = "#[draw_color]"
+			if(aux)
+				aux.color = "#[draw_color]"
 
-		// Cache the base appearances
-		cached_base_appearances = _list_copy(.)
-		limb_appearance_cache_key = new_cache_key
-
-		// Markings overlays (not cached - can vary)
-		if(!skeletonized)
-			var/list/marking_overlays = get_markings_overlays(override_color)
-			if(marking_overlays)
-				. += marking_overlays
+	// Markings overlays
+	if(!skeletonized)
+		var/list/marking_overlays = get_markings_overlays(override_color)
+		if(marking_overlays)
+			. += marking_overlays
 
 	var/draw_organ_features = TRUE
 	var/draw_bodypart_features = TRUE
@@ -772,6 +737,14 @@
 			var/overlays = feature.get_bodypart_overlay(src)
 			if(overlays)
 				. += overlays
+
+	if(!dropped && isooze(owner))
+		for(var/image/limb_alpha in .)
+			limb_alpha.alpha = 180
+
+#undef PROSTHETIC_GREYSCALE_MATRIX
+#undef PROSTHETIC_BRONZE_MATRIX
+#undef PROSTHETIC_GOLD_MATRIX
 
 /obj/item/bodypart/deconstruct(disassembled = TRUE)
 	drop_organs()

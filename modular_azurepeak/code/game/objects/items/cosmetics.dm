@@ -42,7 +42,7 @@
 			if(H.lip_style)	//if you already have lipstick on
 				to_chat(user, span_notice("I wipe off the lipstick with [src]."))
 				H.lip_style = null
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY)
 				return
 			
 			user.visible_message(
@@ -54,7 +54,7 @@
 			else
 				H.lip_style = "lipstick"
 			H.lip_color = colour
-			H.update_body()
+			H.queue_icon_update(PENDING_UPDATE_BODY)
 		else
 			if(H.lip_style) // if they already have lipstick on
 				user.visible_message(
@@ -67,7 +67,7 @@
 						span_notice("I wipe off [H]'s lipstick.")
 					)
 					H.lip_style = null
-					H.update_body()
+					H.queue_icon_update(PENDING_UPDATE_BODY)
 				return
 			
 			user.visible_message(
@@ -84,6 +84,6 @@
 				else
 					H.lip_style = "lipstick"
 				H.lip_color = colour
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY)
 	else
 		to_chat(user, span_warning("Where are the lips on that?"))

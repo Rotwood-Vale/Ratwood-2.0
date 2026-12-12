@@ -28,8 +28,14 @@
 		return
 	triumph_sinks[source] += amount
 
+/// Undo a recorded spawn sink without counting the refund as newly earned triumphs.
+/datum/controller/subsystem/triumphs/proc/refund_triumph_sink(source, amount)
+	if(!source || amount <= 0)
+		return
+	triumph_sinks[source] = max(0, triumph_sinks[source] - amount)
+
 /client/proc/triumphs_panel()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Triumphs"
 	if(!holder)
 		return

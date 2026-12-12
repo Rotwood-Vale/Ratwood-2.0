@@ -17,9 +17,7 @@
 	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
 	update_a_intents()
 
-	update_body()
-	update_hair()
-	update_body_parts(redraw = TRUE)
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	ADD_TRAIT(src, TRAIT_NOMOOD, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
