@@ -57,12 +57,6 @@
 		to_chat(H, span_warning("The thrill of lawlessness is not enough anymore... fate renders my flaw to be: <b>[H.charflaw.name]</b>."))
 		return
 
-	var/race = H.dna.species
-	var/gender = H.gender
-	var/list/d_list = H.get_mob_descriptors()
-	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
-	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
-	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
 	var/bounty_total = rand(100, 200)
 	switch(bounty_severity)
 		if("Misdeed")
@@ -72,7 +66,7 @@
 		if("Horrific atrocities")
 			bounty_total = rand(150, 200)
 	var/poster_name = poster_options()[bounty_poster]
-	add_bounty(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, FALSE, my_crime || "crimes against the Crown", poster_name)
+	add_bounty(H, bounty_total, my_crime || "crimes against the Crown", poster_name, unremovable = TRUE)
 	if(HAS_TRAIT(H, TRAIT_NOBLE))
 		REMOVE_TRAIT(H, TRAIT_NOBLE, JOB_TRAIT)
 		REMOVE_TRAIT(H, TRAIT_NOBLE, TRAIT_GENERIC)

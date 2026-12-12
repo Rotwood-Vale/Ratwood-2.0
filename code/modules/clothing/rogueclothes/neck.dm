@@ -1161,11 +1161,21 @@
 	item_state = "castifico_collar"
 	desc = "A metal collar that seals around the neck, making it impossible to remove. It seems to be enchanted with some kind of vile magic..."
 	var/active_item
-	var/bounty_amount
+	/// The bounty claimed when this collar was fitted. Picks the debuff, or pacifism above CASTIFICO_PACIFY_ABOVE.
+	var/bounty_amount = 0
+	/// BOUNTY_FACTION_* of the Castifico that fitted it. Keys of Absolution only open their own faction's collars.
+	var/issuing_faction
+	/// The debuff this collar applied, removed with it.
+	var/applied_debuff
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK
 	body_parts_covered = NONE //it's not armor
 	leashable = TRUE
+
+/obj/item/clothing/neck/roguetown/collar/prisoner/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("This cursed collar blocks spellcasting and weakens its wearer according to their bounty. A bounty over [CASTIFICO_PACIFY_ABOVE] mammon pacifies the wearer instead.")
+	. += span_info("It can be removed with a LIBERTAS machine, a key of liberation, or a key of absolution from the faction that issued it.")
 
 /obj/item/clothing/neck/roguetown/collar/prisoner/Initialize(mapload)
 	. = ..()
@@ -1175,20 +1185,9 @@
 	. = ..()
 	REMOVE_TRAIT(user, TRAIT_PACIFISM, "castificocollar")
 	REMOVE_TRAIT(user, TRAIT_SPELLCOCKBLOCK, "castificocollar")
-	if(QDELETED(src))
-		return
-	qdel(src)
-
-/obj/item/clothing/neck/roguetown/collar/prisoner/proc/timerup(mob/living/carbon/human/user)
-	REMOVE_TRAIT(user, TRAIT_PACIFISM, "castificocollar")
-	REMOVE_TRAIT(user, TRAIT_SPELLCOCKBLOCK, "castificocollar")
-	visible_message(span_warning("The castifico collar opens with a click, falling off of [user]'s neck and clambering apart on the ground, their penance complete."))
-	say("YOUR PENANCE IS COMPLETE.")
-	for(var/name in GLOB.outlawed_players)
-		if(user.real_name == name)
-			GLOB.outlawed_players -= user.real_name
-			priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
-	playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
+	if(applied_debuff)
+		user.remove_status_effect(applied_debuff)
+		applied_debuff = null
 	if(QDELETED(src))
 		return
 	qdel(src)
@@ -1199,22 +1198,16 @@
 		return
 	else if(slot == SLOT_NECK)
 		active_item = TRUE
-		to_chat(user, span_warning("This accursed collar pacifies me!"))
-		ADD_TRAIT(user, TRAIT_PACIFISM, "castificocollar")
+		to_chat(user, span_warning("This accursed collar blocks my spellcasting!"))
 		ADD_TRAIT(user, TRAIT_SPELLCOCKBLOCK, "castificocollar")
+		applied_debuff = castifico_debuff_for_bounty(bounty_amount)
+		if(applied_debuff)
+			user.apply_status_effect(applied_debuff)
+		else
+			to_chat(user, span_warning("The collar's magic overwhelms my body, forcing me into pacifism!"))
+			ADD_TRAIT(user, TRAIT_PACIFISM, "castificocollar")
 		if(HAS_TRAIT(user, TRAIT_RITUALIST))
 			user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
-		var/timer = 5 MINUTES //Base timer is 5 minutes, additional time added per bounty amount
-
-		if(bounty_amount >= 10)
-			var/additional_time = bounty_amount * 0.1 // 10 mammon = 1 minute
-			additional_time = round(additional_time)
-			timer += additional_time MINUTES
-
-		var/timer_minutes = timer / 600
-
-		addtimer(CALLBACK(src, PROC_REF(timerup), user), timer)
-		say("YOUR PENANCE WILL BE COMPLETE IN [timer_minutes] MINUTES.")
 	return
 
 /obj/item/clothing/neck/roguetown/collar/woolen

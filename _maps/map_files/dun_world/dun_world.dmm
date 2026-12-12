@@ -8272,7 +8272,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/tavern)
 "bzp" = (
-/obj/structure/chair/arrestchair,
+/obj/structure/roguemachine/talkstatue/mercenary,
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/outdoors/beach/forest/hamlet)
 "bzs" = (
@@ -9708,7 +9708,6 @@
 /turf/open/floor/rogue/rooftop/north,
 /area/rogue/outdoors/town/roofs/keep)
 "bMQ" = (
-/obj/structure/chair/arrestchair,
 /obj/structure/roguemachine/headeater,
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/town/tavern)
@@ -29857,6 +29856,10 @@
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter/woods)
+"fpR" = (
+/obj/structure/chair/arrestchair/inquisition,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/inq/basement)
 "fpU" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_y = 32
@@ -73269,6 +73272,10 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/rtfield)
+"nat" = (
+/obj/structure/chair/arrestchair/crown,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/cell)
 "nay" = (
 /obj/structure/stairs/stone{
 	dir = 1
@@ -81029,7 +81036,7 @@
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/tavern)
 "ouE" = (
-/obj/structure/chair/arrestchair,
+/obj/structure/roguemachine/talkstatue/mercenary,
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/town)
 "ouF" = (
@@ -93079,6 +93086,10 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town)
+"qyV" = (
+/obj/structure/chair/arrestchair/church,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/indoors/town/church/basement)
 "qza" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/fluff/railing/border{
@@ -101687,10 +101698,6 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/bath)
-"scC" = (
-/obj/structure/chair/arrestchair,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/town/cell/warden)
 "scH" = (
 /obj/structure/mineral_door/bars{
 	locked = 1;
@@ -114645,6 +114652,11 @@
 /obj/structure/mineral_door/wood/donjon/stone/broken,
 /turf/closed/mineral/random/rogue,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
+"umK" = (
+/obj/structure/chair/arrestchair/crown,
+/obj/machinery/light/rogue/candle/red/r,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/town/cell)
 "umQ" = (
 /obj/effect/decal/cobbleedge{
 	dir = 6;
@@ -182997,7 +183009,7 @@ owc
 qMW
 iSt
 rhQ
-rhQ
+fpR
 cyY
 cyY
 cyY
@@ -191721,7 +191733,7 @@ qHj
 qHj
 qHj
 bxL
-wOJ
+qyV
 wOJ
 dSQ
 wOJ
@@ -202190,7 +202202,7 @@ xvt
 teR
 qtQ
 jqN
-scC
+jqN
 jAW
 tKt
 tKt
@@ -235442,7 +235454,7 @@ adP
 bdn
 dTY
 wJi
-xVB
+nat
 xVB
 uuS
 uuS
@@ -244992,7 +245004,7 @@ uuS
 uuS
 uuS
 uuS
-lbX
+uuS
 uuS
 ryW
 bZJ
@@ -245443,9 +245455,9 @@ uGH
 uGH
 vwb
 uGH
-uGH
 mRR
-uGH
+umK
+mRR
 hrE
 lOe
 hrE
@@ -245895,9 +245907,9 @@ xOb
 uGH
 uuS
 uGH
-bhJ
-bhJ
-bhJ
+uGH
+uGH
+uGH
 bhJ
 bhJ
 bhJ

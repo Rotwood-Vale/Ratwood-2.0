@@ -2,13 +2,24 @@
 /// Gives deferred icon updates (SSiconupdates) time to land, and coalesces back-to-back triggers.
 #define CREDIT_CAPTURE_DELAY (2 SECONDS)
 #define POSTER_PAGE_LOAD_DELAY (1 SECONDS)
+/// Wanted-poster frame, in sprite pixels, before scaling. Fixed so every head is drawn at the same scale.
+/// A human male's head spans x 12-20 and y 24-30; the frame centres it with two rows of headroom.
+#define POSTER_HEAD_X1 5
+#define POSTER_HEAD_Y1 17
+#define POSTER_HEAD_WIDTH 24
+#define POSTER_HEAD_HEIGHT 16
+/// Whole-number zoom, so the pixel art stays crisp. The 120x80 result is shown at exactly that size
+/// (.wanted-icon in wanted_posters.dm); change both together.
+#define POSTER_SCALE 5
 
 /**
- * Holds the end-of-round credits roster.
+ * Holds the end-of-round credits roster and the wanted-poster heads.
  *
- * Portraits are snapshots of the live mob's worn/body overlays, stored as a mutable_appearance.
+ * Both are captured when a job or class outfit is applied and fixed after that.
+ * Credits portraits are snapshots of the live mob's worn/body overlays, stored as a mutable_appearance.
  * No icon math happens at capture time; the client does the drawing when the credits roll.
- * The only flattening is for wanted posters (town wanted boards, round end Outlaws tab). It is cached,
+ * Wanted-poster heads are the bare head bodypart, with no worn items. They are the only thing flattened,
+ * for the wanted posters (town wanted boards, round end Outlaws tab), and that is cached.
  */
 SUBSYSTEM_DEF(crediticons)
 	name = "crediticons"
@@ -20,11 +31,13 @@ SUBSYSTEM_DEF(crediticons)
 	var/list/poster_pushes = list()
 	/// Assoc list of /datum/mind => /datum/credit_entry, in join order.
 	var/list/entries = list()
-	/// Wanted name => portrait source, captured from the actual mob when they were declared or bountied.
-	/// Holds their /datum/credit_entry if they have one (so recaptures carry over), else a fallback
-	/// mutable_appearance for uncredited jobs. Kept apart from entries so fallbacks never roll in the credits.
-	var/list/wanted_portraits = list()
-	/// portrait => base64 PNG for wanted posters. Each portrait is flattened at most once.
+	/// Assoc list of /datum/mind => /datum/wanted_head, for every player job, credited or not.
+	/// Kept apart from entries so uncredited jobs never roll in the credits.
+	var/list/heads = list()
+	/// Wanted name => the /datum/mind of the character declared or bountied under it, so
+	/// same-named characters can't swap faces on the posters.
+	var/list/wanted_heads = list()
+	/// head portrait => base64 PNG for wanted posters. Each portrait is flattened at most once.
 	var/list/poster_cache = list()
 	/// portrait => TRUE if it's being flattened currenly, can be cleared by drop_poster()
 	var/list/poster_building = list()
@@ -56,7 +69,7 @@ SUBSYSTEM_DEF(crediticons)
 	var/title
 	var/voice_color
 	/// Clean, south-facing appearance of the character as they set out. FLOAT_PLANE, blank base icon.
-	/// Change it through set_portrait() so the cached poster and portrait object are dropped.
+	/// Change it through set_portrait() so the portrait object is dropped.
 	var/mutable_appearance/portrait
 	/// Scaled, masked portrait shown inside every client's credit for this entry. Built once, on first roll.
 	var/atom/movable/screen/credit_portrait/portrait_holder
@@ -64,24 +77,47 @@ SUBSYSTEM_DEF(crediticons)
 	var/list/live_credits
 
 /// Refreshes name from the character's body while it exists, so post-spawn renames are picked up, and returns it.
-/// Wildshape and werewolf forms are separate human bodies with their own names; while the mind is in
-/// one of those, the last name read from the real body is kept.
 /datum/credit_entry/proc/current_name()
-	var/mob/living/carbon/human/body = mind?.current
-	if(ishuman(body) && !QDELETED(body) && !body.is_shapeshift_shell() && body.real_name)
-		name = body.real_name
+	name = mind_body_name(mind, name)
 	return name
 
 /datum/credit_entry/proc/set_portrait(mutable_appearance/new_portrait)
-	var/had_poster = SScrediticons.drop_poster(portrait)
 	portrait = new_portrait
-	if(had_poster)
-		SScrediticons.queue_poster(portrait)
 	if(!portrait_holder)
 		return
 	for(var/atom/movable/screen/credit/credit as anything in live_credits)
 		credit.vis_contents -= portrait_holder
 	QDEL_NULL(portrait_holder)
+
+/// A character's wanted-poster head: their bare head as they set out.
+/datum/wanted_head
+	var/datum/mind/mind
+	/// Name at the last capture or lookup. Read it through current_name().
+	var/name
+	/// South-facing head bodypart, no worn items, nothing hidden by headwear, shifted to a human male's
+	/// head position. Blank base icon.
+	/// Change it through set_portrait() so the cached poster is dropped.
+	var/mutable_appearance/portrait
+
+/// Refreshes name from the character's body while it exists, so post-spawn renames are picked up, and returns it.
+/datum/wanted_head/proc/current_name()
+	name = mind_body_name(mind, name)
+	return name
+
+/datum/wanted_head/proc/set_portrait(mutable_appearance/new_portrait)
+	var/had_poster = SScrediticons.drop_poster(portrait)
+	portrait = new_portrait
+	if(had_poster)
+		SScrediticons.queue_poster(portrait)
+
+/// The real_name of mind's body while it exists, else last_name.
+/// Wildshape and werewolf forms are separate human bodies with their own names; while the mind is in
+/// one of those, last_name is kept.
+/proc/mind_body_name(datum/mind/mind, last_name)
+	var/mob/living/carbon/human/body = mind?.current
+	if(ishuman(body) && !QDELETED(body) && !body.is_shapeshift_shell() && body.real_name)
+		return body.real_name
+	return last_name
 
 /// The shared portrait object for credits to show in their vis_contents, or null if there's no portrait.
 /datum/credit_entry/proc/get_portrait_holder()
@@ -97,15 +133,15 @@ SUBSYSTEM_DEF(crediticons)
 	for(var/datum/mind/M as anything in entries)
 		. += entries[M]
 
-/// Schedules a portrait capture for H. Safe to call repeatedly; the newest call wins.
+/// Schedules a credits portrait and wanted-poster head capture for H. Safe to call repeatedly; the newest call wins.
 /// The mind is pinned now, so the capture still lands if it leaves the body (wildshape) before the timer fires.
 /datum/controller/subsystem/crediticons/proc/queue_capture(mob/living/carbon/human/H)
 	if(!istype(H))
 		return
 	addtimer(CALLBACK(src, PROC_REF(capture), H, H.mind), CREDIT_CAPTURE_DELAY, TIMER_UNIQUE | TIMER_OVERRIDE)
 
-/// Captures (or replaces) the credits entry for M (default: H's mind) from H's body.
-/// Returns the entry, or null if they aren't eligible.
+/// Captures (or replaces) the wanted-poster head for M (default: H's mind) from H's body, and their
+/// credits entry if their job is credited. Returns the credits entry, or null if they don't get one.
 /datum/controller/subsystem/crediticons/proc/capture(mob/living/carbon/human/H, datum/mind/M)
 	if(QDELETED(H))
 		return null
@@ -113,6 +149,7 @@ SUBSYSTEM_DEF(crediticons)
 		M = H.mind
 	if(!M?.key) // player characters only; NPCs and admin-spawned bodies have no key
 		return null
+	capture_head(H, M)
 	var/datum/job/J = M.assigned_role // may hold a datum or a title string depending on who set it
 	if(!istype(J))
 		J = SSjob.GetJob(J)
@@ -130,37 +167,42 @@ SUBSYSTEM_DEF(crediticons)
 	entry.set_portrait(build_portrait(H))
 	return entry
 
-/// Schedules a wanted-poster portrait for someone just declared an outlaw or bountied.
-/datum/controller/subsystem/crediticons/proc/queue_wanted_capture(mob/living/carbon/human/H)
-	if(!istype(H))
+/// Replaces M's wanted-poster head with H's current head. Keeps the last one if H has no head.
+/datum/controller/subsystem/crediticons/proc/capture_head(mob/living/carbon/human/H, datum/mind/M)
+	var/mutable_appearance/head_portrait = build_head_portrait(H)
+	if(!head_portrait)
 		return
-	addtimer(CALLBACK(src, PROC_REF(capture_wanted), H), CREDIT_CAPTURE_DELAY, TIMER_UNIQUE | TIMER_OVERRIDE)
+	var/datum/wanted_head/head = heads[M]
+	if(!head)
+		head = new
+		head.mind = M
+		heads[M] = head
+	head.name = H.real_name
+	head.set_portrait(head_portrait)
 
-/// Ties H's name to H's own portrait, so same-named characters can't swap faces on the posters.
-/datum/controller/subsystem/crediticons/proc/capture_wanted(mob/living/carbon/human/H)
-	if(QDELETED(H))
+/// Ties H's name to H's own wanted-poster head, for someone just declared an outlaw or bountied,
+/// so same-named characters can't swap faces. The head itself was captured at spawn; nothing is captured now.
+/datum/controller/subsystem/crediticons/proc/mark_wanted(mob/living/carbon/human/H)
+	if(QDELETED(H) || !H.real_name)
 		return
-	var/old = wanted_portraits[H.real_name]
-	if(!istype(old, /datum/credit_entry))
-		drop_poster(old)
-	var/datum/credit_entry/entry = H.mind && entries[H.mind]
-	var/mutable_appearance/portrait = entry ? entry.portrait : build_portrait(H)
-	wanted_portraits[H.real_name] = entry || portrait
-	queue_poster(portrait)
+	// A mindless body (NPC) is recorded with no mind, so its poster stays blank rather than showing
+	// a same-named player's face.
+	wanted_heads[H.real_name] = H.mind
+	var/datum/wanted_head/head = H.mind && heads[H.mind]
+	if(head)
+		queue_poster(head.portrait)
 
-/// Best portrait for a wanted name: the one captured when they were declared, else a credits entry
-/// with that name, else null.
+/// Wanted-poster head for a name: that of the character declared or bountied under it, else of any
+/// character currently going by that name (outlaws from spawn, like wretches), else null.
 /datum/controller/subsystem/crediticons/proc/get_portrait_by_name(name)
-	var/wanted = wanted_portraits[name]
-	if(istype(wanted, /datum/credit_entry))
-		var/datum/credit_entry/wanted_entry = wanted
-		return wanted_entry.portrait
-	if(wanted)
-		return wanted
-	for(var/datum/mind/M as anything in entries)
-		var/datum/credit_entry/entry = entries[M]
-		if(entry.current_name() == name)
-			return entry.portrait
+	if(name in wanted_heads)
+		var/datum/mind/wanted_mind = wanted_heads[name]
+		var/datum/wanted_head/wanted = wanted_mind && heads[wanted_mind]
+		return wanted?.portrait
+	for(var/datum/mind/M as anything in heads)
+		var/datum/wanted_head/head = heads[M]
+		if(head.current_name() == name)
+			return head.portrait
 
 /// Builds a clean portrait from the mob's standing overlays.
 /// Only overlays_standing is read, so typing indicators, emotes, status effects and anything else
@@ -200,7 +242,46 @@ SUBSYSTEM_DEF(crediticons)
 	clean.overlays += kept
 	portrait.overlays += clean
 
-/// Upper-body PNG (base64) of a portrait, for wanted posters. Never sleeps.
+/// Builds the bare head for wanted posters: the head bodypart's own drawing (skin, markings, eyes,
+/// ears, snout, horns, hair, facial hair). No worn items, and nothing is left out because headwear
+/// hides it. Returns null if H has no head.
+/// Shifted back by the species face offset, so every head sits where a human male's does and the
+/// poster can use one fixed crop.
+/datum/controller/subsystem/crediticons/proc/build_head_portrait(mob/living/carbon/human/H)
+	var/obj/item/bodypart/head/head_part = H.get_bodypart(BODY_ZONE_HEAD)
+	if(!head_part)
+		return null
+	// Hair, ears, snouts and horns read obscured_flags as they're drawn. Clearing it for this one
+	// synchronous call draws them as if bareheaded; the live mob is never redrawn with it cleared,
+	// even if drawing runtimes.
+	var/real_obscured_flags = H.obscured_flags
+	H.obscured_flags = NONE
+	var/list/parts
+	try
+		parts = head_part.get_limb_icon()
+	catch(var/exception/error)
+		H.obscured_flags = real_obscured_flags
+		throw error
+	H.obscured_flags = real_obscured_flags
+	if(!length(parts)) // some heads draw themselves elsewhere (NPC goblins); treat as no head
+		return null
+
+	// Same offset the head's own features use (generic_gender_feature_adjust()).
+	var/datum/species/species = H.dna?.species
+	var/list/face_offset = species ? species.offset_features[(H.gender == FEMALE) ? OFFSET_FACE_F : OFFSET_FACE] : null
+	var/mutable_appearance/portrait = mutable_appearance('icons/blanks/32x32.dmi', "nothing")
+	portrait.dir = SOUTH
+	for(var/part in parts)
+		if(!face_offset || (!face_offset[1] && !face_offset[2]))
+			portrait.overlays += part
+			continue
+		var/mutable_appearance/shifted = new(part)
+		shifted.pixel_x -= face_offset[1]
+		shifted.pixel_y -= face_offset[2]
+		portrait.overlays += shifted
+	return portrait
+
+/// Head PNG (base64) of a wanted-poster portrait. Never sleeps.
 /// If the poster isn't built yet, starts the background build and returns null.
 /datum/controller/subsystem/crediticons/proc/get_poster_base64(mutable_appearance/portrait)
 	if(!portrait)
@@ -244,7 +325,7 @@ SUBSYSTEM_DEF(crediticons)
 	if(portrait == building_portrait)
 		building_portrait = null
 
-/// Flattens a portrait to the upper-body icon used on wanted posters.
+/// Flattens a head portrait to the icon used on wanted posters.
 /// Each overlay is flattened on its own and blended onto a fixed 32x32 frame, so oversized layers
 /// (64x64 weapons with negative pixel offsets) are clipped like the client clips them. Running
 /// getFlatIcon() on the whole portrait doesn't work: its canvas-resize path mixes up its bounds and
@@ -268,9 +349,11 @@ SUBSYSTEM_DEF(crediticons)
 	if(part)
 		canvas.Blend(part, ICON_OVERLAY, overlay.pixel_x + 1, overlay.pixel_y + 1)
 
+/// Crops canvas to the fixed poster frame around the head and scales it up by POSTER_SCALE.
+/// Head portraits are already shifted to a human male's head position, so the frame never moves.
 /datum/controller/subsystem/crediticons/proc/finish_poster_icon(icon/canvas)
-	canvas.Crop(1, 17, 32, 32)
-	canvas.Scale(96, 48)
+	canvas.Crop(POSTER_HEAD_X1, POSTER_HEAD_Y1, POSTER_HEAD_X1 + POSTER_HEAD_WIDTH - 1, POSTER_HEAD_Y1 + POSTER_HEAD_HEIGHT - 1)
+	canvas.Scale(POSTER_HEAD_WIDTH * POSTER_SCALE, POSTER_HEAD_HEIGHT * POSTER_SCALE)
 
 /datum/controller/subsystem/crediticons/fire(resumed = FALSE)
 	while(length(poster_building))
@@ -299,3 +382,8 @@ SUBSYSTEM_DEF(crediticons)
 
 #undef CREDIT_CAPTURE_DELAY
 #undef POSTER_PAGE_LOAD_DELAY
+#undef POSTER_HEAD_X1
+#undef POSTER_HEAD_Y1
+#undef POSTER_HEAD_WIDTH
+#undef POSTER_HEAD_HEIGHT
+#undef POSTER_SCALE

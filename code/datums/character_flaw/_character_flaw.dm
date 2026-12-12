@@ -860,7 +860,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 // /datum/fund), so the debt is deducted directly, bypassing give_money_account's fine path on
 // purpose (personal debt to an NPC creditor, not a Crown fine: no fine caps, and the money
 // leaves the realm instead of minting back into the Crown's Purse). Bounty goes through the
-// descriptor-based add_bounty_noface().
+// add_bounty() as a nameless (BOUNTY_NOFACE) Crown bounty.
 /datum/charflaw/indebted
 	name = "Indebted"
 	desc = "Whether by divorce, gambling debts, or wages due, I must pay a sum from my nervelock every dae. Not doing this will bring about great stress and potentially a bounty."
@@ -916,9 +916,5 @@ GLOBAL_LIST_INIT(character_flaws, list(
 		if(!bounty_added)
 			if(ishuman(deadbeat))
 				var/mob/living/carbon/human/H = deadbeat
-				var/list/d_list = H.get_mob_descriptors()
-				var/height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
-				var/body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
-				var/voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-				add_bounty_noface(H.real_name, H.dna.species, H.gender, height, body, voice, rand(100, 200), FALSE, "Failure to pay outstanding debts.", "The Justiciary of [SSmapping.map_adjustment.realm_name]")
+				add_bounty(H, rand(100, 200), "Failure to pay outstanding debts.", "The Justiciary of [SSmapping.map_adjustment.realm_name]", visibility = BOUNTY_NOFACE)
 			bounty_added = TRUE
