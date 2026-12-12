@@ -94,7 +94,7 @@
 	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
 	wrists = /obj/item/clothing/wrists/roguetown/splintarms/iron
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor
-	beltr = /obj/item/storage/keyring/guardcastle
+	beltr = /obj/item/roguekey/veteran
 	backr = /obj/item/storage/backpack/rogue/satchel/black
 	cloak = /obj/item/clothing/cloak/half/vet
 	belt = /obj/item/storage/belt/rogue/leather/black
@@ -147,14 +147,14 @@
 				H.change_stat(STATKEY_WIL, 2)
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
@@ -210,7 +210,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor
 	l_hand = /obj/item/rogueweapon/sword
 	beltl = /obj/item/rogueweapon/scabbard/sword
-	beltr = /obj/item/storage/keyring/guardcastle
+	beltr = /obj/item/roguekey/veteran
 	backr = /obj/item/storage/backpack/rogue/satchel/black
 	backl = /obj/item/rogueweapon/shield/tower/metal
 	r_hand = /obj/item/rogueweapon/spear/billhook
@@ -250,14 +250,14 @@
 				H.change_stat(STATKEY_WIL, 2)
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
@@ -323,7 +323,7 @@
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
-		/obj/item/storage/keyring/guardcastle = 1
+		/obj/item/roguekey/veteran = 1
 		)
 	add_verb(H, /mob/proc/haltyell)
 	if(H.mind)
@@ -373,14 +373,14 @@
 				H.change_stat(STATKEY_WIL, 2)
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
@@ -439,7 +439,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/grenzelhoft
 	gloves = /obj/item/clothing/gloves/roguetown/angle/grenzelgloves
 	beltl = /obj/item/rogueweapon/sword/short
-	beltr = /obj/item/storage/keyring/guardcastle //So they can get into their house.
+	beltr = /obj/item/roguekey/veteran //So they can get into their house.
 	backr = /obj/item/storage/backpack/rogue/satchel/black
 	belt = /obj/item/storage/belt/rogue/leather/black
 	cloak = /obj/item/clothing/cloak/half/vet
@@ -490,14 +490,14 @@
 			if("Keep up with your old regimen") //You don't get the +2 to willpower because of the existing statblock.
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
@@ -572,7 +572,7 @@
 	cloak = /obj/item/clothing/cloak/half/vet
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
-		/obj/item/storage/keyring/guardcastle = 1,
+		/obj/item/roguekey/veteran = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
 	add_verb(H, /mob/proc/haltyell)
@@ -605,14 +605,14 @@
 				H.change_stat(STATKEY_WIL, 2)
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
@@ -679,7 +679,7 @@
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/silver/elvish = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
-		/obj/item/storage/keyring/guardcastle = 1,
+		/obj/item/roguekey/veteran = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/poison = 1,
 		/obj/item/lockpickring/mundane,
 		)
@@ -712,14 +712,14 @@
 				H.change_stat(STATKEY_WIL, 2)
 				H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/misc/swimming, SKILL_LEVEL_EXPERT, TRUE)
-		var/discharged = list("ONE-EYED", "BRITTLE-BONAGE", "HAUNTED", "STIFF-JOINTED")
+		var/discharged = list("ONE-EYED", "LUX-TORN", "HAUNTED", "STIFF-JOINTED")
 		var/discharged_choice = input(H, "What forced you into retirement?", "PICK A DEBILITATION.") as anything in discharged
 		switch(discharged_choice)
 			if("ONE-EYED")
 				ADD_TRAIT(H, TRAIT_CYCLOPS_RIGHT, TRAIT_GENERIC)
 				H.change_stat(STATKEY_PER, -1)
-			if("BRITTLE-BONAGE")
-				ADD_TRAIT(H, TRAIT_BRITTLE, TRAIT_GENERIC)
+			if("LUX-TORN")
+				ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
 				H.change_stat(STATKEY_CON, -1)
 			if("HAUNTED")
 				ADD_TRAIT(H, TRAIT_PSYCHOSIS, TRAIT_GENERIC)

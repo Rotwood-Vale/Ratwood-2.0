@@ -4112,6 +4112,19 @@
 /obj/item/reagent_containers/food/snacks/smallrat,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/sewer)
+"aOW" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/exposed/town/keep)
 "aOZ" = (
 /obj/structure/fluff/statue/tdummy,
 /turf/open/floor/rogue/dirt/road,
@@ -25942,7 +25955,7 @@
 "fcB" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "garrison";
+	lockid = "veteran";
 	name = "veterans house"
 	},
 /turf/open/floor/rogue/cobblerock,
@@ -36812,7 +36825,7 @@
 "hnf" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "garrison";
+	lockid = "veteran";
 	name = "veterans house"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -413675,7 +413688,7 @@ xlm
 anZ
 wPV
 sHm
-mSq
+aOW
 dYd
 dYd
 dYd

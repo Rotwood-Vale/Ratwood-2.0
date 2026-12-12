@@ -596,6 +596,12 @@
 	name = "mercenary bunk viii key"
 	lockid = "merc_bunk_viii"
 
+/obj/item/roguekey/veteran
+	name = "veteran's keys"
+	desc = "A key to the private residence of the town's grumpy battlemaster."
+	icon_state = "greenkey"
+	lockid = "veteran"
+
 /obj/item/roguekey/physician
 	name = "town physician key"
 	desc = "The key smells of herbs, feeling soothing to the touch."
