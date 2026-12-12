@@ -1343,6 +1343,7 @@
 	icon_state = "quarterstaff"
 	associated_skill = /datum/skill/combat/staves
 	max_integrity = 150
+	metalizer_result = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 	name = "iron quarterstaff"

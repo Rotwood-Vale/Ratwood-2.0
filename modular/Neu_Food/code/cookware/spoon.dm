@@ -4,6 +4,7 @@
 	icon = 'modular/Neu_Food/icons/cookware/spoon.dmi'
 	icon_state = "spoon"
 	force = 0
+	metalizer_result = /obj/item/kitchen/spoon/iron
 	w_class = WEIGHT_CLASS_TINY
 	sellprice = 0
 

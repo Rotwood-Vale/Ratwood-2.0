@@ -14,6 +14,7 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 
 	density = TRUE
 	anchored = FALSE
+	metalizer_result = /obj/structure/fermentation_keg/distiller
 
 	/// The sound of fermentation
 	var/datum/looping_sound/boiling/soundloop
