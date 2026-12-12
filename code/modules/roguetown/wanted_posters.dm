@@ -8,15 +8,36 @@
  */
 /datum/wanted_poster
 	var/name
-	/// Sum of all named bounties on this person, in mammons.
-	var/amount = 0
-	/// Reasons from each bounty. Already html-encoded by the add_bounty procs.
-	var/list/crimes = list()
+	/// Issuer => /datum/wanted_poster_line, one for each power that wants this person.
+	/// Kept apart because each faction's Castifico only pays its own faction's bounty.
+	var/list/lines = list()
 
 /datum/wanted_poster/New(name)
 	src.name = name
 
-/// Builds the current wanted list. One poster per person, with all their bounties merged.
+/// Adds a bounty to the line for whoever issued it.
+/datum/wanted_poster/proc/add_bounty_line(datum/bounty/bounty)
+	var/issuer = get_bounty_faction(bounty.faction)?.get_issuer() || bounty.employer
+	var/datum/wanted_poster_line/line = lines[issuer]
+	if(!line)
+		line = new
+		line.issuer = issuer
+		lines[issuer] = line
+	if(isnum(bounty.amount))
+		line.amount += bounty.amount
+	if(bounty.reason)
+		line.crimes |= bounty.reason
+
+/// One issuer's bounties on a wanted poster.
+/datum/wanted_poster_line
+	/// The faction's issuer name (as on collars and keys), else the bounty's employer. Not html-encoded.
+	var/issuer
+	/// Sum of this issuer's bounties on the person, in mammons.
+	var/amount = 0
+	/// Reasons from each bounty. Already html-encoded by add_bounty().
+	var/list/crimes = list()
+
+/// Builds the current wanted list. One poster per person, with their bounties grouped by issuer.
 /// include_hidden adds hidden-identity bounties; only use it once identities no longer matter (round end).
 /proc/collect_wanted_posters(include_hidden = FALSE)
 	var/list/posters = list()
@@ -33,10 +54,7 @@
 		if(!poster)
 			poster = new /datum/wanted_poster(target_name)
 			posters[target_name] = poster
-		if(isnum(bounty.amount))
-			poster.amount += bounty.amount
-		if(bounty.reason)
-			poster.crimes |= bounty.reason
+		poster.add_bounty_line(bounty)
 	. = list()
 	for(var/poster_name in posters)
 		. += posters[poster_name]
@@ -142,6 +160,17 @@
 			font-weight: bold;
 			text-align: center;
 		}
+		.wanted-line + .wanted-line {
+			border-top: 1px dashed #8B0000;
+			margin-top: 4px;
+			padding-top: 4px;
+		}
+		.wanted-issuer {
+			color: #5c2c0f;
+			font-size: 12px;
+			text-align: center;
+			word-break: break-word;
+		}
 		.wanted-crime {
 			color: #333;
 			font-size: 13px;
@@ -166,10 +195,16 @@
 		else
 			icon_html = "<div class='wanted-icon' style='background:#8B4513;'></div>"
 		var/bounty_html = ""
-		if(poster.amount > 0)
-			bounty_html += "<div class='wanted-bounty'>[poster.amount] MAMMONS</div>"
-		for(var/crime in poster.crimes)
-			bounty_html += "<div class='wanted-crime'>[crime]</div>"
+		for(var/issuer in poster.lines)
+			var/datum/wanted_poster_line/line = poster.lines[issuer]
+			bounty_html += "<div class='wanted-line'>"
+			if(line.amount > 0)
+				bounty_html += "<div class='wanted-bounty'>[line.amount] MAMMONS</div>"
+			if(line.issuer)
+				bounty_html += "<div class='wanted-issuer'>by [html_encode(line.issuer)]</div>"
+			for(var/crime in line.crimes)
+				bounty_html += "<div class='wanted-crime'>[crime]</div>"
+			bounty_html += "</div>"
 		html += {"
 		<div class='wanted-poster'>
 			<div class='wanted-header'>WANTED</div>
