@@ -8,7 +8,7 @@
 	allowed_races = NON_DWARVEN_RACE_TYPES // Clothing has no dwarf sprites.
 	outfit = /datum/outfit/job/roguetown/adventurer/kazengun
 	class_select_category = CLASS_CAT_NOMAD
-	traits_applied = list(TRAIT_STEELHEARTED, TRAIT_NOPAINSTUN)
+	traits_applied = list(TRAIT_STEELHEARTED, TRAIT_NOPAINSTUN, TRAIT_TRAINED_COMBATANT)
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT, CTAG_LICKER_WRETCH)
 	subclass_languages = list(/datum/language/kazengunese)
 	cmode_music = 'sound/music/combat_kazengite.ogg'
@@ -66,6 +66,7 @@
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+
 /datum/advclass/foreigner/yoruku
 	name = "Eastern Assassin"
 	tutorial = "The Yoruku are Kazengun agents trained in assassination, sabotage, and irregular combat. You are armed with daggers or a short sword, perfect \

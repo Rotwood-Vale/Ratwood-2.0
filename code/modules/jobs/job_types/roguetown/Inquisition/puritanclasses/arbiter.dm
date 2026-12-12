@@ -25,6 +25,7 @@
 		TRAIT_INTELLECTUAL, //To assess your foes
 		TRAIT_IGNOREDAMAGESLOWDOWN,
 		TRAIT_NOBLE,
+		TRAIT_TRAINED_COMBATANT,
 		)//Their faith is their shield. They don't need "armor" or "dodging". 
 	subclass_stats = list(
 		STATKEY_CON = 3,
@@ -41,7 +42,7 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_MASTER, //The peak of athleticism
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/crossbows = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_MASTER, //The Prelate gets master wrestling, why can't you?
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT, //The Prelate gets master wrestling, why can't you?
 		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT, //I KICK ASS FOR THE LORD
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/medicine = SKILL_LEVEL_EXPERT,

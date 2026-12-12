@@ -15,7 +15,7 @@
 	whitelist_req = TRUE
 	outfit = /datum/outfit/job/roguetown/knight
 	advclass_cat_rolls = list(CTAG_ROYALGUARD = 20)
-	job_traits = list(TRAIT_NOBLE, TRAIT_STEELHEARTED, TRAIT_GUARDSMAN, TRAIT_EXPERT_HUNTER)
+	job_traits = list(TRAIT_NOBLE, TRAIT_STEELHEARTED, TRAIT_GUARDSMAN, TRAIT_EXPERT_HUNTER, TRAIT_GOODTRAINER, TRAIT_TRAINED_COMBATANT)
 	give_bank_account = 22
 	noble_income = 10
 	min_pq = 8
@@ -115,13 +115,14 @@
 Firstly, the squire's buffs and boons or whatever.
 */
 /datum/status_effect/buff/squire_prox
+	id = "squire_prox"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/squire_prox
 	var/mob/living/carbon/knight = null
 	duration = -1
 
 /atom/movable/screen/alert/status_effect/buff/squire_prox
 	name = "Oath of Service"
-	desc = "I am in service to a knight. We shan't fail, whatever our duty is."
+	desc = "The steadfast presence of my knight bolsters my resolve and confidence in my skills - let the evyls come, we shall face them together!"
 	icon_state = "buff"
 
 /datum/status_effect/buff/squire_prox/on_creation()
@@ -134,8 +135,15 @@ Firstly, the squire's buffs and boons or whatever.
 /datum/status_effect/buff/squire_prox/tick()
 	for(var/mob/living/carbon/H in view(5, owner))
 		if(H == knight)
+			owner.apply_status_effect(/datum/status_effect/buff/squire_training)
 			if(!owner.has_stress_event(/datum/stressevent/squire_prox))
 				owner.add_stress(/datum/stressevent/squire_prox)
+
+/datum/status_effect/buff/squire_training
+	id = "squire_training"
+	alert_type = "strike"
+	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = 1, STATKEY_INT = 1)
 
 /datum/status_effect/buff/squire_prox/on_remove()
 	owner.mind.knight = null
@@ -159,13 +167,14 @@ Firstly, the squire's buffs and boons or whatever.
 Now, the knight's.
 */
 /datum/status_effect/buff/knight_prox
+	id = "knight_prox"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/knight_prox
 	var/mob/living/carbon/squire = null
 	duration = -1
 
 /atom/movable/screen/alert/status_effect/buff/knight_prox
 	name = "Oath of Service"
-	desc = "I have a squire in my service. They're in good hands."
+	desc = "I have a squire in my service. They're in good hands, and I shall not fail them."
 	icon_state = "buff"
 
 /datum/status_effect/buff/knight_prox/on_creation()
@@ -178,8 +187,15 @@ Now, the knight's.
 /datum/status_effect/buff/knight_prox/tick()
 	for(var/mob/living/carbon/H in view(5, owner))
 		if(H == squire)
+			owner.apply_status_effect(/datum/status_effect/buff/knight_inspiration)
 			if(!owner.has_stress_event(/datum/stressevent/knight_prox))
 				owner.add_stress(/datum/stressevent/knight_prox)
+
+/datum/status_effect/buff/knight_inspiration
+	id = "knight_inspiration"
+	alert_type = "strike"
+	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = 1, STATKEY_INT = 1)
 
 /datum/status_effect/buff/knight_prox/on_remove()
 	owner.mind.squire = null

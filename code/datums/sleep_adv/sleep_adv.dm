@@ -108,7 +108,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			return SLEEP_EXP_LEGENDARY
 
 /datum/sleep_adv/proc/enough_sleep_xp_to_advance(skill_type, level_amount)
-	var/skill_level = mind.current.get_skill_level(skill_type)
+	var/skill_level = mind.current.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
 	if(skill_level == SKILL_LEVEL_LEGENDARY)
 		return FALSE
 	var/needed_xp = get_requried_sleep_xp_for_skill(skill_type, level_amount)
@@ -117,7 +117,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	return TRUE
 
 /datum/sleep_adv/proc/get_requried_sleep_xp_for_skill(skill_type, level_amount)
-	var/skill_level = mind.current.get_skill_level(skill_type)
+	var/skill_level = mind.current.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
 	var/next_skill_level = skill_level
 	var/needed_xp = 0
 	for(var/i in 1 to level_amount)
@@ -130,10 +130,10 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/show_xp = _show_xp
 	if(!(L.client?.prefs.floating_text_toggles & XP_TEXT))
 		show_xp = FALSE
-	if((L.get_skill_level(skill) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
-		var/org_lvl = L.get_skill_level(skill)
+	if((L.get_skill_level(skill, ignore_squire_bonus = TRUE) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
+		var/org_lvl = L.get_skill_level(skill, ignore_squire_bonus = TRUE)
 		L.adjust_experience(skill, amt)
-		var/new_lvl = L.get_skill_level(skill)
+		var/new_lvl = L.get_skill_level(skill, ignore_squire_bonus = TRUE)
 		var/capped_post_check = enough_sleep_xp_to_advance(skill, 2)
 		if(COOLDOWN_FINISHED(src, xp_show))
 			if(org_lvl == new_lvl && !capped_post_check && show_xp)
@@ -153,7 +153,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	#endif
 
 	// Using this prevent a bug where you can bank xp to go one beyond cap
-	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill)))
+	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill, ignore_squire_bonus = TRUE)))
 		amt = 0
 
 		if(L.client?.prefs.skillcap_notifs)
@@ -176,7 +176,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/can_advance_post = enough_sleep_xp_to_advance(skill, 1)
 	var/capped_post = enough_sleep_xp_to_advance(skill, 2)
 
-	if(capped_post || capped_pre || L.get_skill_level(skill) == SKILL_LEVEL_LEGENDARY)
+	if(capped_post || capped_pre || L.get_skill_level(skill, ignore_squire_bonus = TRUE) == SKILL_LEVEL_LEGENDARY)
 		show_xp = FALSE
 	if(!can_advance_pre && can_advance_post && !silent)
 		to_chat(mind.current, span_nicegreen(pick(list(
@@ -376,7 +376,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 /datum/sleep_adv/proc/get_next_level_for_skill(skill_type)
 	if(!mind.current)
 		return 0
-	var/next_level = mind.current.get_skill_level(skill_type) + 1
+	var/next_level = mind.current.get_skill_level(skill_type, ignore_squire_bonus = TRUE) + 1
 	return next_level
 
 /datum/sleep_adv/proc/get_skill_cost(skill_type)
@@ -421,7 +421,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			continue
 		if(enough_sleep_xp_to_advance(skill_type, 1))
 			continue
-		var/current_skill_level = mind.current.get_skill_level(skill_type)
+		var/current_skill_level = mind.current.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
 		if(current_skill_level >= INSPIRATION_MAX_SKILL_LEVEL)
 			continue
 		var/required_level_to_cap = INSPIRATION_MAX_SKILL_LEVEL - current_skill_level
@@ -496,7 +496,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 /proc/can_train_combat_skill(mob/living/user, skill_type, target_skill_level)
 	if(!user.mind)
 		return FALSE
-	var/user_skill_level = user.get_skill_level(skill_type)
+	var/user_skill_level = user.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
 	var/level_diff = target_skill_level - user_skill_level
 	if(level_diff <= 0)
 		return FALSE

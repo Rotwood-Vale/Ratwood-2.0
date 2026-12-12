@@ -9,7 +9,7 @@
 	For some reason, whether glory or madness, you'd gone against that. Branded an outcast - a 'bluthund'. \
 	You yet retain your equipment, for they could not strip that of you. Unlike your titles."
 	allowed_races = RACES_ALL_KINDS
-	traits_applied = list(TRAIT_STEELHEARTED)
+	traits_applied = list(TRAIT_STEELHEARTED, TRAIT_TRAINED_COMBATANT)
 	outfit = /datum/outfit/job/roguetown/adventurer/bluthund
 	cmode_music = 'sound/music/combat_grenzelhoft.ogg'
 	subclass_languages = list(/datum/language/grenzelhoftian)
@@ -24,7 +24,7 @@
 		/datum/skill/combat/polearms = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
@@ -72,6 +72,7 @@
 			if("Lucerne")
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
 				r_hand = /obj/item/rogueweapon/eaglebeak
+
 /datum/advclass/foreigner/fencerguy
 	name = "Foreign Fencer"
 	tutorial = "You're an itinerant weapons expert that was trained in a Grenzelhoftian fencing school, carrying with you your weapon, your skillset, your pride... And not much else, frankly."
@@ -81,7 +82,7 @@
 	outfit = /datum/outfit/job/roguetown/adventurer/fencerguy
 	subclass_languages = list(/datum/language/grenzelhoftian)
 	cmode_music = 'sound/music/cmode/adventurer/combat_outlander2.ogg'
-	traits_applied = list(TRAIT_INTELLECTUAL, TRAIT_FENCERDEXTERITY)
+	traits_applied = list(TRAIT_INTELLECTUAL, TRAIT_FENCERDEXTERITY, TRAIT_TRAINED_COMBATANT)
 	subclass_stats = list(
 		STATKEY_INT = 2,
 		STATKEY_PER = 3,

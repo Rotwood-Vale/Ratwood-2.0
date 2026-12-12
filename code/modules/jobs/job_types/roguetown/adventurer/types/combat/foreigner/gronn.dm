@@ -78,7 +78,6 @@
 				H.change_stat(STATKEY_INT, -2)
 				//The rest.
 				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
-				ADD_TRAIT(H, TRAIT_CRITICAL_RESISTANCE, TRAIT_GENERIC)
 			if("Archer")
 				//Equipment
 				head = /obj/item/clothing/head/roguetown/hatfur
