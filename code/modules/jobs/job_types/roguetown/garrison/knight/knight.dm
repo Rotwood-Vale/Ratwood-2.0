@@ -148,6 +148,7 @@ Firstly, the squire's buffs and boons or whatever.
 /atom/movable/screen/alert/status_effect/buff/squire_training
 	name = "Squire Training"
 	desc = "The steadfast presence of my knight bolsters my resolve and confidence in my skills - let the evyls come, we shall face them together!"
+	icon_state = "strike"
 
 /datum/status_effect/buff/squire_prox/on_remove()
 	owner.mind.knight = null
@@ -204,6 +205,7 @@ Now, the knight's.
 /atom/movable/screen/alert/status_effect/buff/knight_inspiration
 	name = "Knight's Inspiration"
 	desc = "My squire's presence inspires me with courage and clarity of mind - I shall not fail them, so long as we stand together."
+	icon_state = "strike"
 
 /datum/status_effect/buff/knight_prox/on_remove()
 	owner.mind.squire = null
