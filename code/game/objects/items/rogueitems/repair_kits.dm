@@ -13,7 +13,7 @@
 	max_integrity = 700
 	experimental_inhand = FALSE
 	var/can_repair = TRUE
-	var/table_need = FALSE
+	var/table_need = TRUE
 	var/repair_type = 0 //0 - cloth; 1 - metal
 	dropshrink = 0.7
 	grid_width = 64
