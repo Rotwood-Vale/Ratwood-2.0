@@ -59,7 +59,7 @@
 #define SPELLCOST_CANTRIP			5
 #define SPELLCOST_MINOR_PROJECTILE	10 // Should feels good to spam and not stamcrit you
 #define SPELLCOST_MAJOR_PROJECTILE	20 // 20 seems decent
-#define SPELLCOST_SUPER_PROJECTILE	45 // Only used for GFB for now as an intermediary
+#define SPELLCOST_SUPER_PROJECTILE	50 // Only used for GFB for now as an intermediary
 #define SPELLCOST_ULTIMATE			70
 #define SPELLCOST_MINOR_AOE			15
 #define SPELLCOST_MAJOR_AOE			30
@@ -199,6 +199,7 @@
 #define ARCYNE_WARD_TIER_GREATER 5 // Dragonhide / Crystalhide upgrades
 
 #define VARIANT_ADDITIVE "__additive__"
+#define VARIANT_TRUE_MASTERY "true mastery"
 
 // Resolves the order in which spells are sorted
 #define ASPECT_CHOICE "__choice__"

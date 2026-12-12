@@ -41,7 +41,14 @@
 		override_max_minors = aspect_config["minor"]
 		max_utilities = aspect_config["utilities"] || 0
 		if(islist(aspect_config["variants"]))
-			variant_overrides = aspect_config["variants"]
+			var/list/config_variants = aspect_config["variants"]
+			variant_overrides = config_variants.Copy()
+		if(aspect_config["true_mastery"])
+			for(var/path in GLOB.magic_aspect_singletons)
+				var/datum/magic_aspect/candidate = GLOB.magic_aspect_singletons[path]
+				if(!(VARIANT_TRUE_MASTERY in candidate.variants) || (path in variant_overrides))
+					continue
+				LAZYSET(variant_overrides, path, VARIANT_TRUE_MASTERY)
 		if(islist(aspect_config["post_aspect_spells"]))
 			post_aspect_spells = aspect_config["post_aspect_spells"]
 		if(length(aspect_config["allowed_majors"]))
@@ -271,11 +278,12 @@
 			variant_entry["swaps"] = list()
 			var/list/swaps = A.variants[variant_name]
 			for(var/base_path in swaps)
-				var/upgrade_path = swaps[base_path]
-				var/list/swap_entry = list()
-				swap_entry["from"] = (base_path == VARIANT_ADDITIVE) ? null : "[base_path]"
-				swap_entry["to"] = build_spell_entry(upgrade_path)
-				variant_entry["swaps"] += list(swap_entry)
+				var/upgrade_value = swaps[base_path]
+				for(var/upgrade_path in islist(upgrade_value) ? upgrade_value : list(upgrade_value))
+					var/list/swap_entry = list()
+					swap_entry["from"] = (base_path == VARIANT_ADDITIVE) ? null : "[base_path]"
+					swap_entry["to"] = build_spell_entry(upgrade_path)
+					variant_entry["swaps"] += list(swap_entry)
 			entry["variants"] += list(variant_entry)
 
 		result += list(entry)
