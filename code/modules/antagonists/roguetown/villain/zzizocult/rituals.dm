@@ -2530,8 +2530,13 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		new /obj/effect/temp_visual/cult/blood(T)
 		new /obj/effect/temp_visual/zizo_ring(effect_turf)
 		new /obj/effect/temp_visual/zizo_ring(T)
+		var/list/grabs = list()
 		for(var/mob/living/L in range(1, src))
+			grabs[L] = L.pulling
 			do_teleport(L, T)
+		for(var/mob/living/L in grabs)
+			if(grabs[L] in grabs)
+				L.start_pulling(grabs[L], supress_message = TRUE)
 		return
 	var/list/rituals_pre = list()
 	switch(sigil_type)

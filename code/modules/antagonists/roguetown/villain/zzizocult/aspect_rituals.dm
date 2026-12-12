@@ -556,6 +556,7 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 	new /obj/effect/temp_visual/dir_setting/cult/phase(get_turf(L), L.dir)
 	if(grabbed)
 		do_teleport(grabbed, get_turf(L), 1, asoundin = 'sound/magic/blink.ogg')
+		L.start_pulling(grabbed, supress_message = TRUE)
 
 #undef ZIZO_GATE_PULL_RANGE
 
