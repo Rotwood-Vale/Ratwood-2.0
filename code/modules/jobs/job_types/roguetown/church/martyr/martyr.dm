@@ -7,10 +7,7 @@
 	title = "Martyr"
 	department_flag = CHURCHMEN
 	faction = "Station"
-	tutorial = "Prayer. Conviction. Intent. \
-	Words they'd drilled into your skull, from the moment of induction, up until your assignment as the Prelate's ward. \
-	A crimson gild upon your soul, a taint that can't be cleared. For you are a weapon of the Holy See. No more. No less. \
-	Defend the Prelate. Give up no hallowed ground. Die for the Ten."
+	tutorial = "Martyrs are hand-picked among the most devout of the Holy See, serving under the Prelate. They are given one of the See's cherished relics to protect the Church, and to inspire hope and lead by example of grace, kindness and vicious intolerance to any who do not share the belief of the Ten. Any who sway from this path to foolhardy ends shall be struck by the very Gods who watch over you. Your position is not to be taken lightly. They have sworn an Oath in the sight of the gods, and will fulfill it to the bitter end. "
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_NO_CONSTRUCT
 	allowed_patrons = ALL_DIVINE_PATRONS
