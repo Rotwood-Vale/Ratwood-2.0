@@ -40,11 +40,11 @@
 
 	var/ts_damage = 60
 	var/ts_radius = 2
-	var/ts_telegraph = TELEGRAPH_AREA_DENIAL
+	var/ts_telegraph = 1.5 SECONDS
 
 	var/current_mode = 1
 	var/list/modes = list(
-		list("name" = "Heaven's Strike", "tag" = "SMITE", "icon" = "heavens_strike", "cost" = SPELLCOST_MAJOR_AOE, "cooldown" = 12 SECONDS, "charge" = CHARGETIME_MAJOR, "invocation" = "Caelum Feri!"),
+		list("name" = "Heaven's Strike", "tag" = "SMITE", "icon" = "heavens_strike", "cost" = SPELLCOST_MAJOR_AOE, "cooldown" = 12 SECONDS, "charge" = CHARGETIME_MINOR, "invocation" = "Caelum Feri!"),
 		list("name" = "Thunderstrike", "tag" = "STORM", "icon" = "thunderstrike", "cost" = SPELLCOST_MAJOR_AOE, "cooldown" = 20 SECONDS, "charge" = CHARGETIME_HEAVY, "invocation" = "Feri Fulmine Hostem!"),
 	)
 
