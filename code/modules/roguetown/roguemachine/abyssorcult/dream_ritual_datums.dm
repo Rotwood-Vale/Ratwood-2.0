@@ -329,8 +329,6 @@
 				continue
 			water_turfs += ocean_turf
 
-	log_game("Abyssal Inundation: beach turfs=[beach_turf_count], ocean turfs=[length(water_turfs)]")
-
 	if(!length(water_turfs))
 		to_chat(leader, span_warning("The tides fail to find a shoreline connection..."))
 		return ..()
