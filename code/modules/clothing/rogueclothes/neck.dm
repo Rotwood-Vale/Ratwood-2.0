@@ -257,7 +257,7 @@
 /obj/item/clothing/neck/roguetown/chaincoif/iron/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 
-/obj/item/clothing/neck/roguetown/chaincoif/iron/AdjustClothes(mob/user)
+/obj/item/clothing/neck/roguetown/chaincoif/iron/AdjustClothes(mob/living/carbon/user)
 	if(loc != user)
 		return
 	if(adjustable == CAN_CADJUST)
