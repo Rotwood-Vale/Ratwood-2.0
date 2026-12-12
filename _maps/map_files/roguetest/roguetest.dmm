@@ -12,6 +12,9 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
+"aq" = (
+/turf/open/rebound,
+/area/rogue/outdoors)
 "aF" = (
 /obj/structure/roguemachine/crier,
 /turf/open/floor/rogue/tile/harem,
@@ -120,6 +123,12 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
+"dn" = (
+/obj/item/dream_material/parchment_dream,
+/obj/item/dream_material/parchment_dream,
+/obj/item/dream_material/parchment_dream,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "ds" = (
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/dirt/road,
@@ -197,6 +206,12 @@
 /obj/item/canvas,
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
+"gy" = (
+/obj/item/dream_material/parchment_silver,
+/obj/item/dream_material/parchment_silver,
+/obj/item/dream_material/parchment_silver,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "gL" = (
 /obj/structure/roguemachine/potionseller/mobile,
 /turf/open/floor/rogue/tile/harem,
@@ -333,6 +348,14 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
+"lC" = (
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "lN" = (
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
@@ -1071,6 +1094,12 @@
 /obj/structure/roguemachine/mail,
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
+"Cc" = (
+/obj/structure/lever{
+	redstone_id = "dreampool"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "Ci" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_x = 32
@@ -1160,6 +1189,10 @@
 "Ey" = (
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
+"ED" = (
+/obj/structure/roguemachine/ritual_rune,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "EG" = (
 /obj/structure/table/wood{
 	icon_state = "longtable"
@@ -1182,6 +1215,12 @@
 "Fi" = (
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/rtfield)
+"FK" = (
+/obj/structure/roguemachine/dream_pool{
+	redstone_id = "dreampool"
+	},
+/turf/open/rebound,
+/area/rogue/outdoors)
 "FP" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -1240,6 +1279,49 @@
 /obj/item/rogueweapon/eaglebeak/lucerne,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
+"IG" = (
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "IU" = (
 /obj/item/rogueweapon/hoe,
 /obj/item/rogueweapon/sickle,
@@ -1707,6 +1789,12 @@
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
+"VP" = (
+/obj/item/dream_material/parchment_gold,
+/obj/item/dream_material/parchment_gold,
+/obj/item/dream_material/parchment_gold,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "VZ" = (
 /obj/structure/closet/crate/chest/old_crate,
 /obj/item/reagent_containers/food/snacks/egg,
@@ -3045,10 +3133,10 @@ vq
 vq
 vq
 vq
-vq
-vq
-vq
-vq
+aq
+aq
+aq
+rT
 vq
 wX
 wX
@@ -3097,10 +3185,10 @@ rT
 rT
 rT
 rT
-rT
-mq
-vq
-vq
+aq
+FK
+aq
+lC
 vq
 wX
 wX
@@ -3149,10 +3237,10 @@ rT
 rT
 rT
 rT
-rT
-rT
-vq
-vq
+aq
+aq
+aq
+gy
 vq
 wX
 wX
@@ -3201,10 +3289,10 @@ rT
 rT
 rT
 rT
-rT
-rT
-rT
-vq
+IG
+ED
+dn
+VP
 vq
 wX
 wX
@@ -3306,7 +3394,7 @@ rT
 XN
 rT
 rT
-rT
+Cc
 rT
 rT
 vq

@@ -11,13 +11,14 @@
 	has_dropped = TRUE  //Mark as dropped
 	if(dropped)  //If it exists, move it to the turf
 		dropped.forceMove(get_turf(src))
-	else  //Otherwise create it
+	else if(ammo_type)  //Otherwise create it if this projectile has recoverable ammo
 		var/turf/T = get_turf(src)
 		dropped = new ammo_type(T)
 	return dropped
 
 /obj/projectile/bullet/reusable/on_hit()
-	dropped = new ammo_type(src)
+	if(ammo_type)
+		dropped = new ammo_type(src)
 	..()
 
 /obj/projectile/bullet/reusable/on_range()

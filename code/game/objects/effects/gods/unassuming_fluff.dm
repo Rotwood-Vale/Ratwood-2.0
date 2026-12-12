@@ -24,7 +24,7 @@ GLOBAL_LIST_EMPTY(players_in_dream)
 	stressadd = 20
 	desc = span_userdanger("WHAT IS THAT THING?!")
 
-/proc/teleport_to_dream(mob/living/carbon/human/user, base_probability = 10000, probability = 10, force = FALSE)
+/proc/teleport_to_dream(mob/living/carbon/human/user, base_probability = 10000, probability = 10, force = FALSE, silent = FALSE, weapons = TRUE)
 	if(!ishuman(user))
 		return
 
@@ -72,14 +72,16 @@ GLOBAL_LIST_EMPTY(players_in_dream)
 	playsound(original_turf, 'sound/misc/area.ogg')
 	user.add_stress(/datum/stressevent/dream_horror)
 	user.blind_eyes(2)
-	user.AddComponent(/datum/component/dream_echo, original_turf)
+	if(!silent)
+		user.AddComponent(/datum/component/dream_echo, original_turf)
 	if(!HAS_TRAIT(user, TRAIT_DARKVISION))
 		ADD_TRAIT(user, TRAIT_DARKVISION, CULT_TRAIT)
 
 	// Spawn weapons
-	for(var/i in 1 to 2)
-		var/turf/weapon_turf = pick(safe_turfs)
-		new /obj/effect/spawner/lootdrop/roguetown/abyssor(weapon_turf)
+	if(weapons)
+		for(var/i in 1 to 2)
+			var/turf/weapon_turf = pick(safe_turfs)
+			new /obj/effect/spawner/lootdrop/roguetown/abyssor(weapon_turf)
 
 	// Schedule return
 	user.apply_status_effect(/datum/status_effect/dream_teleport, original_turf)

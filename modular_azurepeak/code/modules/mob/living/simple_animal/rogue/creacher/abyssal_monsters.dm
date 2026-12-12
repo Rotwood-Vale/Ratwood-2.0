@@ -182,6 +182,10 @@
 	new /obj/effect/decal/cleanable/dreamfiend_ichor/huge(loc)
 	qdel(src)
 
+/mob/living/simple_animal/hostile/rogue/dreamfiend/ancient/summoned/death()
+	new /obj/effect/decal/cleanable/dreamfiend_ichor/huge(loc)
+	qdel(src)
+
 /obj/effect/decal/cleanable/dreamfiend_ichor
 	name = "vile ichor"
 	desc = "this dark shifting liquid looks impossibly deep"

@@ -85,7 +85,7 @@
 #define CLOTHING_COLOR_NAMES	list("Red","Purple","Black","Brown","Green","Blue","Yellow","Teal","White","Orange","Magenta")
 
 // Patron colors
-#define COLOR_PATRON_ABYSSOR "#0077BE"
+#define COLOR_PATRON_ABYSSOR "#4a6193"
 #define COLOR_PATRON_ASTRATA "#FFDF22"
 #define COLOR_PATRON_DENDOR "#A4835B"
 #define COLOR_PATRON_EORA "#C154C1"
