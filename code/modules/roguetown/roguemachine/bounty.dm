@@ -139,13 +139,17 @@
 	data["known_targets"] = known_targets
 	return data
 
-/// Real name to mob for every living character this person knows, the people they may post bounties on.
+/// Real name to mob for every character this person knows, the people they may post bounties on.
+/// A played character wins over a mindless namesake, so the description and poster are theirs.
 /proc/get_known_bounty_targets(mob/living/carbon/human/H)
 	. = list()
 	if(!length(H.mind?.known_people))
 		return
 	for(var/mob/living/carbon/human/known_person in GLOB.human_list)
-		if((known_person.real_name in H.mind.known_people) && !.[known_person.real_name])
+		if(!(known_person.real_name in H.mind.known_people))
+			continue
+		var/mob/living/carbon/human/listed = .[known_person.real_name]
+		if(!listed || (!listed.mind?.key && known_person.mind?.key))
 			.[known_person.real_name] = known_person
 
 /// The faction's existing bounty on this person, named or hidden.
@@ -173,9 +177,12 @@
 				return TRUE
 
 			var/datum/bounty/existing_bounty = get_bounty_for_target_faction(target.real_name, faction)
+			// A hidden bounty is checked as a new one, like the TGUI does, so the limits can't be used
+			// to find out who the faction's unnamed outlaw is. add_bounty() still tops it up.
+			var/datum/bounty/named_bounty = existing_bounty?.visibility == BOUNTY_NAMED ? existing_bounty : null
 			var/amount = text2num(params["amount"])
-			var/minimum_amount = existing_bounty ? 1 : BOUNTY_MIN_NEW
-			var/maximum_amount = BOUNTY_MAX_TOTAL - (existing_bounty ? existing_bounty.amount : 0)
+			var/minimum_amount = named_bounty ? 1 : BOUNTY_MIN_NEW
+			var/maximum_amount = BOUNTY_MAX_TOTAL - (named_bounty ? named_bounty.amount : 0)
 			if(!isnum(amount) || round(amount) != amount || amount < minimum_amount || amount > maximum_amount)
 				if(maximum_amount < minimum_amount)
 					to_chat(user, span_warning("[faction_name]'s bounty on [target.real_name] cannot be raised any further."))
@@ -191,6 +198,12 @@
 				to_chat(user, span_warning("A reason is required."))
 				return TRUE
 
+			// Only charge what fits under the cap, which a top-up of a hidden bounty can overshoot.
+			if(existing_bounty)
+				amount = min(amount, BOUNTY_MAX_TOTAL - existing_bounty.amount)
+			if(amount < 1)
+				to_chat(user, span_warning("[faction_name]'s bounty on [target.real_name] cannot be raised any further."))
+				return TRUE
 			if(!charge_account(H, amount, null, "bounty placement - [target.real_name]"))
 				return TRUE
 
@@ -201,8 +214,9 @@
 				scom_announce("[faction_name]'s bounty on [target.real_name] has increased by [amount] mammon to [posted.amount] mammon.")
 			else
 				scom_announce("[faction_name] has posted a bounty of [amount] mammon for [target.real_name].")
-			message_admins("[ADMIN_LOOKUPFLW(user)] has set a [faction] bounty of [amount] on [ADMIN_LOOKUPFLW(target)] with the reason of: '[reason]'")
-			log_game("[key_name(user)] set a [faction] bounty of [amount] on [key_name(target)]: '[reason]'")
+			var/safe_reason = html_encode(reason)
+			message_admins("[ADMIN_LOOKUPFLW(user)] has set a [faction] bounty of [amount] on [ADMIN_LOOKUPFLW(target)] with the reason of: '[safe_reason]'")
+			log_game("[key_name(user)] set a [faction] bounty of [amount] on [key_name(target)]: '[safe_reason]'")
 			return TRUE
 
 		if("remove_bounty")
@@ -837,7 +851,7 @@
 
 /proc/has_bounty(mob/living/carbon/human/H)
 	for (var/datum/bounty/existing_bounty in GLOB.head_bounties)
-		if (existing_bounty.target == H.real_name)
+		if (existing_bounty.is_on(H.real_name))
 			return TRUE
 
 	return FALSE
