@@ -388,8 +388,17 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	stop_automated_movement_when_pulled = TRUE
 	if(user)
 		owner = user
+		watch_target(user)
 		SEND_SIGNAL(user, COMSIG_ANIMAL_TAMED, src)
 	return
+
+/mob/living/simple_animal/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(source == owner)
+		owner = null
+
+/mob/living/simple_animal/is_watched_target(datum/thing)
+	return thing == owner || ..()
 
 //mob/living/simple_animal/examine(mob/user)
 //	. = ..()
