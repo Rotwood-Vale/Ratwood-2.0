@@ -8,21 +8,21 @@
  */
 /datum/wanted_poster
 	var/name
-	/// Issuer => /datum/wanted_poster_line, one for each power that wants this person.
+	/// BOUNTY_FACTION_* (or "" for no faction) => /datum/wanted_poster_line, one for each power that wants this person.
 	/// Kept apart because each faction's Castifico only pays its own faction's bounty.
 	var/list/lines = list()
 
 /datum/wanted_poster/New(name)
 	src.name = name
 
-/// Adds a bounty to the line for whoever issued it.
+/// Adds a bounty to the line for the faction that posted it.
 /datum/wanted_poster/proc/add_bounty_line(datum/bounty/bounty)
-	var/issuer = get_bounty_faction(bounty.faction)?.get_issuer() || bounty.employer
-	var/datum/wanted_poster_line/line = lines[issuer]
+	var/line_key = bounty.faction || ""
+	var/datum/wanted_poster_line/line = lines[line_key]
 	if(!line)
 		line = new
-		line.issuer = issuer
-		lines[issuer] = line
+		line.issuer = get_bounty_faction(bounty.faction)?.get_issuer()
+		lines[line_key] = line
 	if(isnum(bounty.amount))
 		line.amount += bounty.amount
 	if(bounty.reason)
@@ -30,7 +30,8 @@
 
 /// One issuer's bounties on a wanted poster.
 /datum/wanted_poster_line
-	/// The faction's issuer name (as on collars and keys), else the bounty's employer. Not html-encoded.
+	/// The faction's issuer name, as on collars and keys. Null for bounties with no faction, which
+	/// show no issuer rather than an employer that may be a character's name. Not html-encoded.
 	var/issuer
 	/// Sum of this issuer's bounties on the person, in mammons.
 	var/amount = 0
@@ -119,7 +120,7 @@
 		}
 		.wanted-icon-container {
 			width: 120px;
-			height: 85px;
+			height: 80px;
 			margin: 0 auto;
 			border: 2px solid #5c2c0f;
 			background-color: #ccac74;
@@ -195,8 +196,8 @@
 		else
 			icon_html = "<div class='wanted-icon' style='background:#8B4513;'></div>"
 		var/bounty_html = ""
-		for(var/issuer in poster.lines)
-			var/datum/wanted_poster_line/line = poster.lines[issuer]
+		for(var/line_key in poster.lines)
+			var/datum/wanted_poster_line/line = poster.lines[line_key]
 			bounty_html += "<div class='wanted-line'>"
 			if(line.amount > 0)
 				bounty_html += "<div class='wanted-bounty'>[line.amount] MAMMONS</div>"
