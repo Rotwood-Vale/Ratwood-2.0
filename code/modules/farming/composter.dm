@@ -22,6 +22,7 @@
 
 /obj/structure/composter/examine(mob/user)
 	. = ..()
+	. += span_notice("Middle-click to automatically collect ready compost.")
 	var/show_dry = (unflipped_compost > flipped_compost)
 	if(ready_compost > COMPOST_PER_PRODUCED_ITEM)
 		. += span_info("There is some ready compost.")
