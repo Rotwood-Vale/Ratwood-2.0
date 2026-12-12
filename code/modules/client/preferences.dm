@@ -3138,8 +3138,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(culinary_preferences)
 		apply_culinary_preferences(character)
 
-	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs)
-	if(!character_setup && !skip_normal_prefs)
+	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs),
+	// nor on pooled dummies (get_flat_human_icon passes character_setup FALSE, and fill-empty would carry brands to the next user)
+	if(!character_setup && !skip_normal_prefs && !istype(character, /mob/living/carbon/human/dummy))
 		apply_pref_brands(character)
 
 /datum/preferences/proc/get_default_name(name_id)

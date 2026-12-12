@@ -151,7 +151,7 @@
 
 	return TRUE
 
-/// Maps a brand slot label to list("holder", "text_var") on this mob, or null if the part or organ is missing
+/// Maps a brand slot label to list("holder", "text_var") on this mob, or null if the part or organ is missing. Shared by pref brands and the branding iron.
 /mob/living/carbon/human/proc/get_brand_slot_data(slot)
 	var/obj/item/holder
 	var/text_var = "branded_writing"
