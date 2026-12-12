@@ -85,9 +85,7 @@
 	update_accessory_colors()
 	STOP_PROCESSING(SSobj, src)
 
-	if(ishuman(M))
-		var/mob/living/carbon/human/humanized = M
-		humanized.update_body_parts(TRUE)
+	set_render_dirty()
 
 //Special is for instant replacement like autosurgeons
 /obj/item/organ/proc/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
@@ -104,10 +102,8 @@
 		var/datum/action/A = X
 		A.Remove(M)
 	update_icon()
-
-	if(ishuman(M))
-		var/mob/living/carbon/human/humanized = M
-		humanized.update_body_parts(TRUE)
+	var/obj/item/bodypart/bodypart = M?.get_bodypart(zone_checked)
+	bodypart?.set_render_dirty()
 //	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/forceMove(atom/destination)
@@ -293,6 +289,10 @@
 /obj/item/organ/proc/get_bodypart_desc()
 	return bodypart_desc
 
+/obj/item/organ/proc/set_render_dirty()
+	var/obj/item/bodypart/bodypart = owner?.get_bodypart(zone_checked)
+	bodypart?.set_render_dirty()
+
 /// Whether the organ is visible and should appear on a bodypart.
 /obj/item/organ/proc/is_visible()
 	/// It's an internal organ, always hidden.
@@ -338,16 +338,6 @@
 /// Rendering may select body-compatible art without rewriting the organ's saved appearance.
 /obj/item/organ/proc/get_render_accessory_type()
 	return accessory_type
-
-/obj/item/organ/proc/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return jointext(list(
-		bodypart_icon,
-		bodypart_icon_state,
-		bodypart_layer,
-		color,
-		get_render_accessory_type(),
-		accessory_colors
-	), "-")
 
 /// Proc to customize the base icon of the organ.
 /obj/item/organ/proc/bodypart_icon(mutable_appearance/standing)

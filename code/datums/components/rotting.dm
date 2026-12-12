@@ -145,7 +145,7 @@
 		if(!B.skeletonized && B.is_organic_limb())
 			if(!B.rotted)
 				if(amount > 20 MINUTES)
-					B.rotted = TRUE
+					B.set_rotted(TRUE)
 					findonerotten = TRUE
 					shouldupdate = TRUE
 					C.apply_status_effect(/datum/status_effect/debuff/rotted_zombie)	//-8 con to rotting zombie corpse.
@@ -182,9 +182,9 @@
 		if(findonerotten)
 			if(ishuman(C))
 				var/mob/living/carbon/human/H = C
-				H.skin_tone = "878f79" //elf ears
+				H.set_skin_tone("878f79") //elf ears
 			set_flies(!is_zombie)
-		C.update_body()
+		C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/component/rot/simple
 	var/rot_start = SIMPLE_CORPSE_ROT_START

@@ -46,11 +46,10 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 			spawned_mobs += H
 			spawned++
 
-			H.gender = prob(50) ? MALE : FEMALE
+			H.set_gender(prob(50) ? MALE : FEMALE)
 			if(H.dna)
 				H.dna.update_dna_identity()
-			H.update_body()
-			H.update_hair()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 			equip_stress_test_clothing(H)
 
@@ -176,8 +175,6 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 		H.equip_to_slot_or_del(new /obj/item/clothing/cloak/raincloak/brown(H), SLOT_CLOAK)
 
 
-	H.update_body()
-	H.update_hair()
 	H.regenerate_icons()
 
 /client/proc/apply_random_damage_state(mob/living/carbon/human/H)
@@ -235,7 +232,7 @@ GLOBAL_LIST_EMPTY(stress_test_mobs)
 
 
 		if(prob(1))
-			BP.skeletonized = TRUE
+			BP.set_skeletonized(TRUE)
 
 	H.updatehealth()
 	for(var/obj/item/bodypart/BP as anything in H.bodyparts)

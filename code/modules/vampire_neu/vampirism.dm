@@ -283,7 +283,6 @@
 	set_eye_color(
 		eyecache["eye_color"],
 		eyecache["second_color"],
-		TRUE,
 	)
 
 /// Reverts their eyes once they are un-vamped
@@ -305,21 +304,19 @@
 	set_eye_color(
 		eyecache["eye_color"],
 		eyecache["second_color"],
-		TRUE,
 	)
 
 /// The pale skin, dark hair and red eyes of the Curse
 /mob/living/carbon/human/proc/take_vampire_look()
-	skin_tone = "c9d3de"
-	set_hair_color("#181a1d", null, null, null, null, FALSE)
-	set_facial_hair_color("#181a1d", null, null, null, null, FALSE)
-	set_eye_color("#FF0000", "#FF0000", TRUE)
+	set_skin_tone("c9d3de")
+	set_hair_color("#181a1d", null, null, null, null)
+	set_facial_hair_color("#181a1d", null, null, null, null)
+	set_eye_color("#FF0000", "#FF0000")
 	var/obj/item/organ/ears/ears = getorganslot(ORGAN_SLOT_EARS)
 	ears?.accessory_colors = "#c9d3de"
 	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
 	breasts?.accessory_colors = "#c9d3de"
-	update_body()
-	update_body_parts(redraw = TRUE)
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Rids them of the sun's scorn and the mortal guise, leaving them looking as they did before either
 /mob/living/carbon/human/proc/remove_vampire_weaknesses()
@@ -329,5 +326,4 @@
 		return
 	disguise.restore_original_appearance(src)
 	qdel(disguise)
-	update_body()
-	update_body_parts(redraw = TRUE)
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

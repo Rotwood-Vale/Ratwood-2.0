@@ -178,7 +178,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("enlarge sex organs")
 			spawn(0)
@@ -207,7 +209,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("add nausea")
 			var/mob/living/carbon/M = L
