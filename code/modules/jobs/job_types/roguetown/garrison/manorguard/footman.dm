@@ -85,7 +85,7 @@
 				armor = /obj/item/clothing/suit/roguetown/armor/plate/scale
 				shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/iron
 				wrists = /obj/item/clothing/wrists/roguetown/bracers
-				pants = /obj/item/clothing/under/roguetown/chainlegs
+				pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
 
 		var/helmets = list(
 		"Simple Helmet" 	= /obj/item/clothing/head/roguetown/helmet,
@@ -94,6 +94,7 @@
 		"Sallet Helmet"		= /obj/item/clothing/head/roguetown/helmet/sallet,
 		"Winged Helmet" 	= /obj/item/clothing/head/roguetown/helmet/winged,
 		"Skull Cap"			= /obj/item/clothing/head/roguetown/helmet/skullcap,
+		"Iron Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/iron/aventail,
 		"None"
 		)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
