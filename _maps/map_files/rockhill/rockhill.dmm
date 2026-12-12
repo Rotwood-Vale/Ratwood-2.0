@@ -71154,6 +71154,7 @@
 /obj/item/roguecoin/gold/pile,
 /obj/item/roguecoin/silver/pile,
 /obj/item/roguecoin/copper/pile,
+/obj/item/portal_pair_case,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/indoors/town/magician/rockhill)
 "ofd" = (

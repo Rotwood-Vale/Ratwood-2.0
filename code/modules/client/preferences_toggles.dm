@@ -156,6 +156,7 @@
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allow extreme ERP content categories."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "oviposition", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition, "desc" = "Others can lay eggs inside you! Also allows you to see egg-bellies."),
+		list("id" = "portal_devices", "label" = "Enable Portal Devices", "enabled" = !!owner.prefs.portal_devices, "desc" = "Use portal lights and portal panties, be used through them, and see what they show. Off hides them from you entirely."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
 		list("id" = "sensitive_branding", "label" = "Enable Sensitive Branding", "enabled" = !!owner.prefs.sensitive_brands, "desc" = "Allow others to brand your genital & breast organs (if present)."),
@@ -282,6 +283,8 @@
 				owner.toggle_edging()
 			if("oviposition")
 				owner.toggle_oviposition()
+			if("portal_devices")
+				owner.toggle_portal_devices()
 			if("free_use_default")
 				owner.toggle_free_use_default()
 			if("facial_branding")
@@ -543,6 +546,9 @@
 	if(prefs)
 		prefs.sexable = !prefs.sexable
 		prefs.save_preferences()
+		if(ishuman(mob))
+			var/mob/living/carbon/human/H = mob
+			H.refresh_portal_light() // portal panties show or hide them on the light
 		if(prefs.sexable)
 			to_chat(src, "Others can play with you.")
 		else
@@ -721,6 +727,18 @@
 			to_chat(src, "Oviposition content enabled.")
 		else
 			to_chat(src, "Oviposition content disabled.")
+
+/client/verb/toggle_portal_devices()
+	set name = "Toggle Portal Devices"
+	set hidden = 1
+	if(prefs)
+		prefs.portal_devices = !prefs.portal_devices
+		prefs.save_preferences()
+		portal_devices_changed()
+		if(prefs.portal_devices)
+			to_chat(src, "Portal devices enabled. You can use them, be used through them, and see what they show.")
+		else
+			to_chat(src, "Portal devices disabled.")
 
 /client/verb/toggle_edging() // Toggles edging content in the ERP panel, for psydonites who clearly can't ENDURE.
 	set name = "Toggle Edging Content"

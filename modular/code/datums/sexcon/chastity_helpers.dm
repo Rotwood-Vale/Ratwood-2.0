@@ -120,11 +120,10 @@
 	if(!prob(50))
 		return FALSE
 
-	var/self_mess_msg = "[user] spills over [user.p_their()] own chastity!"
 	if(HAS_TRAIT(user, TRAIT_CHASTITY_SPIKED))
-		self_mess_msg = "[user] spurts over [user.p_their()] own spiked chastity!"
-
-	user.visible_message(span_love(self_mess_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		climax_message("[user] spurts over [user.p_their()] own spiked chastity!", "I spurt over my own spiked chastity!")
+	else
+		climax_message("[user] spills over [user.p_their()] own chastity!", "I spill over my own chastity!")
 	cum_onto(user)
 	return TRUE
 

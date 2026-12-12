@@ -123,6 +123,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/extreme_erp = FALSE
 	var/edging = FALSE
 	var/oviposition = FALSE
+	var/portal_devices = FALSE // portal lights and panties: using them and seeing what they show
 	var/free_use_default = FALSE
 	var/sensitive_brands = FALSE
 	var/facial_brands = FALSE
