@@ -524,23 +524,7 @@
 /obj/item/rogueweapon/surgery/cautery/branding/proc/target_has_any_branding(mob/living/carbon/human/target)
 	if(!istype(target))
 		return FALSE
-	for(var/obj/item/bodypart/bodypart as anything in target.bodyparts)
-		if(length(bodypart.branded_writing) || bodypart.enslavement_mark)
-			return TRUE
-		if(istype(bodypart, /obj/item/bodypart/chest))
-			var/obj/item/bodypart/chest/chest = bodypart
-			if(length(chest.branded_writing_on_buttocks) || length(chest.branded_writing_on_stomach))
-				return TRUE
-		else if(istype(bodypart, /obj/item/bodypart/head))
-			var/obj/item/bodypart/head/head = bodypart
-			if(length(head.branded_writing_on_neck))
-				return TRUE
-	for(var/obj/item/organ/organ as anything in target.internal_organs)
-		if(organ.enslavement_mark)
-			return TRUE
-		if("branded_writing" in organ.vars && length(organ.vars["branded_writing"]))
-			return TRUE
-	return FALSE
+	return target.has_any_branding()
 
 // Keeps the do_after announcement text centralized for both modes
 /obj/item/rogueweapon/surgery/cautery/branding/proc/send_branding_attempt_messages(mob/living/user, mob/living/carbon/human/target, final_answer, branding_self)
