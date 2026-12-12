@@ -293,39 +293,6 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if (attack_verb)
 		attack_verb = typelist("attack_verb", attack_verb)
 
-	if(experimental_inhand)
-		var/props2gen = list("gen")
-		var/list/prop
-		if(gripped_intents)
-			props2gen += "wielded"
-		for(var/i in props2gen)
-			prop = getonmobprop(i)
-			if(prop)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=TRUE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=TRUE)
-
-	if(experimental_onhip)
-		if(slot_flags & ITEM_SLOT_BELT)
-			var/i = "onbelt"
-			var/list/prop = getonmobprop(i)
-			if(prop)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=TRUE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=TRUE)
-
-	if(experimental_onback)
-		if(slot_flags & ITEM_SLOT_BACK)
-			var/i = "onback"
-			var/list/prop = getonmobprop(i)
-			if(prop)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=FALSE)
-				getmoboverlay(i,prop,behind=FALSE,mirrored=TRUE)
-				getmoboverlay(i,prop,behind=TRUE,mirrored=TRUE)
-
 	update_wdefense_dynamic()
 	update_force_dynamic()
 
@@ -1073,8 +1040,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 //Set disable_warning to TRUE if you wish it to not give you outputs.
 /obj/item/proc/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
 	if((is_silver || smeltresult == /obj/item/ingot/silver) && HAS_TRAIT(M, TRAIT_SILVER_WEAK))
-		var/datum/antagonist/vampire/V_lord = M.mind?.has_antag_datum(/datum/antagonist/vampire)
-		if(V_lord && V_lord.generation >= GENERATION_METHUSELAH)
+		if(M.get_vampire_generation() >= GENERATION_METHUSELAH)
 			return
 
 		to_chat(M, span_silver("I can't pick up the silver, it is my BANE!"))
@@ -1589,10 +1555,6 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 				H.update_inv_gloves()
 			if(H.shoes == src)
 				H.update_inv_shoes()
-			if(H.glasses == src)
-				H.update_inv_glasses()
-			if(H.ears == src)
-				H.update_inv_ears()
 			if(H.wear_ring == src)
 				H.update_inv_wear_id()
 			if(H.wear_wrists == src)

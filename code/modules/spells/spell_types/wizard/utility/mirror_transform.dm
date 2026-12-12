@@ -48,7 +48,6 @@
 	if (!user)
 		return
 	var/should_update = FALSE
-	var/force_bodypart_update = FALSE
 	var/list/choices = list("Reset Appearance", "Accessory", "Breast Quantity", "Breast Size", "Ears", "Ear Color One", "Ear Color Two", "Eye Color", "Skin Color", "Skin Color 2", "Skin Color 3", "Facial Hairstyle", "Facial Hair Color", "Face Detail", "Hairstyle", "Hair Primary Color", "Hair Secondary Gradient", "Hair Secondary Natural Color", "Hair Third Gradient", "Hair Third Dye Color", "Horns", "Horn Color", "Penis", "Penis Color", "Penis Color 2", "Penis Size", "Tail", "Tail Color One", "Tail Color Two", "Tail Color Three", "Snout", "Snout Color One", "Snout Color Two", "Snout Color Three", "Fluff", "Fluff Color One", "Fluff Color Two", "Testicles", "Testicles Color", "Testicle Size", "Vagina", "Wings", "Wing Color")
 	if(HAS_TRAIT(user, TRAIT_EDIT_DESCRIPTORS))
 		choices += "Descriptors"
@@ -79,7 +78,6 @@
 			user.age = original_age
 			to_chat(user, span_notice("Your appearance has been reset to match your character preferences."))
 			should_update = TRUE
-			force_bodypart_update = TRUE
 
 		if("Hairstyle")
 			var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
@@ -116,7 +114,6 @@
 
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
-						user.update_hair()
 						should_update = TRUE
 
 		if("Hair Primary Color")
@@ -148,9 +145,7 @@
 						head.add_bodypart_feature(new_hair)
 
 						user.dna.species.handle_body(user)
-						user.update_body()
-						user.update_hair()
-						user.update_body_parts()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 
 		if("Facial Hair Color")
@@ -193,7 +188,7 @@
 				user.eye_color = new_eye_color
 				user.dna.features["eye_color"] = new_eye_color
 				user.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-				user.update_body_parts()
+				user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 				should_update = TRUE
 
 		if("Skin Color")
@@ -201,24 +196,24 @@
 			var/new_skin_color = color_pick_sanitized(user, "Choose your skin color", "Skin Color", old_skintone)
 			if(new_skin_color)
 				if(user.dna.species.use_skintones)
-					user.skin_tone = sanitize_hexcolor(new_skin_color, 6, FALSE)
+					user.set_skin_tone(sanitize_hexcolor(new_skin_color, 6, FALSE))
 				else
-					user.dna.features["mcolor"] = sanitize_hexcolor(new_skin_color, 6, TRUE)
-				user.update_body_parts()
+					user.set_mutant_color(sanitize_hexcolor(new_skin_color, 6, TRUE))
+				user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 				should_update = TRUE
 
 		if("Skin Color 2")
 			var/new_skin_color = color_pick_sanitized(user, "Choose your skin color", "Skin Color", user.dna.features["mcolor2"])
 			if(new_skin_color)
 				user.dna.features["mcolor2"] = sanitize_hexcolor(new_skin_color, 6, TRUE)
-			user.update_body_parts()
+			user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			should_update = TRUE
 
 		if("Skin Color 3")
 			var/new_skin_color = color_pick_sanitized(user, "Choose your skin color", "Skin Color", user.dna.features["mcolor3"])
 			if(new_skin_color)
 				user.dna.features["mcolor3"] = sanitize_hexcolor(new_skin_color, 6, TRUE)
-			user.update_body_parts()
+			user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			should_update = TRUE
 
 		if("Hair Secondary Gradient")
@@ -372,7 +367,6 @@
 
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
-						user.update_hair()
 						should_update = TRUE
 
 		if("Accessory")
@@ -465,7 +459,7 @@
 			current_colors[color_index] = sanitize_hexcolor(new_color, 6, TRUE)
 			penis.accessory_colors = color_list_to_string(current_colors)
 			penis.Insert(user, TRUE, FALSE)
-			user.update_body()
+			user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			should_update = TRUE
 
 		if("Testicles Color")
@@ -484,7 +478,7 @@
 			current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 			testicles.accessory_colors = color_list_to_string(current_colors)
 			testicles.Insert(user, TRUE, FALSE)
-			user.update_body()
+			user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			should_update = TRUE
 
 		if("Breast Quantity")
@@ -501,7 +495,7 @@
 					if(breasts)
 						breasts.Remove(user)
 						qdel(breasts)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/breasts/breasts = user.getorganslot(ORGAN_SLOT_BREASTS)
@@ -512,7 +506,7 @@
 					breasts.accessory_type = valid_breast_types[new_style]
 					var/datum/sprite_accessory/breasts/breasts_type = SPRITE_ACCESSORY(breasts.accessory_type)
 					breasts.accessory_colors = breasts_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Vagina")
@@ -525,7 +519,7 @@
 					if(vagina)
 						vagina.Remove(user)
 						qdel(vagina)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/vagina/vagina = user.getorganslot(ORGAN_SLOT_VAGINA)
@@ -541,7 +535,7 @@
 						var/datum/sprite_accessory/vagina/vag_type = SPRITE_ACCESSORY(vagina.accessory_type)
 						vagina.color = vag_type.get_default_colors(color_key_source_list_from_carbon(user))
 
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Breast Size")
@@ -574,7 +568,7 @@
 							size_num = 9
 
 					breasts.breast_size = size_num
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Penis Size")
@@ -593,9 +587,8 @@
 							size_num = 3
 
 					penis.set_penis_size(size_num)
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
-					force_bodypart_update = TRUE
 
 		if("Testicle Size")
 			var/list/testicle_sizes = list("small", "average", "large")
@@ -613,7 +606,7 @@
 							size_num = 3
 
 					testicles.ball_size = size_num
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Tail")
@@ -629,7 +622,7 @@
 					if(tail)
 						tail.Remove(user)
 						qdel(tail)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/tail/tail = user.getorganslot(ORGAN_SLOT_TAIL)
@@ -642,7 +635,7 @@
 					tail.accessory_type = new_accessory_type
 					var/datum/sprite_accessory/tail/tail_type = SPRITE_ACCESSORY(tail.accessory_type)
 					tail.accessory_colors = tail_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Tail Color One")
@@ -660,7 +653,7 @@
 					tail.accessory_colors = color_list_to_string(colors)
 					tail.Insert(user, TRUE, FALSE)
 					user.dna.features["tail_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a tail!"))
@@ -680,7 +673,7 @@
 					tail.accessory_colors = color_list_to_string(colors)
 					tail.Insert(user, TRUE, FALSE)
 					user.dna.features["tail_color2"] = colors[2]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a tail!"))
@@ -700,7 +693,7 @@
 					tail.accessory_colors = color_list_to_string(colors)
 					tail.Insert(user, TRUE, FALSE)
 					user.dna.features["tail_color2"] = colors[3]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a tail!"))
@@ -718,7 +711,7 @@
 					if(snout)
 						snout.Remove(user)
 						qdel(snout)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/snout/snout = user.getorganslot(ORGAN_SLOT_SNOUT)
@@ -728,7 +721,7 @@
 					snout.accessory_type = valid_snouts[new_style]
 					var/datum/sprite_accessory/snout/snout_type = SPRITE_ACCESSORY(snout.accessory_type)
 					snout.accessory_colors = snout_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Snout Color One")
@@ -746,7 +739,7 @@
 					snout.accessory_colors = color_list_to_string(colors)
 					snout.Insert(user, TRUE, FALSE)
 					user.dna.features["snout_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a snout!"))
@@ -766,7 +759,7 @@
 					snout.accessory_colors = color_list_to_string(colors)
 					snout.Insert(user, TRUE, FALSE)
 					user.dna.features["snout_color2"] = colors[2]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a snout!"))
@@ -786,7 +779,7 @@
 					snout.accessory_colors = color_list_to_string(colors)
 					snout.Insert(user, TRUE, FALSE)
 					user.dna.features["snout_color2"] = colors[3]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a snout!"))
@@ -804,7 +797,7 @@
 					if(neck_feature)
 						neck_feature.Remove(user)
 						qdel(neck_feature)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/neck_feature/neck_feature = user.getorganslot(ORGAN_SLOT_NECK_FEATURE)
@@ -814,7 +807,7 @@
 					neck_feature.accessory_type = valid_neck_features[new_style]
 					var/datum/sprite_accessory/neck_feature/neck_feature_type = SPRITE_ACCESSORY(neck_feature.accessory_type)
 					neck_feature.accessory_colors = neck_feature_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Fluff Color One")
@@ -832,7 +825,7 @@
 					neck_feature.accessory_colors = color_list_to_string(colors)
 					neck_feature.Insert(user, TRUE, FALSE)
 					user.dna.features["neck_feature_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have fluff!"))
@@ -852,7 +845,7 @@
 					neck_feature.accessory_colors = color_list_to_string(colors)
 					neck_feature.Insert(user, TRUE, FALSE)
 					user.dna.features["neck_feature_color2"] = colors[2]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have fluff!"))
@@ -870,7 +863,7 @@
 					if(ears)
 						ears.Remove(user)
 						qdel(ears)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/ears/ears = user.getorganslot(ORGAN_SLOT_EARS)
@@ -880,7 +873,7 @@
 					ears.accessory_type = valid_ears[new_style]
 					var/datum/sprite_accessory/ears/ears_type = SPRITE_ACCESSORY(ears.accessory_type)
 					ears.accessory_colors = ears_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Ear Color One")
@@ -898,7 +891,7 @@
 					ears.accessory_colors = color_list_to_string(colors)
 					ears.Insert(user, TRUE, FALSE)
 					user.dna.features["ears_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have ears!"))
@@ -918,7 +911,7 @@
 					ears.accessory_colors = color_list_to_string(colors)
 					ears.Insert(user, TRUE, FALSE)
 					user.dna.features["ears_color2"] = colors[2]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have a ears!"))
@@ -936,7 +929,7 @@
 					if(horns)
 						horns.Remove(user)
 						qdel(horns)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/horns/horns = user.getorganslot(ORGAN_SLOT_HORNS)
@@ -946,7 +939,7 @@
 					horns.accessory_type = valid_horns[new_style]
 					var/datum/sprite_accessory/horns/horns_type = SPRITE_ACCESSORY(horns.accessory_type)
 					horns.accessory_colors = horns_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Horn Color")
@@ -964,7 +957,7 @@
 					horns.accessory_colors = color_list_to_string(colors)
 					horns.Insert(user, TRUE, FALSE)
 					user.dna.features["horns_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have horns!"))
@@ -982,7 +975,7 @@
 					if(wings)
 						wings.Remove(user)
 						qdel(wings)
-						user.update_body()
+						user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						should_update = TRUE
 				else
 					var/obj/item/organ/wings/wings = user.getorganslot(ORGAN_SLOT_WINGS)
@@ -992,7 +985,7 @@
 					wings.accessory_type = valid_wings[new_style]
 					var/datum/sprite_accessory/wings/wings_type = SPRITE_ACCESSORY(wings.accessory_type)
 					wings.accessory_colors = wings_type.get_default_colors(color_key_source_list_from_carbon(user))
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
 		if("Wing Color")
@@ -1010,7 +1003,7 @@
 					wings.accessory_colors = color_list_to_string(colors)
 					wings.Insert(user, TRUE, FALSE)
 					user.dna.features["wings_color"] = colors[1]
-					user.update_body()
+					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 			else
 				to_chat(user, span_warning("You don't have wings!"))
@@ -1042,9 +1035,7 @@
 				should_update = TRUE
 
 	if(should_update)
-		user.update_hair()
-		user.update_body()
-		user.update_body_parts(force_bodypart_update)
+		user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Maps each selectable appearance to the organ to create if the slot is empty.
 /proc/get_mirror_genital_options(slot, taur_type, standard_sprites = FALSE)

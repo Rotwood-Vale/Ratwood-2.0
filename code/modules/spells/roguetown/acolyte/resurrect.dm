@@ -102,7 +102,6 @@
 			return FALSE
 		target.emote("breathgasp")
 		target.Jitter(100)
-		target.update_body()
 		target.visible_message(span_notice("[target] is revived by divine magic!"), span_green("I awake from the void."))
 		if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 			adjust_playerquality(revive_pq, user.ckey)

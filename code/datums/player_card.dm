@@ -146,7 +146,7 @@
 	stored_dna.transfer_identity(H)
 	H.real_name = stored_dna.real_name
 	H.name = H.real_name
-	H.skin_tone = skin_tone
+	H.set_skin_tone(skin_tone)
 	if(kept_head_features)
 		var/obj/item/bodypart/head/new_head = H.get_bodypart(BODY_ZONE_HEAD) // Refetched, a body plan change can swap the limb
 		if(new_head)
@@ -156,11 +156,7 @@
 	// rebuilds would be skipped. Clearing them forces the refresh the conversion actually needs
 	H.body_overlay_cache_key = null
 	H.damage_overlay_cache_key = null
-	H.icon_render_key = null
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
-	H.update_damage_overlays()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Admin content purge, mirrors the VV slot purge categories
 /datum/player_card/proc/vv_purge(choice)

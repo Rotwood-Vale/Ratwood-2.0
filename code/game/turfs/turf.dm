@@ -128,7 +128,8 @@
 
 	ComponentInitialize()
 
-	queue_smooth_neighbors(src)
+	if(!mapload)
+		queue_smooth_neighbors(src)
 
 	return INITIALIZE_HINT_NORMAL
 

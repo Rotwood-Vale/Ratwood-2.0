@@ -27,7 +27,6 @@
 
 /mob/living/carbon/human/species/human/northern/thief/Initialize(mapload)
 	. = ..()
-	set_species(/datum/species/human/northern)
 	addtimer(CALLBACK(src, PROC_REF(after_creation)), 1 SECONDS)
 
 /mob/living/carbon/human/species/human/northern/thief/after_creation()
@@ -40,7 +39,7 @@
 	ADD_TRAIT(src, TRAIT_LEECHIMMUNE, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/human/northern/thief)
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 	regenerate_icons()
 
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
@@ -88,8 +87,7 @@
 		real_name = pick(world.file2list("strings/names/first_female.txt"))
 	else
 		real_name = pick(world.file2list("strings/names/first_male.txt"))
-	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	head.sellprice = 30
 
 /mob/living/carbon/human/species/human/northern/thief/npc_idle()

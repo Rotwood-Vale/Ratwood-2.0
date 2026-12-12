@@ -206,9 +206,9 @@
 	if(attached_count > 0)
 		if(!(human_target.mob_biotypes & MOB_UNDEAD))
 			for(var/obj/item/bodypart/limb in human_target.bodyparts)
-				limb.rotted = FALSE
-				limb.skeletonized = FALSE
-		human_target.update_body()
+				limb.set_rotted(FALSE)
+				limb.set_skeletonized(FALSE)
+		human_target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	else
 		to_chat(user, span_warning("No bodyparts were attached."))
 
