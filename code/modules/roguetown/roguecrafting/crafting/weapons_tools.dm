@@ -447,7 +447,7 @@
 	result = /obj/item/gun/ballistic/revolver/rune/twilight_runelock/rifle/bayonet
 	reqs = list(
 		/obj/item/gun/ballistic/revolver/rune/twilight_runelock/rifle = 1,
-		/obj/item/rogueweapon/huntingknife/idagger/silver/stake/preblessed/psy = 1
+		/obj/item/rogueweapon/huntingknife/idagger/silver/stake/psy = 1
 	)
 	skillcraft = /datum/skill/craft/carpentry
 	always_availible = FALSE
