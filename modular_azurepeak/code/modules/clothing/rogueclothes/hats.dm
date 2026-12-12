@@ -34,6 +34,7 @@
 		update_icon()
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
+			H.update_inv_head()
 
 /obj/item/clothing/head/roguetown/helmet/heavy/astratan/update_icon()
 	cut_overlays()
@@ -131,6 +132,7 @@
 		update_icon()
 		if(loc == user && ishuman(user))
 			var/mob/living/carbon/H = user
+			H.update_inv_head()
 
 /obj/item/clothing/head/roguetown/helmet/heavy/silversallet/update_icon()
 	cut_overlays()
