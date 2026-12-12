@@ -122,5 +122,3 @@
 /datum/coven_power/bloodheal/one/thinblood
 	vitae_cost = 2
 	coven_rank = FALSE
-
-#undef HEAL_MULTIPLIER
