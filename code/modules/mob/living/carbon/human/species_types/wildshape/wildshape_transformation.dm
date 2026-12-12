@@ -90,7 +90,7 @@
 	W.update_a_intents()
 
 	for(var/datum/status_effect/status_effect in status_effects)
-		if(!istype(status_effect, /datum/status_effect/buff/dendor_vigil) && !istype(status_effect, /datum/status_effect/buff/lesserwolf))
+		if(!istype(status_effect, /datum/status_effect/buff/lesserwolf))
 			continue
 		var/datum/status_effect/copied_effect = W.apply_status_effect(status_effect.type)
 		if(!copied_effect)
