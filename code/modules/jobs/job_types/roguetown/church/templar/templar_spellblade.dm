@@ -42,7 +42,7 @@
 /datum/outfit/job/roguetown/templar/noc_spellblade/pre_equip(mob/living/carbon/human/H)
 	..()
 	cloak = /obj/item/clothing/cloak/tabard/crusader/noc
-	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted
+	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted/holysee
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/jackchain
 	gloves = /obj/item/clothing/gloves/roguetown/chain

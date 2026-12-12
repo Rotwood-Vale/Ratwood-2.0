@@ -2284,6 +2284,32 @@
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/cloaks.dmi'
 
+/obj/item/clothing/cloak/sash/vanguard
+	name = "vanguard's sash"
+	desc = "A large sash that can be draped across one's torso, heralding the colours of the Lowtown Baron. Worn by the Vanguard."
+
+/obj/item/clothing/cloak/sash/vanguard/Initialize(mapload)
+	. = ..()
+	GLOB.lordcolor -= src
+	if(GLOB.baronprimary)
+		baronycolor(GLOB.baronprimary,GLOB.baronsecondary)
+	GLOB.baronycolor += src
+
+/obj/item/clothing/cloak/sash/vanguard/lordcolor(primary,secondary)
+	return //ignores the ducal scheme, only the barony one applies
+
+/obj/item/clothing/cloak/sash/vanguard/baronycolor(primary,secondary)
+	color = primary
+	detail_color = secondary
+	update_icon()
+	if(ismob(loc))
+		var/mob/L = loc
+		L.update_inv_cloak()
+
+/obj/item/clothing/cloak/sash/vanguard/Destroy()
+	GLOB.baronycolor -= src
+	return ..()
+
 /obj/item/clothing/cloak/sash/dupatta
 	name = "dupatta"
 	desc = "A regional variant of the humble sash, loosely fit to fight against the Ranesheni heat."

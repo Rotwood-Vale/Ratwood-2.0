@@ -84,7 +84,7 @@
 /datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/H)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 	if(should_wear_masc_clothes(H))
 		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat
 		gloves = /obj/item/clothing/gloves/roguetown/rosa/seven
@@ -104,7 +104,7 @@
 		backpack_contents += /obj/item/clothing/suit/roguetown/armor/leather/newkeep/councillor
 	if(SSmapping.current_map.map_name == "Desert Town")
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/hierophant
-		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		cloak = null
 	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
@@ -118,7 +118,7 @@
 	if(should_wear_femme_clothes(H) && !isdwarf(H))
 		armor = /obj/item/clothing/suit/roguetown/armor/armordress/winterdress
 	else
-		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 		pants = /obj/item/clothing/under/roguetown/trou/leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
