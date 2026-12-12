@@ -14,8 +14,8 @@
 	outfit = /datum/outfit/job/roguetown/suitor
 
 	display_order = JDO_SUITOR
-	give_bank_account = 40
-	noble_income = 20
+	give_bank_account = 100
+	noble_income = 55
 	min_pq = 3
 	max_pq = null
 	round_contrib_points = 3

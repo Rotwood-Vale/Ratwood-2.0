@@ -1,4 +1,9 @@
 #define RURAL_TAX 100 // Free money. A small safety pool for lowpop mostly
+#define STOREHOUSE_LEVY_RATE 0.02 // Share of the stockpile's value paid to the Crown each dawn
+#define STOREHOUSE_LEVY_CAP 400
+#define REALM_ESTATE_BONUS_STEP 300 // Treasury growth needed per bonus step
+#define REALM_ESTATE_BONUS_PER_STEP 0.1
+#define REALM_ESTATE_BONUS_CAP 0.5
 #define TREASURY_TICK_AMOUNT 6 MINUTES
 #define EXPORT_ANNOUNCE_THRESHOLD 100
 #define AUTO_STOCKPILE_ASSUMED_POP 100
@@ -83,6 +88,8 @@ SUBSYSTEM_DEF(treasury)
 	var/atc_loans_drawn_this_round = 0
 	var/list/ledger = list()
 	var/list/noble_incomes = list()
+	var/list/shrewd_investors = list() // Rich and Shrewd holders, paid daily
+	var/list/minor_nobles = list() // Noble quirk holders, paid separately so job income can't overwrite them
 	var/list/decrees = list()
 	var/list/stockpile_datums = list()
 	var/list/stockpile_by_trade_good = list()
@@ -216,6 +223,22 @@ SUBSYSTEM_DEF(treasury)
 
 /datum/controller/subsystem/treasury/proc/get_rural_tax_amount()
 	return RURAL_TAX
+
+/datum/controller/subsystem/treasury/proc/get_storehouse_levy_amount()
+	var/stockpile_value = 0
+	for(var/datum/roguestock/stock_entry in stockpile_datums)
+		if(stock_entry.stockpile_amount <= 0)
+			continue
+		stockpile_value += stock_entry.stockpile_amount * stock_entry.payout_price
+	return min(STOREHOUSE_LEVY_CAP, round(stockpile_value * STOREHOUSE_LEVY_RATE))
+
+/datum/controller/subsystem/treasury/proc/tick_storehouse_levy()
+	if(!discretionary_fund)
+		return
+	var/levy_amount = get_storehouse_levy_amount()
+	if(levy_amount <= 0)
+		return
+	mint(discretionary_fund, levy_amount, "Storehouse Levy")
 
 // Mark the cached stewardry market / region / arbitrage
 // View as needing rebuild on next read.
@@ -448,9 +471,49 @@ SUBSYSTEM_DEF(treasury)
 	send_ooc_note("<b>NERVELOCK:</b> You received [payout]m. ([source])", name = recipient.real_name)
 	return TRUE
 
+// Estates grow with the realm: bonus per step of treasury growth since roundstart, never a penalty
+/datum/controller/subsystem/treasury/proc/get_realm_estate_multiplier()
+	if(!discretionary_fund)
+		return 1
+	var/treasury_growth = discretionary_fund.balance - GLOB.azure_round_stats[STATS_STARTING_TREASURY]
+	if(treasury_growth <= 0)
+		return 1
+	var/bonus = floor(treasury_growth / REALM_ESTATE_BONUS_STEP) * REALM_ESTATE_BONUS_PER_STEP
+	return 1 + min(bonus, REALM_ESTATE_BONUS_CAP)
+
+// Merchant and the Duke are left out of the realm bonus
+/datum/controller/subsystem/treasury/proc/gets_realm_estate_bonus(mob/living/recipient)
+	if(recipient.job == "Merchant")
+		return FALSE
+	var/datum/job/recipient_job = SSjob.GetJob(recipient.job)
+	if(istype(recipient_job, /datum/job/roguetown/lord))
+		return FALSE
+	return TRUE
+
 /datum/controller/subsystem/treasury/proc/distribute_estate_incomes()
+	var/realm_multiplier = get_realm_estate_multiplier()
 	for(var/mob/living/welfare_dependant in noble_incomes)
-		grant_estate_income(welfare_dependant, noble_incomes[welfare_dependant])
+		var/estate_amount = noble_incomes[welfare_dependant]
+		if(gets_realm_estate_bonus(welfare_dependant))
+			estate_amount = round(estate_amount * realm_multiplier)
+		grant_estate_income(welfare_dependant, estate_amount)
+	for(var/mob/living/minor_noble in minor_nobles)
+		grant_estate_income(minor_noble, round(MINOR_NOBLE_INCOME * realm_multiplier))
+	distribute_shrewd_investor_incomes()
+
+// Rich and Shrewd pays separately so it stacks with estate income
+/datum/controller/subsystem/treasury/proc/distribute_shrewd_investor_incomes()
+	for(var/mob/living/carbon/human/investor in shrewd_investors)
+		if(investor.stat == DEAD || !investor.mind)
+			continue
+		if(HAS_TRAIT(investor, TRAIT_OUTLAW))
+			continue
+		var/datum/fund/account = get_account(investor)
+		if(!account)
+			continue
+		if(!mint(account, SHREWD_INVESTOR_INCOME, "Private Holdings"))
+			continue
+		send_ooc_note("<b>NERVELOCK:</b> You received [SHREWD_INVESTOR_INCOME]m. (Private Holdings)", name = investor.real_name)
 
 /datum/controller/subsystem/treasury/proc/distribute_daily_payments()
 	if(!discretionary_fund)
@@ -607,6 +670,8 @@ SUBSYSTEM_DEF(treasury)
 
 /datum/controller/subsystem/treasury/proc/remove_person(mob/living/person)
 	noble_incomes -= person
+	shrewd_investors -= person
+	minor_nobles -= person
 	bank_accounts -= person
 	poll_tax_advance_days -= person
 	poll_tax_owed -= person

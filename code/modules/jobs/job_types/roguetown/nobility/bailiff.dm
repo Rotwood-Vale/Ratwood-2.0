@@ -16,8 +16,8 @@
 	spells = list(/obj/effect/proc_holder/spell/self/convertrole/guard) // /obj/effect/proc_holder/spell/self/convertrole/bog
 	outfit = /datum/outfit/job/roguetown/marshal
 
-	give_bank_account = 40
-	noble_income = 20
+	give_bank_account = 200
+	noble_income = 55
 	min_pq = 8
 	max_pq = null
 	round_contrib_points = 3

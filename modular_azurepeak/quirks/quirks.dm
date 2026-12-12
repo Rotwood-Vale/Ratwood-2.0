@@ -511,7 +511,7 @@
 /datum/quirk/noble
 	name = "Noble"
 	desc = "By birth, blade or brain, I carry noble blood, if only a minor and untitled line of it. I've cleverly stashed away a healthy amount of coinage, alongside a familial heirloom."
-	custom_text = "This quirk grants you MINOR nobility, meaning you are still subjected to the Great Writ and poll tax."
+	custom_text = "This quirk grants you MINOR nobility, meaning you are still subjected to the Great Writ and poll tax. Your estate pays 50 mammons on arrival and 25 mammons every dawn after."
 	point_cost = 4
 	added_traits = list(TRAIT_NOBLE)
 	added_skills = list(list(/datum/skill/misc/reading, 1, 6))
@@ -524,7 +524,9 @@
 	incompatible_traits = list(TRAIT_NOBLE)
 
 /datum/quirk/noble/apply_to_human(mob/living/carbon/human/recipient)
-	SStreasury.noble_incomes[recipient] += 15
+	if(!(recipient in SStreasury.minor_nobles))
+		SStreasury.minor_nobles += recipient
+		SStreasury.grant_estate_income(recipient, MINOR_NOBLE_STARTER_BONUS)
 	recipient.social_rank = max(recipient.social_rank, SOCIAL_RANK_MINOR_NOBLE)
 
 /datum/quirk/outdoorsy

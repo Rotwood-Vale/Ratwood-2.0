@@ -95,6 +95,13 @@
 		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, H, null, TRUE, TRUE))
 			qdel(H)
 
+/obj/item/storage/belt/rogue/pouch/coins/shrewdpouch/Initialize(mapload)
+	. = ..()
+	var/obj/item/roguecoin/gold/virtuepile/shrewd/shrewd_pile = new(loc)
+	if(istype(shrewd_pile))
+		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, shrewd_pile, null, TRUE, TRUE))
+			qdel(shrewd_pile)
+
 /obj/item/storage/belt/rogue/pouch/coins/readyuppouch/Initialize(mapload)
 	. = ..()
 	var/obj/item/roguecoin/silver/pile/readyuppile/H = new(loc)
