@@ -87,7 +87,7 @@
 		target = null
 
 /mob/living/simple_animal/hostile/is_watched_target(datum/thing)
-	return thing == target
+	return thing == target || ..()
 
 /mob/living/simple_animal/hostile/Life()
 	. = ..()

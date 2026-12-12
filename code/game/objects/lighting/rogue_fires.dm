@@ -535,7 +535,7 @@
 	heat_level = 3
 	var/obj/item/attachment = null
 	var/obj/item/food = null
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
 /obj/machinery/light/rogue/hearth/Initialize(mapload)
@@ -576,8 +576,8 @@
 		try_cook(cooktime_divisor)
 
 /obj/machinery/light/rogue/hearth/attackby(obj/item/W, mob/living/user, params)
-	lastuser = user // For processing food
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	lastuser = WEAKREF(user) // For processing food
+	var/datum/skill/craft/cooking/cs = user?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 
 	if(!attachment)
@@ -733,7 +733,8 @@
 
 /obj/machinery/light/rogue/hearth/process()
 	// Edge case is that this depends on the last person to put the pan on the hearth and not the last person to put the food on the pan
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	var/mob/living/carbon/human/cook = lastuser?.resolve()
+	var/datum/skill/craft/cooking/cs = cook?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 
 	if(isopenturf(loc))

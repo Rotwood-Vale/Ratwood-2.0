@@ -665,7 +665,6 @@
 	buckle_lying = -1
 	buckle_requires_restraints = 1
 	buckle_blocks_spells = TRUE
-	var/mob/living/carbon/human/patient = null
 
 /obj/structure/table/optable/Initialize(mapload)
 	. = ..()
@@ -674,14 +673,3 @@
 	pushed_mob.forceMove(loc)
 	pushed_mob.set_resting(TRUE, TRUE)
 	visible_message("<span class='notice'>[user] has laid [pushed_mob] on [src].</span>")
-	check_patient()
-
-/obj/structure/table/optable/proc/check_patient()
-	var/mob/living/carbon/human/M = locate(/mob/living/carbon/human, loc)
-	if(M)
-		if(M.resting)
-			patient = M
-			return TRUE
-	else
-		patient = null
-		return FALSE

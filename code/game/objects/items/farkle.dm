@@ -151,6 +151,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	scores[joiner] = 0
 	game_bag.visible_message(span_notice("[joiner] joined the Farkle game! ([players.len]/[max_players] players)"))
 	if(players.len >= max_players)
@@ -163,6 +164,10 @@
 	game_bag.active_game = null
 	qdel(src)
 
+/datum/farkle_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
+
 /datum/farkle_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
 		to_chat(leaver, span_warning("You are not in this Farkle game."))
@@ -172,6 +177,7 @@
 	var/was_current = (leaver_index == current_player_index)
 
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	scores -= leaver
 
 	game_bag.visible_message(span_notice("[leaver] leaves the Farkle game. ([players.len]/[max_players] players remain)"))

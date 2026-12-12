@@ -1737,9 +1737,17 @@
 
 /datum/sex_controller/proc/set_target(mob/living/carbon/human/new_target)
 	//remove_from_target_receiving()
+	if(target)
+		UnregisterSignal(target, COMSIG_QDELETING)
 	target = new_target
+	if(target)
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(clear_target))
 	//var/datum/sex_controller/target_con = new_target.sexcon
 	//target_con.receiving += user
+
+/datum/sex_controller/proc/clear_target(datum/source)
+	SIGNAL_HANDLER
+	set_target(null)
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)

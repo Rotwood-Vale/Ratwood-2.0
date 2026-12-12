@@ -68,9 +68,9 @@
 	. = ..()
 	if(!ishuman(user))
 		return
-	if(user in GLOB.board_viewers)
+	if(WEAKREF(user) in GLOB.board_viewers)
 		return
-	GLOB.board_viewers += user
+	GLOB.board_viewers += WEAKREF(user)
 	if(length(GLOB.noticeboard_notices) || length(GLOB.noticeboard_listings))
 		to_chat(user, span_smallred("A new posting has been made since I last checked!"))
 
