@@ -189,12 +189,13 @@
 		if(required_tier > level || holder.mind.has_spell(spell_type))
 			continue
 
-		var/obj/effect/proc_holder/spell/newspell = new spell_type
-		if(!istype(newspell))
-			qdel(newspell)
-			CRASH("Non-spell type [spell_type] in spell list")
-		if(istype(patron, /datum/patron/divine/xylix) && newspell.miracle)
-			newspell.mute_allowed = TRUE
+		var/datum/newspell = new spell_type
+		if(!newspell)
+			continue
+		if(istype(patron, /datum/patron/divine/xylix) && istype(newspell, /obj/effect/proc_holder/spell))
+			var/obj/effect/proc_holder/spell/old_spell = newspell
+			if(old_spell.miracle)
+				old_spell.mute_allowed = TRUE
 		if(!silent)
 			to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
 		holder.mind.AddSpell(newspell, holder)
