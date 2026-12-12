@@ -169,7 +169,7 @@
 /datum/status_effect/ice_slide
 	id = "ice_slide"
 	duration = -1
-	tick_interval = 2
+	tick_interval = 1
 	alert_type = null
 	var/slide_dir = 0
 
