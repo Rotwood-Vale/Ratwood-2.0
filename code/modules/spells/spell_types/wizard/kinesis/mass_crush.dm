@@ -4,7 +4,7 @@
 	expose_caster_on_deflect = FALSE
 	desc = "Compress gravitational force over a wide area, crushing everyone within. \
 	The spell is highly telegraphed but devastating to anyone caught inside. \
-	Crushes through armor with exceptional force. Slows struck targets briefly."
+	Crushes the aimed body part through armor with exceptional force. Slows struck targets briefly."
 	button_icon_state = "crush"
 	sound = 'sound/magic/repulse.ogg'
 	spell_color = GLOW_COLOR_KINESIS
@@ -63,10 +63,10 @@
 		new /obj/effect/temp_visual/gravity_trap(T)
 
 	playsound(centerpoint, 'sound/magic/gravity.ogg', 80, TRUE, soundping = FALSE)
-	addtimer(CALLBACK(src, PROC_REF(mass_crush_strike), centerpoint, H), telegraph_delay)
+	addtimer(CALLBACK(src, PROC_REF(mass_crush_strike), centerpoint, H, H.zone_selected), telegraph_delay)
 	return TRUE
 
-/datum/action/cooldown/spell/mass_crush/proc/mass_crush_strike(turf/centerpoint, mob/living/carbon/human/caster)
+/datum/action/cooldown/spell/mass_crush/proc/mass_crush_strike(turf/centerpoint, mob/living/carbon/human/caster, aim_zone)
 	if(QDELETED(src) || QDELETED(owner))
 		return
 	for(var/turf/T in range(aoe_range, centerpoint))
@@ -80,7 +80,7 @@
 				L.visible_message(span_warning("[L] stands firm against the crushing force!"))
 				continue
 
-			var/target_zone = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+			var/target_zone = aim_zone || BODY_ZONE_CHEST
 			if(arcyne_strike(caster, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
 				spell_name = "Mass Crush", damage_type = BRUTE, \
 				skip_animation = TRUE, \

@@ -50,7 +50,12 @@
 			return
 	else
 		target.adjustBruteLoss(30)
-	target.Knockdown(1 SECONDS)
 	target.visible_message(span_danger("[target] is slammed into the obstacle!"), span_userdanger("I'm slammed into the obstacle!"))
-	target.balloon_alert_to_viewers("<font color='#7B68EE'>SLAMMED!</font>")
 	playsound(get_turf(target), "genblunt", 100, TRUE)
+	if(target.mob_timers["kinesis_slam"] && world.time < target.mob_timers["kinesis_slam"] + 10 SECONDS)
+		var/remaining = round((target.mob_timers["kinesis_slam"] + 10 SECONDS - world.time) / 10)
+		target.balloon_alert_to_viewers("<font color='#7B68EE'>slam adapted ([remaining]s)</font>")
+		return
+	target.mob_timers["kinesis_slam"] = world.time
+	target.Knockdown(1 SECONDS)
+	target.balloon_alert_to_viewers("<font color='#7B68EE'>SLAMMED!</font>")
