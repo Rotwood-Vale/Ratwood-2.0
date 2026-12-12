@@ -122,7 +122,7 @@ Firstly, the squire's buffs and boons or whatever.
 
 /atom/movable/screen/alert/status_effect/buff/squire_prox
 	name = "Oath of Service"
-	desc = "The steadfast presence of my knight bolsters my resolve and confidence in my skills - let the evyls come, we shall face them together!"
+	desc = "I am in service to my knight. We shan't fail, whatever our duty is."
 	icon_state = "buff"
 
 /datum/status_effect/buff/squire_prox/on_creation()
@@ -141,9 +141,13 @@ Firstly, the squire's buffs and boons or whatever.
 
 /datum/status_effect/buff/squire_training
 	id = "squire_training"
-	alert_type = "strike"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/squire_training
 	duration = 15 SECONDS
 	effectedstats = list(STATKEY_WIL = 1, STATKEY_INT = 1)
+
+/atom/movable/screen/alert/status_effect/buff/squire_training
+	name = "Squire Training"
+	desc = "The steadfast presence of my knight bolsters my resolve and confidence in my skills - let the evyls come, we shall face them together!"
 
 /datum/status_effect/buff/squire_prox/on_remove()
 	owner.mind.knight = null
@@ -174,7 +178,7 @@ Now, the knight's.
 
 /atom/movable/screen/alert/status_effect/buff/knight_prox
 	name = "Oath of Service"
-	desc = "I have a squire in my service. They're in good hands, and I shall not fail them."
+	desc = "I have a squire in my service. They're in good hands."
 	icon_state = "buff"
 
 /datum/status_effect/buff/knight_prox/on_creation()
@@ -193,9 +197,13 @@ Now, the knight's.
 
 /datum/status_effect/buff/knight_inspiration
 	id = "knight_inspiration"
-	alert_type = "strike"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/knight_inspiration
 	duration = 15 SECONDS
 	effectedstats = list(STATKEY_WIL = 1, STATKEY_INT = 1)
+
+/atom/movable/screen/alert/status_effect/buff/knight_inspiration
+	name = "Knight's Inspiration"
+	desc = "My squire's presence inspires me with courage and clarity of mind - I shall not fail them, so long as we stand together."
 
 /datum/status_effect/buff/knight_prox/on_remove()
 	owner.mind.squire = null
