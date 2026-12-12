@@ -10,7 +10,7 @@
 
 /obj/structure/roguemachine/bounty/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Click to consult the active bounties or print a list of them.")
+	. += span_info("Click to consult the active bounties.")
 	. += span_info("Officials of the Crown, the Church and the Inquisition can set or remove bounties for their faction, and print keys of absolution.")
 	. += span_info("Setting a bounty costs mammon from your bank account.")
 
@@ -52,7 +52,7 @@
 	var/mob/living/carbon/human/H = user
 
 	// Main Menu
-	var/list/choices = list("Consult Bounties", "Print List of Bounties")
+	var/list/choices = list("Consult Bounties")
 	if(get_bounty_faction_for_user(H))
 		choices += "Print Key of Absolution"
 	var/selection = input(user, "The Excidium listens", src) as null|anything in choices
@@ -65,9 +65,6 @@
 		if("Consult Bounties")
 			ui_interact(H)
 
-		if("Print List of Bounties")
-			print_bounty_scroll(H)
-
 		if("Print Key of Absolution")
 			print_castifico_key(H)
 
@@ -75,10 +72,13 @@
 	return GLOB.human_adjacent_state
 
 /obj/structure/roguemachine/bounty/ui_interact(mob/user, datum/tgui/ui)
-	open_bounty_ui(src, user, ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "Bounty", "Active Bounties")
+		ui.open()
 
 /obj/structure/roguemachine/bounty/ui_data(mob/user)
-	return get_bounty_tgui_data(user, TRUE)
+	return get_bounty_tgui_data(user)
 
 /obj/structure/roguemachine/bounty/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -86,15 +86,8 @@
 		return
 	return handle_bounty_ui_action(action, params, usr)
 
-/// Opens or refreshes the Bounty TGUI for any of its hosts (the Excidium and the bounty scroll).
-/proc/open_bounty_ui(datum/host, mob/user, datum/tgui/ui)
-	ui = SStgui.try_update_ui(user, host, ui)
-	if(!ui)
-		ui = new(user, host, "Bounty", "Active Bounties")
-		ui.open()
-
 /// Data for the Bounty TGUI. Hidden-identity bounties never send the target's name.
-/proc/get_bounty_tgui_data(mob/user, can_manage)
+/proc/get_bounty_tgui_data(mob/user)
 	var/list/data = list()
 	var/list/bounties = list()
 	for(var/datum/bounty/saved_bounty as anything in GLOB.head_bounties)
@@ -121,7 +114,7 @@
 		var/datum/bounty_faction/listed_faction = GLOB.bounty_factions[id]
 		factions += list(list("id" = id, "label" = listed_faction.name))
 	data["factions"] = factions
-	var/faction = can_manage ? get_bounty_faction_for_user(user) : null
+	var/faction = get_bounty_faction_for_user(user)
 	data["can_manage"] = !!faction
 	data["manage_faction"] = faction || ""
 	data["min_new"] = BOUNTY_MIN_NEW
@@ -349,24 +342,6 @@
 			new_bounty_obscure.banner += "By reason of the following: '[new_bounty_obscure.reason]'.<BR>"
 	new_bounty_obscure.banner += "--------------<BR>"
 
-/obj/structure/roguemachine/bounty/proc/print_bounty_scroll(mob/living/carbon/human/user)
-	if(!GLOB.head_bounties.len)
-		say("No bounties are currently active.")
-		return
-
-	var/cost = 50
-	var/choice = alert(user, "Print a continously updated list of active bounties for [cost] mammons?", "Print Bounty Scroll", "Yes", "No")
-	if(choice != "Yes")
-		return
-
-	if(!charge_account(user, cost, SStreasury.discretionary_fund, "bounty scroll fee"))
-		return
-
-	new /obj/item/bountyscroll(get_turf(src))
-	playsound(src, 'sound/items/scroll_open.ogg', 100, TRUE)
-	visible_message(span_notice("The [src] prints out a weathered scroll."))
-	say("Your scroll is ready.")
-
 /// Prints a key of absolution for the user's faction. The fee goes to that faction's coffers, if it has any.
 /obj/structure/roguemachine/bounty/proc/print_castifico_key(mob/living/carbon/human/user)
 	var/faction = get_bounty_faction_for_user(user)
@@ -402,50 +377,6 @@
 		say("The payment could not be processed.")
 		return FALSE
 	return TRUE
-
-/// A scroll that shows the Excidium's bounties, kept up to date. Read-only.
-/obj/item/bountyscroll
-	name = "enchanted bounty scroll"
-	desc = "A weathered scroll enchanted to list the active bounties from the Excidium."
-	icon = 'icons/roguetown/items/misc.dmi'
-	icon_state = "scroll_prep"
-	w_class = WEIGHT_CLASS_TINY
-	slot_flags = ITEM_SLOT_HIP
-	dropshrink = 0.6
-	var/open = FALSE
-
-/obj/item/bountyscroll/attack_self(mob/user)
-	if(!open)
-		attack_right(user)
-	ui_interact(user)
-
-/obj/item/bountyscroll/rmb_self(mob/user)
-	attack_right(user)
-
-/obj/item/bountyscroll/attack_right(mob/user)
-	if(open)
-		slot_flags |= ITEM_SLOT_HIP
-		open = FALSE
-		playsound(src, 'sound/items/scroll_close.ogg', 100, FALSE)
-		SStgui.close_uis(src)
-	else
-		slot_flags &= ~ITEM_SLOT_HIP
-		open = TRUE
-		playsound(src, 'sound/items/scroll_open.ogg', 100, FALSE)
-	update_icon_state()
-	user.update_inv_hands()
-
-/obj/item/bountyscroll/update_icon_state()
-	icon_state = open ? "scrollred" : "scroll_prep"
-
-/obj/item/bountyscroll/ui_state(mob/user)
-	return GLOB.hold_or_view_state
-
-/obj/item/bountyscroll/ui_interact(mob/user, datum/tgui/ui)
-	open_bounty_ui(src, user, ui)
-
-/obj/item/bountyscroll/ui_data(mob/user)
-	return get_bounty_tgui_data(user, FALSE)
 
 /obj/structure/chair/freedomchair
 	name = "LIBERTAS"
