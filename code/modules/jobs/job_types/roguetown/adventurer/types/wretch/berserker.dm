@@ -73,7 +73,7 @@
 		var/category_choice = input(H, "Choose your MEANS OF VIOLENCE.", "SMASH OR SLASH!!") as anything in main_choices
 		switch(category_choice)
 			if("Unarmed Master")
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 				gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist // apperantly normal barb gets em so for consistency sake
 				var/list/unarmed_options = list("Katar", "Knuckledusters", "Punch Dagger", "FISTS ONLY, NO WEAPONS EVER")
@@ -86,7 +86,6 @@
 					if("Punch Dagger")
 						beltr = /obj/item/rogueweapon/katar/punchdagger
 					if("FISTS ONLY, NO WEAPONS EVER")
-						H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_MASTER, TRUE)
 						ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
 						H.change_stat(STATKEY_INT, 2)//no stat malus for pure unarmed
 						H.change_stat(STATKEY_WIL, 2)//nice little bonus for our fist only chuds
@@ -109,42 +108,36 @@
 				var/weapon_choice = input(H, "Choose your WEAPONS of WAR!", "SPILL THEIR ENTRAILS.") as anything in martial_options
 				switch(weapon_choice)
 					if("Greatsword")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 						r_hand = /obj/item/rogueweapon/greatsword/ancient
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("HUNK OF IRON") //Actually not a meme anymore
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 						r_hand = /obj/item/rogueweapon/sword/long/exe/berserk //not as strong as people think
 					if("Battle Axe")
-						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
 						beltr = /obj/item/rogueweapon/stoneaxe/battle
 					if("Grand Mace")
-						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
 						r_hand = /obj/item/rogueweapon/mace/goden/steel
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("Grand Maul, 15 STR MIN")
-						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
 						r_hand = /obj/item/rogueweapon/mace/maul/grand
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("SAWTOOTHED SLABSWORD") //Swapped out the falx for this, it's a primary weapon afterall
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
 						beltr = /obj/item/rogueweapon/scabbard/sword
 						r_hand = /obj/item/rogueweapon/sword/long/exe/sawtooth
 				var/list/sidearm_options = list("An Arming Sword", "An Axe", "Mace")
 				var/sidearm_choice = input(H, "Choose your secondary WEAPON!", "SPILL THEIR ENTRAILS.") as anything in sidearm_options
 				switch(sidearm_choice)
 					if("An Arming Sword")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 						beltl = /obj/item/rogueweapon/sword/iron
 					if("An Axe")
-						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
 						if(weapon_choice == "Battle Axe")
 							ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
 							beltl = /obj/item/rogueweapon/stoneaxe/battle
 						else
 							beltl = /obj/item/rogueweapon/stoneaxe/woodcut
 					if("Mace")
-						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_JOURNEYMAN, TRUE)
 						beltl = /obj/item/rogueweapon/mace
 		var/helmets = list("Berserker's Volfskulle Bascinet","Steel Kettle + Wildguard")
 		var/helmet_choice = input(H, "Choose your HELMET.", "STEEL YOURSELF.") as anything in helmets

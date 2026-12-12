@@ -104,8 +104,8 @@
 		"...a student to your left pales, her queasiness overwhelming before she faints. You steel yourself, and look at the voidlike ribcage in the torso before you. Well-preserved chunks of flesh lie beside it, waiting for you to restore them to their rightful places..."
 	)
 	expert_name = "Barber"
-	max_untraited_level = SKILL_LEVEL_EXPERT // We'll let people get to Expert as an exception because reviving someone is very important to keep players in round
-	trait_uncap = list(TRAIT_MEDICINE_EXPERT = SKILL_LEVEL_LEGENDARY)
+	max_untraited_level = SKILL_LEVEL_APPRENTICE // The original philosophy was to allow ANY players to be capable of revival, which resulted in a siginficant chunk of the playerbase grinding to expert medicine at roundstart, thusly undermining the entire point of medical roles. Pick a virtue next time.
+	trait_uncap = list(TRAIT_MEDICINE_EXPERT = SKILL_LEVEL_LEGENDARY, TRAIT_SELF_SUSTENANCE = SKILL_LEVEL_JOURNEYMAN, TRAIT_SEWING_EXPERT = SKILL_LEVEL_JOURNEYMAN, TRAIT_HOMESTEAD_EXPERT = SKILL_LEVEL_JOURNEYMAN)
 
 /datum/skill/misc/tracking
 	name = "Tracking"

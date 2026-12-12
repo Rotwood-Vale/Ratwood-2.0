@@ -87,7 +87,7 @@
 	tutorial = "Rewarded with land for your noble service you have changed from wielding the sword to wielding the pen."
 	outfit = /datum/outfit/job/roguetown/baron/landed_knight
 	category_tags = list(CTAG_BARON)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_HEAVYARMOR)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_HEAVYARMOR, TRAIT_TRAINED_COMBATANT)
 	subclass_stats = list(
 		STATKEY_INT = 1,
 		STATKEY_STR = 2,
@@ -96,7 +96,7 @@
 	)
 	subclass_skills = list(
 		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/polearms = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,

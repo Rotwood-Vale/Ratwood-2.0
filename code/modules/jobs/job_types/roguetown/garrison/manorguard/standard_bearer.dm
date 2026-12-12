@@ -98,7 +98,7 @@
 //It makes use of loud message, effectively, just gutted.
 /datum/emote/living/standard_rally/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(do_after(user, 8 SECONDS))//COME ON!!!
+	if(do_after(user, 5 SECONDS))//COME ON!!!
 		playsound(user.loc, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
 		if(.)
 			for(var/mob/living/carbon/human/L in orange(75,user))
@@ -124,7 +124,7 @@
 					var/fullmsg = span_warning("The standard shrieks, pulling at my mind from [strz ? "<b>[strz]</b>" : ""][strdir ? "[strz ? " and " : ""]<b>[strdir]</b>" : ""].")
 					to_chat(L, fullmsg)
 
-//Another, to give energy and a very poor heal to nearby retinue.
+//Another, to clear sleep deprivation and give energy and a very poor heal to nearby retinue.
 //This looks strong, but it's mostly fluff. Very weak heal. Decent energy return.
 //Better results just drinking red and blue, but makes the standard bearer a solid addition to the squad.
 //Well, beyond their weapon and such, I suppose, at least...
@@ -143,18 +143,19 @@
 
 /datum/emote/living/standard_recuperate/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(do_after(user, 8 SECONDS))//RELAX, LADS!!
+	if(do_after(user, 5 SECONDS))//RELAX, LADS!!
 		playsound(user.loc, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
 		if(.)
 			for(var/mob/living/carbon/human/L in viewers(7,user))
 				if(HAS_TRAIT(L, TRAIT_GUARDSMAN))
 					to_chat(L, span_monkeyhive("The standard eases my weary mind. I feel rested."))
+					L.remove_sleep_depravation(TRUE)
 					L.apply_status_effect(/datum/status_effect/buff/healing, 0.2)//As much as a bard's lowest strength healing song. Poor. Very poor.
 					if(L.energy < L.max_energy)
 						L.energy_add(100)//Consider that the average player's is going to be 1k+. Enough to facilitate sprinting away from fighting, at 0.
 
 //Steady ahead, lads.
-//This gives light step and luck. Why? Mire walking, if needed. At the cost of your energy.
+//This gives light step, longstrider, and speed. Why? Mire walking, if needed. At the cost of your energy.
 /mob/proc/standard_steady()
 	set name = "STEADY"
 	set category = "Standard"
@@ -170,7 +171,7 @@
 
 /datum/emote/living/standard_steady/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
-	if(do_after(user, 8 SECONDS))//You really should just slow down. Take in the sights.
+	if(do_after(user, 5 SECONDS))//You really should just slow down. Take in the sights.
 		playsound(user.loc, 'sound/combat/shieldraise.ogg', 100, FALSE, -1)
 		if(.)
 			for(var/mob/living/carbon/human/L in viewers(7,user))
@@ -180,20 +181,22 @@
 
 /atom/movable/screen/alert/status_effect/buff/standard_steady
 	name = "Steady"
-	desc = "The Standard guides my steps. I can be sure of where I walk, trudging about with a lighter gait than I normally do..."
+	desc = "The Standard guides my steps. I can be sure of where I walk, moving lightly and steadily over difficult ground..."
 	icon_state = "buff"
 
 /datum/status_effect/buff/standard_steady
 	id = "standard_steady"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/standard_steady
-	effectedstats = list(STATKEY_LCK = 1)
-	duration = 2 MINUTES
+	effectedstats = list(STATKEY_SPD = 1)
+	duration = 5 MINUTES
 
 /datum/status_effect/buff/standard_steady/on_apply()
 	. = ..()
 	ADD_TRAIT(owner, TRAIT_LIGHT_STEP, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_LONGSTRIDER, TRAIT_STATUS_EFFECT(id))
 
 /datum/status_effect/buff/standard_steady/on_remove()
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_LIGHT_STEP, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_LONGSTRIDER, TRAIT_STATUS_EFFECT(id))
 

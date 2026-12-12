@@ -73,7 +73,8 @@
 /datum/virtue/combat/duelist
 	name = "Duelist's Apprentice"
 	desc = "I have trained under a duelist of considerable skill. I have a pair of dueling weapons - both a hunting sword and dagger - stowed away."
-	custom_text = "Guaranteed Journeyman for Swords & Knives."
+	custom_text = "Guaranteed Journeyman for Swords & Knives. This virtue also allows you to train your combat skills up to EXPERT SKILL."
+	added_traits = list(TRAIT_TRAINED_COMBATANT)
 	added_stashed_items = list("Duelist's Messer" = /obj/item/rogueweapon/sword/short/messer/iron/virtue,
 								"Duelist's Parrying Dagger" = /obj/item/rogueweapon/huntingknife/idagger/virtue)
 
@@ -84,7 +85,8 @@
 /datum/virtue/combat/executioner
 	name = "Dungeoneer's Apprentice"
 	desc = "I was set to be a dungeoneer some time ago, and I was taught by one. I have an axe and whip stashed away, should the need arise."
-	custom_text = "Guaranteed Journeyman for Axes & Whips/Flails."
+	custom_text = "Guaranteed Journeyman for Axes & Whips/Flails. This virtue also allows you to train your combat skills up to EXPERT SKILL."
+	added_traits = list(TRAIT_TRAINED_COMBATANT)
 	added_stashed_items = list("Axe" = /obj/item/rogueweapon/stoneaxe/woodcut,
 								"Whip" = /obj/item/rogueweapon/whip)
 
@@ -95,7 +97,8 @@
 /datum/virtue/combat/militia
 	name = "Militiaman"
 	desc = "I have trained with the local garrison in case I'm ever to be levied to fight for my lord. I have a spear and mace stashed away in the event I'm called to arms."
-	custom_text = "Guaranteed Journeyman for Polearms & Maces."
+	custom_text = "Guaranteed Journeyman for Polearms & Maces. This virtue also allows you to train your combat skills up to EXPERT SKILL."
+	added_traits = list(TRAIT_TRAINED_COMBATANT)
 	added_stashed_items = list("Spear" = /obj/item/rogueweapon/spear,
 								"Mace" = /obj/item/rogueweapon/mace)
 
@@ -106,7 +109,8 @@
 /datum/virtue/combat/brawler
 	name = "Brawler's Apprentice"
 	desc = "I have trained under a skilled brawler, and have some experience fighting with my fists. I have a katar and some knuckledusters stashed away, too."
-	custom_text = "Guaranteed Journeyman for Unarmed & Wrestling."
+	custom_text = "Guaranteed Journeyman for Unarmed & Wrestling. This virtue also allows you to train your combat skills up to EXPERT SKILL."
+	added_traits = list(TRAIT_TRAINED_COMBATANT)
 	added_stashed_items = list("Knuckles" = /obj/item/clothing/gloves/roguetown/knuckles/bronze,
 								"More Knuckles" = /obj/item/clothing/gloves/roguetown/knuckles/bronze)
 
@@ -146,7 +150,8 @@
 /datum/virtue/combat/shepherd
 	name = "Capable Shepherd"
 	desc = "Years of protecting my herd from brigands and thieves have taught me how to use the simplest of weapons in self-defense."
-	custom_text = "Guaranteed Journeyman for Staffs & Slings."
+	custom_text = "Guaranteed Journeyman for Staffs & Slings. This virtue also allows you to train your combat skills up to EXPERT SKILL.."
+	added_traits = list(TRAIT_TRAINED_COMBATANT)
 	added_stashed_items = list("Iron Quarterstaff" = /obj/item/rogueweapon/woodstaff/quarterstaff/iron,
 								"Sling" = /obj/item/gun/ballistic/revolver/grenadelauncher/sling,
 								"Pouch of Iron Sling Bullets" = /obj/item/quiver/sling/iron)
