@@ -309,13 +309,11 @@
 
 /datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	var/list/water_turfs = list()
-	var/beach_turf_count = 0
 
 	for(var/area/beach_area in world)
 		if(!istype(beach_area, /area/rogue/outdoors/beach))
 			continue
 		for(var/turf/shore_turf in beach_area.contents)
-			beach_turf_count++
 			if(istype(shore_turf, /turf/open/water/ocean) && !istype(shore_turf, /turf/open/water/ocean/deep/thermalwater))
 				water_turfs |= shore_turf
 			for(var/dir_check in GLOB.cardinals)
