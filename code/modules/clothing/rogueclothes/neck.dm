@@ -277,10 +277,9 @@
 	else if(adjustable == CADJUSTED_MORE)
 		ResetAdjust(user)
 
-	if(!iscarbon(user))
+	if(!istype(user))
 		return
-	var/mob/living/carbon/carbon_user = user
-	carbon_user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+	user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/item/clothing/neck/roguetown/gorget/aventail/iron
 	name = "iron aventail"
