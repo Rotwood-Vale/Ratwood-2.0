@@ -41,7 +41,7 @@
 	icon_state = "fireball"
 	light_color = "#f8af07"
 	light_outer_range = 2
-	speed = MAGE_PROJ_VERY_SLOW
+	speed = MAGE_PROJ_MEDIUM
 	damage = SPITFIRE_DAMAGE
 	damage_type = BURN
 	woundclass = BCLASS_BURN

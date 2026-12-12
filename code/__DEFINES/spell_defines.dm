@@ -113,10 +113,10 @@
 #define CHARGETIME_BARRAGE			3 SECONDS // Barrage / Channeled spells
 
 // Standardized mage projectile speeds — lower = faster
-#define MAGE_PROJ_FAST		1.25	// Quick bolts (arcyne bolt, frost bolt)
-#define MAGE_PROJ_MEDIUM		1.75	// Mid-range projectiles (spitfire, lance)
-#define MAGE_PROJ_SLOW		2		// Heavier projectiles (gravel blast)
-#define MAGE_PROJ_VERY_SLOW	2.5	// Looming doom (fireball)
+#define MAGE_PROJ_FAST		0.6	// Quick bolts (arcyne bolt, frost bolt)
+#define MAGE_PROJ_MEDIUM		0.8	// Mid-range projectiles (spitfire, lance)
+#define MAGE_PROJ_SLOW		1		// Heavier projectiles (gravel blast)
+#define MAGE_PROJ_VERY_SLOW	1.25	// Looming doom (fireball)
 
 // Standardized spell ranges
 #define SPELL_RANGE_PROJECTILE 10	// Standard projectile travel distance and projectile spell cast range
