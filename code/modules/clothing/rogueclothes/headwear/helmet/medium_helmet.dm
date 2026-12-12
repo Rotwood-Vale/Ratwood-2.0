@@ -882,6 +882,11 @@
 	toggle_icon_state = TRUE
 	max_integrity = 200
 
+// Warden hood without the warden name, for the Huntmaster
+/obj/item/clothing/head/roguetown/roguehood/warden/huntmaster
+	name = "huntmaster's hood"
+	desc = "A hunter's leather hood with two linen layers, sewn loose and deep to shade the eyes on long hunts."
+
 /obj/item/clothing/head/roguetown/roguehood/warden/antler
 	name = "warden's antlered hood"
 	desc = "A hunter's leather hood with two linen layers, sewn larger than usual to accommodate a helmet, and fitted with the large horns of an elder saiga."

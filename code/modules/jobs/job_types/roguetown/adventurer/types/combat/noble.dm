@@ -6,7 +6,8 @@
 	allowed_races = RACES_NO_CONSTRUCT
 	outfit = /datum/outfit/job/roguetown/adventurer/noble
 	subclass_social_rank = SOCIAL_RANK_NOBLE
-	traits_applied = list(TRAIT_NOBLE, TRAIT_EXPERT_HUNTER)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_EXPERT_HUNTER, TRAIT_SEEPRICES)
+	noble_income = 35
 	class_select_category = CLASS_CAT_NOBLE
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT, CTAG_LICKER_WRETCH)
 
@@ -39,21 +40,25 @@
 /datum/outfit/job/roguetown/adventurer/noble/pre_equip(mob/living/carbon/human/H)
 	..()
 	to_chat(H, span_warning("You are a traveling noble visiting foreign lands. With wealth, come the poor, ready to pilfer you of your hard earned (inherited) coin, so tread lightly unless you want to meet a grizzly end."))
-	shoes = /obj/item/clothing/shoes/roguetown/boots
-	belt = /obj/item/storage/belt/rogue/leather/black
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltr = /obj/item/flashlight/flare/torch/lantern
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	backl = /obj/item/storage/backpack/rogue/satchel
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	id = /obj/item/clothing/ring/silver
 	beltl = /obj/item/rogueweapon/sword/sabre/dec
 	l_hand = /obj/item/rogueweapon/scabbard/sword/noble
 	if(should_wear_masc_clothes(H))
-		cloak = /obj/item/clothing/cloak/half/red
-		shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/red
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat/four
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/ten
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/ten
 		pants = /obj/item/clothing/under/roguetown/tights/black
+		head = /obj/item/clothing/head/roguetown/circlet
 	if(should_wear_femme_clothes(H))
-		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/gen/purple
-		cloak = /obj/item/clothing/cloak/raincloak/purple
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosa/four
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/four
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/four
+		head = /obj/item/clothing/head/roguetown/rosa
 	// backpack_contents = list(/obj/item/recipe_book/survival = 1)//superceded by tgui
 	H.set_blindness(0)
 
@@ -66,6 +71,7 @@
 	outfit = /datum/outfit/job/roguetown/adventurer/knighte
 	subclass_social_rank = SOCIAL_RANK_MINOR_NOBLE
 	traits_applied = list(TRAIT_NOBLE, TRAIT_HEAVYARMOR, TRAIT_STEELHEARTED)
+	noble_income = FALSE // Aristocrat's estate income is not inherited
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_CON = 1,
@@ -189,6 +195,7 @@
 	outfit = /datum/outfit/job/roguetown/adventurer/squire
 	subclass_social_rank = SOCIAL_RANK_PEASANT
 	traits_applied = list(TRAIT_SQUIRE_REPAIR)
+	noble_income = FALSE // Aristocrat's estate income is not inherited
 	subclass_stats = list(
 		STATKEY_INT = 2,
 		STATKEY_STR = 1,

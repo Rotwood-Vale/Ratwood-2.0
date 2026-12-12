@@ -1789,6 +1789,11 @@
 	heat_protection =  CHEST | GROIN | ARM_LEFT | ARM_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
+// Warden cloak without the Baron's pin, for the Huntmaster
+/obj/item/clothing/cloak/wardencloak/huntmaster
+	name = "huntmaster's cloak"
+	desc = "A heavy hunting cloak, cut long to keep off the brambles and the rain. It is clasped with a plain bronze pin."
+
 /obj/item/clothing/cloak/poachercloak
 	name = "weathered warden cloak"
 	desc = "A worn-out cloak, which once kept its wearer warm and dry, now merely keeps blood off their clothes."

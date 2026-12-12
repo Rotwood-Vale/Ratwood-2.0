@@ -286,3 +286,39 @@
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 4
 	display_category = ITEM_CAT_GARMENT_FINE
+
+/datum/crafting_recipe/roguetown/weaving/head_roguetown_rosa
+	name = "obsidian hat"
+	result = /obj/item/clothing/head/roguetown/rosa
+	reqs = list(/obj/item/natural/silk = 1, /obj/item/natural/cloth = 1, /obj/item/alch/rosa = 1)
+	structurecraft = /obj/machinery/loom
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 4
+	display_category = ITEM_CAT_GARMENT_FINE
+
+/datum/crafting_recipe/roguetown/weaving/head_roguetown_rosa_three
+	name = "velvet hat"
+	result = /obj/item/clothing/head/roguetown/rosa/three
+	reqs = list(/obj/item/natural/silk = 1, /obj/item/natural/cloth = 1, /obj/item/alch/rosa = 1)
+	structurecraft = /obj/machinery/loom
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 4
+	display_category = ITEM_CAT_GARMENT_FINE
+
+/datum/crafting_recipe/roguetown/weaving/head_roguetown_rosa_five
+	name = "sable hat"
+	result = /obj/item/clothing/head/roguetown/rosa/five
+	reqs = list(/obj/item/natural/silk = 1, /obj/item/natural/cloth = 1, /obj/item/alch/rosa = 1)
+	structurecraft = /obj/machinery/loom
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 4
+	display_category = ITEM_CAT_GARMENT_FINE
+
+/datum/crafting_recipe/roguetown/weaving/head_roguetown_rosa_six
+	name = "maroon hat"
+	result = /obj/item/clothing/head/roguetown/rosa/six
+	reqs = list(/obj/item/natural/silk = 1, /obj/item/natural/cloth = 1, /obj/item/alch/rosa = 1)
+	structurecraft = /obj/machinery/loom
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 4
+	display_category = ITEM_CAT_GARMENT_FINE
