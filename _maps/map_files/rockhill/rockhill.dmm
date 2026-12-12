@@ -19956,7 +19956,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/bograt/north)
 "dUm" = (
-/obj/structure/chair/bench,
+/obj/structure/chair/arrestchair/crown{
+	pixel_y = 2
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/exposed/town/keep)
 "dUn" = (
@@ -30482,7 +30484,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/church/chapel)
 "fXx" = (
-/obj/structure/chair/arrestchair,
+/obj/structure/roguemachine/talkstatue/mercenary,
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/outdoors/town/rockhill)
 "fXG" = (
@@ -30955,7 +30957,7 @@
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/town)
 "gdo" = (
-/obj/structure/chair/arrestchair,
+/obj/structure/roguemachine/talkstatue/mercenary,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/cell/warden)
 "gdr" = (
@@ -36081,8 +36083,10 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
 "heP" = (
-/obj/structure/chair/bench/couchablack,
 /obj/structure/rogue/trophy/deer,
+/obj/structure/chair/arrestchair/crown{
+	pixel_y = 2
+	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town)
 "heR" = (
@@ -46102,6 +46106,10 @@
 /obj/structure/fluff/walldeco/vinez,
 /turf/closed/wall/mineral/rogue/wooddark/horizontal,
 /area/rogue/indoors)
+"jen" = (
+/obj/machinery/light/rogue/candle,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/town/church/basement)
 "jeq" = (
 /obj/item/rogueweapon/surgery/hemostat{
 	pixel_y = 29
@@ -58328,7 +58336,6 @@
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
-/obj/structure/chair/bench/couchablack/r,
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = 32
 	},
@@ -67506,6 +67513,10 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/shelter/bog)
+"nrp" = (
+/obj/structure/chair/arrestchair/church,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/town/church/basement)
 "nrq" = (
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/naturalstone,
@@ -72147,6 +72158,9 @@
 "ops" = (
 /obj/machinery/light/rogue/torchholder{
 	pixel_y = 26
+	},
+/obj/structure/chair/arrestchair/crown{
+	pixel_y = 2
 	},
 /turf/open/floor/rogue/tile/bath{
 	icon_state = "bathtileratwood"
@@ -82854,6 +82868,10 @@
 /obj/effect/wisp,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
+"qyw" = (
+/obj/structure/chair/arrestchair/inquisition,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/inq/basement)
 "qyx" = (
 /obj/effect/decal/cobbleedge{
 	icon_state = "borderfall";
@@ -89148,6 +89166,10 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/town/church)
+"rLS" = (
+/obj/structure/chair/arrestchair/church,
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/town/rockhill)
 "rLW" = (
 /obj/structure/roguemachine/rosewall{
 	pixel_y = 0;
@@ -107938,10 +107960,6 @@
 /obj/structure/flora/roguegrass/reedbush,
 /turf/open/water/ocean/deep,
 /area/rogue/outdoors/beach/harbor)
-"vCN" = (
-/obj/structure/roguemachine/talkstatue/mercenary,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/outdoors/town/rockhill)
 "vCQ" = (
 /obj/item/roguebin/water/gross,
 /turf/open/floor/rogue/metal/barograte,
@@ -108867,6 +108885,9 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/church)
+"vMM" = (
+/turf/closed/wall/mineral/rogue/decostone/mossy/red,
+/area/rogue/outdoors/exposed/town/keep)
 "vMN" = (
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/outdoors/town/roofs)
@@ -121248,10 +121269,6 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/church)
-"yiu" = (
-/obj/structure/chair/arrestchair,
-/turf/open/floor/rogue/metal/barograte,
-/area/rogue/indoors)
 "yix" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/cobble/mossy,
@@ -287684,7 +287701,7 @@ qhH
 dhq
 xou
 xou
-yiu
+xou
 pAV
 ltI
 fxx
@@ -328621,7 +328638,7 @@ nnW
 xYL
 gSK
 enQ
-ewf
+jen
 ewf
 gzk
 eFm
@@ -329485,7 +329502,7 @@ vmU
 ewf
 qoT
 bOE
-xKj
+nrp
 ewf
 ewf
 hXp
@@ -329918,7 +329935,7 @@ qeO
 bOE
 bOE
 bOE
-ewf
+jen
 ewf
 wGs
 eFm
@@ -394711,7 +394728,7 @@ bQK
 osT
 dta
 uSS
-fwx
+qyw
 fwx
 uSS
 vRu
@@ -413697,7 +413714,7 @@ xAt
 xAt
 xAt
 qug
-wbg
+rLS
 wpw
 ime
 qyN
@@ -415856,7 +415873,7 @@ xAt
 xAt
 lCU
 hdB
-vCN
+fnA
 hdB
 iAy
 pCV
@@ -417995,10 +418012,10 @@ eUJ
 iCg
 iur
 fnm
-bgM
-oXf
-vUt
-dYd
+vMM
+jCm
+pOf
+pOf
 pOf
 pOf
 pOf
@@ -418428,8 +418445,8 @@ pqs
 lCX
 fnm
 dUm
-oXf
-dYd
+pOf
+pOf
 pOf
 pOf
 pOf
@@ -418859,9 +418876,9 @@ eUJ
 yhZ
 yhZ
 ahU
-sTJ
-dYd
-dYd
+vMM
+jCm
+pOf
 pOf
 nbR
 hsP
