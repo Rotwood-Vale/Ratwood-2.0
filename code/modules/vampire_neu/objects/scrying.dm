@@ -198,12 +198,7 @@
 	var/turf/destination = NewLoc ? get_turf(NewLoc) : get_step(src, direct)
 	if(destination)
 		var/area/current_area = get_area(destination)
-		var/static/list/allowed_areas = list(
-			/area/rogue/outdoors/beach,
-			/area/rogue/outdoors/beach/north,
-			/area/rogue/outdoors/beach/south
-		)
-		if(!current_area || !(current_area.type in allowed_areas))
+		if(!istype(destination, /turf/open/water/ocean) && (!current_area || !istype(current_area, /area/rogue/outdoors/beach)))
 			to_chat(src, span_warning("The abyssal pool binds your sight to the beach!"))
 			return FALSE
 	return ..()

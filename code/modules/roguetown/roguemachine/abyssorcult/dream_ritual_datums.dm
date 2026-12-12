@@ -308,24 +308,30 @@
 	)
 
 /datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
-	pool.visible_message(span_purple("The pool violently boils over as the stars shatter the veil, opening a rift to the coast!"))
-
-	var/static/list/beach_areas = list(
-		/area/rogue/outdoors/beach,
-		/area/rogue/outdoors/beach/north,
-		/area/rogue/outdoors/beach/south
-	)
-
 	var/list/water_turfs = list()
-	for(var/area_path in beach_areas)
-		var/area/beach_area = GLOB.areas_by_type[area_path]
-		if(!beach_area)
-			continue
-		for(var/turf/candidate_turf in get_area_turfs(beach_area))
-			if(istype(candidate_turf, /turf/open/water/ocean))
-				water_turfs += candidate_turf
+	var/beach_turf_count = 0
 
-	if(!water_turfs.len)
+	for(var/area/beach_area in world)
+		if(!istype(beach_area, /area/rogue/outdoors/beach))
+			continue
+		for(var/turf/shore_turf in beach_area.contents)
+			beach_turf_count++
+			if(istype(shore_turf, /turf/open/water/ocean) && !istype(shore_turf, /turf/open/water/ocean/deep/thermalwater))
+				water_turfs |= shore_turf
+			for(var/dir_check in GLOB.cardinals)
+				var/turf/neighbor = get_step(shore_turf, dir_check)
+				if(neighbor && istype(neighbor, /turf/open/water/ocean) && !istype(neighbor, /turf/open/water/ocean/deep/thermalwater))
+					water_turfs |= neighbor
+
+	if(!length(water_turfs))
+		for(var/turf/open/water/ocean/ocean_turf in world)
+			if(istype(ocean_turf, /turf/open/water/ocean/deep/thermalwater))
+				continue
+			water_turfs += ocean_turf
+
+	log_game("Abyssal Inundation: beach turfs=[beach_turf_count], ocean turfs=[length(water_turfs)]")
+
+	if(!length(water_turfs))
 		to_chat(leader, span_warning("The tides fail to find a shoreline connection..."))
 		return ..()
 
@@ -333,6 +339,9 @@
 	var/mob/dead/observer/eye/arcane/beach/eye = leader.scry_ghost(/mob/dead/observer/eye/arcane/beach)
 	if(!eye)
 		return ..()
+
+	pool.visible_message(span_purple("The pool violently boils over as the stars shatter the veil, opening a rift to the coast!"))
+
 	eye.forceMove(starting_turf)
 	eye.scry_center_turf = starting_turf
 	eye.source_pool = pool
