@@ -29,6 +29,11 @@
 			added = round(added * 0.5, 1)
 		if(HAS_TRAIT(src, TRAIT_MONK_ROBE))
 			added = round(added * 1.25, 1)
+		// A weak heart only recovers fully while resting, and FUCKING in bed is not resting
+		if(HAS_TRAIT(src, TRAIT_WEAK_HEART))
+			var/resting = (!(mobility_flags & MOBILITY_STAND) || buckled) && !sexcon?.current_action
+			if(!resting)
+				added = round(added * 0.75, 1)
 		if(ishuman(src))
 			var/mob/living/carbon/human/H = src
 			if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
@@ -203,8 +208,13 @@
 		addtimer(CALLBACK(src, PROC_REF(Immobilize), 30), 1 SECONDS)
 		if(iscarbon(src))
 			var/mob/living/carbon/C = src
-			if(C.get_stress_amount() >= 30)
-				C.heart_attack()
+			// A weak heart gives out at lower stress, but mid-act it only passes out
+			var/datum/charflaw/weak_heart/heart_flaw = C.get_flaw(/datum/charflaw/weak_heart)
+			if(C.get_stress_amount() >= C.get_heart_attack_stress())
+				if(heart_flaw && C.sexcon?.current_action)
+					heart_flaw.pass_out(C)
+				else
+					C.heart_attack()
 			if(!HAS_TRAIT(C, TRAIT_NOHUNGER))
 				if(C.nutrition <= 0)
 					if(C.hydration <= 0)
@@ -228,7 +238,22 @@
 		var/stuffy = list("ZIZO GRABS MY WEARY HEART!","ARGH! MY HEART BEATS NO MORE!","NO... MY HEART HAS BEAT IT'S LAST!","MY HEART HAS GIVEN UP!","MY HEART BETRAYS ME!","THE METRONOME OF MY LIFE STILLS!")
 		to_chat(src, span_userdanger("[pick(stuffy)]"))
 		emote("breathgasp", forced = TRUE)
-		addtimer(CALLBACK(src, PROC_REF(adjustOxyLoss), 110), 30)
+		addtimer(CALLBACK(src, PROC_REF(finish_heart_attack)), 30)
+
+// Stress at which full exhaustion causes a heart attack
+/mob/living/carbon/proc/get_heart_attack_stress()
+	return HAS_TRAIT(src, TRAIT_WEAK_HEART) ? 20 : 30
+
+// Close to a heart attack: heavily fatigued and stressed enough for exhaustion to trigger one
+/mob/living/carbon/proc/near_heart_attack()
+	if(!max_stamina || !can_heartattack())
+		return FALSE
+	return stamina >= max_stamina * 0.75 && get_stress_amount() >= get_heart_attack_stress()
+
+// Deals the damage and clears the flag so a later heart attack can happen
+/mob/living/carbon/proc/finish_heart_attack()
+	adjustOxyLoss(110)
+	heart_attacking = FALSE
 
 /mob/living/proc/freak_out()
 	return
