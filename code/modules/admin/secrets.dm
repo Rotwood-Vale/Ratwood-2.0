@@ -282,7 +282,6 @@
 			for(var/i in GLOB.human_list)
 				var/mob/living/carbon/human/B = i
 				B.facial_hairstyle = "Dward Beard"
-				B.update_hair()
 			message_admins("[key_name_admin(usr)] activated dorf mode")
 
 	if(E)

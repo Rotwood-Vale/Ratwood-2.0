@@ -2738,19 +2738,16 @@ GLOBAL_LIST_EMPTY(zizo_bestow_areas)
 		return
 	target.dna.species.species_traits |= MUTCOLORS
 	target.dna.species.fixed_mut_color = "000000"
-	target.dna.features["mcolor"] = "000000"
-	target.update_body()
-	target.update_hair()
+	target.set_mutant_color("000000")
+	target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	for(var/obj/item/bodypart/BP in target.bodyparts)
 		for(var/datum/bodypart_feature/F in BP.bodypart_features)
 			if(F.accessory_type)
 				F.accessory_colors = recolor_accessory(F.accessory_type, "000000")
-		BP.invalidate_limb_cache()
 	for(var/obj/item/organ/O in target.internal_organs)
 		if(O.accessory_type)
 			O.accessory_colors = recolor_accessory(O.accessory_type, "000000")
-	target.icon_render_key = null
-	target.update_body_parts()
+	target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	target.apply_status_effect(/datum/status_effect/shadowform)
 	target.mind?.AddSpell(new /obj/effect/proc_holder/spell/invoked/shadow_snuff)
 	target.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/shadow_jaunt)

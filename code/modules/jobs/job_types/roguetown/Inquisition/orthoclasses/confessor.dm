@@ -19,6 +19,7 @@
 		TRAIT_PURITAN_ADVENTURER,//For fluff.
 		TRAIT_FUSILIER,
 	)
+	virtue_restrictions = list(/datum/virtue/thinblood)
 	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 	subclass_stats = list(//+9
 		STATKEY_SPD = 3,

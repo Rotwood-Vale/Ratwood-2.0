@@ -46,7 +46,7 @@ GLOBAL_LIST_INIT(origins, build_origins())
 /datum/origin/naledi
 	name = ORIGIN_NALEDI
 	desc = "Once a thriving empire in its own right, the Naledi people have warred against demons (or djinn in the local tongue) on their island for centuries. Their homeland \
-	was sundered by Zizo and all but finished off by the Ascension of Baotha about 100 yils ago. It is said that the first magics were born here."
+	was sundered by Zizo and all but finished off by the Ascension of Baotha about 200 yils ago. It is said that the first magics were born here."
 	short_desc = "Once a thriving empire in its own right, the Naledi people have warred against demons (or djinn in the local tongue) on their island for centuries."
 	origin_title = "Naledi"
 	origin_language = /datum/language/celestial
@@ -79,8 +79,8 @@ GLOBAL_LIST_INIT(origins, build_origins())
 
 /datum/origin/hammerhold
 	name = ORIGIN_HAMMERHOLD
-	desc = "The Hammerhold Peninsula and Isles are home to a myriad of peoples, from the Abyssor-loving Witan of the peninsula, the red-heads of Ru-Yermon, or the isles that \
-	once made up the see of seasons. Within it lies the Platinum Dwarf Fortress, the ruins of a glorious cathedral that was once the seat of northern tennite faith, and various \
+	desc = "The Hammerhold Peninsula and Isles are home to a myriad of peoples, from the Abyssor-loving Witan of the peninsula, the red-heads of Ru-Yermon, and the people of its many isles. \
+	Within it lies the Platinum Dwarf Fortress, the ruins of a glorious cathedral that was once the seat of northern tennite faith, and various \
 	petty kingdoms, or Jarldoms, all loosely agreeing to the will of the Ringbearer, Lord of the Witan."
 	short_desc = "The Hammerhold Peninsula and Isles are home to a myriad of peoples, from the Abyssor-loving Witan of the peninsula, the red-heads of Ru-Yermon, or the isles that once made up the see of seasons."
 	origin_title = "Hammerhold"

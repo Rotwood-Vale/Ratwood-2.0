@@ -429,7 +429,7 @@
 	switch(type)
 		if("Vampire Servant")
 			SSjob.EquipRank(target, "Vampire Servant", TRUE)
-			var/datum/antagonist/vampire/new_antag = new /datum/antagonist/vampire(incoming_clan = initiator_clan, forced_clan = TRUE, generation = GENERATION_THINBLOOD)
+			var/datum/antagonist/vampire/new_antag = new /datum/antagonist/vampire(incoming_clan = initiator_clan, forced_clan = TRUE, generation = GENERATION_FLEDGLING)
 			target.mind.add_antag_datum(new_antag)
 		if("Vampire Guard")
 			SSjob.EquipRank(target, "Vampire Guard", TRUE)

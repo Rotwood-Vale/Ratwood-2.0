@@ -214,7 +214,7 @@
 					U.adjusted = NORMAL_STYLE
 				else
 					U.adjusted = DIGITIGRADE_STYLE
-				H.update_inv_w_uniform()
+				H.update_inv_pants()
 		if(H.shoes && !swap_back)
 			H.dropItemToGround(H.shoes)
 
