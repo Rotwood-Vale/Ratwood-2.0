@@ -30,7 +30,7 @@
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 4
 
-	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_NO_MOVE
 
 /datum/action/cooldown/spell/projectile/greater_fireball/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()

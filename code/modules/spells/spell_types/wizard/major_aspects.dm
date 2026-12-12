@@ -42,7 +42,7 @@
 			VARIANT_ADDITIVE =/datum/action/cooldown/spell/projectile/pyroclasm,
 		),
 		VARIANT_TRUE_MASTERY = list(
-			VARIANT_ADDITIVE = list(/datum/action/cooldown/spell/projectile/pyroclasm, /datum/action/cooldown/spell/projectile/greater_fireball),
+			VARIANT_ADDITIVE = /datum/action/cooldown/spell/projectile/greater_fireball,
 		),
 		"gefechtsgelehrter" = list(
 			VARIANT_ADDITIVE = /datum/action/cooldown/spell/fire_strike,

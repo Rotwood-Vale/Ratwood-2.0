@@ -21,7 +21,6 @@
 
 	click_to_activate = FALSE
 	cardinal_aim = TRUE
-	shared_cooldown = "ferramancy_strike"
 
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = SPELLCOST_MAJOR_PROJECTILE // It is a big ass shotgun now

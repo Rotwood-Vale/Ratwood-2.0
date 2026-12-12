@@ -86,6 +86,12 @@
 	if(!variant_name || !length(variants) || !(variant_name in variants))
 		return
 	applied_variant = variant_name
+	if(variant_name == VARIANT_TRUE_MASTERY && ("mastery" in variants))
+		grant_variant_swaps(target, "mastery")
+	grant_variant_swaps(target, variant_name)
+	target.rebuild_action_order()
+
+/datum/magic_aspect/proc/grant_variant_swaps(datum/mind/target, variant_name)
 	var/list/swaps = variants[variant_name]
 	if(!length(swaps))
 		return
@@ -115,14 +121,18 @@
 				upgraded.Grant(target.current)
 			else
 				target.AddSpell(upgraded)
-	target.rebuild_action_order()
 
 /// Resolve a base choice-spell path to the spell actually granted, accounting for the applied variant swap.
 /datum/magic_aspect/proc/resolve_variant_spell(base_path)
 	if(!base_path || !applied_variant || !(applied_variant in variants))
 		return base_path
 	var/list/swaps = variants[applied_variant]
-	return swaps[base_path] || base_path
+	if(swaps[base_path])
+		return swaps[base_path]
+	if(applied_variant == VARIANT_TRUE_MASTERY && ("mastery" in variants))
+		var/list/mastery_swaps = variants["mastery"]
+		return mastery_swaps[base_path] || base_path
+	return base_path
 
 /// Revoke all spells granted by this aspect.
 /// skip_spells: flat list of spell paths that should NOT be removed (granted by another source).
