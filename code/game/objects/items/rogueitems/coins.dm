@@ -282,6 +282,11 @@
 	. = ..()
 	set_quantity(rand(8,12))
 
+// Rich and Shrewd's stashed purse
+/obj/item/roguecoin/gold/virtuepile/shrewd/Initialize(mapload)
+	. = ..()
+	set_quantity(rand(15,20))
+
 #undef CTYPE_GOLD
 #undef CTYPE_SILV
 #undef CTYPE_COPP

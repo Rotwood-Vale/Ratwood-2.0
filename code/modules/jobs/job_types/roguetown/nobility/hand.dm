@@ -13,8 +13,8 @@
 	display_order = JDO_HAND
 	tutorial = "Whether by outstanding merit or petty favoritism, you are the Archduke's most trusted representative and advisor. Your authority is second only to the Archduke themselves. The weight of your words can shape policy, stir conflict, or silence dissent. Let none forget whose will you carry, and do not fail your benefactor."
 	whitelist_req = TRUE
-	give_bank_account = 44
-	noble_income = 22
+	give_bank_account = 300
+	noble_income = 60
 	min_pq = 9 //The second most powerful person in the realm...
 	max_pq = null
 	round_contrib_points = 3
