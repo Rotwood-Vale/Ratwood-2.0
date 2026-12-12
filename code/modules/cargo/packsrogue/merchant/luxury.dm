@@ -128,3 +128,7 @@
 	contains = list(
 					/obj/item/clothing/mask/rogue/spectacles/goggles
 				)
+/datum/supply_pack/rogue/luxury/Compendium
+	name = "Alchemist's Compendium"
+	cost = 250
+	contains = list(/obj/item/book/rogue/alchemy)

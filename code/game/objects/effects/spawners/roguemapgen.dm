@@ -140,3 +140,11 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/spdpot = 10,
 		/obj/item/reagent_containers/glass/bottle/alchemical/lucpot = 10
 	)
+
+/obj/effect/spawner/lootdrop/apothecary_crate
+	name = "apothecary reagent crate spawner"
+	icon_state = "lootpotionherb"
+	lootcount = 1
+	loot = list(
+		/obj/structure/closet/crate/chest/apothecary_alch = 1
+	)

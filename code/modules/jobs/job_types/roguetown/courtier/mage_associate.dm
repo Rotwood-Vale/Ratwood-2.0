@@ -128,6 +128,7 @@
 	backpack_contents = list(
 		/obj/item/roguegem/amethyst = 1,
 		/obj/item/recipe_book/alchemy = 1,
+		/obj/item/book/rogue/alchemy = 1,
 		/obj/item/recipe_book/magic = 1,
 		/obj/item/rogueweapon/spellbook = 1,
 		/obj/item/chalk = 1,

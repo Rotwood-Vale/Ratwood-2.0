@@ -49,6 +49,44 @@
 		/obj/effect/spawner/lootdrop/general_loot_mid = 1,
 	)
 
+/obj/structure/closet/crate/chest/apothecary_alch
+	name = "apothecary reagent crate"
+	desc = "A wooden crate packed with alchemical reagents of varying potency."
+	storage_capacity = 100
+
+/obj/structure/closet/crate/chest/apothecary_alch/Initialize(mapload)
+	. = ..()
+	spawn_alch_pool_items(GLOB.alch_tier_easy, 5)
+	spawn_alch_pool_items(GLOB.alch_tier_medium, 5)
+	spawn_alch_pool_items(GLOB.alch_tier_complex, 3)
+
+	for(var/i in 1 to 2)
+		var/tier = rand(1, 3)
+		var/list/pool
+		switch(tier)
+			if(1)
+				pool = GLOB.alch_tier_easy
+			if(2)
+				pool = GLOB.alch_tier_medium
+			if(3)
+				pool = GLOB.alch_tier_complex
+		if(!length(pool))
+			continue
+		var/item_path = pick(pool)
+		var/obj/item/spawned = new item_path(src)
+		spawned.force_rainbow_rune(tier)
+
+/obj/structure/closet/crate/chest/apothecary_alch/proc/spawn_alch_pool_items(list/source_pool, amount)
+	if(!length(source_pool) || amount <= 0)
+		return
+	var/list/pool = source_pool.Copy()
+	for(var/i in 1 to amount)
+		if(!length(pool))
+			pool = source_pool.Copy()
+		var/item_path = pick(pool)
+		pool -= item_path
+		new item_path(src)
+
 /obj/effect/landmark/chest_or_mimic/loot_chest
 	chest_type = /obj/structure/closet/crate/chest/loot_chest
 
