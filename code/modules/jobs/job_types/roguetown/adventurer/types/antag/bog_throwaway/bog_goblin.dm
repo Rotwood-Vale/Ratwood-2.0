@@ -204,7 +204,7 @@
 	charge_required = TRUE
 	charge_time = 5 SECONDS
 	freeze_cast = TRUE
-	cooldown_time = 1 MINUTES
+	cooldown_time = 50 SECONDS
 	ignore_armor_penalty = TRUE
 	spell_requirements = SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_NO_MOVE
 
