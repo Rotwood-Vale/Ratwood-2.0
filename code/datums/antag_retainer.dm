@@ -81,7 +81,8 @@ GLOBAL_LIST_EMPTY(found_lords)
 				GLOB.found_lords -= ckey
 
 /proc/check_for_lord(forced = FALSE)
-	if(!SSticker.next_lord_check || world.time < SSticker.next_lord_check)
+	// Forced checks (round end) always run. Otherwise wait out the cooldown, once one has started. This HOPEFULLY also fixes bad open not triggering
+	if(!forced && SSticker.next_lord_check && world.time < SSticker.next_lord_check)
 		return
 	SSticker.next_lord_check = world.time + 1 MINUTES
 	
@@ -109,7 +110,8 @@ GLOBAL_LIST_EMPTY(found_lords)
 				if(!SSticker.missing_lord_time)
 					SSticker.missing_lord_time = world.time
 				
-				if(forced || (world.time > SSticker.missing_lord_time + 10 MINUTES))
+				// A forced check only reports. It shouldn't raise the omen at round end.
+				if(!forced && (world.time > SSticker.missing_lord_time + 10 MINUTES))
 					SSticker.missing_lord_time = world.time
 					addomen(OMEN_NOLORD)
 					// Announce the omen to players
