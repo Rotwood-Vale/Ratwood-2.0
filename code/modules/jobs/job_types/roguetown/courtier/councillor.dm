@@ -81,16 +81,16 @@
 /datum/outfit/job/roguetown/councillor
 	job_bitflag = BITFLAG_ROYALTY
 
-/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/councillor)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(councillor))
 		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat
 		gloves = /obj/item/clothing/gloves/roguetown/rosa/seven
 		shoes = /obj/item/clothing/shoes/roguetown/rosa/seven
 		pants = /obj/item/clothing/under/roguetown/tights/black
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(councillor))
 		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosa/five
 		gloves = /obj/item/clothing/gloves/roguetown/rosa/five
 		shoes = /obj/item/clothing/shoes/roguetown/rosa/five
@@ -108,14 +108,14 @@
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		cloak = null
 	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
-		H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, H)
+		councillor.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, councillor)
 
-/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/huntmaster)
 	..()
 	head = /obj/item/clothing/head/roguetown/roguehood/warden/huntmaster
 	neck = /obj/item/clothing/neck/roguetown/coif
 	// Dwarves can't wear the winter dress
-	if(should_wear_femme_clothes(H) && !isdwarf(H))
+	if(should_wear_femme_clothes(huntmaster) && !isdwarf(huntmaster))
 		armor = /obj/item/clothing/suit/roguetown/armor/armordress/winterdress
 	else
 		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor

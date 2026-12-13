@@ -88,8 +88,10 @@ SUBSYSTEM_DEF(treasury)
 	var/atc_loans_drawn_this_round = 0
 	var/list/ledger = list()
 	var/list/noble_incomes = list()
-	var/list/shrewd_investors = list() // Rich and Shrewd holders, paid daily
-	var/list/minor_nobles = list() // Noble quirk holders, paid separately so job income can't overwrite them
+	/// Rich and Shrewd holders, paid daily
+	var/list/shrewd_investors = list()
+	/// Noble quirk holders, paid separately so job income can't overwrite them
+	var/list/minor_nobles = list()
 	var/list/decrees = list()
 	var/list/stockpile_datums = list()
 	var/list/stockpile_by_trade_good = list()
@@ -224,6 +226,7 @@ SUBSYSTEM_DEF(treasury)
 /datum/controller/subsystem/treasury/proc/get_rural_tax_amount()
 	return RURAL_TAX
 
+/// Returns the daily Storehouse Levy: a share of the stockpile's value, capped
 /datum/controller/subsystem/treasury/proc/get_storehouse_levy_amount()
 	var/stockpile_value = 0
 	for(var/datum/roguestock/stock_entry in stockpile_datums)
@@ -232,6 +235,7 @@ SUBSYSTEM_DEF(treasury)
 		stockpile_value += stock_entry.stockpile_amount * stock_entry.payout_price
 	return min(STOREHOUSE_LEVY_CAP, round(stockpile_value * STOREHOUSE_LEVY_RATE))
 
+/// Pays the Storehouse Levy into the Crown's purse at dawn
 /datum/controller/subsystem/treasury/proc/tick_storehouse_levy()
 	if(!discretionary_fund)
 		return
@@ -471,7 +475,7 @@ SUBSYSTEM_DEF(treasury)
 	send_ooc_note("<b>NERVELOCK:</b> You received [payout]m. ([source])", name = recipient.real_name)
 	return TRUE
 
-// Estates grow with the realm: bonus per step of treasury growth since roundstart, never a penalty
+/// Returns the estate income multiplier from treasury growth since roundstart, never below 1
 /datum/controller/subsystem/treasury/proc/get_realm_estate_multiplier()
 	if(!discretionary_fund)
 		return 1
@@ -481,7 +485,7 @@ SUBSYSTEM_DEF(treasury)
 	var/bonus = floor(treasury_growth / REALM_ESTATE_BONUS_STEP) * REALM_ESTATE_BONUS_PER_STEP
 	return 1 + min(bonus, REALM_ESTATE_BONUS_CAP)
 
-// Merchant and the Duke are left out of the realm bonus
+/// Whether the recipient's estate income gets the realm multiplier. The Duke and Merchant does not
 /datum/controller/subsystem/treasury/proc/gets_realm_estate_bonus(mob/living/recipient)
 	if(recipient.job == "Merchant")
 		return FALSE
@@ -501,7 +505,7 @@ SUBSYSTEM_DEF(treasury)
 		grant_estate_income(minor_noble, round(MINOR_NOBLE_INCOME * realm_multiplier))
 	distribute_shrewd_investor_incomes()
 
-// Rich and Shrewd pays separately so it stacks with estate income
+/// Pays Rich and Shrewd holders their daily income, separate from estate income so the two stack
 /datum/controller/subsystem/treasury/proc/distribute_shrewd_investor_incomes()
 	for(var/mob/living/carbon/human/investor in shrewd_investors)
 		if(investor.stat == DEAD || !investor.mind)

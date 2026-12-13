@@ -31,10 +31,10 @@
 		/datum/advclass/heir/scamp
 	)
 
-/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/heir)
 	..()
-	add_verb(H, /mob/living/carbon/human/proc/declarechampion)
-	H.mind?.special_items["Gem-encrusted Crown"] = /obj/item/clothing/head/roguetown/nyle/consortcrown
+	add_verb(heir, /mob/living/carbon/human/proc/declarechampion)
+	heir.mind?.special_items["Gem-encrusted Crown"] = /obj/item/clothing/head/roguetown/nyle/consortcrown
 
 /datum/advclass/heir/daring
 	name = "Daring Twit"
