@@ -2,10 +2,10 @@
 
 #define INK_MAX_HEAL_STACKS			6
 #define INK_STACK_LIFETIME			5 SECONDS
-// 1.5 at one stack - 4 at max stacks
-// 1.5/2/2.5/3/3.5/4
+// 2 at one stack - 7 at max stacks
+// 2/3/4/5/6/7
 #define INK_HEAL_BASE				1
-#define INK_HEAL_PER_STACK			0.5
+#define INK_HEAL_PER_STACK			1
 #define INK_SPIKE_MINDLESS_DAMAGE 60
 #define INK_SPIKE_CONSCIOUS_DAMAGE 30
 #define INK_SPIKE_AFFINITY_DAMAGE 6
@@ -21,7 +21,7 @@
 	layer = ABOVE_MOB_LAYER
 
 	var/datum/weakref/caster_ref
-	var/duration = 8 SECONDS
+	var/duration = 14 SECONDS
 	var/expiration_timer_id
 
 	/// What buff is given if those attuned to trails walk over this one.

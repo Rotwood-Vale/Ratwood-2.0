@@ -31,7 +31,7 @@
 /datum/status_effect/infusion/strength
 	id = "Strength Infusion"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/strength_infusion
-	effectedstats = list(STATKEY_STR = 1)
+	effectedstats = list(STATKEY_STR = 2)
 	// 30 seconds out of range
 	decay_multiplier = 40
 	examine_text = "SUBJECTPRONOUN looks surrounded by a shimmering, muscle-fostering aura of dark paint."
