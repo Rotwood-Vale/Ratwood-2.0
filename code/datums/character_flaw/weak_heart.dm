@@ -1,13 +1,16 @@
-// Stress at which symptoms start at lower fatigue
+/// Stress at which symptoms start at lower fatigue
 #define WEAK_HEART_STRESS_THRESHOLD 15
 
 /datum/charflaw/weak_heart
 	name = "Weak Heart"
 	desc = "My heart labors where others' hearts race. If I'm pushed too hard, or become frightened too much, it falters."
 	point_value = 2
-	var/next_chest_pain = 0
-	var/next_faint = 0
-	var/next_climax_strain = 0
+	/// Cooldown between chest pain flares
+	COOLDOWN_DECLARE(chest_pain_cooldown)
+	/// Cooldown between faints, shared with passing out mid-act
+	COOLDOWN_DECLARE(faint_cooldown)
+	/// Cooldown on climax strain so rapid climaxes don't stack it
+	COOLDOWN_DECLARE(climax_strain_cooldown)
 
 /datum/charflaw/weak_heart/on_mob_creation(mob/user)
 	ADD_TRAIT(user, TRAIT_WEAK_HEART, TRAIT_GENERIC)
@@ -16,7 +19,7 @@
 	..()
 	REMOVE_TRAIT(user, TRAIT_WEAK_HEART, TRAIT_GENERIC)
 
-// Bodies without a beating heart can't take this vice
+/// Bodies without a beating heart can't take this vice
 /datum/charflaw/weak_heart/fits_preferences(datum/preferences/prefs)
 	if(prefs.pref_species.construct)
 		return FALSE
@@ -32,14 +35,15 @@
 	var/pain_threshold = stressed ? 0.35 : 0.5
 	var/faint_threshold = stressed ? 0.6 : 0.75
 
-	if(fatigue_ratio >= faint_threshold && world.time >= next_faint && prob(10))
+	if(fatigue_ratio >= faint_threshold && COOLDOWN_FINISHED(src, faint_cooldown) && prob(10))
 		faint(user)
 		return
-	if(fatigue_ratio >= pain_threshold && world.time >= next_chest_pain && prob(20))
+	if(fatigue_ratio >= pain_threshold && COOLDOWN_FINISHED(src, chest_pain_cooldown) && prob(20))
 		chest_pain(user)
 
+/// A flare of chest pain: heartbeat, blurred vision, a brief slowdown and a pant
 /datum/charflaw/weak_heart/proc/chest_pain(mob/living/carbon/human/user)
-	next_chest_pain = world.time + 20 SECONDS
+	COOLDOWN_START(src, chest_pain_cooldown, 20 SECONDS)
 	var/list/pain_messages = list(
 		"My chest tightens like a fist.",
 		"My heart flutters and stumbles.",
@@ -53,21 +57,21 @@
 	if(!HAS_TRAIT(user, TRAIT_NOBREATH))
 		user.emote("pant", forced = TRUE)
 
-// Climax hits a weak heart hard: a burst of fatigue and a flare of chest pain
-// Has its own cooldown so rapid climaxes don't stack it
+/// Climax hits a weak heart hard: a burst of fatigue and a flare of chest pain
 /datum/charflaw/weak_heart/proc/climax_strain(mob/living/carbon/human/user)
 	if(user.stat != CONSCIOUS || !user.can_heartattack())
 		return
-	if(world.time < next_climax_strain)
+	if(!COOLDOWN_FINISHED(src, climax_strain_cooldown))
 		return
-	next_climax_strain = world.time + 2 MINUTES
+	COOLDOWN_START(src, climax_strain_cooldown, 2 MINUTES)
 	user.stamina_add(user.max_stamina * 0.15)
 	to_chat(user, span_warning("My heart pounds far harder than it should..."))
 	chest_pain(user)
 
+/// A short collapse from overexertion
 /datum/charflaw/weak_heart/proc/faint(mob/living/carbon/human/user)
-	next_faint = world.time + 60 SECONDS
-	next_chest_pain = world.time + 20 SECONDS
+	COOLDOWN_START(src, faint_cooldown, 60 SECONDS)
+	COOLDOWN_START(src, chest_pain_cooldown, 20 SECONDS)
 	user.visible_message(span_danger("[user] clutches [user.p_their()] chest and crumples!"), \
 		span_userdanger("My heart stutters. The world goes dark..."))
 	user.flash_fullscreen("blackflash")
@@ -76,10 +80,10 @@
 	user.Unconscious(2 SECONDS)
 	user.add_stress(/datum/stressevent/weak_heart_faint)
 
-// Replaces the exhaustion heart attack while mid FUCK: a longer blackout instead of death
+/// Replaces the exhaustion heart attack while mid FUCK: a longer blackout instead of death
 /datum/charflaw/weak_heart/proc/pass_out(mob/living/carbon/human/user)
-	next_faint = world.time + 60 SECONDS
-	next_chest_pain = world.time + 20 SECONDS
+	COOLDOWN_START(src, faint_cooldown, 60 SECONDS)
+	COOLDOWN_START(src, chest_pain_cooldown, 20 SECONDS)
 	user.visible_message(span_danger("[user] gasps, clutches [user.p_their()] chest, and goes limp!"), \
 		span_userdanger("My heart can't keep up. Everything fades..."))
 	user.flash_fullscreen("blackflash")

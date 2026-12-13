@@ -35,10 +35,10 @@
 			if(!resting)
 				added = round(added * 0.75, 1)
 		if(ishuman(src))
-			var/mob/living/carbon/human/H = src
-			if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
+			var/mob/living/carbon/human/human_mob = src
+			if(human_mob.has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
 				added = round(added * 0.8, 1)
-			else if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
+			else if(human_mob.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
 				added = round(added * 0.7, 1)
 		if(HAS_TRAIT(src, TRAIT_OVERWEIGHT) && stamina > max_stamina * 0.5 && m_intent != MOVE_INTENT_SNEAK && !HAS_TRAIT(src, TRAIT_NOBREATH) && prob(25))
 			emote("pant")
@@ -149,15 +149,15 @@
 	if(added >= 5)
 		if(energy <= 0)
 			if(iscarbon(src))
-				var/mob/living/carbon/C = src
-				if(!HAS_TRAIT(C, TRAIT_NOHUNGER))
-					if(C.nutrition <= 0)
-						if(C.hydration <= 0)
-							C.heart_attack()
+				var/mob/living/carbon/carbon_mob = src
+				if(!HAS_TRAIT(carbon_mob, TRAIT_NOHUNGER))
+					if(carbon_mob.nutrition <= 0)
+						if(carbon_mob.hydration <= 0)
+							carbon_mob.heart_attack()
 							return FALSE
 
 	if(ishuman(src) && mind && added > 0)
-		var/mob/living/carbon/human/H = src
+		var/mob/living/carbon/human/human_mob = src
 		var/text
 		var/x_offset = 20
 		var/y_offset
@@ -172,12 +172,12 @@
 			text = "<font color = '#a8665a'>Fatigued</font>"
 			y_offset = BALLOON_Y_OFFSET_TIER3
 		if(text)
-			if(!HAS_TRAIT(H, TRAIT_GUARD_RAISED))
-				H.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, x_offset, y_offset)
+			if(!HAS_TRAIT(human_mob, TRAIT_GUARD_RAISED))
+				human_mob.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, x_offset, y_offset)
 			else
 				if(prob(10))
 					text = "<i>Tired...?</i>"
-					H.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, x_offset, y_offset)
+					human_mob.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, x_offset, y_offset)
 
 	if(stamina >= max_stamina)
 		stamina = max_stamina
@@ -195,9 +195,9 @@
 		flash_fullscreen("blackflash")
 
 		if(ishuman(src))
-			var/mob/living/carbon/human/H = src
+			var/mob/living/carbon/human/human_mob = src
 			var/balloon_text = "<font color = '#bb2b2b'>Exhausted... </font>"
-			H.balloon_alert_to_viewers(balloon_text, balloon_text, DEFAULT_MESSAGE_RANGE)
+			human_mob.balloon_alert_to_viewers(balloon_text, balloon_text, DEFAULT_MESSAGE_RANGE)
 
 		if(energy <= 0)
 			addtimer(CALLBACK(src, PROC_REF(Knockdown), 30), 1 SECONDS)
@@ -207,18 +207,18 @@
 
 		addtimer(CALLBACK(src, PROC_REF(Immobilize), 30), 1 SECONDS)
 		if(iscarbon(src))
-			var/mob/living/carbon/C = src
+			var/mob/living/carbon/carbon_mob = src
 			// A weak heart gives out at lower stress, but mid-act it only passes out
-			var/datum/charflaw/weak_heart/heart_flaw = C.get_flaw(/datum/charflaw/weak_heart)
-			if(C.get_stress_amount() >= C.get_heart_attack_stress())
-				if(heart_flaw && C.sexcon?.current_action)
-					heart_flaw.pass_out(C)
+			var/datum/charflaw/weak_heart/heart_flaw = carbon_mob.get_flaw(/datum/charflaw/weak_heart)
+			if(carbon_mob.get_stress_amount() >= carbon_mob.get_heart_attack_stress())
+				if(heart_flaw && carbon_mob.sexcon?.current_action)
+					heart_flaw.pass_out(carbon_mob)
 				else
-					C.heart_attack()
-			if(!HAS_TRAIT(C, TRAIT_NOHUNGER))
-				if(C.nutrition <= 0)
-					if(C.hydration <= 0)
-						C.heart_attack()
+					carbon_mob.heart_attack()
+			if(!HAS_TRAIT(carbon_mob, TRAIT_NOHUNGER))
+				if(carbon_mob.nutrition <= 0)
+					if(carbon_mob.hydration <= 0)
+						carbon_mob.heart_attack()
 		return FALSE
 	else
 		last_fatigued = world.time
@@ -240,17 +240,17 @@
 		emote("breathgasp", forced = TRUE)
 		addtimer(CALLBACK(src, PROC_REF(finish_heart_attack)), 30)
 
-// Stress at which full exhaustion causes a heart attack
+/// Stress at which full exhaustion causes a heart attack
 /mob/living/carbon/proc/get_heart_attack_stress()
 	return HAS_TRAIT(src, TRAIT_WEAK_HEART) ? 20 : 30
 
-// Close to a heart attack: heavily fatigued and stressed enough for exhaustion to trigger one
+/// Close to a heart attack: heavily fatigued and stressed enough for exhaustion to trigger one
 /mob/living/carbon/proc/near_heart_attack()
 	if(!max_stamina || !can_heartattack())
 		return FALSE
 	return stamina >= max_stamina * 0.75 && get_stress_amount() >= get_heart_attack_stress()
 
-// Deals the damage and clears the flag so a later heart attack can happen
+/// Deals the damage and clears the flag so a later heart attack can happen
 /mob/living/carbon/proc/finish_heart_attack()
 	adjustOxyLoss(110)
 	heart_attacking = FALSE
