@@ -81,7 +81,7 @@ GLOBAL_LIST_EMPTY(found_lords)
 				GLOB.found_lords -= ckey
 
 /proc/check_for_lord(forced = FALSE)
-	// Forced checks (round end) always run. Otherwise wait out the cooldown, once one has started. This HOPEFULLY also fixes bad open not triggering
+	// Forced checks (round end) always run. Otherwise wait out the cooldown, once one has started. This HOPEFULLY also fixes the duke death bad omen not triggering
 	if(!forced && SSticker.next_lord_check && world.time < SSticker.next_lord_check)
 		return
 	SSticker.next_lord_check = world.time + 1 MINUTES
