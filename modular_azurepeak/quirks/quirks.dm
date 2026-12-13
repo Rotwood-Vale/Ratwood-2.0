@@ -15,6 +15,13 @@
 	point_cost = 0
 	added_traits = list(TRAIT_COMICSANS)
 
+/datum/quirk/numbed
+	name = "Numbed"
+	desc = "I feel pain and pleasure, but rarely express either through sound."
+	custom_text = "Suppresses ordinary pain and pleasure vocalizations. Extreme pain reactions are unaffected. Has no mechanical effect."
+	point_cost = 0
+	added_traits = list(TRAIT_NUMBED_VOCALIZATION)
+
 /datum/quirk/bronzearm_r
 	name = "Bronze Arm (R)"
 	desc = "Through connections or wealth, my right arm has been replaced by one of bronze and gears."
