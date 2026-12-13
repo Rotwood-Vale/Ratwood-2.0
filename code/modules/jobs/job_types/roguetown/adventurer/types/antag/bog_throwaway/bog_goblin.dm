@@ -192,7 +192,7 @@
 	source.visible_message(span_warning("[source] crumbles into ash!"))
 	source.dust(TRUE, TRUE)	
 
-/spell
+//spell
 
 /datum/action/cooldown/spell/bog_fury
 	name = "Wrath of the Mire"
@@ -203,10 +203,12 @@
 	primary_resource_cost = 0
 	charge_required = TRUE
 	charge_time = 5 SECONDS
-	freeze_cast = TRUE
+	freeze_cast = FALSE
+	associated_skill = null
+	associated_stat = null
 	cooldown_time = 50 SECONDS
 	ignore_armor_penalty = TRUE
-	spell_requirements = SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_NO_MOVE
+	spell_requirements = SPELL_REQUIRES_HUMAN 
 
 /datum/action/cooldown/spell/bog_fury/can_cast_spell(feedback = TRUE)
 	var/mob/living/carbon/human/H = owner
@@ -226,7 +228,6 @@
 		"LEAVE NOW OR FEED THE BOG!",
 		"THE BOG HUNGERS FOR YOUR BLOOD!",
 	), forced = "spell")
-	owner.emote("rage", forced = TRUE)
 
 /datum/action/cooldown/spell/bog_fury/cast(atom/cast_on)
 	. = ..()
