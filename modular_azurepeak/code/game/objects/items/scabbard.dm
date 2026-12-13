@@ -27,110 +27,37 @@
 
 	COOLDOWN_DECLARE(shield_bang)
 
+	/// stops drawing of blade while true
+	var/locked_sheath = FALSE 
+	/// no examine giving away blade sheathed
+	var/hidden_blade = FALSE 
+
 	/// Weapon path and its children that are allowed
 	var/obj/item/rogueweapon/valid_blade
 	/// Specific weapons that are allowed. Bypasses valid_blade
-	var/list/obj/item/rogueweapon/valid_blades
+	var/list/obj/item/rogueweapon/valid_blades = list()
 	/// Specific weapons that are not allowed. Bypassed valid_blade
-	var/list/obj/item/rogueweapon/invalid_blades
+	var/list/obj/item/rogueweapon/invalid_blades = list()
 
 
-
-	/// Stores weapon
-	var/obj/item/rogueweapon/sheathed
+	var/holster_type = /datum/component/holster
+	/// Stores the holster component
+	var/datum/component/holster/hol_comp
+	/// Sheathe icon used when this scabbard has no state for the sheathed weapon's own sheathe_icon
+	var/fallback_sheathe_icon = ""
 
 	var/sheathe_time = 0.1 SECONDS
-	var/sheathe_sound = 'sound/foley/equip/scabbard_holster.ogg'
 
+/obj/item/rogueweapon/scabbard/ComponentInitialize()
+	. = ..()
+	hol_comp = AddComponent(/datum/component/holster, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null), sheathe_time, locked_sheath, hidden_blade)
+
+/obj/item/rogueweapon/scabbard/Destroy()
+	hol_comp = null
+	return ..()
 
 /obj/item/rogueweapon/scabbard/attack_obj(obj/O, mob/living/user)
 	return FALSE
-
-
-/obj/item/rogueweapon/scabbard/attack_turf(turf/T, mob/living/user)
-	to_chat(user, span_notice("I search for my sword..."))
-	for(var/obj/item/rogueweapon/sword/sword in T.contents)
-		if(eat_sword(user, sword))
-			break
-
-	..()
-
-
-/obj/item/rogueweapon/scabbard/proc/weapon_check(mob/living/user, obj/A)
-	if(sheathed)
-		to_chat(user, span_warning("The sheath is occupied!"))
-		return FALSE
-	if(HAS_TRAIT(A, TRAIT_NODROP))
-		to_chat(user, span_warning("I cannot sheath [A] while it is bound."))
-		return FALSE
-	if(valid_blade && !istype(A, valid_blade))
-		to_chat(user, span_warning("[A] won't fit in there."))
-		return FALSE
-	if(valid_blades)
-		if(!(A.type in valid_blades))
-			to_chat(user, span_warning("[A] won't fit in there."))
-			return FALSE
-	if(invalid_blades)
-		if(A.type in invalid_blades)
-			to_chat(user, span_warning("[A] won't fit in there."))
-			return FALSE
-	return TRUE
-
-
-/obj/item/rogueweapon/scabbard/proc/eat_sword(mob/living/user, obj/A, sheathing_from_belt = FALSE)
-	if(!weapon_check(user, A))
-		return FALSE
-	if(obj_broken)
-		user.visible_message(
-			span_warning("[user] begins to force [A] into [src]!"),
-			span_warningbig("I begin to force [A] into [src].")
-		)
-		if(!move_after(user, 2 SECONDS, target = user))
-			return FALSE
-		return FALSE
-	if(!move_after(user, sheathe_time, target = user))
-		return FALSE
-
-	A.forceMove(src)
-	sheathed = A
-	update_icon(user)
-
-	if(!sheathing_from_belt)
-		user.visible_message(
-			span_notice("[user] sheathes [A] into [src]."),
-			span_notice("I sheathe [A] into [src].")
-		)
-
-	playsound(src, sheathe_sound, 100, TRUE)
-	return TRUE
-
-
-/obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
-	if(!sheathed)
-		return FALSE
-
-	if(obj_broken)
-		user.visible_message(
-			span_warning("[user] begins to force [sheathed] out of [src]!"),
-			span_warningbig("I begin to force [sheathed] out of [src].")
-		)
-		if(!move_after(user, 2 SECONDS, target = user))
-			return FALSE
-	if(!move_after(user, sheathe_time, target = user))
-		return FALSE
-
-	sheathed.forceMove(user.loc)
-	sheathed.pickup(user)
-	user.put_in_hands(sheathed)
-	sheathed = null
-	update_icon(user)
-
-	user.visible_message(
-		span_warning("[user] draws out of [src]!"),
-		span_notice("I draw out of [src].")
-	)
-	return TRUE
-
 
 /obj/item/rogueweapon/scabbard/MouseDrop(atom/over)
 	..()
@@ -145,28 +72,48 @@
 
 
 /obj/item/rogueweapon/scabbard/attack_hand(mob/user)
-	if(sheathed)
-		return puke_sword(user)
-
+	if(hol_comp.sheathed && !hol_comp.locked_sheath)
+		return hol_comp.puke_sword(user)
 	..()
 
 
+/obj/item/rogueweapon/scabbard/proc/weapon_check(mob/living/user, obj/item/I)
+	if(!I || !istype(I, /obj/item/rogueweapon))
+		return FALSE
+	if(I.type in invalid_blades)
+		return FALSE
+	if(I.type in valid_blades)
+		return TRUE
+	return valid_blade && istype(I, valid_blade)
+
+/obj/item/rogueweapon/scabbard/proc/eat_sword(mob/living/user, obj/item/I)
+	return hol_comp?.eat_sword(user, I)
+
+/obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
+	return hol_comp?.puke_sword(user)
+
+
 /obj/item/rogueweapon/scabbard/attackby(obj/item/I, mob/user, params)
-	if(!sheathed)
-		if(!eat_sword(user, I))
+	if(!hol_comp.sheathed || hol_comp.locked_sheath)
+		if(!hol_comp.eat_sword(user, I))
 			return ..()
 
-
-/obj/item/rogueweapon/scabbard/examine(mob/user)
-	. = ..()
-
-	if(sheathed)
-		. += span_notice("The sheath is occupied by [sheathed]. Left-click to pull it out.")
+/obj/item/rogueweapon/scabbard/quickdraw_interact(mob/living/user, obj/item/held_item)
+	if(held_item)
+		if(hol_comp.weapon_check(user, held_item))
+			attackby(held_item, user)
+		return TRUE
+	if(hol_comp.sheathed)
+		attack_hand(user)
+	return TRUE
 
 
 /obj/item/rogueweapon/scabbard/update_icon(mob/living/user)
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
 	if(sheathed)
 		icon_state = "[initial(icon_state)]_[sheathed.sheathe_icon]"
+		if(!icon_exists(icon, icon_state))
+			icon_state = "[initial(icon_state)]_[fallback_sheathe_icon]"
 	else
 		icon_state = "[initial(icon_state)]"
 
@@ -269,6 +216,8 @@
 	item_state = "sheath"
 
 	valid_blade = /obj/item/rogueweapon/huntingknife
+	fallback_sheathe_icon = "gendagger"
+	holster_type = /datum/component/holster/sheath
 	w_class = WEIGHT_CLASS_SMALL
 
 	grid_width = 32
@@ -277,20 +226,10 @@
 
 	force = 3
 	max_integrity = 500
-	sellprice = 2
 
 	invalid_blades = list(
 		/obj/item/rogueweapon/huntingknife/idagger/silver/stake
 	)
-
-/obj/item/rogueweapon/scabbard/sheath/weapon_check(mob/living/user, obj/item/A)
-	. = ..()
-	if(.)
-		if(!istype(A, /obj/item/rogueweapon))
-			return
-		var/obj/item/rogueweapon/sheathing = A
-		if(!sheathing.sheathe_icon)
-			return FALSE
 
 /obj/item/rogueweapon/scabbard/sheath/getonmobprop(tag)
 	..()
@@ -371,14 +310,13 @@
 				)
 
 
-/*
-	GREATWEAPON STRAPS
-*/
-
+///////////////////////
+//	GREATWEP. STRAPS //
+///////////////////////
 
 /obj/item/rogueweapon/scabbard/gwstrap
 	name = "greatweapon strap"
-	desc = ""
+	desc = "A buckled sling that can support the weight of weapons too weighty for one's belt. Be mindful, as it takes a couple seconds to properly unfasten-and-refasten the latches."
 
 	icon_state = "gws0"
 	item_state = "gwstrap"
@@ -395,45 +333,23 @@
 	resistance_flags = NONE
 	experimental_onback = FALSE
 	bigboy = TRUE
+	sewrepair = TRUE
 
 	equip_delay_self = 5 SECONDS
 	unequip_delay_self = 5 SECONDS
 	strip_delay = 2 SECONDS
 	sheathe_time = 2 SECONDS
+	holster_type = /datum/component/holster/gwstrap
 
 	max_integrity = 0
 	sellprice = 15
 
-/obj/item/rogueweapon/scabbard/gwstrap/weapon_check(mob/living/user, obj/item/A)
-	. = ..()
-	if(.)
-		if(sheathed)
-			return FALSE
-		if(istype(A, /obj/item/rogueweapon))
-			if(A.w_class >= WEIGHT_CLASS_BULKY)
-				return TRUE
-		if(!istype(A, /obj/item/clothing/neck/roguetown/psicross)) //snowflake that bypasses the valid_blades that i made. i will commit seppuku eventually
-			return FALSE
-
-/obj/item/rogueweapon/scabbard/gwstrap/update_icon(mob/living/user)
-	if(sheathed)
-		worn_x_dimension = 64
-		worn_y_dimension = 64
-		icon = sheathed.icon
-		icon_state = sheathed.icon_state
-		experimental_onback = TRUE
-	else
-		icon = initial(icon)
-		icon_state = initial(icon_state)
-		worn_x_dimension = initial(worn_x_dimension)
-		worn_y_dimension = initial(worn_y_dimension)
-		experimental_onback = FALSE
-
-	if(user)
-		user.update_inv_back()
+/obj/item/rogueweapon/scabbard/gwstrap/ComponentInitialize()
+	hol_comp = AddComponent(/datum/component/holster/gwstrap, (valid_blade ? valid_blade : null), (length(valid_blades) ? valid_blades : null), (length(invalid_blades) ? invalid_blades : null), sheathe_time)
 
 /obj/item/rogueweapon/scabbard/gwstrap/getonmobprop(tag)
 	..()
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
 	if(!sheathed)
 		return
 	if(istype(sheathed, /obj/item/rogueweapon/estoc) || istype(sheathed, /obj/item/rogueweapon/greatsword))
@@ -489,6 +405,90 @@
 					"westabove" = 0
 				)
 
+// Kazengun Greatsword strap //
+/obj/item/rogueweapon/scabbard/gwstrap/nodachi
+	name = "saya"
+	desc = "A well maintained strap connected to a lacquered wood scabbard with a metal finish. It appears designed to hold an exceptionally long blade."
+
+	icon_state = "saya0"
+	item_state = "saya"
+	valid_blades = list(/obj/item/rogueweapon/greatsword/nodachi)
+	experimental_onback = TRUE
+
+/obj/item/rogueweapon/scabbard/gwstrap/nodachi/update_icon(mob/living/user)
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
+	if(sheathed)
+		icon = initial(icon)
+		icon_state = "saya1"
+		worn_x_dimension = 64
+		worn_y_dimension = 64
+		experimental_onback = TRUE
+	else
+		icon = initial(icon)
+		icon_state = initial(icon_state)
+		worn_x_dimension = initial(worn_x_dimension)
+		worn_y_dimension = initial(worn_y_dimension)
+		experimental_onback = TRUE
+	if(user)
+		user.update_inv_back()
+
+/obj/item/rogueweapon/scabbard/gwstrap/nodachi/getonmobprop(tag)
+	..()
+	var/obj/item/rogueweapon/sheathed = hol_comp?.sheathed
+	if(!sheathed)
+		return
+	if(istype(sheathed, /obj/item/rogueweapon/estoc) || istype(sheathed, /obj/item/rogueweapon/greatsword))
+		switch(tag)
+			if("onback")
+				return list(
+					"shrink" = 0.6,
+					"sx" = -1,
+					"sy" = 2,
+					"nx" = 0,
+					"ny" = 2,
+					"wx" = 2,
+					"wy" = 1,
+					"ex" = 0,
+					"ey" = 1,
+					"nturn" = 0,
+					"sturn" = 0,
+					"wturn" = -70,
+					"eturn" = -15,
+					"nflip" = 0,
+					"sflip" = 0,
+					"wflip" = 0,
+					"eflip" = 0,
+					"northabove" = 1,
+					"southabove" = 0,
+					"eastabove" = 0,
+					"westabove" = 0
+				)
+	else
+		switch(tag)
+			if("onback")
+				return list(
+					"shrink" = 0.7,
+					"sx" = 1,
+					"sy" = -1,
+					"nx" = 1,
+					"ny" = -1,
+					"wx" = 4,
+					"wy" = -1,
+					"ex" = -1,
+					"ey" = -1,
+					"nturn" = 0,
+					"sturn" = 0,
+					"wturn" = 0,
+					"eturn" = 0,
+					"nflip" = 8,
+					"sflip" = 0,
+					"wflip" = 0,
+					"eflip" = 0,
+					"northabove" = 1,
+					"southabove" = 0,
+					"eastabove" = 0,
+					"westabove" = 0
+				)
 
 ///////////////////////
 //	SWORD SCABBARDS  //
@@ -504,61 +504,86 @@
 	sewrepair = TRUE
 
 	valid_blade = /obj/item/rogueweapon/sword
+	fallback_sheathe_icon = "gensword"
 //You'd think think it'd look for subtypes, but no.
 	invalid_blades = list(
 		/obj/item/rogueweapon/sword/long/exe,
 		/obj/item/rogueweapon/sword/long/exe/astrata,
-		/obj/item/rogueweapon/sword/long/martyr
+		/obj/item/rogueweapon/sword/long/exe/cloth,
+		/obj/item/rogueweapon/sword/long/martyr,
+		/obj/item/rogueweapon/sword/long/exe/silver,
+		/obj/item/rogueweapon/sword/long/exe/psy,
+		/obj/item/rogueweapon/sword/long/exe/berserk,
+		/obj/item/rogueweapon/sword/long/exe/berserk/dragonslayer
 	)
 
 	force = 7
 	max_integrity = 750
-	sellprice = 3
-
-/obj/item/rogueweapon/scabbard/sheath/weapon_check(mob/living/user, obj/item/A)
-	. = ..()
-	if(.)
-		if(!istype(A, /obj/item/rogueweapon))
-			return
-		var/obj/item/rogueweapon/sheathing = A
-		if(!sheathing.sheathe_icon)
-			return FALSE
 
 /obj/item/rogueweapon/scabbard/sword/noble
 	name = "silver-decorated scabbard"
 	desc = "A sword's noble scabbard, enamored with elaborate silver decorations. It carries an aristocrat's sword upon a silver platter, and - just like an actual platter - can suffice at riposting an errant blow."
 	icon_state = "nscabbard"
-	associated_skill = /datum/skill/combat/shields
-	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	can_parry = TRUE
 	sewrepair = FALSE
 	wdefense = 4
 	max_integrity = 75
 	resistance_flags = null
-	sellprice = 50
 
 /obj/item/rogueweapon/scabbard/sword/royal
 	name = "gold-decorated scabbard"
 	desc = "A sword's royal scabbard, enamored with exquisite golden decorations. It pampers a champion's sword in a veil of gilded silk, reluctant to let go."
 	icon_state = "rscabbard"
-	associated_skill = /datum/skill/combat/shields
-	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	can_parry = TRUE
 	sewrepair = FALSE
 	wdefense = 6
 	max_integrity = 150
 	resistance_flags = null
-	sellprice = 100
 
-/obj/item/rogueweapon/scabbard/sheath/courtphysician
+/obj/item/rogueweapon/scabbard/sword/royal/courtphysician
 	name = "fancy cane"
 	desc = "A decorated cane bearing the visage of a vulture."
 	icon_state = "doccanesheath"
 	item_state = "doccanesheath"
 	valid_blade = /obj/item/rogueweapon/sword/rapier/courtphysician
-	sellprice = 45
+	force = 25 // a steel reinforced cane
+	wdefense = 9
+	max_integrity = 250
+	walking_stick = TRUE
+	locked_sheath = TRUE
+	hidden_blade = TRUE
+	var/hands = FALSE
 
-/obj/item/rogueweapon/scabbard/sheath/courtphysician/getonmobprop(tag)
+/obj/item/rogueweapon/scabbard/sword/royal/courtphysician/examine(mob/user)
+	. = ..()
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		var/medskill = H.get_skill_level(/datum/skill/misc/medicine)
+		if((medskill >= SKILL_LEVEL_LEGENDARY && !hands) || (H.job == "Hand" && hands)) // everyone who can have it has legendary med
+			if(hol_comp?.locked_sheath)
+				. += span_notice("The cane has a lock on it stopping the blade from being pulled. Midle click to disable it.")
+			else
+				. += span_notice("The cane has a lock on it with coudl be set to stop the blade from being pulled. Midle click to enable it.")
+
+/obj/item/rogueweapon/scabbard/sword/royal/courtphysician/MiddleClick(mob/user, params)
+	. = ..()
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		var/medskill = H.get_skill_level(/datum/skill/misc/medicine)
+		if((medskill >= SKILL_LEVEL_LEGENDARY && !hands) || (H.job == "Hand" && hands)) // everyone who can have it has legendary med
+			if(hol_comp?.locked_sheath)
+				to_chat(H, span_notice("I undo the lock on my cane."))
+				hol_comp?.locked_sheath = FALSE
+			else
+				to_chat(H, span_notice("I set the lock on my cane."))
+				hol_comp?.locked_sheath = TRUE
+
+
+/obj/item/rogueweapon/scabbard/sword/royal/courtphysician/getonmobprop(tag)
 	. = ..()
 	if(tag)
 		switch(tag)
@@ -635,7 +660,7 @@
 					"westabove" = 0
 				)
 
-/obj/item/rogueweapon/scabbard/sheath/courtphysician/hand
+/obj/item/rogueweapon/scabbard/sword/royal/courtphysician/hand
 	name = "velvet sister"
 	desc = "Sleek, fashionable and deadly. Traits shared by both staff and the one holding it. Never let yourself be outdone, never rely on merely one trick.\
 	The rontz embedded in the handle serves as focus for arcyne arts."
@@ -643,8 +668,9 @@
 	icon_state = "staffsheath"
 	item_state = "staffsheath"
 	valid_blade = /obj/item/rogueweapon/sword/rapier/hand
-	// Is meant to be a wand for mage 2.0, but we don't have that on RW.
-	sellprice = 100
+	implement_tier = IMPLEMENT_TIER_GREATER
+	implement_refund = IMPLEMENT_REFUND_GREATER
+	hands = TRUE
 
 ///////////////////////
 //	KNIFE SCABBARDS  //
@@ -654,27 +680,25 @@
 	name = "silver-decorated knife sheath"
 	desc = "A dagger's noble sheath, enamored with elaborate silver decorations. Oft-flaunted upon the faulds of a knight, it dangles and sways whenever its steely reserve is drawn."
 	icon_state = "nsheath"
-	associated_skill = /datum/skill/combat/shields
+	associated_skill = /datum/skill/combat/knives
 	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
 	can_parry = TRUE
 	sewrepair = FALSE
 	wdefense = 2
 	max_integrity = 50
 	resistance_flags = null
-	sellprice = 50
 
 /obj/item/rogueweapon/scabbard/sheath/royal
 	name = "gold-decorated knife sheath"
 	desc = "A dagger's royal sheath, enamored with exquisite golden decorations. The hand that draws will spell the fate of many; be it for the kingdom or the world."
 	icon_state = "rsheath"
-	associated_skill = /datum/skill/combat/shields
+	associated_skill = /datum/skill/combat/knives
 	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
 	can_parry = TRUE
 	sewrepair = FALSE
 	wdefense = 4
 	max_integrity = 100
 	resistance_flags = null
-	sellprice = 100
 
 /*
 	KAZENGUN
@@ -686,18 +710,21 @@
 	desc = "A piece of steel lined with wood. Great for batting away blows."
 	icon_state = "kazscab"
 	item_state = "kazscab"
+	fallback_sheathe_icon = "mulyeog"
 	// Only accept Kazengun swords
 	valid_blades = list(
 		/obj/item/rogueweapon/sword/short/kazengun,
 		/obj/item/rogueweapon/sword/sabre/mulyeog,
+		/obj/item/rogueweapon/sword/sabre/mulyeog/silver,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumahench,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain,
 		/obj/item/rogueweapon/sword/sabre/hook
 	)
 
-	associated_skill = /datum/skill/combat/shields
-	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	can_parry = TRUE
+	sewrepair = FALSE
 	wdefense = 8
 
 	max_integrity = 220
@@ -712,7 +739,8 @@
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumahench,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain,
 		/obj/item/rogueweapon/sword/sabre/hook,
-		/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+		/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo,
+		/obj/item/rogueweapon/sword/long/kriegmesser/silver/ssangsudo
 	)
 	can_parry = FALSE
 
@@ -723,10 +751,12 @@
 	valid_blades = list(
 		/obj/item/rogueweapon/sword/short/kazengun,
 		/obj/item/rogueweapon/sword/sabre/mulyeog,
+		/obj/item/rogueweapon/sword/sabre/mulyeog/silver,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumahench,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain,
 		/obj/item/rogueweapon/sword/sabre/hook,
-		/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+		/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo,
+		/obj/item/rogueweapon/sword/long/kriegmesser/silver/ssangsudo
 	)
 
 /obj/item/rogueweapon/scabbard/sword/kazengun/steel
@@ -734,6 +764,8 @@
 	desc = "A cloud-patterned scabbard with a cloth sash. Used for blocking."
 	icon_state = "kazscab_steel"
 	item_state = "kazscab_steel"
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	// Only accept Kazengun swords
 	valid_blades = list(
 		/obj/item/rogueweapon/sword/short/kazengun,
@@ -748,6 +780,8 @@
 	desc = "An ornate, wooden scabbard with a sash. Great for parrying."
 	icon_state = "kazscab_gold"
 	item_state = "kazscab_gold"
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	// Only accept Kazengun swords
 	valid_blades = list(
 		/obj/item/rogueweapon/sword/short/kazengun,
@@ -757,16 +791,19 @@
 		/obj/item/rogueweapon/sword/sabre/hook
 	)
 	max_integrity = 220
-	sellprice = 50
 
 /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
 	name = "plain lacquer scabbard"
 	desc = "A plain lacquered scabbard with simple steel hardware. A plain dark cloth serves to hang it from a belt."
 	icon_state = "kazscabyuruku"
 	item_state = "kazscabyuruku"
+	fallback_sheathe_icon = "kodachi"
+	associated_skill = /datum/skill/combat/swords
+	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK, SHIELD_SMASH)
 	// Only accept Kazengun swords (kodachi variant)
 	valid_blades = list(
 		/obj/item/rogueweapon/sword/short/kazengun,
+		/obj/item/rogueweapon/sword/short/silver/kazengun,
 		/obj/item/rogueweapon/sword/sabre/mulyeog,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumahench,
 		/obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain,
@@ -779,13 +816,16 @@
 	desc = "A simple lacquered sheath, for shorter eastern-styled blades."
 	icon_state = "kazscabdagger"
 	item_state = "kazscabdagger"
+	fallback_sheathe_icon = "tanto"
 	// Only accept Kazengun daggers
 	valid_blades = list(
-		/obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
+		/obj/item/rogueweapon/huntingknife/idagger/steel/kazengun,
+		/obj/item/rogueweapon/huntingknife/idagger/silver/kazengun
 	)
-	associated_skill = /datum/skill/combat/shields
+	associated_skill = /datum/skill/combat/knives
 	possible_item_intents = list(SHIELD_BASH, SHIELD_BLOCK)
 	can_parry = TRUE
+	sewrepair = FALSE
 	wdefense = 3
 
 	max_integrity = 0

@@ -1,3 +1,12 @@
+/mob/living/proc/ancestor_reroll(prob2defend)
+	if(!HAS_TRAIT(src, TRAIT_ANCESTOR_GUARDIAN) || mob_timers["ancestor_reroll"] == GLOB.dayspassed)
+		return FALSE
+	mob_timers["ancestor_reroll"] = GLOB.dayspassed
+	if(!prob(prob2defend))
+		return FALSE
+	visible_message(span_warning("[src]'s movements are supernaturally quick!"), span_notice("Ancestors guide my hand!"))
+	return TRUE
+
 /mob/living/carbon/human/proc/calculate_sentinel_bonus()
 	if(STAINT > 10)
 		var/fakeint = STAINT
@@ -29,3 +38,8 @@
 					if(status.effectedstats[stat] > 0)
 						fakestat -= status.effectedstats[stat]
 	return fakestat
+
+/// Weapon faced and zone aimed at, for dodge and parry logs. Built at the log site, so misses cost nothing.
+/proc/defense_log_note(mob/user)
+	var/obj/item/attacker_weapon = user?.used_intent?.masteritem
+	return "[attacker_weapon ? "(against [attacker_weapon]) " : ""](AIMED: [uppertext(parse_zone(user?.zone_selected))])"

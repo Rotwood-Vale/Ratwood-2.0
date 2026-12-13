@@ -401,7 +401,7 @@
 	quality = DRINK_NICE
 
 /datum/reagent/consumable/ethanol/rtoper
-	name = "Lirvas Toper"
+	name = "Rockhill Toper"
 	boozepwr = 40
 	taste_description = "overwhelming tartness"
 	color = "#e0a400"
@@ -414,7 +414,7 @@
 	color = "#543633"
 	quality = DRINK_GOOD
 
-/datum/reagent/consumable/ethanol/gronnmead
+/datum/reagent/consumable/ethanol/hammerholdmead
 	name = "Ragnar's Brew"
 	boozepwr = 35
 	taste_description = "notes of honey and red berries" //I love red mead ok...

@@ -54,6 +54,10 @@
 	H.STAPER = rand(1, 21)
 	H.STALUC = rand(1, 21)
 	H.cmode_music = 'sound/music/combat_jester.ogg'
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick) // hilarious
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/chokeslam)
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
+	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/stunner)
 	if(H.mind)
 		// Mime vs Jester.
 		// As a mute jester you cannot cast Tell Joke/Tragedy, so why even have them?
@@ -63,8 +67,8 @@
 		else
 			H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/telljoke)
 			H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/telltragedy)
-	H.verbs |= /mob/living/carbon/human/proc/ventriloquate
-	H.verbs |= /mob/living/carbon/human/proc/ear_trick
+	add_verb(H, /mob/living/carbon/human/proc/ventriloquate)
+	add_verb(H, /mob/living/carbon/human/proc/ear_trick)
 	if(!istype(H.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		H.internal_organs_slot[ORGAN_SLOT_TONGUE] = new /obj/item/organ/tongue/wild_tongue
 	ADD_TRAIT(H, TRAIT_ZJUMP, TRAIT_GENERIC)

@@ -77,7 +77,7 @@
 			M.real_name = mob_name ? mob_name : M.name
 		if(!mob_gender)
 			mob_gender = pick(MALE, FEMALE)
-		M.gender = mob_gender
+		M.set_gender(mob_gender)
 	if(faction)
 		M.faction = list(faction)
 	if(death)
@@ -166,11 +166,10 @@
 		H.set_species(mob_species)
 	H.cure_husk()
 	if(skin_tone)
-		H.skin_tone = skin_tone
+		H.set_skin_tone(skin_tone)
 	else
-		H.skin_tone = random_skin_tone()
-	H.update_hair()
-	H.update_body()
+		H.set_skin_tone(random_skin_tone())
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(outfit)
 		var/static/list/slots = list("uniform", "r_hand", "l_hand", "suit", "shoes", "gloves", "ears", "glasses", "mask", "head", "belt", "r_pocket", "l_pocket", "back", "id", "neck", "backpack_contents", "suit_store")
 		for(var/slot in slots)

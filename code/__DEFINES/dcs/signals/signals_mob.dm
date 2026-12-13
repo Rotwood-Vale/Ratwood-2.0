@@ -16,8 +16,6 @@
 ///Called when a /mob/living/simple_animal/hostile finds a new target: (atom/source, new_target)
 #define COMSIG_HOSTILE_FOUND_TARGET "comsig_hostile_found_target"
 
-#define COMSIG_MOB_ABILITY_STARTED "comsig_mob_ability_started"
-#define COMSIG_MOB_ABILITY_FINISHED "comsig_mob_ability_finished"
 
 #define COMSIG_SIMPLEMOB_PRE_ATTACK_RANGED "basicmob_pre_attack_ranged"
 	#define COMPONENT_CANCEL_RANGED_ATTACK COMPONENT_CANCEL_ATTACK_CHAIN //! Cancel to prevent the attack from happening
@@ -95,13 +93,28 @@
 /// From /mob/living/apply_overlay() and remove_overlay(): the mob's rendered overlays changed
 #define COMSIG_LIVING_OVERLAYS_APPLIED "living_overlays_applied"
 
-/// From /obj/item/grabbing/bite/drinklimb() (mob/living/target)
+/// From /obj/item/reagent_containers/food/snacks/attack() and /datum/reagent/consumable/soup/on_mob_life(), on whoever ate it (food)
+#define COMSIG_LIVING_ATE_FOOD "living_ate_food"
+	/// It didn't stay down
+	#define COMPONENT_FOOD_REJECTED (1<<0)
+/// From /mob/living/proc/get_vampire_generation(), whoever knows it adds it to the list (list/generation_holder)
+#define COMSIG_LIVING_GET_VAMPIRE_GENERATION "living_get_vampire_generation"
+/// From /datum/reagent/blood/on_mob_life(), on whoever drank it (datum/reagent/blood/blood)
+#define COMSIG_LIVING_DIGEST_BLOOD "living_digest_blood"
+	/// The blood did them good, so it won't sicken them
+	#define COMPONENT_BLOOD_DIGESTED (1<<0)
+/// From /mob/living/proc/drinksomeblood(), before any blood is taken (mob/living/carbon/victim)
+#define COMSIG_LIVING_PRE_DRINK_LIMB_BLOOD "living_pre_drink_limb_blood"
+	#define COMPONENT_CANCEL_BLOOD_DRINK (1<<0)
+/// From /mob/living/proc/drinksomeblood() (mob/living/carbon/victim)
 #define COMSIG_LIVING_DRINKED_LIMB_BLOOD "living_drinked_limb_blood"
+	/// Something made use of the blood, so it won't be thrown back up
+	#define COMPONENT_BLOOD_DRINK_HANDLED (1<<0)
 
 /// From /obj/item/organ/proc/Remove() (mob/living/carbon/lost_organ, obj/item/organ/removed, special, drop_if_replaced)
 #define COMSIG_MOB_ORGAN_REMOVED "mob_organ_removed"
 
-/// From /datum/species/proc/spec_attacked_by()
+/// From /datum/species/proc/spec_attacked_by() and /datum/species/proc/harm()
 #define COMSIG_SPECIES_ATTACKED_BY "species_attacked_by"
 
 /// From /mob/living/proc/run_armor_check()

@@ -3,7 +3,6 @@ GLOBAL_LIST_EMPTY(TodUpdate)
 SUBSYSTEM_DEF(nightshift)
 	name = "Night Shift"
 	wait = 10 SECONDS
-	flags = SS_NO_TICK_CHECK
 	priority = 1
 	var/current_tod = null
 
@@ -38,7 +37,7 @@ SUBSYSTEM_DEF(nightshift)
 	if(SSmapping?.current_map?.map_name == "Build Your Own Settlement")
 		apply_desert_times()
 	current_tod = settod()
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/nightshift/fire(resumed = FALSE)
 	if(world.time - SSticker.round_start_time < nightshift_first_check)
@@ -109,7 +108,7 @@ SUBSYSTEM_DEF(nightshift)
 			if(HAS_TRAIT(src, TRAIT_VAMP_DREAMS))
 				apply_status_effect(/datum/status_effect/debuff/vamp_dreams)
 			if(HAS_TRAIT(src, TRAIT_NIGHT_OWL) && !HAS_TRAIT(src, TRAIT_NOSLEEP))
-				apply_status_effect(/datum/status_effect/debuff/sleepytime)
+				advance_sleep_depravation()
 		if("dusk")
 			SEND_SIGNAL(src, COMSIG_MOB_DUSKED)
 		if("night")
@@ -120,10 +119,60 @@ SUBSYSTEM_DEF(nightshift)
 			if(HAS_TRAIT(src, TRAIT_NIGHT_OWL))
 				add_stress(/datum/stressevent/night_owl)
 			else
-				apply_status_effect(/datum/status_effect/debuff/sleepytime)
-				add_stress(/datum/stressevent/sleepytime)
+				advance_sleep_depravation()
+
+/mob/living/carbon/human/proc/advance_sleep_depravation()
+	if(has_status_effect(/datum/status_effect/debuff/zizo_exhaustion))
+		return
+	if(has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
+		return
+	if(has_status_effect(/datum/status_effect/debuff/sleepytime))
+		remove_status_effect(/datum/status_effect/debuff/sleepytime)
+		apply_status_effect(/datum/status_effect/debuff/sleepytime/t2)
+		if(!HAS_TRAIT(src, TRAIT_NIGHT_OWL))
+			add_stress(/datum/stressevent/sleepytimet2)
+			remove_stress(/datum/stressevent/sleepytime)
+		return
+	else if(has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
+		remove_status_effect(/datum/status_effect/debuff/sleepytime/t2)
+		apply_status_effect(/datum/status_effect/debuff/sleepytime/t3)
+		if(!HAS_TRAIT(src, TRAIT_NIGHT_OWL))
+			add_stress(/datum/stressevent/sleepytimet3)
+			remove_stress(/datum/stressevent/sleepytimet2)
+		return
+	else 
+		apply_status_effect(/datum/status_effect/debuff/sleepytime)
+		if(!HAS_TRAIT(src, TRAIT_NIGHT_OWL))
+			add_stress(/datum/stressevent/sleepytime)
 
 
+/mob/living/carbon/human/proc/remove_sleep_depravation(remove_all)
+	if(remove_all)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime/t2)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime/t3)
+		remove_stress(/datum/stressevent/sleepytime)
+		remove_stress(/datum/stressevent/sleepytimet2)
+		remove_stress(/datum/stressevent/sleepytimet3)
+		return
+	if(has_status_effect(/datum/status_effect/debuff/sleepytime))
+		remove_stress(/datum/stressevent/sleepytime)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime)
+		return
+	if(has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
+		remove_stress(/datum/stressevent/sleepytimet2)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime/t2)
+		apply_status_effect(/datum/status_effect/debuff/sleepytime)
+		if(!HAS_TRAIT(src, TRAIT_NIGHT_OWL))
+			add_stress(/datum/stressevent/sleepytime)
+		return
+	if(has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
+		remove_stress(/datum/stressevent/sleepytimet3)
+		remove_status_effect(/datum/status_effect/debuff/sleepytime/t3)
+		apply_status_effect(/datum/status_effect/debuff/sleepytime/t2)
+		if(!HAS_TRAIT(src, TRAIT_NIGHT_OWL))
+			add_stress(/datum/stressevent/sleepytimet2)
+		return
 
 /mob/living/carbon/human/proc/handle_sleep_triumphs()
 	if(!mind)
@@ -143,3 +192,12 @@ SUBSYSTEM_DEF(nightshift)
 /mob/living/carbon/human/proc/progress_cycles()
 	survived_cycles++
 	GLOB.carebox.human_cycle_progress(src)
+
+	if(!mind)
+		return
+	if(HAS_TRAIT(src, TRAIT_EXPLOSIVE_SUPPLY))
+		mind.has_bomb = TRUE
+		to_chat(src, span_smallnotice("I need to check on HERMES. I think a new package has arrived."))
+	if(HAS_TRAIT(src, TRAIT_DRUG_SUPPLY))
+		mind.has_drug_delivery = TRUE
+		to_chat(src, span_smallnotice("The Guild left something for me. I should check HERMES for my delivery."))

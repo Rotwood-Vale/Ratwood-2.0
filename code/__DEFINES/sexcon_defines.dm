@@ -20,14 +20,15 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define MOAN_COOLDOWN 3 SECONDS
 #define PAIN_COOLDOWN 6 SECONDS
 
-#define SEX_SPEED_LOW 1
-#define SEX_SPEED_MID 2
-#define SEX_SPEED_HIGH 3
-#define SEX_SPEED_EXTREME 4
-#define SEX_SPEED_LUDICROUS 5
+#define SEX_SPEED_SLUGGISH 1
+#define SEX_SPEED_LOW 2
+#define SEX_SPEED_MID 3
+#define SEX_SPEED_HIGH 4
+#define SEX_SPEED_EXTREME 5
+#define SEX_SPEED_LUDICROUS 6
 
 #define SEX_SPEED_MIN 1
-#define SEX_SPEED_MAX 5
+#define SEX_SPEED_MAX 6
 
 #define SEX_FORCE_LOW 1
 #define SEX_FORCE_MID 2
@@ -52,6 +53,10 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define PAIN_MINIMUM_FOR_DAMAGE PAIN_MED_EFFECT
 #define PAIN_DAMAGE_DIVISOR 50
 
+/// Percent chance per strong thrust to fracture the pelvis (extreme ERP only).
+#define PELVIS_CRUSH_CHANCE 10
+#define PELVIS_CRUSH_CHANCE_MASSIVE 20
+
 #define IMPREG_PROB_DEFAULT 25
 #define IMPREG_PROB_INCREMENT 10
 #define IMPREG_PROB_MAX 95
@@ -67,6 +72,16 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define SEX_PART_ANUS (1<<2)
 #define SEX_PART_JAWS (1<<3)
 #define SEX_PART_SLIT_SHEATH (1<<4)
+#define SEX_PART_BREASTS (1<<5)
+#define SEX_PART_FOOT (1<<6) // any foot
+#define SEX_PART_FEET (1<<7) // BOTH feet
+#define SEX_PART_CHEST (1<<8) // distinct from SEX_PART_BREASTS, which checks for breasts as opposed to just the chest being exposed
+#define SEX_PART_BALLS (1<<9)
+#define SEX_PART_GROIN (1<<10) // requires groin exposed but no particular organ
+#define SEX_PART_TAIL (1<<11) // requires a tail we can use to penetrate with
+#define SEX_PART_TAIL_MAW (1<<12) // requires a manticore tail, works like freeuse, groin covered or uncovered
+
+#define ALL_KNOTTABLE_SEX_PARTS (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_JAWS | SEX_PART_SLIT_SHEATH)
 
 #define SEX_ACTION_INTIMATE_CHECK_NONE 0
 #define SEX_ACTION_INTIMATE_CHECK_USER (1<<0)

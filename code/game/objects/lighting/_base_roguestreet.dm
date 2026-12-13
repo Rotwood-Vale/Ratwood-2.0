@@ -69,6 +69,8 @@
 	addtimer(CALLBACK(src, PROC_REF(lights_on)), 5 MINUTES)
 
 /obj/machinery/light/roguestreet/proc/lights_on()
+	if(status != LIGHT_OK)
+		return
 	on = TRUE
 	update()
 	update_icon()
@@ -92,6 +94,11 @@
 	update_icon()
 	. = ..()
 
+/obj/machinery/light/roguestreet/Destroy()
+	GLOB.streetlamp_list -= src
+	if(on)
+		GLOB.fires_list -= src
+	return ..()
 
 
 
@@ -141,8 +148,8 @@
 	update_icon()
 	. = ..()
 
-/obj/machinery/light/roguestreet/update_icon()
+/obj/machinery/light/oldlight/Destroy()
+	GLOB.streetlamp_list -= src
 	if(on)
-		icon_state = "[base_state]1"
-	else
-		icon_state = "[base_state]0"
+		GLOB.fires_list -= src
+	return ..()

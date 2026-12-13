@@ -68,6 +68,10 @@
 	var/list/ambientrain = null
 	var/list/ambientnight = null
 
+	/// Allows river water in this area to seed positional ambience. Inherited by subareas.
+	/// Disable where decorative water or existing area ambience should supply the sound
+	var/river_ambience = TRUE
+
 	var/min_ambience_cooldown = 70 SECONDS
 	var/max_ambience_cooldown = 120 SECONDS
 
@@ -580,3 +584,10 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	ambientsounds = SPACE
 	blob_allowed = FALSE //Eating up space doesn't count for victory as a blob.
 	flags_1 = CAN_BE_DIRTY_1
+
+/area/testroom
+	requires_power = FALSE
+	// Mobs should be able to see inside the testroom
+	dynamic_lighting = DYNAMIC_LIGHTING_DISABLED
+	name = "Test Room"
+	icon_state = "unknown"

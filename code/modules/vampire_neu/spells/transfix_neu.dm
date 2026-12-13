@@ -25,7 +25,7 @@
 	for(var/mob/living/carbon/human/target in get_hearers_in_view(6, usr))
 		if(!target.mind || target.stat != CONSCIOUS)
 			continue
-		if(target.mind.has_antag_datum(/datum/antagonist/vampire))
+		if(target.is_immune_to_vampire_domination())
 			continue
 		selection += target
 
@@ -48,7 +48,7 @@
 		return
 
 	if(!powerful)
-		var/mob/selected = input(user, "Ensnare the mind of which mortal?", "Transfix") as null|anything in targets 
+		var/mob/selected = input(user, "Ensnare the mind of which mortal?", "Transfix") as null|anything in targets
 		if(QDELETED(src) || QDELETED(user) || QDELETED(selected))
 			revert_cast(user)
 			return
@@ -61,22 +61,20 @@
 		user.visible_message("<font color='red'>[user]'s eyes glow a ghastly red as they project their will outwards!</font>")
 
 	for(var/mob/living/carbon/human/target as anything in targets)
-		if(target.cmode)
-			will_dice++
+		var/current_will_dice = will_dice + (target.cmode ? 1 : 0)
 		var/willpower = round(target.STAINT / int_divisor, 1)
-		var/willroll = roll(willpower, will_dice)
+		var/willroll = roll(willpower, current_will_dice)
 
 		// If the vampire failed badly
 		var/knowledgable = (willroll - bloodroll) >= 3
 
-		if(!powerful)
-			for(var/obj/item/clothing/neck/roguetown/psicross/silver/I in target.contents) //Subpath fix.
-				var/extra = "!"
-				if(knowledgable)
-					extra = ", I sense the caster was [user]!"
-				to_chat(target, "<font color='white'>The silver psycross shines and protect me from unholy magic[extra]</font>")
-				to_chat(user, span_userdanger("[target] has my BANE! It causes me to fail to ensnare their mind!"))
-				break
+		if(!powerful && HAS_TRAIT(target, TRAIT_WORN_SILVER_PSICROSS))
+			var/extra = "!"
+			if(knowledgable)
+				extra = ", I sense the caster was [user]!"
+			to_chat(target, span_silver("The silver cross shines and protects me from unholy magic[extra]"))
+			to_chat(user, span_silver("[target] has my BANE! It causes me to fail to ensnare their mind!"))
+			continue
 
 		if(bloodroll >= willroll)
 			target.drowsyness = min(target.drowsyness + 50, 150)
@@ -90,18 +88,14 @@
 					to_chat(user, "[target] will not be able to resist much more.")
 					target.eyesclosed = TRUE
 					target.become_blind("eyelids")
-					if(target.hud_used)
-						for(var/atom/movable/screen/eye_intent/eyet in target.hud_used.static_inventory)
-							eyet.update_icon(target)
+					target.update_eye_intent_hud()
 					target.Slowdown(50)
 				if(91 to INFINITY)
 					to_chat(target, span_userdanger("You can't take it anymore. Your legs give out as you fall into the dreamworld."))
 					to_chat(user, "[target] is mine now.")
 					target.eyesclosed = TRUE
 					target.become_blind("eyelids")
-					if(target.hud_used)
-						for(var/atom/movable/screen/eye_intent/eyet in target.hud_used.static_inventory)
-							eyet.update_icon(target)
+					target.update_eye_intent_hud()
 					target.Slowdown(50)
 					addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, Sleeping), 1 MINUTES), 5 SECONDS)
 			continue
@@ -115,3 +109,4 @@
 
 		to_chat(user, span_userdanger("I fail to ensnare the mind of [target]!"))
 		to_chat(target, span_userdanger("Something is wrong in this place."))
+

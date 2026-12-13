@@ -4,6 +4,7 @@
 /datum/species/dwarf/gnome
 	name = "Gnome"
 	id = "gnome"
+	race_groups = list("Dwarf")
 	desc = "<b>Gnome</b><br>\
 	Gnomes are short delicate creatures known for their quick thinking and wit.<br>\
 The naturally inquisitive mind of a Gnome inclines them towards arcane pursuits, artificing and teaching others.\
@@ -71,6 +72,8 @@ Even though they are of mixed blood and smaller than typical dwarves, most gnome
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
 		/datum/customizer/organ/vagina/human,
+		/datum/customizer/bodypart_feature/pubes,
+		/datum/customizer/bodypart_feature/pits,
 		)
 	body_markings = list(
 	)

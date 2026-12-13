@@ -85,12 +85,12 @@
 	if(thrownthing.target_zone != BODY_ZONE_PRECISE_NOSE)
 		return
 	if(iscarbon(hit_atom))
-		var/mob/living/carbon/C = hit_atom
-		if(canconsume(C, silent = TRUE))
+		var/mob/living/carbon/hit_carbon = hit_atom
+		if(canconsume(hit_carbon, silent = TRUE))
 			if(reagents.total_volume)
-				playsound(C, 'sound/items/sniff.ogg', 100, FALSE)
+				playsound(hit_carbon, 'sound/items/sniff.ogg', 100, FALSE)
 				record_round_statistic(STATS_DRUGS_SNORTED)
-				reagents.trans_to(C, 1, transfered_by = thrownthing.thrower, method = "swallow")
+				reagents.trans_to(hit_carbon, 1, transfered_by = thrownthing.get_thrower(), method = "swallow")
 	qdel(src)
 
 /obj/item/reagent_containers/powder/attack(mob/M, mob/user, def_zone)
@@ -100,23 +100,23 @@
 		M.visible_message(span_notice("[user] sniffs [src]."))
 	else
 		if(iscarbon(M))
-			var/mob/living/carbon/C = M
-			var/obj/item/bodypart/CH = C.get_bodypart(BODY_ZONE_HEAD)
+			var/mob/living/carbon/carbon_mob = M
+			var/obj/item/bodypart/CH = carbon_mob.get_bodypart(BODY_ZONE_HEAD)
 			if(!CH)
-				to_chat(user, span_warning("[C.p_theyre(TRUE)] missing something."))
-			if(!C.can_smell())
-				to_chat(user, span_warning("[C.p_theyre(TRUE)] has no nose!"))
-			for(var/obj/item/clothing/CL in C.get_equipped_items())
+				to_chat(user, span_warning("[carbon_mob.p_theyre(TRUE)] missing something."))
+			if(HAS_TRAIT(carbon_mob, TRAIT_MISSING_NOSE))
+				to_chat(user, span_warning("[carbon_mob.p_theyre(TRUE)] has no nose!"))
+			for(var/obj/item/clothing/CL in carbon_mob.get_equipped_items())
 				if(CL.body_parts_covered & NOSE)
-					to_chat(user, span_warning("[C.p_theyre(TRUE)] has something covering [C.p_their()] nose."))
+					to_chat(user, span_warning("[carbon_mob.p_theyre(TRUE)] has something covering [carbon_mob.p_their()] nose."))
 					return FALSE
 			
-			user.visible_message(span_danger("[user] attempts to force [C] to inhale [src]."), \
-								span_danger("I attempt to force [C] to inhale [src]!"))
+			user.visible_message(span_danger("[user] attempts to force [carbon_mob] to inhale [src]."), \
+								span_danger("I attempt to force [carbon_mob] to inhale [src]!"))
 		
-			if(C.cmode)
+			if(carbon_mob.cmode)
 				if(!CH.grabbedby)
-					to_chat(user, span_info("[C.p_they(TRUE)] steals [C.p_their()] face from it."))
+					to_chat(user, span_info("[carbon_mob.p_they(TRUE)] steals [carbon_mob.p_their()] face from it."))
 					return FALSE
 			if(!do_mob(user, M, 5 SECONDS))
 				return FALSE
@@ -528,13 +528,18 @@
 	name = "sleep powder"
 	description = ""
 	color = "#ddd3df" // rgb: 96, 165, 132
-	metabolization_rate = 1
+	metabolization_rate = 0.20
 
-// TO DO: eventually rewrite drowsyness code to do this instead then it can be expanded
-// The reason why I haven't is because vampire lords have some special code for drowsyness I'll ave to get to...
-/datum/reagent/sleep_powder/on_mob_metabolize(mob/living/carbon/M)
-	M.apply_status_effect(/datum/status_effect/debuff/knockout)
-	..()
+/datum/reagent/sleep_powder/on_mob_life(mob/living/carbon/M)
+	if(!HAS_TRAIT(M,TRAIT_INFINITE_STAMINA))
+		M.energy_add(-10) //a quarter of the power of weak stamina poison
+	if(prob(20))
+		to_chat(M, span_danger("I feel like i'm going to pass out!"))
+	if(M.health > 80)
+		M.adjustToxLoss(1*REM, 0)
+	if(current_cycle >= 22)
+		M.Sleeping(40, 0)
+	return ..()
 
 
 /obj/item/reagent_containers/powder/sleep_powder

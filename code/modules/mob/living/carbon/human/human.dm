@@ -13,7 +13,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s stubble with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					has_stubble = FALSE
-					update_hair()
 				else
 					held_item.melee_attack_chain(user, src, params)
 			else if(facial_hairstyle != "None")
@@ -23,7 +22,6 @@
 					user.visible_message("<span class='danger'>[user] starts to shave [src]'s facehairs with [held_item].</span>")
 				if(do_after(user, 50, needhand = 1, target = src))
 					facial_hairstyle = "None"
-					update_hair()
 					record_round_statistic(STATS_BEARDS_SHAVED)
 					if(dna?.species)
 						if(dna.species.id == "dwarf")
@@ -79,12 +77,6 @@
 			return
 		if(!buckle_mob(user, TRUE, FALSE))
 			return
-		var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
-		riding_datum.vehicle_move_delay = 4
-		if(user.mind)
-			var/riding_skill = user.get_skill_level(/datum/skill/misc/riding)
-			if(riding_skill)
-				riding_datum.vehicle_move_delay = max(1, 3 - (riding_skill * 0.2))
 		return TRUE
 #endif
 
@@ -92,7 +84,9 @@
 #ifdef MATURESERVER
 	sexcon = new /datum/sex_controller(src)
 #endif
-	verbs += /mob/living/proc/lay_down
+	add_verb(src, /mob/living/proc/lay_down)
+	RegisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_PONYGIRL_RIDEABLE), SIGNAL_REMOVETRAIT(TRAIT_PONYGIRL_RIDEABLE)), PROC_REF(update_rider_steering_verb))
+	update_rider_steering_verb()
 
 	icon_state = ""		//Remove the inherent human icon that is visible on the map editor. We're rendering ourselves limb by limb, having it still be there results in a bug where the basic human icon appears below as south in all directions and generally looks nasty.
 
@@ -100,9 +94,7 @@
 	create_bodyparts()
 
 	setup_human_dna()
-
-	if(dna.species)
-		set_species(dna.species.type)
+	setup_species()
 
 	//initialise organs
 	create_internal_organs() //most of it is done in set_species now, this is only for parent call
@@ -113,9 +105,13 @@
 	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_KEENEARS), PROC_REF(on_keen_ears_trait_changed))
 	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_KEENEARS), PROC_REF(on_keen_ears_trait_changed))
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_DECEIVING_MEEKNESS), PROC_REF(on_guarded_gained))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_DECEIVING_MEEKNESS), PROC_REF(on_guarded_lost))
+	RegisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_ANONYMOUS), SIGNAL_REMOVETRAIT(TRAIT_ANONYMOUS)), PROC_REF(on_anonymous_changed))
 	AddComponent(/datum/component/personal_crafting)
 	AddComponent(/datum/component/footstep, footstep_type, 1, 2)
 	GLOB.human_list += src
+	unarmed_special = new /datum/special_intent/upper_cut()
 	update_tongue_noise_verbs()
 	update_keen_ears_verb()
 
@@ -125,9 +121,9 @@
 
 /mob/living/carbon/human/proc/update_keen_ears_verb()
 	var/verb_path = /mob/living/carbon/human/verb/toggle_keen_ears_ic
-	verbs -= verb_path
+	remove_verb(src, verb_path)
 	if(HAS_TRAIT(src, TRAIT_KEENEARS))
-		verbs += verb_path
+		add_verb(src, verb_path)
 
 /mob/living/carbon/human/proc/toggle_keen_ears()
 	if(!HAS_TRAIT(src, TRAIT_KEENEARS))
@@ -144,6 +140,15 @@
 	set name = "Toggle Keen Ears"
 	set category = "IC"
 	toggle_keen_ears()
+
+/mob/living/carbon/human/verb/relationship_board()
+	set name = "Relationship Board"
+	set category = "IC"
+	if(!client)
+		return
+	if(!client.prefs.family_menu)
+		client.prefs.family_menu = new(client.prefs)
+	client.prefs.family_menu.show(src)
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
@@ -178,6 +183,10 @@
 
 	AdjustKnockdown(levels * 15)
 
+/mob/living/carbon/human/proc/setup_species()
+	if(dna.species)
+		set_species(dna.species.type)
+
 /mob/living/carbon/human/proc/setup_human_dna()
 	//initialize dna. for spawned humans; overwritten by other code
 	create_dna(src)
@@ -185,25 +194,52 @@
 	dna.initialize_dna()
 
 /mob/living/carbon/human/Destroy()
+	QDEL_NULL(unarmed_special)
+	if(SScity_assembly?.is_alderman(src))
+		var/departing_name = real_name
+		var/departing_job = job
+		SScity_assembly.demote_alderman("Alderman's mob was deleted")
+		SScity_assembly.notify_alderman_lost_ref(departing_name, departing_job, "disconnected")
 	QDEL_NULL(sexcon)
 	STOP_PROCESSING(SShumannpc, src)
 	QDEL_NULL(physiology)
 	QDEL_NULL(sunder_light_obj)
+	QDEL_NULL(devotion)
 	GLOB.human_list -= src
-	return ..()
+	SSfamilytree.viable_spouses -= src
+	if(current_fellowship)
+		current_fellowship.remove_member(src, reason = FELLOWSHIP_REASON_DESTROYED)
+		current_fellowship = null
+	if(length(incoming_fellowship_invites))
+		for(var/datum/weakref/W as anything in incoming_fellowship_invites)
+			var/datum/fellowship/F = W.resolve()
+			if(F)
+				F.remove_pending_invite(real_name)
+		incoming_fellowship_invites.Cut()
+	var/mob/living/carbon/human/spouse = spouse_mob
+	spouse_mob = null
+	if(istype(spouse) && spouse.spouse_mob == src)
+		spouse.spouse_mob = null
+		if(spouse.spouse_indicator)
+			spouse.client?.images -= spouse.spouse_indicator
+			spouse.spouse_indicator = null
+	if(spouse_indicator)
+		client?.images -= spouse_indicator
+		spouse_indicator = null
+	. = ..()
+	// after the parent chain, or damage overlay updates during it put us straight back in
+	STOP_PROCESSING(SSdamoverlays, src)
 
-/mob/living/carbon/human/Stat()
-	..()
+/mob/living/carbon/human/get_stats_tab_items()
+	. = ..()
+	if(get_vampire_generation())
+		. += "Vitae: [bloodpool]"
+
+/mob/living/carbon/human/get_status_tab_items()
+	. = ..()
 	if(mind)
-		var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
-		if(VD)
-			if(statpanel("Stats"))
-				stat("Vitae:", bloodpool)
 		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
-			if(statpanel("Status"))
-				stat("Confessions sent: [GLOB.confessors.len]")
-
-	return //RTchange
+			. += "Confessions sent: [GLOB.confessors.len]"
 
 /mob/living/carbon/human/show_inv(mob/user)
 	user.set_machine(src)
@@ -340,10 +376,10 @@
 	dat += "<tr><td><hr></td></tr>"
 	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 		dat += "<tr><td><BR><B>Legwear:</B> <A href='?src=[REF(src)];legwearsthing=1'>[!legwear_socks ? "Nothing" : "Remove"]</A></td></tr>"
-		var/modular_chastity_row = modular_strippanel_chastity_row()
-		if(modular_chastity_row)
+		var/chastity_row = modular_strippanel_chastity_row()
+		if(chastity_row)
 			dat += "<tr><td><hr></td></tr>"
-			dat += modular_chastity_row
+			dat += chastity_row
 #endif
 
 	dat += {"</table>"}
@@ -391,8 +427,7 @@
 	else
 		facial_hairstyle = "Shaved"
 	hairstyle = pick("Bedhead", "Bedhead 2", "Bedhead 3")
-	update_body()
-	update_hair()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/proc/do_cpr(mob/living/carbon/C)
 	CHECK_DNA_AND_SPECIES(C)
@@ -678,6 +713,7 @@
 	spill_embedded_objects()
 	set_heartattack(FALSE)
 	drunkenness = 0
+	sunder_stacks = 0
 	. = ..()
 	mark_zone_selector_hud_dirty()
 
@@ -685,6 +721,16 @@
 	. = ..()
 	if (dna && dna.species)
 		. += dna.species.check_species_weakness(weapon, attacker)
+
+/**
+ * Whether this body is a temporary shell a player is piloting rather than their own.
+ *
+ * Currently the wildshape forms and werewolf. Both roots cover every shell and new forms are
+ * subtypes, so they are caught without touching each species. The OOC card must never be captured
+ * out of one or stamped onto one, see [/datum/mind/proc/transfer_to].
+ */
+/mob/living/carbon/human/proc/is_shapeshift_shell()
+	return istype(src, /mob/living/carbon/human/species/wildshape) || istype(src, /mob/living/carbon/human/species/werewolf)
 
 /mob/living/carbon/human/is_literate()
 	if(mind)
@@ -726,6 +772,8 @@
 			if(alert(usr,"The next prompt will not have a Nevermind option. Are you sure you want this?","ITS NOT REVERSIBLE","Yes","Nevermind") == "Yes")
 				var/choice = alert(usr,"What would you like to purge?","ITS TOO LATE NOW","Flavor","Notes","Extra")
 				if(choice)
+					var/datum/mind/purge_mind = mind || last_mind
+					purge_mind?.player_card?.vv_purge(choice)
 					switch(choice)
 						if("Flavor")
 							flavortext = null
@@ -754,10 +802,12 @@
 							nsfw_img_gallery = list()
 							client.prefs?.img_gallery = list()
 							client.prefs?.nsfw_img_gallery = list()
+							client.prefs?.blocked_links = list()
 						else
 							return
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 
 	if(href_list[VV_HK_PURGE_SLOT])
 		if(!check_rights(R_SPAWN))
@@ -766,6 +816,8 @@
 			return
 		if(alert(usr,"This will irreversibly purge this ENTIRE character's slot (OOC, FT, OOC Ex.)","PURGE","PURGE","Nevermind") == "PURGE")
 			if(alert(usr,"This cannot be undone. Are you sure?","DON'T FATFINGER THIS","Yes","No") == "Yes")
+				var/datum/mind/purge_mind = mind || last_mind
+				purge_mind?.player_card?.vv_purge("All")
 				flavortext = null
 				nsfwflavortext = null
 				ooc_extra_img = null
@@ -793,24 +845,17 @@
 					client.prefs?.song_title = null
 					client.prefs?.img_gallery = list()
 					client.prefs?.nsfw_img_gallery = list()
+					client.prefs?.blocked_links = list()
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 					to_chat(usr, span_warn("Slot purged successfully."))
 				else
 					to_chat(usr, span_warn("Slot purged partially. (Client inaccessible -- likely disconnected)"))
 	if(href_list[VV_HK_REAPPLY_PREFS])
 		if(!check_rights(R_SPAWN))
 			return
-		if(!client || !client.prefs)
-			return
-		//make reapply prefs work for gnolls
-		if(dna?.species?.id == "gnoll")
-			if(!apply_gnoll_preferences(FALSE))
-				reapply_live_preferences()
-			set_blindness(0)
-			regenerate_icons()
-		else
-			reapply_live_preferences()
+		admin_pref_refresh(usr)
 	if(href_list[VV_HK_SET_SPECIES])
 		if(!check_rights(R_SPAWN))
 			return
@@ -896,6 +941,8 @@
 	if(!is_type_in_typecache(target, can_ride_typecache))
 		target.visible_message(span_warning("[target] really can't seem to mount [src]..."))
 		return
+	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && (IsKnockdown() || IsParalyzed() || IsUnconscious() || stat != CONSCIOUS))
+		return FALSE
 	buckle_lying = lying_buckle
 	var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
 	if(target_hands_needed)
@@ -999,12 +1046,12 @@
 	job = target.job // NOT assigned_role
 	faction = target.faction
 	deathsound = target.deathsound
-	gender = target.gender
+	set_gender(target.gender)
 	real_name = target.real_name
 	voice_color = target.voice_color
 	voice_pitch = target.voice_pitch
 	detail_color = target.detail_color
-	skin_tone = target.skin_tone
+	set_skin_tone(target.skin_tone)
 	lip_style = target.lip_style
 	lip_color = target.lip_color
 	age = target.age
@@ -1012,8 +1059,8 @@
 	shavelevel = target.shavelevel
 	socks = target.socks
 	has_stubble = target.has_stubble
-	headshot_link = target.headshot_link
 	flavortext = target.flavortext
+	clear_gallery_images()
 
 	var/obj/item/bodypart/head/target_head = target.get_bodypart(BODY_ZONE_HEAD)
 	if(!isnull(target_head))
@@ -1021,6 +1068,25 @@
 		user_head.bodypart_features = target_head.bodypart_features
 
 	regenerate_icons()
+
+/mob/living/carbon/human/proc/clear_gallery_images()
+	headshot_link = null
+	reset_gallery_frame(src)
+	headshot_frame_chat = FALSE
+	image_backdrop = GALLERY_BACKDROP_TAVERN
+	ooc_extra_img = null
+	ooc_extra_img_link = null
+	nsfw_ooc_extra_img = null
+	nsfw_ooc_extra_img_link = null
+	img_gallery = list()
+	nsfw_img_gallery = list()
+	card_backgrounds = list()
+	art_view_settings = list()
+
+/mob/living/carbon/human/proc/chat_headshot_markup()
+	if(!headshot_frame_chat)
+		return chat_headshot(GALLERY_ATTRIBUTE_LINK(headshot_link))
+	return "<div class='chat_headshot'><div class='chat_headshot_frame'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='[headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'/></div></div>"
 
 
 /mob/living/carbon/human/proc/copy_bodyparts(mob/living/carbon/human/target)
@@ -1066,6 +1132,10 @@
 /mob/living/carbon/human/species
 	var/race = null
 
+/mob/living/carbon/human/species/setup_species()
+	if(!race)
+		return ..()
+
 /mob/living/carbon/human/species/Initialize(mapload)
 	. = ..()
 	if(race)
@@ -1085,9 +1155,12 @@
 	RETURN_TYPE(/obj/item/organ/breasts)
 	return getorganslot(ORGAN_SLOT_BREASTS)
 
-/mob/living/carbon/human/proc/is_fertile()
+/mob/living/carbon/human/proc/is_fertile(orifice = SEX_PART_CUNT)
+	if(orifice & SEX_PART_TAIL_MAW)
+		var/obj/item/organ/tail/manticore/tail = get_manticore_tail(src)
+		return tail?.fertility
 	var/obj/item/organ/vagina/vagina = getorganslot(ORGAN_SLOT_VAGINA)
-	return vagina.fertility
+	return vagina?.fertility
 
 /mob/living/carbon/human/proc/is_virile()
 	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
@@ -1158,6 +1231,8 @@
 	H.heatstroke_timer_id = null
 	var/def_zone = BODY_ZONE_HEAD
 	var/obj/item/bodypart/BP = H.get_bodypart(def_zone)
+	if(!BP)
+		return
 	for(var/datum/wound/W in BP.wounds)
 		if(istype(W, /datum/wound/heatexhaustion)||istype(W, /datum/wound/heatstroke))
 			return
@@ -1218,6 +1293,11 @@
 	if(protection > 0)
 		(final_delta -= (three_quarter_delta * protection))
 
+	if(base_delta < 0 && HAS_TRAIT(src, TRAIT_COLD_RESISTANCE))
+		final_delta *= 0.75
+	else if(base_delta > 0 && HAS_TRAIT(src, TRAIT_HEAT_RESISTANCE))
+		final_delta *= 0.5
+
 	adjust_bodytemperature(final_delta)
 
 	return final_delta
@@ -1236,6 +1316,115 @@
 		verbs -= /mob/living/carbon/human/verb/show_heretics
 		verbs -= /mob/living/carbon/human/verb/bad_omen*/
 
+/// Reapplies the player's saved preferences to this character, as the VV "Reapply Preferences" option does.
+/// admin is told if their saved name could not be applied.
+/mob/living/carbon/human/proc/reapply_preferences(mob/admin)
+	if(!client?.prefs)
+		return FALSE
+	var/saved_name = get_saved_name()
+	//make reapply prefs work for gnolls
+	if(dna?.species?.id == "gnoll")
+		if(!apply_gnoll_preferences(FALSE, keep_name = TRUE))
+			reapply_live_preferences()
+		set_blindness(0)
+		regenerate_icons()
+	else
+		reapply_live_preferences()
+	take_saved_name(saved_name, admin)
+	return TRUE
+
+/// The name this character's player has saved for them: their gnoll name as a gnoll, otherwise their slot's name.
+/mob/living/carbon/human/proc/get_saved_name()
+	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
+		return client.prefs.gnoll_prefs.ensure_gnoll_name()
+	return client.prefs.real_name
+
+/// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,
+/// so "Ser John" becomes "Ser Jon". Null if the name was replaced outright, as by a villain's chosen name or a marriage.
+/mob/living/carbon/human/proc/get_refreshed_name(saved_name)
+	// Padded so the old name only matches as whole words
+	var/base_at = findtextEx(" [real_name] ", " [pref_base_name] ")
+	if(!base_at)
+		return null
+	return copytext(real_name, 1, base_at) + saved_name + copytext(real_name, base_at + length(pref_base_name))
+
+/// Renames a character already in the round to their saved name, keeping any title or surname a role gave them. Returns TRUE if it did.
+/mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin)
+	if(!saved_name || saved_name == pref_base_name)
+		return FALSE
+	// Not spawned from their preferences, such as an admin-made character, so the name is not theirs to replace
+	if(!pref_base_name)
+		to_chat(admin, span_warning("[real_name] was not spawned from a saved character, so they keep their name."))
+		return FALSE
+	var/list/randomise = client.prefs.randomise
+	if(randomise[RANDOM_NAME] || (randomise[RANDOM_NAME_ANTAG] && mind?.special_role))
+		to_chat(admin, span_warning("[ckey] has random names on, so [real_name] keeps their name."))
+		return FALSE
+	var/new_name = get_refreshed_name(saved_name)
+	if(!new_name)
+		to_chat(admin, span_warning("[real_name] was renamed in the round, so they keep that name rather than their saved [saved_name]."))
+		return FALSE
+	// Spawning refuses a saved name already in the round, so this does too
+	if((new_name in GLOB.chosen_names) || (saved_name in GLOB.chosen_names))
+		to_chat(admin, span_warning("Another character is already named [saved_name], so [real_name] keeps their name."))
+		return FALSE
+	var/old_name = real_name
+	// Roles that add a title do not all update this, so it holds either the full name or the saved name it was built from
+	var/name_index = GLOB.chosen_names.Find(old_name)
+	if(name_index)
+		GLOB.chosen_names[name_index] = new_name
+	else
+		name_index = GLOB.chosen_names.Find(pref_base_name)
+		if(name_index)
+			GLOB.chosen_names[name_index] = saved_name
+	fully_replace_character_name(old_name, new_name)
+	pref_base_name = saved_name
+	rename_character_records(old_name, new_name)
+	log_admin("[key_name(admin)]'s preferences refresh renamed [old_name] to [new_name].")
+	to_chat(admin, span_notice("[old_name] now goes by [new_name]."))
+	return TRUE
+
+/// Moves everything kept under a character's name over to their new one, so a rename cannot lift an outlawry,
+/// excommunication or bounty, or make everyone who knew them forget them.
+/proc/rename_character_records(old_name, new_name)
+	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents))
+		var/index = names.Find(old_name)
+		if(index)
+			names[index] = new_name
+	if(old_name in GLOB.lord_titles)
+		GLOB.lord_titles[new_name] = GLOB.lord_titles[old_name]
+		GLOB.lord_titles -= old_name
+	// Kept under both, as logs from before the rename name them the old way
+	if(old_name in GLOB.character_ckey_list)
+		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		if(bounty.target == old_name)
+			bounty.target = new_name
+		if(bounty.target_hidden == old_name)
+			bounty.target_hidden = new_name
+	for(var/datum/mind/knower as anything in SSticker.minds)
+		var/list/known = knower.known_people
+		if(known && (old_name in known))
+			known[new_name] = known[old_name]
+			known -= old_name
+
+/// Admin preferences refresh from VV, the player panel and the ticket window.
+/mob/living/carbon/human/proc/admin_pref_refresh(mob/admin)
+	if(!client?.prefs)
+		to_chat(admin, span_warning("[src] has no connected player whose preferences can be reapplied."))
+		return FALSE
+	// copy_to would set_species the saved species onto the wildshape or werewolf form itself
+	if(is_shapeshift_shell())
+		to_chat(admin, span_warning("[src] is shapeshifted. Wait until they return to their own body."))
+		return FALSE
+	// Logged before acting so the record survives a runtime partway through copy_to
+	log_admin("[key_name(admin)] refreshed the preferences of [key_name(src)].")
+	message_admins(span_adminnotice("[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)]."))
+	admin_ticket_log(src, "<font color='green'>[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)].</font>")
+	reapply_preferences(admin)
+	return TRUE
+
+/// Everything but the name, which reapply_preferences() sets. copy_to would hand them a random one, as theirs is always in GLOB.chosen_names mid-round
 /mob/living/carbon/human/proc/reapply_live_preferences()
 	if(!client?.prefs)
 		return FALSE
@@ -1244,7 +1433,7 @@
 	var/list/preserved_languages = language_holder?.languages?.Copy()
 	var/selected_default_language = language_holder?.selected_default_language
 
-	client.prefs.copy_to(src, TRUE, FALSE)
+	client.prefs.copy_to(src, TRUE, FALSE, keep_name = TRUE)
 	refresh_live_vocal_preferences()
 
 	if(language_holder && length(preserved_languages))
@@ -1273,8 +1462,17 @@
 	vocal_speed = client.prefs.bark_speed
 	vocal_pitch = client.prefs.bark_pitch
 	vocal_pitch_range = client.prefs.bark_variance
+	vocal_volume = client.prefs.bark_volume
 	apply_voicepacks(src, client)
 	return TRUE
 
 /mob/living/carbon/human/Topic(href, href_list)
 	..()
+
+/mob/living/carbon/human/do_attack_animation(atom/A, visual_effect_icon, obj/item/used_item, no_effect, item_animation_override, datum/intent/used_intent, simplified)
+	update_proj_parry_timer()
+	. = ..()
+
+///This is used to allow the thrown item "deflect". Minor and mostly just for aurafarming. Hooks into do_attack_animation because it's the most reliable access to a "valid" attack.
+/mob/living/carbon/human/proc/update_proj_parry_timer()
+	projectile_parry_timer = (world.time + PROJ_PARRY_TIMER)

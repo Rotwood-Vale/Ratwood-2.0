@@ -4,6 +4,7 @@
 /datum/species/human/northern
 	name = "Humen"
 	id = "humen"
+	race_groups = list("Humen")
 	desc = "<b>Humen</b><br>\
 	Humens (or \"Humans\") are the eldest of the Weeping God's creations. Noted for their \
 	tenacity and overwhelming population, humens are the most commonly seen race across the lands, \
@@ -59,6 +60,8 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
 		/datum/customizer/organ/vagina/human_anthro,
+		/datum/customizer/bodypart_feature/pubes,
+		/datum/customizer/bodypart_feature/pits,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,
@@ -74,6 +77,7 @@
 		/datum/body_marking/tall_eyes,
 		/datum/body_marking/outer_tall_eyes,
 		/datum/body_marking/blank_face,
+		/datum/body_marking/face_paint,
 		/datum/body_marking/tonage,
 		/datum/body_marking/nose,
 		/datum/body_marking/bangs,
@@ -132,3 +136,14 @@
 
 	))
 
+
+/mob/living/carbon/human/species/human/northern/torso // i need to spawn chest as mob. HACKS FOR LIFE!!!
+
+/mob/living/carbon/human/species/human/northern/torso/Initialize(mapload)
+	. = ..()
+	for(var/obj/item/bodypart/B in bodyparts)
+		if(!istype(B,  /obj/item/bodypart/chest))
+			if(B)
+				B.drop_limb()
+				qdel(B)
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

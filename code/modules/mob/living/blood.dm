@@ -11,8 +11,9 @@
 	amount = clamp(amount, 0, BLOOD_VOLUME_MAXIMUM)
 	if(amount == blood_volume)
 		return blood_volume
+	var/old_volume = blood_volume
 	blood_volume = amount
-	SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_VOLUME_CHANGED, blood_volume)
+	SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_VOLUME_CHANGED, blood_volume, old_volume)
 	update_blood_hud()
 	return blood_volume
 
@@ -40,34 +41,65 @@
 	if(HAS_TRAIT(src, TRAIT_HUSK)) //husked people do not pump the blood.
 		return
 
-	blood_volume = min(blood_volume, BLOOD_VOLUME_MAXIMUM)
+	set_blood_volume(min(blood_volume, BLOOD_VOLUME_MAXIMUM))
 	//Effects of bloodloss - only run if we're not actually dead.
 	if (stat != DEAD)
-		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
+		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			switch(blood_volume)
 				if(BLOOD_VOLUME_OKAY to BLOOD_VOLUME_SAFE)
-					if(prob(3))
-						to_chat(src, span_warning("I feel dizzy."))
-					remove_status_effect(/datum/status_effect/debuff/bleedingworse)
-					remove_status_effect(/datum/status_effect/debuff/bleedingworst)
-					apply_status_effect(/datum/status_effect/debuff/bleeding)
+					if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+						remove_status_effect(/datum/status_effect/debuff/bleeding)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+						remove_status_effect(/datum/status_effect/buff/journey_end_final)
+						remove_status_effect(/datum/status_effect/buff/journey_end)
+						apply_status_effect(/datum/status_effect/buff/journey_ending)
+					else
+						if(prob(3))
+							to_chat(src, span_warning("I feel dizzy."))
+
+						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+						apply_status_effect(/datum/status_effect/debuff/bleeding)
+
 				if(BLOOD_VOLUME_BAD to BLOOD_VOLUME_OKAY)
-					if(prob(3))
-						blur_eyes(6)
-						to_chat(src, span_warning("I feel faint."))
-					remove_status_effect(/datum/status_effect/debuff/bleeding)
-					remove_status_effect(/datum/status_effect/debuff/bleedingworst)
-					apply_status_effect(/datum/status_effect/debuff/bleedingworse)
+					if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+						remove_status_effect(/datum/status_effect/debuff/bleeding)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+						remove_status_effect(/datum/status_effect/buff/journey_ending)
+						remove_status_effect(/datum/status_effect/buff/journey_end_final)
+						apply_status_effect(/datum/status_effect/buff/journey_end)
+					else
+						if(prob(3))
+							blur_eyes(6)
+							to_chat(src, span_warning("I feel faint."))
+						remove_status_effect(/datum/status_effect/debuff/bleeding)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+						apply_status_effect(/datum/status_effect/debuff/bleedingworse)
 				if(0 to BLOOD_VOLUME_BAD)
-					if(prob(3))
-						blur_eyes(6)
-						to_chat(src, span_warning("I feel faint."))
-					if(prob(3) && !IsUnconscious())
-						Unconscious(rand(5 SECONDS,10 SECONDS))
-						to_chat(src, span_warning("I feel drained."))
-					remove_status_effect(/datum/status_effect/debuff/bleedingworse)
-					remove_status_effect(/datum/status_effect/debuff/bleeding)
-					apply_status_effect(/datum/status_effect/debuff/bleedingworst)
+					if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+						remove_status_effect(/datum/status_effect/debuff/bleeding)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+						remove_status_effect(/datum/status_effect/buff/journey_ending)
+						remove_status_effect(/datum/status_effect/buff/journey_end)
+						apply_status_effect(/datum/status_effect/buff/journey_end_final)
+					else
+						if(prob(3))
+							blur_eyes(6)
+							to_chat(src, span_warning("I feel faint."))
+
+						if(prob(3) && !IsUnconscious())
+							Unconscious(rand(5 SECONDS,10 SECONDS))
+							to_chat(src, span_warning("I feel drained."))
+
+						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+						remove_status_effect(/datum/status_effect/debuff/bleeding)
+						apply_status_effect(/datum/status_effect/debuff/bleedingworst)
 			if(blood_volume <= BLOOD_VOLUME_BAD)
 				adjustOxyLoss(1)
 				if(blood_volume <= BLOOD_VOLUME_SURVIVE)
@@ -78,16 +110,16 @@
 			remove_status_effect(/datum/status_effect/debuff/bleedingworst)
 
 	bleed_rate = get_bleed_rate()
-	if(HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH))
+	if(HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) || HAS_TRAIT(src, TRAIT_NO_BLEEDING))
 		bleed_rate = FALSE
 	if(bleed_rate)
 		bleed(bleed_rate)
-	else if(blood_volume < BLOOD_VOLUME_NORMAL)
+	else if(blood_volume < BLOOD_VOLUME_NORMAL && !HAS_TRAIT(src, TRAIT_NO_BLOOD_REGEN))
 		set_blood_volume(min(blood_volume + 1, BLOOD_VOLUME_NORMAL))
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 // Takes care blood loss and regeneration
@@ -95,10 +127,10 @@
 	if(HAS_TRAIT(src, TRAIT_HUSK)) //husked people do not pump the blood.
 		return
 
-	blood_volume = min(blood_volume, BLOOD_VOLUME_MAXIMUM)
+	set_blood_volume(min(blood_volume, BLOOD_VOLUME_MAXIMUM))
 	if(dna?.species)
 		if(NOBLOOD in dna.species.species_traits)
-			blood_volume = BLOOD_VOLUME_NORMAL
+			set_blood_volume(BLOOD_VOLUME_NORMAL)
 			return
 
 	// if we're dead and have no blood left, then there's nothing to do here: we can't regen it ourselves (in this proc), so...
@@ -107,12 +139,12 @@
 		if (stat == DEAD)
 			bleed_rate = 0 // just to be sure for anything else that cares about it, since we're ostensibly out of blood now
 			return
-		else
+		else if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			// handle just the oxyloss, and then abort. nothing else in here is relevant to us
 			adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
 
 	//Blood regeneration if there is some space
-	if(blood_volume < BLOOD_VOLUME_NORMAL && blood_volume)
+	if(blood_volume < BLOOD_VOLUME_NORMAL && blood_volume && !HAS_TRAIT(src, TRAIT_NO_BLOOD_REGEN))
 		var/nutrition_ratio = 1
 //			switch(nutrition)
 //				if(0 to NUTRITION_LEVEL_STARVING)
@@ -132,7 +164,7 @@
 
 	//Effects of bloodloss - only if we're actually alive, though
 	if (stat != DEAD)
-		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
+		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			var/current_bleeding_tier
 			switch(blood_volume)
 				if(BLOOD_VOLUME_SAFE to INFINITY)
@@ -151,7 +183,7 @@
 					if(prob(3))
 						blur_eyes(6)
 						to_chat(src, span_warning("I feel faint."))
-					if(prob(3))
+					if(prob(3) && !HAS_TRAIT(src, TRAIT_JOURNEYS_END))
 						Unconscious(rand(5 SECONDS,10 SECONDS))
 						to_chat(src, span_warning("I feel drained."))
 				else
@@ -166,35 +198,66 @@
 						remove_status_effect(/datum/status_effect/debuff/bleeding)
 						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
 						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
-					if (1)
-						apply_status_effect(/datum/status_effect/debuff/bleeding)
-						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
-						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
-					if (2)
-						apply_status_effect(/datum/status_effect/debuff/bleedingworse)
-						remove_status_effect(/datum/status_effect/debuff/bleeding)
-						remove_status_effect(/datum/status_effect/debuff/bleedingworst)
-					if (3)
-						apply_status_effect(/datum/status_effect/debuff/bleedingworst)
-						remove_status_effect(/datum/status_effect/debuff/bleeding)
-						remove_status_effect(/datum/status_effect/debuff/bleedingworse)
 
-			if(blood_volume <= BLOOD_VOLUME_BAD)
+						remove_status_effect(/datum/status_effect/buff/journey_ending)
+						remove_status_effect(/datum/status_effect/buff/journey_end)
+						remove_status_effect(/datum/status_effect/buff/journey_end_final)
+					if (1)
+						if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+							remove_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+							remove_status_effect(/datum/status_effect/buff/journey_end)
+							remove_status_effect(/datum/status_effect/buff/journey_end_final)
+							apply_status_effect(/datum/status_effect/buff/journey_ending)
+						else
+							apply_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+					if (2)
+						if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+							remove_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+							remove_status_effect(/datum/status_effect/buff/journey_ending)
+							remove_status_effect(/datum/status_effect/buff/journey_end_final)
+							apply_status_effect(/datum/status_effect/buff/journey_end)
+						else
+							apply_status_effect(/datum/status_effect/debuff/bleedingworse)
+							remove_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+					if (3)
+						if(HAS_TRAIT(src, TRAIT_JOURNEYS_END))
+							remove_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworst)
+
+							remove_status_effect(/datum/status_effect/buff/journey_ending)
+							remove_status_effect(/datum/status_effect/buff/journey_end)
+							apply_status_effect(/datum/status_effect/buff/journey_end_final)
+						else
+							apply_status_effect(/datum/status_effect/debuff/bleedingworst)
+							remove_status_effect(/datum/status_effect/debuff/bleeding)
+							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
+
+			if(blood_volume <= BLOOD_VOLUME_BAD && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 				adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
-			else if((blood_volume > BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
+			else if((blood_volume > BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_JOURNEYS_END) || HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 				if(getOxyLoss())
 					adjustOxyLoss(-1.6)
 
 	//Bleeding out
 	bleed_rate = get_bleed_rate() // expensive proc, but we zero it on bled-out mobs
-	if(HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH))
+	if(HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) || HAS_TRAIT(src, TRAIT_NO_BLEEDING))
 		bleed_rate = FALSE
 	if(bleed_rate)
 		bleed(bleed_rate) // bandage handling moved to bodypart.get_bleed_rate()
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 /mob/living/proc/get_bleed_rate()
@@ -220,6 +283,8 @@
 
 //Makes a blood drop, leaking amt units of blood from the mob
 /mob/living/proc/bleed(amt)
+	if(HAS_TRAIT(src, TRAIT_SILK_COMPRESSION))
+		return FALSE
 	if(!blood_volume)
 		return FALSE
 	if(!iscarbon(src) && !HAS_TRAIT(src, TRAIT_SIMPLE_WOUNDS))
@@ -227,6 +292,8 @@
 
 	if(bodytemperature <= TCRYO) //cold blood is viscous, bleeds slower
 		amt *= 0.5
+	if(has_world_trait(/datum/world_trait/zizo_blood) && !is_zizo(src))
+		amt *= 1.25
 
 	//For each CON above 10, we bleed slower.
 	//Consequently, for each CON under 10 we bleed faster.
@@ -237,7 +304,9 @@
 		conbonus = STACON - 10
 	if(mind)
 		amt -= amt * (conbonus * CONSTITUTION_BLEEDRATE_MOD)
-		if(HAS_TRAIT(src, TRAIT_CRITICAL_RESISTANCE))
+		if(HAS_TRAIT(src, TRAIT_BLOOD_RESISTANCE))//this comes first so it's stronger bleed reduction takes priority
+			amt *= BLOOD_RESISTANCE_EFFECTIVE_BLEEDRATE
+		else if(HAS_TRAIT(src, TRAIT_CRITICAL_RESISTANCE))
 			amt = amt * CRIT_RESISTANCE_EFFECTIVE_BLEEDRATE
 		if(HAS_TRAIT(src, TRAIT_CRITICAL_WEAKNESS))
 			amt = amt * 2
@@ -264,6 +333,24 @@
 
 	return TRUE
 
+/mob/living/carbon/human/handle_blood()
+	. = ..()
+	drain_blood_for_massive_pintle()
+
+/// A massive pintle draws blood while erect. Low constitution can drain you into blood loss.
+/mob/living/carbon/human/proc/drain_blood_for_massive_pintle()
+	if(stat == DEAD || HAS_TRAIT(src, TRAIT_HUSK) || HAS_TRAIT(src, TRAIT_JOURNEYS_END) || bodytemperature <= TCRYO)
+		return
+	if(NOBLOOD in dna?.species?.species_traits)
+		return
+	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	if(!penis?.is_massive_and_erect())
+		return
+	var/blood_floor = MASSIVE_PENIS_BLOOD_FLOOR_BASE + (STACON * MASSIVE_PENIS_BLOOD_FLOOR_PER_CON)
+	var/blood_extracted = min(blood_volume - blood_floor, MASSIVE_PENIS_BLOOD_DRAIN)
+	if(blood_extracted > 0)
+		set_blood_volume(blood_volume - blood_extracted)
+
 /mob/living/carbon/human/bleed(amt)
 	amt *= physiology.bleed_mod
 	if(!(NOBLOOD in dna.species.species_traits))
@@ -275,7 +362,7 @@
 	bleed_rate = 0
 
 /mob/living/carbon/human/restore_blood()
-	blood_volume = BLOOD_VOLUME_NORMAL
+	set_blood_volume(BLOOD_VOLUME_NORMAL)
 	bleed_rate = 0
 
 /****************************************************
@@ -407,6 +494,8 @@
 		W.update_icon()
 		return
 	new /obj/effect/decal/cleanable/blood/splatter(T)
+	for(var/obj/effect/decal/cleanable/blood/B in T)
+		B.add_blood_DNA(get_blood_dna_list())
 	T?.pollute_turf(/datum/pollutant/metallic_scent, 30)
 
 
@@ -462,6 +551,8 @@
 			D.update_icon()
 		else
 			new /obj/effect/decal/cleanable/blood/drip(T)
+	for(var/obj/effect/decal/cleanable/blood/B in T)
+		B.add_blood_DNA(get_blood_dna_list())
 
 //OV edit
 /mob/living/carbon/human/add_drip_floor(turf/T, amt)

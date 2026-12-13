@@ -9,6 +9,7 @@
 	var/smelted = FALSE
 	/// Determines whether this item is silver or not.
 	var/is_silver = FALSE
+	var/is_gold = FALSE
 	var/last_used = 0
 	var/toggle_state = null
 	var/override_state = null
@@ -17,8 +18,6 @@
 	var/always_destroy = FALSE
 	/// If TRUE, this item is not allowed to be minted. May be useful for other things later.
 	var/is_important = FALSE
-	var/unmintable = FALSE
-	var/atc_sealed = FALSE
 	var/was_crafted = FALSE
 	var/is_carved = FALSE
 //#else
@@ -47,19 +46,31 @@
 	if(HAS_BLOOD_DNA(src))
 		used_index += "_b"
 	var/static/list/onmob_sprites = list()
-	var/icon/onmob = onmob_sprites["[tag][behind][mirrored][used_index]"]
+	var/cache_key = "[type]|[icon]|[color]|[tag]|[current_alt_grip?.type]|[behind]|[mirrored]|[used_index]|[get_onmob_overlay_signature()]"
+	var/icon/onmob = onmob_sprites[cache_key]
 	if(!onmob || force_reupdate_inhand)
-		if(force_reupdate_inhand)
-			has_behind_state = null
 		onmob = fcopy_rsc(generateonmob(tag, prop, behind, mirrored))
-		onmob_sprites["[tag][behind][mirrored][used_index]"] = onmob
+		onmob_sprites[cache_key] = onmob
+		force_reupdate_inhand = FALSE
 	return onmob
+
+/obj/item/proc/get_onmob_overlay_signature()
+	if(!length(overlays))
+		return ""
+	var/list/sig = list()
+	for(var/image/IM as anything in overlays)
+		sig += "[IM.icon]:[IM.icon_state]:[IM.color]"
+	return sig.Join(",")
 
 /obj/item/proc/get_extra_onmob_index()
 	//perhaps in the future: force items like flasks to use getflaticon to get their filled states and drinking cups too. that's all
 	return
 
 /obj/item/proc/getonmobprop(tag)
+	if(current_alt_grip)
+		var/list/altgrip_prop = current_alt_grip.getonmobprop(src, tag)
+		if(altgrip_prop)
+			return altgrip_prop
 	if(tag)
 		switch(tag)
 			if("gen")
@@ -87,6 +98,28 @@
 		if(0.7)
 			return 1
 
+///Wrapper so the deflection callback can work properly.
+/obj/item/proc/fake_throw_at(atom/target, range, speed, mob/thrower)
+	safe_throw_at(target, range, speed, thrower)
+	return
+
+///Throws the item 90, 270 or 180 degrees from wherever it was thrown relative to the deflector mob.
+///Mob ref is only needed for their dir to know how to rotate it and for the throw proc.
+/obj/item/proc/get_deflected(mob/deflector)
+	var/turnangle = (prob(50) ? 270 : 90)
+	if(prob(10))	
+		turnangle = 0 //Right back at thee
+	var/turndir = turn(deflector.dir, turnangle)
+	var/dist = rand(3, 7)
+	var/turf/current_turf = get_turf(src)
+	var/turf/target_turf = get_ranged_target_turf(current_turf, turndir, dist)
+	var/soundin = pick(list('sound/combat/parry/deflect_1.ogg','sound/combat/parry/deflect_2.ogg','sound/combat/parry/deflect_3.ogg','sound/combat/parry/deflect_4.ogg','sound/combat/parry/deflect_5.ogg','sound/combat/parry/deflect_6.ogg'))
+	playsound(deflector, soundin, 100, TRUE)
+
+	//If called immediately it does not work as intended, likely because the movement of the item is still being overridden by the original throw procchain.
+	//This is basically the modern version of spawn(0) that "makes it work"
+	addtimer(CALLBACK(src, PROC_REF(fake_throw_at), target_turf, dist, dist, deflector), 0.1 SECONDS)
+
 // For checking if we have a specific icon state in an icon.
 // Cached cause asking icons is expensive. This is still expensive, so avoid using it if
 // you can reasonably expect the icon_state to exist beforehand, or if you can cache the
@@ -105,7 +138,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		GLOB.icon_state_cache[checkkey] = check
 	. = check[checkstate]
 
-/obj/item/var/has_behind_state
+GLOBAL_LIST_EMPTY(has_behind_cache)
 
 /obj/item/proc/generateonmob(tag, prop, behind = FALSE, mirrored = FALSE, used_index = null)
 	if(!used_index)
@@ -120,9 +153,12 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	var/skipoverlays = FALSE
 
 	if(behind)
-		if(isnull(has_behind_state))
-			has_behind_state = check_state_in_icon("[used_index]_behind", icon)
-		if(has_behind_state)
+		var/behind_key = "[icon]|[used_index]"
+		var/has_behind = GLOB.has_behind_cache[behind_key]
+		if(isnull(has_behind))
+			has_behind = check_state_in_icon("[used_index]_behind", icon) ? TRUE : FALSE
+			GLOB.has_behind_cache[behind_key] = has_behind
+		if(has_behind)
 			blended = icon("icon"=icon, "icon_state"="[used_index]_behind")
 			skipoverlays = TRUE
 		else
@@ -710,7 +746,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -718,7 +754,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))
@@ -729,7 +765,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -743,7 +779,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -755,7 +791,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob

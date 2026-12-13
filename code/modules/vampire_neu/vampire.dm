@@ -6,7 +6,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	antagpanel_category = "Vampire"
 	job_rank = ROLE_VAMPIRE
 	antag_hud_type = ANTAG_HUD_VAMPIRE
-	antag_hud_name = "Vspawn"
+	antag_hud_name = "vamp_spawn_hud"
 	confess_lines = list(
 		"I WANT YOUR BLOOD!",
 		"DRINK THE BLOOD!",
@@ -25,6 +25,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	var/datum/clan/forcing_clan
 	var/generation
 	var/research_points = 10
+	var/research_spent = 0
 	var/list/pre_embrace_state
 
 /datum/antagonist/vampire/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation)
@@ -43,7 +44,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			research_points = 17
 		if(GENERATION_NEONATE)
 			research_points = 9
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			research_points = 0
 
 /datum/antagonist/vampire/get_antag_cap_weight()
@@ -54,7 +55,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			return 2
 		if(GENERATION_NEONATE)
 			return 0.75 // Licker Wretch
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			return 0.25 // You are not even an antagonist
 		else
 			return 1 // Default weight if generation not set
@@ -79,6 +80,8 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	owner.current.adjust_bloodpool()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
+		vampdude.shed_thin_blood()
+		vampdude.AddComponent(/datum/component/vampirism, generation)
 		vampdude.hud_used?.shutdown_bloodpool()
 		vampdude.hud_used?.initialize_bloodpool()
 		vampdude.hud_used?.bloodpool.set_fill_color("#510000")
@@ -134,14 +137,14 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 
 /datum/antagonist/vampire/proc/create_custom_clan(mob/living/carbon/human/vampdude)
 	// Get custom clan name
-	custom_clan_name = input(vampdude, "Enter your custom clan name:", "Custom Clan", "Custom Clan") as text|null
+	custom_clan_name = sanitize(input(vampdude, "Enter your custom clan name:", "Custom Clan", "Custom Clan") as text|null)
 	if(!custom_clan_name)
 		custom_clan_name = "Custom Clan"
 
 	var/datum/clan/custom/new_clan = new /datum/clan/custom()
 	new_clan.name = custom_clan_name
-	switch(vampdude.get_vampire_generation())
-		if(GENERATION_NEONATE, GENERATION_THINBLOOD)
+	switch(generation)
+		if(GENERATION_NEONATE, GENERATION_FLEDGLING)
 			new_clan.covens_to_select = COVENS_PER_WRETCH_CLAN
 
 	// Apply the custom clan
@@ -152,7 +155,20 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 
 /datum/antagonist/vampire/proc/after_gain()
 	owner.current.set_bloodpool(owner.current.get_maxbloodpool() / 100 * INITIAL_BLOODPOOL_PERCENTAGE)
+	antag_hud_name = get_hud_icon()
 	add_antag_hud(antag_hud_type, antag_hud_name, owner.current)
+
+/// The HUD icon for this vampire's rank
+/datum/antagonist/vampire/proc/get_hud_icon()
+	if(owner?.current && HAS_TRAIT(owner.current, TRAIT_CLAN_LEADER))
+		return "vamp_lord_hud"
+	return "vamp_spawn_hud"
+
+/// Re-picks the HUD icon after a rank change, such as gaining or losing clan leadership
+/datum/antagonist/vampire/proc/update_hud_icon()
+	antag_hud_name = get_hud_icon()
+	if(owner?.current && owner.antag_hud == GLOB.huds[antag_hud_type])
+		set_antag_hud(owner.current, antag_hud_name)
 
 /datum/antagonist/vampire/on_removal()
 	remove_antag_hud(antag_hud_type, owner.current)
@@ -160,6 +176,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 		var/mob/living/carbon/human/vampdude = owner.current
 		// Remove the clan when losing antagonist status
 		vampdude.set_clan(null)
+		qdel(vampdude.GetComponent(/datum/component/vampirism))
 	owner.current?.hud_used?.shutdown_bloodpool()
 	if(!silent && owner.current)
 		to_chat(owner.current, span_danger("I am no longer a [job_rank]!"))
@@ -229,11 +246,11 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	icon_state = "x2"
 
 // Prefabs for admin
-/datum/antagonist/vampire/thinblood
-	name = "Thinblood"
+/datum/antagonist/vampire/fledgling
+	name = "Fledgling"
 	show_in_antagpanel = TRUE
 
-/datum/antagonist/vampire/thinblood/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_THINBLOOD)
+/datum/antagonist/vampire/fledgling/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_FLEDGLING)
 	. = ..(incoming_clan, forced_clan, generation)
 
 /// Similarly as before, just a prefab for admins to give them via Traitor Panel

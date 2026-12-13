@@ -105,7 +105,7 @@
 
 		accessory_icon_cache[key] = icon_bundle
 
-	var/icon/cached_icon = icon(accessory_icon_cache[key])
+	var/icon/cached_icon = accessory_icon_cache[key]
 	/// Generate mutable appearances from the icon
 	var/appearance_list = list()
 	if(relevant_layers)
@@ -177,9 +177,9 @@
 	switch(passed_layer)
 		if(BODY_BEHIND_LAYER)
 			return "BEHIND"
-		if(BODY_ADJ_LAYER)
+		if(BODY_ADJ_LAYER, BODY_BREASTS_LAYER)
 			return "ADJ"
-		if(BODY_FRONT_LAYER)
+		if(BODY_FRONT_LAYER, BODY_GENITAL_LAYER)
 			return "FRONT"
 		if(BODY_FRONT_FRONT_LAYER)
 			return "FFRONT"
@@ -228,7 +228,7 @@
 	sources[KEY_MUT_COLOR_TWO] = features["mcolor2"]
 	sources[KEY_MUT_COLOR_THREE] = features["mcolor3"]
 	/// Read specific organ entries to deduce eye, hair and facial hair color
-	if(MUTCOLORS in prefs.pref_species.species_traits)
+	if((MUTCOLORS in prefs.pref_species.species_traits) || (prefs.pref_species.mutant_skin_option && prefs.mutant_skin))
 		sources[KEY_SKIN_COLOR] = sources[KEY_MUT_COLOR_ONE]
 	else
 		sources[KEY_SKIN_COLOR] = prefs.skin_tone
@@ -252,7 +252,7 @@
 	/// Read specific organ DNA entries to deduce eye, hair and facial hair color
 	if(ishuman(carbon))
 		var/mob/living/carbon/human/human = carbon
-		if(MUTCOLORS in species.species_traits)
+		if((MUTCOLORS in species.species_traits) || (species.mutant_skin_option && human.mutant_skin))
 			sources[KEY_SKIN_COLOR] = sources[KEY_MUT_COLOR_ONE]
 		else
 			sources[KEY_SKIN_COLOR] = human.skin_tone

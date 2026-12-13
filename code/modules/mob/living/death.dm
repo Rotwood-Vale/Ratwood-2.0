@@ -43,6 +43,11 @@ GLOBAL_LIST_EMPTY(last_words)
 /mob/living/dust(just_ash, drop_items, force)
 	death(TRUE)
 
+	// Several simple animals delete themselves inside death(). Everything below schedules against
+	// src, so without this the ash timer is set on a mob that is already destroyed and never fires.
+	if(QDELETED(src))
+		return
+
 	spill_embedded_objects()
 
 	if(drop_items)
@@ -84,6 +89,8 @@ GLOBAL_LIST_EMPTY(last_words)
 #undef DUST_ANIMATION_TIME
 
 /mob/living/proc/spawn_dust(just_ash = FALSE)
+	if(contract_spawned)
+		return
 	for(var/i in 1 to 3)
 		new /obj/item/ash(loc)
 
@@ -102,7 +109,7 @@ GLOBAL_LIST_EMPTY(last_words)
 //	if(mind)
 //		mind.store_memory("Time of death: [tod]", 0)
 	GLOB.alive_mob_list -= src
-	if(!gibbed && !was_dead_before)
+	if(!QDELETED(src) && !gibbed && !was_dead_before)
 		GLOB.dead_mob_list += src
 
 //	stop_all_loops()
@@ -115,9 +122,10 @@ GLOBAL_LIST_EMPTY(last_words)
 	set_drugginess(0)
 	set_disgust(0)
 	SetSleeping(0, 0)
+	set_sunder(0) //So deadites aren't PSzsghdhrfrliorfing almost post-death
 	reset_perspective(null)
 	reload_fullscreen()
-	update_action_buttons_icon()
+	update_mob_action_buttons()
 	update_damage_hud()
 	update_health_hud()
 	update_mobility()
@@ -125,13 +133,13 @@ GLOBAL_LIST_EMPTY(last_words)
 
 	. = ..()
 
+	mind?.forfeit_spawn_triumph_refund()
 	SEND_SIGNAL(src, COMSIG_LIVING_DEATH, gibbed) 
 	if(client)
 		client.move_delay = initial(client.move_delay)
 		if(!nocutscene)
-			var/atom/movable/screen/gameover/hog/H = new()
+			var/atom/movable/screen/gameover/hog/H = new(client)
 			H.layer = SPLASHSCREEN_LAYER+0.1
-			client.screen += H
 			H.Fade()
 			addtimer(CALLBACK(H, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade), TRUE), 100)
 //		flick("gameover",H)
@@ -139,7 +147,7 @@ GLOBAL_LIST_EMPTY(last_words)
 		mob_timers["lastdied"] = world.time
 //		addtimer(CALLBACK(client, PROC_REF(ghostize), 1, src), 150)
 		add_client_colour(/datum/client_colour/monochrome)
-		client.verbs.Add(GLOB.ghost_verbs)
+		add_verb(client, list(GLOB.ghost_verbs))
 		if(last_words)
 			GLOB.last_words |= last_words
 
@@ -155,12 +163,12 @@ GLOBAL_LIST_EMPTY(last_words)
 	if(!gibbed && !QDELETED(src) && rot_type)
 		LoadComponent(rot_type)
 
-	clear_typing_indicator()
+	clear_typing_indicator("died")
 
 	// AZURE EDIT BEGIN: necra acolyte/priest deathsight trait
 	// this was a player that just died, so do the honors
-	if (client)
-		if (!gibbed)
+	if (client && !contract_spawned)
+		if (!gibbed && !( (src.mind && src.mind.has_antag_datum(/datum/antagonist/zombie)) || (src.mind && src.mind.has_antag_datum(/datum/antagonist/skeleton)))) // because I hate being jumpscared by "OOH SOMEONE DIED IN THE CHURCH" when they're just killing a deadite with burn rot to rez them
 			var/locale = prepare_deathsight_message()
 			for (var/mob/living/player in GLOB.player_list)
 				if (player.stat == DEAD || isbrain(player))

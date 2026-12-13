@@ -1,7 +1,6 @@
 GLOBAL_LIST_EMPTY(chosen_music)
 
-GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(/area/rogue/indoors/town,/area/rogue/outdoors/town,/area/rogue/under/town)) //hey
-
+GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors/town, /area/rogue/outdoors/town, /area/rogue/under/town)))
 /area/rogue
 	name = "roguetown"
 	icon_state = "rogue"
@@ -196,6 +195,8 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(/area/rogue/indoors/town
 /area/rogue/under
 	name = "basement"
 	icon_state = "under"
+	/// Disables underground river ambience unless a subarea opts in
+	river_ambience = FALSE
 	droning_sound = 'sound/music/area/towngen.ogg'
 	droning_sound_dusk = 'sound/music/area/septimus.ogg'
 	droning_sound_night = 'sound/music/area/sleeping.ogg'
@@ -296,22 +297,23 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(/area/rogue/indoors/town
 
 ///// outside town areas are in town.dm
 
-// /area/rogue/outdoors/town/sargoth
-// 	name = "outdoors"
-// 	icon_state = "sargoth"
-// 	soundenv = 16
-// 	droning_sound = 'sound/music/area/sargoth.ogg'
-// 	droning_sound_dusk = null
-// 	droning_sound_night = null
-// 	converted_type = /area/rogue/indoors/shelter/town/sargoth
-// 	first_time_text = "SARGOTH"
+// rogueworld areas
+/area/rogue/outdoors/town/sargoth
+	name = "outdoors"
+	icon_state = "sargoth"
+	soundenv = 16
+	droning_sound = 'sound/music/area/sargoth.ogg'
+	droning_sound_dusk = null
+	droning_sound_night = null
+	converted_type = /area/rogue/indoors/shelter/town/sargoth
+	first_time_text = "SARGOTH"
 
-// /area/rogue/indoors/shelter/town/sargoth
-// 	icon_state = "sargoth"
-// 	droning_sound = 'sound/music/area/sargoth.ogg'
-// 	droning_sound_dusk = null
-// 	droning_sound_night = null
-// 	first_time_text = "SARGOTH"
+/area/rogue/indoors/shelter/town/sargoth
+	icon_state = "sargoth"
+	droning_sound = 'sound/music/area/sargoth.ogg'
+	droning_sound_dusk = null
+	droning_sound_night = null
+	first_time_text = "SARGOTH"
 
 
 /area/rogue/indoors/lich_start //Quieter so our droning noise doesn't cut out the on-spawn stinger, not yet. I want this experience to be thematic

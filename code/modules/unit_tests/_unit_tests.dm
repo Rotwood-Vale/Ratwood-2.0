@@ -86,21 +86,45 @@
 
 // BEGIN_INCLUDE
 #include "anchored_mobs.dm"
+#include "anvil_recipes.dm"
+#include "arachnid_cocoon.dm"
+#include "arachnid_weaving.dm"
+#include "baseturfs.dm"
 #include "colorblind_hud_palette.dm"
 #include "component_tests.dm"
 #include "create_and_destroy.dm"
+#include "credits_capture.dm"
+#include "customizer_availability.dm"
 #include "focus_only_tests.dm"
+#include "harddels.dm"
+#include "mountable_climb_clicks.dm"
+#include "mountable_followup.dm"
+#include "mountable_movement.dm"
+#include "mountable_piloting.dm"
+#include "mousedrop_items.dm"
+#include "point_ambience_doors.dm"
+#include "point_ambience_river_fill.dm"
+#include "point_ambience_speed.dm"
+#include "point_ambience_tile_cache.dm"
+#include "prayer_healing.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
+#include "scabbard_sprites.dm"
+#include "silk_bed.dm"
+#include "sound_playback.dm"
 #include "spawn_humans.dm"
+#include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
+#include "surgery_diagnosis.dm"
+#include "taur_genitals.dm"
 #include "timer_sanity.dm"
+#include "timers.dm"
 #include "unit_test.dm"
 // END_INCLUDE
-#ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
-#include "find_reference_sanity.dm"
-#endif
+// #ifdef REFERENCE_TRACKING_DEBUG //Don't try and parse this file if ref tracking isn't turned on. IE: don't parse ref tracking please mr linter
+// #include "find_reference_sanity.dm"
+// #endif
 
 #undef TEST_ASSERT
 #undef TEST_ASSERT_EQUAL

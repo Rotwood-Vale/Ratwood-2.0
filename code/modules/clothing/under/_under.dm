@@ -5,7 +5,7 @@
 	body_parts_covered = CHEST|GROIN|LEGS|ARMS
 	permeability_coefficient = 0.9
 	slot_flags = ITEM_SLOT_ICLOTHING
-	armor = list("blunt" = 0, "slash" = 0, "stab" = 0,  "piercing" = 0, "fire" = 0, "acid" = 0)
+	armor = ARMOR_CLOTHING
 	equip_sound = 'sound/blank.ogg'
 	drop_sound = 'sound/blank.ogg'
 	pickup_sound =  'sound/blank.ogg'
@@ -43,7 +43,6 @@
 	..()
 	if(ismob(loc))
 		var/mob/M = loc
-		M.update_inv_w_uniform()
 		M.update_inv_pants()
 	if(has_sensor > NO_SENSORS)
 		has_sensor = BROKEN_SENSORS
@@ -74,7 +73,7 @@
 		var/mob/living/carbon/human/H = user
 		if(DIGITIGRADE in H.dna.species.species_traits)
 			adjusted = DIGITIGRADE_STYLE
-		H.update_inv_w_uniform()
+		H.update_inv_pants()
 
 	if(slot == SLOT_PANTS && freshly_laundered)
 		freshly_laundered = FALSE
@@ -122,7 +121,7 @@
 
 			if(ishuman(loc))
 				var/mob/living/carbon/human/H = loc
-				H.update_inv_w_uniform()
+				H.update_inv_pants()
 				H.update_inv_wear_suit()
 
 			return TRUE
@@ -143,7 +142,7 @@
 
 		if(ishuman(loc))
 			var/mob/living/carbon/human/H = loc
-			H.update_inv_w_uniform()
+			H.update_inv_pants()
 			H.update_inv_wear_suit()
 
 

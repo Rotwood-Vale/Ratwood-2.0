@@ -13,18 +13,25 @@
 	skin_tone = skins[pick(skins)]
 	eye_color = random_eye_color()
 	if(ft_reset)
+		slot_randomized = TRUE
+		reset_gallery_links()
 		flavortext = null
 		nsfwflavortext = null
 		ooc_extra_img = null
 		ooc_extra_img_link = null
+		ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 		nsfw_ooc_extra_img = null
 		nsfw_ooc_extra_img_link = null
+		nsfw_ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 		erpprefs = null
 		ooc_notes = null
 		ooc_extra = null
 		song_title = null
 		song_artist = null
 		headshot_link = null
+		reset_gallery_frame(src)
+		headshot_frame_chat = FALSE
+		image_backdrop = GALLERY_BACKDROP_TAVERN
 		img_gallery = null
 		nsfw_img_gallery = null
 	features = pref_species.get_random_features()
@@ -35,6 +42,7 @@
 	bark_variance = BARK_VARIANCE_RAND
 	reset_all_customizer_accessory_colors()
 	randomize_all_customizer_accessories()
+	refresh_character_gallery()
 
 /datum/preferences/proc/random_species()
 	var/random_species_type = GLOB.species_list[pick(get_selectable_species())]
@@ -58,7 +66,9 @@
 			previewJob = SSjob.GetJob(job)
 			highest_pref = job_preferences[job]
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
-	copy_to(mannequin, 1, TRUE, TRUE)
+	copy_to(mannequin, FALSE, TRUE, TRUE)
+	if(mannequin.resting)
+		mannequin.set_resting(FALSE)
 
 	if(jobOnly)
 		mannequin.job = previewJob.title
@@ -71,12 +81,19 @@
 		preview_subclass.equipme(mannequin, dummy = TRUE)
 
 	mannequin.regenerate_clothes()
-	mannequin.update_body()
-	mannequin.update_hair()
+	apply_preview_erect_state_to_mannequin(mannequin)
 	mannequin.rebuild_obscured_flags()
+	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+	mannequin.process_pending_icon_updates()
 	parent.show_character_previews(new /mutable_appearance(mannequin))
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 
+/datum/preferences/proc/apply_preview_erect_state_to_mannequin(mob/living/carbon/human/mannequin)
+	if(!mannequin)
+		return
+	var/obj/item/organ/penis/preview_penis = mannequin.getorganslot(ORGAN_SLOT_PENIS)
+	if(preview_penis)
+		preview_penis.erect_state = preview_erect_state
 
 /datum/preferences/proc/spec_check(mob/user)
 	if(!istype(pref_species))

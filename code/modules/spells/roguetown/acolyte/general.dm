@@ -42,11 +42,15 @@
 		playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 		return FALSE
 
+	var/feign_heal = FALSE
 	if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD))
-		target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
-		target.adjustFireLoss(10)
-		target.fire_act(1, 10)
-		return TRUE
+		if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
+			feign_heal = TRUE
+		else
+			target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
+			target.adjustFireLoss(10)
+			target.fire_act(1, 10)
+			return TRUE
 
 	if(target.has_status_effect(/datum/status_effect/buff/healing))
 		to_chat(user, span_warning("They are already under the effects of a healing aura!"))
@@ -62,6 +66,10 @@
 
 	user.patron.on_lesser_heal(user, target, &message_out, &message_self, &conditional_buff, &situational_bonus, &is_inhumen)
 
+	if(feign_heal)
+		target.visible_message(message_out, message_self)
+		return TRUE
+
 	var/healing = 2.5
 
 	if(conditional_buff)
@@ -70,7 +78,7 @@
 		healing += situational_bonus
 
 	if(!ishuman(target))
-		target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen)
+		target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.patron)
 		return TRUE
 
 	var/mob/living/carbon/human/human = target
@@ -91,7 +99,7 @@
 		human.emote("agony")
 		return FALSE
 
-	target.apply_status_effect(/datum/status_effect/buff/healing, healing)
+	target.apply_status_effect(/datum/status_effect/buff/healing, healing, is_inhumen, user.patron)
 	target.visible_message(message_out, message_self)
 
 	return TRUE
@@ -130,6 +138,9 @@
 			playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
 			return FALSE
 		if(user.patron?.undead_hater && (target.mob_biotypes & MOB_UNDEAD)) //positive energy harms the undead
+			if(SEND_SIGNAL(target, COMSIG_LIVING_MIRACLE_SEAR, user) & COMPONENT_MIRACLE_SEAR_REFUSED)
+				target.visible_message(span_info("A wreath of gentle light passes over [target]!"), span_notice("I'm bathed in holy light!"))
+				return TRUE
 			target.visible_message(span_danger("[target] is burned by holy light!"), span_userdanger("I'm burned by holy light!"))
 			target.adjustFireLoss(25)
 			target.fire_act(1,10)
@@ -190,6 +201,10 @@
 		if(!affecting)
 			revert_cast()
 			return FALSE
+		if(!affecting.is_organic_limb())
+			to_chat(user, span_warning("There is no flesh in this limb to mend!"))
+			revert_cast()
+			return FALSE
 		if(length(affecting.embedded_objects))
 			var/no_embeds = TRUE
 			for(var/object in affecting.embedded_objects)
@@ -245,7 +260,6 @@
 	miracle = TRUE
 	devotion_cost = 50
 	var/blood_price = 5
-	var/blood_vol_restore = 7.5 //30 every 2 seconds.
 	var/vol_per_skill = 1	//54 with legendary
 	var/delay = 0.5 SECONDS
 
@@ -284,6 +298,7 @@
 		playsound(UH, 'sound/magic/bloodheal_start.ogg', 100, TRUE)
 		var/user_skill = UH.get_skill_level(associated_skill)
 		var/user_informed = FALSE
+		var/blood_vol_restore = 7.5
 		switch(user_skill)	//Bleeding happens every life(), which is every 2 seconds. Multiply these numbers by 4 to get the "bleedrate" equivalent values.
 			if(SKILL_LEVEL_APPRENTICE)
 				blood_price = 3.75
@@ -309,13 +324,13 @@
 						user_informed = TRUE
 				else
 					UH.visible_message(span_warning("Severs the bloodlink from [target]!"))
-					bloodbeam.End()
+					QDEL_NULL(bloodbeam)
 					return TRUE
 			else
 				UH.visible_message(span_warning("Severs the bloodlink from [target]!"))
-				bloodbeam.End()
+				QDEL_NULL(bloodbeam)
 				return TRUE
-		bloodbeam.End()
+		QDEL_NULL(bloodbeam)
 		return TRUE
 	revert_cast()
 	return FALSE

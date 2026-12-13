@@ -4,6 +4,7 @@
 /datum/species/aasimar
 	name = "Aasimar"
 	id = "aasimar"
+	race_groups = list("Humen")
 	desc = "<b>Aasimar</b><br>\
 	Aasimar are born of a rare union between Humens and Angels. \
 	They bear the mark of their celestial touch through their many varying physical features. \
@@ -57,8 +58,12 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
 		/datum/customizer/organ/vagina/human_anthro,
+		/datum/customizer/bodypart_feature/pubes,
+		/datum/customizer/bodypart_feature/pits,
 		/datum/customizer/organ/wings/anthro,
-		/datum/customizer/organ/ears/elf
+		/datum/customizer/organ/ears/elf,
+		/datum/customizer/organ/ears/wings,
+		/datum/customizer/organ/horns/wings,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,
@@ -71,9 +76,11 @@
 	body_markings = list(
 		/datum/body_marking/flushed_cheeks, //Azure > Hearth
 		/datum/body_marking/eyeliner,
+		/datum/body_marking/bangs,
 		/datum/body_marking/tall_eyes,
 		/datum/body_marking/outer_tall_eyes,
 		/datum/body_marking/blank_face,
+		/datum/body_marking/face_paint,
 		/datum/body_marking/tonage,
 		/datum/body_marking/womb_tattoo,
 		/datum/body_marking/butterfly,

@@ -4,12 +4,9 @@
 	blade_class = BCLASS_BLUNT
 	icon_state = "inbash"
 	attack_verb = list("bashes", "strikes")
-	penfactor = BLUNT_DEFAULT_PENFACTOR
+	penfactor = PEN_NONE
 	item_d_type = "blunt"
 	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
-	//We want chipping, m'lord.
-	blunt_chipping = TRUE
-	blunt_chip_strength = BLUNT_CHIP_WEAK
 
 /datum/intent/lord_electrocute
 	name = "electrocute"
@@ -274,7 +271,7 @@
 	desc = "Shovels have always held some manner of importance in a militiaman's lyfe. Instead of digging corpsepits, however, this poleaxe will now fill them up."
 	icon_state = "peasantwaraxe"
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, SPEAR_BASH) //bash is for nonlethal takedowns, only targets limbs
-	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/axe/chop/battle/greataxe, /datum/intent/sword/peel/big, SPEAR_BASH)
+	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/axe/chop/long, SPEAR_BASH)
 	force = 15
 	force_wielded = 25
 	minstr = 10
@@ -289,7 +286,7 @@
 	desc = "'Do you think Psydon stays in Heaven because He too lives in fear of what He's created?' </br>A silver shovel, improvised - perhaps, by the hands of a particularly desperate gravedigger - to fill a polearm's duty."
 	icon_state = "silvershovelwaraxe"
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, SPEAR_BASH) //bash is for nonlethal takedowns, only targets limbs
-	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/axe/chop/battle/greataxe, /datum/intent/sword/peel/big, SPEAR_BASH)
+	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/axe/chop/long, SPEAR_BASH)
 	force = 15
 	force_wielded = 25
 	minstr = 11
@@ -465,7 +462,7 @@
 	force = 15
 	force_wielded = 25
 	possible_item_intents = list(SPEAR_BASH)
-	gripped_intents = list(/datum/intent/spear/cut/scythe, SPEAR_BASH, MACE_STRIKE)
+	gripped_intents = list(/datum/intent/spear/cut/scythe, SPEAR_BASH, MACE_STRIKE, /datum/intent/reap)
 	name = "scythe"
 	desc = "The bane of fields, the trimmer of grass, the harvester of wheat, and - depending on who you ask - the shepherd of souls to the afterlyfe."
 	icon_state = "peasantscythe"
@@ -488,6 +485,36 @@
 	thrown_bclass = BCLASS_BLUNT
 	throwforce = 10
 	resistance_flags = FLAMMABLE
+	is_tool = TRUE
+
+/obj/item/rogueweapon/scythe/attack_turf(turf/T, mob/living/user)
+	if(user.used_intent?.type == /datum/intent/reap)
+		reap_area(T, user)
+		return
+	return ..()
+
+/// Swings over a 3 wide x 2 deep block starting at center and running away from the user, harvesting every ripe plant in it.
+/obj/item/rogueweapon/scythe/proc/reap_area(turf/center, mob/living/user)
+	var/dir_swing = get_dir(user, center) || user.dir
+	if(dir_swing & (dir_swing - 1)) // diagonal: snap to the user's facing, else the north/south component
+		dir_swing = (user.dir & (user.dir - 1)) ? (dir_swing & (NORTH|SOUTH)) : user.dir
+	user.changeNext_move(CLICK_CD_MELEE)
+	if(!do_after(user, get_farming_do_time(user, 1.5 SECONDS), target = center))
+		return
+	playsound(user, pick(BLADEWOOSH_LARGE), 100, FALSE)
+	var/side = turn(dir_swing, 90)
+	var/reaped = 0
+	for(var/turf/row in list(center, get_step(center, dir_swing)))
+		for(var/turf/T in list(row, get_step(row, side), get_step(row, turn(side, 180))))
+			new /obj/effect/temp_visual/dir_setting/cleave_visual(T, dir_swing)
+			var/obj/structure/soil/S = locate() in T
+			if(S?.plant && S.produce_ready)
+				S.user_harvests(user)
+				reaped++
+	if(!reaped)
+		to_chat(user, span_warning("There is nothing to harvest!"))
+		return
+	playsound(center, 'sound/items/seed.ogg', 100, FALSE)
 
 /obj/item/rogueweapon/scythe/getonmobprop(tag)
 	. = ..()
@@ -519,6 +546,7 @@
 	wdefense = 2
 	wdefense_wbonus = 4
 	wbalance = WBALANCE_NORMAL
+	is_tool = FALSE//no legendary parry chance for you chudsciple
 
 /obj/item/rogueweapon/pick/militia/steel
 	force = 25
@@ -540,7 +568,8 @@
 	desc = "Fittingly coined as a 'peasant's falchion', this hunting sword's blade has been retempered to hunt the most dangerous game. Those jagged edges are perfect for tearing into flesh-and-maille."
 	possible_item_intents = list(/datum/intent/sword/cut, /datum/intent/sword/strike)
 	icon_state = "maciejowski"
-	gripped_intents = list(/datum/intent/rend, /datum/intent/sword/chop/militia, /datum/intent/sword/peel, /datum/intent/sword/strike)
+	sheathe_icon = "maciejowski"
+	gripped_intents = list(/datum/intent/rend, /datum/intent/sword/chop/militia, /datum/intent/sword/strike)
 	force = 18
 	force_wielded = 25
 	anvilrepair = /datum/skill/craft/carpentry
@@ -548,11 +577,26 @@
 	wdefense = 3
 	wbalance = WBALANCE_HEAVY
 
+/obj/item/rogueweapon/sword/falchion/militia/bronze
+	name = "kopis"
+	desc = "The falchion's ancient predecessor, veiled in bronze - yet no less lethal against an awaiting trunk. The curved grip snuggly fits in the wielder's hand, allowing their will to be imposed upon assailant-and-archdevil alike with terrible force."
+	possible_item_intents = list(/datum/intent/sword/cut, /datum/intent/sword/chop/militia, /datum/intent/sword/thrust/long/deep, /datum/intent/sword/strike)
+	icon_state = "kopis"
+	sheathe_icon = "kopis"
+	gripped_intents = list(/datum/intent/rend, /datum/intent/sword/chop/militia, /datum/intent/sword/thrust/long/deep, /datum/intent/sword/strike)
+	force = 20
+	force_wielded = 27 // +2/3ish over the Maciejowski. A proper killing machine.
+	max_integrity = 175
+	max_blade_int = 350
+	anvilrepair = /datum/skill/craft/weaponsmithing
+	smeltresult = /obj/item/ingot/bronze
+	wbalance = WBALANCE_HEAVY
+
 /datum/intent/peculate
 	name = "peculate"
 	hitsound = null
 	desc = "Thieve the appearance of another."
-	icon_state = "peculate"
+	icon_state = "inpeculate"
 
 //Unique assassin/antag dagger.
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane
@@ -580,7 +624,7 @@
 	for(var/mob/living/carbon/human/target in GLOB.human_list)
 		if(target == H || target.stat == DEAD)
 			continue
-		if(target.has_flaw(/datum/charflaw/assassintarget))
+		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
 			prey_list += target
 	if(!length(prey_list))
 		to_chat(H, span_warning("Can't find anyone."))
@@ -645,7 +689,7 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/pre_attack(mob/living/carbon/human/target, mob/living/user = usr, params)
 	if(!istype(target))
 		return FALSE
-	if(target.has_flaw(/datum/charflaw/assassintarget)) // Check to see if the dagger will do 20 damage or 14
+	if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // Check to see if the dagger will do 20 damage or 14
 		force = 20 * 2	//vs trait havers, 2x damage over a steel knife
 	else
 		force = 20 + 4	//vs non-trait havers, 4 more damage over a steel knife
@@ -700,7 +744,7 @@
 
 			return
 
-		if(target.has_flaw(/datum/charflaw/assassintarget)) // The profane dagger only thirsts for those who are hunted, by flaw or by zizoid curse.
+		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // The profane dagger only thirsts for those who are hunted, by trait or by zizoid curse.
 			if(target.client == null) //See if the target's soul has left their body
 				to_chat(user, "<span class='danger'>Your target's soul has already escaped its corpse...you try to call it back!</span>")
 				get_profane_ghost(target,user) //Proc to capture a soul that has left the body.
@@ -799,8 +843,7 @@
 	max_blade_int = 200//+20 over the eagle's beak. -60 from the pike.
 	max_integrity = 260//-40 from parent. No longer blacksteel, but great all the same.
 	smeltresult = /obj/item/ingot/steel
-	gripped_intents = list(/datum/intent/spear/thrust/eaglebeak, /datum/intent/spear/bash/poleaxe, \
-	/datum/intent/axe/cut/battle/greataxe, /datum/intent/axe/chop/battle/greataxe)//You get special intents, you special guy, you...
+	gripped_intents = list(/datum/intent/spear/thrust, /datum/intent/axe/cut/long, /datum/intent/spear/bash/ranged, /datum/intent/mace/smash/eaglebeak) // GET THEM OFF OF ME!!! OOOUGH!!!
 	icon_state = "standard"
 	secondary_tag = TRUE
 
@@ -834,10 +877,10 @@
 		ADD_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)//AND KEEP UP!!!
 		if(HAS_TRAIT(user, TRAIT_STANDARD_BEARER))
 			to_chat(user, span_suppradio("<small>It remains ready for your word. You need only ask.</small>"))
-			user.verbs |= /mob/proc/standard_position
-			user.verbs |= /mob/proc/standard_recuperate
-			user.verbs |= /mob/proc/standard_steady
-			user.verbs |= /mob/proc/standard_rally
+			add_verb(user, /mob/proc/standard_position)
+			add_verb(user, /mob/proc/standard_recuperate)
+			add_verb(user, /mob/proc/standard_steady)
+			add_verb(user, /mob/proc/standard_rally)
 	else
 		to_chat(user, span_suicide("The standard's runes pulse, rejecting me as its <b>master</b>."))
 
@@ -857,10 +900,10 @@
 		REMOVE_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
 		if(HAS_TRAIT(user, TRAIT_STANDARD_BEARER))
 			to_chat(user, span_monkeyhive("<small>You feel ill. Was that a mistake?</small>"))
-			user.verbs -= /mob/proc/standard_position
-			user.verbs -= /mob/proc/standard_recuperate
-			user.verbs -= /mob/proc/standard_steady
-			user.verbs -= /mob/proc/standard_rally
+			remove_verb(user, /mob/proc/standard_position)
+			remove_verb(user, /mob/proc/standard_recuperate)
+			remove_verb(user, /mob/proc/standard_steady)
+			remove_verb(user, /mob/proc/standard_rally)
 	else
 		to_chat(user, span_suicide("The standard's runes pulse, as if sighing in relief once I let go."))
 
@@ -884,7 +927,7 @@
 /obj/item/rogueweapon/spear/keep_standard/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

@@ -42,7 +42,7 @@
 /obj/effect/proc_holder/spell/invoked/ventriloquism/cast(list/targets, mob/user = usr)
 	if(isobj(targets[1]))
 		var/obj/target = targets[1]
-		var/input_message = input(usr, "What shall [target] say?", src) as null|text
+		var/input_message = sanitize(input(usr, "What shall [target] say?", src) as null|text)
 		target.say("[input_message]")
 		return TRUE
 	revert_cast()
@@ -97,7 +97,7 @@
 	mob_biotypes = MOB_HUMANOID
 	maxHealth = 20
 	health = 20
-	canparry = TRUE
+	mob_can_parry = TRUE
 	d_intent = INTENT_PARRY
 	defprob = 50
 	footstep_type = FOOTSTEP_MOB_BAREFOOT
@@ -265,18 +265,17 @@
 	var/turf/user_turf
 	var/mutable_appearance/tile_effect
 	var/mutable_appearance/target_effect
-	var/datum/looping_sound/invokeshadow/shadowloop
 	var/static/list/sounds = list('sound/magic/xylix_slip1.ogg','sound/magic/xylix_slip2.ogg','sound/magic/xylix_slip3.ogg','sound/magic/xylix_slip4.ogg')
 
 //Resets the tile and turf effects.
 /obj/effect/proc_holder/spell/invoked/abscond/proc/reset(silent = FALSE)
 	if(tile_effect && destination_turf)
 		destination_turf.cut_overlay(tile_effect)
-		qdel(tile_effect)
+		tile_effect = null
 		destination_turf = null
 	if(user_turf && target_effect)
 		user_turf.cut_overlay(target_effect)
-		qdel(target_effect)
+		target_effect = null
 		user_turf = null
 	update_icon()
 
@@ -317,6 +316,8 @@
 //Successful teleport, complete reset.
 /obj/effect/proc_holder/spell/invoked/abscond/proc/tp(mob/user)
 	if(destination_turf)
+		if(user.buckled)
+			user.buckled.unbuckle_mob(user, TRUE)
 		if(do_teleport(user, destination_turf, no_effects=TRUE))
 			log_admin("[user.real_name]([key_name(user)] Shadowstepped from X:[user_turf.x] Y:[user_turf.y] Z:[user_turf.z] to X:[destination_turf.x] Y:[destination_turf.y] Z:[destination_turf.z] in area: [get_area(destination_turf)]")
 			if(user.m_intent == MOVE_INTENT_SNEAK)
@@ -458,7 +459,8 @@
 /obj/item/melee/touch_attack/parlor_trick/dropped()
 	..()
 	disrupt()
-	qdel(src)
+	if(!QDELETED(src))
+		qdel(src)
 
 /obj/item/melee/touch_attack/parlor_trick/equipped()
 	..()
@@ -650,63 +652,90 @@
 		revert_cast()
 		return FALSE
 
-/obj/effect/proc_holder/spell/invoked/projectile/fetch/miracle
+/datum/action/cooldown/spell/projectile/fetch/miracle
 	name = "Divine Fetch"
-	miracle = TRUE
-	devotion_cost = 10
+	primary_resource_type = SPELL_COST_DEVOTION
+	primary_resource_cost = 10
 	invocations = list()
+	cooldown_time = 5 SECONDS
+	ignore_armor_penalty = TRUE
+	associated_stat = null
 	associated_skill = /datum/skill/magic/holy
-	recharge_time = 5 SECONDS
+	spell_tier = 0
+	point_cost = 0
 
-/obj/effect/proc_holder/spell/invoked/projectile/fetch/miracle/cast(list/targets, mob/living/user)
-	var/turf/T = get_turf(targets[1])
-	if(T.z < user.z)
-		to_chat(user, span_warning("You cannot use Divine Fetch below your floor!"))
-		revert_cast()
-		return FALSE
-	return ..()
-
-/obj/effect/proc_holder/spell/invoked/projectile/repel/miracle
+/datum/action/cooldown/spell/projectile/repel/miracle
 	name = "Divine Repel"
-	miracle = TRUE
-	devotion_cost = 14
+	primary_resource_type = SPELL_COST_DEVOTION
+	primary_resource_cost = 14
 	invocations = list()
+	ignore_armor_penalty = TRUE
+	associated_stat = null
 	associated_skill = /datum/skill/magic/holy
+	spell_tier = 0
+	point_cost = 0
 
-/obj/effect/proc_holder/spell/invoked/projectile/repel/miracle/cast(list/targets, mob/living/user)
-	var/turf/T = get_turf(targets[1])
-	if(T.z < user.z)
-		to_chat(user, span_warning("You cannot use Divine Repel below your floor!"))
-		revert_cast()
+/datum/action/cooldown/spell/slick_trick
+	abstract_type = /datum/action/cooldown/spell/slick_trick
+	background_icon = 'icons/mob/actions/xylixmiracles.dmi'
+	button_icon = 'icons/mob/actions/xylixmiracles.dmi'
+	sound = 'sound/foley/waterenter.ogg'
+
+	click_to_activate = TRUE
+
+	primary_resource_type = SPELL_COST_DEVOTION
+
+	invocations = list()
+
+	ignore_armor_penalty = TRUE
+	associated_stat = null
+	associated_skill = /datum/skill/magic/holy
+	spell_tier = 0
+
+	var/slip_radius
+
+/datum/action/cooldown/spell/slick_trick/cast(atom/cast_on)
+	..()
+	var/turf/center = get_turf(cast_on)
+	if(!(center in get_hear(cast_range, get_turf(owner))))
+		to_chat(owner, span_warning("I can't cast where I can't see!"))
 		return FALSE
-	return ..()
+	if(slip_radius)
+		owner.visible_message(span_warning("[owner] creates slick patches on the floor!"))
+	for(var/turf/open/slick_turf in range(slip_radius, center))
+		new /obj/effect/temp_visual/slick_warning(slick_turf)
+		addtimer(CALLBACK(slick_turf, TYPE_PROC_REF(/turf/open, MakeSlippery), TURF_WET_LUBE, 10 SECONDS, 0, 10 SECONDS), 0.5 SECONDS)
+	return TRUE
 
-/obj/effect/proc_holder/spell/invoked/slick_trick_small/miracle
+/datum/action/cooldown/spell/slick_trick/small
 	name = "Xylixian Slipsquare"
 	desc = "Create a tiny divine slick patch to trip the unwary."
-	overlay_icon = 'icons/mob/actions/xylixmiracles.dmi'
-	action_icon = 'icons/mob/actions/xylixmiracles.dmi'
-	overlay_state = "slipsquare1"
-	miracle = TRUE
-	devotion_cost = 30
-	chargetime = 0.5 SECONDS
-	invocations = list()
-	associated_skill = /datum/skill/magic/holy
-	recharge_time = 30 SECONDS
+	button_icon_state = "slipsquare1"
+	cast_range = 6
+	primary_resource_cost = SPELLCOST_MIRACLE
+	charge_time = 0.5 SECONDS
+	cooldown_time = 30 SECONDS
+	slip_radius = 0
 
-/obj/effect/proc_holder/spell/invoked/slick_trick/miracle
+/datum/action/cooldown/spell/slick_trick/grand
 	name = "Grand Xylixian Slipsquare"
 	desc = "Flood a wide area with divine slick patches that send victims to the floor."
-	overlay_icon = 'icons/mob/actions/xylixmiracles.dmi'
-	action_icon = 'icons/mob/actions/xylixmiracles.dmi'
-	overlay_state = "slipsquare2"
-	miracle = TRUE
-	devotion_cost = 60
-	chargetime = 1 SECONDS
-	invocations = list()
-	associated_skill = /datum/skill/magic/holy
-	recharge_time = 90 SECONDS
-	area_of_effect_radius = 1 // 1 = 3x3
+	button_icon_state = "slipsquare2"
+	cast_range = 4
+	primary_resource_cost = SPELLCOST_MIRACLE_MAJOR
+	charge_time = 1 SECONDS
+	cooldown_time = 90 SECONDS
+	slip_radius = 1 // 1 = 3x3
+
+/obj/effect/temp_visual/slick_warning
+	name = "slippery patch"
+	desc = "Watch your step!"
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "purplesparkles"
+	color = "#0099FF" // Blue tint for water-like appearance
+	randomdir = FALSE
+	layer = MASSIVE_OBJ_LAYER
+	duration = 13 SECONDS //add a couple seconds because the slip lasts longer than intended for some freaking reason
 
 #define NOTHING "nothing"
 #define XYLIX "xylix"
@@ -724,7 +753,6 @@
 #define GRAGGAR "graggar"
 #define MATTHIOS "matthios"
 
-//JACKPOOOOOOOT 777
 /datum/status_effect/xylix_blessed_luck
 	id = "xylix_blessed_luck"
 	status_type = STATUS_EFFECT_UNIQUE
@@ -947,9 +975,9 @@
 	if(meister_balance > 0)
 		var/stolen = min(rand(1, 10), meister_balance)
 		SStreasury.bank_accounts[owner] -= stolen
-		to_chat(owner, span_warning("Matthios skims [stolen] mammon from your meister!"))
+		to_chat(owner, span_warning("Matthios skims [stolen] mammon from your nervelock!"))
 	else
-		to_chat(owner, span_notice("Matthios reaches for your meister, but finds it empty. Truly, a poor fool!"))
+		to_chat(owner, span_notice("Matthios reaches for your nervelock, but finds it empty. Truly, a poor fool!"))
 	. = ..()
 
 /datum/status_effect/matthios_favor/on_remove()
@@ -959,7 +987,7 @@
 
 /atom/movable/screen/alert/status_effect/buff/matthios_favor
 	name = "Matthios' Favor"
-	desc = "The Free-God palms coin from your meister with a crooked grin."
+	desc = "The Free-God palms coin from your nervelock with a crooked grin."
 	icon_state = "status"
 
 /atom/movable/screen/alert/status_effect/buff/malum_favor
@@ -1215,7 +1243,7 @@
 			to_chat(user, span_danger("Graggar's fury marks your flesh!"))
 		if(MATTHIOS)
 			user.apply_status_effect(/datum/status_effect/matthios_favor)
-			to_chat(user, span_danger("Matthios steals from your meister as a lesson in greed!"))
+			to_chat(user, span_danger("Matthios steals from your nervelock as a lesson in greed!"))
 	return ..()
 
 #undef NOTHING

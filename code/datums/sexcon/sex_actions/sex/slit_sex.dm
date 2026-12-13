@@ -3,36 +3,13 @@
 	stamina_cost = 1.0
 	category = SEX_CATEGORY_PENETRATE
 	user_sex_part = SEX_PART_COCK
+	user_needs_functional = TRUE
 	target_sex_part = SEX_PART_SLIT_SHEATH
 	knot_on_finish = TRUE
 
-/datum/sex_action/slit_sex/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user == target)
-		return FALSE
-	var/obj/item/organ/penis/pp = target.getorganslot(ORGAN_SLOT_PENIS)
-	if(!pp || pp.sheath_type != SHEATH_TYPE_SLIT)
-		return FALSE
-	if(!user.getorganslot(ORGAN_SLOT_PENIS))
-		return FALSE
-	return TRUE
-
-/datum/sex_action/slit_sex/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user == target)
-		return FALSE
-	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_GROIN, TRUE))
-		return FALSE
-	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_GROIN, TRUE))
-		return FALSE
-	var/obj/item/organ/penis/pp = target.getorganslot(ORGAN_SLOT_PENIS)
-	if(!pp || pp.sheath_type != SHEATH_TYPE_SLIT)
-		return FALSE
-	if(!user.sexcon.can_use_penis())
-		return FALSE
-	return TRUE
-
 /datum/sex_action/slit_sex/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] slides [user.p_their()] cock into [target]'s slit!"))
-	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, extrarange = 0, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/slit_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!user.sexcon.do_knot_action)
@@ -72,6 +49,7 @@
 
 /datum/sex_action/slit_sex/double
 	name = "Fuck their slit with both cocks"
+	uses_both_cocks = TRUE
 
 /datum/sex_action/slit_sex/double/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!user.sexcon.double_penis_type())
@@ -85,7 +63,7 @@
 
 /datum/sex_action/slit_sex/double/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] slides [user.p_their()] cocks into [target]'s slit!"))
-	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
+	playsound_erp(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, extrarange = 0, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_action/slit_sex/double/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!user.sexcon.do_knot_action)

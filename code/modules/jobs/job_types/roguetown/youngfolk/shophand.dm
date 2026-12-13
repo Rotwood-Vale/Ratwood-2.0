@@ -21,7 +21,7 @@
 	cmode_music = 'sound/music/cmode/towner/combat_towner.ogg'
 	social_rank = SOCIAL_RANK_PEASANT
 	job_traits = list(TRAIT_SEEPRICES)
-
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor)
 	advclass_cat_rolls = list(CTAG_SHOPHAND = 2)
 	job_subclasses = list(
 		/datum/advclass/shophand
@@ -39,6 +39,7 @@
 		STATKEY_INT = 1,
 		STATKEY_LCK = 1
 	)
+	pure_heart = TRUE
 	subclass_skills = list(
 		//worse skills than a normal peasant, generally, with random bad combat skill
 		/datum/skill/misc/stealing = SKILL_LEVEL_EXPERT,

@@ -6,19 +6,17 @@
 /mob/verb/say_typing_indicator()
 	set name = "say_indicator"
 	set hidden = TRUE
-	set category = "IC"
 	
 	display_typing_indicator()
 	var/message = input(usr, "", "say") as text|null
 	// If they don't type anything just drop the message.
-	clear_typing_indicator()
+	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
 		return
 	return say_verb(message)
 
 /mob/verb/say_verb(message as text)
 	set name = "Say"
-	set category = "IC"
 	set hidden = 1
 
 	if(!length(message))
@@ -26,20 +24,21 @@
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, "<span class='danger'>Speech is currently admin-disabled.</span>")
 		return
-	clear_typing_indicator()		// clear it immediately!
+	clear_typing_indicator("sent")		// clear it immediately!
 
-	say(message)
+	//queue this message because verbs are scheduled to process after SendMaps in the tick and speech is pretty expensive when it happens.
+	//by queuing this for next tick the mc can compensate for its cost instead of having speech delay the start of the next tick
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/atom/movable, say), message), SSspeech_controller)
 
 ///Whisper verb
 /mob/verb/whisper_verb(message as text)
 	set name = "Whisper"
-	set category = "IC"
 	set hidden = 1
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
-	whisper(message)
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, whisper), message), SSspeech_controller)
 
 ///whisper a message
 /mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null)
@@ -49,12 +48,11 @@
 /mob/verb/me_typing_indicator()
 	set name = "me_indicator"
 	set hidden = TRUE
-	set category = "IC"
 
 	display_typing_indicator()
 	var/message = input(usr, "", "me") as text|null
 	// If they don't type anything just drop the message.
-	clear_typing_indicator()		// clear it immediately!
+	clear_typing_indicator(length(message) ? "sent" : "closed input")		// clear it immediately!
 	if(!length(message))
 		return
 	return me_verb(message)
@@ -62,13 +60,12 @@
 ///The me emote verb
 /mob/verb/me_verb(message as text)
 	set name = "Me"
-	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
 #endif
 	// If they don't type anything just drop the message.
-	clear_typing_indicator()
+	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
 		return
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -79,17 +76,16 @@
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
 		return
-	usr.emote("me",1,message,TRUE, custom_me = TRUE)
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, emote), "me", 1, message, TRUE, FALSE, FALSE, TRUE), SSspeech_controller)
 
 /mob/verb/me_big_verb_indicator()
 	set name = "me_big_indicator"
-	set category = "IC"
 	set hidden = 1
 
 	display_typing_indicator()
 	var/message = input(usr, "", "me") as message|null
 	// If they don't type anything just drop the message.
-	clear_typing_indicator()
+	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
 		return
 	return me_big_verb(message)
@@ -97,13 +93,12 @@
 ///The me emote verb
 /mob/verb/me_big_verb(message as message)
 	set name = "Me(big)"
-	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
 #endif
 	// If they don't type anything just drop the message.
-	clear_typing_indicator()
+	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
 		return
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -121,7 +116,6 @@
 ///The subtle emote verb
 /mob/verb/subtle_verb()
 	set name = "Subtle"
-	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
@@ -143,7 +137,6 @@
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
 	set name = "Subtle(big)"
-	set category = "IC"
 	set hidden = 1
 #ifndef MATURESERVER
 	return

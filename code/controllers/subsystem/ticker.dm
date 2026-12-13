@@ -5,10 +5,9 @@ GLOBAL_VAR_INIT(round_timer, INITIAL_ROUND_TIMER)
 
 SUBSYSTEM_DEF(ticker)
 	name = "Ticker"
-	init_order = INIT_ORDER_TICKER
 
 	priority = FIRE_PRIORITY_TICKER
-	flags = SS_KEEP_TIMING
+	ss_flags = SS_KEEP_TIMING
 	runlevels = RUNLEVEL_LOBBY | RUNLEVEL_SETUP | RUNLEVEL_GAME
 
 	var/current_state = GAME_STATE_STARTUP	//state of current round (used by process()) Use the defines GAME_STATE_* !
@@ -89,7 +88,7 @@ SUBSYSTEM_DEF(ticker)
 	/// Sunsteal gamestate bool.
 	var/sunstolen = FALSE
 
-/datum/controller/subsystem/ticker/Initialize(timeofday)
+/datum/controller/subsystem/ticker/Initialize()
 	load_mode()
 
 	var/list/byond_sound_formats = list(
@@ -172,7 +171,7 @@ SUBSYSTEM_DEF(ticker)
 		gametime_offset = rand(0, 23) HOURS
 	else if(CONFIG_GET(flag/shift_time_realtime))
 		gametime_offset = world.timeofday
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/ticker/fire()
 	switch(current_state)
@@ -198,8 +197,8 @@ SUBSYSTEM_DEF(ticker)
 				if(player.ready == PLAYER_READY_TO_PLAY)
 					++totalPlayersReady
 			if(!gamemode_voted)
-				SSvote.initiate_vote("chaos", "PSYDON", null, forced = TRUE)
 				gamemode_voted = TRUE
+				SSvote.initiate_vote("chaos", "PSYDON", null, forced = TRUE)
 
 			if(start_immediately)
 				timeLeft = 0
@@ -823,11 +822,9 @@ SUBSYSTEM_DEF(ticker)
 	var/list/spawn_locs = GLOB.hauntstart.Copy()
 	if(LAZYLEN(GLOB.hauntstart))
 		for(var/i in 1 to 20)
-			var/obj/effect/landmark/events/haunts/_T = pick_n_take(spawn_locs)
-			if(_T)
-				_T = get_turf(_T)
-				if(isfloorturf(_T))
-					new /mob/living/carbon/human/species/skeleton/npc(_T)
+			var/turf/_T = pick_n_take(spawn_locs)
+			if(isfloorturf(_T))
+				new /mob/living/carbon/human/species/skeleton/npc(_T)
 
 /// Returns universe state to normal after the sunstealer has been slain
 /datum/controller/subsystem/ticker/proc/on_sunstealer_death()

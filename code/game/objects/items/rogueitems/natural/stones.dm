@@ -144,6 +144,21 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	sharpening_factor = 12
 	spark_chance = 35
 
+/obj/item/natural/stone/enduring
+	name = "ENDURING stone"
+	desc = "A stone manifested out of sheer force of WILL. Mundane in appearance, yet hefty with its caster's FAITH."
+	force = 10
+	throwforce = 25
+	magic_power = 5
+	sharpening_factor = 10
+	spark_chance = 80
+	is_silver = TRUE //hilarious
+
+/obj/item/natural/stone/enduring/stone_lore()
+	. = ..()
+	name = "ENDURING stone"
+	magic_power = 15
+
 /obj/item/natural/stone/Initialize(mapload)
 	. = ..()
 	stone_lore()
@@ -411,7 +426,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 
 /obj/item/natural/rock/Initialize(mapload)
 	icon_state = "stonebig[rand(1,2)]"
-	..()
+	return ..()
 
 
 /obj/item/natural/rock/Crossed(mob/living/L)
@@ -419,6 +434,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		if(L.m_intent == MOVE_INTENT_RUN)
 			L.visible_message(span_warning("[L] trips over the boulder!"),span_warning("I trip over the boulder!"))
 			L.Knockdown(10)
+			L.drop_all_held_items()
 			L.consider_ambush(always = TRUE)
 	..()
 
@@ -435,6 +451,9 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 			if(has_world_trait(/datum/world_trait/malum_diligence))
 				mineralAmt += rand(1,2)
 			new mineralType(src.loc, mineralAmt)
+		if(prob(15))
+			var/obj/item/Geode = new /obj/item/roguegem/randomgeode(src.loc)
+			playsound(get_turf(src), Geode.drop_sound, 100)
 		for(var/i in 1 to rand(1,4))
 			var/obj/item/S = new /obj/item/natural/stone(src.loc)
 			S.pixel_x = rand(25,-25)
@@ -442,7 +461,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		record_round_statistic(STATS_ROCKS_MINED)
 	qdel(src)
 
-/obj/item/natural/rock/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, attack_dir)
+/obj/item/natural/rock/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1, attack_dir = null, armor_penetration = 0)
 	. = ..()
 	if(.) //damage received
 		if(damage_amount > 10)
@@ -625,7 +644,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	w_class = WEIGHT_CLASS_NORMAL
 	stackname = "stone blocks"
 	stacktype = /obj/item/natural/stoneblock
-	maxamount = 4
+	maxamount = 12
 	icon1 = "stoneblockbundle2"
 	icon1step = 3
 	icon2 = "stoneblockbundle3"

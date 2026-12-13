@@ -4,7 +4,7 @@
 	npc_jump_chance = 0
 	rude = FALSE // don't taunt people as a deadite
 	tree_climber = FALSE // or climb trees
-	dodgetime = 8 
+	dodgetime = 0.8 SECONDS
 	flee_in_pain = FALSE
 	ambushable = FALSE
 	wander = TRUE
@@ -24,7 +24,7 @@
 	)
 
 	set_species(pick(species))
-	gender = pick(MALE, FEMALE)
+	set_gender(pick(MALE, FEMALE))
 
 	var/obj/item/organ/ears/organ_ears = getorgan(/obj/item/organ/ears)
 	var/list/deadite_firstnames = world.file2list("strings/rt/names/other/deaditenpcfirst.txt")
@@ -45,7 +45,7 @@
 	equipOutfit(new /datum/outfit/job/roguetown/deadite)
 	//Make sure deadite NPCs don't show up in the antag listings
 	GLOB.antagonists -= zombie_antag
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/species/npc/deadite/npc_try_backstep()
 	return FALSE // deadites cannot juke
@@ -109,7 +109,7 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/try_do_deadite_bite(mob/living/victim)
-	if(!src || stat >= DEAD)
+	if(!src || stat >= DEAD || HAS_TRAIT(src, TRAIT_NO_BITE) || src.incapacitated()) //incapacitated too so that even neck-fracture deadites can't "reach" to bite
 		return FALSE
 	
 	var/obj/item/grabbing/bite/bite = get_item_by_slot(SLOT_MOUTH)
@@ -146,6 +146,15 @@
 			return
 	mob_timers["deadite_idle"] = world.time
 	emote("idle")
+/// Whether this mob is a risen deadite, either a turned antag datum or the NPC deadite type, whose datum turns ~6 s after spawn
+/mob/living/carbon/proc/is_risen_deadite()
+	if(istype(src, /mob/living/carbon/human/species/npc/deadite))
+		return TRUE
+	var/datum/antagonist/zombie/zombie_antag = mind?.has_antag_datum(/datum/antagonist/zombie)
+	if(!zombie_antag)
+		return FALSE
+	return zombie_antag.has_turned
+
 /// Use this to attempt to add the zombie antag datum to a human
 /mob/living/carbon/human/proc/zombie_check()
 	if(!mind)
@@ -196,5 +205,6 @@
 	to_chat(src, span_danger("It hurts... Is this really the end for me?"))
 	emote("scream") // heres your warning to others bro
 	Knockdown(1)
+	drop_all_held_items()
 	zombie_antag.wake_zombie(TRUE)
 	return TRUE

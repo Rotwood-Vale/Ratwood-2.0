@@ -2,6 +2,8 @@
 /obj/effect/proc_holder/spell/targeted/burialrite
 	name = "Burial Rites"
 	desc = "Consecrate a coffin or a grave. Sending any spirits within to Necras realm."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 5
 	overlay_state = "consecrateburial"
 	releasedrain = 30
@@ -35,6 +37,8 @@
 /obj/effect/proc_holder/spell/targeted/churn
 	name = "Churn Undead"
 	desc = "Stuns and explodes undead."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 8//We return it, up from 4...
 	overlay_state = "necra_ult"//Temp.
 	releasedrain = 30
@@ -92,13 +96,13 @@
 /obj/effect/proc_holder/spell/invoked/deaths_door
 	name = "Death's Door"
 	desc = "Opens a one-way portal into a realm on the edge of death, People can be dragged into the portal to prevent their decay. Undead with be set aflame. Those whom enter the domain will find their Will to continue heavily weaken. <br>Necras domain can be left through a portal within to a shrine, or a grave/psycross marked with necra's sight."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 6
 	no_early_release = TRUE
 	chargedrain = 0
-	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "necraportal"
 	action_icon_state = "necraportal"
-	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	charging_slowdown = 1
 	chargetime = 2 SECONDS
 	recharge_time = 30 SECONDS
@@ -161,6 +165,8 @@
 /obj/effect/proc_holder/spell/invoked/speakwithdead
 	name = "Speak with Dead"
 	desc = "Call upon the Undermaiden to let your words reach a departed soul, and hear their whisper in return."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 5
 	overlay_state = "speakwithdead"
 	releasedrain = 30
@@ -182,9 +188,11 @@
 
 	if(isliving(target) && target.stat == DEAD)
 		return speakwithdead(user, target)
-	else
-		to_chat(user, "<font color='red'>They are not dead. Yet.</font>")
+	if(isliving(target) && target.looks_dead())
+		to_chat(user, "<span style='color:#aaaaaa'><i>No spirit answers your call.</i></span>")
 		return FALSE
+	to_chat(user, "<font color='red'>They are not dead. Yet.</font>")
+	return FALSE
 
 /proc/speakwithdead(mob/user, mob/living/target)
 	if(target.stat == DEAD && target.mind)
@@ -236,6 +244,8 @@
 
 /obj/effect/proc_holder/spell/invoked/fieldburials
 	name = "Collect Coins"
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "consecrateburial"
 	antimagic_allowed = TRUE
 	devotion_cost = 10
@@ -250,19 +260,19 @@
 		return FALSE
 
 	var/mob/living/target = targets[1]
-	if(target.stat < DEAD)
+	if(!target.looks_dead())
 		to_chat(user, span_warning("They're still alive!"))
 		revert_cast()
 		return FALSE
 
-	if(world.time <= target.mob_timers["lastdied"] + 15 MINUTES)
+	if(target.stat < DEAD || world.time <= target.mob_timers["lastdied"] + 15 MINUTES)
 		to_chat(user, span_warning("The body is too fresh for the rite."))
 		revert_cast()
 		return FALSE
 
-	var/obj/item/roguecoin/silver/C = new(get_turf(target))
-	C.pixel_x = rand(-6, 6)
-	C.pixel_y = rand(-6, 6)
+	var/obj/item/roguecoin/silver/silver_coin = new(get_turf(target))
+	silver_coin.pixel_x = rand(-6, 6)
+	silver_coin.pixel_y = rand(-6, 6)
 
 	to_chat(user, span_notice("You gather coins from [target.real_name]'s remains."))
 	to_chat(target, span_danger("Your worldly wealth slips away with the rite..."))
@@ -378,8 +388,8 @@
 	name = "Locate Corpse"
 	desc = "Call upon the Undermaiden to guide you to a lost soul."
 	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
-	overlay_state = "locatecorpse"
 	action_icon = 'icons/mob/actions/necramiracles.dmi'
+	overlay_state = "locatecorpse"
 	action_icon_state = "locatecorpse"
 	sound = 'sound/magic/whiteflame.ogg'
 	releasedrain = 30
@@ -391,25 +401,26 @@
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	invocations = list("Undermaiden, guide my hand to those who have lost their way.")
 	invocation_type = "whisper"
-	recharge_time = 15 SECONDS
-	devotion_cost = 35
+	recharge_time = 5 SECONDS
+	devotion_cost = 15
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
 	var/list/mob/corpses = list()
+	var/list/corpse_titles = list()
 
-	for(var/mob/living/C in GLOB.dead_mob_list)
-		if(!C.mind)
+	for(var/mob/living/corpse_candidate in GLOB.dead_mob_list)
+		if(!corpse_candidate.mind || corpse_candidate.contract_spawned || HAS_TRAIT(corpse_candidate, TRAIT_DNR))
 			continue
 
-		if(istype(C, /mob/living/carbon/human))
-			var/mob/living/carbon/human/B = C
-			if(B.buried)
+		if(istype(corpse_candidate, /mob/living/carbon/human))
+			var/mob/living/carbon/human/corpse_human = corpse_candidate
+			if(corpse_human.buried)
 				continue
 
 		var/time_dead = 0
-		if(C.timeofdeath)
-			time_dead = world.time - C.timeofdeath
+		if(corpse_candidate.timeofdeath)
+			time_dead = world.time - corpse_candidate.timeofdeath
 
 		var/corpse_name
 
@@ -422,16 +433,18 @@
 		else
 			corpse_name = "Forgotten remains of "
 
-		var/list/d_list = C.get_mob_descriptors()
-		var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-		var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
+		var/list/d_list = corpse_candidate.get_mob_descriptors()
+		var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, corpse_candidate, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
+		var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, corpse_candidate, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
 		var/descriptor_name = "[trait_desc] [stature_desc]"
 
 		if(descriptor_name == " ")
 			descriptor_name = "Unknown"
 
 		corpse_name += " of \a [descriptor_name]..."
-		corpses[corpse_name] = C
+		var/corpse_entry = "[corpse_name] - [get_area(corpse_candidate)]"
+		corpses[corpse_entry] = corpse_candidate
+		corpse_titles[corpse_entry] = descriptor_name
 
 	if(!length(corpses))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
@@ -486,15 +499,15 @@
 	var/distance_text
 
 	if(dist > 100)
-		distance_text = "Its presence feels distant."
+		distance_text = "Its presence feels distant, [dist] paces away."
 	else if(dist > 50)
-		distance_text = "The pull grows stronger, yet remains far."
+		distance_text = "The pull grows stronger, yet remains far: [dist] paces away."
 	else if(dist > 20)
-		distance_text = "You feel the corpse is not far now."
+		distance_text = "You feel the corpse is not far now, [dist] paces away."
 	else if(dist > 0)
-		distance_text = "The corpse is very near."
+		distance_text = "The corpse is very near, [dist] paces away."
 	else
-		distance_text = "It is here."
+		distance_text = "It is here, 0 paces away."
 
 	var/direction_text = ""
 
@@ -510,4 +523,4 @@
 	var/area/corpse_area = get_area(turf_corpse)
 	var/area_text = corpse_area ? corpse_area.name : "an unknown place"
 
-	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] Its resting place lies within <b>[area_text]</b>."))
+	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] The [corpse_titles[selected]] rests within <b>[area_text]</b>."))

@@ -5,6 +5,8 @@
 /obj/effect/proc_holder/spell/invoked/avert
 	name = "Borrowed Time"
 	desc = "Shield your fellow man from the Undermaiden's gaze, preventing them from slipping into death for as long as your faith and fatigue may muster."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "borrowtime"
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	associated_skill = /datum/skill/magic/holy
@@ -63,6 +65,8 @@
 /obj/effect/proc_holder/spell/targeted/abrogation
 	name = "Abrogation"
 	desc = "Debuffs targeted undead as long as they remain near you, slowly getting set on fire if they stay."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 8
 	overlay_state = "necra"
 	releasedrain = 30
@@ -185,7 +189,9 @@
 
 /obj/effect/proc_holder/spell/invoked/necra_vow
 	name = "Vow to Necra"
-	desc = "Make a vow to Necra. Your chances of revival or recovery of limb will be greatly reduced. You will harm undeath and heal yourself at a slow rate."
+	desc = "Make a vow to Necra. You can never be revived, and only your own limbs can be restored. You will harm undeath and slowly heal, but the healing stops while you lie in crit."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	range = 1
 	overlay_state = "necra"
 	releasedrain = 30
@@ -212,7 +218,7 @@
 			to_chat(user, span_notice("They have already pledged a vow."))
 			revert_cast()
 			return FALSE
-		var/choice = alert(H, "You are being asked to pledge a vow. Your chances of revival or recovery of limb will be greatly reduced. You will harm undeath and heal yourself at a slow rate. Do you agree?", "VOW", "Yes", "No")
+		var/choice = alert(H, "You are being asked to pledge a vow. You can never be revived, and only your own limbs can be restored. You will harm undeath and slowly heal, but the healing stops while you lie in crit. Do you agree?", "VOW", "Yes", "No")
 		if(choice != "Yes")
 			to_chat(user, span_notice("They declined."))
 			return TRUE
@@ -223,7 +229,7 @@
 
 /atom/movable/screen/alert/status_effect/buff/necras_vow
 	name = "Vow to Necra"
-	desc = "I have pledged a promise to Necra. Undeath shall be harmed or lit aflame if they strike me. Rot will not claim me. Lost limbs can only be restored if they are myne."
+	desc = "I have pledged a promise to Necra. Should I fall, She will not mend me; She waits. Undeath shall be harmed or lit aflame if they strike me. Rot will not claim me. Lost limbs can only be restored if they are myne."
 	icon_state = "necravow"
 
 #define NECRAVOW_FILTER "necravow_glow"
@@ -254,6 +260,8 @@
 /obj/effect/proc_holder/spell/invoked/necras_sight
 	name = "Necra's Sight"
 	desc = "Mark a psycross or a grave marker, and peer through them."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	releasedrain = 30
 	chargetime = 0 SECONDS
 	recharge_time = 10 SECONDS
@@ -261,9 +269,7 @@
 	invocation_type = "whisper"
 	invocations = list("Undermaiden guide my gaze...")
 	associated_skill = /datum/skill/magic/holy
-	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "necraeye"
-	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	action_icon_state = "necraeye"
 	miracle = TRUE
 	devotion_cost = 30
@@ -345,16 +351,9 @@
 
 	user.playsound_local(get_turf(user), 'sound/magic/necra_sight.ogg', 80)
 
-	// Cleanup after duration
-	addtimer(
-		CALLBACK(S, TYPE_PROC_REF(/mob/dead/observer, reenter_corpse)),
-		(8 SECONDS)
-	)
-
-	addtimer(
-		CALLBACK(spygrave, TYPE_PROC_REF(/atom/movable, remove_filter), GRAVE_SPY),
-		(8 SECONDS)
-	)
+	// Cleanup after duration (single lines: addtimer is a macro and macro arguments cannot span newlines)
+	addtimer(CALLBACK(S, TYPE_PROC_REF(/mob/dead/observer, reenter_corpse)), 8 SECONDS)
+	addtimer(CALLBACK(spygrave, TYPE_PROC_REF(/atom/movable, remove_filter), GRAVE_SPY), 8 SECONDS)
 
 	return TRUE
 

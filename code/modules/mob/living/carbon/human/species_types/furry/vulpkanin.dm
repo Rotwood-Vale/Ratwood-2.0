@@ -4,6 +4,7 @@
 /datum/species/vulpkanin
 	name = "Venardine"
 	id = "vulpkanin"
+	race_groups = list("Beastvolk")
 	desc = "<b>Venardine</b> <br>\
 	Venardine are a fox-like Beastling race with the majority hailing from the Kingdom \
 	of Vulpkheim, which borders Hammerhold. However, there are a few Venardine tribes that \
@@ -103,6 +104,8 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/animal,
 		/datum/customizer/organ/vagina/animal,
+		/datum/customizer/bodypart_feature/pubes/furry,
+		/datum/customizer/bodypart_feature/pits/furry,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,

@@ -4,6 +4,7 @@
 /datum/species/arachnid
 	name = "Arachnid"
 	id = "arachnid"
+	race_groups = list("Beastvolk")
 	clothes_id = "lamia"
 	desc = "<b>Arachnid</b><br>\
 	(+1 Strength, -1 Speed, Webwalk Trait, Longstrider Trait, Venomous Trait)"
@@ -71,6 +72,8 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
 		/datum/customizer/organ/vagina/anthro,
+		/datum/customizer/bodypart_feature/pubes/fuzzy,
+		/datum/customizer/bodypart_feature/pits/fuzzy,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,
@@ -118,6 +121,7 @@
 		/datum/body_marking/bun,
 	)
 	descriptor_choices = list(
+		/datum/descriptor_choice/trait,
 		/datum/descriptor_choice/height,
 		/datum/descriptor_choice/body,
 		/datum/descriptor_choice/stature,
@@ -133,6 +137,7 @@
 
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/spider,
+		/obj/item/bodypart/taur/spider/weaver,
 		/obj/item/bodypart/taur/ant,
 		/obj/item/bodypart/taur/wasp
 	)
@@ -144,13 +149,25 @@
 /datum/species/arachnid/qualifies_for_rank(rank, list/features)
 	return TRUE
 
-/datum/species/arachnid/on_species_gain(mob/living/carbon/C, datum/species/old_species) // one of those auto-appends a dot at the end of player speech
+/datum/species/arachnid/on_species_gain(mob/living/carbon/arachnidcarbon, datum/species/old_species) // one of those auto-appends a dot at the end of player speech
 	..()
-	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(arachnidcarbon, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	give_web_spells(arachnidcarbon)
 
-/datum/species/arachnid/on_species_loss(mob/living/carbon/C) // one of those auto-appends a dot at the end of player speech
+/datum/species/arachnid/proc/give_web_spells(mob/living/carbon/arachnidcarbon)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
+	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
+
+/datum/species/arachnid/on_species_loss(mob/living/carbon/arachnidcarbon) // one of those auto-appends a dot at the end of player speech
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(arachnidcarbon, COMSIG_MOB_SAY)
+	remove_web_spells(arachnidcarbon)
+
+/datum/species/arachnid/proc/remove_web_spells(mob/living/carbon/arachnidcarbon)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_silk_bed)
+	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 
 /datum/species/arachnid/get_random_features()
 	var/list/returned = MANDATORY_FEATURE_LIST

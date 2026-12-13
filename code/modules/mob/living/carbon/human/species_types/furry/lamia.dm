@@ -4,6 +4,7 @@
 /datum/species/lamia
 	name = "Lamia"
 	id = "lamia"
+	race_groups = list("Reptilian")
 	desc = "<b>Lamia</b><br>\
 	The monstrous spawn of Abyssor, snake and humen conjoined together, the deepkin and merfolk. \
 	Sirens, mermaids, nagas and many others fall into lamia categorization. While one could consider them to be of Dendor, he had no hand in their creation. \
@@ -90,6 +91,8 @@
 		/datum/customizer/organ/penis/lamia, // only tapered or hemi tapered or tentacle
 		/datum/customizer/organ/breasts/human,
 		/datum/customizer/organ/vagina/anthro,
+		/datum/customizer/bodypart_feature/pubes/feathered,
+		/datum/customizer/bodypart_feature/pits/feathered,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,

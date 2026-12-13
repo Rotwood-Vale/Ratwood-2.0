@@ -9,6 +9,7 @@
 	max_buckled_mobs = 1
 	buckle_lying = 0
 	buckle_prevents_pull = TRUE
+	buckle_blocks_spells = TRUE
 	anchored = TRUE
 	density = TRUE
 	layer = ABOVE_ALL_MOB_LAYER
@@ -127,7 +128,6 @@
 
 			if (istype(S))
 				//H.cut_overlays()
-				H.update_body_parts_head_only()
 				switch(H.dna.species.name)
 					if ("Dwarf", "Kobold", "Goblin", "Critterkin")
 						H.set_mob_offsets("bed_buckle", _x = 0, _y = PILLORY_HEAD_OFFSET)

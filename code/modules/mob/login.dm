@@ -24,6 +24,8 @@
 
 
 /mob/Login()
+	if(!client) // sleeping code can result in the client being already gone
+		return FALSE
 	GLOB.player_list |= src
 	lastKnownIP	= client.address
 	computer_id	= client.computer_id
@@ -39,6 +41,11 @@
 	if(hud_used && client && client.prefs)
 		hud_used.show_hud(hud_used.hud_version)
 		hud_used.update_ui_style(ui_style2icon(client.prefs.UI_style))
+
+	// Re-show any actions that were granted before the hud existed (e.g. during mind transfer)
+	for(var/datum/action/action as anything in actions)
+		if(!action.viewers[hud_used])
+			action.ShowTo(src)
 
 	next_move = 1
 
@@ -77,6 +84,9 @@
 
 		if(client.player_details.player_actions.len)
 			for(var/datum/action/A in client.player_details.player_actions)
+				if(QDELETED(A))
+					client.player_details.player_actions -= A
+					continue
 				A.Grant(src)
 
 		for(var/foo in client.player_details.post_login_callbacks)
@@ -89,11 +99,12 @@
 		do_game_over()
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGIN)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PLAYER_LOGIN, src)
 	log_message("Client [key_name(src)] has taken ownership of mob [src]([src.type])", LOG_OWNERSHIP)
 	enable_client_mobs_in_contents(client)
 	SEND_SIGNAL(src, COMSIG_MOB_CLIENT_LOGIN, client)
-	if(client)
-		client.preload_music()
+	client?.init_verbs()
+	client?.preload_music()
 
 	// Re-apply per-client noise verb filtering after a client attaches to a human body.
 	// Human Initialize() runs before client prefs are available, so this keeps
@@ -119,7 +130,7 @@
 		return TRUE
 	if(CONFIG_GET(flag/auto_deadmin_players) || (client.prefs?.toggles & DEADMIN_ALWAYS))
 		return client.holder.auto_deadmin()
-	if(mind.has_antag_datum(/datum/antagonist) && (CONFIG_GET(flag/auto_deadmin_antagonists) || client.prefs?.toggles & DEADMIN_ANTAGONIST))
+	if(mind?.has_antag_datum(/datum/antagonist) && (CONFIG_GET(flag/auto_deadmin_antagonists) || client.prefs?.toggles & DEADMIN_ANTAGONIST))
 		return client.holder.auto_deadmin()
 	if(job)
 		return SSjob.handle_auto_deadmin_roles(client, job)

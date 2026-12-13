@@ -33,6 +33,18 @@
 	SEND_TEXT(world.log, text)
 #endif
 
+#if defined(REFERENCE_TRACKING_LOG_APART)
+#define log_reftracker(msg) log_harddel("## REF SEARCH [msg]")
+
+/proc/log_harddel(text)
+	WRITE_LOG(GLOB.harddel_log, text)
+
+#elif defined(REFERENCE_TRACKING) // Doing it locally
+#define log_reftracker(msg) log_world("## REF SEARCH [msg]")
+
+#else //Not tracking at all
+#define log_reftracker(msg)
+#endif
 
 /* Items with ADMINPRIVATE prefixed are stripped from public logs. */
 /proc/log_admin(text)
@@ -170,6 +182,10 @@
 
 /proc/log_sql(text)
 	WRITE_LOG(GLOB.sql_error_log, "\[[logtime]] SQL: [text]")
+
+/proc/log_perf(list/perf_info)
+	. = "[perf_info.Join(",")]\n"
+	WRITE_LOG_NO_FORMAT(GLOB.perf_log, .)
 
 /proc/log_qdel(text)
 	WRITE_LOG(GLOB.world_qdel_log, "\[[logtime]] QDEL: [text]")

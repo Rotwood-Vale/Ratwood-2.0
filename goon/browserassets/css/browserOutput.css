@@ -683,6 +683,12 @@ h2.alert {
 	color: #bb4e28;
 	font-size: 75%;
 }
+
+.warningbig {
+	color: #ad1f1a;
+	font-size: 110%;
+}
+
 .boldwarning {
 	color: #bb4e28;
 	font-weight: bold;
@@ -823,6 +829,18 @@ h2.alert {
 }
 .beautifulnb {
 	color: #9656c9;
+}
+.prettymasc {
+	color: #7b9bdb;
+	font-size: 0.9em;
+}
+.prettyfem {
+	color: #e785b6;
+	font-size: 0.9em;
+}
+.prettynb {
+	color: #c3a2e0;
+	font-size: 0.9em;
 }
 
 .revennotice {

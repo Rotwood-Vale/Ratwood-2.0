@@ -4,6 +4,10 @@
 #define span_adminnotice(str) ("<span class='adminnotice'>" + str + "</span>")
 #define span_adminobserverooc(str) ("<span class='adminobserverooc'>" + str + "</span>")
 #define span_adminooc(str) ("<span class='adminooc'>" + str + "</span>")
+#define span_adminobserverlooc(str) ("<span class='adminobserverlooc'>" + str + "</span>")
+#define span_adminlooc(str) ("<span class='adminlooc'>" + str + "</span>")
+#define span_adminobserverslooc(str) ("<span class='adminobserverslooc'>" + str + "</span>")
+#define span_adminslooc(str) ("<span class='adminslooc'>" + str + "</span>")
 #define span_adminprefix(str) ("<span class='adminprefix'>" + str + "</span>")
 #define span_adminsay(str) ("<span class='adminsay'>" + str + "</span>")
 #define span_aiprivradio(str) ("<span class='aiprivradio'>" + str + "</span>")
@@ -139,6 +143,7 @@
 #define span_servradio(str) ("<span class='servradio'>" + str + "</span>")
 #define span_singing(str) ("<span class='singing'>" + str + "</span>")
 #define span_slime(str) ("<span class='slime'>" + str + "</span>")
+#define span_slooc(str) ("<span class='slooc'>" + str + "</span>")
 #define span_small(str) ("<span class='small'>" + str + "</span>")
 #define span_smallboldannounce(str) ("<span class='smallboldannounce'>" + str + "</span>")
 #define span_smallnotice(str) ("<span class='smallnotice'>" + str + "</span>")
@@ -164,7 +169,12 @@
 #define span_beautiful_masc(str) ("<span class='beautifulmasc'>" + str + "</span>")
 #define span_beautiful_fem(str) ("<span class='beautifulfem'>" + str + "</span>")
 #define span_beautiful_nb(str) ("<span class='beautifulnb'>" + str + "</span>")
+#define span_pretty_masc(str) ("<span class='prettymasc'>" + str + "</span>")
+#define span_pretty_fem(str) ("<span class='prettyfem'>" + str + "</span>")
+#define span_pretty_nb(str) ("<span class='prettynb'>" + str + "</span>")
 #define span_orator(str) ("<span class='orator'>" + str + "</span>")
+
+#define span_silver(str) ("<span class='silver'>" + (str) + "</span>")
 
 /// Displays a tooltip. Tooltip is text-only, and HTML will be ignored.
 /// * SPAN_LINKIFY doesn't work here.
@@ -172,3 +182,4 @@
 /// Displays a tooltip. Accepts HTML. For the love of all that is holy, ensure input is trusted.
 /// * SPAN_LINKIFY doesn't work here.
 #define SPAN_TOOLTIP_DANGEROUS_HTML(tip, str) ("<span data-component=\"TooltipHTML\" data-html=\"[html_encode(tip)]\" class=\"tooltip\">[str]</span>")
+#define span_combatsecondarybp(str) ("<span class='combatsecondarybodypart'>" + (str) + "</span>")
