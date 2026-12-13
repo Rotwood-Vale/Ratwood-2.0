@@ -14,7 +14,7 @@
 
 /obj/projectile/bullet/firearm
 	name = "PARENT SMOKEPOWDER PROJECTILE"
-	damage = 80//Do you see how infrequently these things fire...
+	damage = 140//Do you see how infrequently these things fire...
 	armor_penetration = 90//... and yet I need to explain?
 	range = 30//We want this to go a few screens. Regardless.
 	embedchance = 100//Yessir.
