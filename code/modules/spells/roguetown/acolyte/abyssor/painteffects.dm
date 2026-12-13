@@ -103,6 +103,15 @@
 	// Otherwise, apply to the person stepping on it
 	trigger_ink_effect(living_crosser)
 
+/obj/effect/ink_trail/proc/psydonite_blocks(mob/living/target, payload)
+	if(payload != /datum/status_effect/buff/umbral_recovery || !HAS_TRAIT(target, TRAIT_PSYDONITE))
+		return FALSE
+	target.visible_message(span_info("[target] stirs for a moment, the ink dissipates."), span_notice("A dull warmth swells in your heart, only to fade as quickly as it arrived."))
+	playsound(target, 'sound/magic/PSY.ogg', 100, FALSE, -1)
+	var/mob/living/caster = caster_ref?.resolve()
+	caster?.playsound_local(caster, 'sound/magic/PSY.ogg', 100, FALSE, -1)
+	return TRUE
+
 /obj/effect/ink_trail/proc/trigger_ink_effect(mob/living/target)
 	if(!target || target.stat != CONSCIOUS)
 		return
@@ -113,12 +122,12 @@
 		caster = caster_ref?.resolve()
 
 	if(HAS_TRAIT(target, TRAIT_INK_AFFINITY) || (caster && target == caster))
-		if(buff_payload)
+		if(buff_payload && !psydonite_blocks(target, buff_payload))
 			target.apply_status_effect(buff_payload)
 			if(consume_buff)
 				consume()
 	else
-		if(debuff_payload)
+		if(debuff_payload && !psydonite_blocks(target, debuff_payload))
 			target.apply_status_effect(debuff_payload)
 		if(deny_buff)
 			consume()
@@ -277,6 +286,10 @@
 	var/image/ink_overlay_mesh
 
 /datum/status_effect/buff/umbral_recovery/on_apply()
+	if(HAS_TRAIT(owner, TRAIT_PSYDONITE))
+		owner.visible_message(span_info("[owner] stirs for a moment, the ink dissipates."), span_notice("A dull warmth swells in your heart, only to fade as quickly as it arrived."))
+		playsound(owner, 'sound/magic/PSY.ogg', 100, FALSE, -1)
+		return FALSE
 	. = ..()
 	if(ishuman(owner))
 		update_ink_visuals()
