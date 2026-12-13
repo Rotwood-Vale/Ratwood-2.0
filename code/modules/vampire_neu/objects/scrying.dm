@@ -251,6 +251,8 @@
 				M.apply_status_effect(/datum/status_effect/debuff/waterlogged)
 			to_chat(M, span_purple("A terrifying, dark tidal wave pulls you into the pool vortex and forcefully slams you onto the shore!"))
 
-	var/total_spawns = 5 + round(length(travelers) * 0.75)
-	addtimer(CALLBACK(source_pool, TYPE_PROC_REF(/obj/structure/roguemachine/dream_pool, spawn_deep_one_wave), total_spawns, landing_spots), 4 SECONDS)
+	var/wave_count = 3
+	var/spawns_per_wave = 6 + round(length(travelers) * 1)
+	for(var/wave in 0 to (wave_count - 1))
+		addtimer(CALLBACK(source_pool, TYPE_PROC_REF(/obj/structure/roguemachine/dream_pool, spawn_deep_one_wave), spawns_per_wave, landing_spots), 4 SECONDS + (wave * 2 MINUTES))
 	cancel_scry()

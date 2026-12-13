@@ -158,6 +158,7 @@
 	icon_state = "brush"
 	icon = 'icons/roguetown/weapons/dream_weapons64.dmi'
 	item_state = "brush"
+	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff, /datum/intent/spear/cut, /datum/intent/spear/cut/glaive/sweep)
 	// Meant to be slightly better than a normal steel Qstaff, worse than silver/bsteel however.
 	max_integrity = 225
 	special = /datum/special_intent/ground_smash/paint_line
@@ -168,6 +169,7 @@
 	icon_state = "brush_heal"
 	icon = 'icons/roguetown/weapons/dream_weapons64.dmi'
 	item_state = "brush_heal"
+	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff, /datum/intent/spear/cut, /datum/intent/spear/cut/glaive/sweep)
 	// More defense oriented than the other one.
 	force_wielded = 22
 	max_integrity = 275

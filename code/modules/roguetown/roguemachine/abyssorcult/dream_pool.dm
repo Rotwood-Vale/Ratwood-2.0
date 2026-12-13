@@ -351,14 +351,22 @@
 	if(deep_one)
 		deep_one.setDir(pick(NORTH, SOUTH, EAST, WEST))
 		deep_one.visible_message(span_purple("A secondary undertow surges, leaving [deep_one] onto the ground!"))
-		generate_inundation_loot(spawn_turf)
-		if(prob(50))
-			generate_inundation_loot(spawn_turf)
+		generate_inundation_loot(pick(landing_spots))
+		if(prob(60))
+			generate_inundation_loot(pick(landing_spots))
+		if(prob(25))
+			generate_inundation_loot(pick(landing_spots))
 
 	spawns_remaining--
 
 	if(spawns_remaining > 0)
 		addtimer(CALLBACK(src, PROC_REF(spawn_deep_one_wave), spawns_remaining, landing_spots), 1 SECONDS)
+		return
+
+	var/turf/finale_turf = pick(landing_spots)
+	finale_turf.visible_message(span_purple("The retreating tide leaves a scatter of treasures upon the shore!"))
+	for(var/i in 1 to rand(4, 6))
+		generate_inundation_loot(pick(landing_spots))
 
 /obj/structure/roguemachine/dream_pool/proc/generate_inundation_loot(turf/spawn_turf)
 	if(!spawn_turf)
@@ -379,12 +387,12 @@
 		/obj/item/reagent_containers/food/snacks/fish/creepy_shark = 30,
 
 		/obj/item/reagent_containers/glass/bottle/rogue/wine = 40,
-		/obj/item/clothing/ring/gold = 40,
-		/obj/item/storage/belt/rogue/pouch/coins/poor = 80,
-		/obj/item/storage/belt/rogue/pouch/coins/mid = 60,
-		/obj/item/storage/belt/rogue/pouch/coins/rich = 15,
+		/obj/item/clothing/ring/gold = 50,
+		/obj/item/storage/belt/rogue/pouch/coins/poor = 50,
+		/obj/item/storage/belt/rogue/pouch/coins/mid = 70,
+		/obj/item/storage/belt/rogue/pouch/coins/rich = 30,
 
-		/obj/item/grown/log/tree/stick = 102,
+		/obj/item/grown/log/tree/stick = 25,
 		/obj/item/natural/cloth = 2,
 		/obj/item/ammo_casing/caseless/rogue/arrow = 2,
 		/obj/item/reagent_containers/glass/bottle/rogue = 3,
@@ -393,15 +401,15 @@
 		/obj/item/roguegem/blue = 15,
 		/obj/item/roguegem/yellow = 15,
 		/obj/item/roguegem/violet = 15,
-		/obj/item/roguegem/ruby = 15,
-		/obj/item/roguegem/diamond = 1,
+		/obj/item/roguegem/ruby = 20,
+		/obj/item/roguegem/diamond = 4,
 		/obj/item/roguegem/onyxa = 10,
 		/obj/item/roguegem/jade = 10,
 		/obj/item/roguegem/oyster = 50,
 		/obj/item/roguegem/coral = 15,
 		/obj/item/roguegem/turq = 15,
 		/obj/item/roguegem/amber = 10,
-		/obj/item/roguegem/opal = 5,
+		/obj/item/roguegem/opal = 10,
 
 		/obj/item/carvedgem/shell/rawshell = 45,
 		/obj/item/carvedgem/shell/cameo = 30,
