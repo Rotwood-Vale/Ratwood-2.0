@@ -65,7 +65,12 @@
 
 /datum/coven/New(level)
 	//subtypesof() hands them back in alphabetical path order, not rank order
-	all_powers = sortTim(subtypesof(power_type), GLOBAL_PROC_REF(cmp_coven_power_level_asc))
+	if(!length(all_powers))
+		all_powers = list()
+		for(var/datum/coven_power/power as anything in subtypesof(power_type))
+			if(initial(power.coven_rank))
+				all_powers += power
+	all_powers = sortTim(all_powers, GLOBAL_PROC_REF(cmp_coven_power_level_asc))
 
 	if (!level)
 		return
@@ -191,6 +196,8 @@
 			unlock_power_from_tree(research_type)
 
 /datum/coven/proc/gain_experience(amount)
+	if(level >= max_level)
+		return
 	experience += amount
 	check_level_up()
 

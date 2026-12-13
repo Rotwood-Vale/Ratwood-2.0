@@ -24,13 +24,6 @@
 	if(HAS_TRAIT(M, TRAIT_MASSIVE_PINTLE))
 		set_massive(TRUE)
 
-/obj/item/organ/penis/get_icon_cache_key(obj/item/bodypart/bodypart)
-	. = "[..()]-[sheath_type]-[erect_state]-[penis_size]-[massive]"
-	var/obj/item/bodypart/taur/body = owner?.get_bodypart(BODY_ZONE_TAUR)
-	var/placement = get_taur_penis_placement(body?.type)
-	if(placement && ispath(get_render_accessory_type(), /datum/sprite_accessory/penis/taur))
-		. += "-[placement]"
-
 /obj/item/organ/penis/proc/get_sprite_size()
 	return massive ? penis_size : clamp(penis_size, SMALL_PENIS_SIZE, DEFAULT_PENIS_SIZE)
 
@@ -39,6 +32,7 @@
 
 /obj/item/organ/penis/proc/set_massive(new_massive)
 	massive = new_massive && can_be_massive()
+	set_render_dirty()
 
 /// Sets the size, dropping massive if the new size can't carry it.
 /obj/item/organ/penis/proc/set_penis_size(new_size)
@@ -72,8 +66,8 @@
 			new_state = ERECT_STATE_NONE
 
 	erect_state = new_state
-	if(oldstate != erect_state && owner)
-		owner.update_body_parts(TRUE)
+	if(oldstate != erect_state)
+		set_render_dirty()
 
 /obj/item/organ/penis/knotted
 	name = "knotted penis"
@@ -266,9 +260,6 @@
 	stop_jiggle()
 	return ..()
 
-/obj/item/organ/breasts/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[breast_size]-[is_jiggling]"
-
 /obj/item/organ/breasts/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
 	stop_jiggle()
 	return ..()
@@ -289,7 +280,7 @@
 	RegisterSignal(H, COMSIG_MOB_ITEM_BEING_ATTACKED, PROC_REF(on_jiggle_attacked_with_item))
 	RegisterSignal(H, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(on_jiggle_attacked_by_hand))
 	RegisterSignal(H, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_jiggle_damaged))
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	jiggle_cycle()
 	return TRUE
 
@@ -304,6 +295,11 @@
 	if(QDELETED(H) || !ishuman(H) || H.stat != CONSCIOUS || H.cmode || H.doing || !(H.mobility_flags & MOBILITY_STAND))
 		stop_jiggle()
 		return
+	if(!jiggle_endless)
+		if(jiggle_cycles_left <= 0)
+			stop_jiggle()
+			return
+		jiggle_cycles_left--
 	if(jiggle_costs_stamina && !H.jiggle_stamina_is_free())
 		var/cycle_cost = BREAST_JIGGLE_STAMINA_PER_SECOND * (BREAST_JIGGLE_CYCLE / (1 SECONDS))
 		if(jiggle_endless)
@@ -312,11 +308,6 @@
 			stop_jiggle()
 			return
 	H.do_jiggle_hop()
-	if(!jiggle_endless)
-		jiggle_cycles_left--
-		if(jiggle_cycles_left <= 0)
-			stop_jiggle()
-			return
 	jiggle_timerid = addtimer(CALLBACK(src, PROC_REF(jiggle_cycle)), BREAST_JIGGLE_CYCLE, TIMER_STOPPABLE)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_on()
@@ -328,7 +319,7 @@
 	if(is_jiggling)
 		return
 	is_jiggling = TRUE
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	refresh_viewers(H)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_off()
@@ -349,7 +340,7 @@
 	if(QDELETED(H) || !ishuman(H))
 		return
 	UnregisterSignal(H, jiggle_interrupt_signals)
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 
 /obj/item/organ/breasts/proc/interrupt_jiggle(mob/living/attacker)
 	if(attacker?.used_intent?.type == INTENT_HELP)
@@ -400,6 +391,3 @@
 	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
 	var/standard_sprites = owner?.dna?.features?["standard_testicles"]
 	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)
-
-/obj/item/organ/testicles/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[ball_size]"
