@@ -193,6 +193,7 @@
 	name = "gold candle"
 	icon = 'icons/roguetown/items/lighting.dmi'
 	icon_state = "gcandle"
+	infinite = TRUE
 	sellprice = 30
 
 /obj/item/candle/gold/update_icon()
