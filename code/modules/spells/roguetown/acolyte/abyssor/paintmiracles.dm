@@ -614,6 +614,8 @@
 	real_name = "Undine"
 	maxHealth = 1
 	health = 1
+	minbodytemp = 0
+	maxbodytemp = INFINITY // So they do not die from cold/hot water tiles...
 	pass_flags = PASS_ALL // can't leave the water, but bars/grates won't stop you
 	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, INTENT_HARM)
 	held_items = list(null, null)
