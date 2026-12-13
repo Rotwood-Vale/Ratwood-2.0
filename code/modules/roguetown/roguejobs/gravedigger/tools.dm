@@ -1,7 +1,7 @@
 /obj/item/rogueweapon/shovel
 	force = 21
-	possible_item_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel)
-	gripped_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/axe/chop/stone)
+	possible_item_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/irrigate)
+	gripped_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/axe/chop/stone, /datum/intent/irrigate)
 	name = "shovel"
 	desc = "Essential for digging (graves) in this darkened earth."
 	icon_state = "shovel"
@@ -41,6 +41,11 @@
 	else
 		icon_state = "[initial(icon_state)]"
 
+/obj/item/rogueweapon/shovel/examine(mob/user)
+	. = ..()
+	if(/datum/intent/irrigate in possible_item_intents)
+		. += span_notice("IRRIGATE intent digs a channel in bare dirt. A channel that reaches open water keeps the soil beside it watered. Fill one in with a shovel of dirt.")
+
 /datum/intent/mace/strike/shovel
 	hitsound = list('sound/combat/hits/blunt/shovel_hit.ogg', 'sound/combat/hits/blunt/shovel_hit2.ogg', 'sound/combat/hits/blunt/shovel_hit3.ogg')
 
@@ -63,7 +68,20 @@
 /obj/item/rogueweapon/shovel/attack_turf(turf/T, mob/living/user)
 	user.changeNext_move(user.used_intent.clickcd)
 
+	if(user.used_intent.type == /datum/intent/irrigate)
+		var/obj/structure/irrigation_channel/existing_channel = locate() in T
+		if(existing_channel)
+			existing_channel.attackby(src, user)
+			return
+		dig_irrigation_channel(T, user)
+		return
+
 	if(user.used_intent.type == /datum/intent/shovelscoop)
+		// Clicks can pass through the channel sprite to the turf
+		var/obj/structure/irrigation_channel/channel = locate() in T
+		if(channel)
+			channel.attackby(src, user)
+			return
 		if(istype(T, /turf/open/floor/rogue/dirt) || istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
 			var/turf/open/floor/rogue/dirt/D = T
 

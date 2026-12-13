@@ -271,6 +271,9 @@
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
 		if(istype(T, /turf/open/floor/rogue/dirt))
+			if(locate(/obj/structure/irrigation_channel) in T)
+				to_chat(user, span_warning("I can't till over an irrigation channel."))
+				return
 			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
 			if(do_after(user, get_hoe_tilling_time(user), target = src))
 				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
