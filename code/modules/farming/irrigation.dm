@@ -1,13 +1,13 @@
 // Irrigation channels, dug with a shovel. Channels connected to open water keep adjacent soil watered.
 
-// Returns TRUE if the turf is open water that can feed an irrigation channel
+/// Returns TRUE if the turf is open water that can feed an irrigation channel
 /proc/is_irrigation_source(turf/candidate)
 	if(!istype(candidate, /turf/open/water))
 		return FALSE
 	var/turf/open/water/water_turf = candidate
 	return ispath(water_turf.water_reagent, /datum/reagent/water)
 
-// Returns TRUE if a channel can be dug on this turf
+/// Returns TRUE if a channel can be dug on this turf
 /proc/can_dig_irrigation(turf/target_turf, mob/user)
 	if(!istype(target_turf, /turf/open/floor/rogue/dirt))
 		to_chat(user, span_warning("I can only dig a channel in bare dirt."))
@@ -28,10 +28,13 @@
 			return FALSE
 	return TRUE
 
-// A group of connected channels and the water turfs feeding them
+/// A group of connected channels and the water turfs feeding them
 /datum/irrigation_network
+	/// Every channel in this network
 	var/list/channels = list()
+	/// Water turfs touching the network, checked live for clean water
 	var/list/sources = list()
+	/// Whether the network had water at the last check
 	var/wet = FALSE
 
 /datum/irrigation_network/Destroy()
@@ -39,7 +42,7 @@
 	sources = null
 	return ..()
 
-// Checks the sources live, since water can be drained or turned to blood
+/// Checks the sources live, since water can be drained or turned to blood
 /datum/irrigation_network/proc/check_wet()
 	var/now_wet = FALSE
 	for(var/turf/source as anything in sources)
@@ -52,6 +55,7 @@
 			channel.update_icon()
 	return wet
 
+/// Returns the color of the first valid source, used to tint the channel water
 /datum/irrigation_network/proc/get_water_color()
 	for(var/turf/source as anything in sources)
 		if(is_irrigation_source(source))
@@ -59,7 +63,7 @@
 			return water_turf.water_color
 	return null
 
-// Flood fills from a channel, assigns every connected channel to a fresh network
+/// Flood fills from a channel, assigns every connected channel to a fresh network
 /proc/rebuild_irrigation_network(obj/structure/irrigation_channel/start)
 	if(QDELETED(start))
 		return null
@@ -103,8 +107,9 @@
 	climbable = FALSE
 	layer = ABOVE_OPEN_TURF_LAYER
 	resistance_flags = INDESTRUCTIBLE
-	// Bitflag of cardinal directions this channel connects toward
+	/// Bitflag of cardinal directions this channel connects toward
 	var/connected_dirs = NONE
+	/// The network this channel belongs to
 	var/datum/irrigation_network/network
 
 /obj/structure/irrigation_channel/Initialize(mapload)
@@ -135,6 +140,7 @@
 	if(old_network && !QDELETED(old_network) && !length(old_network.channels))
 		qdel(old_network)
 
+/// Recalculates which directions connect to channels or water, then updates the sprite
 /obj/structure/irrigation_channel/proc/update_connections()
 	connected_dirs = NONE
 	for(var/direction in GLOB.cardinals)
@@ -165,6 +171,7 @@
 		water_overlay.color = water_color
 	add_overlay(water_overlay)
 
+/// Returns TRUE if this channel's network currently has water
 /obj/structure/irrigation_channel/proc/is_wet()
 	return network?.check_wet()
 
@@ -207,6 +214,7 @@
 	misscost = 0
 	no_attack = TRUE
 
+/// Digs an irrigation channel on the target turf after a short delay
 /obj/item/rogueweapon/shovel/proc/dig_irrigation_channel(turf/target_turf, mob/living/user)
 	if(heldclod)
 		to_chat(user, span_warning("I need to empty my shovel first."))

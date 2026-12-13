@@ -52,7 +52,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 	for(var/obj/structure/irrigation_channel/channel in loc)
 		qdel(channel)
 
-// Returns TRUE if a wet irrigation channel is next to this soil
+/// Returns TRUE if a wet irrigation channel is next to this soil
 /obj/structure/soil/proc/is_irrigated()
 	var/turf/soil_turf = get_turf(src)
 	if(!soil_turf)

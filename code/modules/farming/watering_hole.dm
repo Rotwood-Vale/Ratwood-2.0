@@ -1,14 +1,17 @@
 // Watering holes: a dug pit filled with a bucket of clean water. Meant for irrigation
 
+/// Units of clean water needed to fill or top up a watering hole
 #define WATERING_HOLE_WATER_NEEDED 100
+/// How long each fill or top up keeps the watering hole wet
 #define WATERING_HOLE_DURATION 30 MINUTES
+/// The most time a watering hole can have left before it dries
 #define WATERING_HOLE_MAX_DURATION 60 MINUTES
 
-// Returns TRUE if the bucket has enough clean water to fill or top up a watering hole
+/// Returns TRUE if the bucket has enough clean water to fill or top up a watering hole
 /proc/has_watering_hole_water(obj/item/reagent_containers/glass/bucket/bucket)
 	return bucket.reagents?.get_reagent_amount(/datum/reagent/water) >= WATERING_HOLE_WATER_NEEDED
 
-// Rebuilds irrigation next to a turf whose water changed
+/// Rebuilds irrigation next to a turf whose water changed
 /proc/refresh_irrigation_near(turf/center)
 	var/list/rebuilt_networks = list()
 	for(var/direction in GLOB.cardinals)
@@ -20,7 +23,7 @@
 			continue
 		rebuilt_networks += rebuild_irrigation_network(channel)
 
-// Called by timer; skips if the turf changed or was topped up since
+/// Called by timer; skips if the turf changed or was topped up since
 /proc/check_watering_hole_dry(turf/open/water/watering_hole/hole)
 	if(!istype(hole))
 		return
@@ -28,6 +31,7 @@
 		return
 	hole.dry_up()
 
+/// Fills a full pit with a bucket of clean water, turning it into a watering hole. Returns TRUE if the click was handled.
 /obj/structure/closet/dirthole/proc/try_flood(obj/item/reagent_containers/glass/bucket/bucket, mob/user)
 	if(!bucket.reagents?.get_reagent_amount(/datum/reagent/water))
 		return FALSE
@@ -61,6 +65,7 @@
 	slowdown = 3
 	water_color = "#367e94"
 	water_reagent = /datum/reagent/water
+	/// The world.time when this watering hole dries back into a pit
 	var/dry_at = 0
 
 /turf/open/water/watering_hole/Initialize(mapload)
@@ -69,9 +74,11 @@
 	schedule_drying()
 	refresh_irrigation_near(src)
 
+/// Starts a timer that checks whether the watering hole should dry up
 /turf/open/water/watering_hole/proc/schedule_drying()
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(check_watering_hole_dry), src), max(dry_at - world.time, 1))
 
+/// Turns the watering hole back into an open pit and updates nearby irrigation
 /turf/open/water/watering_hole/proc/dry_up()
 	visible_message(span_notice("[src] dries up."))
 	var/turf/open/floor/rogue/dirt/dried_turf = ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
