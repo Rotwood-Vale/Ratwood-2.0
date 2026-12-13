@@ -152,6 +152,9 @@
 		. += "[key_name(M)] ([M.stat == DEAD ? "DEAD" : "ALIVE"])"
 
 /obj/structure/closet/dirthole/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/reagent_containers/glass/bucket) && user.used_intent.type == INTENT_SPLASH)
+		if(try_flood(attacking_item, user))
+			return TRUE
 	if(!istype(attacking_item, /obj/item/rogueweapon/shovel))
 		return ..()
 	var/obj/item/rogueweapon/shovel/attacking_shovel = attacking_item

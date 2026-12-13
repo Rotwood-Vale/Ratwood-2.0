@@ -44,7 +44,7 @@
 /obj/item/rogueweapon/shovel/examine(mob/user)
 	. = ..()
 	if(/datum/intent/irrigate in possible_item_intents)
-		. += span_notice("IRRIGATE intent digs a channel in bare dirt. A channel that reaches open water keeps the soil beside it watered. Fill one in with a shovel of dirt.")
+		. += span_notice("HOE intent digs an irrigation channel in bare dirt. A channel that reaches open water keeps the soil beside it watered. Fill one in with a shovel of dirt.")
 
 /datum/intent/mace/strike/shovel
 	hitsound = list('sound/combat/hits/blunt/shovel_hit.ogg', 'sound/combat/hits/blunt/shovel_hit2.ogg', 'sound/combat/hits/blunt/shovel_hit3.ogg')

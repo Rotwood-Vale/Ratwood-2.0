@@ -2023,6 +2023,7 @@
 #include "code\modules\farming\soil.dm"
 #include "code\modules\farming\tools.dm"
 #include "code\modules\farming\trash.dm"
+#include "code\modules\farming\watering_hole.dm"
 #include "code\modules\farming\wild_plant.dm"
 #include "code\modules\flufftext\Dreaming.dm"
 #include "code\modules\flufftext\Hallucination.dm"

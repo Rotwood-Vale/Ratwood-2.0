@@ -198,7 +198,7 @@
 	return TRUE
 
 /datum/intent/irrigate
-	name = "irrigate"
+	name = "hoe"
 	desc = "Dig an irrigation channel in bare dirt. Channels that reach open water keep nearby soil watered."
 	icon_state = "inhoe"
 	chargetime = 0
