@@ -25,7 +25,7 @@
 	..()
 	H.adjust_blindness(-3)
 	var/list/possible_classes = list()
-	for(var/datum/advclass/CHECKS in SSrole_class_handler.sorted_class_categories[CTAG_LICKER_WRETCH])
+	for(var/datum/advclass/CHECKS in SSrole_class_handler.sorted_class_categories[CTAG_LICKER_WRETCH]) // this will serve as a buff for VL by proxy, I'm aware. its ok. we'll be safe
 		possible_classes += CHECKS
 
 	var/datum/advclass/C = input(H.client, "What is my class?", "Adventure") as null|anything in possible_classes
