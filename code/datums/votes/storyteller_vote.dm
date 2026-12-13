@@ -51,13 +51,13 @@
 	to_chat(voter, span_warning("Only readied players can vote for the gamemode. Ready up first."))
 	return FALSE
 
-// Whether this ckey belongs to a lobby player who is readied to play.
+/// Whether this ckey belongs to a lobby player who is readied to play.
 /datum/vote/gamemode/proc/is_ckey_readied(ckey)
 	var/client/voter_client = GLOB.directory[ckey]
 	var/mob/dead/new_player/lobby_player = voter_client?.mob
 	return istype(lobby_player) && lobby_player.ready == PLAYER_READY_TO_PLAY
 
-// Removes the vote of anyone who has unreadied, observed or disconnected.
+/// Removes the vote of anyone who has unreadied, observed or disconnected.
 /datum/vote/gamemode/proc/purge_unready_votes()
 	for(var/ckey in choices_by_ckey.Copy())
 		if(is_ckey_readied(ckey))
@@ -74,10 +74,11 @@
 /datum/vote/gamemode/on_tick()
 	purge_unready_votes()
 
-// Votes for an option after weariness is applied.
+/// Votes for an option after weariness is applied.
 /datum/vote/gamemode/proc/weighted_votes(option)
 	return choices[option] * SSgamemode.gamemode_vote_weight(option)
 
+/// Weighted vote totals per pool.
 /datum/vote/gamemode/proc/weighted_pool_totals()
 	var/list/pool_totals = list()
 	for(var/option in choices)

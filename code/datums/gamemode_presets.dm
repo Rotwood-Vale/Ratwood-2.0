@@ -5,46 +5,46 @@
 // The budget is split between the jobs in soft_caps proportionally to each job's cap, and is
 // recalculated from the living garrison every GAMEMODE_SOFT_ANTAG_UPDATE_INTERVAL during the round.
 /datum/gamemode_preset
-	// Name shown in the vote. Must be unique.
+	/// Name shown in the vote. Must be unique.
 	var/name
-	// One line shown to players when voting and when the preset wins.
+	/// One line shown to players when voting and when the preset wins.
 	var/vote_desc
-	// Which vote pool this preset belongs to (GAMEMODE_POOL_*).
+	/// Which vote pool this preset belongs to (GAMEMODE_POOL_*).
 	var/pool
-	// Whether players can vote for this preset.
+	/// Whether players can vote for this preset.
 	var/votable = TRUE
 
-	// Flat soft antag slots before counting fighters.
+	/// Flat soft antag slots before counting fighters.
 	var/soft_base = 0
-	// Soft antag slots granted per garrison or holy warrior in the round.
+	/// Soft antag slots granted per point of effective fighter power.
 	var/soft_per_combatant = 0
-	// Hard ceiling on the combined soft antag budget.
+	/// Hard ceiling on the combined soft antag budget.
 	var/soft_total_cap = 0
-	// Job title -> most slots that job may get from the budget. Jobs not listed get 0.
+	/// Job title -> most slots that job may get from the budget. Jobs not listed get 0.
 	var/list/soft_caps = list()
 
-	// Whether one hard antagonist is guaranteed at roundstart (needs GAMEMODE_HARD_ANTAG_MIN_POP).
+	/// Whether one hard antagonist is guaranteed at roundstart (needs GAMEMODE_HARD_ANTAG_MIN_POP).
 	var/guaranteed_hard = FALSE
-	// Hard antagonist event type -> weight, one is picked when guaranteed_hard is set.
+	/// Hard antagonist event type -> weight, one is picked when guaranteed_hard is set.
 	var/list/hard_events = list()
-	// Event type -> percent chance to also run at roundstart.
+	/// Event type -> percent chance to also run at roundstart.
 	var/list/bonus_events = list()
-	// Greater villain event type -> percent chance to run at roundstart. Needs GAMEMODE_HARD_ANTAG_MIN_POP.
-	// For presets without a guaranteed greater villain that should still sometimes get one.
+	/// Greater villain event type -> percent chance to run at roundstart. Needs GAMEMODE_HARD_ANTAG_MIN_POP.
+	/// For presets without a guaranteed greater villain that should still sometimes get one.
 	var/list/greater_bonus_events = list()
 
-	// Percent chance of a second, different greater villain from hard_events. Needs GAMEMODE_HARD_ANTAG_MIN_POP.
+	/// Percent chance of a second, different greater villain from hard_events. Needs GAMEMODE_HARD_ANTAG_MIN_POP.
 	var/extra_hard_chance = 0
 
-	// Extra adventurer slots opened by this preset.
+	/// Extra adventurer slots opened by this preset.
 	var/adventurer_bonus = 0
-	// Stops the storyteller from injecting antagonists mid-round.
+	/// Stops the storyteller from injecting antagonists mid-round.
 	var/block_midround_antags = FALSE
-	// Presets in the same repeat group are left off the next vote if that group won the last two rounds.
+	/// Presets in the same repeat group are left off the next vote if that group won the last two rounds.
 	var/repeat_group
 
-// Called once when the preset is locked in at roundstart, before villain slots are applied.
-// Returns text describing anything rolled, for the staff report, or null.
+/// Called once when the preset is locked in at roundstart, before villain slots are applied.
+/// Returns text describing anything rolled, for the staff report, or null.
 /datum/gamemode_preset/proc/on_lock()
 	return null
 

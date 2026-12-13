@@ -266,7 +266,7 @@ SUBSYSTEM_DEF(gamemode)
 			sch_event.alerted_admins = TRUE
 			message_admins("Scheduled Event: [sch_event.event] will run in [(sch_event.start_time - world.time) / 10] seconds. (<a href='byond://?src=[REF(sch_event)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(sch_event)];action=refund'>REFUND</a>)")
 
-	if(gamemode_preset && SSticker.HasRoundStarted() && next_soft_antag_update <= world.time)
+	if(gamemode_preset && SSticker.HasRoundStarted() && COOLDOWN_FINISHED(src, soft_antag_update_cooldown))
 		update_soft_antag_slots()
 
 	if(!halted_storyteller && next_storyteller_process <= world.time && current_storyteller)

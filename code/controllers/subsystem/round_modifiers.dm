@@ -10,33 +10,33 @@
 
 	var/budget = rand(0, 2)
 	var/list/pool = list()
-	for(var/T in subtypesof(/datum/round_modifier))
-		var/datum/round_modifier/M = new T
-		pool[M] = M.weight
+	for(var/modifier_type in subtypesof(/datum/round_modifier))
+		var/datum/round_modifier/modifier = new modifier_type
+		pool[modifier] = modifier.weight
 
 	while(budget > 0 && length(pool))
-		var/datum/round_modifier/M = pickweight(pool)
-		pool -= M
-		if(M.cost > budget)
+		var/datum/round_modifier/modifier = pickweight(pool)
+		pool -= modifier
+		if(modifier.cost > budget)
 			continue
 		var/blocked = FALSE
 		for(var/datum/round_modifier/other in active_modifiers)
-			if((other.type in M.incompatible) || (M.type in other.incompatible))
+			if((other.type in modifier.incompatible) || (modifier.type in other.incompatible))
 				blocked = TRUE
 				break
 		if(blocked)
 			continue
-		budget -= M.cost
-		active_modifiers += M
+		budget -= modifier.cost
+		active_modifiers += modifier
 
 	var/datum/forecast/forecast = SSParticleWeather?.selected_forecast
-	for(var/datum/round_modifier/M in active_modifiers)
-		if(forecast && length(M.weather_weights))
+	for(var/datum/round_modifier/modifier in active_modifiers)
+		if(forecast && length(modifier.weather_weights))
 			for(var/list/weather_list in list(forecast.day_weather, forecast.dawn_weather, forecast.dusk_weather, forecast.night_weather))
-				for(var/weather_type in M.weather_weights)
+				for(var/weather_type in modifier.weather_weights)
 					if(weather_type in weather_list)
-						weather_list[weather_type] = round(weather_list[weather_type] * M.weather_weights[weather_type])
+						weather_list[weather_type] = round(weather_list[weather_type] * modifier.weather_weights[weather_type])
 
-	for(var/datum/round_modifier/M in active_modifiers)
-		if(!M.hidden)
-			to_chat(world, span_notice("<b>[M.name]</b> - [M.desc]"))
+	for(var/datum/round_modifier/modifier in active_modifiers)
+		if(!modifier.hidden)
+			to_chat(world, span_notice("<b>[modifier.name]</b> - [modifier.desc]"))
