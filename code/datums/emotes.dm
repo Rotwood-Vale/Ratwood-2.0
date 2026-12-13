@@ -119,24 +119,31 @@
 		var/mob/living/L = user
 		pitch = L.get_emote_pitch()
 
-	var/sound/tmp_sound = get_sound(user)
-	if(!istype(tmp_sound))
-		tmp_sound = sound(get_sfx(tmp_sound))
-	tmp_sound.frequency = pitch
-	if(tmp_sound && tmp_sound.file && (!only_forced_audio || !intentional))
-		// Specifying what bodyparts are needed to run an emote is a desireable replacement.
-		// Band-aid so emotes with sound aren't misplaced. You can still point with your head, for example.
-		var/soundfile = tmp_sound.file
-		if(dullahan && dullahan.headless)
-			if(findtext("[soundfile]", @"sound/vo"))
-				emotelocation = dullahan.my_head
-			else// if(!vision.viewing_head)
-				emotelocation = user
+		var/sound/tmp_sound = get_sound(user)
+		if(!istype(tmp_sound))
+			tmp_sound = sound(get_sfx(tmp_sound))
+		if(tmp_sound)
+			tmp_sound.frequency = pitch
 
-		// An explicit travel class supplies both barrier handling and the floor cap
-		var/sound_travel = isnull(travel) ? snd_travel : travel
-		var/floor_volume = isnull(travel) ? (cross_z_audible ? null : SOUND_FLOOR_NEVER) : SOUND_TRAVEL_FLOOR(travel)
-		playsound(emotelocation, tmp_sound, snd_vol, FALSE, snd_range, soundping = soundping, anthro_noise = anthro_noise, travel = sound_travel, floor_volume = floor_volume, erp = erp)
+		var/suppress_vocalization = FALSE
+		if(!intentional && human && HAS_TRAIT(human, TRAIT_NUMBED_VOCALIZATION))
+			if(key in list("pain", "painmoan", "groin", "sexmoanlight", "sexmoanhvy"))
+				suppress_vocalization = TRUE
+
+		if(!suppress_vocalization && tmp_sound && tmp_sound.file && (!only_forced_audio || !intentional))
+			// Specifying what bodyparts are needed to run an emote is a desireable replacement.
+			// Band-aid so emotes with sound aren't misplaced. You can still point with your head, for example.
+			var/soundfile = tmp_sound.file
+			if(dullahan && dullahan.headless)
+				if(findtext("[soundfile]", @"sound/vo"))
+					emotelocation = dullahan.my_head
+				else// if(!vision.viewing_head)
+					emotelocation = user
+
+			// An explicit travel class supplies both barrier handling and the floor cap
+			var/sound_travel = isnull(travel) ? snd_travel : travel
+			var/floor_volume = isnull(travel) ? (cross_z_audible ? null : SOUND_FLOOR_NEVER) : SOUND_TRAVEL_FLOOR(travel)
+			playsound(emotelocation, tmp_sound, snd_vol, FALSE, snd_range, soundping = soundping, anthro_noise = anthro_noise, travel = sound_travel, floor_volume = floor_volume, erp = erp)
 	if(!nomsg)
 		user.log_message(msg, LOG_EMOTE)
 		var/pre_color_msg = msg
