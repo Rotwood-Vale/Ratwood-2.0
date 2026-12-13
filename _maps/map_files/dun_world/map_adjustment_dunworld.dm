@@ -37,10 +37,10 @@
 		/datum/job/roguetown/slaver = 1,
 		/datum/job/roguetown/rockhillslave = 4,
 		/datum/job/roguetown/adventurer/courtslave = 2,
-		/datum/job/roguetown/goblin/bog = 0,
-		/datum/job/roguetown/greater_skeleton/bog = 0,
+		/datum/job/roguetown/bog_goblin = 0,
+		/datum/job/roguetown/bog_skeleton = 0,
 	)
-	
+
 	title_adjust = list(
 		/datum/job/roguetown/lord = list(display_title = "Duke", f_title = "Duchess"),
 	)
