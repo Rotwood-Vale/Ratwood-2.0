@@ -700,7 +700,7 @@
 	name = "Oneiric Sanctuary"
 	desc = "Invoke the right of sanctuary, bargained for with a great Leviathan. Draws both you and a grabbed, consenting target into a reasonably safe portion of the the Divine Dream for a private meeting."
 
-	invocations = list(",qO Leviathan, I invoke the right of sanctuary!") // this technically breaks the 'no invocations in other languages' rule but it is very obvious what's happened. nothing else in the game looks like someone getting abyssordreamed; also it's not a combat miracle
+	invocations = list("O Leviathan, I invoke the right of sanctuary!") // this technically breaks the 'no invocations in other languages' rule but it is very obvious what's happened. nothing else in the game looks like someone getting abyssordreamed; also it's not a combat miracle
 	invocation_type = INVOCATION_SHOUT
 
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
