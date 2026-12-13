@@ -12,25 +12,41 @@
 /datum/usurpation_rite
 	var/name = "Usurpation Rite"
 	var/desc = "A rite to claim the throne."
+	/// Fallback rite menu text. Rites override get_explanation() instead.
 	var/explanation = "A rite of succession."
+	/// Current RITE_STAGE_* of this rite.
 	var/stage = RITE_STAGE_INACTIVE
+	/// The claimant who started the rite.
 	var/mob/living/carbon/human/invoker
+	/// The throne this rite is held at.
 	var/obj/structure/roguethrone/throne
+	/// Assoc list of everyone who has assented, supporter = TRUE.
 	var/list/assenters
+	/// Timer for the current phase: the gathering timeout, or the contest's completion.
 	var/phase_timer_id
-	var/started_at = 0
+	/// Ruler title if the rite succeeds.
 	var/new_ruler_title = "Grand Duke"
+	/// Feminine ruler title if the rite succeeds.
 	var/new_ruler_title_f = "Grand Duchess"
+	/// Formal realm type if the rite succeeds, such as "Grand Duchy".
 	var/new_realm_type = "Grand Duchy"
+	/// Short realm type for casual references, such as "Duchy".
 	var/new_realm_type_short = "Duchy"
+	/// Whoever is seated on the throne contesting the rite with 'stop ascent'.
 	var/mob/living/carbon/human/contester
+	/// Timer for the current counter-claim.
 	var/contester_timer_id
+	/// Contest time left. Saved while a counter-claim pauses the contest.
 	var/contest_time_remaining = 0
-	var/contest_started_at = 0
+	/// Counts down the contest. Restarted with the saved time when a counter-claim ends.
+	COOLDOWN_DECLARE(contest_cooldown)
 	/// Optional epilogue text shown at round end if this rite completed successfully.
 	var/roundend_epilogue
+	/// Sound played when the contest begins.
 	var/sound_contesting = 'sound/misc/usurpation/rite_contesting.ogg'
+	/// Sound played when the rite succeeds.
 	var/sound_victory = 'sound/misc/usurpation/rite_victory.ogg'
+	/// Sound played when the rite fails during the contest.
 	var/sound_failure = 'sound/misc/usurpation/rite_failure.ogg'
 
 /datum/usurpation_rite/New()
@@ -41,6 +57,7 @@
 	cleanup()
 	return ..()
 
+/// Whether the user may start this rite. Decides eligibility in the titan's menu, so it must not change rite state.
 /datum/usurpation_rite/proc/can_invoke(mob/living/carbon/human/user)
 	if(!istype(user))
 		return FALSE
@@ -50,29 +67,33 @@
 		return FALSE
 	return TRUE
 
+/// Starts the rite for the invoker. Called by the titan once a rite is chosen.
 /datum/usurpation_rite/proc/begin(mob/living/carbon/human/user)
 	invoker = user
 	throne = GLOB.king_throne
-	started_at = world.time
 	stage = RITE_STAGE_GATHERING
 	RegisterSignal(invoker, list(COMSIG_QDELETING, COMSIG_MOB_DEATH), PROC_REF(on_invoker_death))
 	on_begin()
 	start_gathering()
 
+/// Hook for setup when the rite begins, before gathering starts.
 /datum/usurpation_rite/proc/on_begin()
 	return
 
+/// Enters the gathering stage, where supporters speak their assent.
 /datum/usurpation_rite/proc/start_gathering()
 	stage = RITE_STAGE_GATHERING
 	on_gathering_started()
 
+/// Hook for the gathering stage. By default, starts the gathering timeout.
 /datum/usurpation_rite/proc/on_gathering_started()
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(on_gathering_timeout)), RITE_GATHERING_DURATION, TIMER_STOPPABLE)
 
+/// Called if not enough assent is gathered in time.
 /datum/usurpation_rite/proc/on_gathering_timeout()
 	fail("The nobles of the realm did not grant sufficient assent.")
 
-// Shared assent checks. Rites override can_assent() for who qualifies, and accept_assent() for the final step.
+/// Shared assent checks. Rites override can_assent() for who qualifies, and accept_assent() for the final step.
 /datum/usurpation_rite/proc/try_assent(mob/living/carbon/human/supporter)
 	if(stage != RITE_STAGE_GATHERING)
 		return FALSE
@@ -92,7 +113,7 @@
 		return FALSE
 	return accept_assent(supporter)
 
-// Who may assent. Tells the supporter why not, and returns FALSE, if they don't qualify.
+/// Whether the supporter may assent. Tells them why not if they can't. By default, only nobles who aren't outlaws or undead.
 /datum/usurpation_rite/proc/can_assent(mob/living/carbon/human/supporter)
 	if(!HAS_TRAIT(supporter, TRAIT_NOBLE))
 		to_chat(supporter, span_warning("Only those of noble blood may speak assent."))
@@ -105,24 +126,31 @@
 		return FALSE
 	return TRUE
 
-// Records a valid assent.
+/// Records a valid assent and checks whether the threshold is met.
 /datum/usurpation_rite/proc/accept_assent(mob/living/carbon/human/supporter)
 	assenters[supporter] = TRUE
 	on_assent_accepted(supporter)
 	check_assent_threshold()
 	return TRUE
 
-// Text for the rite menu. Rites override this so their numbers come from the defines.
+/// Rite menu text. Rites override this so the numbers in it come from the defines.
 /datum/usurpation_rite/proc/get_explanation()
 	return explanation
 
-// "N seconds" left in the contest, or "moments" once it runs out.
-/datum/usurpation_rite/proc/get_contest_time_left_text()
-	if(contest_time_remaining <= 0)
-		return "moments"
-	var/left = max(contest_time_remaining - (world.time - contest_started_at), 0)
-	return "[round(left / (1 SECONDS))] seconds"
+/// Contest time left in deciseconds. Frozen while a counter-claim pauses the contest.
+/datum/usurpation_rite/proc/get_contest_time_left()
+	if(contester)
+		return contest_time_remaining
+	return COOLDOWN_TIMELEFT(src, contest_cooldown)
 
+/// Contest time left as "N seconds", or "moments" once it runs out.
+/datum/usurpation_rite/proc/get_contest_time_left_text()
+	var/time_left = get_contest_time_left()
+	if(time_left <= 0)
+		return "moments"
+	return "[round(time_left / (1 SECONDS))] seconds"
+
+/// Hook for messages once an assent is recorded.
 /datum/usurpation_rite/proc/on_assent_accepted(mob/living/carbon/human/noble)
 	return
 
@@ -151,9 +179,11 @@
 	start_contesting()
 	return TRUE
 
+/// Starts the contest once enough assent has been gathered.
 /datum/usurpation_rite/proc/check_assent_threshold()
 	return
 
+/// Enters the contest stage. Fails the rite if the claimant is down or the throne is gone.
 /datum/usurpation_rite/proc/start_contesting()
 	if(!invoker || invoker.stat != CONSCIOUS)
 		fail("The claimant has fallen before the contest could begin.")
@@ -164,12 +194,14 @@
 	stage = RITE_STAGE_CONTESTING
 	deltimer(phase_timer_id)
 	contest_time_remaining = RITE_CONTEST_DURATION
-	contest_started_at = world.time
+	COOLDOWN_START(src, contest_cooldown, RITE_CONTEST_DURATION)
 	on_contesting_started()
 
+/// Hook for the contest stage. By default, starts the completion timer.
 /datum/usurpation_rite/proc/on_contesting_started()
 	phase_timer_id = addtimer(CALLBACK(src, PROC_REF(complete)), RITE_CONTEST_DURATION, TIMER_STOPPABLE)
 
+/// Called when the contest ends. Succeeds if the claimant is alive, conscious and near the throne.
 /datum/usurpation_rite/proc/complete()
 	if(!invoker)
 		fail("The claimant has vanished.")
@@ -187,6 +219,7 @@
 	on_complete()
 	cleanup()
 
+/// Sets the round end epilogue and hands over power. Rites add their victory announcement.
 /datum/usurpation_rite/proc/on_complete()
 	if(roundend_epilogue)
 		SSticker.roundend_epilogue = roundend_epilogue
@@ -237,13 +270,16 @@
 	// Imitate the text whenever a new Duke joins the game
 	to_chat(world, "<b><span class='notice'><span class='big'>[invoker.real_name] is [SSticker.rulertype] of [realm].</span></span></b>")
 
+/// Ends the rite in failure with the given reason.
 /datum/usurpation_rite/proc/fail(reason)
 	on_fail(reason)
 	cleanup()
 
+/// Hook for failure messages and announcements.
 /datum/usurpation_rite/proc/on_fail(reason)
 	return
 
+/// Clears timers, signals and references, and frees the throne for a new rite.
 /datum/usurpation_rite/proc/cleanup()
 	cancel_counter_claim()
 	if(phase_timer_id)
@@ -257,10 +293,12 @@
 	invoker = null
 	assenters = null
 
+/// Fails the rite if the claimant dies or is deleted.
 /datum/usurpation_rite/proc/on_invoker_death(datum/source)
 	SIGNAL_HANDLER
 	fail("The claimant has fallen.")
 
+/// Hook for when the claimant leaves the throne during gathering. Does nothing by default.
 /datum/usurpation_rite/proc/on_invoker_unseated()
 	return
 
@@ -275,7 +313,7 @@
 	if(contester)
 		to_chat(claimant, span_warning("Someone is already contesting from the throne."))
 		return FALSE
-	contest_time_remaining -= (world.time - contest_started_at)
+	contest_time_remaining = COOLDOWN_TIMELEFT(src, contest_cooldown)
 	if(contest_time_remaining <= 0)
 		return FALSE
 	deltimer(phase_timer_id)
@@ -285,12 +323,14 @@
 	on_counter_claim_started(claimant)
 	return TRUE
 
+/// Hook for messages when someone starts a counter-claim.
 /datum/usurpation_rite/proc/on_counter_claim_started(mob/living/carbon/human/claimant)
 	claimant.visible_message( \
 		span_warning("[claimant.real_name] has taken the throne and declared 'Stop Ascent!' The rite is being contested!"), \
 		span_notice("You have taken the throne. Hold it for [RITE_COUNTER_CLAIM_DURATION / (1 MINUTES)] minute(s) to halt the succession. The rite's timer has been paused."))
 	to_chat(invoker, span_danger("[claimant.real_name] has taken the throne and is attempting to stop the rite! Remove them!"))
 
+/// Ends an active counter-claim and resumes the contest timer.
 /datum/usurpation_rite/proc/cancel_counter_claim()
 	if(!contester)
 		return
@@ -301,22 +341,26 @@
 	contester = null
 	on_counter_claim_cancelled(old_contester)
 	if(stage == RITE_STAGE_CONTESTING && contest_time_remaining > 0)
-		contest_started_at = world.time
+		COOLDOWN_START(src, contest_cooldown, contest_time_remaining)
 		phase_timer_id = addtimer(CALLBACK(src, PROC_REF(complete)), contest_time_remaining, TIMER_STOPPABLE)
 
+/// Hook for messages when a counter-claim ends early.
 /datum/usurpation_rite/proc/on_counter_claim_cancelled(mob/living/carbon/human/claimant)
 	to_chat(claimant, span_warning("You have left the throne. Your attempt to stop the rite has failed."))
 	to_chat(invoker, span_notice("The contester has left the throne."))
 
+/// Fails the rite once a counter-claim is held for its full duration.
 /datum/usurpation_rite/proc/on_counter_claim_complete()
 	var/contester_name = contester?.real_name || "another"
 	contester_timer_id = null
 	contester = null
 	fail("The throne has been reclaimed by [contester_name].")
 
+/// Status line shown when examining the throne. Null for none.
 /datum/usurpation_rite/proc/get_status_text()
 	return null
 
+/// Line the throne speaks every RITE_ANNOUNCEMENT_INTERVAL. Null for none.
 /datum/usurpation_rite/proc/get_periodic_announcement()
 	return null
 

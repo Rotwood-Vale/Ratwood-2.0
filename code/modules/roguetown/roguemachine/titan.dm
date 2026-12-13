@@ -24,7 +24,9 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	max_integrity = 0
 	anchored = TRUE
 	var/mode = 0
+	/// Rite menu entries for the open rite selection UI.
 	var/list/rite_selection_data
+	/// The user the rite selection UI was opened for.
 	var/mob/living/carbon/human/rite_selector
 
 /obj/structure/roguemachine/titan/obj_break(damage_flag)
@@ -434,6 +436,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	SSticker.regentmob = H
 	SSticker.regentday = GLOB.dayspassed
 
+/// Handles 'I ascend'. Checks the throne can be claimed, then opens the rite menu.
 /obj/structure/roguemachine/titan/proc/start_ascension(mob/living/carbon/human/user)
 	var/obj/structure/roguethrone/throne = GLOB.king_throne
 	if(!throne)
@@ -506,6 +509,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	rite_selector = user
 	ui_interact(user)
 
+/// Starts the chosen rite, after checking nothing changed while the menu was open.
 /obj/structure/roguemachine/titan/proc/on_rite_chosen(mob/living/carbon/human/user, rite_type_path)
 	rite_selection_data = null
 	rite_selector = null

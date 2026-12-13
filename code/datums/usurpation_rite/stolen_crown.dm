@@ -41,6 +41,7 @@
 		RegisterSignal(watched_crown, COMSIG_MOVABLE_MOVED, PROC_REF(on_crown_moved))
 		RegisterSignal(watched_crown, COMSIG_QDELETING, PROC_REF(on_crown_deleted))
 
+/// Stops watching the crown for movement and deletion.
 /datum/usurpation_rite/stolen_crown/proc/stop_watching_crown()
 	if(watched_crown)
 		UnregisterSignal(watched_crown, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
@@ -56,6 +57,7 @@
 	crown_lost = TRUE
 	INVOKE_ASYNC(src, PROC_REF(fail), "The stolen crown has left [invoker?.real_name || "the thief"]'s grasp.")
 
+/// Fails the rite if the watched crown is deleted, such as by being summoned away.
 /datum/usurpation_rite/stolen_crown/proc/on_crown_deleted(datum/source)
 	SIGNAL_HANDLER
 	watched_crown = null
@@ -190,6 +192,7 @@
 			return "The free men have spoken. [invoker?.real_name] will ascend in [remaining]. Take back the crown or destroy this claim!"
 	return null
 
+/// TRUE if the user is a bandit, by job or antagonist datum.
 /datum/usurpation_rite/stolen_crown/proc/is_bandit(mob/living/carbon/human/user)
 	if(user.job == "Bandit")
 		return TRUE

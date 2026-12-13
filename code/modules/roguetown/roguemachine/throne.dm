@@ -15,7 +15,8 @@ GLOBAL_VAR(king_throne)
 	var/notified_rebel_able = FALSE
 	/// The currently active usurpation rite, if any
 	var/datum/usurpation_rite/active_rite
-	var/last_rite_announcement = 0
+	/// Time between periodic rite announcements.
+	COOLDOWN_DECLARE(rite_announcement_cooldown)
 
 /obj/structure/roguethrone/post_buckle_mob(mob/living/M)
 	..()
@@ -84,15 +85,16 @@ GLOBAL_VAR(king_throne)
 		notified_rebel_able = TRUE
 		to_chat(user, span_notice("That's it - time to announce our victory!"))
 
+/// Speaks the active rite's periodic announcement, at most every RITE_ANNOUNCEMENT_INTERVAL.
 /obj/structure/roguethrone/proc/process_rite_announcements()
 	if(!active_rite || active_rite.stage < RITE_STAGE_GATHERING)
 		return
-	if(world.time < last_rite_announcement + RITE_ANNOUNCEMENT_INTERVAL)
+	if(!COOLDOWN_FINISHED(src, rite_announcement_cooldown))
 		return
 	var/announcement = active_rite.get_periodic_announcement()
 	if(!announcement)
 		return
-	last_rite_announcement = world.time
+	COOLDOWN_START(src, rite_announcement_cooldown, RITE_ANNOUNCEMENT_INTERVAL)
 	say(announcement)
 
 /obj/structure/roguethrone/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode, original_message)
@@ -102,16 +104,16 @@ GLOBAL_VAR(king_throne)
 		return
 	if(!active_rite)
 		return
-	var/mob/living/carbon/human/H = speaker
+	var/mob/living/carbon/human/speaker_human = speaker
 	if(active_rite.stage == RITE_STAGE_GATHERING && findtext(raw_message, "i assent"))
-		active_rite.try_assent(H)
+		active_rite.try_assent(speaker_human)
 	else if(active_rite.stage <= RITE_STAGE_GATHERING && findtext(raw_message, "i abdicate"))
-		active_rite.try_abdication(H)
+		active_rite.try_abdication(speaker_human)
 	else if(active_rite.stage == RITE_STAGE_CONTESTING && findtext(raw_message, "stop ascent"))
-		if(!(H in buckled_mobs))
-			to_chat(H, span_warning("You must be seated on the throne to halt the succession."))
+		if(!(speaker_human in buckled_mobs))
+			to_chat(speaker_human, span_warning("You must be seated on the throne to halt the succession."))
 			return
-		active_rite.start_counter_claim(H)
+		active_rite.start_counter_claim(speaker_human)
 
 /obj/structure/roguethrone/examine(mob/user)
 	. = ..()
@@ -124,8 +126,7 @@ GLOBAL_VAR(king_throne)
 			if(RITE_STAGE_GATHERING)
 				. += span_warning("A claim is being made upon the throne. Say 'I assent' near the throne to support it, or act to stop [active_rite.invoker?.real_name].")
 			if(RITE_STAGE_CONTESTING)
-				var/elapsed = world.time - active_rite.contest_started_at
-				var/remaining = max(active_rite.contest_time_remaining - elapsed, 0)
+				var/remaining = active_rite.get_contest_time_left()
 				. += span_warning("[active_rite.invoker?.real_name] is claiming the throne! Sit on the throne and say 'stop ascent' to halt the succession. Alternatively, kill, knock them unconscious or remove them far away from the throne room by the end of the rite. [round(remaining / (1 SECONDS))] second(s) remain.")
 
 /obj/structure/roguethrone/get_mechanics_examine(mob/user)
