@@ -10,12 +10,6 @@
 	/// Slot of the bodypart feature
 	var/feature_slot
 
-/datum/bodypart_feature/proc/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return jointext(list(
-		accessory_type,
-		accessory_colors
-	), "-")
-
 /// Proc to customize the base icon of the organ.
 /datum/bodypart_feature/proc/bodypart_icon(mutable_appearance/standing)
 	return
@@ -68,33 +62,21 @@
 			continue
 		remove_bodypart_feature(existing_feature)
 	bodypart_features += feature
-	if(owner)
-		if(ishuman(owner))
-			var/mob/living/carbon/human/H = owner
-			H.icon_render_key = null
-		owner.queue_icon_update(PENDING_UPDATE_BODY)
+	set_render_dirty()
 	return TRUE
 
 /obj/item/bodypart/proc/remove_bodypart_feature(datum/bodypart_feature/feature)
 	if(!(feature in bodypart_features))
 		return
 	bodypart_features -= feature
-	if(owner)
-		if(ishuman(owner))
-			var/mob/living/carbon/human/H = owner
-			H.icon_render_key = null
-		owner.queue_icon_update(PENDING_UPDATE_BODY)
+	set_render_dirty()
 	return
 
 /obj/item/bodypart/proc/remove_all_bodypart_features()
 	if(!bodypart_features)
 		return
 	bodypart_features.Cut()
-	if(owner)
-		if(ishuman(owner))
-			var/mob/living/carbon/human/H = owner
-			H.icon_render_key = null
-		owner.queue_icon_update(PENDING_UPDATE_BODY)
+	set_render_dirty()
 
 /mob/living/carbon/proc/remove_all_bodypart_features()
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)

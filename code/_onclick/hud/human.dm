@@ -181,6 +181,12 @@
 	cdmid.screen_loc = "WEST-3:0,SOUTH+7"
 	static_inventory += cdmid
 
+	defdelay = new /atom/movable/screen/action_bar/defensedelay/defdelay()
+	defdelay.hud = src
+	defdelay.screen_loc = "WEST-1:-5,SOUTH+10:15"
+	static_inventory += defdelay
+
+
 	build_hand_slots()
 
 	inv_box = new /atom/movable/screen/inventory()
@@ -391,12 +397,12 @@
 	static_inventory += using
 	using.update_icon_state()
 
-	using = new /atom/movable/screen/eye_intent
-	using.icon = ui_style
-	using.icon_state = "eye"
-	using.screen_loc = rogueui_eye
-	using.hud = src
-	static_inventory += using
+	eye_intent = new /atom/movable/screen/eye_intent
+	eye_intent.icon = ui_style
+	eye_intent.screen_loc = rogueui_eye
+	eye_intent.hud = src
+	static_inventory += eye_intent
+	eye_intent.update_icon()
 
 	set_advclass()
 
@@ -417,6 +423,10 @@
 
 	energy = new /atom/movable/screen/energy()
 	infodisplay += energy
+
+	feint_bar = new /atom/movable/screen/feint()
+	infodisplay += feint_bar
+
 	for(var/atom/movable/screen/inventory/inv in (static_inventory + toggleable_inventory))
 		if(inv.slot_id)
 			inv.hud = src
@@ -769,7 +779,6 @@
 
 
 /mob/living/carbon/human/verb/toggle_hotkey_verbs()
-	set category = "OOC"
 	set name = "Toggle hotkey buttons"
 	set desc = ""
 	set hidden = 1

@@ -72,10 +72,10 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 		maxrhythms = bard_tier
 		if(!rhythm_tracker)
 			rhythm_tracker = new
-		H.verbs += list(/mob/living/carbon/human/proc/pickrhythms, /mob/living/carbon/human/proc/resetrhythms)
+		add_verb(H, list(/mob/living/carbon/human/proc/pickrhythms, /mob/living/carbon/human/proc/resetrhythms))
 	if(bard_tier >= BARD_T3 && !H.mind.has_spell(/obj/effect/proc_holder/spell/self/crescendo))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/crescendo)
-	H.verbs += list(/mob/living/carbon/human/proc/setaudience, /mob/living/carbon/human/proc/clearaudience, /mob/living/carbon/human/proc/checkaudience, /mob/living/carbon/human/proc/picksongs, /mob/living/carbon/human/proc/resetsongs)
+	add_verb(H, list(/mob/living/carbon/human/proc/setaudience, /mob/living/carbon/human/proc/clearaudience, /mob/living/carbon/human/proc/checkaudience, /mob/living/carbon/human/proc/picksongs, /mob/living/carbon/human/proc/resetsongs))
 
 /datum/inspiration/proc/toggle_audience_member(mob/living/carbon/human/target)
 	if(!holder || !target)
@@ -95,7 +95,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/setaudience()
 	set name = "Audience Choice"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!inspiration)
 		return FALSE
@@ -119,7 +119,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/clearaudience()
 	set name = "Clear Audience"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 	if(!inspiration)
 		return FALSE
 	if(src.has_status_effect(/datum/status_effect/buff/playing_music)) // cant clear while playing
@@ -131,7 +131,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/checkaudience()
 	set name = "Check Audience"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!inspiration)
 		return FALSE
@@ -154,7 +154,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 /mob/living/carbon/human/proc/picksongs()
 	set name = "Fill Songbook"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 
 	if(!mind)
@@ -189,12 +189,12 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 	mind.AddSpell(new_song)
 	inspiration.songsbought += 1
 	if(inspiration.songsbought >= inspiration.maxsongs)
-		verbs -= /mob/living/carbon/human/proc/picksongs
+		remove_verb(src, /mob/living/carbon/human/proc/picksongs)
 	inspiration.is_picking = FALSE
 
 /mob/living/carbon/human/proc/resetsongs()
 	set name = "Reset Songbook"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind || !inspiration)
 		return
@@ -218,12 +218,12 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 
 	inspiration.songsbought = 0
 	inspiration.next_song_reset = world.time + BARD_RESET_COOLDOWN
-	verbs |= list(/mob/living/carbon/human/proc/picksongs)
+	add_verb(src, list(/mob/living/carbon/human/proc/picksongs))
 	to_chat(src, span_notice("Memorized sheet music spils from my mind. I can choose my songs again."))
 
 /mob/living/carbon/human/proc/pickrhythms()
 	set name = "Choose Rhythms"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind)
 		return
@@ -232,7 +232,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 	if(inspiration.is_picking_rhythm)
 		return
 	if(inspiration.rhythmsbought >= inspiration.maxrhythms)
-		verbs -= /mob/living/carbon/human/proc/pickrhythms
+		remove_verb(src, /mob/living/carbon/human/proc/pickrhythms)
 		return
 	inspiration.is_picking_rhythm = TRUE
 
@@ -260,12 +260,12 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 	mind.AddSpell(new_rhythm)
 	inspiration.rhythmsbought += 1
 	if(inspiration.rhythmsbought >= inspiration.maxrhythms)
-		verbs -= /mob/living/carbon/human/proc/pickrhythms
+		remove_verb(src, /mob/living/carbon/human/proc/pickrhythms)
 	inspiration.is_picking_rhythm = FALSE
 
 /mob/living/carbon/human/proc/resetrhythms()
 	set name = "Reset Rhythms"
-	set category = "Inspiration"
+	set category = "RoleUnique.Inspiration"
 
 	if(!mind || !inspiration || inspiration.level < BARD_T2)
 		return
@@ -295,7 +295,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 		inspiration.rhythm_tracker.greater_stacks = 0
 		inspiration.rhythm_tracker.last_rhythm_type = 0
 	inspiration.next_rhythm_reset = world.time + BARD_RESET_COOLDOWN
-	verbs |= list(/mob/living/carbon/human/proc/pickrhythms)
+	add_verb(src, list(/mob/living/carbon/human/proc/pickrhythms))
 	to_chat(src, span_notice("The harmonies escape me. I can choose my rhythms again."))
 
 /mob/living/carbon/human/MiddleClickOn(atom/A, params)

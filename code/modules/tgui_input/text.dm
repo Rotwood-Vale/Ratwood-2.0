@@ -16,7 +16,7 @@
  * * timeout - The timeout of the textbox, after which the modal will close and qdel itself. Set to zero for no timeout.
  * * disable_paste - If TRUE, the TGUI textbox will suppress paste/drop input into the field.
  */
-/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE) // 130k limit due to chunking limit... if we need longer that needs fixing
+/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE, preview_leadin = null) // 130k limit due to chunking limit... if we need longer that needs fixing
 	if (!user)
 		user = usr
 	if (!istype(user))
@@ -42,7 +42,7 @@
 			else
 				return input(user, message, title, default) as text|null
 
-	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste)
+	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin)
 	text_input.ui_interact(user)
 	text_input.wait()
 	if (text_input)
@@ -80,10 +80,12 @@
 	var/bigmodal
 	/// Whether TGUI should suppress paste/drop input into the field.
 	var/disable_paste
+	/// Optional leading text shown as a live preview prefix ahead of whatever the user types (e.g. "They smell of"). Null disables the preview.
+	var/preview_leadin
 	/// The TGUI UI state that will be returned in ui_state(). Default: always_state
 	var/datum/ui_state/state
 
-/datum/tgui_input_text/New(mob/user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste)
+/datum/tgui_input_text/New(mob/user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin)
 	src.default = default
 	src.encode = encode
 	src.max_length = max_length
@@ -93,6 +95,7 @@
 	src.state = ui_state
 	src.bigmodal = bigmodal
 	src.disable_paste = disable_paste
+	src.preview_leadin = preview_leadin
 	if (timeout)
 		src.timeout = timeout
 		start_time = world.time
@@ -136,6 +139,7 @@
 	data["spellcheck"] = FALSE // user.read_preference(/datum/preference/toggle/tgui_use_spellcheck)
 	data["bigmodal"] = bigmodal
 	data["disable_paste"] = disable_paste
+	data["preview_leadin"] = preview_leadin
 	return data
 
 /datum/tgui_input_text/ui_data(mob/user)
@@ -151,9 +155,9 @@
 	switch(action)
 		if("submit")
 			if(max_length)
-				if(length(params["entry"]) > max_length)
+				if(length_char(params["entry"]) > max_length)
 					CRASH("[ui.user] typed a text string longer than the max length")
-				if(encode && (length(html_encode(params["entry"])) > max_length))
+				if(encode && (length_char(html_encode(params["entry"])) > max_length))
 					to_chat(ui.user, span_notice("Your message was clipped due to special character usage."))
 			set_entry(params["entry"])
 			closed = TRUE
@@ -173,4 +177,4 @@
 /datum/tgui_input_text/proc/set_entry(entry)
 	if(!isnull(entry))
 		var/converted_entry = encode ? html_encode(entry) : entry
-		src.entry = trim(converted_entry, PREVENT_CHARACTER_TRIM_LOSS(max_length))
+		src.entry = max_length ? trim(converted_entry, PREVENT_CHARACTER_TRIM_LOSS(max_length)) : converted_entry

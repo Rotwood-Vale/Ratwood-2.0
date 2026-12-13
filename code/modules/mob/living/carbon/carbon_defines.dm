@@ -67,10 +67,8 @@
 	//Gets filled up in create_bodyparts()
 	var/list/bodyparts = list(/obj/item/bodypart/chest, /obj/item/bodypart/head, /obj/item/bodypart/l_arm, /obj/item/bodypart/r_arm, /obj/item/bodypart/r_leg, /obj/item/bodypart/l_leg)
 
+	var/tmp/obj/item/bodypart/rendering_bodypart
 	var/list/hand_bodyparts = list() //a collection of arms (or actually whatever the fug /bodyparts you monsters use to wreck my systems)
-
-	var/icon_render_key = ""
-	var/static/list/limb_icon_cache = list()
 
 	//halucination vars
 	var/image/halimage
@@ -83,6 +81,9 @@
 
 	///Overall drunkenness - check handle_alcohol() in life.dm for effects
 	var/drunkenness = 0
+	///Overall sunder stacks from critical sunder hits - check for //WE HANDLE SUNDERSTACKS HERE codenote in life.dm for effects
+	///Vamps take 60 sunderstacks, regular silverweak takes 40
+	var/sunder_stacks = 0
 	///used to halt stamina regen temporarily
 	var/stam_regen_start_time = 0
 	///knocks you down

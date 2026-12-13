@@ -7,10 +7,15 @@
 	hud_possible = list(ANTAG_HUD)
 	hud_type = /datum/hud/human
 	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, INTENT_HARM)
-	possible_mmb_intents = list(INTENT_STEAL, INTENT_JUMP, INTENT_KICK, INTENT_BITE, INTENT_GIVE)
+	possible_mmb_intents = list(INTENT_SPECIAL, INTENT_JUMP, INTENT_KICK, INTENT_BITE, INTENT_GIVE)
 	can_buckle = TRUE
 	buckle_lying = FALSE
 	mob_biotypes = MOB_ORGANIC|MOB_HUMANOID
+	/// When TRUE, gear equipped via outfits gets marked as looted (sells at LOOTED_SELL_MULT).
+	/// Set automatically for clientless/mindless mobs, or explicitly on jobs whose gear shouldn't be farmed.
+	var/taints_loot = FALSE
+	/// Mount-owned permission, retained when passengers dismount.
+	var/allow_rider_steering = TRUE
 
 	ambushable = 1
 
@@ -32,11 +37,14 @@
 	var/eye_color = "000"
 
 	var/voice_color = "a0a0a0"
+	/// The saved name real_name was built from. Roles may add to it, such as "Ser" or the lord's surname. See get_refreshed_name()
+	var/pref_base_name
 	var/nickname = "Please Change Me"
 	var/highlight_color = "#FF0000"
 	var/detail_color = "000"
 
 	var/skin_tone = "caucasian1"	//Skin tone
+	var/mutant_skin = FALSE	//If TRUE, use mutant color as skin color instead of skin_tone
 
 	var/lip_style = null	//no lipstick by default- arguably misleading, as it could be used for general makeup
 	var/lip_color = "white"
@@ -88,10 +96,8 @@
 	var/last_fire_update
 	var/account_id
 
-	canparry = TRUE
-	candodge = TRUE
-
-	dodgecd = FALSE
+	mob_can_parry = TRUE
+	mob_can_dodge = TRUE
 	dodgetime = 0
 
 	var/list/possibleclass
@@ -102,16 +108,16 @@
 
 	//Familytree datum
 	//I dont know how to do UI huds so this will have to do for now.
-	var/family_UI = FALSE
 	var/mob/living/carbon/spouse_mob
 	var/image/spouse_indicator
-	var/setspouse
+	var/family_id
+	var/list/random_match = list()
 	var/gender_choice_pref = ANY_GENDER
-	var/familytree_pref = FAMILY_NONE
 	var/datum/heritage/family_datum
 	var/list/temp_ui_list = list()
-	var/xenophobe = FALSE
-	var/restricted_species = null
+	var/list/species_filter = list()
+	var/species_blacklist = TRUE
+	var/take_house_name = FALSE
 
 	var/marriedto
 
@@ -127,6 +133,14 @@
 	var/datum/inspiration/inspiration = null
 
 	var/headshot_link = null
+	var/headshot_zoom = HEADSHOT_ZOOM_MIN
+	var/headshot_x = HEADSHOT_X_DEFAULT
+	var/headshot_y = HEADSHOT_Y_DEFAULT
+	var/headshot_framed = FALSE
+	var/headshot_frame_chat = FALSE
+	var/image_backdrop = GALLERY_BACKDROP_TAVERN
+	var/list/card_backgrounds = list()
+	var/list/art_view_settings = list()
 	var/origin = "Unknown"
 	var/flavortext = null
 	var/ooc_notes = null
@@ -177,6 +191,9 @@
 
 	var/datum/charflaw/charflaw  // Legacy single vice (kept for compatibility)
 	var/list/datum/charflaw/vices = list()  // Multiple vices system
+	var/unspent_quirk_points = 0  // Any leftover quirk points are turned into triumphs after the round ends
+
+	var/list/feint_list = list()
 
 	// curse list and cooldown
 	var/list/curses = list()
@@ -210,3 +227,9 @@
 	var/hypothermia_timer_id
 
 	var/branded = FALSE // Saves time during examine if character hasn't been branded at all
+
+	var/list/deadites_controlled
+	var/purity = FALSE
+	var/zizo_goals_cd = 0
+	var/list/zizo_goals = list()
+	var/list/zizo_goals_complete = list()

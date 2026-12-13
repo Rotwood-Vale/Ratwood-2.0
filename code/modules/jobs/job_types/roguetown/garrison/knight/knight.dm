@@ -15,7 +15,7 @@
 	whitelist_req = TRUE
 	outfit = /datum/outfit/job/roguetown/knight
 	advclass_cat_rolls = list(CTAG_ROYALGUARD = 20)
-	job_traits = list(TRAIT_NOBLE, TRAIT_STEELHEARTED, TRAIT_GUARDSMAN)
+	job_traits = list(TRAIT_NOBLE, TRAIT_STEELHEARTED, TRAIT_GUARDSMAN, TRAIT_EXPERT_HUNTER)
 	give_bank_account = 22
 	noble_income = 10
 	min_pq = 8
@@ -69,11 +69,11 @@
 
 /datum/outfit/job/roguetown/knight/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/take_squire
+	add_verb(H, /mob/living/carbon/human/proc/take_squire)
 
 /mob/living/carbon/human/proc/take_squire()
 	set name = "Take Squire"
-	set category = "Noble"
+	set category = "RoleUnique.Noble"
 
 	if(stat)
 		return
@@ -109,7 +109,7 @@
 				var/datum/status_effect/buff/squire_prox/new_squire = guy.apply_status_effect(/datum/status_effect/buff/squire_prox)
 				new_squire.knight = src
 				new_knight.squire = guy
-				src.verbs -= /mob/living/carbon/human/proc/take_squire//You get one chance at actually retaining this guy. Sorry, buddy.
+				remove_verb(src, /mob/living/carbon/human/proc/take_squire)//You get one chance at actually retaining this guy. Sorry, buddy.
 
 /*
 Firstly, the squire's buffs and boons or whatever.
@@ -125,9 +125,11 @@ Firstly, the squire's buffs and boons or whatever.
 	icon_state = "buff"
 
 /datum/status_effect/buff/squire_prox/on_creation()
-	spawn(5)//Why are you so gross and hacky?
-		examine_text = span_slime("<small>SUBJECTPRONOUN is the squire of [owner.mind.knight.real_name].</small>")
+	addtimer(CALLBACK(src, PROC_REF(build_examine_text)), 5)
 	return ..()
+
+/datum/status_effect/buff/squire_prox/proc/build_examine_text()
+	examine_text = span_slime("<small>SUBJECTPRONOUN is the squire of [owner.mind.knight.real_name].</small>")
 
 /datum/status_effect/buff/squire_prox/tick()
 	for(var/mob/living/carbon/H in view(5, owner))
@@ -167,9 +169,11 @@ Now, the knight's.
 	icon_state = "buff"
 
 /datum/status_effect/buff/knight_prox/on_creation()
-	spawn(5)//Why are you so gross and hacky?
-		examine_text = span_slime("<small>SUBJECTPRONOUN is the knight of [owner.mind.squire.real_name], their ward.</small>")
+	addtimer(CALLBACK(src, PROC_REF(build_examine_text)), 5)
 	return ..()
+
+/datum/status_effect/buff/knight_prox/proc/build_examine_text()
+	examine_text = span_slime("<small>SUBJECTPRONOUN is the knight of [owner.mind.squire.real_name], their ward.</small>")
 
 /datum/status_effect/buff/knight_prox/tick()
 	for(var/mob/living/carbon/H in view(5, owner))

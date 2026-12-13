@@ -5,15 +5,14 @@
 	)
 
 #define CHARFLAWS_PHYSICAL_TYPES list(\
-		/datum/charflaw/annoying_face,\
-		/datum/charflaw/ugly,\
 		/datum/charflaw/noeyel,\
 		/datum/charflaw/noeyer,\
 		/datum/charflaw/leprosy,\
-		/datum/charflaw/scarred,\
 		/datum/charflaw/disfigured,\
 		/datum/charflaw/limbloss/arm_l,\
 		/datum/charflaw/limbloss/arm_r,\
+		/datum/charflaw/limbloss/leg_l,\
+		/datum/charflaw/limbloss/leg_r,\
 		/datum/charflaw/nudist,\
 		/datum/charflaw/missing_nose\
 	)

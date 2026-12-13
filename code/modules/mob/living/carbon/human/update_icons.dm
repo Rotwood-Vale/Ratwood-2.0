@@ -10,11 +10,9 @@ As of the time of writing there are 20 layers within this list. Please try to ke
 
 Most of the time we only wish to update one overlay:
 	e.g. - we dropped the fireaxe out of our left hand and need to remove its icon from our mob
-	e.g.2 - our hair colour has changed, so we need to update our hair icons on our mob
 In these cases, instead of updating every overlay using the old behaviour (regenerate_icons), we instead call
 the appropriate update_X proc.
 	e.g. - update_l_hand()
-	e.g.2 - update_hair()
 
 Note: Recent changes by aranclanos+carn:
 	update_icons() no longer needs to be called.
@@ -42,8 +40,6 @@ There are several things that need to be remembered:
 		update_body()				//Handles updating your mob's body layer and mutant bodyparts
 									as well as sprite-accessories that didn't really fit elsewhere (underwear, undershirts, socks, lips, eyes)
 									//NOTE: update_mutantrace() is now merged into this!
-		update_hair()				//Handles updating your hair overlay (used to be update_face, but mouth and
-									eyes were merged into update_body())
 
 
 */
@@ -57,11 +53,11 @@ There are several things that need to be remembered:
 			jazz += 2
 	return jazz
 
-/mob/living/carbon/human/update_body()
+/mob/living/carbon/human/update_body(redraw = FALSE)
 	var/obj/item/bodypart/head/HD = get_bodypart(BODY_ZONE_HEAD)
 	var/new_cache_key = "[HD ? HD.skeletonized : "nohead"]|[HAS_TRAIT(src, TRAIT_HUSK)]|[lip_style]|[lip_color]|[gender]|[dna?.species?.hairyness]|[hair_color]"
 	if(body_overlay_cache_key != new_cache_key)
-		dna.species.handle_body(src)
+		dna?.species?.handle_body(src)
 		body_overlay_cache_key = new_cache_key
 	..() // always do update_body_parts when we call this
 
@@ -165,18 +161,15 @@ There are several things that need to be remembered:
 
 	var/list/offset_features = dna.species.offset_features
 
-	var/needs_hair_update = FALSE
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		var/list/damage_overlays = list()
 		var/list/legdam_overlays = list()
 		var/list/armdam_overlays = list()
 
-		if(BP.body_zone == BODY_ZONE_HEAD)
-			needs_hair_update = TRUE
-
 		var/bleed_checker = FALSE
 		var/body_zone = BP.body_zone
 		var/aux_zone = BP.aux_zone
+		var/draw_damage = !BP.skeletonized && BP.is_organic_limb() // flesh damage sprites look wrong on prosthetics
 
 		var/used_offset = use_female_icon ? BP.offset_f : BP.offset
 		var/offset_x = 0
@@ -186,7 +179,7 @@ There are several things that need to be remembered:
 			offset_x = offset_data[1]
 			offset_y = offset_data[2]
 
-		if(!BP.skeletonized)
+		if(draw_damage)
 			if(BP.brutestate)
 				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[BP.brutestate]0", DAMAGE_LAYER, offset_x, offset_y)
 				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)
@@ -219,7 +212,7 @@ There are several things that need to be remembered:
 			armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_b", ARM_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 
 		if(aux_zone && !((body_zone == BODY_ZONE_CHEST) && hidechest))
-			if(!BP.skeletonized)
+			if(draw_damage)
 				if(BP.brutestate)
 					damage_overlays += get_cached_damage_overlay(limb_icon, "[aux_zone]_[BP.brutestate]0", DAMAGE_LAYER, offset_x, offset_y)
 					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[aux_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)
@@ -261,33 +254,25 @@ There are several things that need to be remembered:
 	apply_overlay(ARM_DAMAGE_LAYER)
 	resume_overlay_vision_updates()
 
-	if(needs_hair_update)
-		queue_icon_update(PENDING_UPDATE_HAIR)
-
 /* --------------------------------------- */
 //For legacy support.
 /mob/living/carbon/human/regenerate_icons()
+	if(!dna?.species)
+		return // Huh??
 	if(!..())
-		icon_render_key = null //invalidate bodyparts cache
-		if(dna.species)
-			if(dna.species.regenerate_icons(src))
-				return
-		update_body()
-		update_hair()
-//		update_inv_w_uniform()
+		if(dna?.species?.regenerate_icons(src))
+			return
+		rebuild_obscured_flags()
+		update_body(TRUE)
 		update_inv_wear_id()
 		update_inv_gloves()
-//		update_inv_glasses()
-//		update_inv_ears()
 		update_inv_shoes()
-//		update_inv_s_store()
 		update_inv_wear_mask()
 		update_inv_head()
 		update_inv_belt()
 		update_inv_back()
 //		update_inv_wear_suit()
 		update_inv_armor()
-		update_inv_pockets()
 		update_inv_neck()
 		update_inv_cloak()
 		update_inv_pants()
@@ -308,7 +293,6 @@ There are several things that need to be remembered:
 	update_inv_belt()
 	update_inv_back()
 	update_inv_armor()
-	update_inv_pockets()
 	update_inv_neck()
 	update_inv_cloak()
 	update_inv_pants()
@@ -317,55 +301,6 @@ There are several things that need to be remembered:
 
 /* --------------------------------------- */
 //vvvvvv UPDATE_INV PROCS vvvvvv
-
-/mob/living/carbon/human/update_inv_w_uniform()
-	return
-/*
-	remove_overlay(PANTS_LAYER)
-
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_PANTS]
-		inv.update_icon()
-
-	if(istype(wear_pants, /obj/item/clothing/under))
-		var/obj/item/clothing/under/U = wear_pants
-		U.screen_loc = rogueui_pants
-		if(client && hud_used && hud_used.hud_shown)
-			if(hud_used.inventory_shown)
-				client.screen += wear_pants
-		update_observer_view(wear_pants,1)
-
-		if(wear_armor && (wear_armor.flags_inv & HIDEJUMPSUIT))
-			return
-
-
-		var/target_overlay = U.icon_state
-		if(U.adjusted == ALT_STYLE)
-			target_overlay = "[target_overlay]_d"
-		else if(U.adjusted == DIGITIGRADE_STYLE)
-			target_overlay = "[target_overlay]_l"
-
-
-		var/mutable_appearance/uniform_overlay
-
-		if(dna && dna.species.sexes)
-			if(gender == FEMALE && U.fitted != NO_FEMALE_UNIFORM)
-				uniform_overlay = U.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/under/default.dmi', isinhands = FALSE, femaleuniform = U.fitted, override_state = target_overlay)
-
-		if(!uniform_overlay)
-			uniform_overlay = U.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/under/default.dmi', isinhands = FALSE, override_state = target_overlay)
-
-		if(gender == MALE)
-			if(OFFSET_UNIFORM in dna.species.offset_features)
-				uniform_overlay.pixel_x += dna.species.offset_features[OFFSET_UNIFORM][1]
-				uniform_overlay.pixel_y += dna.species.offset_features[OFFSET_UNIFORM][2]
-
-		overlays_standing[PANTS_LAYER] = uniform_overlay
-
-	apply_overlay(PANTS_LAYER)
-*/
-
-
 
 /mob/living/carbon/human/update_inv_neck()
 	remove_overlay(NECK_LAYER)
@@ -391,7 +326,6 @@ There are several things that need to be remembered:
 
 		update_hud_neck(wear_neck)
 	rebuild_obscured_flags()
-	update_hair()
 	// Snowflake check to stop species with custom body sprites of having ugly pouches appear on their sprite, unaccustomed to the shape.
 	if(dna.species.custom_base_icon)
 		return
@@ -443,6 +377,7 @@ There are several things that need to be remembered:
 
 	if(!gloves && bloody_hands)
 		var/mutable_appearance/bloody_overlay = mutable_appearance('icons/effects/blood.dmi', "bloodyhands", -GLOVES_LAYER)
+		bloody_overlay.name = BLOOD_OVERLAY_NAME
 		if(get_num_arms(FALSE) < 2)
 			if(has_left_hand(FALSE))
 				bloody_overlay.icon_state = "bloodyhands_left"
@@ -516,7 +451,11 @@ There are several things that need to be remembered:
 			if(hud_used.inventory_shown)
 				client.screen += wear_wrists
 		update_observer_view(wear_wrists,1)
-		if(dna && dna.species.sexes)
+		var/hide_wrists = FALSE
+		if(istype(wear_wrists, /obj/item/clothing/wrists/roguetown))
+			var/obj/item/clothing/wrists/roguetown/hide_check = wear_wrists
+			hide_wrists = hide_check.hide_worn
+		if(dna && dna.species.sexes && !hide_wrists)
 			var/racecustom
 			if(dna.species.custom_clothes)
 				racecustom = dna.species.clothes_id
@@ -539,8 +478,9 @@ There are several things that need to be remembered:
 
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
-			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(WRISTSLEEVE_LAYER))
-				sleeves = get_sleeves_layer(wear_wrists,armsindex,WRISTSLEEVE_LAYER)
+			var/wristsleevelayer = (wear_wrists.alternate_worn_layer == OVER_ARMOR_LAYER) ? OVER_GLOVES_LAYER : WRISTSLEEVE_LAYER
+			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(wristsleevelayer))
+				sleeves = get_sleeves_layer(wear_wrists,armsindex,wristsleevelayer)
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -558,63 +498,6 @@ There are several things that need to be remembered:
 	update_inv_gloves()
 	apply_overlay(WRISTS_LAYER)
 	apply_overlay(WRISTSLEEVE_LAYER)
-
-/mob/living/carbon/human/update_inv_glasses()
-	/*
-	remove_overlay(GLASSES_LAYER)
-
-	if(!get_bodypart(BODY_ZONE_HEAD)) //decapitated
-		return
-
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_GLASSES]
-		inv.update_icon()
-
-	if(glasses)
-		glasses.screen_loc = ui_glasses		//...draw the item in the inventory screen
-		if(client && hud_used && hud_used.hud_shown)
-			if(hud_used.inventory_shown)			//if the inventory is open ...
-				client.screen += glasses				//Either way, add the item to the HUD
-		update_observer_view(glasses,1)
-		if(!(head && (head.flags_inv & HIDEEYES)) && !(wear_mask && (wear_mask.flags_inv & HIDEEYES)))
-			overlays_standing[GLASSES_LAYER] = glasses.build_worn_icon(default_layer = GLASSES_LAYER, default_icon_file = 'icons/mob/clothing/eyes.dmi')
-
-		var/mutable_appearance/glasses_overlay = overlays_standing[GLASSES_LAYER]
-		if(glasses_overlay)
-			if(OFFSET_GLASSES in dna.species.offset_features)
-				glasses_overlay.pixel_x += dna.species.offset_features[OFFSET_GLASSES][1]
-				glasses_overlay.pixel_y += dna.species.offset_features[OFFSET_GLASSES][2]
-			overlays_standing[GLASSES_LAYER] = glasses_overlay
-	apply_overlay(GLASSES_LAYER)*/
-	return
-
-
-/mob/living/carbon/human/update_inv_ears()
-	/*
-	remove_overlay(MASK_LAYER)
-
-	if(!get_bodypart(BODY_ZONE_HEAD)) //decapitated
-		return
-
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_WEAR_MASK]
-		inv.update_icon()
-
-	if(ears)
-		ears.screen_loc = ui_ears	//move the item to the appropriate screen loc
-		if(client && hud_used && hud_used.hud_shown)
-			if(hud_used.inventory_shown)			//if the inventory is open
-				client.screen += ears					//add it to the client's screen
-		update_observer_view(ears,1)
-		overlays_standing[MASK_LAYER] = ears.build_worn_icon(default_layer = MASK_LAYER, default_icon_file = 'icons/mob/clothing/ears.dmi')
-		var/mutable_appearance/ears_overlay = overlays_standing[MASK_LAYER]
-		if(OFFSET_EARS in dna.species.offset_features)
-			ears_overlay.pixel_x += dna.species.offset_features[OFFSET_EARS][1]
-			ears_overlay.pixel_y += dna.species.offset_features[OFFSET_EARS][2]
-		overlays_standing[MASK_LAYER] = ears_overlay
-	apply_overlay(MASK_LAYER)*/
-	return
-
 
 /mob/living/carbon/human/update_inv_shoes()
 	queue_icon_update(PENDING_UPDATE_INV_SHOES)
@@ -667,37 +550,8 @@ There are several things that need to be remembered:
 	apply_overlay(SHOES_LAYER)
 	apply_overlay(SHOESLEEVE_LAYER)
 
-/mob/living/carbon/human/update_inv_s_store()
-/*
-	remove_overlay(BELT_LAYER)
-
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_S_STORE]
-		inv.update_icon()
-
-	if(s_store)
-		s_store.screen_loc = ui_sstore1
-		if(client && hud_used && hud_used.hud_shown)
-			client.screen += s_store
-		update_observer_view(s_store)
-		var/t_state = s_store.item_state
-		if(!t_state)
-			t_state = s_store.icon_state
-		overlays_standing[BELT_LAYER]	= mutable_appearance('icons/mob/clothing/belt_mirror.dmi', t_state, -BELT_LAYER)
-		var/mutable_appearance/s_store_overlay = overlays_standing[BELT_LAYER]
-		if(OFFSET_S_STORE in dna.species.offset_features)
-			s_store_overlay.pixel_x += dna.species.offset_features[OFFSET_S_STORE][1]
-			s_store_overlay.pixel_y += dna.species.offset_features[OFFSET_S_STORE][2]
-		overlays_standing[BELT_LAYER] = s_store_overlay
-	apply_overlay(BELT_LAYER)*/
-	return
-
 //HAIR OVERLAY
 // NOTE Q2 2026 - REMOVE AND REPLACE WITH UPDATE_BODY EVENTUALLY
-/mob/living/carbon/human/update_hair()
-	rebuild_obscured_flags()
-	update_body()
-
 /mob/living/carbon/human/update_inv_head(hide_nonstandard = FALSE)
 	update_inv_head_real(hide_nonstandard)
 
@@ -718,6 +572,8 @@ There are several things that need to be remembered:
 		overlays_standing[HEAD_LAYER] = head.build_worn_icon(default_layer = HEAD_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/head.dmi', female = FALSE)
 		var/mutable_appearance/head_overlay = overlays_standing[HEAD_LAYER]
 		if(head_overlay)
+			var/hat_center_x = head_overlay.pixel_x
+			var/hat_center_y = head_overlay.pixel_y
 			if(gender == MALE)
 				if(OFFSET_HEAD in dna.species.offset_features)
 					head_overlay.pixel_x += dna.species.offset_features[OFFSET_HEAD][1]
@@ -727,10 +583,17 @@ There are several things that need to be remembered:
 					head_overlay.pixel_x += dna.species.offset_features[OFFSET_HEAD_F][1]
 					head_overlay.pixel_y += dna.species.offset_features[OFFSET_HEAD_F][2]
 			overlays_standing[HEAD_LAYER] = head_overlay
+			var/obj/item/clothing/head/worn_hat = head
+			if(istype(worn_hat))
+				var/list/layered_icons = worn_hat.build_layered_stored_icons(HEAD_LAYER, 'icons/roguetown/clothing/onmob/head.dmi')
+				if(length(layered_icons))
+					for(var/mutable_appearance/layered_icon as anything in layered_icons)
+						layered_icon.pixel_x += head_overlay.pixel_x - hat_center_x
+						layered_icon.pixel_y += head_overlay.pixel_y - hat_center_y
+					overlays_standing[HEAD_LAYER] = list(head_overlay) + layered_icons
 		apply_overlay(HEAD_LAYER)
 
 	rebuild_obscured_flags()
-	update_hair() //hoodies
 	resume_overlay_vision_updates()
 
 /mob/living/carbon/human/update_inv_belt(hide_experimental = FALSE)
@@ -897,6 +760,8 @@ There are several things that need to be remembered:
 						if(OFFSET_BELT_F in dna.species.offset_features)
 							mbeltoverlay.pixel_x += dna.species.offset_features[OFFSET_BELT_F][1]
 							mbeltoverlay.pixel_y += dna.species.offset_features[OFFSET_BELT_F][2]
+					if(has_hiked_hem())
+						mbeltoverlay.pixel_y += 2 //the belt sits on the underwear rows; ride above them while the hem is held up
 				standing_front += mbeltoverlay
 				if(istype(belt, /obj/item/storage/belt/rogue)) // check if belt has dildo attached
 					var/obj/item/storage/belt/rogue/belt_with_dildo = belt
@@ -907,9 +772,9 @@ There are several things that need to be remembered:
 						mbeltoverlaydildo.pixel_y = mbeltoverlay.pixel_y
 						standing_front += mbeltoverlaydildo
 
-	var/mutable_appearance/modular_chastity_overlay = modular_chastity_attached_toy_overlay()
-	if(modular_chastity_overlay)
-		standing_front += modular_chastity_overlay
+	var/mutable_appearance/chastity_overlay = chastity_attached_toy_overlay()
+	if(chastity_overlay)
+		standing_front += chastity_overlay
 
 	overlays_standing[BELT_LAYER] = standing_front
 	overlays_standing[BELT_BEHIND_LAYER] = standing_behind
@@ -948,36 +813,12 @@ There are several things that need to be remembered:
 	apply_overlay(ARMOR_LAYER)
 */
 
-/mob/living/carbon/human/update_inv_pockets()
-	return/*
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv
-
-		inv = hud_used.inv_slots[SLOT_L_STORE]
-		inv.update_icon()
-
-		inv = hud_used.inv_slots[SLOT_R_STORE]
-		inv.update_icon()
-
-		if(l_store)
-			l_store.screen_loc = ui_storage1
-			if(hud_used.hud_shown)
-				client.screen += l_store
-			update_observer_view(l_store)
-
-		if(r_store)
-			r_store.screen_loc = ui_storage2
-			if(hud_used.hud_shown)
-				client.screen += r_store
-			update_observer_view(r_store)*/
-
-
 /mob/living/carbon/human/update_inv_wear_mask()
 	defer_overlay_vision_updates()
 	..()
+	rebuild_obscured_flags()	//outside the overlay check, or taking the mask off never clears its flags
 	var/mutable_appearance/mask_overlay = overlays_standing[MASK_LAYER]
 	if(mask_overlay)
-		rebuild_obscured_flags()
 		remove_overlay(MASK_LAYER)
 		if(gender == MALE)
 			if(OFFSET_FACEMASK in dna.species.offset_features)
@@ -1129,6 +970,13 @@ There are several things that need to be remembered:
 		overcloaks += saddlebag_ov
 		overlays_standing[BACK_LAYER] = overcloaks
 
+	if(taur_back?.taur_clothing_category == "s" && (istype(backr, /obj/item/natural/saddle) || istype(backl, /obj/item/natural/saddle)))
+		// Keep the saddle below hair and saddlebags, but above worn clothing.
+		var/mutable_appearance/saddle_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "saddle_s", -(HAIR_LAYER + 0.1))
+		saddle_ov.pixel_x = taur_back.offset_x
+		overcloaks += saddle_ov
+		overlays_standing[BACK_LAYER] = overcloaks
+
 	rebuild_obscured_flags()
 	apply_overlay(BACK_LAYER)
 	apply_overlay(BACK_BEHIND_LAYER)
@@ -1141,7 +989,7 @@ There are several things that need to be remembered:
 	remove_overlay(CLOAK_LAYER)
 	remove_overlay(CLOAK_BEHIND_LAYER)
 	remove_overlay(TABARD_LAYER)
-	remove_overlay(UNDER_ARMOR_LAYER)
+	remove_overlay(UNDER_ARMOR_CACHE_INDEX)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
@@ -1180,31 +1028,29 @@ There are several things that need to be remembered:
 					cloak_overlay.pixel_x += dna.species.offset_features[OFFSET_CLOAK_F][1]
 					cloak_overlay.pixel_y += dna.species.offset_features[OFFSET_CLOAK_F][2]
 			if(cloak.alternate_worn_layer == TABARD_LAYER)
-				if(taur?.taur_clothing_category && istype(cloak, /obj/item/clothing/cloak/tabard))
-					var/mutable_appearance/taur_tabard_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "caparison-tabard_[taur.taur_clothing_category]", -TABARD_LAYER)
-					taur_tabard_ov.pixel_x = taur.offset_x
-					if(cloak.color)
-						taur_tabard_ov.color = cloak.color
+				var/mutable_appearance/taur_tabard_ov = taur?.get_barding_overlay(cloak, TABARD_LAYER)
+				if(taur_tabard_ov)
 					overlays_standing[TABARD_LAYER] = list(cloak_overlay, taur_tabard_ov)
-				else if(taur?.taur_clothing_category && istype(cloak, /obj/item/clothing/cloak/stabard))
-					var/mutable_appearance/taur_cap_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "caparison_[taur.taur_clothing_category]", -TABARD_LAYER)
-					taur_cap_ov.pixel_x = taur.offset_x
-					if(cloak.color)
-						taur_cap_ov.color = cloak.color
-					overlays_standing[TABARD_LAYER] = list(cloak_overlay, taur_cap_ov)
 				else
 					overlays_standing[TABARD_LAYER] = cloak_overlay
-			if(cloak.alternate_worn_layer == UNDER_ARMOR_LAYER)
-				overlays_standing[UNDER_ARMOR_LAYER] = cloak_overlay	
 			if(cloak.alternate_worn_layer == CLOAK_BEHIND_LAYER)
 				overlays_standing[CLOAK_BEHIND_LAYER] = cloak_overlay
-			if(!cloak.alternate_worn_layer)
+			if(cloak.alternate_worn_layer == UNDER_ARMOR_LAYER)
+				var/mutable_appearance/taur_under_ov = taur?.get_barding_overlay(cloak, UNDER_ARMOR_LAYER)
+				if(taur_under_ov)
+					overlays_standing[UNDER_ARMOR_CACHE_INDEX] = list(cloak_overlay, taur_under_ov)
+				else
+					cloaklays += cloak_overlay
+			else if(!cloak.alternate_worn_layer)
 				cloaklays += cloak_overlay
 
 			//add sleeve overlays, then offset
 			var/list/cloaksleeves = list()
 			if(cloak.sleeved)
-				cloaksleeves = get_sleeves_layer(cloak,0,CLOAK_LAYER)
+				var/sleevelayer = CLOAK_LAYER
+				if(cloak.alternate_worn_layer == UNDER_ARMOR_LAYER)
+					sleevelayer = cloak.sleevetype ? UNDER_ARMORSLEEVE_LAYER : UNDER_ARMOR_LAYER
+				cloaksleeves = get_sleeves_layer(cloak,0,sleevelayer)
 
 			if(length(cloaksleeves))
 				for(var/mutable_appearance/S as anything in cloaksleeves)
@@ -1269,8 +1115,8 @@ There are several things that need to be remembered:
 	update_inv_armor() //fixboob
 	apply_overlay(TABARD_LAYER)
 	apply_overlay(CLOAK_BEHIND_LAYER)
+	apply_overlay(UNDER_ARMOR_CACHE_INDEX)
 	apply_overlay(CLOAK_LAYER)
-	apply_overlay(UNDER_ARMOR_LAYER)
 
 /mob/living/carbon/human/update_inv_shirt()
 	queue_icon_update(PENDING_UPDATE_INV_SHIRT)
@@ -1313,22 +1159,11 @@ There are several things that need to be remembered:
 					shirt_overlay.pixel_y += dna.species.offset_features[OFFSET_SHIRT_F][2]
 			// Taur barding overlay for shirt slot
 			if(taur?.taur_clothing_category)
-				var/list/taur_shirt_states = list()
-				switch(wear_shirt.armor_class)
-					if(ARMOR_CLASS_LIGHT)
-						taur_shirt_states += "leather"
-					if(ARMOR_CLASS_MEDIUM)
-						taur_shirt_states += "chainmail"
-					if(ARMOR_CLASS_HEAVY)
-						taur_shirt_states += "plate"
-				if(taur_shirt_states.len)
-					var/list/all_shirt = list(shirt_overlay)
-					for(var/taur_state in taur_shirt_states)
-						var/mutable_appearance/taur_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "[taur_state]_[taur.taur_clothing_category]", -SHIRT_LAYER)
-						taur_ov.pixel_x = taur.offset_x
-						all_shirt += taur_ov
+				var/mutable_appearance/taur_ov = taur.get_barding_overlay(wear_shirt, SHIRT_LAYER)
+				if(taur_ov)
+					var/list/all_shirt = list(shirt_overlay, taur_ov)
 					// Colorable tasset overlays for heavy armor
-					if(wear_shirt.armor_class == ARMOR_CLASS_HEAVY)
+					if(wear_shirt.armor_class == ARMOR_CLASS_HEAVY && taur.has_barding_tassets)
 						var/mutable_appearance/tasset1_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset1_[taur.taur_clothing_category]", -SHIRT_LAYER)
 						tasset1_ov.pixel_x = taur.offset_x
 						tasset1_ov.appearance_flags = RESET_COLOR
@@ -1420,22 +1255,11 @@ There are several things that need to be remembered:
 					armor_overlay.pixel_y += dna.species.offset_features[OFFSET_ARMOR_F][2]
 			// Taur barding overlay for armor slot
 			if(taur?.taur_clothing_category)
-				var/list/taur_armor_states = list()
-				switch(wear_armor.armor_class)
-					if(ARMOR_CLASS_LIGHT)
-						taur_armor_states += "leather"
-					if(ARMOR_CLASS_MEDIUM)
-						taur_armor_states += "chainmail"
-					if(ARMOR_CLASS_HEAVY)
-						taur_armor_states += "plate"
-				if(taur_armor_states.len)
-					var/list/all_armor = list(armor_overlay)
-					for(var/taur_state in taur_armor_states)
-						var/mutable_appearance/taur_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "[taur_state]_[taur.taur_clothing_category]", -ARMOR_LAYER)
-						taur_ov.pixel_x = taur.offset_x
-						all_armor += taur_ov
+				var/mutable_appearance/taur_ov = taur.get_barding_overlay(wear_armor, ARMOR_LAYER)
+				if(taur_ov)
+					var/list/all_armor = list(armor_overlay, taur_ov)
 					// Colorable tasset overlays for heavy armor
-					if(wear_armor.armor_class == ARMOR_CLASS_HEAVY)
+					if(wear_armor.armor_class == ARMOR_CLASS_HEAVY && taur.has_barding_tassets)
 						var/mutable_appearance/tasset1_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset1_[taur.taur_clothing_category]", -ARMOR_LAYER)
 						tasset1_ov.pixel_x = taur.offset_x
 						tasset1_ov.appearance_flags = RESET_COLOR
@@ -1606,11 +1430,9 @@ There are several things that need to be remembered:
 
 /mob/living/carbon/human/update_inv_legcuffed()
 	remove_overlay(LEGCUFF_LAYER)
-	clear_alert("legcuffed")
 	if(legcuffed)
 		overlays_standing[LEGCUFF_LAYER] = mutable_appearance('icons/roguetown/mob/bodies/cuffed.dmi', "[legcuffed.icon_state]down", -LEGCUFF_LAYER)
 		apply_overlay(LEGCUFF_LAYER)
-		throw_alert("legcuffed", /atom/movable/screen/alert/restrained/legcuffed, new_master = src.legcuffed)
 
 /proc/wear_female_version(t_color, icon, layer, type)
 	var/index = t_color
@@ -1620,7 +1442,7 @@ There are several things that need to be remembered:
 	return mutable_appearance(GLOB.female_clothing_icons[t_color], layer = -layer)
 
 /proc/wear_dismembered_version(t_color, icon, layer, sleeveindex, type)
-	var/index = "[t_color][sleeveindex]"
+	var/index = "[t_color][sleeveindex][icon]"
 	var/icon/clothing_icon = GLOB.dismembered_clothing_icons[index]
 	if(!clothing_icon) 	//Create standing/laying icons if they don't exist
 		generate_dismembered_clothing(index,t_color,icon,sleeveindex, type)
@@ -1725,6 +1547,8 @@ generate/load female uniform sprites matching all previously decided variables
 /obj/item/proc/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
 	var/t_state
 	var/sleevejazz = sleevetype
+	if(worn_sprite_sex)
+		female = (worn_sprite_sex == FEMALE)
 	if(override_state)
 		t_state = override_state
 	else
@@ -1789,27 +1613,29 @@ generate/load female uniform sprites matching all previously decided variables
 		var/mutable_appearance/boob_overlay = mutable_appearance(file2use, "[t_state]_boob", -layer2use)
 		standing.overlays.Add(boob_overlay)
 
+	var/detail_state = get_detail_state(t_state)
+
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(file2use, "[t_state][get_detail_tag()]"), -layer2use)
+		var/mutable_appearance/pic = mutable_appearance(file2use, "[detail_state][get_detail_tag()]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		standing.overlays.Add(pic)
 		if(!isinhands && boobed_overlay && boobed_detail && boobed)
-			pic = mutable_appearance(icon(file2use, "[t_state]_boob[get_detail_tag()]"), -layer2use)
+			pic = mutable_appearance(file2use, "[detail_state]_boob[get_detail_tag()]")
 			pic.appearance_flags = RESET_COLOR
 			if(get_detail_color())
 				pic.color = get_detail_color()
 			standing.overlays.Add(pic)
 
 	if(get_altdetail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(file2use, "[t_state][get_altdetail_tag()]"), -layer2use)
+		var/mutable_appearance/pic = mutable_appearance(file2use, "[detail_state][get_altdetail_tag()]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_altdetail_color())
 			pic.color = get_altdetail_color()
 		standing.overlays.Add(pic)
 		if(!isinhands && boobed_overlay && boobed_detail && boobed)
-			pic = mutable_appearance(icon(file2use, "[t_state]_boob[get_altdetail_tag()]"), -layer2use)
+			pic = mutable_appearance(file2use, "[detail_state]_boob[get_altdetail_tag()]")
 			pic.appearance_flags = RESET_COLOR
 			if(get_altdetail_color())
 				pic.color = get_altdetail_color()
@@ -1817,9 +1643,10 @@ generate/load female uniform sprites matching all previously decided variables
 
 
 	if(!isinhands && HAS_BLOOD_DNA(src))
-		var/index = "[t_state][sleeveindex]"
+		var/index = "[t_state][sleeveindex][file2use]"
 		var/static/list/bloody_onmob = list()
-		var/icon/clothing_icon = bloody_onmob["[index][(boobed_overlay) ? "_boob" : ""]"]
+		var/blood_key = "[index][(boobed_overlay) ? "_boob" : ""]|[bloody_icon]|[bloody_icon_state]"
+		var/icon/clothing_icon = bloody_onmob[blood_key]
 		if(!clothing_icon)
 			if(sleeved && sleeveindex < 4) //cut out sleeves from north/south sprites
 				clothing_icon = icon(GLOB.dismembered_clothing_icons[index])
@@ -1829,8 +1656,9 @@ generate/load female uniform sprites matching all previously decided variables
 				clothing_icon.Blend(icon(file2use, "[t_state]_boob"), ICON_OVERLAY)
 			clothing_icon.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 			clothing_icon.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-			bloody_onmob["[index][(boobed_overlay) ? "_boob" : ""]"] = fcopy_rsc(clothing_icon)
+			bloody_onmob[blood_key] = fcopy_rsc(clothing_icon)
 		var/mutable_appearance/pic = mutable_appearance(clothing_icon, -layer2use)
+		pic.name = BLOOD_OVERLAY_NAME
 		standing.overlays.Add(pic)
 
 	standing = center_image(standing, isinhands ? inhand_x_dimension : worn_x_dimension, isinhands ? inhand_y_dimension : worn_y_dimension)
@@ -1884,6 +1712,7 @@ generate/load female uniform sprites matching all previously decided variables
 	if(!I)
 		return
 	var/list/sleeves = list()
+	var/original_sleeveindex = sleeveindex
 
 	if(I.r_sleeve_status == SLEEVE_TORN || I.r_sleeve_status == SLEEVE_ROLLED)
 		if(sleeveindex == 4 || sleeveindex == 2)
@@ -1923,20 +1752,21 @@ generate/load female uniform sprites matching all previously decided variables
 		sleeves += r_sleeve
 
 		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(icon(I.sleeved, "[used][I.get_detail_tag()]"), layer=-layer2use)
+			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_r[used]
+			var/icon/blood_overlay = bloody_r["[I.sleeved]-[used]"]
 			if(!blood_overlay)
 				blood_overlay = icon(I.sleeved, used)
 				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_r[used] = fcopy_rsc(blood_overlay)
+				bloody_r["[I.sleeved]-[used]"] = fcopy_rsc(blood_overlay)
 			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
+			pic.name = BLOOD_OVERLAY_NAME
 			sleeves += pic
 
 	if(sleeveindex == 3 || sleeveindex == 4 || !sleeveindex)
@@ -1950,22 +1780,61 @@ generate/load female uniform sprites matching all previously decided variables
 		sleeves += l_sleeve
 
 		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(icon(I.sleeved, "[used][I.get_detail_tag()]"), layer=-layer2use)
+			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_l[used]
+			var/icon/blood_overlay = bloody_l["[I.sleeved]-[used]"]
 			if(!blood_overlay)
 				blood_overlay = icon(I.sleeved, used)
 				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_l[used] = fcopy_rsc(blood_overlay)
+				bloody_l["[I.sleeved]-[used]"] = fcopy_rsc(blood_overlay)
 			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
+			pic.name = BLOOD_OVERLAY_NAME
 			sleeves += pic
-
+			
+	// cosmetic gloves need their own limb sleeves too, or they vanish on east/west
+	if(istype(I, /obj/item/clothing/gloves/roguetown))
+		var/obj/item/clothing/gloves/roguetown/parent_gloves = I
+		if(parent_gloves.attachment_component)
+			var/datum/component/storage/concrete/roguetown/gloves/comp = parent_gloves.GetComponent(parent_gloves.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
+	if(istype(I, /obj/item/clothing/under/roguetown))
+		var/obj/item/clothing/under/roguetown/parent_pants = I
+		if(parent_pants.attachment_component)
+			var/datum/component/storage/concrete/roguetown/under/comp = parent_pants.GetComponent(parent_pants.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				if(parent_pants.hide_base)
+					sleeves.Cut()
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
+	if(istype(I, /obj/item/clothing/shoes))
+		var/obj/item/clothing/shoes/parent_shoes = I
+		if(parent_shoes.attachment_component)
+			var/datum/component/storage/concrete/roguetown/shoes/comp = parent_shoes.GetComponent(parent_shoes.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				if(parent_shoes.hide_base)
+					sleeves.Cut()
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
 	return sleeves
 
 
@@ -1987,42 +1856,15 @@ generate/load female uniform sprites matching all previously decided variables
 		else //No offsets or Unwritten number of hands
 			return list("x" = 0, "y" = 0)//Handle held offsets
 
-//produces a key based on the human's limbs
-/mob/living/carbon/human/generate_icon_render_key()
-	. = list(dna.species.limbs_id)
-
-	if(dna.species.use_skintones)
-		. += "coloured"
-		. += skin_tone
-	else if(dna.species.fixed_mut_color)
-		. += "coloured"
-		. += dna.species.fixed_mut_color
-	else if(dna.features["mcolor"])
-		. += "coloured"
-		. += dna.features["mcolor"]
-	else
-		. += "not_coloured"
-
-	. += gender
-	. += age
-	. += obscured_flags
-
-	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		. += BP.generate_limb_cache_key()
-
-	if(HAS_TRAIT(src, TRAIT_HUSK))
-		. += "husk"
-	return jointext(., "-")
-
 /mob/living/carbon/human/proc/update_observer_view(obj/item/I, inventory)
 	if(observers && observers.len)
 		for(var/M in observers)
-			var/mob/dead/observe = M
+			var/mob/dead/observer/observe = M
 			if(observe.client && observe.client.eye == src)
 				if(observe.hud_used)
 					if(inventory && !observe.hud_used.inventory_shown)
 						continue
-					observe.client.screen += I
+					observe.add_observed_screen(I)
 			else
 				observers -= observe
 				if(!observers.len)
@@ -2030,54 +1872,37 @@ generate/load female uniform sprites matching all previously decided variables
 					break
 
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
-	var/oldkey = icon_render_key
-	icon_render_key = generate_icon_render_key()
-	if(oldkey == icon_render_key && !redraw)
-		return
-
-	defer_overlay_vision_updates()
-	remove_overlay(BODYPARTS_LAYER)
-
-	if(!redraw && limb_icon_cache[icon_render_key])
-		load_limb_from_cache()
-		resume_overlay_vision_updates()
-		return
-
-	var/list/new_limbs = list()
-	var/hiden = (wear_armor?.flags_inv & HIDEBOOB) || (wear_shirt?.flags_inv & HIDEBOOB) || (cloak?.flags_inv & HIDEBOOB)
-	var/hidearms = (wear_armor && (wear_armor.body_parts_covered & ARMS) && !wear_armor.sleeved) || \
+	var/hide_chest = (wear_armor?.flags_inv & HIDEBOOB) || (wear_shirt?.flags_inv & HIDEBOOB) || (cloak?.flags_inv & HIDEBOOB)
+	var/hide_arms = (wear_armor && (wear_armor.body_parts_covered & ARMS) && !wear_armor.sleeved) || \
 					(wear_shirt && (wear_shirt.body_parts_covered & ARMS) && !wear_shirt.sleeved)
-
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		BP.update_limb()
+		var/aux_hidden = FALSE
 		if(BP.body_zone == BODY_ZONE_CHEST)
-			new_limbs += BP.get_limb_icon(hideaux = hiden)
+			aux_hidden = !!hide_chest
 		else if(BP.body_part == ARM_LEFT || BP.body_part == ARM_RIGHT)
-			new_limbs += BP.get_limb_icon(hideaux = hidearms)
-		else
-			new_limbs += BP.get_limb_icon()
+			aux_hidden = !!hide_arms
+		if(BP.aux_hidden != aux_hidden)
+			BP.aux_hidden = aux_hidden
+			BP.render_dirty = TRUE
+	return ..()
 
-	if(isooze(src))
-		for(var/image/limb_alpha in new_limbs)
-			limb_alpha.alpha = 180
+/mob/living/carbon/human/proc/set_skin_tone(new_skin_tone)
+	if(skin_tone == new_skin_tone)
+		return
+	skin_tone = new_skin_tone
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-	if(length(new_limbs))
-		overlays_standing[BODYPARTS_LAYER] = new_limbs
-		limb_icon_cache[icon_render_key] = new_limbs
+/mob/living/carbon/human/proc/set_mutant_skin(new_mutant_skin)
+	if(mutant_skin == new_mutant_skin)
+		return
+	mutant_skin = new_mutant_skin
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-	apply_overlay(BODYPARTS_LAYER)
-	update_damage_overlays()
-	resume_overlay_vision_updates()
-
-/mob/proc/update_body_parts_head_only()
-	return
-
-
-// Only renders the head of the human
-// TEMPORARILY REPLACED, this proc didn't properly use the overlays system
-// and also doesn't use the limb icon cache.
-/mob/living/carbon/human/update_body_parts_head_only()
-	return update_body_parts()
+/mob/living/carbon/human/proc/set_mutant_color(new_color)
+	if(dna.features["mcolor"] == new_color)
+		return
+	dna.features["mcolor"] = new_color
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/proc/has_boobed_overlay()
 	var/obj/item/organ/breasts/boobs = getorganslot(ORGAN_SLOT_BREASTS)

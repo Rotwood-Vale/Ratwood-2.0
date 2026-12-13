@@ -76,6 +76,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	var/embed_chance = 0
 	/// Bypass bloody wound checks, used for fractures so they apply to skeleton-mobs.
 	var/bypass_bloody_wound_check = FALSE
+	/// If TRUE, this wound can land on a prosthetic. Almost nothing a body can suffer makes sense on one.
+	var/can_apply_to_prosthetics = FALSE
 	/// Some wounds make no sense on a dismembered limb and need to go
 	var/qdel_on_droplimb = FALSE
 	/// Severity names, assoc list.
@@ -85,6 +87,10 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	/// Whether we're storing the on_gain effects on the owner mob and should cleanup them if we're deleted
 	var/should_persist_effects = FALSE
 	var/datum/weakref/persisted_on
+	/// Severity names, assoc list with severity stages. Make sure this list has at least !!5!! entries.
+	var/list/severity_stages = list()
+	/// What do we use for our severity type? Default is bleed rate (usually up to 20 -- artery equi.)
+	var/severity_type = SEVERITY_TYPE_BLEED
 
 /datum/wound/Destroy(force)
 	if(bodypart_owner)
@@ -149,6 +155,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /datum/wound/proc/can_apply_to_bodypart(obj/item/bodypart/affected)
 	if(bodypart_owner || owner || QDELETED(affected) || QDELETED(affected.owner))
 		return FALSE
+	if(!can_apply_to_prosthetics && !affected.is_organic_limb())
+		return FALSE
 	if(!isnull(bleed_rate) && !affected.can_bloody_wound() && !bypass_bloody_wound_check)
 		return FALSE
 	for(var/datum/wound/other_wound as anything in affected.wounds)
@@ -188,7 +196,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		should_persist_effects = TRUE
 	if(crit_message)
 		var/message = get_crit_message(affected.owner, affected)
-		if(message)
+		if(message && affected.owner)
 			affected.owner.next_attack_msg += " [message]"
 	if(!silent)
 		var/sounding = get_sound_effect(affected.owner, affected)
@@ -393,8 +401,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /datum/wound/proc/cauterize_wound()
 	if(!can_cauterize)
 		return FALSE
-	if(!isnull(clotting_threshold) && bleed_rate > clotting_threshold)
-		set_bleed_rate(clotting_threshold)
+	set_bleed_rate(0)
 	heal_wound(40)
 	return TRUE
 
@@ -460,7 +467,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 #define CLOT_THRESHOLD_ARTERY 2
 
 /// Make sure this is called AFTER your child upgrade proc, unless you have a reason for the bleed rate to be above artery on a regular wound.
-/datum/wound/dynamic/upgrade(dam as num, armor, exposed = FALSE)
+/datum/wound/dynamic/upgrade(dam as num, armor, exposed = FALSE, pen_info)
 	if(!bodypart_owner.unlimited_bleeding)
 		if(bleed_rate >= ARTERY_LIMB_BLEEDRATE)
 			set_bleed_rate(ARTERY_LIMB_BLEEDRATE)
@@ -479,6 +486,34 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	if(bodypart_owner || owner || QDELETED(affected) || QDELETED(affected.owner))
 		return FALSE
 	return TRUE
+
+/datum/wound/proc/update_stage()
+	var/newname
+	var/oldname = name
+	if(length(severity_stages))
+		var/checkval
+		var/severityval
+		switch(severity_type)
+			if(SEVERITY_TYPE_BLEED)
+				checkval = bleed_rate
+			if(SEVERITY_TYPE_WHP)
+				checkval = whp
+			if(SEVERITY_TYPE_BURN)
+				if(bodypart_owner && bodypart_owner.max_damage > 0)
+					checkval = round((bodypart_owner.burn_dam / bodypart_owner.max_damage) * 100)
+		for(var/sevname in severity_stages)
+			if(severity_stages[sevname] <= checkval)
+				newname = sevname
+		for(var/i in 1 to length(severity_stages))
+			if(severity_stages[i] == newname)
+				severityval = i
+		severityval = clamp(severityval, 0, 5)
+		if(severityval)
+			severity = severityval
+
+	name = "[newname	? "[newname] " : ""][initial(name)]"	//[adjective] [name], aka, "gnarly slash" or "slash"
+	if(name != oldname)
+		owner.visible_message(span_red("The [oldname] on [owner]'s [LOWER_TEXT(bodyzone2readablezone(bodypart_to_zone(bodypart_owner)))] gets worse!"))
 
 #undef CLOT_THRESHOLD_INCREASE_PER_HIT
 #undef CLOT_RATE_INCREASE_PER_HIT

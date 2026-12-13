@@ -45,7 +45,7 @@
 	pants = /obj/item/clothing/under/roguetown/chainlegs/kilt
 	beltl = /obj/item/rogueweapon/whip
 	backpack_contents = list(
-		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
+		/obj/item/rogueweapon/huntingknife/idagger/steel/kukri = 1,
 		/obj/item/rope/chain = 1,
 		/obj/item/storage/keyring/guardcastle = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
@@ -77,4 +77,4 @@
 				H.change_stat(STATKEY_SPD, -1)
 				H.change_stat(STATKEY_PER, -1)
 				H.change_stat(STATKEY_INT, -1)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)

@@ -4,6 +4,7 @@
 /datum/species/tabaxi
 	name = "Tabaxi"
 	id = "tabaxi"
+	race_groups = list("Beastvolk")
 
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | MIRROR_MAGIC | RACE_SWAP | SLIME_EXTRACT
 
@@ -85,6 +86,8 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/animal,
 		/datum/customizer/organ/vagina/animal,
+		/datum/customizer/bodypart_feature/pubes/furry,
+		/datum/customizer/bodypart_feature/pits/furry,
 		/datum/customizer/organ/ears/tajaran,
 		/datum/customizer/organ/horns/anthro
 		)

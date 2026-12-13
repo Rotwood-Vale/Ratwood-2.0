@@ -8,6 +8,8 @@
 	zone = BODY_ZONE_PRECISE_SKULL
 	slot = ORGAN_SLOT_BRAIN
 	organ_flags = ORGAN_VITAL
+	/// Weakref to the body this brain spawned in. Never qdel this, /datum/weakref/Destroy() qdels its target
+	var/datum/weakref/original_body_ref
 	attack_verb = list("attacked", "slapped", "whacked")
 
 	///The brain's organ variables are significantly more different than the other organs, with half the decay rate for balance reasons, and twice the maxHealth
@@ -27,8 +29,20 @@
 
 	var/list/datum/brain_trauma/traumas = list()
 
+/// Whether this brain belongs to a different body. A destroyed home still counts as foreign,
+/// or gibbing the victim's corpse would enable body swapping. Only a brain that never had a home fails open
+/obj/item/organ/brain/proc/is_foreign_to(mob/living/carbon/body)
+	if(!original_body_ref)
+		return FALSE
+	return original_body_ref.resolve() != body
+
 /obj/item/organ/brain/Insert(mob/living/carbon/C, special = FALSE, drop_if_replaced = FALSE, no_id_transfer = FALSE)
 	. = ..()
+
+	// Only spawn-type inserts pass special, so surgery can never re-home a brain.
+	// owner == C is what proves the parent actually inserted, it early-returns without setting owner
+	if(special && C && owner == C && !original_body_ref)
+		original_body_ref = WEAKREF(C)
 
 	name = "brain"
 
@@ -49,9 +63,6 @@
 		BT.owner = owner
 		BT.on_gain()
 
-	//Update the body's icon so it doesnt appear debrained anymore
-	C.update_hair()
-
 /obj/item/organ/brain/Remove(mob/living/carbon/C, special = 0, no_id_transfer = FALSE)
 	. = ..()
 	for(var/X in traumas)
@@ -61,7 +72,6 @@
 
 	if((!gc_destroyed || (owner && !owner.gc_destroyed)) && !no_id_transfer)
 		transfer_identity(C)
-	C.update_hair()
 
 /obj/item/organ/brain/prepare_eat(mob/living/carbon/human/H)
 	if( HAS_TRAIT(H, TRAIT_ROTMAN))//braaaaaains... otherwise, too important to eat.

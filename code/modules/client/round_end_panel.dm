@@ -25,6 +25,7 @@
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Heroes' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a4a5a, #1a1b2a); border: 1px solid #6a7b8a; border-bottom: 2px solid #8f9caa; color: #c0c0d0; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>HEROES</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Villains' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a1a1a, #1a0a0a); border: 1px solid #5a3a3a; border-bottom: 2px solid #8a6a6a; color: #d4b4b4; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>VILLAINS</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Outlaws' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #5a3a0a, #3a1a0a); border: 1px solid #7a5a2a; border-bottom: 2px solid #aa8a5a; color: #ffd494; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>OUTLAWS</a>"
+	data += "<a href='byond://?src=[REF(src)];vieweconomics=1' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #4a3a1a, #2a1a08); border: 1px solid #7a5a2a; border-bottom: 2px solid #b89a4a; color: #f0c759; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>ECONOMICS</a>"
 	data += "</div>"
 
 	// Content
@@ -253,6 +254,7 @@
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Heroes' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a4a5a, #1a1b2a); border: 1px solid #6a7b8a; border-bottom: 2px solid #8f9caa; color: #c0c0d0; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>HEROES</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Villains' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a1a1a, #1a0a0a); border: 1px solid #5a3a3a; border-bottom: 2px solid #8a6a6a; color: #d4b4b4; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>VILLAINS</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Outlaws' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #5a3a0a, #3a1a0a); border: 1px solid #7a5a2a; border-bottom: 2px solid #aa8a5a; color: #ffd494; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>OUTLAWS</a>"
+	data += "<a href='byond://?src=[REF(src)];vieweconomics=1' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #4a3a1a, #2a1a08); border: 1px solid #7a5a2a; border-bottom: 2px solid #b89a4a; color: #f0c759; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>ECONOMICS</a>"
 	data += "</div>"
 
 	// Content
@@ -505,7 +507,7 @@
 			data += "<div style='height: 20px;'></div>"
 
 			// Treasury Section
-			data += "<div style='text-align: center; color: #e6b327; font-size: 1.2em; margin: 15px 0; text-transform: uppercase;'>Realm's Treasury: [SStreasury.treasury_value]</div>"
+//			data += "<div style='text-align: center; color: #e6b327; font-size: 1.2em; margin: 15px 0; text-transform: uppercase;'>Realm's Treasury: [SStreasury.treasury_value]</div>"
 			data += "<div style='border-top: 1.5px solid #e6b327; margin: 0 auto 20px auto; width: 75%;'></div>"
 
 			data += "<div style='width: 100%; margin: 0 auto; position: relative;'>"
@@ -741,122 +743,7 @@
 			data += "<div style='text-align: center; color: #ffd494; font-size: 1.2em; margin-bottom: 15px;'>WANTED OUTLAWS</div>"
 			data += "<div style='border-top: 1.5px solid #aa8a5a; margin: 0 auto 20px auto; width: 65%;'></div>"
 
-			var/list/outlaws = list()
-			for(var/mob/living/carbon/human/outlaw in GLOB.human_list)
-				if(outlaw.real_name in GLOB.outlawed_players)
-					var/icon/credit_icon = SScrediticons.get_credit_icon(outlaw, TRUE)
-					if(credit_icon)
-						outlaws += list(list(
-							"name" = outlaw.real_name,
-							"icon" = credit_icon
-						))
-
-			if(!length(outlaws))
-				data += "<div style='text-align: center; color: #999; font-style: italic;'>The Realm is peaceful, its inhabitants kind</div>"
-			else
-				data += {"
-				<style>
-					.wanted-container {
-						display: flex;
-						flex-wrap: wrap;
-						justify-content: center;
-						gap: 20px;
-						padding: 15px;
-						max-width: calc(200px * 3 + 20px * 2);
-						margin: 0 auto;
-					}
-					.wanted-poster {
-						width: 175px;
-						height: 228px;
-						border: 3px double #5c2c0f;
-						background-color: #f5e7d0;
-						padding: 8px;
-						box-shadow: 3px 3px 5px rgba(0,0,0,0.3);
-						font-family: 'Times New Roman', serif;
-						display: flex;
-						flex-direction: column;
-					}
-					.wanted-header {
-						color: #c70404;
-						font-size: 28px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 5px;
-						text-transform: uppercase;
-					}
-					.wanted-divider {
-						border-bottom: 2px solid #8B0000;
-						margin: 5px 0;
-					}
-					.wanted-footer {
-						color: #8B0000;
-						font-size: 16px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 8px;
-						text-transform: uppercase;
-					}
-					.wanted-icon-container {
-						width: 120px;
-						height: 85px;
-						margin: 0 auto;
-						border: 2px solid #5c2c0f;
-						background-color: #ccac74;
-						padding: 3px;
-					}
-					.wanted-icon {
-						width: 100%;
-						height: 90%;
-						object-fit: cover;
-						image-rendering: pixelated;
-					}
-					.wanted-name-container {
-						flex-grow: 1;
-						display: flex;
-						flex-direction: column;
-						justify-content: center;
-						min-height: 65px;
-						margin-top: 5px;
-					}
-					.wanted-name {
-						color: #000000;
-						font-size: 18px;
-						font-weight: bold;
-						text-align: center;
-						padding: 0 5px;
-						text-transform: uppercase;
-						word-break: break-word;
-						overflow: hidden;
-						display: -webkit-box;
-						-webkit-line-clamp: 3;
-						-webkit-box-orient: vertical;
-					}
-				</style>
-				<div class='wanted-container'>
-				"}
-
-				for(var/list/outlaw_data in outlaws)
-					var/icon_html = ""
-					if(outlaw_data["icon"])
-						icon_html = "<img class='wanted-icon' src='data:image/png;base64,[icon2base64(outlaw_data["icon"])]'>"
-					else
-						icon_html = "<div class='wanted-icon' style='background:#8B4513;'></div>"
-
-					data += {"
-					<div class='wanted-poster'>
-						<div class='wanted-header'>WANTED</div>
-						<div class='wanted-divider'></div>
-						<div class='wanted-footer'>DEAD OR ALIVE</div>
-						<div class='wanted-icon-container'>
-							[icon_html]
-						</div>
-						<div class='wanted-name-container'>
-							<div class='wanted-name'>[outlaw_data["name"]]</div>
-						</div>
-					</div>
-					"}
-
-				data += "</div>"
+			data += render_wanted_posters(collect_wanted_posters(include_hidden = TRUE), "The Realm is peaceful, its inhabitants kind", src, "azure_roundend")
 	data += "</div>"
 
 	src.mob << browse(null, "window=vanderlin_influences")
@@ -893,6 +780,7 @@
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Heroes' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a4a5a, #1a1b2a); border: 1px solid #6a7b8a; border-bottom: 2px solid #8f9caa; color: #c0c0d0; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>HEROES</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Villains' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #3a1a1a, #1a0a0a); border: 1px solid #5a3a3a; border-bottom: 2px solid #8a6a6a; color: #d4b4b4; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>VILLAINS</a>"
 	data += "<a href='byond://?src=[REF(src)];viewchronicle=1;chronicletab=Outlaws' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #5a3a0a, #3a1a0a); border: 1px solid #7a5a2a; border-bottom: 2px solid #aa8a5a; color: #ffd494; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>OUTLAWS</a>"
+	data += "<a href='byond://?src=[REF(src)];vieweconomics=1' style='display: inline-block; width: 100px; padding: 6px 10px; margin: 0 5px; background: linear-gradient(to bottom, #4a3a1a, #2a1a08); border: 1px solid #7a5a2a; border-bottom: 2px solid #b89a4a; color: #f0c759; font-weight: bold; text-decoration: none; border-radius: 2px; font-size: 0.8em; box-shadow: 0 1px 3px rgba(0,0,0,0.5);'>ECONOMICS</a>"
 	data += "</div>"
 
 	// Content

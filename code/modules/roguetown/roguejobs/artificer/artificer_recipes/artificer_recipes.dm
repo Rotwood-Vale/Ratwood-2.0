@@ -86,6 +86,13 @@
 	hammers_per_item = 10
 	skill_level = 3
 
+/datum/artificer_recipe/wood/bulk
+	name = "Bulk Wooden Cogs 3x (+2 Planks)"
+	created_item = list(/obj/item/roguegear/wood/basic, /obj/item/roguegear/wood/basic, /obj/item/roguegear/wood/basic)
+	additional_items = list(/obj/item/natural/wood/plank, /obj/item/natural/wood/plank)
+	hammers_per_item = 10
+	skill_level = 2
+
 /datum/artificer_recipe/bronze
 	name = "Bronze Cog 2x"
 	required_item = /obj/item/ingot/bronze
@@ -93,6 +100,13 @@
 	hammers_per_item = 10
 	skill_level = 1
 	i_type = "General"
+
+/datum/artificer_recipe/bronze/bulk
+	name = "Bulk Bronze Cogs 6x (+2 Bronze Bars)"
+	created_item = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze)
+	additional_items = list(/obj/item/ingot/bronze, /obj/item/ingot/bronze)
+	hammers_per_item = 10
+	skill_level = 2
 
 /datum/artificer_recipe/iron
 	i_type = "General"
@@ -148,6 +162,13 @@
 	skill_level = 0
 	hammers_per_item = 5
 
+/datum/artificer_recipe/bronze/tools/skillcore
+	name = "Golem Skill Exhibitor (+2 Cog)"
+	created_item = /obj/item/construct_skill_core
+	additional_items = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze)
+	hammers_per_item = 10
+	skill_level = 3
+
 /datum/artificer_recipe/bronze/tools/headhook
 	name = "Headhook (+2 Fibers)"
 	created_item = /obj/item/storage/hip/headhook/bronze
@@ -166,6 +187,14 @@
 	created_item = /obj/item/grapplinghook
 	additional_items = list(/obj/item/rogueweapon/pick, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/rope)
 	skill_level = 4
+
+/datum/artificer_recipe/steel/artificedbracers
+	name = "Artificed Bracers (+1 Steel Bracers)"
+	required_item = /obj/item/ingot/bronze
+	additional_items = list(/obj/item/clothing/wrists/roguetown/bracers)
+	created_item = /obj/item/clothing/wrists/roguetown/artificedbracers
+	skill_level = 4
+	i_type = "Tools"
 
 // --------- Contraptions -----------
 
@@ -223,9 +252,9 @@
 	skill_level = 3
 
 /datum/artificer_recipe/contraptions/mess_kit
-	name = "Mess Kit (+2 Iron)" // 3 Iron, cuz you get a pot, a pan and other things for free.
+	name = "Mess Kit (+1 Iron)" // reduced to two iron because it really isn't worth three
 	required_item = /obj/item/ingot/iron
-	additional_items = list(/obj/item/ingot/iron, /obj/item/ingot/iron)
+	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/storage/gadget/messkit
 	hammers_per_item = 5
 	skill_level = 2
@@ -301,7 +330,15 @@
 	name = "Voltic Gauntlet (+1 Tin ingot)(+2 Bronze gear)(+1 cinnabar ore)"
 	required_item = /obj/item/ingot/bronze
 	additional_items = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze,/obj/item/ingot/tin, /obj/item/rogueore/cinnabar)
-	created_item = /obj/item/clothing/gloves/roguetown/contraption/voltic
+	created_item = /obj/item/clothing/gloves/roguetown/chain/contraption/voltic
+	hammers_per_item = 12
+	skill_level = 4
+
+/datum/artificer_recipe/contraptions/steamshield
+	name = "Steam Shield (+1 wood plank)(+1 Bronze gear)(+1 bronze ingot)"
+	required_item = /obj/item/ingot/bronze
+	additional_items = list(/obj/item/roguegear/bronze, /obj/item/natural/wood/plank, /obj/item/ingot/bronze)
+	created_item = /obj/item/rogueweapon/shield/steam
 	hammers_per_item = 12
 	skill_level = 4
 
@@ -319,6 +356,15 @@
 	created_item = /obj/item/clothing/neck/roguetown/cursed_collar
 	hammers_per_item = 14
 	skill_level = 5
+
+/datum/artificer_recipe/contraptions/dwarven_music_box
+	name = "Dwarven Music Box (+2 Bronze) (+2 Bronze Cog) (+1 Amethyst)"
+	required_item = /obj/item/ingot/bronze
+	additional_items = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/ingot/bronze, /obj/item/ingot/bronze, /obj/item/roguegem/amethyst)
+	created_item = /obj/item/dmusicbox
+	hammers_per_item = 6
+	skill_level = 5
+
 // --------- WEAPON -----------
 
 /datum/artificer_recipe/wood/weapons //Again, a bit silly, but is important
@@ -369,13 +415,6 @@
 
 /obj/item/rogueweapon/shield/heater/crafted
 	sellprice = 6
-
-/datum/artificer_recipe/wood/weapons/steamshield
-	name = "Steam Shield (+1 wood plank)(+2 Bronze gear)(+2 bronze ingot)"
-	additional_items = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze,/obj/item/natural/wood/plank, /obj/item/ingot/bronze,/obj/item/ingot/bronze)
-	created_item = /obj/item/rogueweapon/shield/steam
-	hammers_per_item = 12
-	skill_level = 3
 
 /// CROSSBOW
 
@@ -464,6 +503,34 @@
 					)
 	hammers_per_item = 6
 	skill_level = 2
+
+/datum/artificer_recipe/ammunition/bodkinarrows
+	name = "Bodkin Arrows 20x (+2 Planks, +1 Steel)"
+	required_item = /obj/item/natural/wood/plank
+	additional_items = list(/obj/item/natural/wood/plank, /obj/item/natural/wood/plank,  /obj/item/ingot/steel)
+	created_item = list(/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel,
+						/obj/item/ammo_casing/caseless/rogue/arrow/steel
+					)
+	hammers_per_item = 6
+	skill_level = 3
 
 /datum/artificer_recipe/ammunition/bsarrows//faster way to craft blacksteel ammo, not a cheaper craft
 	name = "Blacksteel Arrows 10x (+1 Planks, +1 Silk, +2 Blacksteel)"
@@ -632,7 +699,7 @@
 
 
 /datum/artificer_recipe/general/tntbomb
-	name = "Gun powder sticks"
+	name = "Gun powder sticks (x5)"
 	required_item = /obj/item/rogueore/coal
 	additional_items = list(/obj/item/paper/scroll,
 							/obj/item/alch/coaldust,
@@ -641,7 +708,7 @@
 							/obj/item/alch/airdust,
 							/obj/item/alch/firedust,
 							/obj/item/alch/firedust)
-	created_item = /obj/item/tntstick
+	created_item = list(/obj/item/tntstick, /obj/item/tntstick, /obj/item/tntstick, /obj/item/tntstick, /obj/item/tntstick)
 	hammers_per_item = 5
 	skill_level = 4
 
@@ -658,9 +725,10 @@
 /datum/artificer_recipe/general/smokebomb
 	name = "Gas belcher shells (x3) (+Cog)"
 	required_item = /obj/item/ingot/bronze
-	additional_items = list(/obj/item/roguegear)
+	additional_items = list(/obj/item/roguegear/bronze)
 	created_item = list(/obj/item/smokeshell,
 						/obj/item/smokeshell,
 						/obj/item/smokeshell)
 	skill_level = 3
 	hammers_per_item = 5
+

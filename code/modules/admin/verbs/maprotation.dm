@@ -1,5 +1,5 @@
 /client/proc/adminchangemap()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "Change Map"
 	var/list/maprotatechoices = list()
 	for (var/map in config.maplist)

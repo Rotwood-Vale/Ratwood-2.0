@@ -30,7 +30,8 @@
 	if(ranged_ability)
 		ranged_ability.deactivate()
 	
-	set_ssd_indicator(FALSE)
+	clear_disconnected()
+	mind?.update_spawn_refund_indicator()
 
 /mob/living/proc/login_fade()
 	set waitfor = FALSE

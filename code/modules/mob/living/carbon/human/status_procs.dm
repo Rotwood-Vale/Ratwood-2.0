@@ -16,7 +16,8 @@
 	return ..()
 
 /mob/living/carbon/human/Unconscious(amount, updating = 1, ignore_canstun = 0)
-	amount = dna.species.spec_stun(src,amount)
+	if(dna?.species)
+		amount = dna.species.spec_stun(src,amount)
 	if(HAS_TRAIT(src, TRAIT_HEAVY_SLEEPER))
 		amount *= rand(1.25, 1.3)
 	return ..()
@@ -25,16 +26,6 @@
 	if(HAS_TRAIT(src, TRAIT_HEAVY_SLEEPER))
 		amount *= rand(1.25, 1.3)
 	return ..()
-
-/mob/living/carbon/human/cure_husk(list/sources)
-	. = ..()
-	if(.)
-		update_hair()
-
-/mob/living/carbon/human/become_husk(source)
-	. = ..()
-	if(.)
-		update_hair()
 
 /mob/living/carbon/human/set_drugginess(amount)
 	..()

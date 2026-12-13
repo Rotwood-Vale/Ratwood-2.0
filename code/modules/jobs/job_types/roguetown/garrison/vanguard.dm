@@ -44,13 +44,13 @@
 
 /datum/outfit/job/roguetown/vanguard
 	backr = /obj/item/storage/backpack/rogue/satchel
-	head = /obj/item/clothing/head/roguetown/helmet/skullcap
-	cloak = /obj/item/clothing/cloak/shadowcloak/vanguard
-	neck = /obj/item/clothing/neck/roguetown/chaincoif
+	head = /obj/item/clothing/head/roguetown/helmet/kettle/iron
+	cloak = /obj/item/clothing/cloak/sash/vanguard
+	neck = /obj/item/clothing/neck/roguetown/gorget
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
-	pants = /obj/item/clothing/under/roguetown/trou/leather
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/vanguard
+
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	belt = /obj/item/storage/belt/rogue/leather
 	job_bitflag = BITFLAG_GARRISON
@@ -76,8 +76,8 @@
 		/datum/skill/combat/knives = 3,
 		/datum/skill/combat/axes = 2,
 		/datum/skill/combat/swords = 2,
-		/datum/skill/misc/athletics = 4,
-		/datum/skill/misc/climbing = 3,
+		/datum/skill/misc/athletics = 3,
+		/datum/skill/misc/climbing = 4,
 		/datum/skill/misc/sneaking = 4,
 		/datum/skill/misc/swimming = 2,
 		/datum/skill/misc/medicine = 1,
@@ -94,6 +94,7 @@
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
 	beltr = /obj/item/quiver/arrows //replaces sword
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel
+	pants = /obj/item/clothing/under/roguetown/tights/clothlegs
 	id = /obj/item/scomstone/bad/garrison
 	backpack_contents = list(
 		/obj/item/roguekey/walls = 1,
@@ -102,7 +103,7 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 		/obj/item/signal_horn = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 
@@ -114,10 +115,10 @@
 	category_tags = list(CTAG_VANGUARD)
 	traits_applied = list(TRAIT_MEDIUMARMOR)
 	subclass_stats = list(
-		STATKEY_STR = 2,//No special superbuffs!
+		STATKEY_STR = 1, //I do not think that a 4 slot role specifically meant to be for scrappy fodder should be able to hit the STR softcap.
 		STATKEY_CON = 1,
-		STATKEY_WIL = 1,
-		STATKEY_PER = 1,
+		STATKEY_WIL = 2, //A force of sheer will
+		STATKEY_PER = 2, //Stab 'em in the pintle!
 		STATKEY_SPD = 1
 	)
 	subclass_skills = list(
@@ -126,7 +127,7 @@
 		/datum/skill/combat/swords = 3,
 		/datum/skill/combat/maces = 3,
 		/datum/skill/combat/knives = 2,
-		/datum/skill/combat/wrestling = 4,
+		/datum/skill/combat/wrestling = 3,
 		/datum/skill/combat/unarmed = 3,
 		/datum/skill/combat/shields = 3,
 		/datum/skill/combat/slings = 2,
@@ -146,6 +147,7 @@
 
 /datum/outfit/job/roguetown/vanguard/footman/pre_equip(mob/living/carbon/human/H)
 	..()
+	pants = /obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/barony
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
 	backl = /obj/item/rogueweapon/scabbard/gwstrap
 	beltr = /obj/item/rogueweapon/sword
@@ -158,5 +160,5 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/signal_horn = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)

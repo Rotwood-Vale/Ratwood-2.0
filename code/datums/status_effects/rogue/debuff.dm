@@ -83,7 +83,7 @@
 	duration = 1
 
 /datum/status_effect/debuff/uncookedfood/on_apply()
-	if(HAS_TRAIT(owner, TRAIT_NASTY_EATER) || HAS_TRAIT(owner, TRAIT_ORGAN_EATER) || HAS_TRAIT(owner, TRAIT_WILD_EATER))
+	if(HAS_TRAIT(owner, TRAIT_NASTY_EATER) || HAS_TRAIT(owner, TRAIT_ORGAN_EATER) || HAS_TRAIT(owner, TRAIT_WILD_EATER) || HAS_TRAIT(owner, TRAIT_RAW_EATER))
 		return ..()
 	if(iscarbon(owner))
 		var/mob/living/carbon/C = owner
@@ -168,6 +168,22 @@
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/sleepytime
 	needs_processing = FALSE
 
+/datum/status_effect/debuff/sleepytime/t2
+	id = "sleepytime2"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/sleepytimet2
+
+/datum/status_effect/debuff/sleepytime/t3
+	id = "sleepytime3"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/sleepytimet3
+
+/datum/status_effect/debuff/sleepytime/t3/on_apply()
+	. = ..()
+	owner.add_movespeed_modifier("SLEEP_TIER3", update=TRUE, priority=100, multiplicative_slowdown=1.25)
+
+/datum/status_effect/debuff/sleepytime/t3/on_remove()
+	owner.remove_movespeed_modifier("SLEEP_TIER3")
+	return ..()
+
 /atom/movable/screen/alert/status_effect/debuff/netted
 	name = "Net"
 	desc = "A net was thrown on me.. how can I move?"
@@ -179,23 +195,20 @@
 	effectedstats = list(STATKEY_SPD = -5, STATKEY_WIL = -2)
 	duration = 30 SECONDS
 
-/datum/status_effect/debuff/netted/on_apply()
-		. = ..()
-		var/mob/living/carbon/C = owner
-		C.add_movespeed_modifier(MOVESPEED_ID_NET_SLOWDOWN, multiplicative_slowdown = 3)
-
-/datum/status_effect/debuff/netted/on_remove()
-	. = ..()
-	if(iscarbon(owner))
-		var/mob/living/carbon/C = owner
-		C.legcuffed = null
-		C.update_inv_legcuffed()
-		C.remove_movespeed_modifier(MOVESPEED_ID_NET_SLOWDOWN)
-
 /atom/movable/screen/alert/status_effect/debuff/sleepytime
 	name = "Tired"
 	desc = "I should get some rest."
 	icon_state = "sleepy"
+
+/atom/movable/screen/alert/status_effect/debuff/sleepytimet2
+	name = "Fatigued"
+	desc = "When was the last time I even slept...?"
+	icon_state = "sleepy2"
+
+/atom/movable/screen/alert/status_effect/debuff/sleepytimet3
+	name = "Exhausted"
+	desc = "Just... one little quick nap... five minute rest... please..."
+	icon_state = "sleepy3"
 
 /datum/status_effect/debuff/muscle_sore
 	id = "muscle_sore"
@@ -206,6 +219,17 @@
 	name = "Muscle Soreness"
 	desc = "My muscles need some sleep to recover."
 	icon_state = "muscles"
+
+/datum/status_effect/debuff/sunder_stacks
+	id = "sundered"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/sunder_stacks
+	effectedstats = list(STATKEY_STR = -1, STATKEY_WIL = -1, STATKEY_CON = -1, STATKEY_SPD = -1, STATKEY_LCK = -1)	//Slightly punishing.
+	duration = 10 SECONDS	//Punishing and tied to the duration of your sundering stacks.
+
+/atom/movable/screen/alert/status_effect/debuff/sunder_stacks
+	name = "Sundered!"
+	desc = "Something has been taken from me, and it will take time to recover."
+	icon_state = "luxstrain"
 
 /datum/status_effect/debuff/devitalised
 	id = "devitalised"
@@ -241,7 +265,7 @@
 	id = "ritualdefiled"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/ritualdefiled
 	effectedstats = list(STATKEY_STR = -1, STATKEY_WIL = -1, STATKEY_CON = -1, STATKEY_SPD = -1, STATKEY_LCK = -1)
-	duration = 1 HOURS // Punishing AS FUCK, but not as punishing as being dead.
+	duration = 30 MINUTES // Punishing AS FUCK, but not as punishing as being dead.
 
 
 /atom/movable/screen/alert/status_effect/debuff/ritualdefiled
@@ -253,19 +277,22 @@
 /datum/status_effect/debuff/breedable
 	id = "breedable"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/breedable
-	duration = 30 SECONDS
+	duration = 60 SECONDS
 
 /datum/status_effect/debuff/breedable/on_apply()
 	. = ..()
 	ADD_TRAIT(owner, TRAIT_CRITICAL_RESISTANCE, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_BLOOD_RESISTANCE, TRAIT_STATUS_EFFECT(id))
 
 /datum/status_effect/debuff/breedable/on_remove()
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_CRITICAL_RESISTANCE, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_BLOOD_RESISTANCE, TRAIT_STATUS_EFFECT(id))
 
 /atom/movable/screen/alert/status_effect/debuff/breedable
 	name = "Obedient"
 	desc = "They won't hurt me too much..."
+	icon_state = "yielded"
 
 /datum/status_effect/debuff/submissive
 	id = "submissive"
@@ -283,16 +310,27 @@
 /atom/movable/screen/alert/status_effect/debuff/submissive
 	name = "Conformable"
 	desc = "Falling in line is my only choice."
+	icon_state = "yielded"
+
+/datum/status_effect/debuff/omegamale
+	id = "omegamale"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/omegamale
+	effectedstats = list(STATKEY_STR = -15, STATKEY_PER = -15, STATKEY_SPD = -15, STATKEY_LCK = -15)//everything but CON & WIL since these keep you alive
+	duration = 5 MINUTES
+
+/atom/movable/screen/alert/status_effect/debuff/omegamale
+	name = "Conceded"
+	desc = "I conceded and won't be fighting for some time."
+	icon_state = "yielded"
 
 /datum/status_effect/debuff/yield_prompt
 	id = "yieldprompt"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/yield_prompt
 	duration = 20 SECONDS
 
-/datum/status_effect/debuff/yield_prompt/on_apply()
-	if(isliving(owner) && owner.has_flaw(/datum/charflaw/compliant))
-		var/mob/living/living_owner = owner
-		living_owner.submit(TRUE)
+/datum/status_effect/debuff/yield_prompt/on_creation(mob/living/new_owner, message_mode)
+	if(new_owner.has_flaw(/datum/charflaw/compliant) && message_mode == MODE_WHISPER)
+		new_owner.submit(TRUE)
 		return FALSE
 	return ..()
 
@@ -447,6 +485,14 @@
 	desc = "You've been smacked on the head very hard. Which way is left, again?"
 	icon_state = "dazed"
 
+/// wrestler verison of daze////
+/datum/status_effect/debuff/dazed/stunner
+	id = "discombobulated"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed
+	effectedstats = list(STATKEY_CON = -2, STATKEY_INT = -2)
+	duration = 15 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
 /datum/status_effect/debuff/cold
 	id = "Frostveiled"
 	alert_type =  /atom/movable/screen/alert/status_effect/debuff/cold
@@ -465,10 +511,100 @@
 	desc = "Something has chilled me to the bone! It's hard to move."
 	icon_state = "muscles"
 
+/datum/status_effect/debuff/blackvitae
+	id = "blackvitae"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/blackvitae
+	duration = 20 SECONDS
+
+/atom/movable/screen/alert/status_effect/debuff/blackvitae
+	name = "Bloodrot"
+	desc = span_bloody("BLACKENED ROT SEEPS INTO MY WOUNDS! IT HURTS, IT HURTS, IT HURTS, IT HURTS!!")
+	icon_state = "ritesexpended"
+
+/datum/status_effect/debuff/blackvitae/on_apply()
+	. = ..()
+	if(iscarbon(owner))
+		var/mob/living/carbon/human/target = owner
+		var/newcolor = rgb(67, 67, 67)
+		var/datum/physiology/phy = target.physiology
+		phy.bleed_mod *= 2
+		phy.pain_mod *= 2
+		target.add_atom_colour(newcolor, TEMPORARY_COLOUR_PRIORITY)
+		addtimer(CALLBACK(target, TYPE_PROC_REF(/atom, remove_atom_colour), TEMPORARY_COLOUR_PRIORITY, newcolor), 20 SECONDS)
+
+/datum/status_effect/debuff/blackvitae/on_remove()
+	. = ..()
+	if(iscarbon(owner))
+		var/mob/living/carbon/human/target = owner
+		var/datum/physiology/phy = target.physiology
+		phy.bleed_mod /= 2
+		phy.pain_mod /= 2
+
 /*/atom/movable/screen/alert/status_effect/debuff/dazed/shield
 	name = "Dazed by fencer's wrap"
 	desc = "That stupid piece of cloth is so distracting! It pisses me off!"
 	icon_state = "dazed" */
+
+///// Freifechter Daze Variants /////
+/datum/status_effect/debuff/dazed/longsword
+	id = "durchlauffen"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/longsword
+	effectedstats = list(STATKEY_SPD = -3, STATKEY_INT = -1)
+	duration = 10 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/longsword
+	name = "CAN'T FUCKING BREATHE"
+	desc = "HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
+	icon_state = "mstrike"
+
+/datum/status_effect/debuff/dazed/longsword2h
+	id = "zorn ort"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/longsword2h
+	effectedstats = list(STATKEY_PER = -4, STATKEY_LCK = -3)
+	duration = 16 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/longsword2h
+	name = "CAN'T FUCKING SEE"
+	desc = "HOW THE FUCK DID THEY DO THAT?! MY EYE!!"
+	icon_state = "mstrike"
+
+/datum/status_effect/debuff/dazed/freisabre
+	id = "uszkodzić"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/freisabre
+	effectedstats = list(STATKEY_STR = -2, STATKEY_SPD = -3)
+	duration = 16 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/freisabre
+	name = "Master Strike"
+	desc = "How the fuck did they do that!? My wrist!"
+	icon_state = "mstrike"
+
+/datum/status_effect/debuff/dazed/swipe
+	id = "clinch & swipe"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/swipe
+	effectedstats = list(STATKEY_CON = -4, STATKEY_STR = -1)
+	duration = 1.5 SECONDS	//Should last BARELY ENOUGH for someone who's actively grappling and swiping you to get a constant refresh of the dedbuff, otherwise it's useless.
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/swipe
+	name = "Clinched and Swiped!"
+	desc = "Urgh! My face! My grip is weakened!"
+	icon_state = "swiped"
+
+/datum/status_effect/debuff/dazed/saigasplitter
+	id = "saigasplitter"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	effectedstats = list(STATKEY_LCK = -3, STATKEY_INT = -3)
+	duration = 15 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	name = "THROAT-CHECKED"
+	desc = "THAT PIECE OF SHIT BARBARIAN! MY LUNGS ARE ON FIRE - I CAN'T THINK STRAIGHT."
+	icon_state = "mstrike"
 
 /datum/status_effect/debuff/staggered
 	id = "staggered"
@@ -836,10 +972,11 @@
 	ADD_TRAIT(harpy, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
 	harpy.flying = TRUE
 	init_signals()
+	if(!length(harpy.buckled_mobs))
+		return
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
-	if(!isnull(buckled_rider))
-		buckled_mob = WEAKREF(buckled_rider)
-		buckled_rider.movement_type |= FLYING
+	buckled_mob = WEAKREF(buckled_rider)
+	buckled_rider.movement_type |= FLYING
 
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
@@ -885,7 +1022,7 @@
 		for(var/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/talons in harpy.held_items)
 			harpy.dropItemToGround(talons, TRUE)
 			return
-	var/mob/buckled_rider = buckled_mob.resolve()
+	var/mob/buckled_rider = buckled_mob?.resolve()
 	if(!isnull(buckled_rider))
 		buckled_rider.movement_type &= ~FLYING
 	buckled_mob = null
@@ -1204,32 +1341,195 @@
 	desc = "A terrible sweetness floods my senses."
 	icon_state = "vampirebite"
 
-/datum/status_effect/debuff/malodorous_stink
-	id = "malodorous_stink"
-	duration = 999 MINUTES
-	alert_type = null
+/datum/status_effect/debuff/enchantmenttriggered
+	id = "enchantmenttriggered"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/enchantmenttriggered
+	duration = -1 // set explicitly when applied, see below
 
-	mob_effect_icon = 'icons/effects/effects.dmi'
-	mob_effect_icon_state = "mob_smell"
-	mob_effect_layer = ABOVE_MOB_LAYER
-
-/datum/status_effect/debuff/stinky_contact
-	id = "stinky_contact"
-	duration = 15 MINUTES
-	alert_type = /atom/movable/screen/alert/status_effect/debuff/stinky_contact
-
-/datum/status_effect/debuff/stinky_contact/on_apply()
-	. = ..()
-	to_chat(owner, span_warning("I reek of someone else's stench now."))
-	if(!owner.has_flaw(/datum/charflaw/malodorous) && !HAS_TRAIT(owner, TRAIT_NOSTINK) && owner.can_smell())
-		owner.add_stress(/datum/stressevent/stinky_contact)
-
-/datum/status_effect/debuff/stinky_contact/on_remove()
-	to_chat(owner, span_notice("The stink finally fades off me."))
-	owner.remove_stress(/datum/stressevent/stinky_contact)
+/datum/status_effect/debuff/enchantmenttriggered/on_creation(mob/living/new_owner, new_dur)
+	if(new_dur)
+		duration = new_dur
 	return ..()
 
-/atom/movable/screen/alert/status_effect/debuff/stinky_contact
-	name = "Musked"
-	desc = "Someone's stench rubbed off on me. I should be able to wash it off, or wait it out."
+/atom/movable/screen/alert/status_effect/debuff/enchantmenttriggered
+	name = "Enchantment Dormant"
+	desc = "The Enchantments you wear have activated and are temporarily Dormant!"
+	icon_state = "dazed"
+
+/datum/status_effect/debuff/slip_recovery
+	id = "slip_recovery"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/slip_recovery
+	duration = 30 SECONDS // Lower than the CD
+
+/atom/movable/screen/alert/status_effect/debuff/slip_recovery
+	name = "Winded"
+	desc = "I am too winded to slip between spaces again!"
 	icon_state = "debuff"
+
+/// RITUOS DEBUFFS
+
+/datum/status_effect/debuff/weapon_binded
+	id = "wep_bind_debuff"
+	duration = 5 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/weapon_bind_debuff
+
+/datum/status_effect/debuff/weapon_binded/on_apply()
+	. = ..()
+	owner.stamina_add(10)
+
+
+/datum/status_effect/debuff/sun_blinded
+	id = "sun_blinded"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/sun_blinded
+	effectedstats = list(STATKEY_PER = -5)
+
+/atom/movable/screen/alert/status_effect/debuff/sun_blinded
+	name = "Sun Blinded"
+	desc = "The light smites my eyes!"
+	icon_state = "debuff"
+
+/datum/status_effect/debuff/sun_blinded/on_apply()
+	. = ..()
+	owner.overlay_fullscreen("sunlight", /atom/movable/screen/fullscreen/dustoverlay_light)
+	owner.update_fov_angles()
+
+/datum/status_effect/debuff/sun_blinded/on_remove()
+	. = ..()
+	owner.clear_fullscreen("sunlight")
+	owner.update_fov_angles()
+
+/atom/movable/screen/alert/status_effect/debuff/weapon_bind_debuff
+	name = "Weapon Binded"
+	desc = "Our weapons binded! That conniving sod knew right where I was aiming! I can't benefit from a weapon bind!"
+	icon = 'icons/mob/combat_debuffs.dmi'
+	icon_state = "weapon_bind_debuff"
+
+
+/datum/status_effect/debuff/parasitized
+	id = "parasitized"
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/parasitized
+	tick_interval = 2 SECONDS
+	effectedstats = list(STATKEY_SPD = 0)
+	var/obj/item/organ/belly/egg_belly
+
+/datum/status_effect/debuff/parasitized/tick()
+	var/mob/living/carbon/human/H = owner
+	var/obj/item/organ/eggs/eggs = H.getorganslot(ORGAN_SLOT_EGGS)
+	if(egg_belly && (!eggs || eggs.quantity < 10))
+		egg_belly.Remove(H)
+		qdel(egg_belly)
+		egg_belly = null
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+	if(!eggs)
+		qdel(src)
+		return
+	H.adjust_nutrition(-0.05)
+	var/new_speed = -min(round(eggs.quantity / 2), 5)
+	H.change_stat(STATKEY_SPD, new_speed - effectedstats[STATKEY_SPD])
+	effectedstats[STATKEY_SPD] = new_speed
+	if(eggs.quantity >= 10 && !H.getorganslot(ORGAN_SLOT_BELLY))
+		egg_belly = new()
+		egg_belly.Insert(H)
+		egg_belly.build_colors_for_accessory(null)
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+	if(eggs.quantity >= 10 && H.wear_shirt)
+		var/obj/item/clothing/shirt = H.wear_shirt
+		if(H.dropItemToGround(shirt))
+			to_chat(H, span_userdanger("So many eggs... I feel my stomach swell. My shirt rips!")) // fun !
+			shirt.obj_break()
+
+/datum/status_effect/egg_gestation
+	id = "egg_gestation"
+	status_type = STATUS_EFFECT_MULTIPLE
+	alert_type = null
+
+/datum/status_effect/egg_gestation/on_creation(mob/living/new_owner)
+	duration = rand(10, 20) MINUTES
+	return ..()
+
+/datum/status_effect/egg_gestation/on_remove()
+	. = ..()
+	var/mob/living/carbon/human/H = owner
+	if(!H || H.stat == DEAD)
+		return
+	var/obj/item/organ/eggs/eggs = H.getorganslot(ORGAN_SLOT_EGGS)
+	if(eggs)
+		eggs.quantity++
+	else
+		eggs = new /obj/item/organ/eggs()
+		eggs.Insert(H)
+	eggs.color = "#[H.voice_color]"
+	eggs.name = "[H.dna.species.name] eggs"
+	H.apply_status_effect(/datum/status_effect/debuff/parasitized)
+	to_chat(H, span_love("I feel bloated. Something is inside my stomach..."))
+
+/atom/movable/screen/alert/status_effect/debuff/parasitized
+	name = "Parasitized"
+	desc = "Something is growing inside you! Click to push it out."
+	icon_state = "muscles"
+	alert_group = ALERT_DEBUFF
+
+/atom/movable/screen/alert/status_effect/debuff/parasitized/handle_click(location, control, params)
+	var/mob/living/carbon/human/H = usr
+	var/paramslist = params2list(params)
+	if(paramslist["shift"] && paramslist["left"])
+		examine_ui(H)
+		return FALSE
+	var/obj/item/organ/eggs/eggs = H.getorganslot(ORGAN_SLOT_EGGS)
+	if(!eggs)
+		return
+	to_chat(H, span_warning("I clench and push the eggs out of me..."))
+	if(!do_after(H, 5 SECONDS) || eggs.owner != H)
+		return
+	var/pushed = min(max(3, round(ceil(eggs.quantity * 0.25))), eggs.quantity) // in case someone's got a LOTTA eggs
+	eggs.quantity -= pushed
+	to_chat(H, span_warning("I squeeze out [pushed] egg\s!"))
+	playsound(H, 'sound/magic/slimesquish.ogg', 50, TRUE, -1)
+	var/obj/item/organ/eggs/dropped = new(get_turf(H))
+	dropped.quantity = pushed
+	dropped.color = eggs.color
+	dropped.name = eggs.name
+	if(eggs.quantity <= 0)
+		eggs.Remove(H)
+		qdel(eggs)
+
+// Swallowed glass. Shards stack, and the only way out is coughing them up in blood.
+/datum/status_effect/debuff/glass_gut
+	id = "glass_gut"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/glass_gut
+	duration = 3 MINUTES
+	tick_interval = 10 SECONDS
+	var/shards = 1
+
+/atom/movable/screen/alert/status_effect/debuff/glass_gut
+	name = "Glass Gut"
+	desc = "I ate glass. It is still in there, cutting its way through."
+	icon_state = "bleed1"
+
+/datum/status_effect/debuff/glass_gut/refresh()
+	. = ..()
+	shards = min(shards + 1, 5)
+	to_chat(owner, span_userdanger("Another shard joins the others. My gut screams."))
+
+/datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
+	if(!iscarbon(owner) || owner.stat == DEAD)
+		return
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
+	if(prob(35))
+		victim.vomit(0, TRUE)
+		// Sometimes a shard comes up with the blood
+		if(prob(30))
+			shards--
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
+			if(shards <= 0)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+		return
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
+		"I feel every shard as it moves.", \
+		"My stomach is full of knives.", \
+		"Each breath sends glass deeper into me.")))
+	victim.emote(pick("painmoan", "groan", "cough"))

@@ -97,6 +97,10 @@
 				used = 'sound/vo/psst.ogg'
 			if("clap")
 				used = list('sound/body/clap (1).ogg','sound/body/clap (2).ogg','sound/body/clap (3).ogg','sound/body/clap (4).ogg')
+			if("slowclap")
+				used = list('sound/body/slowclap.ogg')
+			if("clap1")
+				used = list('sound/body/claponce.ogg')
 			if("sexmoanlight")
 				used = list('sound/vo/female/gen/se/sexlight (1).ogg','sound/vo/female/gen/se/sexlight (2).ogg','sound/vo/female/gen/se/sexlight (3).ogg','sound/vo/female/gen/se/sexlight (4).ogg','sound/vo/female/gen/se/sexlight (5).ogg','sound/vo/female/gen/se/sexlight (6).ogg','sound/vo/female/gen/se/sexlight (7).ogg')
 			if("sexmoanhvy")
@@ -105,6 +109,16 @@
 				used = list('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
 			if("caw")
 				used = list('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_03.ogg',)
+			if("chirp")
+				used = 'sound/vo/mobs/bird/teshchirp.ogg'
+			if("warble")
+				used = list('sound/vo/mobs/bird/warbles.ogg', 'sound/vo/mobs/bird/wurble.ogg')
+			if("dove")
+				used = 'sound/vo/mobs/bird/dovecall.ogg'
+			if("loudcaw")
+				used = 'sound/vo/mobs/bird/boobycall.ogg'
+			if("raptor")
+				used = list('sound/vo/mobs/bird/raptor_1.ogg', 'sound/vo/mobs/bird/raptor_2.ogg', 'sound/vo/mobs/bird/raptor_3.ogg', 'sound/vo/mobs/bird/raptor_4.ogg', 'sound/vo/mobs/bird/raptor_5.ogg')
 			if("peep")
 				used = list('sound/vo/mobs/bird/peep.ogg')
 			if("hiss")
@@ -149,6 +163,8 @@
 				used = 'sound/vo/moth/mothchitter.ogg'
 			if("flutter")
 				used = 'sound/vo/moth/moth_flutter.ogg'
+			if("msqueak")
+				used = 'sound/vo/moth/moth_squeak.ogg'
 			if("strain")
 				used = 'sound/vo/female/gen/strain.ogg'
 			if("moan")
@@ -178,5 +194,13 @@
 				used = list('sound/vo/mobs/vw/dgrowl.ogg','sound/vo/mobs/vw/dgrowl2.ogg','sound/vo/mobs/vw/dgrowl3.ogg','sound/vo/mobs/vw/dgrowl4.ogg','sound/vo/mobs/vw/dgrowl5.ogg')
 			if("dwhine")
 				used = list('sound/vo/mobs/vw/dwhine.ogg','sound/vo/mobs/vw/dwhine2.ogg','sound/vo/mobs/vw/dwhine3.ogg','sound/vo/mobs/vw/dwhine4.ogg','sound/vo/mobs/vw/dwhine5.ogg')
-
+			//jokes on you, I'm adding horse sounds too! - Randumb
+			if("neigh")
+				used = list('sound/vo/mobs/saiga/idle (1).ogg','sound/vo/mobs/saiga/idle (2).ogg','sound/vo/mobs/saiga/idle (3).ogg','sound/vo/mobs/saiga/idle (4).ogg','sound/vo/mobs/saiga/idle (5).ogg','sound/vo/mobs/saiga/idle (6).ogg')
+			//jokes on YOU, I'm adding the yeen cackle!
+			if("ycackle")
+				used = list('sound/vo/mobs/hyena/cackle.ogg')
+			if("eflick")
+				used = list('sound/misc/blackbag4.ogg') // same sound
+				
 	return used

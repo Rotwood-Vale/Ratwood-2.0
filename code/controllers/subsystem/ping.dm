@@ -2,13 +2,14 @@ SUBSYSTEM_DEF(ping)
 	name = "Ping"
 	priority = FIRE_PRIORITY_PING
 	wait = 3 SECONDS
-	flags = SS_NO_INIT
+	ss_flags = SS_NO_INIT
+	init_stage = INITSTAGE_EARLY
 	runlevels = RUNLEVEL_LOBBY | RUNLEVEL_SETUP | RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	var/list/currentrun = list()
 
-/datum/controller/subsystem/ping/stat_entry()
-	..("P:[GLOB.clients.len]")
+/datum/controller/subsystem/ping/stat_entry(msg)
+	return ..("P:[GLOB.clients.len]")
 
 
 /datum/controller/subsystem/ping/fire(resumed = 0)

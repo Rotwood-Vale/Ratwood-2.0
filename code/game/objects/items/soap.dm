@@ -63,7 +63,7 @@
 		var/mob/living/carbon/human/H = user
 		user.visible_message(span_warning("\the [user] washes \the [target]'s mouth out with [src.name]!"), span_notice("I wash \the [target]'s mouth out with [src.name]!")) //washes mouth out with soap sounds better than 'the soap' here			if(user.zone_selected == "mouth")
 		H.lip_style = null //removes lipstick
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		decreaseUses(user)
 		return
 	else if(istype(target, /obj/structure/roguewindow))
@@ -85,28 +85,36 @@
 			decreaseUses(user)
 	return
 
-
-/obj/item/soap/attack(mob/target, mob/user)
+/obj/item/soap/attack(mob/living/carbon/human/target, mob/user)
+	if(!ishuman(target))
+		return
 	var/turf/bathspot = get_turf(target)
 	if(!istype(bathspot, /turf/open/water/bath) && !locate(/obj/structure/hotspring) in bathspot)
 		return
-	if(!ishuman(target))
+	user.visible_message(span_info("[user] begins washing [target] with the [src]."))
+	if(!do_after(user, 5 SECONDS, target = target))
 		return
-	var/mob/living/carbon/human/H = target
-	visible_message(span_info("[user] begins washing [H] with the [src]."))
-	if(do_after(user, 50))
-		wash_atom(target,CLEAN_MEDIUM)
-		if(HAS_TRAIT(user, TRAIT_GOODLOVER))
-			visible_message(span_info("[user] expertly cleans and soothes [H] with the [src]."))
-			to_chat(H, span_love("I feel so relaxed and clean!"))
-			H.add_stress(/datum/stressevent/bathcleaned)
-		else
-			visible_message(span_info("[user] tries their best to scrub [H] with the [src]."))
-			to_chat(H, span_warning("That's a bit nicer, I guess."))
-			H.add_stress(/datum/stressevent/bath)
-		var/datum/charflaw/malodorous/malodorous_flaw = H.get_flaw(/datum/charflaw/malodorous)
-		malodorous_flaw?.on_bath(H)
-		H.remove_status_effect(/datum/status_effect/debuff/stinky_contact)
-		uses -= 1
-		if(uses == 0)
-			qdel(src)
+	wash_atom(target, CLEAN_MEDIUM)
+	if(HAS_TRAIT(user, TRAIT_GOODLOVER))
+		user.visible_message(span_info("[user] expertly cleans and soothes [target] with the [src]."))
+		to_chat(target, span_love("I feel so relaxed and clean!"))
+		target.add_stress(/datum/stressevent/bathcleaned)
+	else
+		user.visible_message(span_info("[user] tries their best to scrub [target] with the [src]."))
+		to_chat(target, span_warning("That's a bit nicer, I guess."))
+		target.add_stress(/datum/stressevent/bath)
+
+	var/datum/status_effect/redolent/strong_smell = target.has_status_effect(/datum/status_effect/redolent)
+	if(strong_smell && (HAS_TRAIT(user, TRAIT_GOODLOVER) || target == user)) // Either washing yourself, or washed by a good lover
+		strong_smell.on_wash(user)
+	var/datum/status_effect/redolent/stinky_contact/stained_smell = target.has_status_effect(/datum/status_effect/redolent/stinky_contact)
+	if(stained_smell && (HAS_TRAIT(user, TRAIT_GOODLOVER) || target == user)) // Either washing yourself, or washed by a good lover
+		// Do note, this only cleans a single instance.
+		// If they have multiple stains, they will need multiple washes.
+		// THATS AN INTENTIONAL DECISION, NOT A BUG.
+		// Keep scrubbing until they're clean!
+		stained_smell.on_wash(user)
+
+	uses -= 1
+	if(uses == 0)
+		qdel(src)

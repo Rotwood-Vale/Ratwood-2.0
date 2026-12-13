@@ -293,6 +293,66 @@
 		// Does NOT heal brute or fire damage
 		M.stamina_add(1*REM)
 
+
+/datum/reagent/medicine/pestra
+	abstract_type = /datum/reagent/medicine/pestra
+	color = "#008145"
+	taste_description = "terrible bitterness"
+	taste_mult = 3
+	/// Brute and burn healed per tick, other damage heals more
+	var/heal = 1
+	var/other_heal = 3
+	var/wound_heal = 1.5
+	var/blood_heal = 10
+	/// Fraction of STAWIL * 10 dealt as pain to the unaccustomed
+	var/pain_mult = 2.5
+	var/heal_message = "Your wounds stitch together, as if under the hands of a competent surgeon."
+	var/pain_message = "Your flesh moves on its own volition causing pain!"
+
+/datum/reagent/medicine/pestra/on_mob_life(mob/living/carbon/M)
+	if(volume >= 60)
+		M.reagents.remove_reagent(type, 2) //No overhealing.
+	if(M.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+		M.set_blood_volume(min(M.get_blood_volume() + blood_heal, BLOOD_VOLUME_NORMAL))
+	var/should_pain = M.heal_all_wounds(wound_heal)
+	if(M.getBruteLoss() > 0 || M.getFireLoss() > 0)
+		should_pain = TRUE
+		M.adjustBruteLoss(-heal * REM, FALSE)
+		M.adjustFireLoss(-heal * REM, FALSE)
+	M.adjustToxLoss(-other_heal * REM, FALSE)
+	M.adjustOxyLoss(-other_heal * REM, FALSE)
+	M.adjustOrganLoss(ORGAN_SLOT_BRAIN, -other_heal * REM)
+	M.adjustCloneLoss(-other_heal * REM, FALSE)
+	pain = 0
+	if(should_pain && !HAS_TRAIT(M, TRAIT_NOPAIN))
+		if(istype(M.patron, /datum/patron/divine/pestra) || M.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT)
+			if(prob(3))
+				to_chat(M, span_green(heal_message))
+		else
+			pain = M.STAWIL * pain_mult
+			if(prob(3))
+				to_chat(M, span_infection(pain_message))
+	return ..()
+
+/datum/reagent/medicine/pestra/lesser
+	name = "Pestra's Medicine"
+	description = "A bitter green draught that knits flesh, painfully for those unused to it."
+
+/datum/reagent/medicine/pestra/greater
+	name = "Pestra's Sacred Medicine"
+	description = "A dark, bitter draught that knits even grievous wounds, at great pain to the unaccustomed."
+	color = "#002e18"
+	taste_description = "terrible bitterness and a hint of suffering"
+	taste_mult = 5
+	heal = 2
+	other_heal = 5
+	wound_heal = 3
+	blood_heal = 20
+	pain_mult = 5
+	heal_message = "Your wounds stitch together, as if under the hands of a master surgeon."
+	pain_message = "Your flesh shifts and writhes causing immense suffering!"
+
+
 /obj/item/melee/touch_attack/orison/proc/lay_hands(atom/thing, mob/living/carbon/human/user)
 	var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
 	var/cast_time = 40 - (holy_skill * 4)
@@ -347,7 +407,7 @@
 				break
 
 			// Apply or refresh the healing effect
-			target.apply_status_effect(/datum/status_effect/buff/lay_hands, healing_power)
+			target.apply_status_effect(/datum/status_effect/buff/lay_hands, healing_power, user.patron)
 
 			// Consume devotion for this healing cycle
 			user.devotion?.update_devotion(-devotion_per_tick)
@@ -369,6 +429,9 @@
 		to_chat(user, span_info("I need to be closer to [thing] in order to try filling it with water."))
 		return
 
+	var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
+	var/drip_speed = 56 - (holy_skill * 8)
+	var/fatigue_used = max(3, holy_skill)
 	if (thing.is_refillable())
 		if (thing.reagents.holder_full())
 			to_chat(user, span_warning("[thing] is full."))
@@ -376,10 +439,7 @@
 
 		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [thing] as water begins to stream from [user.p_their()] fingertips..."), span_notice("I utter forth a plea to [user.patron.name] for succour, and hold my hand out above [thing]..."))
 
-		var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
-		var/drip_speed = 56 - (holy_skill * 8)
 		var/fatigue_spent = 0
-		var/fatigue_used = max(3, holy_skill)
 		while (do_after(user, drip_speed, target = thing))
 			if (thing.reagents.holder_full() || (user.devotion.devotion - fatigue_used <= 0))
 				break
@@ -388,6 +448,15 @@
 			var/list/water_contents = list(/datum/reagent/water/cursed = water_qty)
 			if(user.patron.undead_hater == TRUE)
 				water_contents = list(/datum/reagent/water/blessed = water_qty)
+			
+			if(istype(user.patron, /datum/patron/divine/pestra))
+				if(istype(user.rmb_intent, /datum/rmb_intent/weak)|| holy_skill < SKILL_LEVEL_APPRENTICE)
+					water_contents = list(/datum/reagent/water/blessed = water_qty)
+				else
+					if(holy_skill >= SKILL_LEVEL_MASTER)
+						water_contents = list(/datum/reagent/medicine/pestra/greater = water_qty)
+					else
+						water_contents = list(/datum/reagent/medicine/pestra/lesser = water_qty)
 
 			var/datum/reagents/reagents_to_add = new()
 			reagents_to_add.add_reagent_list(water_contents)
@@ -401,10 +470,32 @@
 				playsound(user, 'sound/items/fillcup.ogg', 55, TRUE)
 
 		return min(50, fatigue_spent)
+	if(istype(thing, /obj/structure/soil))
+		var/obj/structure/soil/soil_plot = thing
+		if(soil_plot.water >= MAX_PLANT_WATER)
+			to_chat(user, span_warning("The soil is already wet!"))
+			return
+
+		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and streams water over [thing]."), span_notice("I utter forth a plea to [user.patron.name] and water the soil..."))
+		var/fatigue_spent = 0
+		while(soil_plot.water < MAX_PLANT_WATER && do_after(user, drip_speed, target = soil_plot))
+			if(user.devotion.devotion - fatigue_used <= 0)
+				break
+
+			soil_plot.adjust_water(MAX_PLANT_WATER / 4)
+			soil_plot.update_icon()
+
+			fatigue_spent += fatigue_used
+			user.stamina_add(fatigue_used)
+			user.devotion?.update_devotion(-1.0)
+
+			if(prob(80))
+				playsound(user, 'sound/items/fillcup.ogg', 55, TRUE)
+
+		return min(50, fatigue_spent)
 	else if (istype(thing, /obj/item/natural/cloth))
 		// stupid little easter egg here: you can dampen a cloth to clean with it, because prestidigitation also lets you clean things. also a lot cheaper devotion-wise than filling a bucket
 		var/obj/item/natural/cloth/the_cloth = thing
-		var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
 		if(the_cloth.wet >= holy_skill * 5) // Don't reduce the wetness if someone better than you already blessed it
 			to_chat(user, span_warning("I cannot soak this cloth any further"))
 			return
@@ -413,3 +504,6 @@
 		return water_moisten
 	else
 		to_chat(user, span_info("I'll need to find a container that can hold water."))
+
+/proc/get_god_name(datum/patron/to_check)
+	return to_check.name

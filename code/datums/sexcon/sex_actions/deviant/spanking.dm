@@ -6,13 +6,8 @@
 	stamina_cost = 0
 	category = SEX_CATEGORY_HANDS
 
-/datum/sex_action/spanking/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user == target)
-		return FALSE
-	return TRUE
-
 /datum/sex_action/spanking/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user == target)
+	if(!(. = ..()))
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
 		return FALSE
@@ -25,7 +20,7 @@
 /datum/sex_action/spanking/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/force = user.sexcon.force
 	var/sound = pick('sound/foley/slap.ogg', 'sound/foley/smackspecial.ogg')
-	playsound(target, sound, 50, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, sound, 50, TRUE, -2)
 
 	var/msg = "[user] [user.sexcon.get_generic_force_adjective()] spanks [target]'s butt."
 	user.sexcon_action_message(user.sexcon.spanify_force(msg))

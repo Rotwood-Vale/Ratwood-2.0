@@ -2,10 +2,11 @@
 	log_message("[key_name(src)] is no longer owning mob [src]([src.type])", LOG_OWNERSHIP)
 	SStgui.on_logout(src)
 	unset_machine()
-	clear_typing_indicator()
+	clear_typing_indicator("disconnected")
 	GLOB.player_list -= src
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGOUT)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PLAYER_LOGOUT, src)
 	..()
 
 	if(loc)

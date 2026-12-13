@@ -34,6 +34,7 @@
 	var/switchcount = 0			// count of number of times switched on/off
 								// this is used to calc the probability the light burns out
 
+
 	var/rigged = FALSE			// true if rigged to explode
 
 	var/obj/item/stock_parts/cell/cell
@@ -119,6 +120,8 @@
 	var/area/A = get_area(src)
 	if(A)
 		on = FALSE
+	if(istype(fog_parter_effect))
+		QDEL_NULL(fog_parter_effect)
 	return ..()
 
 /obj/machinery/light/update_icon()

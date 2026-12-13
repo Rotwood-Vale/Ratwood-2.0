@@ -1530,6 +1530,10 @@
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/wretch)
+"pB" = (
+/obj/structure/roguemachine/talkstatue/mercenary,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/wretch)
 "pN" = (
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/open/floor/rogue/dirt,
@@ -2731,7 +2735,7 @@
 /obj/item/reagent_containers/glass/bottle/rogue/beer/saigamilk,
 /obj/item/reagent_containers/glass/bottle/rogue/beer/fireleaf,
 /obj/item/reagent_containers/glass/bottle/rogue/beer/rtoper,
-/obj/item/reagent_containers/glass/bottle/rogue/beer/gronnmead,
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead,
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/wretch/cavern)
@@ -3603,7 +3607,7 @@
 "Kd" = (
 /obj/machinery/anvil,
 /obj/item/rogueweapon/hammer/ancient/decrepit,
-/obj/item/rogueweapon/tongs/ancient/decrepit,
+/obj/item/rogueweapon/tongs/ancient,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/wretch)
 "Kf" = (
@@ -9580,7 +9584,7 @@ nS
 nw
 jC
 Is
-Is
+pB
 Ov
 nS
 Is

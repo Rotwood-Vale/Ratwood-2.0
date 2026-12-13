@@ -1,31 +1,26 @@
 /datum/sex_action/chastityplay/kick_cage
-	name = "Kick their chastity"
+	name = "Kick their chastity cage"
 	check_same_tile = FALSE
 	category = SEX_CATEGORY_HANDS
+	target_sex_part = SEX_PART_GROIN
+	target_needs_chastity = TRUE
+	user_sex_part = SEX_PART_FOOT
 
 /datum/sex_action/chastityplay/kick_cage/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(!requires_other_target(user, target))
-		return FALSE
 	if(!HAS_TRAIT(user, TRAIT_NUTCRACKER))
 		return FALSE
-	if(!target_has_front_chastity(target))
+	if(!(. = ..()))
 		return FALSE
 	return TRUE
 
 /datum/sex_action/chastityplay/kick_cage/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(!requires_other_target(user, target))
-		return FALSE
 	if(!HAS_TRAIT(user, TRAIT_NUTCRACKER))
+		return FALSE
+	if(!(. = ..()))
 		return FALSE
 	if(user.resting)
 		return FALSE
-	if(!target_has_front_chastity(target))
-		return FALSE
 	if(!user.Adjacent(target))
-		return FALSE
-	if(!can_reach_target_groin(user, target))
-		return FALSE
-	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_L_FOOT) && !check_location_accessible(user, user, BODY_ZONE_PRECISE_R_FOOT))
 		return FALSE
 	return TRUE
 
@@ -89,17 +84,17 @@
 				var/has_cock = !!target.getorganslot(ORGAN_SLOT_PENIS)
 				var/has_cunt = !!target.getorganslot(ORGAN_SLOT_VAGINA)
 				if(has_cock && has_cunt)
-					playsound(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamIntersex1.ogg', 'modular/sound/masomoans/agony/CBTScreamIntersex2.ogg'), 85, FALSE, 2)
+					playsound_erp(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamIntersex1.ogg', 'modular/sound/masomoans/agony/CBTScreamIntersex2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 					target.add_splatter_floor(get_turf(target))
 					target.visible_message(span_userdanger("[user]'s heel drives [target]'s spiked [device] inward with catastrophic force \u2014 something tears deep through [target.p_their()] groin, blood soaking [target.p_their()] thighs as [target.p_they()] crumple."))
 					chest.add_wound(/datum/wound/cbt)
 				else if(has_cock)
-					playsound(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2)
+					playsound_erp(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 					target.add_splatter_floor(get_turf(target))
 					target.visible_message(span_userdanger("[user]'s heel drives the spiked cage inward with full bodyweight behind it \u2014 the crunch that follows is wrong, deep, and [target.p_they()] fold[target.p_s()] immediately, [target.p_their()] stones wrecked by what just happened to them."))
 					chest.add_wound(/datum/wound/cbt)
 				else if(has_cunt)
-					playsound(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamFemale1.ogg', 'modular/sound/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2)
+					playsound_erp(get_turf(target), pick('modular/sound/masomoans/agony/CBTScreamFemale1.ogg', 'modular/sound/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 					target.add_splatter_floor(get_turf(target))
 					target.visible_message(span_userdanger("The heel-stomp drives [target]'s spiked belt into [target.p_their()] groin with brutal finality \u2014 something gives inside, [target.p_their()] legs buckling as the damage registers and the blood starts."))
 					chest.add_wound(/datum/wound/cbt)

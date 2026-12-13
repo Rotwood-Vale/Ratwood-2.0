@@ -114,7 +114,7 @@
 	neck = /obj/item/clothing/neck/roguetown/coif/padded
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/warden
 	beltr = /obj/item/quiver/arrows
-	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel
+	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kukri
 	backpack_contents = list(
 		/obj/item/storage/keyring/guard = 1,
 		/obj/item/flashlight/flare/torch/lantern = 1,
@@ -123,7 +123,7 @@
 		/obj/item/signal_horn = 1,
 		/obj/item/clothing/mask/rogue/spectacles/goggles = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 /datum/advclass/azeb/footman
@@ -191,5 +191,5 @@
 		/obj/item/signal_horn = 1,
 		/obj/item/clothing/mask/rogue/spectacles/goggles = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)

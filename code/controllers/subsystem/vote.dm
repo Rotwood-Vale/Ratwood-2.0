@@ -4,8 +4,7 @@
 SUBSYSTEM_DEF(vote)
 	name = "Vote"
 	wait = 1 SECONDS
-	init_order = 65
-	flags = SS_KEEP_TIMING
+	ss_flags = SS_KEEP_TIMING
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
 
 	/// A list of all generated action buttons
@@ -21,8 +20,7 @@ SUBSYSTEM_DEF(vote)
 	/// World.time we started our last vote
 	var/last_vote_time = -INFINITY
 
-/datum/controller/subsystem/vote/Initialize(start_timeofday)
-	. = ..()
+/datum/controller/subsystem/vote/Initialize()
 
 	for(var/vote_type in subtypesof(/datum/vote))
 		var/datum/vote/vote = new vote_type()
@@ -31,6 +29,7 @@ SUBSYSTEM_DEF(vote)
 			continue
 
 		possible_votes[vote.name] = vote
+	return SS_INIT_SUCCESS
 
 
 // Called by master_controller
@@ -56,6 +55,9 @@ SUBSYSTEM_DEF(vote)
 	current_vote?.reset()
 	current_vote = null
 
+	for(var/ckey in GLOB.player_details)
+		var/datum/player_details/details = GLOB.player_details[ckey]
+		details.player_actions -= generated_actions
 	QDEL_LIST(generated_actions)
 
 	SStgui.update_uis(src)
@@ -136,6 +138,10 @@ SUBSYSTEM_DEF(vote)
 	if(CONFIG_GET(flag/no_dead_vote) && voter.stat == DEAD && !voter.client?.holder)
 		return
 
+	if(!(their_vote in current_vote.choices))
+		message_admins("POSSIBLE EXPLOIT: [key_name(voter)] tried to submit a vote for an option that didn't exist. They tried to call a vote for the following option: [sanitize(their_vote)]")
+		return
+
 	// If user has already voted, remove their specific vote
 	if(voter.ckey in current_vote.choices_by_ckey)
 		var/their_old_vote = current_vote.choices_by_ckey[voter.ckey]
@@ -162,6 +168,10 @@ SUBSYSTEM_DEF(vote)
 
 	else
 		voted += voter.ckey
+
+	if(!(their_vote in current_vote.choices))
+		message_admins("POSSIBLE EXPLOIT: [key_name(voter)] tried to submit a vote for an option that didn't exist. They tried to call a vote for the following option: [sanitize(their_vote)]")
+		return
 
 	if(current_vote.choices_by_ckey[voter.ckey + their_vote] == 1)
 		current_vote.choices_by_ckey[voter.ckey + their_vote] = 0
@@ -234,22 +244,27 @@ SUBSYSTEM_DEF(vote)
 	to_chat(world, span_infoplain(vote_font("\n[span_bold(to_display)]\n\
 		Type <b>vote</b> or click <a href='byond://winset?command=vote'>here</a> to place your votes.\n\
 		You have [DisplayTimeText(duration)] to vote.")))
-	
+
 	// And now that it's going, give everyone a voter action
 	for(var/client/new_voter as anything in GLOB.clients)
+		if(!new_voter?.mob)
+			continue
+		if(current_vote != to_vote)
+			break
 		var/datum/action/vote/voting_action = new()
-		voting_action.name = "Vote: [current_vote.override_question || current_vote.name]"
+		voting_action.name = "Vote: [to_vote.override_question || to_vote.name]"
 		voting_action.Grant(new_voter.mob)
 
 		new_voter.player_details.player_actions += voting_action
 		generated_actions += voting_action
-		
-		if(current_vote.vote_sound)
-			SEND_SOUND(new_voter, sound(current_vote.vote_sound))
 
-		if(SSvote.initialized && new_voter.prefs.voting_popup)
-			SSvote.ui_interact(new_voter.mob)
-			
+		if(to_vote.vote_sound)
+			var/vote_volume = new_voter.prefs ? new_voter.prefs.at_overall(new_voter.prefs.adminmusicvol) : 100
+			SEND_SOUND(new_voter, sound(to_vote.vote_sound, volume = vote_volume))
+
+		if(initialized && new_voter.prefs?.voting_popup)
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/controller/subsystem/vote, ui_interact), new_voter.mob)
+
 	return TRUE
 
 /**
@@ -459,7 +474,8 @@ SUBSYSTEM_DEF(vote)
 	generated_actions += voting_action
 
 	if(current_vote.vote_sound)
-		SEND_SOUND(C, sound(current_vote.vote_sound))
+		var/vote_volume = C.prefs ? C.prefs.at_overall(C.prefs.adminmusicvol) : 100
+		SEND_SOUND(C, sound(current_vote.vote_sound, volume = vote_volume))
 
 	// Notify them in chat
 	var/remaining_time = max(0, current_vote.time_remaining) * 10

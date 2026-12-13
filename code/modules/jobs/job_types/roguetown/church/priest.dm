@@ -38,7 +38,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	round_contrib_points = 5
 	social_rank = SOCIAL_RANK_ROYAL
 	//No nobility for you, being a member of the clergy means you gave UP your nobility. It says this in many of the church tutorial texts.
-	virtue_restrictions = list(/datum/virtue/utility/noble)
+	quirk_restrictions = list(/datum/quirk/noble, /datum/quirk/hunted)
 	job_traits = list(
 		TRAIT_CHOSEN,
 		TRAIT_RITUALIST,
@@ -67,9 +67,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		H.real_name = "[title] [prev_real_name]"
 		H.name = "[title] [prev_name]"
 
-		spawn(50)
-			if(H && H.client)
-				_delayed_path_choice(H)
+		addtimer(CALLBACK(src, PROC_REF(_delayed_path_choice), H), 50)
 
 /datum/advclass/bishop
 	name = "Bishop"
@@ -87,9 +85,9 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		STATKEY_SPD = -1
 	)
 	subclass_skills = list(
+		/datum/skill/combat/staves = SKILL_LEVEL_MASTER,//Warrior Monk sorry
 		/datum/skill/combat/wrestling = SKILL_LEVEL_MASTER,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_MASTER,
-		/datum/skill/combat/polearms = SKILL_LEVEL_MASTER,
 		/datum/skill/misc/reading = SKILL_LEVEL_LEGENDARY,
 		/datum/skill/misc/medicine = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
@@ -99,6 +97,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		/datum/skill/magic/holy = SKILL_LEVEL_MASTER,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
 	)
+	pure_heart = TRUE
 	subclass_stashed_items = list(
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
 	)
@@ -133,12 +132,12 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	if(H.age == AGE_OLD)
 		H.adjust_skillrank_up_to(/datum/skill/magic/holy, 6, TRUE)
 
-	H.verbs |= /mob/living/carbon/human/proc/coronate_lord
-	H.verbs |= /mob/living/carbon/human/proc/churchannouncement
-	H.verbs |= /mob/living/carbon/human/proc/churchexcommunicate //your button against clergy
-	H.verbs |= /mob/living/carbon/human/proc/churchpriestcurse //snowflake priests button. Will not sacrifice them
-	H.verbs |= /mob/living/carbon/human/proc/churcheapostasy //punish the lamb reward the wolf
-	H.verbs |= /mob/living/carbon/human/proc/completesermon
+	add_verb(H, /mob/living/carbon/human/proc/coronate_lord)
+	add_verb(H, /mob/living/carbon/human/proc/churchannouncement)
+	add_verb(H, /mob/living/carbon/human/proc/churchexcommunicate) //your button against clergy
+	add_verb(H, /mob/living/carbon/human/proc/churchpriestcurse) //snowflake priests button. Will not sacrifice them
+	add_verb(H, /mob/living/carbon/human/proc/churcheapostasy) //punish the lamb reward the wolf
+	add_verb(H, /mob/living/carbon/human/proc/completesermon)
 	H.mind?.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic_priest)
 
 /datum/job/roguetown/priest/proc/_pick_loyalist_miracles(mob/living/carbon/human/H)
@@ -152,11 +151,21 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		if(!patron || !patron.name)
 			continue
 		for(var/miracle in patron.miracles)
-			var/obj/effect/proc_holder/checked_miracle = miracle
-			if(patron.miracles[checked_miracle] == CLERIC_T4 && (initial(checked_miracle.priest_excluded) == FALSE))
-				t4[initial(checked_miracle.name)] = checked_miracle
-			if(patron.miracles[checked_miracle] == CLERIC_T3 && (initial(checked_miracle.priest_excluded) == FALSE))
-				t3[initial(checked_miracle.name)] = checked_miracle
+			var/list/tier_choices
+			switch(patron.miracles[miracle])
+				if(CLERIC_T4)
+					tier_choices = t4
+				if(CLERIC_T3)
+					tier_choices = t3
+				else
+					continue
+			if(ispath(miracle, /datum/action/cooldown/spell))
+				var/datum/action/cooldown/spell/action_miracle = miracle
+				tier_choices[initial(action_miracle.name)] = action_miracle
+			else if(ispath(miracle, /obj/effect/proc_holder))
+				var/obj/effect/proc_holder/legacy_miracle = miracle
+				if(initial(legacy_miracle.priest_excluded) == FALSE)
+					tier_choices[initial(legacy_miracle.name)] = legacy_miracle
 	for(var/miracle in t4)
 		if(H.mind.has_spell(t4[miracle]))
 			t4.Remove(miracle)
@@ -165,12 +174,12 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 			t3.Remove(miracle)
 	var/t4_choice = input(H, "Choose your Tier Four Miracle.", "TAKE UP KNAWLEDGE") as anything in t4
 	if(t4_choice)
-		var/obj/effect/proc_holder/chosen_miracle = t4[t4_choice]
+		var/chosen_miracle = t4[t4_choice]
 		H.mind.AddSpell(new chosen_miracle)
 	for(var/i in 1 to t3_count)
 		var/t3_choice = input(H, "Choose your Tier Three Miracle.", "TAKE UP KNAWLEDGE ([t3_count] CHOICES REMAIN)") as anything in t3
 		if(t3_choice)
-			var/obj/effect/proc_holder/chosen_miracle = t3[t3_choice]
+			var/chosen_miracle = t3[t3_choice]
 			H.mind.AddSpell(new chosen_miracle)
 			t3.Remove(t3_choice)
 			t3_count--
@@ -179,7 +188,14 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	if(!H || !H.client || !H.mind)
 		return
 
-	var/choice = alert(H, "Choose your path.", "Bishop Doctrine", "Loyalist", "Radical")
+	var/choice = alert(H, {"Choose thy path.
+
+Loyalist -- Devote thyself to a single patron and keep their rites.
+
+Radical -- Seek wisdom beyond the teachings of thy patron. Thou mayst change thy patron as thy studies lead thee. Long years of study have sharpened thy mind and left thy body weary.
+
+Radical effects: -1 Constitution, +2 Will, +1 Speed, and Critical Weakness.
+Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "Radical")
 
 	if(choice == "Radical")
 		src.grant_radical_path(H)
@@ -190,7 +206,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	if(!H || !H.mind || !H.patron)
 		return
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
-	H.verbs -= /mob/living/carbon/human/proc/change_patron
+	remove_verb(H, /mob/living/carbon/human/proc/change_patron)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 	_pick_loyalist_miracles(H)
 	to_chat(H, span_notice("I remain on the old path of devotion."))
@@ -199,9 +215,15 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	if(!H || !H.mind || !H.patron)
 		return
 	ADD_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+	ADD_TRAIT(H, TRAIT_CRITICAL_WEAKNESS, TRAIT_GENERIC)
+	H.adjust_skillrank_down_to(/datum/skill/combat/unarmed, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.adjust_skillrank_down_to(/datum/skill/combat/wrestling, SKILL_LEVEL_APPRENTICE, TRUE)
+	H.change_stat(STATKEY_CON, -1)
+	H.change_stat(STATKEY_WIL, 2)
+	H.change_stat(STATKEY_SPD, 1)
 	H.church_favor += 2400
 	H.miracle_points += 8
-	H.verbs |= /mob/living/carbon/human/proc/change_patron
+	add_verb(H, /mob/living/carbon/human/proc/change_patron)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/convert_heretic_priest))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic_priest, H)
@@ -229,7 +251,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 
 /mob/living/carbon/human/proc/coronate_lord()
 	set name = "Coronate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 	to_chat (src, span_warning("The process of crowning a new ruler, and binding his soul to the Throne of the Realm takes a most heavy toil. Any newly coronated Noble Liege will not be able to be revived. You should probably mention this."))
 	if(!mind)
 		return
@@ -274,7 +296,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 
 /mob/living/carbon/human/proc/churchannouncement()
 	set name = "Announcement"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(stat)
 		return
@@ -320,7 +342,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 
 /mob/living/carbon/human/proc/completesermon()
 	set name = "Sermon"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (!mind)
 		return
@@ -368,18 +390,14 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		to_chat(src, span_warning("This one's connection to the ten is too shallow."))
 		return FALSE
 
-	//Flavor messages for cursing certain god's faithful.
-	//Dendor works in mysterious ways.
-	if (istype(H.patron, /datum/patron/divine/dendor))
-		to_chat(src, span_warning("The mad god Dendor is felt strongly. The wolf in this one balks and trashes as it is faintly restrained."))
-		//If we check this here there's no need to apply this trait preemtively to a bunch of people, and allows for greater fluff feedback.
-		ADD_TRAIT(H, TRAIT_CURSE_RESIST, TRAIT_GENERIC)
+	if(HAS_TRAIT(H, TRAIT_LUX_FREAK))
+		to_chat(src, span_warning("The curse is undone before it could take root in [H] lux!"))
+		return
 
-	//Abyssor's clergy are gripped by his dream.
-	if (istype(H.patron, /datum/patron/divine/abyssor))
-		to_chat(src, span_warning("The Dreamer, Abyssor has his clutches grasped firmly around this one. The light of the ten only barely penetrates the depths."))
-		ADD_TRAIT(H, TRAIT_CURSE_RESIST, TRAIT_GENERIC)
-
+	if(HAS_TRAIT(H, TRAIT_INQUISITION))
+		to_chat(src, span_warning("Dammed octavian's runic arrays dampen divine punishment directed against their agents!"))
+		return FALSE
+		
 	//Let's not curse heretical antags.
 	if(HAS_TRAIT(H, TRAIT_HERESIARCH))
 		to_chat(src, span_warning("The patron of this one shields them from being suppressed."))
@@ -389,13 +407,13 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 
 /mob/living/carbon/human/proc/churcheapostasy(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Apostasy"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
 
 	var/found = FALSE
-	var/inputty = input("Put an apostasy on someone, removing their ability to use miracles... (apostasy them again to remove it)", "Sinner Name") as text|null
+	var/inputty = input("Mark a member of the clergy as an apostate, removing their ability to use miracles... (apostasy them again to remove it)", "Sinner Name") as text|null
 
 	if (!inputty)
 		return
@@ -458,7 +476,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 
 /mob/living/carbon/human/proc/churchexcommunicate(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Excommunicate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -528,7 +546,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep that updated if this gets any changes.*/
 /mob/living/carbon/human/proc/churchpriestcurse(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Divine Curse"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -569,10 +587,8 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 	var/curse_type = curse_choices[curse_pick]
 
 	if (H.real_name == target_name)
-		var/datum/curse/temp = new curse_type()
-
-		if (H.is_cursed(temp))
-			H.remove_curse(temp)
+		if (H.is_cursed(curse_type))
+			H.remove_curse(curse_type)
 			priority_announce("[real_name] has lifted [curse_pick] from [H.real_name]! They are once again part of the flock!", title = "REDEMPTION", sound = 'sound/misc/bell.ogg')
 			message_admins("DIVINE CURSE: [real_name] ([ckey]) has removed [curse_pick] from [H.real_name]) ") //[ADMIN_LOOKUPFLW(user)] Maybe add this here if desirable but dunno.
 			log_game("DIVINE CURSE: [real_name] ([ckey]) has removed [curse_pick] from [H.real_name])")
@@ -602,7 +618,7 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 
 /mob/living/carbon/human/proc/change_patron()
 	set name = "Change Patron"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(!mind)
 		return

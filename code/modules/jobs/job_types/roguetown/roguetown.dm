@@ -49,6 +49,16 @@
 	/// Can select equipment after you spawn in.
 	var/has_loadout = FALSE
 
+///Asks for a plain or snouted cut of an otherwise fixed helmet.
+/datum/outfit/job/roguetown/proc/snouthelm_pick(mob/living/carbon/human/H, plain_path, snouted_path)
+	if(!H || !H.mind)
+		return plain_path
+	var/list/visages = list("Standard" = plain_path, "Snouted" = snouted_path)
+	var/choice = input(H, "Choose your helm's visage.", "TAKE UP HELMS") as anything in visages
+	if(!choice)
+		return plain_path
+	return visages[choice]
+
 /datum/outfit/job/roguetown/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()
 	var/datum/patron/old_patron = H.patron
@@ -79,7 +89,7 @@
 					H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
 				if(H.dna.species.name in list("Metal Construct"))
 					H.adjust_skillrank(/datum/skill/craft/engineering, 2, TRUE)
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY)
 
 /datum/outfit/job/roguetown/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()

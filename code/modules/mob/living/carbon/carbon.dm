@@ -1,5 +1,5 @@
 /mob/living/carbon/Initialize(mapload)
-	..()
+	. = ..()
 
 	pain_threshold = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
 	if(has_flaw(/datum/charflaw/addiction/masochist)) // Masochists handle pain better by about 1 endurance point
@@ -9,20 +9,54 @@
 
 	create_reagents(1000)
 	update_body_parts() //to update the carbon's new bodyparts appearance
+	RegisterSignals(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_HUSK),
+		SIGNAL_REMOVETRAIT(TRAIT_HUSK),
+		SIGNAL_ADDTRAIT(TRAIT_ROTMAN),
+		SIGNAL_REMOVETRAIT(TRAIT_ROTMAN),
+	), PROC_REF(on_body_render_trait_changed))
 	GLOB.carbon_list += src
 	if(GLOB.blood_sight_viewers)
 		AddComponent(/datum/component/blood_glow)
+	RegisterSignal(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_PARALYSIS),
+		SIGNAL_REMOVETRAIT(TRAIT_PARALYSIS),
+		SIGNAL_ADDTRAIT(TRAIT_SPELLCOCKBLOCK),
+		SIGNAL_REMOVETRAIT(TRAIT_SPELLCOCKBLOCK),
+		SIGNAL_ADDTRAIT(TRAIT_MUTE),
+		SIGNAL_REMOVETRAIT(TRAIT_MUTE),
+		SIGNAL_ADDTRAIT(TRAIT_BAGGED),
+		SIGNAL_REMOVETRAIT(TRAIT_BAGGED),
+		SIGNAL_ADDTRAIT(TRAIT_GARGLE_SPEECH),
+		SIGNAL_REMOVETRAIT(TRAIT_GARGLE_SPEECH),
+	), PROC_REF(on_spell_availability_trait_changed))
+
+/mob/living/carbon/proc/on_body_render_trait_changed(datum/source)
+	SIGNAL_HANDLER
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/mob/living/carbon/proc/on_spell_availability_trait_changed(datum/source, trait)
+	SIGNAL_HANDLER
+	update_mob_action_buttons()
 
 /mob/living/carbon/Destroy()
 	//This must be done first, so the mob ghosts correctly before DNA etc is nulled
 	. =  ..()
 
-	QDEL_LIST(hand_bodyparts)
-	QDEL_LIST(internal_organs)
-	QDEL_LIST(bodyparts)
-	QDEL_LIST(implants)
-	QDEL_NULL(dna)
-	QDEL_NULL(underwear)
+	if(hand_bodyparts)
+		QDEL_LIST(hand_bodyparts)
+	if(internal_organs)
+		QDEL_LIST(internal_organs)
+	if(bodyparts)
+		QDEL_LIST(bodyparts)
+	if(implants)
+		QDEL_LIST(implants)
+	if(dna)
+		QDEL_NULL(dna)
+	if(underwear)
+		QDEL_NULL(underwear)
+	last_mind = null
+	STOP_PROCESSING(SSiconupdates, src)
 	GLOB.carbon_list -= src
 
 /mob/living/carbon/ZImpactDamage(turf/T, levels)
@@ -109,7 +143,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))
@@ -232,10 +266,9 @@
 								return
 						var/turf/start_T = get_turf(loc) //Get the start and target tile for the descriptors
 						var/turf/end_T = get_turf(target)
-						if(throwable_mob.cmode)
-							if(start_T.z != end_T.z && throwable_mob.mobility_flags & MOBILITY_STAND)
-								return
 						if(start_T && end_T)
+							if(throwable_mob.cmode && start_T.z != end_T.z && throwable_mob.mobility_flags & MOBILITY_STAND)
+								return
 							log_combat(src, throwable_mob, "thrown", addition="grab from tile in [AREACOORD(start_T)] towards tile at [AREACOORD(end_T)]")
 				else
 					thrown_thing = pulling
@@ -433,18 +466,37 @@
 		cuff_resist(I)
 
 
+/mob/living/carbon/cancel_restraint_struggle()
+	if(!doing) //without this the fast path could START a struggle, skipping the breakout cooldown
+		return FALSE
+	for(var/obj/item/I in list(handcuffed, legcuffed))
+		if(I.item_flags & BEING_REMOVED)
+			cuff_resist(I)
+			return TRUE
+	return FALSE
+
 /mob/living/carbon/proc/cuff_resist(obj/item/I, breakouttime = 600, cuff_break = 0)
-	if(I.item_flags & BEING_REMOVED)
-		to_chat(src, "<span class='warning'>You're already attempting to remove [I]!</span>")
+	//resisting again gives up, do_after breaks out once doing clears. A flag set with nothing running
+	//outlived its attempt, so fall through and start fresh rather than lock the item forever
+	if((I.item_flags & BEING_REMOVED) && doing)
+		doing = FALSE
+		visible_message("<span class='warning'>[src] stops struggling with [I].</span>", \
+						"<span class='warning'>I stop struggling with [I].</span>")
+		log_message("stopped struggling out of [I]", LOG_ATTACK, color = "orange")
 		return
 	I.item_flags |= BEING_REMOVED
-	breakouttime = I.slipouttime
+	log_message("began struggling out of [I]", LOG_ATTACK, color = "orange")
+	//with free hands you untie your own legs at the speed someone else could untie them for you.
+	//min() so this can never be slower than struggling out, nets slip faster than they strip
+	var/untying = (I == legcuffed && !handcuffed && has_active_hand())
+	breakouttime = untying ? min(I.strip_delay, I.slipouttime) : I.slipouttime
+	//0.1 per point above 10, so the scale runs the full way to 20 rather than bottoming out at 15
 	if((STASTR > 10))
-		var/time_mod = breakouttime * (STASTR - 10) * 0.2
+		var/time_mod = breakouttime * (STASTR - 10) * 0.1
 		breakouttime = max(0, breakouttime - time_mod)
-	if(mind && mind.has_antag_datum(/datum/antagonist/zombie))
+	if(!untying && mind && mind.has_antag_datum(/datum/antagonist/zombie))
 		breakouttime = 10 SECONDS
-	if(STASTR > 15)
+	if(STASTR >= 20 && !untying)
 		cuff_break = INSTANT_CUFFBREAK
 		breakouttime = I.breakouttime
 	if(!cuff_break)
@@ -465,6 +517,7 @@
 		clear_cuffs(I, cuff_break)
 	I.item_flags &= ~BEING_REMOVED
 
+//drops both cuffs to the floor. This is from SS13, not Roguetown.
 /mob/living/carbon/proc/uncuff()
 	if (handcuffed)
 		var/obj/item/W = handcuffed
@@ -483,8 +536,7 @@
 		changeNext_move(0, override = TRUE)
 	if (legcuffed)
 		var/obj/item/W = legcuffed
-		legcuffed = null
-		update_inv_legcuffed()
+		set_legcuffed(null)
 		if (client)
 			client.screen -= W
 		if (W)
@@ -500,14 +552,13 @@
 		return FALSE
 	if(I != handcuffed && I != legcuffed)
 		return FALSE
+	//getting free clears the breakout cooldown, or a fast escape leaves you locked out of everything
+	//for the remainder of the 10 seconds resist_restraints charged up front. Same as uncuff() does
+	changeNext_move(0, override = TRUE)
 	visible_message("[cuff_break ? "<span class='danger'>" : "<span class='warning'>"][src] manages to [cuff_break ? "break" : "slip"] out of [I]!</span>")
 	if(cuff_break)
 		playsound(src, 'sound/misc/chain_snap.ogg', 100, FALSE, 10)
 	to_chat(src, "<span class='notice'>I [cuff_break ? "break" : "slip"] out of [I]!</span>")
-
-	if(istype(I, /obj/item/net))
-		if(has_status_effect(/datum/status_effect/debuff/netted))
-			remove_status_effect(/datum/status_effect/debuff/netted)
 
 	if(cuff_break)
 		. = !((I == handcuffed) || (I == legcuffed))
@@ -524,10 +575,9 @@
 			update_handcuffed()
 			return TRUE
 		if(I == legcuffed)
-			legcuffed.forceMove(drop_location())
-			legcuffed.dropped()
-			legcuffed = null
-			update_inv_legcuffed()
+			set_legcuffed(null)
+			I.forceMove(drop_location())
+			I.dropped(src)
 			return TRUE
 
 /mob/living/carbon/get_standard_pixel_y_offset(lying = 0)
@@ -573,21 +623,16 @@
 			used = 1
 		return used
 
-/mob/living/Stat()
-	..()
-	if(statpanel("Stats"))
-		stat("STR: \Roman [STASTR]")
-		stat("PER: \Roman [STAPER]")
-		stat("INT: \Roman [STAINT]")
-		stat("CON: \Roman [STACON]")
-		stat("WIL: \Roman [STAWIL]")
-		stat("SPD: \Roman [STASPD]")
-		stat("FOR: \Roman [STALUC]")
-		stat("PATRON: [patron]")
-
-/mob/living/carbon/Stat()
-	..()
-	add_abilities_to_panel()
+/mob/living/get_stats_tab_items()
+	. = ..()
+	. += "STR: \Roman [STASTR]"
+	. += "PER: \Roman [STAPER]"
+	. += "INT: \Roman [STAINT]"
+	. += "CON: \Roman [STACON]"
+	. += "WIL: \Roman [STAWIL]"
+	. += "SPD: \Roman [STASPD]"
+	. += "FOR: \Roman [STALUC]"
+	. += "PATRON: [patron]"
 
 /mob/living/carbon/attack_ui(slot)
 	if(!has_hand_for_held_index(active_hand_index))
@@ -598,6 +643,14 @@
 	var/nausea = 0
 	var/pain_threshold = 0
 	var/bleeding_tier = 0
+	var/chem_pain = 0
+
+/mob/living/carbon/proc/update_chem_pain()
+	chem_pain = 0
+	for(var/datum/reagent/r in reagents?.reagent_list)
+		if(r.pain && r.metabolizing)
+			chem_pain += r.pain
+	mark_pain_hud_dirty()
 
 /mob/living/carbon/proc/add_nausea(amt)
 	nausea = clamp(nausea + amt, 0, 300)
@@ -629,6 +682,8 @@
 // made gag requirement = to starving
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
+		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
 		return TRUE
 
 	mob_timers["puke"] = world.time
@@ -706,7 +761,7 @@
 				if(vomitrelay && blood_volume > 0)
 					var/mob/living/carbon/human/parent = vomitrelay.loc
 					var/amt = 5 * parent.physiology.bleed_mod
-					blood_volume = max(blood_volume - amt, 0)
+					adjust_blood_volume(-amt)
 					GLOB.azure_round_stats[STATS_BLOOD_SPILT] += amt
 					if(isturf(vomit_source.loc))
 						add_drip_floor(vomit_source.loc, amt)
@@ -761,7 +816,6 @@
 	if(status_flags & GODMODE)
 		return
 	var/total_burn	= 0
-//	var/total_brute	= 0
 	var/total_stamina = 0
 	var/total_tox = getToxLoss()
 	var/total_oxy = getOxyLoss()
@@ -841,6 +895,12 @@
 		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_DARKVISION)
 		see_in_dark = max(see_in_dark, 12)
 
+	if(HAS_TRAIT(src, TRAIT_LIGHT_SENSITIVITY))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_DARKVISION)
+		see_in_dark = max(see_in_dark, 12)
+		if(HAS_TRAIT(src, TRAIT_DARKVISION))
+			lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_SENSITIVE_DARKVISION)
+
 	if(HAS_TRAIT(src, TRAIT_NOCSHADES))
 		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_NOCSHADES)
 		see_in_dark = max(see_in_dark, 12)
@@ -849,6 +909,13 @@
 	else
 		remove_client_colour(/datum/client_colour/nocshaded)
 		clear_fullscreen("inqvision")
+
+	if(HAS_TRAIT(src, TRAIT_GILDED_SIGHT))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_NOCSHADES)
+		see_in_dark = max(see_in_dark, 12)
+		add_client_colour(/datum/client_colour/gildsight)
+	else
+		remove_client_colour(/datum/client_colour/gildsight)
 
 	if(HAS_TRAIT(src, TRAIT_SANDSTORMED))
 		if(!HAS_TRAIT(src, TRAIT_SANDSTORM_GOGGLES))
@@ -932,7 +999,7 @@
 	else
 		clear_fullscreen("CMODE")
 
-	if(health <= crit_threshold || ((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)))
+	if(health <= crit_threshold || ((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || HAS_TRAIT(src, TRAIT_DEATHS_DOOR))
 		var/severity = 0
 		switch(health)
 			if(-20 to -10)
@@ -1076,6 +1143,7 @@
 /mob/living/carbon/update_stat()
 	if(status_flags & GODMODE)
 		return
+	var/old_stat = stat
 	if(stat != DEAD)
 		if(health <= HEALTH_THRESHOLD_NEARDEATH && HAS_TRAIT(src, TRAIT_DEATHBARGAIN))
 			src.apply_status_effect(/datum/status_effect/buff/undermaidenbargainheal)
@@ -1085,8 +1153,23 @@
 			death()
 			cure_blind(UNCONSCIOUS_BLIND)
 			return
-		if(((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)) || IsUnconscious() || IsSleeping() || getOxyLoss() > 75 || (HAS_TRAIT(src, TRAIT_DEATHCOMA)) || (health <= HEALTH_THRESHOLD_FULLCRIT && !HAS_TRAIT(src, TRAIT_NOHARDCRIT)))
+		if((!HAS_TRAIT(src, TRAIT_NOHARDCRIT) && (((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || getOxyLoss() > 75 || health <= HEALTH_THRESHOLD_FULLCRIT)) || IsUnconscious() || IsSleeping() || (HAS_TRAIT(src, TRAIT_DEATHCOMA)))
+			if(stat != UNCONSCIOUS) // Transition into hardcrit — announce once
+				if((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
+					visible_message(span_danger("<b>[src] collapses, [src.p_their()] skin pale as parchment!</b>"), \
+						span_userdanger("My blood... there is nothing left. I cannot feel my limbs."))
+				else if(getOxyLoss() > 75)
+					visible_message(span_danger("<b>[src] collapses, [src.p_their()] lips turning blue!</b>"), \
+						span_userdanger("I cannot breathe... the world grows dark."))
+				else if(health <= HEALTH_THRESHOLD_FULLCRIT)
+					if(getBruteLoss() >= getFireLoss())
+						visible_message(span_danger("<b>[src] collapses, broken and bloodied!</b>"), \
+							span_userdanger("My bones are shattered... I cannot go on."))
+					else
+						visible_message(span_danger("<b>[src] collapses, [src.p_their()] flesh charred and smoking!</b>"), \
+							span_userdanger("The burning... it has taken everything from me."))
 			stat = UNCONSCIOUS
+			cure_holdbreath() // In case you passed out from holding breathe
 			if(ishuman(src))
 				var/mob/living/carbon/human/H = src
 				H.dna?.species?.stop_wagging_tail(H)
@@ -1107,6 +1190,8 @@
 	update_health_hud()
 //	update_tod_hud()
 	update_spd()
+	if(stat != old_stat)
+		update_mob_action_buttons()
 
 //called when we get cuffed/uncuffed
 /mob/living/carbon/proc/update_handcuffed()
@@ -1116,10 +1201,34 @@
 		throw_alert("handcuffed", /atom/movable/screen/alert/restrained/handcuffed, new_master = src.handcuffed)
 	else
 		clear_alert("handcuffed")
-	update_action_buttons_icon() //some of our action buttons might be unusable when we're handcuffed.
+	update_mob_action_buttons() //some of our action buttons might be unusable when we're handcuffed.
 	update_inv_handcuffed()
 	update_hud_handcuffed()
 	update_mobility()
+
+// sole owner of legcuffed, every path that changes the slot comes through here
+// Keep the restraint's slowdown, net debuff, alert, and overlay in sync with the slot.
+/mob/living/carbon/proc/set_legcuffed(obj/item/cuffs, mob/user)
+	if(legcuffed == cuffs)
+		return
+	var/obj/item/old_cuffs = legcuffed
+	legcuffed = cuffs
+	// Inventory removal can move the net before the slot is cleared.
+	if(istype(old_cuffs, /obj/item/net))
+		remove_status_effect(/datum/status_effect/debuff/netted)
+	//must hold: the movespeed slowdown is applied exactly when the slot holds a slowing item
+	remove_movespeed_modifier(MOVESPEED_ID_CUFFED_LEG_SLOWDOWN)
+	if(legcuffed)
+		if(legcuffed.legcuff_slowdown)
+			add_movespeed_modifier(MOVESPEED_ID_CUFFED_LEG_SLOWDOWN, update=TRUE, priority=100, multiplicative_slowdown=legcuffed.legcuff_slowdown, movetypes=GROUND)
+		//must hold: the alert shows exactly when the slot is occupied, this branch and the else are its halves
+		throw_alert("legcuffed", /atom/movable/screen/alert/restrained/legcuffed, new_master = legcuffed)
+		log_combat(user || src, src, "legcuffed", legcuffed)
+	else
+		clear_alert("legcuffed")
+		log_combat(user || src, src, "removed legcuffs from", old_cuffs)
+	//must hold: the overlay matches the slot
+	update_inv_legcuffed()
 
 /mob/living/carbon/fully_heal(admin_revive = FALSE, break_restraints = FALSE)
 	if(reagents)
@@ -1136,8 +1245,8 @@
 		CR.amount = 0
 	if(admin_revive) //reset rot on admin revives
 		for(var/obj/item/bodypart/bodypart as anything in bodyparts)
-			bodypart.rotted = FALSE
-			bodypart.skeletonized = FALSE
+			bodypart.set_rotted(FALSE)
+			bodypart.set_skeletonized(FALSE)
 	if(admin_revive)
 		suiciding = FALSE
 		regenerate_limbs()

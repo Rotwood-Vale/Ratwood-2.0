@@ -4,6 +4,8 @@
 		//BLACK MAGIC THINGS//
 		//////////////////////
 	parent_type = /datum
+	/// hides the byond verb panel as we use our own custom version
+	show_verb_panel = FALSE
 		////////////////
 		//ADMIN THINGS//
 		////////////////
@@ -27,6 +29,13 @@
 	///Internal counter for clients sending irc relay messages via ahelp to prevent spamming. Set to a number every time an admin reply is sent, decremented for every client send.
 	var/ircreplyamount = 0
 
+	///Built POV timelines, keyed by pov_cache_key(). Oldest first, oldest dropped when full
+	var/list/pov_log_cache
+	///Highlighted actor classes per timeline, same keying as the cache
+	var/list/pov_log_highlights
+	///Filter state per timeline, three characters: attacks, highlighted, faded
+	var/list/pov_log_filters
+
 		/////////
 		//OTHER//
 		/////////
@@ -36,6 +45,8 @@
 	var/datum/toggle_options_menu/toggles_menu = null
 	/// Single-instance Volume Power TGUI menu
 	var/datum/volume_power_menu/volume_power_menu = null
+	/// Everything point ambience keeps for this player, see /datum/point_ambience_listener
+	var/datum/point_ambience_listener/point_ambience
 	///Move delay of controlled mob, related to input handling
 	var/move_delay = 0
 	///Current area of the controlled mob
@@ -80,6 +91,7 @@
 	var/account_age = -1
 
 	preload_rsc = PRELOAD_RSC
+	var/cached_sounds = FALSE
 
 	var/atom/movable/screen/click_catcher/void
 
@@ -113,7 +125,9 @@
 	var/datum/chatOutput/chatOutput
 
 	///lazy list of all credit object bound to this client
-	var/list/credits = list()
+	var/list/credits
+	///TRUE while the end-of-round credits are rolling for this client; cleared by Hide Credits
+	var/credits_rolling = FALSE
 
 	///these persist between logins/logouts during the same round.
 	var/datum/player_details/player_details
@@ -137,6 +151,23 @@
 
 	/// Messages currently seen by this client
 	var/list/seen_messages
+
+	/// our current tab
+	var/stat_tab
+
+	/// list of all tabs
+	var/list/panel_tabs = list()
+
+	var/datum/tgui_window/stat_panel
+
+	var/listedturf_sig
+	var/list/listedturf_looks
+	var/listedturf_dirty = FALSE
+	var/list/listedturf_appearances
+
+	var/statbrowser_stats_shown = FALSE
+	var/statbrowser_admin_tabs_shown = FALSE
+	var/statbrowser_split_tabs = FALSE
 
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0
@@ -165,6 +196,8 @@
 	var/last_turn = 0
 	/// A rolling buffer of any keys held currently
 	var/list/keys_held = list()
+	/// Active hold bindings by name, with the physical keys for each active chord.
+	var/list/held_keybindings = list()
 	/// The direction we WANT to move, based off our keybinds
 	/// Will be udpated to be the actual direction later on
 	var/intended_direction = NONE
@@ -176,6 +209,8 @@
 	var/next_move_dir_add
 	/// On next move, subtract this dir from the move that would otherwise be done
 	var/next_move_dir_sub
+	/// world.time of last intercepted mouse-up, used to prevent double-clicks after signal intercept
+	var/click_intercept_time = 0
 
 /client/proc/update_weather(force)
 	if(!mob)

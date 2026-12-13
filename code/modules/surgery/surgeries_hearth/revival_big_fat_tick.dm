@@ -25,7 +25,7 @@
 
 /datum/surgery_step/infuse_tick/validate_target(mob/user, mob/living/carbon/target, target_zone, datum/intent/intent)
 	. = ..()
-	if(target.stat < DEAD)
+	if(!target.looks_dead())
 		to_chat(user, "They're not dead!")
 		return FALSE
 	var/obj/item/organ/heart/H = target.getorganslot(ORGAN_SLOT_HEART)
@@ -69,7 +69,6 @@
 	target.emote("breathgasp")
 	target.Jitter(100)
 	record_round_statistic(STATS_LUX_REVIVALS)
-	target.update_body()
 	target.visible_message(span_notice("[target] is dragged back from Necra's hold!"), span_green("I awake from the void."))
 	qdel(tool)
 	if(target.mind)

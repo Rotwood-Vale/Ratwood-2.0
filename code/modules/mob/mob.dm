@@ -44,9 +44,15 @@ GLOBAL_VAR_INIT(mobids, 1)
 	for(var/cc in client_colours)
 		qdel(cc)
 	if(used_intent)
-		qdel(used_intent)
-	if(a_intent && a_intent.mastermob == src)
-		a_intent.mastermob = null
+		QDEL_NULL(used_intent)
+	if(mmb_intent)
+		QDEL_NULL(mmb_intent)
+	if(rmb_intent)
+		QDEL_NULL(rmb_intent)
+	if(unarmed_special)
+		QDEL_NULL(unarmed_special)
+	a_intent = null // this SHOULD be in possible_a_intents, so don't qdel it
+	o_intent = null // ditto but for possible_offhand_intents
 	QDEL_LIST(possible_a_intents)
 	QDEL_LIST(possible_offhand_intents)
 	SStreasury.remove_person(src) // Call me overly cautious I dunno when they giving dogs bank account
@@ -56,6 +62,17 @@ GLOBAL_VAR_INIT(mobids, 1)
 		QDEL_NULL(skills)
 	client_colours = null
 	ghostize(drawskip=TRUE)
+	// spell/action removal must go after ghostize, so we only delete the ones not transferred by a mind
+	// remove innate spells before we remove any potentially-associated actions
+	RemoveAllSpells()
+	// avoid deleting client-managed actions, just remove them to avoid hung references
+	// if the mob is destroyed due to player logout client will be null
+	var/datum/player_details/details = client ? client.player_details : (GLOB.player_details[ckey || ckey(mind?.key)])
+	if(details?.player_actions)
+		for(var/datum/action/action in details.player_actions)
+			action.Remove(src)
+	// remove any actions not transferred in ghostize or removed above
+	QDEL_LIST(actions)
 	..()
 	return QDEL_HINT_QUEUE
 
@@ -232,7 +249,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs)
+/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, custom_spans = list("emote"))
 	var/list/hearers = hearers(hearing_distance, src) // get_hearers_in_view is slower because we don't care about SCOMs and etc here
 	if(!islist(ignored_mobs))
 		ignored_mobs = list(ignored_mobs)
@@ -242,7 +259,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 	for(var/mob/M in hearers)
 		M.show_message(message, MSG_AUDIBLE, deaf_message, MSG_VISUAL)
 		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
+			M.create_chat_message(src, raw_message = runechat_message, spans = custom_spans)
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
@@ -316,8 +333,8 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs)
-	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs)
+/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, custom_spans = list("emote"))
+	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs, custom_spans)
 	if(self_message)
 		show_message(self_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL)
 
@@ -486,8 +503,13 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/examinate(atom/A as mob|obj|turf in view()) //It used to be oview(12), but I can't really say why
 	set name = "Examine"
-	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(run_examinate), A))
+
+/mob/proc/run_examinate(atom/A)
+	if(QDELETED(A)) // since this can run async we might have had the atom get qdeleted already
+		return
 
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
@@ -506,7 +528,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 				target = "themselves"
 			if(A.loc == src)
 				target = "[src.p_their()] [A.name]"
-			if(A.loc.loc == src)
+			if(A.loc?.loc == src)
 				message = "[src] looks into"
 				target = "[src.p_their()] [A.loc.name]"
 			if(isliving(A))
@@ -546,6 +568,13 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	var/list/result = A.examine(src)
 	if(result)
+		var/list/mechanics_result = A.get_mechanics_examine(src)
+		if(length(mechanics_result))
+			var/list/mech_lines = list()
+			for(var/line in mechanics_result)
+				mech_lines += "<span class='smallnotice'> - </span>[line]"
+			var/mechanics_result_str = "<details><summary><span class='smallnotice'>Mechanics</span></summary>[mech_lines.Join("<br>")]</details>"
+			result[result.len] += mechanics_result_str // append to last line so the join doesn't insert a blank line before the dropdown
 		to_chat(src, usr.client.prefs.no_examine_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
 	SEND_SIGNAL(src, COMSIG_MOB_EXAMINATE, A)
 
@@ -591,6 +620,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = 1
 	set src = usr
 
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_mode)))
+
+///proc version to finish /mob/verb/mode() execution. used in case the proc needs to be queued for the tick after its first called
+/mob/proc/execute_mode()
 	if(incapacitated())
 		return
 
@@ -606,7 +639,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/memory()
 	set name = "Notes"
-	set category = "IC"
+	set category = "IC.Memory"
 	set desc = ""
 	if(mind)
 		mind.show_memory(src)
@@ -618,7 +651,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/add_memory(msg as message)
 	set name = "AddNote"
-	set category = "IC"
+	set category = "IC.Memory"
 	if(mind)
 		if (world.time < memory_throttle_time)
 			return
@@ -639,7 +672,6 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 /mob/verb/abandon_mob()
 	set name = "{ABANDON MOB}"
-	set category = "Options"
 	set hidden = 1
 	if(!check_rights(0))
 		return
@@ -703,6 +735,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * handles the strip panel equip and unequip as well if "item" sent
  */
 /mob/Topic(href, href_list)
+	. = ..()
 	if(href_list["mach_close"])
 		var/t1 = text("window=[href_list["mach_close"]]")
 		unset_machine()
@@ -773,131 +806,19 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/proc/is_muzzled()
 	return 0
 
-/**
- * Output an update to the stat panel for the client
- *
- * calculates client ping, round id, server time, time dilation and other data about the round
- * and puts it in the mob status panel on a regular loop
- */
-/mob/Stat()
-	..()
-	// && check_rights(R_ADMIN,0)
-	var/time_left = SSgamemode.round_ends_at - world.time
-	var/days = "TWILIGHT"
-	switch(GLOB.dayspassed)
-		if(1)
-			days = "MOON'S DAE"
-		if(2)
-			days = "TIW'S DAE"
-		if(3)
-			days = "WEDDING'S DAE"
-		if(4)
-			days = "THULE'S DAE"
-		if(5)
-			days = "FREYJA'S DAE"
-		if(6)
-			days = "SATURN'S DAE"
-		if(7)
-			days = "SUN'S DAE"
+/mob/proc/get_status_tab_items()
+	. = list()
+	if(!client)
+		return
+	if(client.holder)
+		. += "ROUND TrueTime: [worldtime2text()] [world.time]"
+	. += "PING: [round(client.lastping, 1)]ms (Average: [round(client.avgping, 1)]ms)"
+	if(check_rights_for(client, R_ADMIN))
+		. += SSmigrants.get_status_line()
+		. += "Player count: [GLOB.clients.len]" // If someone deletes this again I will slap your balls
 
-	if(client)
-		if(statpanel("RoundInfo"))
-			stat(null, "MAP: [SSmapping.current_map?.map_name || "Loading..."]")
-			var/datum/map_config/cached = SSmap_vote.next_map_config
-			if(cached)
-				stat(null, "Next Map: [cached.map_name]")
-			stat(null, "ROUND ID: [GLOB.rogue_round_id ? GLOB.rogue_round_id : "NULL"]")
-			stat(null, "ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]")
-
-			if(SSgamemode.roundvoteend)
-				stat("ROUND END: [DisplayTimeText(time_left)]")
-			if(client?.holder)
-				stat(null, "ROUND TrueTime: [worldtime2text()] [world.time]")
-			stat(null, "STORYTELLER: [SSgamemode.storyteller_name]")
-			stat(null, "TIMEOFDAY: [days] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]")
-			stat(null, "IC Time: [station_time_timestamp()] [station_time()]")
-			stat(null, "PING: [round(client.lastping, 1)]ms (Average: [round(client.avgping, 1)]ms)")
-			stat(null, "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)")
-			if(!CONFIG_GET(flag/disable_memory_stats))
-				stat(null, "Memory: [SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling..."]")
-			if(check_rights(R_ADMIN,0))
-				stat(null, SSmigrants.get_status_line())
-				stat(null, "Player count: [GLOB.clients.len]") // If someone deletes this again I will slap your balls
-
-	if(client && client.holder && check_rights(R_DEBUG,0))
-		if(statpanel("MC"))
-			var/turf/T = get_turf(client.eye)
-			stat("Location:", COORD(T))
-			stat("CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)")
-			stat("Maptick Percent:", "[round((world.map_cpu/world.cpu) * 100)]%")
-			if(!CONFIG_GET(flag/disable_memory_stats))
-				stat("Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
-			stat("Instances:", "[num2text(world.contents.len, 10)]")
-			stat("World Time:", "[world.time]")
-			GLOB.stat_entry()
-			config.stat_entry()
-			stat(null)
-			if(Master)
-				Master.stat_entry()
-			else
-				stat("Master Controller:", "ERROR")
-			if(Failsafe)
-				Failsafe.stat_entry()
-			else
-				stat("Failsafe Controller:", "ERROR")
-			if(Master)
-				stat(null)
-				for(var/datum/controller/subsystem/SS in Master.subsystems)
-					SS.stat_entry()
-		if(length(GLOB.sdql2_queries))
-			if(statpanel("SDQL2"))
-				stat("Access Global SDQL2 List", GLOB.sdql2_vv_statobj)
-				for(var/i in GLOB.sdql2_queries)
-					var/datum/SDQL2_query/Q = i
-					Q.generate_stat()
-
-	if(check_rights(R_AHELP, FALSE))
-		if(statpanel("Tickets"))
-			GLOB.ahelp_tickets.stat_entry()
-
-	if(listed_turf && client)
-		if(!TurfAdjacent(listed_turf))
-			listed_turf = null
-		else
-			statpanel(listed_turf.name, null, listed_turf)
-			var/list/overrides = list()
-			for(var/image/I in client.images)
-				if(I.loc && I.loc.loc == listed_turf && I.override)
-					overrides += I.loc
-			for(var/atom/A in listed_turf)
-				if(!A.mouse_opacity)
-					continue
-				if(A.invisibility > see_invisible)
-					continue
-				if(overrides.len && (A in overrides))
-					continue
-				statpanel(listed_turf.name, null, A)
-
-
-//	if(mind)
-//		add_spells_to_statpanel(mind.spell_list)
-//	add_spells_to_statpanel(mob_spell_list)
-
-/**
- * Convert a list of spells into a displyable list for the statpanel
- *
- * Shows charge and other important info
- */
-/mob/proc/add_spells_to_statpanel(list/spells)
-	for(var/obj/effect/proc_holder/spell/S in spells)
-		if(S.can_be_cast_by(src))
-			switch(S.charge_type)
-				if("recharge")
-					statpanel("[S.panel]","[S.charge_counter/10.0]/[S.recharge_time/10]",S)
-				if("charges")
-					statpanel("[S.panel]","[S.charge_counter]/[S.recharge_time]",S)
-				if("holdervar")
-					statpanel("[S.panel]","[S.holder_var_type] [S.holder_var_amount]",S)
+/mob/proc/get_stats_tab_items()
+	return list()
 
 #define MOB_FACE_DIRECTION_DELAY 1
 
@@ -958,7 +879,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 	var/is_dinghy_buckled = istype(buckled, /obj/vehicle/ridden/dinghy)
 	if(!animal_mount && !(mobility_flags & MOBILITY_MOVE) && !is_dinghy_buckled)
 		return FALSE
-	if(world.time < last_dir_change + 5)
+	var/turn_cooldown = animal_mount ? 2 : 5
+	if(world.time < last_dir_change + turn_cooldown)
 		return
 	if(A && pulledby && pulledby.grab_state >= GRAB_AGGRESSIVE) //the reason this isn't a mobility_flags check is because you want them to be able to change dir if you're passively grabbing them
 		// get_cardinal_dir is inconsistent, reuse face_atom code
@@ -1000,7 +922,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = TRUE
 	if(!can_face())
 		return FALSE
-	apply_face_direction(EAST)
+	var/mob/living/simple_animal/animal_mount = get_buckled_animal_mount()
+	if(animal_mount)
+		rider_look_dir = EAST
+		setDir(EAST)
+	else
+		apply_face_direction(EAST)
 	client.last_turn = world.time + MOB_FACE_DIRECTION_DELAY
 	return TRUE
 
@@ -1009,7 +936,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = TRUE
 	if(!can_face())
 		return FALSE
-	apply_face_direction(WEST)
+	var/mob/living/simple_animal/animal_mount = get_buckled_animal_mount()
+	if(animal_mount)
+		rider_look_dir = WEST
+		setDir(WEST)
+	else
+		apply_face_direction(WEST)
 	client.last_turn = world.time + MOB_FACE_DIRECTION_DELAY
 	return TRUE
 
@@ -1018,7 +950,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = TRUE
 	if(!can_face())
 		return FALSE
-	apply_face_direction(NORTH)
+	var/mob/living/simple_animal/animal_mount = get_buckled_animal_mount()
+	if(animal_mount)
+		rider_look_dir = NORTH
+		setDir(NORTH)
+	else
+		apply_face_direction(NORTH)
 	client.last_turn = world.time + MOB_FACE_DIRECTION_DELAY
 	return TRUE
 
@@ -1027,7 +964,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = TRUE
 	if(!can_face())
 		return FALSE
-	apply_face_direction(SOUTH)
+	var/mob/living/simple_animal/animal_mount = get_buckled_animal_mount()
+	if(animal_mount)
+		rider_look_dir = SOUTH
+		setDir(SOUTH)
+	else
+		apply_face_direction(SOUTH)
 	client.last_turn = world.time + MOB_FACE_DIRECTION_DELAY
 	return TRUE
 
@@ -1061,7 +1003,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 ///Add a spell to the mobs spell list
 /mob/proc/AddSpell(obj/effect/proc_holder/spell/S)
 	mob_spell_list += S
-	S.action.Grant(src)
+	S.action?.Grant(src)
 
 ///Remove a spell from the mobs spell list
 /mob/proc/RemoveSpell(obj/effect/proc_holder/spell/spell)
@@ -1072,6 +1014,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if(istype(S, spell))
 			mob_spell_list -= S
 			qdel(S)
+
+/mob/proc/RemoveAllSpells()
+	QDEL_LIST(mob_spell_list)
 
 ///Return any anti magic atom on this mob that matches the magic type
 /mob/proc/anti_magic_check(magic = TRUE, holy = FALSE, tinfoil = FALSE, chargecost = 1, self = FALSE)
@@ -1114,10 +1059,17 @@ GLOBAL_VAR_INIT(mobids, 1)
 	M.pixel_y = initial(M.pixel_y) + height
 	if(M.layer < layer)
 		M.layer = layer + 0.1
+	if(isliving(src))
+		var/mob/living/living_mob = src
+		living_mob.mob_can_dodge = FALSE
+
 ///Call back post unbuckle from a mob, (reset your visual height here)
 /mob/post_unbuckle_mob(mob/living/M)
 	M.layer = initial(M.layer)
 	M.pixel_y = initial(M.pixel_y)
+	if(isliving(src))
+		var/mob/living/living_mob = src
+		living_mob.mob_can_dodge = initial(M.mob_can_dodge)
 
 ///returns the height in pixel the mob should have when buckled to another mob.
 /mob/proc/get_mob_buckling_height(mob/seat)
@@ -1373,14 +1325,14 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 /mob/proc/adjust_hydration(change)
 	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
-		nutrition = HYDRATION_LEVEL_FULL
+		hydration = HYDRATION_LEVEL_FULL
 	hydration = max(0, hydration + change)
 	if(hydration > HYDRATION_LEVEL_FULL)
 		hydration = HYDRATION_LEVEL_FULL
 
 /mob/proc/set_hydration(change)
 	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
-		nutrition = HYDRATION_LEVEL_FULL
+		hydration = HYDRATION_LEVEL_FULL
 	hydration = max(0, change)
 	if(hydration > HYDRATION_LEVEL_FULL)
 		hydration = HYDRATION_LEVEL_FULL
@@ -1432,11 +1384,6 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(customsayverb)
 		input = capitalize(copytext(input, customsayverb+1))
 	return "[message_spans_start(spans)][input]</span>"
-
-/mob/living/proc/can_smell()
-	if(HAS_TRAIT(src, TRAIT_MISSING_NOSE))
-		return FALSE
-	return TRUE
 
 /mob/proc/become_uncliented()
 	if(!canon_client)

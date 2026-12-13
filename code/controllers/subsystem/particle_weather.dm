@@ -1,7 +1,7 @@
 GLOBAL_LIST_INIT(vanderlin_weather, list(PARTICLEWEATHER_RAIN, PARTICLEWEATHER_BLOODRAIN, PARTICLEWEATHER_LEAVES))
 SUBSYSTEM_DEF(ParticleWeather)
 	name = "Particle Weather"
-	flags = SS_BACKGROUND
+	ss_flags = SS_BACKGROUND
 	wait = 10
 	runlevels = RUNLEVEL_GAME
 	var/list/elligble_weather = list()
@@ -22,14 +22,18 @@ SUBSYSTEM_DEF(ParticleWeather)
 		if(runningWeather.running)
 			runningWeather.tick()
 			for(var/mob/act_on as anything in GLOB.mob_living_list) //yikes. this should probably be a client scan not all mobs. it already checks for minds
+				if(!runningWeather)
+					break
 				runningWeather.try_weather_act(act_on)
-			if(runningWeather.target_trait == PARTICLEWEATHER_RAIN)	//also a bit of a yikes- but none of our other weather needs to affect objects. No sense in running the for loop every single weather that doesn't even use it
+			if(runningWeather?.target_trait == PARTICLEWEATHER_RAIN)	//also a bit of a yikes- but none of our other weather needs to affect objects. No sense in running the for loop every single weather that doesn't even use it
 				for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
+					if(!runningWeather)
+						break
 					runningWeather.weather_obj_act(act_on)
 
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
-/datum/controller/subsystem/ParticleWeather/Initialize(start_timeofday)
+/datum/controller/subsystem/ParticleWeather/Initialize()
 	for(var/V in subtypesof(/datum/particle_weather))
 		var/datum/particle_weather/W = V
 		var/probability = initial(W.probability)
@@ -50,7 +54,7 @@ SUBSYSTEM_DEF(ParticleWeather)
 			selected_forecast = new /datum/forecast/byos()
 		else
 			selected_forecast = new /datum/forecast/rockhill()	//Default to rockhill if no configs match so we have some weather
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/ParticleWeather/proc/run_weather(datum/particle_weather/weather_datum_type, force = 0, color)
 
@@ -83,9 +87,9 @@ SUBSYSTEM_DEF(ParticleWeather)
 
 		// Schedule late warning 30 seconds before start
 		if(randTime > 30 SECONDS)
-			addtimer(CALLBACK(runningWeather, /datum/particle_weather/proc/send_late_warning),randTime - (30 SECONDS),TIMER_UNIQUE|TIMER_STOPPABLE)
+			addtimer(CALLBACK(runningWeather, TYPE_PROC_REF(/datum/particle_weather, send_late_warning)),randTime - (30 SECONDS),TIMER_UNIQUE|TIMER_STOPPABLE)
 		// Schedule actual start
-		addtimer(CALLBACK(runningWeather, /datum/particle_weather/proc/start),randTime,TIMER_UNIQUE|TIMER_STOPPABLE)
+		addtimer(CALLBACK(runningWeather, TYPE_PROC_REF(/datum/particle_weather, start)),randTime,TIMER_UNIQUE|TIMER_STOPPABLE)
 
 
 /datum/controller/subsystem/ParticleWeather/proc/make_eligible(possible_weather)
@@ -102,6 +106,7 @@ SUBSYSTEM_DEF(ParticleWeather)
 
 /datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/P, blend_type, filter_type, color, secondary_filter_type)
 	particleEffect = P
+	getweatherEffect()
 	weatherEffect.particles = particleEffect
 	if(color)
 		weatherEffect.color = color
@@ -121,7 +126,8 @@ SUBSYSTEM_DEF(ParticleWeather)
 		if(!act_on)	//guard against nulls from deletions
 			continue
 		act_on.weather = FALSE
-	weatherEffect.particles = null
+	if(weatherEffect)
+		weatherEffect.particles = null
 	QDEL_NULL(runningWeather)
 	QDEL_NULL(particleEffect)
 

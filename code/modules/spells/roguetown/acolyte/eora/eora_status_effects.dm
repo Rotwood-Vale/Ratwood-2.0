@@ -168,6 +168,13 @@
 
 		new /obj/effect/temp_visual/heal(get_turf(M), "#8A2BE2")
 
+		if(iscarbon(M))	// Check before the spirit gets consumed below, or a refused revival strands the player with no afterlife mob
+			var/mob/living/carbon/balm_target = M
+			if(balm_target.has_foreign_brain())
+				M.visible_message(span_warning("[M]'s body shudders, but the soul within does not know this flesh!"))
+				M.remove_status_effect(src)
+				return
+
 		var/mob/dead/observer/spirit = M.get_spirit()
 		//GET OVER HERE!
 		if(spirit)
@@ -185,7 +192,7 @@
 		M.emote("breathgasp")
 		M.Jitter(100)
 		record_round_statistic(STATS_LUX_REVIVALS)
-		M.update_body()
+		M.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		M.visible_message(span_notice("[M] is dragged back from Necra's hold!"), span_green("I awake from the void."))
 
 		M.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
@@ -209,7 +216,9 @@
 	var/str_change = -8
 	var/perc_change = -8
 
-	if(owner?.head?.type == /obj/item/clothing/head/peaceflower)
+	// Declared carbon, but the tree applies this to any /mob/living. Only carbons have head, so a
+	// simple animal standing in the aura runtimes on the read.
+	if(iscarbon(owner) && owner.head?.type == /obj/item/clothing/head/peaceflower)
 		str_change += 1
 		perc_change += 1
 

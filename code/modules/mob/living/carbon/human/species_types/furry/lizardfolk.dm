@@ -4,6 +4,7 @@
 /datum/species/lizardfolk
 	name = "Sissean"
 	id = "lizardfolk"
+	race_groups = list("Reptilian")
 	desc = "<b>Sissean</b><br>\
 	Sissean are hardy, reptilian people that share a unique bond among their kind due to being the target \
 	of oppression and enslavement by other races, particularly by Humans and Drakians. They take pride in \
@@ -78,6 +79,7 @@
 		/datum/customizer/bodypart_feature/underwear,
 		/datum/customizer/bodypart_feature/legwear,
 		/datum/customizer/organ/tail/lizard,
+		/datum/customizer/organ/tail/manticore,
 		/datum/customizer/organ/tail_feature/lizard_spines,
 		/datum/customizer/organ/snout/lizard,
 		/datum/customizer/organ/ears/lizard,
@@ -87,6 +89,8 @@
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/animal,
 		/datum/customizer/organ/vagina/anthro,
+		/datum/customizer/bodypart_feature/pubes/feathered,
+		/datum/customizer/bodypart_feature/pits/feathered,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,

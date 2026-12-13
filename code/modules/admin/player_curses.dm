@@ -161,7 +161,7 @@
 				var/bmax = FALSE
 				if(penis)
 					if(penis.penis_size > MIN_PENIS_SIZE)
-						penis.penis_size--
+						penis.set_penis_size(penis.penis_size - 1)
 					else
 						pmax = TRUE
 				if(testicles)
@@ -178,7 +178,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("enlarge sex organs")
 			spawn(0)
@@ -190,7 +192,7 @@
 				var/bmax = FALSE
 				if(penis)
 					if(penis.penis_size < MAX_PENIS_SIZE)
-						penis.penis_size++
+						penis.set_penis_size(penis.penis_size + 1)
 					else
 						pmax = TRUE
 				if(testicles)
@@ -207,7 +209,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("add nausea")
 			var/mob/living/carbon/M = L
@@ -258,7 +262,7 @@
 					if(vampholder)
 						L.mind.add_antag_datum(vampholder)
 					else
-						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_THINBLOOD)
+						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_FLEDGLING)
 						L.mind.add_antag_datum(newvamp)
 						vampholder = newvamp
 						if(newvamp)
@@ -1159,3 +1163,15 @@
 	if(!T)
 		return
 	new /obj/structure/forcefield_weak/arcyne_prison(T)
+
+/obj/effect/temp_visual/trap_wall
+	icon = 'icons/effects/effects.dmi'
+	icon_state = "trap"
+	light_outer_range = 2
+	duration = 1 SECONDS
+	layer = MASSIVE_OBJ_LAYER
+
+/obj/structure/forcefield_weak/arcyne_prison
+	desc = "A wall of pure arcyne force. This looks like it would be easily broken."
+	name = "Arcyne Prison"
+	max_integrity = 50 // Ultra 

@@ -7,6 +7,10 @@
 	ADD_TRAIT(src, TRAIT_NOPAINSTUN, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_SHOCKIMMUNE, TRAIT_GENERIC)
 
+/mob/living/simple_animal/hostile/retaliate/rogue/voidstoneobelisk/Destroy()
+	QDEL_LIST(beam_parts)
+	return ..()
+
 /mob/living/simple_animal/hostile/retaliate/rogue/voidstoneobelisk/simple_add_wound(datum/wound/wound, silent = FALSE, crit_message = FALSE)	//no wounding the obelisk
 	return
 
@@ -65,7 +69,7 @@
 	defprob = 35
 	retreat_health = 0.2
 	food = 0
-	dodgetime = 17
+	dodgetime = 1.7 SECONDS
 	aggressive = 1
 	var/beam_cooldown = 0
 	var/beam_range = 10
@@ -89,10 +93,8 @@
 	blade_class = BCLASS_BLUNT
 	hitsound = 'sound/combat/hits/onstone/wallhit.ogg'
 	chargetime = 0
-	penfactor = 20
+	penfactor = PEN_LIGHT
 	swingdelay = 0
-	candodge = TRUE
-	canparry = TRUE
 	item_d_type = "blunt"
 	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
 
@@ -175,7 +177,7 @@
 /// Create a laser in the direction we are facing
 /mob/living/simple_animal/hostile/retaliate/rogue/voidstoneobelisk/proc/fire_laser()
 	src.visible_message(span_danger("[src] fires a aberrant beam!"))
-	playsound(src, 'sound/magic/obeliskbeam.ogg', 150, FALSE, 0, 3)
+	playsound(src, 'sound/magic/obeliskbeam.ogg', 150, FALSE, 0)
 	var/turf/target_turf = get_ranged_target_turf(src, src.dir, beam_range)
 	var/turf/origin_turf = get_turf(src)
 	var/list/affected_turfs = get_line(origin_turf, target_turf) - origin_turf

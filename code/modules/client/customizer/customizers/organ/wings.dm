@@ -55,7 +55,7 @@
 	wing_organ.Remove(human)
 	wing_organ.accessory_colors = wings_entry.wings_color
 	wing_organ.Insert(human, TRUE, FALSE)
-	human.update_body()
+	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/customizer_choice/organ/wings/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
@@ -174,6 +174,7 @@
 		/datum/sprite_accessory/wings/wide/low_wings_top,
 		/datum/sprite_accessory/wings/wide/spider,
 		/datum/sprite_accessory/wings/huge/dragon,
+		/datum/sprite_accessory/wings/dragon/clipped,
 		/datum/sprite_accessory/wings/huge/angel,
 		/datum/sprite_accessory/wings/huge/skeleton,
 		/datum/sprite_accessory/wings/large/harpyswept,
@@ -233,6 +234,7 @@
 		/datum/sprite_accessory/wings/wide/dragon_alt1,
 		/datum/sprite_accessory/wings/wide/dragon_alt2,
 		/datum/sprite_accessory/wings/huge/dragon,
+		/datum/sprite_accessory/wings/dragon/clipped,
 		/datum/sprite_accessory/wings/feathery,
 		/datum/sprite_accessory/wings/featheryv2,
 		/datum/sprite_accessory/wings/fairy,

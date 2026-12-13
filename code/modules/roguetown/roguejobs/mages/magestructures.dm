@@ -31,14 +31,14 @@
 	. = ..()
 
 /obj/structure/arcyne_wall/caster
-	var/mob/caster
+	var/datum/weakref/caster
 
 /obj/structure/arcyne_wall/caster/Initialize(mapload, mob/summoner)
 	. = ..()
-	caster = summoner
+	caster = WEAKREF(summoner)
 
 /obj/structure/arcyne_wall/caster/CanPass(atom/movable/mover, turf/target)	//only the caster can move through this freely
-	if(mover == caster)
+	if(mover == caster?.resolve())
 		return TRUE
 	if(ismob(mover))
 		var/mob/M = mover
@@ -58,14 +58,14 @@
 	climb_time = 0
 
 /obj/structure/arcyne_wall/greater/caster
-	var/mob/caster
+	var/datum/weakref/caster
 
 /obj/structure/arcyne_wall/greater/caster/Initialize(mapload, mob/summoner)
 	. = ..()
-	caster = summoner
+	caster = WEAKREF(summoner)
 
 /obj/structure/arcyne_wall/greater/caster/CanPass(atom/movable/mover, turf/target)	//only the caster can move through this freely
-	if(mover == caster)
+	if(mover == caster?.resolve())
 		return TRUE
 	if(ismob(mover))
 		var/mob/M = mover
@@ -98,18 +98,18 @@
 	over_state = "arcyneopen"
 
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster
-	var/mob/caster
+	var/datum/weakref/caster
 
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster/Initialize(mapload, mob/summoner)
 //	icon_state = base_state
 	. = ..()
-	caster = summoner
+	caster = WEAKREF(summoner)
 
 /obj/structure/mineral_door/wood/deadbolt/arcyne/caster/attack_right(mob/user)
 	..()
 	if(door_opened || isSwitchingStates)
 		return
-	if(user == caster)
+	if(user == caster?.resolve())
 		lock_toggle(user)
 		to_chat(user, span_warning("The lock to this door is broken."))
 		return
@@ -184,6 +184,25 @@
 				fueluse = 4000
 		update_icon()
 
+GLOBAL_LIST_EMPTY(leyline_sites)
+GLOBAL_LIST_EMPTY(leyline_activations)
+
+/proc/get_leyline_charges(mob/living/user)
+	var/used = GLOB.leyline_activations[user.real_name] || 0
+	return max(GLOB.dayspassed + (HAS_TRAIT(user, TRAIT_LEYLINE_EXPERTISE) ? 3 : 1) - used, 0)
+
+/proc/spend_leyline_charge(mob/living/user)
+	if(!GLOB.leyline_activations[user.real_name])
+		GLOB.leyline_activations[user.real_name] = 0
+	GLOB.leyline_activations[user.real_name]++
+
+/proc/get_max_leyline_tier()
+	if(GLOB.dayspassed >= 4)
+		return 5
+	if(GLOB.dayspassed >= 3)
+		return 4
+	return 3
+
 /obj/structure/leyline
 	name = "inactive leyline"
 	desc = "A curious arrangement of stones."
@@ -195,6 +214,13 @@
 	density = FALSE
 	var/time_between_uses = 12000
 	var/last_process = 0
+	var/alignment = "neutral"
+	var/leyline_type = "normal"
+	var/mega_region = ""
+	var/max_uses_per_day = 2
+	var/uses_today = 0
+	var/last_reset_day = 0
+	var/max_tier = 0
 
 /obj/structure/leyline/Initialize(mapload)
 	.=..()
@@ -260,6 +286,15 @@
 					desc = "A curious arrangement of stones."
 					update_icon()
 					last_process = world.time
+
+/obj/structure/leyline/proc/check_daily_reset()
+	if(GLOB.dayspassed != last_reset_day)
+		uses_today = 0
+		last_reset_day = GLOB.dayspassed
+
+/obj/structure/leyline/proc/has_uses_remaining()
+	check_daily_reset()
+	return uses_today < max_uses_per_day
 
 /obj/structure/manaflower
 	name = "manaflower"

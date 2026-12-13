@@ -22,6 +22,8 @@
 	if(hud)
 		UnregisterSignal(hud, COMSIG_QDELETING)
 	master = null
+	if(hud?.mymob?.client)
+		hud?.mymob?.client?.screen -= src
 	hud = null
 	return ..()
 
@@ -555,8 +557,6 @@
 /atom/movable/screen/act_intent/rogintent/Destroy()
 	QDEL_LIST(intent_slots)
 	QDEL_LIST(border_slots)
-	intent_slots = null
-	border_slots = null
 	return ..()
 
 /atom/movable/screen/act_intent/rogintent/proc/reset_rogintent_layers()
@@ -598,14 +598,13 @@
 	else
 		var/lol = 0
 		var/list/used = intentsr
-		var/roguehud_icon = get_roguehud_icon()
 		if(hud.mymob.active_hand_index == 1)
 			used = intentsl
 		for(var/datum/intent/intenty in used)
 			lol++
 			if(lol > length(intent_slots))
 				break
-			set_rogintent_slot(intent_slots[lol], intenty.icon_state, lol, 0.02, roguehud_icon)
+			set_rogintent_slot(intent_slots[lol], intenty.icon_state, lol, 0.02, intenty.icon)
 		var/mob/living/owner = hud?.mymob
 		if(owner)
 			switch_intent(owner.r_index, owner.l_index, oactive)
@@ -731,7 +730,7 @@
 	var/_y = text2num(params2list(params)["icon-y"])
 
 	if(_y<=9)
-		usr.mmb_intent_change(QINTENT_STEAL)
+		usr.mmb_intent_change(QINTENT_SPECIAL)
 
 	else if(_y>=9 && _y<=16)
 		usr.mmb_intent_change(QINTENT_KICK)
@@ -859,15 +858,15 @@
 /atom/movable/screen/rogmove/proc/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_SNEAK)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_SNEAK)
 	update_icon_state()
 	user.update_sneak_invis()
 
 /atom/movable/screen/rogmove/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_SNEAK)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
 		icon_state = "sneak1"
 	else
 		icon_state = "sneak0"
@@ -881,14 +880,14 @@
 /atom/movable/screen/rogmove/sprint/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_RUN)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_RUN)
 	update_icon_state()
 
 /atom/movable/screen/rogmove/sprint/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_RUN)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_RUN)
 		icon_state = "sprint1"
 	else
 		icon_state = "sprint0"
@@ -941,15 +940,25 @@
 	name = "eye intent"
 	icon = 'icons/mob/roguehud.dmi'
 	icon_state = "eye"
+	var/iris_color
+	var/atom/movable/screen/hud_component/layer/iris
+
+/atom/movable/screen/eye_intent/New()
+	. = ..()
+	iris = create_hud_component_layer(layer_offset = 0.01)
+
+/atom/movable/screen/eye_intent/Destroy()
+	QDEL_NULL(iris)
+	return ..()
 
 /atom/movable/screen/eye_intent/handle_click(location,control,params)
 	var/list/modifiers = params2list(params)
-	var/_y = text2num(params2list(params)["icon-y"])
+	var/_y = text2num(modifiers["icon-y"])
 
 	hud.mymob.playsound_local(hud.mymob, 'sound/misc/click.ogg', 100)
 	if(isliving(hud?.mymob))
 		var/mob/living/L = hud.mymob
-		if(L.eyesclosed)
+		if(L.eyesclosed && !(SEND_SIGNAL(L, COMSIG_LIVING_TRY_OPEN_EYES) & COMPONENT_BLOCK_OPEN_EYES))
 			L.eyesclosed = 0
 			L.cure_blind("eyelids")
 
@@ -959,6 +968,7 @@
 				var/mob/living/L = hud.mymob
 				L.eyesclosed = 1
 				L.become_blind("eyelids")
+				SEND_SIGNAL(L, COMSIG_LIVING_CLOSED_EYES)
 		else
 			toggle(usr)
 
@@ -973,38 +983,25 @@
 			var/mob/living/L = hud.mymob
 			L.look_around()
 
-/atom/movable/screen/eye_intent/update_icon_state()
-	. = ..()
-	var/mob/living/L = hud.mymob
-	if(!istype(L))
-		icon_state = "eye"
+/atom/movable/screen/eye_intent/update_icon()
+	var/mob/living/L = hud?.mymob
+	var/new_state = "eye"
+	if(istype(L))
+		if(L.eyesclosed)
+			new_state = "eye_closed"
+		else if(L.tempfixeye)
+			new_state = "eye_target"
+		else if(L.fixedeye)
+			new_state = "eye_fixed"
+	var/mob/living/carbon/human/human = L
+	var/new_color = ishuman(human) ? human.get_eye_color() : null
+	if(new_state == icon_state && new_color == iris_color)
 		return
-	if(L.eyesclosed)
-		icon_state = "eye_closed"
-	else if(L.tempfixeye)
-		icon_state = "eye_target"
-	else if(L.fixedeye)
-		icon_state = "eye_fixed"
-	else
-		icon_state = "eye"
-
-/atom/movable/screen/eye_intent/update_overlays()
-	. = ..()
-	var/mob/living/carbon/human/human = hud.mymob
-	if(!istype(human))
-		return
-	var/mutable_appearance/iris = mutable_appearance(src.icon, "oeye")
-	switch(icon_state)
-		if("eye_closed")
-			iris.icon_state = "oeye_closed"
-		if("eye_target")
-			iris.icon_state = "oeye_target"
-		if("eye_fixed")
-			iris.icon_state = "oeye_fixed"
-		else
-			iris.icon_state = "oeye"
-	iris.color = human.get_eye_color()
-	. += iris
+	icon_state = new_state
+	iris_color = new_color
+	iris.icon = icon
+	iris.icon_state = iris_color ? "o[icon_state]" : null
+	iris.color = iris_color
 
 /atom/movable/screen/eye_intent/proc/toggle(mob/user)
 	if(isobserver(user))
@@ -1520,12 +1517,14 @@
 		if(H.get_bodypart(BODY_ZONE_TAUR))
 			missing_bodyparts_zones -= BODY_ZONE_L_LEG
 			missing_bodyparts_zones -= BODY_ZONE_R_LEG
-		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN)
+		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		for(var/X in H.bodyparts)
 			var/obj/item/bodypart/BP = X
 			if(BP.body_zone in missing_bodyparts_zones)
 				continue
-			var/damage = min(BP.burn_dam + BP.brute_dam, BP.max_damage)
+			var/damage = BP.is_organic_limb() ? min(BP.burn_dam + BP.brute_dam, BP.max_damage) : 0 // prosthetic damage only shows on self examine
 			var/comparison = BP.max_damage ? (damage / BP.max_damage) : 0
 			var/wound_alpha = clamp(round((comparison * 255) * 2), 0, 255)
 			var/has_bleed = BP.get_hud_bleed_rate() > 0
@@ -1598,9 +1597,11 @@
 	highlight.layer = ABOVE_HUD_LAYER + 0.9 + (slot_index * 0.001)
 	highlight.plane = ABOVE_HUD_PLANE
 	animate(highlight, alpha = 0, time = 20, easing = EASE_IN)
-	spawn(20)
-		if(highlight_tokens[slot_index] == current_token)
-			highlight.color = null
+	addtimer(CALLBACK(src, PROC_REF(clear_stale_highlight), highlight, slot_index, current_token), 20)
+
+/atom/movable/screen/zone_sel/proc/clear_stale_highlight(atom/movable/screen/hud_component/layer/highlight, slot_index, token)
+	if(highlight_tokens && highlight_tokens[slot_index] == token)
+		highlight.color = null
 
 /atom/movable/screen/zone_sel/robot
 	icon = 'icons/mob/screen_cyborg.dmi'
@@ -1772,6 +1773,18 @@
 	screen_loc = ui_backhudl
 	layer = SPLASHSCREEN_LAYER
 	plane = SPLASHSCREEN_PLANE
+	var/client/holder
+
+/atom/movable/screen/gameover/New(client/C)
+	. = ..()
+	holder = C
+	holder?.screen += src
+
+/atom/movable/screen/gameover/Destroy()
+	if(holder)
+		holder.screen -= src
+		holder = null
+	return ..()
 
 /atom/movable/screen/gameover/proc/Fade(out = FALSE, qdel_after = FALSE)
 	if(QDELETED(src))
@@ -1883,40 +1896,62 @@
 	QDEL_NULL(stress_state_layer)
 	return ..()
 
+/atom/movable/screen/stress/Initialize(mapload, ...)
+	. = ..()
+	var/image/mood_base = image(icon, null, "stressback")
+	mood_base.layer = layer - 0.01
+	add_overlay(mood_base)
+
 /atom/movable/screen/stress/update_icon()
-	var/state2use = "stress1"
-	var/mob/living/carbon/human/H = get_human_owner()
-	if(H)
-		if(!HAS_TRAIT(H, TRAIT_NOMOOD))
-			var/stress_amt = H.get_stress_amount()
-			if(stress_amt > 0)
+	var/state2use = "mood_idle"
+
+	var/mob/our_mob = hud?.mymob
+	if(ishuman(our_mob))
+		var/mob/living/carbon/human/H = our_mob
+		//General stress moodlets
+		var/stress_amt = H.get_stress_amount()
+		switch(stress_amt)
+			if(1 to 4)
+				state2use = "stress"
+			if(5 to 14)
 				state2use = "stress2"
-			if(stress_amt >= 5)
+			if(15 to 24)
 				state2use = "stress3"
-			if(stress_amt >= 15)
+			if(25 to 999)
 				state2use = "stress4"
-			if(stress_amt >= 25)
-				state2use = "stress5"
+			if(-4 to -1)
+				state2use = "peace"
+			if(-9 to -5)
+				state2use = "peace2"
+			if(-20 to -10)
+				state2use = "peace3"
+			if(-999 to -21)
+				state2use = "mood_nirvana"
+
+		//Regular overrides for stress
 		if(H.has_status_effect(/datum/status_effect/buff/drunk))
-			state2use = "mood_drunk"
+			state2use = "mood_drunkorhigh"
 		if(H.has_status_effect(/datum/status_effect/buff/druqks))
-			state2use = "mood_drunk"
-		if(H.InFullCritical())
-			state2use = "stress4"
-		if(H.mind)
-			if(H.mind.has_antag_datum(/datum/antagonist/zombie))
-				state2use = "stress4"
-		if(H.stat == DEAD)
+			state2use = "mood_drunkorhigh"
+		if(H.has_status_effect(/datum/status_effect/buff/starsugar))
+			state2use = "mood_starsugar"
+		if(H.has_status_effect(/datum/status_effect/buff/avatar))
+			state2use = "mood_ult"
+
+		//We go down a janky list of exceptions for total overrides
+		if(HAS_TRAIT(H, TRAIT_DETACHED))
+			state2use = "mood_hopeless"
+		else if(H.stat == DEAD)
 			state2use = "mood_dead"
-	if(stress_state_layer)
-		if(stress_state_layer.icon != icon)
-			stress_state_layer.icon = icon
-		if(stress_state_layer.icon_state != state2use)
-			stress_state_layer.icon_state = state2use
-		if(stress_state_layer.alpha != 255)
-			stress_state_layer.alpha = 255
-		if(stress_state_layer.color)
-			stress_state_layer.color = null
+		else if(H.mind?.has_antag_datum(/datum/antagonist/zombie))
+			state2use = "mood_zombidle"
+		else if(H.mind?.has_antag_datum(/datum/antagonist/lich))
+			state2use = "mood_boneidle"
+		else if(H.stat && H.IsSleeping())
+			state2use = "mood_sleep"
+		else if(H.nausea >= 100)
+			state2use = "mood_sick"
+	icon_state = state2use
 
 
 /atom/movable/screen/stress/handle_click(location,control,params)
@@ -1977,7 +2012,10 @@
 				to_chat(M, span_warning("I haven't TRIUMPHED."))
 				return
 			if(alert("Do you want to remember a TRIUMPH?", "", "Yes", "No") == "Yes")
-				M.add_stress(/datum/stressevent/triumph)
+				if(has_world_trait(/datum/world_trait/zizo_noise) && !is_zizo(M))
+					M.add_stress(/datum/stressevent/triumph_noise)
+				else
+					M.add_stress(/datum/stressevent/triumph)
 				M.adjust_triumphs(-1)
 				M.playsound_local(M, 'sound/misc/notice (2).ogg', 100, FALSE)
 				if(M.sexcon)
@@ -2248,6 +2286,14 @@
 	else
 		..()
 
+/atom/movable/screen/feint
+	name = "feint"
+	icon_state = "feintbar0"
+	icon = 'icons/mob/roguefeint.dmi'
+	screen_loc = rogueui_feint
+	layer = HUD_LAYER+0.1
+	mouse_opacity = 0
+
 /atom/movable/screen/heatstamover
 	name = ""
 	mouse_opacity = 0
@@ -2322,6 +2368,11 @@
 	var/atom/movable/screen/readtext/textright
 	var/atom/movable/screen/readtext/textleft
 	var/reading
+
+/atom/movable/screen/read/Destroy()
+	textright = null
+	textleft = null
+	return ..()
 
 /atom/movable/screen/read/handle_click(location, control, params)
 	. = ..()

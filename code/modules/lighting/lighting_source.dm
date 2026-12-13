@@ -72,6 +72,7 @@
 
 	if (needs_update)
 		SSlighting.sources_queue -= src
+		SSlighting.current_sources -= src
 
 	. = ..()
 
@@ -353,6 +354,7 @@
 			corners[cached_corners[2]] = 0
 			corners[cached_corners[3]] = 0
 			corners[cached_corners[4]] = 0
+		corners -= null
 		source_turf.luminosity = oldlum
 
 	LAZYINITLIST(src.effect_str)

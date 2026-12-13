@@ -28,7 +28,7 @@
 	attack_verb_continuous = "slashes"
 	attack_verb_simple = "slash"
 	attack_sound = 'sound/combat/wooshes/punch/punchwoosh (1).ogg'
-	canparry = TRUE
+	mob_can_parry = TRUE
 	d_intent = INTENT_DODGE
 	defprob = 50
 	speak_emote = list("burbles")
@@ -105,7 +105,7 @@
 	animname = "cut"
 	hitsound = 'sound/combat/hits/bladed/smallslash (1).ogg'
 	clickcd = DEEPONE_ATTACK_SPEED
-	penfactor = 5
+	penfactor = PEN_NONE
 	chargetime = 2
 /datum/intent/simple/claw/deepone_boss
 	attack_verb = list("smashes", "slams")
@@ -113,5 +113,5 @@
 	animname = "cut"
 	hitsound = 'sound/combat/hits/blunt/metalblunt (1).ogg'
 	clickcd = DEEPONE_ATTACK_SPEED
-	penfactor = 5
+	penfactor = PEN_LIGHT
 	chargetime = 2

@@ -55,6 +55,7 @@
 		STATKEY_CON = 1,
 		STATKEY_WIL = 1,
 	)
+	pure_heart = TRUE
 	subclass_skills = list(
 		/datum/skill/combat/shields = 2,
 		/datum/skill/combat/maces = 3,
@@ -76,7 +77,7 @@
 
 /datum/outfit/job/roguetown/rookie/footman/pre_equip(mob/living/carbon/human/H)
 	. = ..()
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
 	pants = /obj/item/clothing/under/roguetown/chainlegs/iron
@@ -86,7 +87,7 @@
 	head = /obj/item/clothing/head/roguetown/helmet/kettle/
 	if(SSmapping.current_map.map_name == "Rockhill")
 		cloak = /obj/item/clothing/cloak/citywatch
-		head = /obj/item/clothing/head/roguetown/helmet/kettle/citywatch
+		head = /obj/item/clothing/head/roguetown/helmet/kettle
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/citywatch/janissary
 		head = /obj/item/clothing/head/roguetown/helmet/janissaryhelm
@@ -127,6 +128,7 @@
 		STATKEY_PER = 1,
 		STATKEY_WIL = 1,
 	)
+	pure_heart = TRUE
 	subclass_skills = list(
 		/datum/skill/combat/bows = 3,
 		/datum/skill/combat/crossbows = 3,
@@ -148,7 +150,7 @@
 
 /datum/outfit/job/roguetown/rookie/skirmisher/pre_equip(mob/living/carbon/human/H)
 	. = ..()
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
 	backr = /obj/item/storage/backpack/rogue/satchel
@@ -158,7 +160,7 @@
 	head = /obj/item/clothing/head/roguetown/helmet/kettle
 	if(SSmapping.current_map.map_name == "Rockhill")
 		cloak = /obj/item/clothing/cloak/citywatch
-		head = /obj/item/clothing/head/roguetown/helmet/kettle/citywatch
+		head = /obj/item/clothing/head/roguetown/helmet/kettle
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/citywatch/janissary
 		head = /obj/item/clothing/head/roguetown/helmet/janissaryhelm

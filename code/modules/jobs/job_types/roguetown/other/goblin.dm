@@ -61,10 +61,10 @@
 		eyes = new /obj/item/organ/eyes/night_vision/zombie
 		eyes.Insert(H)
 		H.ambushable = FALSE
-		H.underwear = "Nude"
+		H.underwear = null
 		if(H.charflaw)
 			QDEL_NULL(H.charflaw)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		H.faction = list("orcs")
 		H.name = "goblin"
 		H.real_name = "goblin"
