@@ -123,7 +123,9 @@
 		else
 			owner_display_name = ""
 
-	neck_bodypart.branded_writing_on_neck = branding_text
+	// Empty text only adds the mark, so a neck brand already there (e.g. from prefs) reads "<brand>, a mark of ownership"
+	if(length(branding_text))
+		neck_bodypart.branded_writing_on_neck = branding_text
 	neck_bodypart.enslavement_mark = TRUE
 	neck_bodypart.brand_owner_name = owner_display_name
 	neck_bodypart.brand_owner = owner_to_use
@@ -148,6 +150,85 @@
 				organ.brand_owner = owner_to_use
 
 	return TRUE
+
+/// Maps a brand slot label to list("holder", "text_var") on this mob, or null if the part or organ is missing. Shared by pref brands and the branding iron.
+/mob/living/carbon/human/proc/get_brand_slot_data(slot)
+	var/obj/item/holder
+	var/text_var = "branded_writing"
+	switch(slot)
+		if("Head")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+		if("Neck")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+			if(!istype(holder, /obj/item/bodypart/head))
+				return null
+			text_var = "branded_writing_on_neck"
+		if("Chest")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+		if("Stomach")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_stomach"
+		if("Hind")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_buttocks"
+		if("Left Arm")
+			holder = get_bodypart(BODY_ZONE_L_ARM)
+		if("Right Arm")
+			holder = get_bodypart(BODY_ZONE_R_ARM)
+		if("Left Leg")
+			holder = get_bodypart(BODY_ZONE_L_LEG)
+		if("Right Leg")
+			holder = get_bodypart(BODY_ZONE_R_LEG)
+		if("Tauric Half")
+			holder = get_bodypart(BODY_ZONE_TAUR)
+		if("Breasts")
+			holder = getorganslot(ORGAN_SLOT_BREASTS)
+		if("Dick")
+			holder = getorganslot(ORGAN_SLOT_PENIS)
+		if("Vagina")
+			holder = getorganslot(ORGAN_SLOT_VAGINA)
+		if("Testes")
+			holder = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(QDELETED(holder) || !(text_var in holder.vars))
+		return null
+	return list("holder" = holder, "text_var" = text_var)
+
+/// Writes saved pref brands as old healed brands. Missing parts are skipped and existing brands are never overwritten.
+/mob/living/carbon/human/proc/apply_pref_brands(list/brands)
+	for(var/slot in brands)
+		var/list/slot_data = get_brand_slot_data(slot)
+		if(!slot_data)
+			continue
+		var/obj/item/holder = slot_data["holder"]
+		var/text_var = slot_data["text_var"]
+		if(length(holder.vars[text_var]))
+			continue
+		holder.vars[text_var] = brands[slot]
+	branded = has_any_branding()
+
+/// Recomputes whether any brand or ownership mark exists, for the cheap `branded` examine flag
+/mob/living/carbon/human/proc/has_any_branding()
+	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
+		if(length(bodypart.branded_writing) || bodypart.enslavement_mark)
+			return TRUE
+		if(istype(bodypart, /obj/item/bodypart/chest))
+			var/obj/item/bodypart/chest/chest = bodypart
+			if(length(chest.branded_writing_on_buttocks) || length(chest.branded_writing_on_stomach))
+				return TRUE
+		else if(istype(bodypart, /obj/item/bodypart/head))
+			var/obj/item/bodypart/head/head = bodypart
+			if(length(head.branded_writing_on_neck))
+				return TRUE
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		if(organ.enslavement_mark)
+			return TRUE
+		if(("branded_writing" in organ.vars) && length(organ.vars["branded_writing"]))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/proc/get_active_ownership_brand_info()
 	var/list/info = list("name" = "", "owner" = null)
@@ -358,10 +439,16 @@
 
 	return primary_family
 
+/mob/living/carbon/human/proc/undo_invisibility()
+	animate(src, alpha = initial(alpha), time = 1 SECONDS, easing = EASE_IN)
+	addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 1)
+	sneak_faded = FALSE
+	rogue_sneaking = FALSE
+
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
 	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
 	src.mob_timers[MT_INVISIBILITY] = world.time + timeinvis
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), timeinvis)
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, undo_invisibility)), timeinvis)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[src] fades back into view."), span_notice("You become visible again.")), timeinvis)
 
 /mob/living/carbon/human/proc/create_walk_to(duration, mob/living/walk_to)

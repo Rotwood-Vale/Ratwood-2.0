@@ -744,6 +744,7 @@
 #include "code\datums\character_flaw\addiction.dm"
 #include "code\datums\character_flaw\lawless.dm"
 #include "code\datums\character_flaw\limbloss.dm"
+#include "code\datums\character_flaw\weak_heart.dm"
 #include "code\datums\components\_component.dm"
 #include "code\datums\components\action_item_overlay.dm"
 #include "code\datums\components\after_image.dm"
@@ -1786,6 +1787,7 @@
 #include "code\modules\client\player_details.dm"
 #include "code\modules\client\preferences.dm"
 #include "code\modules\client\preferences_body_markings.dm"
+#include "code\modules\client\preferences_branding.dm"
 #include "code\modules\client\preferences_culinary.dm"
 #include "code\modules\client\preferences_customizers.dm"
 #include "code\modules\client\preferences_descriptors.dm"
@@ -3861,5 +3863,4 @@
 #include "modular_twilight_axis\code\modules\bildings\blueprint_planner.dm"
 #include "modular_twilight_axis\code\modules\structures\cannon.dm"
 #include "interface\skin.dmf"
-#include "_maps\map_files\generic\CentCom.dmm"
 // END_INCLUDE
