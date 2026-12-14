@@ -116,7 +116,7 @@
 	if(pixelshift_layer)
 		I.plane = GAME_PLANE_FOV_HIDDEN
 		var/image/cutout = image(src, src)
-		cutout.plane = FIELD_OF_VISION_SELF_PLANE
+		cutout.plane = GAME_PLANE_FOV_SELF
 		cutout.pixel_x = 0
 		cutout.pixel_y = 0
 		cutout.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
