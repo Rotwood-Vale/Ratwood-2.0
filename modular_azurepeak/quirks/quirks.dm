@@ -521,7 +521,6 @@
 	)
 	incompatible_vices = list(/datum/charflaw/lawless)
 	incompatible_quirks = list(/datum/quirk/disgracednoble, /datum/quirk/gossiper)
-	incompatible_traits = list(TRAIT_NOBLE)
 
 /datum/quirk/noble/apply_to_human(mob/living/carbon/human/recipient)
 	if(!(recipient in SStreasury.minor_nobles))

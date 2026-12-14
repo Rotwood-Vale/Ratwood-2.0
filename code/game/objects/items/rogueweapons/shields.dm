@@ -201,6 +201,9 @@
 		add_overlay(heraldry_overlay)
 	update_icon()
 
+/obj/item/rogueweapon/shield/get_onmob_overlay_signature()
+	return "[..()]|[heraldry_state]|[heraldry_x_offset]|[heraldry_y_offset]"
+
 /obj/item/rogueweapon/shield/proc/open_heraldry_ui(mob/user)
 	var/list/native = get_heraldry_options()
 	var/list/others = get_other_heraldry_options()

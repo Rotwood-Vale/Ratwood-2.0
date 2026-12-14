@@ -284,6 +284,23 @@ GLOBAL_LIST_EMPTY(soil_list)
 		return
 	if(try_handle_watering(attacking_item, user, params))
 		return
+	if(istype(attacking_item, /obj/item/storage/roguebag) && attacking_item.contents.len)
+		var/success = FALSE
+		var/already_fertilized = FALSE
+		for(var/obj/item/bagged_item in attacking_item.contents)
+			if(nutrition >= MAX_PLANT_NUTRITION * 0.8 && (istype(bagged_item, /obj/item/ash) || istype(bagged_item, /obj/item/natural/poo) || istype(bagged_item, /obj/item/compost)))
+				already_fertilized = TRUE
+				continue
+			if(try_handle_fertilizing(bagged_item, user, params))
+				success = TRUE
+		if(success)
+			to_chat(user, span_info("I apply the fertilizer inside [attacking_item] to [src]."))
+			attacking_item.update_icon()
+		else if(already_fertilized)
+			to_chat(user, span_warning("The soil is already fertilized!"))
+		else
+			to_chat(user, span_warning("There's nothing in [attacking_item] that can fertilize the soil."))
+		return TRUE
 	if(try_handle_fertilizing(attacking_item, user, params))
 		return
 	if(try_handle_harvest(attacking_item, user, params))

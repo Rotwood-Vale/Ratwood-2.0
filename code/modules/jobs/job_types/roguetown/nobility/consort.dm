@@ -22,6 +22,7 @@
 	max_pq = null
 	round_contrib_points = 3
 	social_rank = SOCIAL_RANK_NOBLE
+	quirk_restrictions = list(/datum/quirk/noble)
 	advjob_examine = TRUE
 	job_subclasses = list(
 		/datum/advclass/lady/heartthrob,
