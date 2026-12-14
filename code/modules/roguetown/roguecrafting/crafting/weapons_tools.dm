@@ -463,3 +463,23 @@
 		/obj/item/rogueweapon/sword/sabre/steppesman = 1,
 		)
 	craftdiff = 5
+
+/datum/crafting_recipe/roguetown/survival/gavelhammer
+	name = "gavel hammer"
+	category = "Tools"
+	display_category = ITEM_CAT_TOOLS_FIELD
+	result = /obj/item/gavelhammer
+	reqs = list(/obj/item/natural/wood/plank = 1)
+	tools = list(/obj/item/rogueweapon/chisel)
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/survival/gavelblock
+	name = "gavel block"
+	category = "Tools"
+	display_category = ITEM_CAT_TOOLS_FIELD
+	result = /obj/item/gavelblock
+	reqs = list(/obj/item/natural/wood/plank = 1)
+	tools = list(/obj/item/rogueweapon/chisel)
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 2
