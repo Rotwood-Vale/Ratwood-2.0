@@ -127,6 +127,7 @@
 	smeltresult = /obj/item/ingot/steel
 	unarmed_bonus = 12
 	nudist_approved = TRUE
+	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/gloves/roguetown/knuckles/get_mechanics_examine(mob/user)
 	. = ..()
@@ -138,6 +139,19 @@
 	icon_state = "bronzeknuckle"
 	smeltresult = /obj/item/ingot/bronze
 
+/obj/item/clothing/gloves/roguetown/knuckles/iron
+	name = "iron knuckles"
+	desc = "A mean looking pair of iron knuckles, not that good in quality but they do the job."
+	icon = 'icons/roguetown/weapons/unarmed32.dmi'
+	icon_state = "ironknuckle"
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/gloves.dmi'
+	w_class = WEIGHT_CLASS_SMALL
+	armor = ARMOR_PADDED_BAD
+	max_integrity = ARMOR_INT_SIDE_LEATHER -50 // 150 — small iron pieces, leather-tier durability
+	anvilrepair = /datum/skill/craft/weaponsmithing
+	smeltresult = /obj/item/ingot/iron
+	unarmed_bonus = 7
+
 /obj/item/clothing/gloves/roguetown/knuckles/psydon
 	name = "psydonic knuckles"
 	desc = "A simple piece of harm molded in a holy mixture of steel and silver, finished with three stumps - Psydon's crown - to crush the heretics' garments and armor into smithereens."
@@ -145,10 +159,25 @@
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 
+/obj/item/clothing/gloves/roguetown/knuckles/silver
+	name = "silver knuckles"
+	desc = "A simple piece of harm that has been molded from pure silver, and further studded to stop errant strikes dead in their tracks. Though ostensibly holy, these heftsome knuckleweights are \
+	more strongly associated with underground pugilistic tournaments; a solid right hook could drive more-than-enough force to blow a yeoman's jaw clean off."
+	icon_state = "silverknuckle"
+	is_silver = TRUE
+	smeltresult = /obj/item/ingot/silver
+
+/obj/item/clothing/gloves/roguetown/knuckles/silver/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_NONE,\
+		silver_type = SILVER_TENNITE\
+	)
+
 /obj/item/clothing/gloves/roguetown/knuckles/psydon/old
 	name = "enduring knuckles"
 	desc = "A simple piece of harm molded in a holy mixture of steel and silver, its holy blessing long since faded. You are HIS weapon, you needn't fear Aeon."
-	icon_state = "psyknuckle"
+	icon_state = "opsyknuckle"
 	is_silver = FALSE
 	smeltresult = /obj/item/ingot/steel
 	color = COLOR_FLOORTILE_GRAY
