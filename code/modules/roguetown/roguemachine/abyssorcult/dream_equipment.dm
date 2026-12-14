@@ -159,6 +159,7 @@
 	icon = 'icons/roguetown/weapons/dream_weapons64.dmi'
 	item_state = "brush"
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff, /datum/intent/spear/cut, /datum/intent/spear/cut/glaive/sweep)
+	alt_grips = list(/datum/alt_grip/painting)
 	// Meant to be slightly better than a normal steel Qstaff, worse than silver/bsteel however.
 	max_integrity = 225
 	special = /datum/special_intent/ground_smash/paint_line
@@ -170,10 +171,23 @@
 	icon = 'icons/roguetown/weapons/dream_weapons64.dmi'
 	item_state = "brush_heal"
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff, /datum/intent/spear/cut, /datum/intent/spear/cut/glaive/sweep)
+	alt_grips = list(/datum/alt_grip/painting)
 	// More defense oriented than the other one.
 	force_wielded = 22
 	max_integrity = 275
 	special = /datum/special_intent/ground_smash/paint_line/healing
+
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	var/datum/intent/spear/cast/paint/paint_intent = user.used_intent
+	if(!istype(paint_intent))
+		return ..()
+	paint_intent.start_painting(user, target, proximity_flag)
+
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	var/datum/intent/spear/cast/paint/paint_intent = user.used_intent
+	if(!istype(paint_intent))
+		return ..()
+	paint_intent.start_painting(user, target, proximity_flag)
 
 /obj/effect/spawner/lootdrop/roguetown/random_paint_staff
 	icon_state = "cot"
@@ -215,6 +229,59 @@
 	if(howner)
 		trail.caster_ref = WEAKREF(howner)
 		trail.duration = HAS_TRAIT(howner, TRAIT_INK_AFFINITY) ? 15 SECONDS : 8 SECONDS
+
+/datum/alt_grip/painting
+	name = "painting grip"
+	two_handed = TRUE
+	grip_intents = list(
+		/datum/intent/spear/cast/paint/paint_harm,
+		/datum/intent/spear/cast/paint/paint_heal,
+		/datum/intent/spear/cast/paint/paint_restore
+	)
+
+/datum/intent/spear/cast/paint
+	var/trail_type = /obj/effect/ink_trail/evil
+	var/paint_delay = 2 SECONDS
+	var/paint_cost = 25
+	var/painting = FALSE
+
+/datum/intent/spear/cast/paint/proc/start_painting(mob/living/user, atom/target, proximity_flag)
+	if(painting || !proximity_flag)
+		return
+	var/turf/T = get_turf(target)
+	if(!isopenturf(T))
+		return
+	painting = TRUE
+	user.visible_message(span_notice("[user] begins painting the ground with [masteritem]."), span_notice("I begin painting the ground, holding still..."))
+	var/completed = do_after(user, paint_delay)
+	painting = FALSE
+	if(!completed || !isopenturf(T))
+		return
+	user.stamina_add(paint_cost)
+	var/obj/effect/ink_trail/old_trail = locate(/obj/effect/ink_trail) in T
+	if(old_trail)
+		qdel(old_trail)
+	var/obj/effect/ink_trail/trail = new trail_type(T, user)
+	trail.caster_ref = WEAKREF(user)
+	trail.duration = HAS_TRAIT(user, TRAIT_INK_AFFINITY) ? 15 SECONDS : 8 SECONDS
+
+/datum/intent/spear/cast/paint/paint_harm
+	name = "spiking stroke"
+	icon_state = "inimpale"
+	desc = "Stand still to paint a puddle of spiked ink on the targeted tile. Tiring, and interrupted by moving."
+	trail_type = /obj/effect/ink_trail/evil
+
+/datum/intent/spear/cast/paint/paint_heal
+	name = "healing stroke"
+	icon_state = "inbless"
+	desc = "Stand still to paint a puddle of healing ink on the targeted tile. Tiring, and interrupted by moving."
+	trail_type = /obj/effect/ink_trail/healing
+
+/datum/intent/spear/cast/paint/paint_restore
+	name = "restorative stroke"
+	icon_state = "insplash"
+	desc = "Stand still to paint a puddle of invigorating ink on the targeted tile. Tiring, and interrupted by moving."
+	trail_type = /obj/effect/ink_trail/invigorating
 
 /obj/item/dream_material/parchment_abyssal
 	name = "abyssal parchment"
