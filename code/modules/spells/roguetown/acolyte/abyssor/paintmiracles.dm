@@ -306,7 +306,7 @@
 /datum/action/cooldown/spell/ink_blessing
 	parent_type = /datum/action/cooldown/spell/abyssor_modal
 	name = "Ink Blessing"
-	desc = "In Bless mode, manage your dream fragments: brief glimpses of dream you recall upon waking. Each time you sleep, you may choose one of three fragments to remember, replacing an older fragment if you had one. These dreams contain guidance, which can be bestowed upon another by casting this miracle on them. Cast on yourself to recall your currently-held fragment.\nIn Transmute mode, purify nearby abyssal paint trails within your immediate surroundings, turning them into healing trails for the attuned. The more paint affected (up to 10), the longer the cooldown. If you pull targets, those attuned will get healed in your stead. If you use a paint brush staff, you can heal via pulling regardless."
+	desc = "In Bless mode, manage your dream fragments: brief glimpses of dream you recall upon waking. Each time you sleep, you may choose one of three fragments to remember, replacing an older fragment if you had one. These dreams contain guidance, which can be bestowed upon another by casting this miracle on them. Cast on yourself to recall your currently-held fragment.\nIn Transmute mode, purify nearby abyssal paint trails within your immediate surroundings, turning them into healing trails for the attuned. In Spike mode they become spiked trails that pierce those who tread upon them, and in Refresh mode they become invigorating trails that restore energy. The more paint affected (up to 10), the longer the cooldown. If you pull targets, those attuned will get healed in your stead. If you use a paint brush staff, you can heal via pulling regardless."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	background_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	button_icon_state = "paint_heal"
@@ -318,8 +318,10 @@
 	primary_resource_cost = SPELLCOST_STAT_BUFF
 
 	modes = list(
-		list("tag" = "TRNSMTE", "name" = "Transmute", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = INVOCATION_SHOUT),
-		list("tag" = "BLESS", "name" = "Fragment", "invocation" = "Had'aal, let the depths guide us.", "invocation_type" = INVOCATION_WHISPER)
+		list("tag" = "TRNSMTE", "name" = "Transmute", "trail" = /obj/effect/ink_trail/healing, "kind" = "healing", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = INVOCATION_SHOUT),
+		list("tag" = "BLESS", "name" = "Fragment", "invocation" = "Had'aal, let the depths guide us.", "invocation_type" = INVOCATION_WHISPER),
+		list("tag" = "SPIKE", "name" = "Spike", "trail" = /obj/effect/ink_trail/evil, "kind" = "spiked", "invocation" = list("Cri'morah, let the edges weep!", "Kra'khen, the painter bleeds!"), "invocation_type" = INVOCATION_SHOUT),
+		list("tag" = "REFRSH", "name" = "Refresh", "trail" = /obj/effect/ink_trail/invigorating, "kind" = "invigorating", "invocation" = list("Y'gathil mor, vigor of the tide!", "Ha'maw, rise and be refreshed!"), "invocation_type" = INVOCATION_SHOUT)
 	)
 	// Hefty cooldown given we can heal a lot of people.
 	// Up to double the cooldown with no int modifiers if a lot of puddles are made into healing stuff.
@@ -371,7 +373,7 @@
 
 /datum/action/cooldown/spell/ink_blessing/cast(atom/cast_on)
 	. = ..()
-	return (current_mode == 1 ? trans() : bless(cast_on))
+	return (current_mode == 2 ? bless(cast_on) : trans())
 
 /datum/action/cooldown/spell/ink_blessing/proc/trans() // classic functionality: turn paint puddles around you into healing paint
 	var/mob/living/user = owner
@@ -382,22 +384,25 @@
 	if(!center)
 		return FALSE
 
+	var/obj/effect/ink_trail/trail_type = modes[current_mode]["trail"]
+	var/trail_kind = modes[current_mode]["kind"]
+
 	var/affected_count = 0
 	for(var/obj/effect/ink_trail/trail in range(transmute_range, center))
 		trail.apply_custom_effect(
-			new_buff = /datum/status_effect/buff/umbral_recovery,
-			new_debuff = null,
-			new_icon_state = "paint_gray",
-			new_color = "#b6e6b6",
-			consume = TRUE,
-			deny = TRUE,
+			new_buff = trail_type::buff_payload,
+			new_debuff = trail_type::debuff_payload,
+			new_icon_state = trail_type::icon_state,
+			new_color = trail_type::color,
+			consume = trail_type::consume_buff,
+			deny = trail_type::deny_buff,
 			new_duration = 15 SECONDS,
-			to_pulled = TRUE
+			to_pulled = trail_type::apply_to_pulled
 		)
 		affected_count++
 
 	if(affected_count > 0)
-		to_chat(user, span_nicegreen("I have successfully converted [affected_count] puddles into healing paint!"))
+		to_chat(user, span_nicegreen("I have successfully converted [affected_count] puddles into [trail_kind] paint!"))
 		temp_cooldown_multiplier = clamp(1.0 + (affected_count * 0.08), 1.0, 2.0)
 		return TRUE
 	else
