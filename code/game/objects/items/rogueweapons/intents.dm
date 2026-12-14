@@ -483,8 +483,6 @@
 	reach = 2
 	no_early_release = TRUE
 	blade_class = BCLASS_PICK
-	effective_range = 2
-	effective_range_type = EFF_RANGE_EXACT
 
 /datum/intent/shoot //shooting crossbows or other guns, no parrydrain
 	name = "shoot"

@@ -220,31 +220,6 @@
 		added_def = 2,\
 	)
 
-// Holy See equipment
-
-/obj/item/rogueweapon/mace/steel/holyseemace
-	name = "holy see mace"
-	desc = "A blessed mace, wielded by the Holy See's templars to drive the fiends in the dark back. \
-			Many within the See find the shedding of blood regrettable, thus did an ancient artificer be struck by divine inspiration. \
-			A holy bludgeon that would draw far less blood than its sharper cousins, but still capable of crushing steel, heretic and \
-			deadite both in righteous fury. When evil is at thy doorstep, grasp the Ten's gift in hand and be ever mindful. \
-			It's not what's in front of you that's important, it's what's behind you."
-	icon_state = "churchmace2"
-	wdefense = 5
-	is_silver = TRUE
-
-/obj/item/rogueweapon/mace/steel/holyseemace/sunburst
-	name = "sunburst"
-	desc = "A luminous steeled mace with a lengthened handle, adorned with vibrant golden trimmings along a faintly silvered polished metal edge, \
-			the spikes that protrude from its heavy edge radiate with Astrata's glow upon the points. Often issued as a heavy-reminder of divine \
-			judgement to crash against the ever-growing legions of monsters that would dare stand against the weight of Astrata's fury and judgement."
-	icon = 'icons/roguetown/weapons/blunt32.dmi'
-	icon_state = "astratamace"
-	force_wielded = 35
-	max_integrity = 250
-	wdefense = 5
-	is_silver = TRUE
-
 /obj/item/rogueweapon/mace/gold
 	name = "golden mace"
 	desc = "A heavenly staff of besilked rosawood, crested with the golden sigil of royalty. Like the plump-bellied aristocrats who've surely commissioned this article's design, it is overbearingly heavy."
@@ -872,13 +847,6 @@
 	minstr = 10//+1STR from Grudgebearer Smith. It should be fine.
 	smelt_bar_num = 3//Please don't...
 	max_integrity = 320
-
-/obj/item/rogueweapon/mace/maul/grand/ravox
-	name = "duel settler"
-	desc = "The tenets of Ravoxian duels are enscribed upon the head of this maul."
-	icon_state = "ravoxhammer"
-	gripped_intents = list(/datum/intent/mace/smash/crush/demolish, /datum/intent/mace/strike/reach, /datum/intent/mace/sweep, /datum/intent/effect/hobble)
-	max_integrity = 400 // I am reluctant to give a steel goden more force as it breaks weapon so durability it is.
 
 //Psydonite reliquary maul. Intended for FUCKING SHIT UP.
 /obj/item/rogueweapon/mace/maul/grand/psy
