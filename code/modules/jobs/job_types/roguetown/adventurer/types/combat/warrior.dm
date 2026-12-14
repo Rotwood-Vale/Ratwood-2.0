@@ -1,3 +1,204 @@
+Rotwood-Vale
+Ratwood-2.0
+Repository navigation
+Code
+Issues
+120
+ (120)
+Pull requests
+84
+ (84)
+Agents
+Actions
+Projects
+Wiki
+Security and quality
+Insights
+Files
+warrior.dm
+.github
+.vscode
+SQL
+_maps
+bin
+code
+__DEFINES
+__HELPERS
+_globalvars
+_js
+_onclick
+chess
+controllers
+datums
+game
+modules
+_mini
+admin
+antagonists
+asset_cache
+atmospherics
+awaymissions
+balloon_alert
+banking
+blooper
+bsql
+buildmode
+cargo
+chatter
+client
+clothing
+crafting
+deathsdoor
+detectivework
+discord
+droning
+economy
+emoji
+error_handler
+events
+farming
+flufftext
+food_and_drinks
+holiday
+hotspring
+jobs
+job_types
+roguetown
+Inquisition
+adventurer
+types
+antag
+combat
+foreigner
+rare
+cleric.dm
+mage.dm
+noble.dm
+ranger.dm
+rogue.dm
+spellblade_chant.dm
+spellfist_chant.dm
+warrior.dm
+migrant
+pilgrim
+special
+wretch
+_advclass.dm
+_classagemods.dm
+mistwalker.dm
+adventurer.dm
+assassin.dm
+bandit.dm
+pilgrim.dm
+villager.dm
+wretch.dm
+byos
+church
+courtier
+garrison
+mercenaries
+nobility
+other
+peasants
+trader
+yeomen
+youngfolk
+roguetown.dm
+statueitems.dm
+_job.dm
+_unassigned.dm
+access.dm
+job_exp.dm
+jobs.dm
+keybindings
+language
+library
+lighting
+mapping
+mob
+paperwork
+photography
+pixel_shift
+politics
+procedural_mapping
+projectiles
+reagents
+roguetown
+round_modifier
+spatial_grid
+spells
+surgery
+tgchat
+tgs
+tgui
+tgui_input
+tgui_panel
+underworld
+unit_tests
+vampire_neu
+vehicles
+japes.dm
+__byond_version_compat.dm
+_compile_options.dm
+genesis_call.dme
+rt.dm
+world.dm
+config
+data
+goon
+html
+icons
+interface
+modular
+modular_azurepeak
+modular_causticcove
+modular_deserttown
+modular_hearthstone
+modular_helmsguard
+modular_ochrevalley
+modular_rmh
+modular_stonehedge
+modular_twilight_axis
+sound
+strings
+tgui
+tools
+.dockerignore
+.editorconfig
+.gitattributes
+.gitignore
+.merge_file_2bFXU3
+.travis.yml
+BUILD.cmd
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+Dockerfile
+GPLv3.txt
+LICENSE
+README.md
+SpacemanDMM.toml
+TGS3.json
+appveyor.yml
+dependencies.sh
+libmariadb.dll
+librust_g.so
+oasismirage2.dmm
+prof.dll
+roguetown.dme
+rust_g.dll
+Ratwood-2.0/code/modules/jobs/job_types/roguetown/adventurer/types/combat
+/warrior.dm
+SirSwagmeyer
+SirSwagmeyer
+Phase 2
+fbebb32
+ · 
+3 days ago
+
+Code
+
+Blame
+980 lines (956 loc) · 55.7 KB
 /datum/advclass/sfighter
 	townie_contract_gate_exempt = TRUE
 	name = "Battlemaster"
@@ -383,14 +584,23 @@
 			"Sallet"			= /obj/item/clothing/head/roguetown/helmet/sallet/iron,
 			"Visored Sallet"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored/iron,
 			"Snouted Visored Sallet"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored/iron/snouted,
+			"Kettle Helmet"		= /obj/item/clothing/head/roguetown/helmet/kettle/iron,
+			"Slitted Kettle Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/skettle/iron,
+			"Barbute"		= /obj/item/clothing/head/roguetown/helmet/heavy/barbute/iron,
+			"Visored Barbute"		= /obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor/iron,
+			"Pigface Bascinet"		= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/iron,
+			"Hounskull Bascinet"		= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/hounskull/iron,
 			"Roundface Bascinet"		= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/iron,
 			"Snouted Roundface Bascinet"		= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/iron/snouted,
-			"Kettle Helmet"		= /obj/item/clothing/head/roguetown/helmet/kettle/iron,
+			"Etruscan Bascinet"		= /obj/item/clothing/head/roguetown/helmet/bascinet/etruscan/iron,
+			"Aventailed Bascinet"		= /obj/item/clothing/head/roguetown/helmet/heavy/aventail/iron,
 			"Bucket Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/bucket/iron,
-			"Knight Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/iron,
-			"Armet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron,
-			"Snouted Armet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron/snouted,
-			"Froggemund Helmet"	= /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth,
+			"Bucket Helmet, Sugarloafed"		= /obj/item/clothing/head/roguetown/helmet/heavy/bucket/iron/classic,
+			"Sayovard"		= /obj/item/clothing/head/roguetown/helmet/heavy/guard/iron,
+			"Barred Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/sheriff/iron,
+			"Knight's Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight,
+			"Knight's Greatplumed Armet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/iron/greatplume,
+			"Banded Iron Helmet"			=	/obj/item/clothing/head/roguetown/helmet/sallet/iron/banded,
 			"None"
 			)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
@@ -399,7 +609,8 @@
 
 		var/armors = list(
 			"Breastplate + Hauberk",
-			"Half-Plate + Light Gambeson"
+			"Half-Plate + Light Gambeson",
+			"Banded Iron + Light Gambeson"
 			)
 		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		switch(armorchoice)
@@ -409,6 +620,11 @@
 			if("Half-Plate + Light Gambeson")
 				armor = /obj/item/clothing/suit/roguetown/armor/plate/iron
 				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
+			if("Banded Iron + Light Gambeson")
+				armor = /obj/item/clothing/suit/roguetown/armor/plate/iron/banded
+				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
+				gloves = /obj/item/clothing/gloves/roguetown/plate/iron/banded
+				neck = /obj/item/clothing/neck/roguetown/gorget
 
 		var/legs = list(
 			"Chain Chausses"	= /obj/item/clothing/under/roguetown/chainlegs/iron,
@@ -430,7 +646,7 @@
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
 	H.set_blindness(0)
 	if(H.mind)
-		var/weapons = list("Executioner's Sword","Warhammer + Shield","Flail + Shield","Greatflail","Lucerne","Greataxe","DEFENSE IS ALL THAT MATTERS")
+		var/weapons = list("Executioner's Sword","Warhammer + Shield","Flail + Shield","Greatflail","Lucerne","Greataxe","DEFENSE IS ALL THAT MATTERS","Banded Sword + Shield")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		switch(weapon_choice)
 			if("Executioner's Sword")
@@ -461,6 +677,11 @@
 			if("DEFENSE IS ALL THAT MATTERS")
 				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)
 				l_hand = /obj/item/rogueweapon/shield/atgervi
+			if("Banded Sword + Shield")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				beltr = /obj/item/rogueweapon/sword/short/iron/banded
+				backr = /obj/item/rogueweapon/shield/iron
 
 /datum/advclass/sfighter/mhunter
 	name = "Exorcist"
@@ -493,8 +714,8 @@
 	..()
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	to_chat(H, span_warning("You are a specialist who hunts terrible monsters; nitebeasts, vampyres, deadites and more. Your humenity might be limiting - but with silver weapons and steel maille, you may yet slight the odds in your favor."))
-	H.verbs |= /mob/living/carbon/human/proc/faith_test //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
-	H.verbs |= /mob/living/carbon/human/proc/torture_victim //Not as scary as it sounds. Mostly. Okay, just a little bit.
+	add_verb(H, /mob/living/carbon/human/proc/faith_test) //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
+	add_verb(H, /mob/living/carbon/human/proc/torture_victim) //Not as scary as it sounds. Mostly. Okay, just a little bit.
 	if(H.mind)
 		var/silver = list("Silver Dagger","Silver Tanto","Silver Shortsword","Silver Arming Sword","Silver Kodachi","Silver Hwando","Silver Rapier","Silver Longsword","Silver Broadsword","Silver Executioner Sword","Silver Ssangsudo","Silver Mace","Silver Warhammer","Silver Morningstar","Silver Greatflail, 13 STR MIN","Silver Whip","Silver Urumi","Silver War Axe","Silver Poleaxe","Silver Spear","Silver Quarterstaff")
 		var/silver_choice = input(H, "Choose your WEAPON.", "PREPARE YOUR ARMS.") as anything in silver //Trim down to five or six choices, later? See what's the most popular, first. Gives people a chance to experiment with all of the new silver weapons.
@@ -565,8 +786,8 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				r_hand = /obj/item/rogueweapon/stoneaxe/woodcut/silver
 			if("Silver Poleaxe")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
-				r_hand = /obj/item/rogueweapon/greataxe/silver
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe/silver
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Silver Spear")
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -958,82 +1179,3 @@
 					r_hand = /obj/item/rogueweapon/shield/tower
 					l_hand = /obj/item/rogueweapon/shield/tower
 					ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
-
-/datum/advclass/sfighter/feralist
-	name = "Feralist"
-	tutorial = "You have abandoned the comforts of civilization and learned to survive through instinct, cunning, and raw physical strength. You roam the wilderness with little regard for conventional arms or armor, relying on your fists, teeth, and familiarity with the wild."
-	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = ALL_BUT_BLOODLESS
-	disallowed_races = list(
-		/datum/species/harpy,	// Prevents flying Lunacy Embracers from bypassing intended restrictions.
-	)
-	outfit = /datum/outfit/job/roguetown/adventurer/feralist
-	cmode_music = 'sound/music/combat_berserker.ogg'
-	subclass_social_rank = SOCIAL_RANK_PEASANT
-	class_select_category = CLASS_CAT_WARRIOR
-	category_tags = list(CTAG_ADVENTURER)
-
-	traits_applied = list(
-		TRAIT_NUDIST,
-		TRAIT_BLOOD_RESISTANCE,
-		TRAIT_NOPAINSTUN,
-		TRAIT_DODGEEXPERT,
-		TRAIT_CIVILIZEDBARBARIAN,
-		TRAIT_STRONGBITE,
-		TRAIT_WOODWALKER,
-		TRAIT_NASTY_EATER,
-		TRAIT_CALTROPIMMUNE,
-		TRAIT_LONGSTRIDER,
-		TRAIT_OUTDOORSMAN,
-		TRAIT_WOODSMAN,
-		TRAIT_WILDERNESSGUIDE,
-		TRAIT_DEATHBYSNUSNU,
-		TRAIT_RAGE,
-	)
-
-	subclass_stats = list(
-		STATKEY_STR = 1,
-		STATKEY_CON = 1,
-		STATKEY_WIL = 1,
-		STATKEY_SPD = 2,
-		STATKEY_INT = -2,
-	)
-
-	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
-		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/tanning = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/labor/farming = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/masonry = SKILL_LEVEL_NOVICE,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/labor/butchering = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/labor/fishing = SKILL_LEVEL_APPRENTICE,
-	)
-
-	extra_context = "This class is restricted from using the Natural Armor virtue."
-	virtue_restrictions = list(
-		/datum/virtue/combat/tough_hide,
-	)
-
-/datum/outfit/job/roguetown/adventurer/feralist/pre_equip(mob/living/carbon/human/H)
-	..()
-	H.set_blindness(0)
-	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-
-	if(H.mind)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
-
-	ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
-
-	r_hand = /obj/item/rogueweapon/handclaw/hammerhold
-	l_hand = /obj/item/rogueweapon/handclaw/hammerhold
-
-	to_chat(H, span_danger("Civilization has little to offer you. Your strength, instincts, and the wild are all you need."))
