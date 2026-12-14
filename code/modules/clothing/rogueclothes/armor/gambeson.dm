@@ -157,8 +157,8 @@
 	GLOB.lordcolor += src
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal/Destroy()
-	. = ..()
 	GLOB.lordcolor -= src
+	return ..()
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial
 	name = "baronial gambeson"
@@ -174,8 +174,8 @@
 	GLOB.baronycolor += src
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial/Destroy()
-	. = ..()
 	GLOB.baronycolor -= src
+	return ..()
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan
 	name = "fencing gambeson"
