@@ -22,6 +22,7 @@
 	social_rank = SOCIAL_RANK_NOBLE
 	quirk_restrictions = list(/datum/quirk/hunted)
 	job_traits = list(TRAIT_NOBLE, TRAIT_EXPERT_HUNTER, TRAIT_TRAINED_COMBATANT)
+	quirk_restrictions = list(/datum/quirk/noble)
 	job_subclasses = list(
 		/datum/advclass/hand/blademaster,
 		/datum/advclass/hand/spymaster,

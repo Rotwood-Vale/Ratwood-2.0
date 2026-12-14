@@ -54,7 +54,14 @@
 		H.set_blindness(0)
 		switch(subtype_choice)
 			if("Chosen of Matthios")
-				r_hand = /obj/item/rogueweapon/woodstaff
+				var/weapons = list("Quarterstaff", "Longsword")
+				var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+				switch(weapon_choice)
+					if("Quarterstaff")
+						r_hand = /obj/item/rogueweapon/woodstaff
+					if("Longsword")
+						r_hand = /obj/item/rogueweapon/sword/long
+						beltl = /obj/item/rogueweapon/scabbard/sword
 				head = /obj/item/clothing/head/roguetown/roguehood
 				armor = /obj/item/clothing/suit/roguetown/armor/plate
 				beltr = /obj/item/rogueweapon/katar
