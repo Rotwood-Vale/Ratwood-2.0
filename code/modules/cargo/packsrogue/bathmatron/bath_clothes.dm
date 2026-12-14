@@ -153,7 +153,7 @@
 /datum/supply_pack/rogue/bath_clothes/horsey
 	name = "Bit, Blinders & Barding (full set)"
 	cost = 80
-	contains = list(/obj/structure/closet/crate/chest/merchant/horsey_set)
+	contains = list(/obj/structure/closet/crate/chest/horsey_set)
 
 /obj/structure/closet/crate/chest/horsey_set
 	name = "bit, blinders & barding chest"
