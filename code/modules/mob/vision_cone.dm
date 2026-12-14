@@ -104,9 +104,13 @@
 	if(hud_used?.fov)
 		if(hud_used.fov.alpha == 0)
 			return
+		// Keep the cone indicator behind a layer-shifted sprite.
+		hud_used.fov.plane = pixelshift_layer ? GAME_PLANE_FOV_OVERLAY : HUD_PLANE - 2
+		hud_used.fov.blend_mode = pixelshift_layer ? BLEND_OVERLAY : initial(hud_used.fov.blend_mode)
 	var/image/I = image(src, src)
 	I.override = 1
-	I.plane = GAME_PLANE_UPPER
+	// Layer-shifted self images must share the mob plane to sort behind or in front of other mobs.
+	I.plane = pixelshift_layer ? GAME_PLANE_FOV_HIDDEN : GAME_PLANE_UPPER
 	I.layer = layer
 	I.pixel_x = 0
 	I.pixel_y = 0
