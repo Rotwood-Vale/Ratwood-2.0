@@ -185,7 +185,7 @@
 
 /datum/special_intent/ground_smash/paint_line
 	name = "Paint Wave"
-	desc = "Swings downward, sending a 6-tile line of abyssal paint cascading forward. Struck targets are off-balanced and slowed. Converts existing paint trails on hit into spiked traps."
+	desc = "Swings downward, sending a 6-tile line of abyssal paint cascading forward. Struck targets are off-balanced and slowed. Leaves a trail of spiked ink that pierces those who tread upon it."
 	// 6 tiles straight ahead with 0.1s staggering
 	tile_coordinates = list(
 		list(0, 0, 0 SECONDS),
@@ -195,27 +195,11 @@
 		list(0, 4, 0.4 SECONDS),
 		list(0, 5, 0.5 SECONDS)
 	)
-	/// Status effect applied to existing paint trails by default
-	var/paint_payload_buff = /datum/status_effect/debuff/ink_spike/weak
-	/// Status effect applied to targets standing in the trail
-	var/paint_payload_debuff = /datum/status_effect/debuff/ink_spike
-	/// Whether the trail's buff is consumed when triggered
-	var/paint_consume_buff = FALSE
-	/// Whether the trail denies its buff to those without paint affinity
-	var/paint_deny_buff = FALSE
-	/// Color of the paint trail
-	var/paint_color = "#580000"
-	/// Whether the trail effect also applies to mobs being pulled
-	var/paint_apply_to_pulled = FALSE
+	var/trail_type = /obj/effect/ink_trail/evil
 
 /datum/special_intent/ground_smash/paint_line/healing
-	desc = "Swings downward, sending a 6-tile line of abyssal paint cascading forward. Struck targets are off-balanced and slowed. Converts existing paint trails on hit into healing paints that can affect even those without paint affinity."
-	paint_payload_buff = /datum/status_effect/buff/umbral_recovery
-	paint_payload_debuff = /datum/status_effect/buff/umbral_recovery
-	paint_consume_buff = TRUE
-	paint_deny_buff = TRUE
-	paint_color = "#b6e6b6"
-	paint_apply_to_pulled = TRUE
+	desc = "Swings downward, sending a 6-tile line of abyssal paint cascading forward. Struck targets are off-balanced and slowed. Leaves a trail of healing ink that mends even those without paint affinity."
+	trail_type = /obj/effect/ink_trail/healing
 
 /datum/special_intent/ground_smash/paint_line/apply_hit(turf/target_turf)
 	. = ..()
@@ -223,25 +207,14 @@
 	if(!isopenturf(target_turf))
 		return
 
-	var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in target_turf
+	var/obj/effect/ink_trail/old_trail = locate(/obj/effect/ink_trail) in target_turf
+	if(old_trail)
+		qdel(old_trail)
 
-	if(existing_trail)
-		var/new_dur = (howner && HAS_TRAIT(howner, TRAIT_INK_AFFINITY)) ? 15 SECONDS : 8 SECONDS
-		if(howner)
-			existing_trail.caster_ref = WEAKREF(howner)
-
-		existing_trail.apply_custom_effect(
-			new_buff = paint_payload_buff,
-			new_debuff = paint_payload_debuff,
-			new_icon_state = "paint_gray",
-			new_color = paint_color,
-			consume = paint_consume_buff,
-			deny = paint_deny_buff,
-			new_duration = new_dur,
-			to_pulled = paint_apply_to_pulled
-		)
-	else
-		new /obj/effect/ink_trail(target_turf, howner)
+	var/obj/effect/ink_trail/trail = new trail_type(target_turf, howner)
+	if(howner)
+		trail.caster_ref = WEAKREF(howner)
+		trail.duration = HAS_TRAIT(howner, TRAIT_INK_AFFINITY) ? 15 SECONDS : 8 SECONDS
 
 /obj/item/dream_material/parchment_abyssal
 	name = "abyssal parchment"
