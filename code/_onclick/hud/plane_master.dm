@@ -143,6 +143,10 @@
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
 
+/atom/movable/screen/plane_master/camera_static/Initialize(mapload)
+	. = ..()
+	filters += filter(type = "alpha", render_source = GAME_PLANE_FOV_SELF_RENDER_TARGET, flags = MASK_INVERSE)
+
 /atom/movable/screen/plane_master/indoor_mask
 	plane = INDOOR_PLANE
 	mouse_opacity = 0
@@ -245,6 +249,7 @@
 /atom/movable/screen/plane_master/game_world_fov_self
 	name = "game world fov self plane master"
 	plane = GAME_PLANE_FOV_SELF
+	render_target = GAME_PLANE_FOV_SELF_RENDER_TARGET
 	mouse_opacity = 0
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
