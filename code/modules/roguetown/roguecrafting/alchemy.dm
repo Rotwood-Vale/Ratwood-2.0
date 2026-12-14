@@ -64,7 +64,14 @@
 	name = "quicksilver"
 	category = "Table"
 	result = list(/obj/item/quicksilver = 1)
-	reqs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/fyritius/bloodied = 1, /datum/reagent/water/blessed = 45, /obj/item/natural/cloth = 1, /obj/item/alch/silverdust = 1)
+	reqs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/fyritius = 1, /datum/reagent/water/blessed = 45, /obj/item/natural/cloth = 1, /obj/item/alch/silverdust = 1)
+	craftdiff = 4
+
+/datum/crafting_recipe/roguetown/alchemy/quicksilver2
+	name = "quicksilver (alternate)"
+	category = "Table"
+	result = list(/obj/item/quicksilver = 1)
+	reqs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/fyritius/bloodied = 1, /datum/reagent/water/blessed = 45, /obj/item/natural/cloth = 1)
 	craftdiff = 4
 
 /datum/crafting_recipe/roguetown/alchemy/qsabsolution

@@ -117,6 +117,7 @@
 		on_remove()
 		owner = null
 
+	QDEL_NULL(mob_effect)
 	effectedstats = null
 	. = ..()
 	return QDEL_HINT_IWILLGC
@@ -156,8 +157,6 @@
 /datum/status_effect/proc/on_remove() //Called whenever the buff expires or is removed; do note that at the point this is called, it is out of the owner's status_effects but owner is not yet null
 	for(var/S in effectedstats)
 		owner.change_stat(S, -(effectedstats[S]))
-	if(mob_effect)
-		owner.clear_overhead_indicator(mob_effect, mob_effect_layer)
 
 /datum/status_effect/proc/be_replaced() //Called instead of on_remove when a status effect is replaced by itself or when a status effect with on_remove_on_mob_delete = FALSE has its mob deleted
 	for(var/S in effectedstats)

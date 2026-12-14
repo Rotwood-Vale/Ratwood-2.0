@@ -132,12 +132,12 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	if(H.age == AGE_OLD)
 		H.adjust_skillrank_up_to(/datum/skill/magic/holy, 6, TRUE)
 
-	H.verbs |= /mob/living/carbon/human/proc/coronate_lord
-	H.verbs |= /mob/living/carbon/human/proc/churchannouncement
-	H.verbs |= /mob/living/carbon/human/proc/churchexcommunicate //your button against clergy
-	H.verbs |= /mob/living/carbon/human/proc/churchpriestcurse //snowflake priests button. Will not sacrifice them
-	H.verbs |= /mob/living/carbon/human/proc/churcheapostasy //punish the lamb reward the wolf
-	H.verbs |= /mob/living/carbon/human/proc/completesermon
+	add_verb(H, /mob/living/carbon/human/proc/coronate_lord)
+	add_verb(H, /mob/living/carbon/human/proc/churchannouncement)
+	add_verb(H, /mob/living/carbon/human/proc/churchexcommunicate) //your button against clergy
+	add_verb(H, /mob/living/carbon/human/proc/churchpriestcurse) //snowflake priests button. Will not sacrifice them
+	add_verb(H, /mob/living/carbon/human/proc/churcheapostasy) //punish the lamb reward the wolf
+	add_verb(H, /mob/living/carbon/human/proc/completesermon)
 	H.mind?.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic_priest)
 
 /datum/job/roguetown/priest/proc/_pick_loyalist_miracles(mob/living/carbon/human/H)
@@ -206,7 +206,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 	if(!H || !H.mind || !H.patron)
 		return
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
-	H.verbs -= /mob/living/carbon/human/proc/change_patron
+	remove_verb(H, /mob/living/carbon/human/proc/change_patron)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 	_pick_loyalist_miracles(H)
 	to_chat(H, span_notice("I remain on the old path of devotion."))
@@ -223,7 +223,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 	H.change_stat(STATKEY_SPD, 1)
 	H.church_favor += 2400
 	H.miracle_points += 8
-	H.verbs |= /mob/living/carbon/human/proc/change_patron
+	add_verb(H, /mob/living/carbon/human/proc/change_patron)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/convert_heretic_priest))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic_priest, H)
@@ -251,7 +251,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/coronate_lord()
 	set name = "Coronate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 	to_chat (src, span_warning("The process of crowning a new ruler, and binding his soul to the Throne of the Realm takes a most heavy toil. Any newly coronated Noble Liege will not be able to be revived. You should probably mention this."))
 	if(!mind)
 		return
@@ -296,7 +296,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churchannouncement()
 	set name = "Announcement"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(stat)
 		return
@@ -342,7 +342,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/completesermon()
 	set name = "Sermon"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (!mind)
 		return
@@ -407,7 +407,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churcheapostasy(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Apostasy"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -476,7 +476,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 
 /mob/living/carbon/human/proc/churchexcommunicate(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Excommunicate"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -546,7 +546,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep that updated if this gets any changes.*/
 /mob/living/carbon/human/proc/churchpriestcurse(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Divine Curse"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if (stat)
 		return
@@ -618,7 +618,7 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 
 /mob/living/carbon/human/proc/change_patron()
 	set name = "Change Patron"
-	set category = "Priest"
+	set category = "RoleUnique.Priest"
 
 	if(!mind)
 		return

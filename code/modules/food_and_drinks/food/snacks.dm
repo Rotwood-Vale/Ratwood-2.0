@@ -471,6 +471,7 @@ All foods are distributed among various categories. Use common sense.
 				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
+				SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src)
 				checkLiked(fraction, M)
 				if(bitecount >= bitesize)
 					qdel(src)
@@ -815,15 +816,6 @@ All foods are distributed among various categories. Use common sense.
 		contents += W
 		stored_item = 1
 		return 1 // no afterattack here
-
-/obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
-	else
-		return ..()
-
 
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"

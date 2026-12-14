@@ -72,14 +72,14 @@
 	H.set_patron(/datum/patron/inhumen/zizo)
 	H.cmode_music = 'sound/music/cmode/antag/combat_cult.ogg'
 	H.playsound_local(get_turf(H), 'sound/music/maniac.ogg', 80, FALSE, pressure_affected = FALSE)
-	H.verbs |= /mob/living/carbon/human/proc/communicate
-	H.verbs |= /mob/living/carbon/human/proc/zizo_targets_list
+	add_verb(H, /mob/living/carbon/human/proc/communicate)
+	add_verb(H, /mob/living/carbon/human/proc/zizo_targets_list)
 	H.purity = FALSE
 
 	owner.special_role = ROLE_ZIZOIDCULTIST
 	add_objective(/datum/objective/zizo)
 	if(!islesser)
-		H.verbs |= /mob/living/carbon/human/proc/release_minion
+		add_verb(H, /mob/living/carbon/human/proc/release_minion)
 	H.grant_language(/datum/language/undead)
 	owner.zizo_points += start_points
 	new /datum/antag_setup(owner.current, start_budget, "https://github.com/Rotwood-Vale/Ratwood-2.0/wiki/Zizo-Cult-Guide")
@@ -96,9 +96,9 @@
 	remove_own_antag_hud()
 	var/mob/living/carbon/human/H = owner?.current
 	if(istype(H))
-		H.verbs -= /mob/living/carbon/human/proc/communicate
-		H.verbs -= /mob/living/carbon/human/proc/zizo_targets_list
-		H.verbs -= /mob/living/carbon/human/proc/release_minion
+		remove_verb(H, /mob/living/carbon/human/proc/communicate)
+		remove_verb(H, /mob/living/carbon/human/proc/zizo_targets_list)
+		remove_verb(H, /mob/living/carbon/human/proc/release_minion)
 		for(var/key in owner.antag_setup_stats)
 			H.change_stat(key, -owner.antag_setup_stats[key])
 		for(var/skill in owner.antag_setup_skills)
@@ -189,7 +189,7 @@
 
 /mob/living/carbon/human/proc/praise()
 	set name = "Praise the Dark Lady!"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat >= UNCONSCIOUS || !can_speak_vocal())
 		return
@@ -211,7 +211,7 @@
 
 /mob/living/carbon/human/proc/zizo_objectives()
 	set name = "Secret Objectives"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(!length(zizo_goals))
 		reroll_goals(src)
@@ -223,7 +223,7 @@
 
 /mob/living/carbon/human/proc/zizo_targets_list()
 	set name = "Cult Objectives"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	var/datum/ritual/servantry/aspect/gate = GLOB.ritualslist["Open Gate"]
 	var/step = "ASCEND!"
@@ -248,7 +248,7 @@
 
 /mob/living/carbon/human/proc/communicate()
 	set name = "Communicate with Cult"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat >= UNCONSCIOUS || !can_speak_vocal())
 		return
@@ -270,7 +270,7 @@
 
 /mob/living/carbon/human/proc/release_minion()
 	set name = "Release Lackey"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 
 	if(stat == DEAD)
 		return
@@ -294,5 +294,5 @@
 
 /mob/living/carbon/human/proc/zizo_lore()
 	set name = "Research"
-	set category = "ZIZO"
+	set category = "RoleUnique.Zizo"
 	GLOB.zizo_research.ui_interact(src)

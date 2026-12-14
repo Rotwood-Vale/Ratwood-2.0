@@ -1,0 +1,103 @@
+2026-12-01:
+  AlucardHellsingChapel:
+  - rscadd: Added scroll of mirror transformation
+  - bugfix: Fixed hairpin stab
+  - rscadd: Added Golden Serpent new Iconoclast subclass!
+  - rscadd: Added Raze (fire breath miracle)
+  - rscadd: Added Wings of Freedom dragon form is cool!
+  - rscadd: People's Banner miracle to inspire your fellow matthiosians
+  - rscadd: Skulduggery Golden serpent unique t4 (CQC)
+  - rscadd: Freeman's Tools new T0
+  - balance: Transact T0 -> T1
+  - image: added new sprites
+  - rscadd: New Longsword and Katar (Darkkyrmaw, and Emancipator)
+  - balance: Adventurer Missionary of Matthios does not get dragon transform
+  - balance: rebalanced avantyne weapon durability
+  CentralSmith:
+  - balance: Absolvers now have the Expert Homesteader trait.
+  - qol: Absolvers can now fully repair and polish equipment.
+  - bugfix: Cosmetic items attached to cloak hoods now drop on the ground when the
+      hood is lowered or the cloak is removed, instead of being deleted.
+  IronDragoon:
+  - rscadd: Big rework of prosthetics. They act like you would expect now, can be
+      repaired, don't bleed, can't be healed with miracles or be absolved. Single
+      limb prosthetics added as quirks, the Golem virtue now costs 10 triumphs but
+      gives 2+ engineering and replaces all four limbs
+  Kaolin1234:
+  - rscadd: Arachnids can weave silk bedding and upgrade it with a second weave for
+      better comfort and a translucent veil.
+  - rscadd: Arachnids can weave rescue cocoons that suppress bleeding, support slow
+      recovery, and smother flames on the occupant.
+  - rscadd: Opened cocoons leave cut or broken shells that can be harvested for silk.
+  - qol: Weave Web lays thin webbing and continues into a second pass to reinforce
+      it.
+  SirSwagmeyer:
+  - bugfix: readds revive potion from inqshop and fixes the 2-slot inquisitor bug
+  - rscadd: Added new loadout options to Inquisition
+  - rscadd: Added new marque options and additional gear
+  - balance: Reworked Arbiter
+  - rscadd: Added ENDURING BLAST - the Psydonic equivalent of a Divine Bolt.
+  - rscadd: Added a framework for custom-holster items - go nuts.
+  - rscadd: Expanded the weapons repertoire of the Inquisition - say hello to the
+      Psydonic Tomahawk, flanged mace, handmace, grand maul, arming sword, and siegebow.
+  - bugfix: Updated existing tomahawk behaviors to apply proper throwing damage.
+  - bugfix: Adjusted a variety of psydonite descriptions to have proper, coherent
+      prose.
+  ThatReformedEngineer:
+  - bugfix: masks now work for sunlight sensitivity if they reduce vision
+  jgDarkWolf:
+  - rscadd: Better name to revive spell
+  - rscadd: added invocation shout to casting it
+  - rscadd: Added new zizo T4 miracle
+  ophaq:
+  - rscadd: Several new lowtown additions like a dye bin near the bakery, some soilery
+      peddler carts, a new well and brewer, lowtown inn improvements and fixes, and
+      a stable.
+  - rscadd: Secret Noc Shrine room behind a waterfall at the mage tower. Mage tower's
+      alchemy area revamped to be more convenient. Adds a stone table in the summoning
+      room too.
+  - qol: Necran portal and A Way Out now supports fireman carrying. You can just carry
+      corpses through the portal with you.
+  - qol: Changes scoop intent to the third option on two-handing the necran shovel.
+      Adds it in as option three on one-handing it as well.
+  - balance: Locate corpse's CD is now 5 seconds, costs 15 (about half less) devotion.
+  - qol: Made locate corpse a bit more intuitive. It tells you their general location
+      in the list when you cast it. When you confirm your choice, it tells you the
+      directions as usual in addition to how many paces you need to walk! Sort of
+      like quest scrolls but you have to re-cast it to check again. Locate corpse
+      also reminds you of the name of the person such as 'Middling Person' in the
+      information box in case you forgot after selecting.
+  - rscadd: Replaced the C variables so it is not a single letter var in necra.dm
+      (not player-facing).
+  ronfino:
+  - rscadd: Attacked creatures play a flinching animation when they are hit.
+  - rscadd: You can drag items between turfs, turfs occupied by tables and such included.
+  - qol: Item-dragging is smoothly animated.
+  wikimody:
+  - balance: Sawbones is no longer luckiest man in the duthy, instead they can actualy
+      aim with their rapier
+2026-12-02:
+  IronDragoon:
+  - rscadd: Adds a quirk providing a custom seal, tallow pot and lump of soft tallow.
+      Also adds these items to the intellectual virtue
+  Nightily:
+  - rscadd: Revenants can now select the Zorgoia tail during character creation.
+  SirSwagmeyer:
+  - bugfix: fixed STR not scaling with swift balance as intended.
+  Xander3359:
+  - rscadd: Added a slower option than slow for the ERP panel
+  chemistrymain3:
+  - rscadd: You can now cure werewolves/.vampires without bloodied fyritius flowers
+      or silver dust. Only one of the two is needed.
+  envoyin:
+  - balance: sawbones has legendary alchemy, from jman
+  - balance: sawbones can now buy medium armor
+  jgDarkWolf:
+  - bugfix: fixed tame deadite + adjusted casttime and cooldown
+  wikimody:
+  - rscadd: Pestrian cure rot miracle now also heal tox damage and purgess all chems
+      from the target (its aslo bit cheaper to cast)
+  - balance: Bishop version doesnt do that and now deal minor burn damage on succesfull
+      removal (Astarta is not a plesant goddes)
+  - qol: Pestra denies all conotetions to light and leaves mass flashbanging people
+      to Astarta

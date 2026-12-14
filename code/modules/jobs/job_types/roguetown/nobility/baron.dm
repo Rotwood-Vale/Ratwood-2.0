@@ -22,7 +22,7 @@
 	cmode_music = 'sound/music/combat_noble.ogg'
 	advclass_cat_rolls = list(CTAG_BARON = 20)
 	social_rank = SOCIAL_RANK_NOBLE
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE)
 	job_subclasses = list(
 		/datum/advclass/baron/shrewd_nobleman,
@@ -109,7 +109,7 @@
 
 /datum/outfit/job/roguetown/baron/landed_knight/pre_equip(mob/living/carbon/human/H)
 	..()
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	beltl = /obj/item/rogueweapon/scabbard/sword/royal
 	r_hand = /obj/item/rogueweapon/sword/sabre/dec
 	backl = /obj/item/rogueweapon/shield/iron

@@ -485,22 +485,20 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.hair_color = hairs[pick(hairs)]
 	H.facial_hair_color = H.hair_color
 	var/list/skins = get_skin_list()
-	H.skin_tone = skins[pick(skins)]
+	H.set_skin_tone(skins[pick(skins)])
 	H.eye_color = random_eye_color()
 	H.accessory = "Nothing"
 	if(H.dna)
 		H.dna.real_name = H.real_name
 		H.dna.features = get_random_features()
 		H.dna.body_markings = get_random_body_markings(H.dna.features)
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear
 	if((AGENDER in species_traits))
-		C.gender = PLURAL
+		C.set_gender(PLURAL)
 	for(var/slot_id in no_equip)
 		var/obj/item/thing = C.get_item_by_slot(slot_id)
 		if(thing && (!thing.species_exception || !is_type_in_list(src,thing.species_exception)))
@@ -1224,7 +1222,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(H.gender == FEMALE)
 		H.facial_hairstyle = "Nothing"
 	H.hairstyle = "Bald"
-	H.update_hair()
 
 //////////////////
 // ATTACK PROCS //
@@ -1401,6 +1398,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			nodmg = TRUE
 			target.next_attack_msg += VISMSG_ARMOR_BLOCKED
 		else
+			target.got_attacked_effects(null, user)
 			var/obj/item/clothing/gloves/roguetown/worn_gloves = user.get_item_by_slot(SLOT_GLOVES)
 			var/obj/item/unarmed_weapon
 			if(istype(worn_gloves) && worn_gloves.unarmed_weapon_effects)
@@ -1839,6 +1837,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 			target.next_attack_msg += VISMSG_ARMOR_BLOCKED
 		else
+			target.got_attacked_effects(null, user)
 			affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, selzone)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 		target.lastattacker = user.real_name
@@ -2039,6 +2038,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //			H.throw_at(target_shove_turf, 1, 1, H, spin = FALSE)
 
 	I.funny_attack_effects(H, user, nodmg)
+	H.got_attacked_effects(I, user)
 	H.send_item_attack_message(I, user, selzone, affecting, bladec)
 
 	if(nodmg)
@@ -2053,8 +2053,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(martyr?.is_active)
 		dismember_damtype = BRUTE
 	if(affecting.brute_dam && prob(probability) && affecting.dismember(dismember_damtype, user.used_intent?.blade_class, user, selzone, vorpal = I.vorpal))
-		bloody = 1
-		I.add_mob_blood(H)
+		if(affecting.is_organic_limb())
+			bloody = 1
+			I.add_mob_blood(H)
 		user.update_inv_hands()
 		playsound(get_turf(H), I.get_dismember_sound(), 80, TRUE)
 
@@ -2096,7 +2097,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						H.update_inv_head()
 					if(H.glasses && prob(33))
 						H.glasses.add_mob_blood(H)
-						H.update_inv_glasses()
 
 			if(BODY_ZONE_CHEST)
 //				if(H.stat == CONSCIOUS && !I.get_sharpness() && armor_block < 50)
@@ -2271,7 +2271,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 		var/sunlit = GLOB.tod == "day" && cur_turf.outdoor_effect?.state
 		if(sunlit)
 			H.add_stress(/datum/stressevent/sunlit)
-		if(sunlit && !(H.head?.block2add & FOV_BEHIND))
+		if(sunlit && !(H.head?.block2add & FOV_BEHIND) && !(H.wear_mask?.block2add & FOV_BEHIND)) //Should make it check both masks AND headwear
 			H.apply_status_effect(/datum/status_effect/debuff/sun_blinded)
 		else
 			H.remove_status_effect(/datum/status_effect/debuff/sun_blinded)
@@ -2527,7 +2527,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T)
 		return FALSE
 	T.wagging = TRUE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 /datum/species/proc/stop_wagging_tail(mob/living/carbon/human/H)
 	if(!H) //Somewhere in the core code we're getting those procs with H being null
@@ -2538,7 +2538,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T.wagging)
 		return
 	T.wagging = FALSE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 ///////////////
 //FLIGHT SHIT//
@@ -2575,7 +2575,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(W.is_open)
 		return
 	W.is_open = TRUE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/close_wings(mob/living/carbon/human/H)
 	if(!H)
@@ -2586,7 +2586,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!W.is_open)
 		return
 	W.is_open = FALSE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/toggle_wings(mob/living/carbon/human/H)
 	if(!can_toggle_wings(H))

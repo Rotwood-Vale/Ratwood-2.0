@@ -202,6 +202,7 @@ a:visited {
 
 body {
   word-wrap: break-word;
+  background-color: #080808;
   overflow-x: hidden;
   overflow-y: scroll;
   color: #c9c1ba;
@@ -284,6 +285,33 @@ h2.alert {
 }
 .adminooc {
   color: #4972bc;
+  font-weight: bold;
+}
+
+.looc {
+  color: #6699CC;
+  font-weight: bold;
+}
+.adminobserverlooc {
+  color: #6699CC;
+  font-weight: bold;
+  font-family: Pterra;
+}
+.adminlooc {
+  color: #003458;
+  font-weight: bold;
+}
+
+.slooc {
+  color: #9DCCFF;
+}
+.adminobserverslooc {
+  color: #2F74A8;
+  font-weight: bold;
+  font-family: Pterra;
+}
+.adminslooc {
+  color: #2F74A8;
   font-weight: bold;
 }
 

@@ -64,6 +64,7 @@
 	body_parts_covered = NONE
 	w_class = WEIGHT_CLASS_TINY
 	experimental_onhip = FALSE
+	sharpness = IS_SHARP
 	possible_item_intents = list(/datum/intent/use, /datum/intent/stab)
 	force = 10
 	throwforce = 5

@@ -112,6 +112,16 @@
 				used = list('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
 			if("caw")
 				used = list('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_03.ogg',)
+			if("chirp")
+				used = 'sound/vo/mobs/bird/teshchirp.ogg'
+			if("warble")
+				used = list('sound/vo/mobs/bird/warbles.ogg', 'sound/vo/mobs/bird/wurble.ogg')
+			if("dove")
+				used = 'sound/vo/mobs/bird/dovecall.ogg'
+			if("loudcaw")
+				used = 'sound/vo/mobs/bird/boobycall.ogg'
+			if("raptor")
+				used = list('sound/vo/mobs/bird/raptor_1.ogg', 'sound/vo/mobs/bird/raptor_2.ogg', 'sound/vo/mobs/bird/raptor_3.ogg', 'sound/vo/mobs/bird/raptor_4.ogg', 'sound/vo/mobs/bird/raptor_5.ogg')
 			if("peep")
 				used = list('sound/vo/mobs/bird/peep.ogg')
 			if("hiss")

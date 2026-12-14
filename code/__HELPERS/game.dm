@@ -94,9 +94,10 @@
 	var/atom/movable/container = null
 
 /atom/movable/flick_visual/Destroy()
-	. = ..()
 	if(container)
 		container.vis_contents -= src
+		container = null
+	return ..()
 
 /// Takes the passed in MA/icon_state, mirrors it onto ourselves, and displays that in world for duration seconds
 /// Returns the displayed object, you can animate it and all, but you don't own it, we'll delete it after the duration

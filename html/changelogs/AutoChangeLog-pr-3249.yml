@@ -1,4 +1,0 @@
-author: "CentralSmith"
-delete-after: True
-changes:
-  - bugfix: "Cosmetic items attached to cloak hoods now drop on the ground when the hood is lowered or the cloak is removed, instead of being deleted."

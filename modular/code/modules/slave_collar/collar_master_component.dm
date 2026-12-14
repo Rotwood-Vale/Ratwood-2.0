@@ -852,20 +852,20 @@ GLOBAL_LIST_EMPTY(collar_masters)
 /datum/component/collar_master/_JoinParent()
 	. = ..()
 	if(mindparent?.current)
-		mindparent.current.verbs += list(
+		add_verb(mindparent.current, list(
 			/mob/proc/collar_master_control_ui,
 			/mob/proc/collar_master_help,
 			/mob/proc/collar_master_releaseall
-		)
+		))
 
 // Removes master control verbs when component is detached.
 /datum/component/collar_master/_RemoveFromParent()
 	if(mindparent?.current)
-		mindparent.current.verbs -= list(
+		remove_verb(mindparent.current, list(
 			/mob/proc/collar_master_control_ui,
 			/mob/proc/collar_master_help,
 			/mob/proc/collar_master_releaseall
-		)
+		))
 	. = ..()
 
 // Transfers a broad portion of master's suffering state to pet as punishment/support mechanic.

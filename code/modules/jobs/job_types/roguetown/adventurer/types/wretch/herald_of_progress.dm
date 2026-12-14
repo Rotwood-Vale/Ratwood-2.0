@@ -115,7 +115,7 @@
 /obj/effect/proc_holder/spell/invoked/tame_undead/miracle
 	associated_skill = /datum/skill/misc/music
 	miracle = TRUE
-	devotion_cost = 100
+	devotion_cost = 75
 	zizo_spell = TRUE
 
 /obj/projectile/magic/lightning/forzando
