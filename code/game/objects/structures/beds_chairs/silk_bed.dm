@@ -15,7 +15,7 @@
 
 /obj/structure/bed/rogue/silk
 	name = "silk bed"
-	desc = "Soft silk bedding woven over the ground or around a supporting branch. Weave here again to add a sheltering silk veil and improve its comfort."
+	desc = "Soft silk bedding woven over the ground or around a supporting branch."
 	icon = 'icons/roguetown/misc/silk_bed.dmi'
 	icon_state = "basic"
 	sleepy = 2
@@ -84,7 +84,13 @@
 	if(upgraded)
 		. += span_notice("A sheltering silk veil covers this soft bedding. It offers the comfort of a proper bed.")
 	else
-		. += span_notice("This silk bedding offers bedroll-level comfort. Weave a silk bed here again to add a sheltering veil and improve it.")
+		var/obj/effect/proc_holder/spell/self/spin_silk_bed/bed_spell
+		if(user)
+			bed_spell = locate(/obj/effect/proc_holder/spell/self/spin_silk_bed) in user.mob_spell_list
+		if(bed_spell && !QDELETED(bed_spell) && !bed_spell.basic_only)
+			. += span_notice("This silk bedding offers bedroll-level comfort. Weave a silk bed here again to add a sheltering veil and improve it.")
+		else
+			. += span_notice("This silk bedding offers bedroll-level comfort.")
 
 /obj/structure/bed/rogue/silk/handle_layer()
 	layer = BELOW_OBJ_LAYER

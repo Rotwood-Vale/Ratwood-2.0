@@ -21,6 +21,22 @@
 	added_skills = list(list(/datum/skill/misc/swimming, 2, 4))
 	incompatible_traits = list(TRAIT_WATERBREATHING, TRAIT_WATERLOVING)
 
+/datum/virtue/utility/silkweaver
+	name = "Silkweaver"
+	desc = "Be it by strange blessing or peculiar birthright, I possess the gift of spinning silk and traversing webs unhindered."
+	added_traits = list(TRAIT_WEBWALK)
+	custom_text = "Grants the ability to weave thin and reinforced webs, as well as simple silk bedding."
+
+/datum/virtue/utility/silkweaver/apply_to_human(mob/living/carbon/human/recipient)
+	// An Arachnid already has both abilities. Do not duplicate or downgrade them.
+	if(!(locate(/obj/effect/proc_holder/spell/self/spin_web) in recipient.mob_spell_list))
+		recipient.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+	var/obj/effect/proc_holder/spell/self/spin_silk_bed/bed_spell = locate() in recipient.mob_spell_list
+	if(!bed_spell)
+		bed_spell = new
+		recipient.AddSpell(bed_spell)
+	bed_spell.set_basic_only(!istype(recipient.dna.species, /datum/species/arachnid))
+
 /datum/virtue/utility/deadened
 	name = "Deadened"
 	desc = "Some terrible incident colours my past, and now, I feel nothing."
