@@ -19,7 +19,7 @@ ON DUPLICATE KEY UPDATE minutes = role_time.minutes + VALUES(minutes);
 DELETE FROM role_time WHERE ckey LIKE '\'%\'' OR job LIKE '\'%\'';
 
 UPDATE role_time_log
-SET ckey = TRIM(BOTH '''' FROM ckey), job = TRIM(BOTH '''' FROM job)
+SET ckey = TRIM(BOTH '''' FROM ckey), job = TRIM(BOTH '''' FROM job), datetime = datetime
 WHERE ckey LIKE '\'%\'' OR job LIKE '\'%\'';
 
 COMMIT;
