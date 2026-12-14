@@ -36,6 +36,11 @@
 	subclass_stashed_items = list("Caparison (Saiga)" = /obj/item/caparison, "Caparison (Fogbeast)" = /obj/item/caparison/fogbeast)
 	extra_context = "All archetypes except the Arbalester receive Plate Training. This subclass receives a caparison in its stash; use the Saiga or Fogbeast version depending on your mount."
 
+/datum/advclass/mercenary/routier/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/otava))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/routier/pre_equip(mob/living/carbon/human/H)
 	..()
 

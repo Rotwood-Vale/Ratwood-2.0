@@ -30,6 +30,11 @@
 		/datum/virtue/utility/riding
 	)
 
+/datum/advclass/mercenary/steppesman/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/avar))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/steppesman/pre_equip(mob/living/carbon/human/H)
 	..()
 

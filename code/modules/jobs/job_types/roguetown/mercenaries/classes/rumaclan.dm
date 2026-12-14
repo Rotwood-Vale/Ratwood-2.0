@@ -30,6 +30,11 @@
 	)
 	extra_context = "This subclass is race-limited from: Dwarves."
 
+/datum/advclass/mercenary/rumaclan/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/kazengun))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/rumaclan/pre_equip(mob/living/carbon/human/H)
 	..()
 	to_chat(H, span_warning("You are a swordfighter of the Clan, peerless with a blade. So long as the coin is good, you have no problem taking up most jobs on behalf of either yourself, your leading Seonjang, or the Clan as a whole."))
@@ -97,6 +102,11 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
 	)
+
+/datum/advclass/mercenary/rumaclan/sasu/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/kazengun))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/rumaclan_sasu/pre_equip(mob/living/carbon/human/H)
 	..()
