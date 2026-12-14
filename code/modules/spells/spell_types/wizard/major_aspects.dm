@@ -385,3 +385,97 @@
 			VARIANT_ADDITIVE = /datum/action/cooldown/spell/second_chance,
 		),
 	)
+
+/datum/magic_aspect/pyromancy/novice
+	name = "Novice Pyromancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/spitfire,
+		/datum/action/cooldown/spell/fire_curtain,
+		/datum/action/cooldown/spell/create_campfire,
+	)
+
+/datum/magic_aspect/cryomancy/novice
+	name = "Novice Cryomancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/frostbolt,
+		/datum/action/cooldown/spell/forcewall/ice,
+		/datum/action/cooldown/spell/verglas,
+	)
+
+/datum/magic_aspect/fulgurmancy/novice
+	name = "Novice Fulgurmancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/arc_bolt,
+		/datum/action/cooldown/spell/levinstroke,
+		/datum/action/cooldown/spell/light,
+	)
+
+/datum/magic_aspect/geomancy/novice
+	name = "Novice Geomancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/gravel_blast,
+		/datum/action/cooldown/spell/menhir,
+		/datum/action/cooldown/spell/magicians_stone,
+	)
+
+/datum/magic_aspect/kinesis/novice
+	name = "Novice Kinesis"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/basic_offensive,
+		/datum/action/cooldown/spell/crush,
+		/datum/action/cooldown/spell/projectile/manipulate,
+	)
+
+/datum/magic_aspect/telomancy/novice
+	name = "Novice Telomancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/arcyne_volley,
+		/datum/action/cooldown/spell/arcyne_burst,
+		/datum/action/cooldown/spell/arcyne_forge,
+	)
+
+/datum/magic_aspect/ferramancy/novice
+	name = "Novice Ferramancy"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/ferramancy_strike/falling_crescent,
+		/datum/action/cooldown/spell/form_blade,
+		/datum/action/cooldown/spell/bind_armament,
+		/datum/action/cooldown/spell/mending,
+	)
+
+/datum/magic_aspect/battlewardry/novice
+	name = "Novice Battlewardry"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/greater_arcyne_bolt,
+		/datum/action/cooldown/spell/forcewall,
+		/datum/action/cooldown/spell/touch/rune_ward,
+	)
+
+/datum/magic_aspect/augmentation/novice
+	name = "Novice Augmentation"
+	latin_name = "PH"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/basic_offensive,
+		/datum/action/cooldown/spell/forcewall,
+		/datum/action/cooldown/spell/augment_buff/guidance,
+		/datum/action/cooldown/spell/augment_buff/augment_defense,
+		/datum/action/cooldown/spell/darkvision,
+		/datum/action/cooldown/spell/mending,
+	)

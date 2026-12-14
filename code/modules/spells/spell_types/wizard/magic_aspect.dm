@@ -27,6 +27,16 @@
 	var/list/unbinding_chants = list()
 	/// The choice spell that was actually picked during attunement. Set by grant_choice_spell().
 	var/chosen_spell
+	var/novice = FALSE
+
+/datum/magic_aspect/New()
+	. = ..()
+	if(novice)
+		choice_spells = list()
+		mastery_choice_spells = list()
+		pointbuy_spells = list()
+		spell_order = list()
+		variants = list()
 
 /datum/magic_aspect/proc/get_implement_name(base_name)
 	if(!attuned_name)
@@ -223,13 +233,14 @@
 
 GLOBAL_LIST_INIT(magic_aspects_major, init_magic_aspects(ASPECT_MAJOR))
 GLOBAL_LIST_INIT(magic_aspects_minor, init_magic_aspects(ASPECT_MINOR))
+GLOBAL_LIST_INIT(magic_aspects_novice, init_magic_aspects(ASPECT_MAJOR, TRUE))
 GLOBAL_LIST_INIT(magic_aspect_singletons, init_magic_aspect_singletons())
 
-/proc/init_magic_aspects(filter_type)
+/proc/init_magic_aspects(filter_type, novice = FALSE)
 	var/list/result = list()
 	for(var/path in subtypesof(/datum/magic_aspect))
 		var/datum/magic_aspect/A = path
-		if(initial(A.aspect_type) == filter_type)
+		if(initial(A.aspect_type) == filter_type && initial(A.novice) == novice)
 			result += path
 	return result
 

@@ -181,3 +181,27 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/wither,
 	)
+
+/datum/magic_aspect/eclecticism
+	name = "Eclecticism"
+	latin_name = "Minor Aspectus Electionis"
+	desc = "PH"
+	aspect_type = ASPECT_MINOR
+	school_color = GLOW_COLOR_ARCANE
+	var/static/list/spell_pool
+
+/datum/magic_aspect/eclecticism/New()
+	. = ..()
+	if(!spell_pool)
+		spell_pool = list()
+		for(var/path in subtypesof(/datum/magic_aspect))
+			var/datum/magic_aspect/A = path
+			if(initial(A.aspect_type) != ASPECT_MAJOR || initial(A.novice))
+				continue
+			var/datum/magic_aspect/major = new path
+			for(var/spell_path in major.fixed_spells + major.choice_spells)
+				if(spell_path in major.mastery_choice_spells)
+					continue
+				spell_pool |= spell_path
+			qdel(major)
+	choice_spells = spell_pool.Copy()

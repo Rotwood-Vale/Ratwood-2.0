@@ -31,13 +31,17 @@
 	var/list/allowed_majors
 	/// If set, only these minor aspect paths may be attuned. Null/empty = all minors allowed.
 	var/list/allowed_minors
+	var/max_full_majors
+	var/max_novice = 0
 
 /datum/aspect_picker/New(mob/living/new_owner, setup = TRUE, list/aspect_config)
 	owner = new_owner
 	initial_setup = setup
 	if(length(aspect_config))
 		mastery = aspect_config["mastery"]
-		override_max_majors = aspect_config["major"]
+		max_full_majors = aspect_config["major"] || 0
+		max_novice = aspect_config["novice"] || 0
+		override_max_majors = max_full_majors + max_novice
 		override_max_minors = aspect_config["minor"]
 		max_utilities = aspect_config["utilities"] || 0
 		if(islist(aspect_config["variants"]))
@@ -85,7 +89,12 @@
 
 /datum/aspect_picker/ui_static_data(mob/user)
 	var/list/data = list()
-	data["major_aspects"] = build_aspect_list(filter_allowed(GLOB.magic_aspects_major, allowed_majors, owner?.mind?.major_aspects))
+	var/list/major_pool = list()
+	if(isnull(max_full_majors) || max_full_majors > 0)
+		major_pool += GLOB.magic_aspects_major
+	if(max_novice > 0)
+		major_pool += GLOB.magic_aspects_novice
+	data["major_aspects"] = build_aspect_list(filter_allowed(major_pool, allowed_majors, owner?.mind?.major_aspects))
 	data["minor_aspects"] = build_aspect_list(filter_allowed(GLOB.magic_aspects_minor, allowed_minors, owner?.mind?.minor_aspects))
 	data["utility_spells"] = build_utility_list()
 	return data
@@ -356,6 +365,12 @@
 						to_chat(owner, span_warning("I cannot select another major aspect."))
 						return
 					if(path in staged_majors)
+						return
+					if(major_kind_full(temp))
+						to_chat(owner, span_warning("I cannot select another aspect of that kind."))
+						return
+					if(shares_major_school(path))
+						to_chat(owner, span_warning("I am already attuned to that school."))
 						return
 					staged_majors += path
 				if(ASPECT_MINOR)
@@ -939,6 +954,39 @@
 	for(var/datum/magic_aspect/A in source)
 		paths += A.type
 	return paths
+
+/datum/aspect_picker/proc/major_kind_full(datum/magic_aspect/candidate)
+	var/novice_count = 0
+	var/full_count = 0
+	for(var/datum/magic_aspect/A in owner.mind.major_aspects)
+		if(A.type in staged_unbind_aspects)
+			continue
+		if(A.novice)
+			novice_count++
+		else
+			full_count++
+	for(var/path in staged_majors)
+		if(owner.mind.has_aspect(path))
+			continue
+		var/datum/magic_aspect/staged = GLOB.magic_aspect_singletons[path]
+		if(staged.novice)
+			novice_count++
+		else
+			full_count++
+	if(candidate.novice)
+		return novice_count >= max_novice
+	return full_count >= (isnull(max_full_majors) ? MAX_MAJOR_ASPECTS : max_full_majors)
+
+/datum/aspect_picker/proc/shares_major_school(path)
+	for(var/datum/magic_aspect/A in owner.mind.major_aspects)
+		if(A.type in staged_unbind_aspects)
+			continue
+		if(ispath(path, A.type) || ispath(A.type, path))
+			return TRUE
+	for(var/staged_path in staged_majors)
+		if(ispath(path, staged_path) || ispath(staged_path, path))
+			return TRUE
+	return FALSE
 
 /datum/aspect_picker/ui_close(mob/user)
 	if(!chanting)

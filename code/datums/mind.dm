@@ -1278,10 +1278,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return FALSE
 	var/max_majors = LAZYLEN(mage_aspect_config) ? mage_aspect_config["major"] : MAX_MAJOR_ASPECTS
 	var/max_minors = LAZYLEN(mage_aspect_config) ? mage_aspect_config["minor"] : MAX_MINOR_ASPECTS
+	var/max_novice = LAZYLEN(mage_aspect_config) ? (mage_aspect_config["novice"] || 0) : 0
 	var/has_mastery = LAZYLEN(mage_aspect_config) ? mage_aspect_config["mastery"] : FALSE
 	switch(aspect.aspect_type)
 		if(ASPECT_MAJOR)
-			if(LAZYLEN(major_aspects) >= max_majors)
+			var/novice_count = count_novice_aspects()
+			var/full_count = LAZYLEN(major_aspects) - novice_count
+			if(aspect.novice ? (novice_count >= max_novice) : (full_count >= max_majors))
 				if(current)
 					to_chat(current, span_warning("I cannot attune to another major aspect."))
 				return FALSE
@@ -1429,11 +1432,17 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			return TRUE
 	return FALSE
 
+/datum/mind/proc/count_novice_aspects()
+	. = 0
+	for(var/datum/magic_aspect/aspect in major_aspects)
+		if(aspect.novice)
+			.++
+
 /datum/mind/proc/has_remaining_aspect_picks()
 	if(!LAZYLEN(mage_aspect_config))
 		return FALSE
 	var/list/config = mage_aspect_config
-	if(LAZYLEN(major_aspects) < (config["major"] || 0))
+	if(LAZYLEN(major_aspects) < (config["major"] || 0) + (config["novice"] || 0))
 		return TRUE
 	if(LAZYLEN(minor_aspects) < (config["minor"] || 0))
 		return TRUE

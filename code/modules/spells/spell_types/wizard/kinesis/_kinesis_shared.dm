@@ -54,7 +54,7 @@
 	playsound(get_turf(target), "genblunt", 100, TRUE)
 	if(target.mob_timers["kinesis_slam"] && world.time < target.mob_timers["kinesis_slam"] + 10 SECONDS)
 		var/remaining = round((target.mob_timers["kinesis_slam"] + 10 SECONDS - world.time) / 10)
-		target.balloon_alert_to_viewers("<font color='#7B68EE'>slam adapted ([remaining]s)</font>")
+		target.balloon_alert_to_viewers("<font color='#7B68EE'>saw it coming! ([remaining]s)</font>")
 		return
 	target.mob_timers["kinesis_slam"] = world.time
 	target.Knockdown(1 SECONDS)
