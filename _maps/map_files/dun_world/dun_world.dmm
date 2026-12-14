@@ -11742,7 +11742,8 @@
 "cfB" = (
 /obj/structure/curtain/magenta,
 /obj/structure/roguemachine/atm{
-	pixel_y = -32
+	pixel_y = -32;
+	location_tag = "Bathhouse - Gambling Den"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/bath)
@@ -32148,7 +32149,8 @@
 "fNA" = (
 /obj/structure/roguemachine/atm{
 	pixel_x = 32;
-	pixel_y = 0
+	pixel_y = 0;
+	location_tag = "Church"
 	},
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/church/chapel)
@@ -40202,7 +40204,8 @@
 /area/rogue/under/cave)
 "hhU" = (
 /obj/structure/roguemachine/atm{
-	pixel_y = -32
+	pixel_y = -32;
+	location_tag = "Bathhouse - Lobby"
 	},
 /turf/open/floor/rogue/churchrough{
 	color = "#FFA3A3"
@@ -44352,6 +44355,10 @@
 /obj/item/book/rogue/robber,
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/town/sewer)
+"hTH" = (
+/obj/structure/curtain/magenta,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/bath)
 "hTI" = (
 /obj/structure/fluff/railing/border{
 	dir = 8
@@ -51227,12 +51234,6 @@
 	},
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors/town/physician)
-"jgR" = (
-/obj/structure/roguemachine/atm{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/tile/harem2,
-/area/rogue/indoors/town/bath)
 "jgT" = (
 /obj/structure/table/wood/long_table,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/food,
@@ -69829,7 +69830,8 @@
 "mwz" = (
 /obj/structure/roguemachine/atm{
 	pixel_y = 0;
-	pixel_x = -32
+	pixel_x = -32;
+	location_tag = "Faireground"
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town)
@@ -71633,7 +71635,9 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/mountains)
 "mLP" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Bathhouse - Back Office"
+	},
 /turf/open/floor/rogue/churchrough{
 	color = "#FFA3A3"
 	},
@@ -71831,8 +71835,16 @@
 	color = "#FFA3A3"
 	},
 /area/rogue/indoors/town/vault)
+"mOn" = (
+/obj/structure/roguemachine/scomm{
+	scom_tag = "Southern Gate"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/town)
 "mOq" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Lowtown - North Gatehouse"
+	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/warden)
 "mOr" = (
@@ -81681,7 +81693,8 @@
 "ozY" = (
 /obj/structure/roguemachine/atm{
 	pixel_y = 0;
-	pixel_x = 32
+	pixel_x = 32;
+	location_tag = "Garrison Watchhouse"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
@@ -88978,9 +88991,6 @@
 	},
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/shelter/mountains/decap)
-"pOu" = (
-/turf/open/floor/rogue/churchbrick,
-/area/rogue/under/town/basement)
 "pOy" = (
 /obj/structure/mineral_door/bars,
 /turf/open/floor/rogue/cobble,
@@ -102371,7 +102381,9 @@
 /area/rogue/indoors/shelter)
 "sju" = (
 /obj/structure/table/wood/long_table,
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Warden Fort"
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/warden)
 "sjx" = (
@@ -105103,7 +105115,9 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/town)
 "sHc" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Guildmaster's Chambers"
+	},
 /obj/structure/closet/crate/chest/neu_fancy{
 	locked = 1;
 	lockid = "craftermaster"
@@ -123636,6 +123650,10 @@
 /obj/structure/rack/rogue/shelf/biggest,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town)
+"vUr" = (
+/obj/structure/fluff/traveltile/bathhouse_passage,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/bath)
 "vUs" = (
 /obj/structure/fluff/railing/border/west{
 	dir = 10
@@ -191193,9 +191211,9 @@ ygc
 rqY
 wBO
 kDC
-cMN
-scu
-scu
+vbc
+hTH
+vUr
 rqY
 uMz
 mrN
@@ -206111,7 +206129,7 @@ tXB
 naR
 aNd
 naR
-jgR
+uIl
 scu
 mLP
 tXF
@@ -209717,7 +209735,7 @@ vDG
 qwU
 ylh
 mMx
-xPZ
+eXr
 xPZ
 qPT
 qPT
@@ -210169,7 +210187,7 @@ efz
 ljZ
 ylh
 mMx
-pOu
+eXr
 eXr
 qeQ
 hSR
@@ -329522,7 +329540,7 @@ rgz
 rgz
 rgz
 mPk
-sns
+mOn
 qfA
 jui
 jWw
