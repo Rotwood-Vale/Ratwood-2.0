@@ -118,12 +118,13 @@
 
 /datum/action/cooldown/spell/paint_attunement
 	name = "Paint Attunement"
-	desc = "Conduct a lengthy attunement miracle to bind an ally to your paint trails. Targets cannot move during the ritual. Casting without a direct target allows you to manage or revoke existing blessings."
+	desc = "Conduct a lengthy attunement miracle to bind an ally to your paint trails. Targets must be within melee range and cannot move during the ritual. Casting without a direct target allows you to manage or revoke existing blessings."
 	button_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	background_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	button_icon_state = "paint_bless"
 	sound = 'sound/magic/abyssor_splash.ogg'
 	spell_color = "#5c0099"
+	cast_range = 1
 
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = SPELLCOST_STAT_BUFF
@@ -191,6 +192,9 @@
 	if(HAS_TRAIT(target, TRAIT_INK_AFFINITY))
 		to_chat(user, span_warning("[target] is already attuned to holy paints."))
 		return FALSE
+	if(!user.Adjacent(target))
+		to_chat(user, span_warning("[target] is too far away to be attuned!"))
+		return FALSE
 
 	var/max_beneficiaries = 1
 	var/holy_skill = user.get_skill_level(/datum/skill/magic/holy)
@@ -215,7 +219,7 @@
 		to_chat(user, span_warning("The attunement ritual was broken by movement!"))
 		return FALSE
 
-	if(QDELETED(target) || target.stat == DEAD || HAS_TRAIT(target, TRAIT_INK_AFFINITY))
+	if(QDELETED(target) || target.stat == DEAD || HAS_TRAIT(target, TRAIT_INK_AFFINITY) || !user.Adjacent(target))
 		return FALSE
 
 	var/display_name = target.name
