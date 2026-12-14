@@ -104,19 +104,25 @@
 	if(hud_used?.fov)
 		if(hud_used.fov.alpha == 0)
 			return
-		// Keep the cone indicator behind a layer-shifted sprite.
-		hud_used.fov.plane = pixelshift_layer ? GAME_PLANE_FOV_OVERLAY : HUD_PLANE - 2
-		hud_used.fov.blend_mode = pixelshift_layer ? BLEND_OVERLAY : initial(hud_used.fov.blend_mode)
 	var/image/I = image(src, src)
 	I.override = 1
-	// Layer-shifted self images must share the mob plane to sort behind or in front of other mobs.
-	I.plane = pixelshift_layer ? GAME_PLANE_FOV_HIDDEN : GAME_PLANE_UPPER
+	I.plane = GAME_PLANE_UPPER
 	I.layer = layer
 	I.pixel_x = 0
 	I.pixel_y = 0
 	client.images += I
 	client.hidden_images += I
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
+	if(pixelshift_layer)
+		I.plane = GAME_PLANE_FOV_HIDDEN
+		var/image/under = image(src, src)
+		under.plane = GAME_PLANE
+		under.layer = FOV_EFFECTS_LAYER
+		under.pixel_x = 0
+		under.pixel_y = 0
+		under.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
+		client.images += under
+		client.hidden_images += under
 	if(buckled)
 		var/image/IB = image(buckled, buckled)
 		IB.override = 1
@@ -264,7 +270,7 @@
 			var/datum/species/dullahan/dullahan = H.dna.species
 			head = dullahan.my_head
 
-		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT) 
+		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT)
 		var/cyclops_right = HAS_TRAIT(src, TRAIT_CYCLOPS_RIGHT)
 
 		if(head)
