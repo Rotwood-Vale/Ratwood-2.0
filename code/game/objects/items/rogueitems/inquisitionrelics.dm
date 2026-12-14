@@ -732,8 +732,8 @@ Inquisitorial armory down here
 			loaded_tallow = null
 		update_icon()
 
-/obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/T)
-	loaded_tallow = T
+/obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/tallow_to_load)
+	loaded_tallow = tallow_to_load
 	remaining_tallow = 300
 	update_icon()
 
