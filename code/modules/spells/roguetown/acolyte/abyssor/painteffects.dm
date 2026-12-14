@@ -198,10 +198,14 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/ink_surge
 
 /datum/status_effect/buff/ink_surge/on_apply()
-	effectedstats = list(STATKEY_SPD = 1)
+	owner.add_movespeed_modifier("INK_SURGE", multiplicative_slowdown = -0.3)
 	// Makes it ever so slightly easier to sprint around the map with this.
 	owner.adjust_nutrition(1)
 	owner.energy_add(1)
+	return ..()
+
+/datum/status_effect/buff/ink_surge/on_remove()
+	owner.remove_movespeed_modifier("INK_SURGE")
 	return ..()
 
 /datum/status_effect/buff/ink_surge/refresh()
@@ -215,12 +219,16 @@
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/ink_clog
 
 /datum/status_effect/debuff/ink_clog/on_apply()
-	effectedstats = list(STATKEY_SPD = -1)
+	owner.add_movespeed_modifier("INK_CLOG", multiplicative_slowdown = 0.6)
 	owner.blur_eyes(2)
 	if(iscarbon(owner))
 		var/mob/living/carbon/carbon_owner = owner
 		// Slight loss of stamina to make chasing down a corridor harder
 		carbon_owner.stamina_add(2)
+	return ..()
+
+/datum/status_effect/debuff/ink_clog/on_remove()
+	owner.remove_movespeed_modifier("INK_CLOG")
 	return ..()
 
 /atom/movable/screen/alert/status_effect/buff/ink_surge
