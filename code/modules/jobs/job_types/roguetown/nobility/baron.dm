@@ -79,7 +79,7 @@
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
 
 /datum/advclass/baron/landed_knight
 	parent_type = /datum/advclass
@@ -111,7 +111,17 @@
 	..()
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	beltl = /obj/item/rogueweapon/scabbard/sword/royal
-	r_hand = /obj/item/rogueweapon/sword/sabre/dec
 	backl = /obj/item/rogueweapon/shield/iron
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+
+	if(H.mind)
+		var/weapons = list("Decorated Saber - Elegance and Splendor", "Longsword - Balance and Pragmatism", "Broadsword - Strength and Decisiveness")
+		var/weapon_choice = input(H, "What approach do you prefer nowadaes?", "TAKE UP ARMS") as anything in weapons
+		switch(weapon_choice)
+			if("Decorated Saber - Elegance and Splendor")
+				r_hand = /obj/item/rogueweapon/sword/sabre/dec
+			if("Longsword - Balance and Pragmatism")
+				r_hand = /obj/item/rogueweapon/sword/long
+			if("Broadsword - Strength and Decisiveness")
+				r_hand = /obj/item/rogueweapon/sword/long/broadsword
