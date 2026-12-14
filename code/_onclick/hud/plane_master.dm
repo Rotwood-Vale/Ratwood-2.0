@@ -240,6 +240,18 @@
 	mouse_opacity = 0
 	appearance_flags = PLANE_MASTER
 
+/atom/movable/screen/plane_master/field_of_vision_blocker/Initialize(mapload)
+	. = ..()
+	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_SELF_RENDER_TARGET, flags = MASK_INVERSE)
+
+/// Silhouette of the viewer's own mob, cut out of the fov blocker so their sprite is never hidden on the mob plane.
+/atom/movable/screen/plane_master/field_of_vision_self
+	name = "field of vision self plane master"
+	plane = FIELD_OF_VISION_SELF_PLANE
+	render_target = FIELD_OF_VISION_SELF_RENDER_TARGET
+	mouse_opacity = 0
+	appearance_flags = PLANE_MASTER
+
 /atom/movable/screen/plane_master/o_light_visual
 	name = "overlight light visual plane master"
 	layer = O_LIGHTING_VISUAL_LAYER

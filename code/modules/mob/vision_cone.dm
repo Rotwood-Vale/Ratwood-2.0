@@ -115,14 +115,13 @@
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	if(pixelshift_layer)
 		I.plane = GAME_PLANE_FOV_HIDDEN
-		var/image/under = image(src, src)
-		under.plane = GAME_PLANE
-		under.layer = FOV_EFFECTS_LAYER
-		under.pixel_x = 0
-		under.pixel_y = 0
-		under.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
-		client.images += under
-		client.hidden_images += under
+		var/image/cutout = image(src, src)
+		cutout.plane = FIELD_OF_VISION_SELF_PLANE
+		cutout.pixel_x = 0
+		cutout.pixel_y = 0
+		cutout.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
+		client.images += cutout
+		client.hidden_images += cutout
 	if(buckled)
 		var/image/IB = image(buckled, buckled)
 		IB.override = 1
