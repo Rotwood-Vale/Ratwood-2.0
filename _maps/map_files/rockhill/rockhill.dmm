@@ -42619,6 +42619,7 @@
 "isf" = (
 /obj/structure/table/wood/poor,
 /obj/item/rogueweapon/huntingknife/chefknife,
+/obj/item/millstone,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/dreamer)
 "ish" = (
