@@ -430,7 +430,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 		html += pref_color_row("Taur Markings", taur_markings, "taur_markings")
 		html += pref_color_row("Taur Tertiary", taur_tertiary, "taur_tertiary")
 	html += pref_line(list(pref_item("Features", pref_link("Change", "customizers", "menu")), pref_item("Markings", pref_link("Change", "markings", "menu"))))
-	html += pref_line(list(pref_item("Descriptors", pref_link("Change", "descriptors", "menu"))))
+	html += pref_line(list(pref_item("Descriptors", pref_link("Change", "descriptors", "menu")), pref_item("Branding", pref_link("Change", "branding", "menu"))))
 	html += pref_line(list(pref_item("Update feature colors with change", pref_link(yes_no(update_mutant_colors), "update_mutant_colors"))))
 	return html
 

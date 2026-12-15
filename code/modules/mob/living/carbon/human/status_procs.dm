@@ -27,16 +27,6 @@
 		amount *= rand(1.25, 1.3)
 	return ..()
 
-/mob/living/carbon/human/cure_husk(list/sources)
-	. = ..()
-	if(.)
-		update_hair()
-
-/mob/living/carbon/human/become_husk(source)
-	. = ..()
-	if(.)
-		update_hair()
-
 /mob/living/carbon/human/set_drugginess(amount)
 	..()
 //	if(!amount)

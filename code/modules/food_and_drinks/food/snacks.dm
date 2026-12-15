@@ -58,6 +58,10 @@ All foods are distributed among various categories. Use common sense.
 	var/portable = TRUE
 	var/fried_type = null	//instead of becoming
 	var/deep_fried_type = null
+	/// What this becomes when boiled in a pot of water
+	var/boiled_type = null
+	/// What this becomes when cured in a smoker
+	var/smoked_type = null
 	var/filling_color = "#FFFFFF" //color to use when added to custom food.
 	var/custom_food_type = null  //for food customizing. path of the custom food to create
 	var/junkiness = 0  //for junk food. used to lower human satiety.
@@ -471,6 +475,7 @@ All foods are distributed among various categories. Use common sense.
 				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
+				SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src)
 				checkLiked(fraction, M)
 				if(bitecount >= bitesize)
 					qdel(src)

@@ -1,6 +1,6 @@
 /// Listed-turf lag guard: hard-cap total entries shown.
 #define STATBROWSER_TURF_HARD_CAP 250
-#define STATBROWSER_TURF_ICON_CAP 25
+#define STATBROWSER_TURF_ICON_CAP 40
 
 SUBSYSTEM_DEF(statpanels)
 	name = "Stat Panels"

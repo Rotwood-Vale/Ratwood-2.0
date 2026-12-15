@@ -102,6 +102,7 @@
 /obj/item/rogueweapon/greatsword/nodachi
 	name = "nodachi"
 	desc = "A single-edged blade of great length, from the overseas land of Kazengun. Known as the bane of cavalry, to use this weapon in pitched combat takes immense skill."
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave/rend, /datum/intent/sword/cut/zwei/sweep)
 	icon_state = "snodachi"
 	smeltresult = /obj/item/ingot/steel
 	smelt_bar_num = 3
@@ -132,6 +133,7 @@
 /obj/item/rogueweapon/greatsword/nodachi/iron
 	name = "western nodachi"
 	desc = "A single-edged blade of great length, a butchered recreation of the nodachi from the overseas land of Kazengun that has seen better days... Its worse than the original, but it still does the job."
+	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/thrust/zwei, /datum/intent/sword/cut/zwei/cleave, /datum/intent/sword/cut/zwei/sweep)
 	icon_state = "nodachi"
 	smeltresult = /obj/item/ingot/iron
 	max_blade_int = 200

@@ -49,8 +49,8 @@
 		if(CC.type == colour_type)
 			client_colours -= CC
 			qdel(CC)
-			break
-	update_client_colour()
+			update_client_colour()
+			return
 
 
 /*

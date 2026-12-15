@@ -41,7 +41,7 @@
 			if(d_type != "piercing")
 				if(armor_penetration >= protection)
 					consume_debuff = FALSE
-					intdamage = damage * (1 - (pen_info * PEN_PASSTHROUGH_RATIO))
+					intdamage = damage * max(0.5, 1 - (pen_info * PEN_PASSTHROUGH_RATIO))
 			else
 				// Projectiles can set their own share of damage that goes into the armor (arrows do).
 				var/obj/projectile/proj = istype(used_weapon, /obj/projectile) ? used_weapon : null
@@ -538,7 +538,6 @@
 		if(head_clothes)
 			if(!(head_clothes.resistance_flags & UNACIDABLE))
 				head_clothes.acid_act(acidpwr, acid_volume)
-				update_inv_glasses()
 				update_inv_wear_mask()
 				update_inv_neck()
 				update_inv_head()
@@ -561,7 +560,7 @@
 		if(chest_clothes)
 			if(!(chest_clothes.resistance_flags & UNACIDABLE))
 				chest_clothes.acid_act(acidpwr, acid_volume)
-				update_inv_w_uniform()
+				update_inv_pants()
 				update_inv_wear_suit()
 			else
 				to_chat(src, span_notice("My [chest_clothes.name] protects my body from the acid!"))
@@ -593,7 +592,7 @@
 			if(!(arm_clothes.resistance_flags & UNACIDABLE))
 				arm_clothes.acid_act(acidpwr, acid_volume)
 				update_inv_gloves()
-				update_inv_w_uniform()
+				update_inv_pants()
 				update_inv_wear_suit()
 			else
 				to_chat(src, span_notice("My [arm_clothes.name] protects my arms and hands from the acid!"))
@@ -619,7 +618,7 @@
 			if(!(leg_clothes.resistance_flags & UNACIDABLE))
 				leg_clothes.acid_act(acidpwr, acid_volume)
 				update_inv_shoes()
-				update_inv_w_uniform()
+				update_inv_pants()
 				update_inv_wear_suit()
 			else
 				to_chat(src, span_notice("My [leg_clothes.name] protects my legs and feet from the acid!"))
@@ -642,7 +641,6 @@
 				emote("scream")
 				facial_hairstyle = "Shaved"
 				hairstyle = "Bald"
-				update_hair()
 				ADD_TRAIT(src, TRAIT_DISFIGURED, TRAIT_GENERIC)
 
 		update_damage_overlays()

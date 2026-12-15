@@ -429,6 +429,9 @@
 		to_chat(user, span_info("I need to be closer to [thing] in order to try filling it with water."))
 		return
 
+	var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
+	var/drip_speed = 56 - (holy_skill * 8)
+	var/fatigue_used = max(3, holy_skill)
 	if (thing.is_refillable())
 		if (thing.reagents.holder_full())
 			to_chat(user, span_warning("[thing] is full."))
@@ -436,10 +439,7 @@
 
 		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [thing] as water begins to stream from [user.p_their()] fingertips..."), span_notice("I utter forth a plea to [user.patron.name] for succour, and hold my hand out above [thing]..."))
 
-		var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
-		var/drip_speed = 56 - (holy_skill * 8)
 		var/fatigue_spent = 0
-		var/fatigue_used = max(3, holy_skill)
 		while (do_after(user, drip_speed, target = thing))
 			if (thing.reagents.holder_full() || (user.devotion.devotion - fatigue_used <= 0))
 				break
@@ -470,10 +470,32 @@
 				playsound(user, 'sound/items/fillcup.ogg', 55, TRUE)
 
 		return min(50, fatigue_spent)
+	if(istype(thing, /obj/structure/soil))
+		var/obj/structure/soil/soil_plot = thing
+		if(soil_plot.water >= MAX_PLANT_WATER)
+			to_chat(user, span_warning("The soil is already wet!"))
+			return
+
+		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and streams water over [thing]."), span_notice("I utter forth a plea to [user.patron.name] and water the soil..."))
+		var/fatigue_spent = 0
+		while(soil_plot.water < MAX_PLANT_WATER && do_after(user, drip_speed, target = soil_plot))
+			if(user.devotion.devotion - fatigue_used <= 0)
+				break
+
+			soil_plot.adjust_water(MAX_PLANT_WATER / 4)
+			soil_plot.update_icon()
+
+			fatigue_spent += fatigue_used
+			user.stamina_add(fatigue_used)
+			user.devotion?.update_devotion(-1.0)
+
+			if(prob(80))
+				playsound(user, 'sound/items/fillcup.ogg', 55, TRUE)
+
+		return min(50, fatigue_spent)
 	else if (istype(thing, /obj/item/natural/cloth))
 		// stupid little easter egg here: you can dampen a cloth to clean with it, because prestidigitation also lets you clean things. also a lot cheaper devotion-wise than filling a bucket
 		var/obj/item/natural/cloth/the_cloth = thing
-		var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
 		if(the_cloth.wet >= holy_skill * 5) // Don't reduce the wetness if someone better than you already blessed it
 			to_chat(user, span_warning("I cannot soak this cloth any further"))
 			return

@@ -1463,6 +1463,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Sun Hood"
 	path = /obj/item/clothing/head/roguetown/roguehood/astrata
 
+/datum/loadout_item/hood_astrata_stonekeep
+	name = "Sunwrought Visage"
+	path = /obj/item/clothing/head/roguetown/roguehood/astrata/stonekeep
+
 // ROBES - NOC
 /datum/loadout_item/robe_noc
 	name = "Moon Robe"
@@ -2270,6 +2274,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 /datum/loadout_item/zizobibble
 	name = "Lexicon of Her Truth"
 	path = /obj/item/book/rogue/bibble/zizo
+
+/datum/loadout_item/baothabible
+	name = "Book of Revelry"
+	path = /obj/item/book/rogue/bibble/baotha
 
 //COSMETICS (Perfumes & Lipsticks)
 
