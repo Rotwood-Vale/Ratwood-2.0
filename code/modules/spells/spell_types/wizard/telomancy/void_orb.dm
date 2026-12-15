@@ -34,7 +34,7 @@
 
 /datum/action/cooldown/spell/projectile/void_orb/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
-	stats += span_info("Hits up to 2 creatures and leaves each exposed for 6s.")
+	stats += span_info("Hits up to 2 creatures and leaves each exposed for 6s. Punches through the armor of marked targets, consuming the mark.")
 	return stats
 
 /obj/projectile/magic/void_orb
@@ -64,6 +64,11 @@
 	. = ..()
 	transform = transform.Scale(1.75)
 
+/obj/projectile/magic/void_orb/prehit(atom/target)
+	var/mob/living/L = target
+	armor_penetration = (istype(L) && L.has_status_effect(/datum/status_effect/debuff/seeker_marked)) ? PEN_HEAVY : PEN_NONE
+	return ..()
+
 /obj/projectile/magic/void_orb/on_hit(atom/target, blocked = FALSE)
 	if(!ismob(target))
 		. = ..()
@@ -77,6 +82,7 @@
 	. = ..()
 	if(isliving(M) && M != firer)
 		M.apply_status_effect(/datum/status_effect/debuff/exposed, 6 SECONDS)
+		M.remove_status_effect(/datum/status_effect/debuff/seeker_marked)
 	hits++
 	if(hits >= max_hits)
 		temporary_unstoppable_movement = FALSE

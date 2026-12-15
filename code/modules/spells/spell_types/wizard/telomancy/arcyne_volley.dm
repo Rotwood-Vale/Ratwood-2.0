@@ -115,7 +115,7 @@
 	. = ..()
 	if(istype(to_fire, /obj/projectile/magic/seeker_orb))
 		var/obj/projectile/magic/seeker_orb/orb = to_fire
-		var/mob/living/mark = isliving(target) ? target : pick_seeker_target(user)
+		var/mob/living/mark = isliving(target) ? target : pick_seeker_target(user, target)
 		if(mark)
 			orb.set_homing_target(mark)
 			orb.original = mark
@@ -123,13 +123,14 @@
 		if(iteration != (projectiles_per_fire + 1) / 2)
 			orb.woundclass = null
 
-/datum/action/cooldown/spell/projectile/arcyne_volley/proc/pick_seeker_target(mob/user)
-	var/list/mob/living/pool = list()
+/datum/action/cooldown/spell/projectile/arcyne_volley/proc/pick_seeker_target(mob/user, atom/target)
+	var/mob/living/closest
 	for(var/mob/living/M in view(cast_range, user))
-		if(M.stat == DEAD)
+		if(M == user || M.stat == DEAD)
 			continue
-		pool += M
-	return length(pool) ? pick(pool) : null
+		if(!closest || get_dist(target, M) < get_dist(target, closest))
+			closest = M
+	return closest
 
 /datum/action/cooldown/spell/projectile/arcyne_volley/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
