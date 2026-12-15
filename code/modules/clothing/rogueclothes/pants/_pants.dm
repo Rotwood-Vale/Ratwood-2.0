@@ -83,6 +83,14 @@
 	. += span_notice("Middle-click to hide pants as long as you have a cosmetic pants.")
 	. += span_notice("Middle-click to hide tail as long as there are no cosmetic pants in the slot")
 
+/datum/clothing_adjust_state/pants_down
+
+/obj/item/clothing/under/roguetown/on_adjusted(stage)
+	slowdown = initial(slowdown) + (stage == 1 ? 0 : 2)
+	if(ismob(loc))
+		var/mob/M = loc
+		M.update_equipment_speed_mods()
+
 /obj/item/clothing/under/roguetown/MiddleClick(mob/user)
 	var/mob/living/carbon/H = user
 	if(!ishuman(user))
@@ -97,6 +105,7 @@
 		flags_inv &= ~HIDETAIL
 	else
 		flags_inv |= HIDETAIL
+	persist_inv_flags(HIDETAIL)
 	H.update_inv_pants()
 
 /obj/item/clothing/under/roguetown/ShiftRightClick(mob/user)
