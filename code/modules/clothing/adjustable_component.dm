@@ -1,33 +1,33 @@
 /*
-		Component used in place of AdjustClothes() proc where it's meant to cycle between simple states with changes in basic flags.
+		Component for clothing that cycles between simple states with changes in basic flags.
 		It hooks into attack_right and cycles through states, swapping flags, FOV fields and coverage as needed, then back to the default. Equipping or dropping resets it.
 		Note: The component assumes the item's default state (sprite & flags wise) is "ON". IE visor closed, hood on, coif on, mask on etc.
 		Make sure to adjust your inv flags & body coverage accordingly.
 
-		1. Define the item in its default state and set adjustable = CAN_CADJUST.
-		2. Add the component in ComponentInitialize(). Args: the states after the default in click order, toggle sound (or null), worn slots to redraw.
+		1. Define the item in its default state.
+		2. Set adjust_states to the states after the default (one type, or a list in click order) and adjust_sound to the toggle sound.
+			Subtypes turn it off with adjust_states = null.
 		3. Reuse a shared state below, or declare a /datum/clothing_adjust_state subtype next to the item.
-			Unset vars are null. icon_state defaults to the item's "[icon_state]_t".
+			Unset vars are null. icon_state defaults to the item's "[icon_state]_t". A state's sound overrides adjust_sound.
+		4. Override on_adjusted(stage) for side effects, and use adjust_stage() to read the current state. Stage 1 is the default.
 		States are shared singletons: never change their vars at runtime.
 
 		A helmet with a visor, using a shared state:
-			AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/visor_raised), 'sound/items/visor.ogg', UPD_HEAD)
+			adjust_states = /datum/clothing_adjust_state/visor_raised
+			adjust_sound = 'sound/items/visor.ogg'
 
 		The full chain coif, full -> plain coif -> down to the neck, using its own states (see neck.dm):
-			AddComponent(/datum/component/adjustable_clothing, list(
+			adjust_states = list(
 				/datum/clothing_adjust_state/full_coif_lowered,
 				/datum/clothing_adjust_state/full_coif_neck,
-			), 'sound/foley/equip/chain_equip.ogg', UPD_HEAD|UPD_MASK|UPD_NECK)
+			)
+			adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 			/datum/clothing_adjust_state/full_coif_lowered
 				coverage = NECK|HAIR|EARS|HEAD
 				flags_inv = HIDEHAIR
 				icon_state = "chaincoif"
 */
-#define UPD_HEAD (1 << 0)
-#define UPD_MASK (1 << 1)
-#define UPD_NECK (1 << 2)
-
 /datum/clothing_adjust_state
 	///Body coverage zones (For armor) it should have in this state. body_coverage_dynamic will take these.
 	var/coverage
@@ -38,6 +38,7 @@
 	///The block2add the item is meant to have in this state.
 	var/fov
 	var/icon_state
+	var/sound
 
 /datum/clothing_adjust_state/closed/New(obj/item/clothing/item)
 	coverage = initial(item.body_parts_covered)
@@ -71,21 +72,16 @@
 	var/stage = 1
 	///Dynamic variable that keeps track of any missing coverage zones and applies them to either applicable state. Do not change this.
 	var/flags_removed = NONE
-	///Sound to be played on toggle.
-	var/toggle_sound
-	///Inv. update flags
-	var/update_flags
 	var/static/list/shared_states = list()
 
-/datum/component/adjustable_clothing/Initialize(list/arg_open_states, arg_sound, arg_update_flags)
+/datum/component/adjustable_clothing/Initialize()
 	if(!isclothing(parent))
 		return COMPONENT_INCOMPATIBLE
-	RegisterSignal(parent, COMSIG_ATOM_ATTACK_RIGHT, PROC_REF(on_attack_right))
-	RegisterSignals(parent, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_DROPPED), PROC_REF(force_closed))
-	toggle_sound = arg_sound
-	update_flags = arg_update_flags
-	states = list(new /datum/clothing_adjust_state/closed(parent))
-	for(var/state_type in arg_open_states)
+	var/obj/item/clothing/C = parent
+	RegisterSignal(C, COMSIG_ATOM_ATTACK_RIGHT, PROC_REF(on_attack_right))
+	RegisterSignals(C, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_DROPPED), PROC_REF(force_closed))
+	states = list(new /datum/clothing_adjust_state/closed(C))
+	for(var/state_type in islist(C.adjust_states) ? C.adjust_states : list(C.adjust_states))
 		if(!shared_states[state_type])
 			shared_states[state_type] = new state_type
 		states += shared_states[state_type]
@@ -98,13 +94,15 @@
 		H = hat?.loc
 		if(!ishuman(H))
 			return
-	if(C.adjustable != CAN_CADJUST)
-		return
 	set_stage(stage == length(states) ? 1 : stage + 1)
-	if(toggle_sound)
-		playsound(C, toggle_sound, 50, TRUE, -1)
+	var/sound = states[stage].sound || C.adjust_sound
+	if(sound)
+		playsound(C, sound, 50, TRUE, -1)
 	C.update_icon()
-	update_inv(H)
+	C.update_slot_icon()
+	H.update_inv_head()
+	H.update_inv_wear_mask()
+	H.update_inv_neck()
 	H.update_fov_angles()
 
 //We force it closed to make sure we can't equip an opened item if one IS on the ground somehow.
@@ -112,11 +110,10 @@
 //In both of these cases it's to prevent fringe bugs with coverage.
 /datum/component/adjustable_clothing/proc/force_closed(datum/source)
 	var/obj/item/clothing/C = parent
-	if(!ishuman(C.loc))
-		return
 	set_stage(1)
-	var/mob/living/carbon/human/H = C.loc
-	H.update_fov_angles()
+	if(ishuman(C.loc))
+		var/mob/living/carbon/human/H = C.loc
+		H.update_fov_angles()
 
 /datum/component/adjustable_clothing/proc/set_stage(new_stage)
 	var/obj/item/clothing/C = parent
@@ -134,27 +131,4 @@
 		C.icon_state = "[entering.icon_state]_snout"
 	else
 		C.icon_state = entering.icon_state || "[initial(C.icon_state)]_t"
-
-/datum/component/adjustable_clothing/proc/update_inv(mob/living/carbon/human/H)
-	if(update_flags & (UPD_HEAD|UPD_MASK|UPD_NECK))
-		H.update_inv_head()
-		H.update_inv_wear_mask()
-		H.update_inv_neck()
-		return
-	if(update_flags & (UPD_HEAD|UPD_MASK))
-		H.update_inv_head()
-		H.update_inv_wear_mask()
-		return
-	if(update_flags & (UPD_MASK|UPD_NECK))
-		H.update_inv_wear_mask()
-		H.update_inv_neck()
-		return
-	if(update_flags & UPD_HEAD)
-		H.update_inv_head()
-		return
-	if(update_flags & UPD_NECK)
-		H.update_inv_neck()
-		return
-	if(update_flags & UPD_MASK)
-		H.update_inv_wear_mask()
-		return
+	C.on_adjusted(stage)

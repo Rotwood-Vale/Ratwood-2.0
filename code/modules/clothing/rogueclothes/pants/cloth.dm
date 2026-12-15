@@ -4,7 +4,6 @@
 	gender = PLURAL
 	icon_state = "tights"
 	item_state = "tights"
-//	adjustable = CAN_CADJUST
 
 /obj/item/clothing/under/roguetown/tights/random/Initialize(mapload)
 	color = pick("#544236", "#435436", "#543836", "#79763f")
@@ -66,7 +65,6 @@
 	desc = ""
 	icon_state = "loincloth"
 	item_state = "loincloth"
-//	adjustable = CAN_CADJUST
 	r_sleeve_status = SLEEVE_NOMOD
 	l_sleeve_status = SLEEVE_NOMOD
 	dropshrink = null

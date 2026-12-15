@@ -243,11 +243,11 @@
 	body_parts_covered = HEAD|EARS|HAIR|NOSE|EYES|NECK
 	//Something between leather and metal helmet, worse than metal helmet by far.
 	armor = ARMOR_LEATHER
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	cold_protection = HEAD
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	block2add = FOV_BEHIND
+	adjust_states = /datum/clothing_adjust_state/pulled_down
 
 /obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced
 	name = "studded leather hood"
@@ -259,6 +259,3 @@
 	//closer to metal helmet but still quite behind, same blunt resist of hardened leather helmet though.
 	armor = ARMOR_LEATHER
 
-/obj/item/clothing/head/roguetown/helmet/leather/armorhood/ComponentInitialize()
-	. = ..()
-	AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/pulled_down), null, UPD_HEAD|UPD_MASK|UPD_NECK)

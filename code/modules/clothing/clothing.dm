@@ -61,6 +61,8 @@
 	var/is_cult = FALSE
 	var/material_category = ARMOR_MAT_LEATHER
 
+	var/adjust_states
+	var/adjust_sound
 	var/snouting = FALSE //do we have the snout-snug sprite toggled?
 	var/adjusted_inv_mask = NONE
 	var/adjusted_inv_value = NONE
@@ -139,6 +141,13 @@
 ///Runs after the swap, before the wearer is redrawn, so coverage changes land in the same refresh.
 /obj/item/clothing/proc/on_snout_toggled()
 	return
+
+/obj/item/clothing/proc/on_adjusted(stage)
+	return
+
+/obj/item/clothing/proc/adjust_stage()
+	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
+	return adjust ? adjust.stage : 1
 
 /obj/item/clothing/proc/is_snoutable()
 	var/base = snout_base_state()
@@ -440,6 +449,8 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(adjust_states)
+		AddComponent(/datum/component/adjustable_clothing)
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()
