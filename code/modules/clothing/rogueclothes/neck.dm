@@ -257,29 +257,36 @@
 /obj/item/clothing/neck/roguetown/chaincoif/iron/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 
-/obj/item/clothing/neck/roguetown/chaincoif/iron/AdjustClothes(mob/living/carbon/user)
-	if(loc != user)
-		return
-	if(adjustable == CAN_CADJUST)
-		adjustable = CADJUSTED
-		if(toggle_icon_state)
-			icon_state = "ichaincoif"
-		flags_inv = HIDEEARS|HIDEHAIR
-		body_parts_covered = NECK|HAIR|EARS|HEAD
-		body_parts_covered_dynamic = body_parts_covered
-	else if(adjustable == CADJUSTED)
-		adjustable = CADJUSTED_MORE
-		if(toggle_icon_state)
-			icon_state = "ichaincoif_t"
-		flags_inv = null
-		body_parts_covered = NECK
-		body_parts_covered_dynamic = body_parts_covered
-	else if(adjustable == CADJUSTED_MORE)
-		ResetAdjust(user)
-
-	if(!istype(user))
-		return
-	user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full/AdjustClothes(mob/user)
+	if(loc == user)
+		if(adjustable == CAN_CADJUST)
+			adjustable = CADJUSTED
+			if(toggle_icon_state)
+				icon_state = "ichaincoif"
+			flags_inv = HIDEEARS|HIDEHAIR
+			body_parts_covered = NECK|HAIR|EARS|HEAD
+			body_parts_covered_dynamic = body_parts_covered
+			if(ishuman(user))
+				var/mob/living/carbon/H = user
+				H.update_inv_neck()
+				H.update_inv_head()
+		else if(adjustable == CADJUSTED)
+			adjustable = CADJUSTED_MORE
+			if(toggle_icon_state)
+				icon_state = "ichaincoif_t"
+			flags_inv = null
+			body_parts_covered = NECK
+			body_parts_covered_dynamic = body_parts_covered
+			if(ishuman(user))
+				var/mob/living/carbon/H = user
+				H.update_inv_neck()
+				H.update_inv_head()
+		else if(adjustable == CADJUSTED_MORE)
+			ResetAdjust(user)
+		if(ishuman(user))
+			var/mob/living/carbon/H = user
+			H.update_inv_neck()
+			H.update_inv_head()
 
 /obj/item/clothing/neck/roguetown/gorget/aventail/iron
 	name = "iron aventail"
