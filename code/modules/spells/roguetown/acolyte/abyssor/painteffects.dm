@@ -97,7 +97,7 @@
 	// If configured, attempt to hit the pulled mob first
 	if(apply_to_pulled && isliving(living_crosser.pulling))
 		var/mob/living/pulled_mob = living_crosser.pulling
-		if(pulled_mob.stat == CONSCIOUS)
+		if(pulled_mob.stat != DEAD)
 			trigger_ink_effect(pulled_mob)
 			return
 	// Otherwise, apply to the person stepping on it
@@ -113,7 +113,7 @@
 	return TRUE
 
 /obj/effect/ink_trail/proc/trigger_ink_effect(mob/living/target)
-	if(!target || target.stat != CONSCIOUS)
+	if(!target || target.stat == DEAD)
 		return
 
 	// For efficiency sake, let's only check this if it's actually needed.
