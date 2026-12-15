@@ -2813,3 +2813,137 @@
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 2
 	display_category = ITEM_CAT_ARMOR_BELTS
+
+/datum/crafting_recipe/roguetown/sewing/pillow
+	name = "small pillow"
+	result = /obj/item/pillow
+	reqs = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/feather = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_DECORATION
+
+/datum/crafting_recipe/roguetown/sewing/pillow/red
+	name = "small pillow (red)"
+	result = /obj/item/pillow/red
+
+/datum/crafting_recipe/roguetown/sewing/pillow/red/regal
+	name = "small pillow (regal red)"
+	result = /obj/item/pillow/red/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/blue
+	name = "small pillow (blue)"
+	result = /obj/item/pillow/blue
+
+/datum/crafting_recipe/roguetown/sewing/pillow/blue/regal
+	name = "small pillow (regal blue)"
+	result = /obj/item/pillow/blue/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/cyan
+	name = "small pillow (cyan)"
+	result = /obj/item/pillow/cyan
+
+/datum/crafting_recipe/roguetown/sewing/pillow/cyan/regal
+	name = "small pillow (regal cyan)"
+	result = /obj/item/pillow/cyan/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/purple
+	name = "small pillow (purple)"
+	result = /obj/item/pillow/purple
+
+/datum/crafting_recipe/roguetown/sewing/pillow/purple/regal
+	name = "small pillow (regal purple)"
+	result = /obj/item/pillow/purple/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/navy
+	name = "small pillow (navy)"
+	result = /obj/item/pillow/navy
+
+/datum/crafting_recipe/roguetown/sewing/pillow/navy/regal
+	name = "small pillow (regal navy)"
+	result = /obj/item/pillow/navy/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/orange
+	name = "small pillow (orange)"
+	result = /obj/item/pillow/orange
+
+/datum/crafting_recipe/roguetown/sewing/pillow/orange/regal
+	name = "small pillow (regal orange)"
+	result = /obj/item/pillow/orange/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium
+	name = "hefty pillow"
+	result = /obj/item/pillow/medium
+	reqs = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/feather = 1)
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/red
+	name = "hefty pillow (red)"
+	result = /obj/item/pillow/medium/red
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/red/regal
+	name = "hefty pillow (regal red)"
+	result = /obj/item/pillow/medium/red/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/blue
+	name = "hefty pillow (blue)"
+	result = /obj/item/pillow/medium/blue
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/blue/regal
+	name = "hefty pillow (regal blue)"
+	result = /obj/item/pillow/medium/blue/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/cyan
+	name = "hefty pillow (cyan)"
+	result = /obj/item/pillow/medium/cyan
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/cyan/regal
+	name = "hefty pillow (regal cyan)"
+	result = /obj/item/pillow/medium/cyan/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/purple
+	name = "hefty pillow (purple)"
+	result = /obj/item/pillow/medium/purple
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/purple/regal
+	name = "hefty pillow (regal purple)"
+	result = /obj/item/pillow/medium/purple/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/navy
+	name = "hefty pillow (navy)"
+	result = /obj/item/pillow/medium/navy
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/navy/regal
+	name = "hefty pillow (regal navy)"
+	result = /obj/item/pillow/medium/navy/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/orange
+	name = "hefty pillow (orange)"
+	result = /obj/item/pillow/medium/orange
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/orange/regal
+	name = "hefty pillow (regal orange)"
+	result = /obj/item/pillow/medium/orange/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3

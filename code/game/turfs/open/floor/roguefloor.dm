@@ -1564,6 +1564,12 @@
 	icon_state = "masonicsingleinvert"
 /turf/open/floor/rogue/tile/masonic/spiral
 	icon_state = "masonicspiral"
+/turf/open/floor/rogue/tile/masonic/moondark
+	icon_state = "moontile_dark"
+/turf/open/floor/rogue/tile/masonic/moonbw
+	icon_state = "moontile_bw"
+/turf/open/floor/rogue/tile/masonic/suntile
+	icon_state = "suntile"
 
 /turf/open/floor/rogue/tile/bath
 	name = "bath tiles"
@@ -1734,6 +1740,14 @@
 
 /turf/open/floor/rogue/carpet/lord/right
 	icon_state = "carpet_r"
+
+/turf/open/floor/rogue/carpet/lord/corner
+	icon = 'icons/turf/lordcarpet_corners.dmi'
+	icon_state = "carpet_corner"
+
+/turf/open/floor/rogue/carpet/lord/corner_inner
+	icon = 'icons/turf/lordcarpet_corners.dmi'
+	icon_state = "carpet_cornerin"
 
 /turf/open/floor/rogue/shroud
 	name = "treetop"

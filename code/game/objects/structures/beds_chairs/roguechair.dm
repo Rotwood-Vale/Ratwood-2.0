@@ -503,6 +503,66 @@
 	sleepy = 3
 	debris = list(/obj/item/grown/log/tree/small = 1)
 
+/// A large pillow laid on the floor that can be slept on like a bed.
+/obj/structure/bed/rogue/pillow
+	name = "large floor pillow"
+	desc = "It's a large pillow. Even your astounding width can lay on it with ease."
+	icon = 'icons/roguetown/misc/pillows.dmi'
+	icon_state = "large"
+	max_integrity = 50
+	density = FALSE
+	sleepy = 2
+	debris = list(/obj/item/natural/cloth = 1)
+	metalizer_result = null
+
+/obj/structure/bed/rogue/pillow/red
+	name = "large red floor pillow"
+	icon_state = "redl"
+
+/obj/structure/bed/rogue/pillow/red/regal
+	name = "large regal red floor pillow"
+	icon_state = "redlr"
+
+/obj/structure/bed/rogue/pillow/blue
+	name = "large blue floor pillow"
+	icon_state = "bluel"
+
+/obj/structure/bed/rogue/pillow/blue/regal
+	name = "large regal blue floor pillow"
+	icon_state = "bluelr"
+
+/obj/structure/bed/rogue/pillow/cyan
+	name = "large cyan floor pillow"
+	icon_state = "cyanl"
+
+/obj/structure/bed/rogue/pillow/cyan/regal
+	name = "large regal cyan floor pillow"
+	icon_state = "cyanlr"
+
+/obj/structure/bed/rogue/pillow/orange
+	name = "large orange floor pillow"
+	icon_state = "orangel"
+
+/obj/structure/bed/rogue/pillow/orange/regal
+	name = "large regal orange floor pillow"
+	icon_state = "orangelr"
+
+/obj/structure/bed/rogue/pillow/purple
+	name = "large purple floor pillow"
+	icon_state = "purplel"
+
+/obj/structure/bed/rogue/pillow/purple/regal
+	name = "large regal purple floor pillow"
+	icon_state = "purplelr"
+
+/obj/structure/bed/rogue/pillow/navy
+	name = "large navy floor pillow"
+	icon_state = "navyl"
+
+/obj/structure/bed/rogue/pillow/navy/regal
+	name = "large regal navy floor pillow"
+	icon_state = "navylr"
+
 /obj/structure/bed/rogue/inn/pileofshit
 	icon_state = "shitbed2"
 	icon = 'icons/roguetown/misc/beds.dmi'
