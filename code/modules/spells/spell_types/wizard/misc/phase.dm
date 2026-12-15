@@ -50,4 +50,5 @@
 	H.visible_message(span_warning("<b>[H]'s form turns hazy and indistinct!</b>"), span_notice("<b>I slip between the spaces, my body turning ethereal!</b>"))
 	H.apply_status_effect(/datum/status_effect/buff/phase)
 	H.apply_status_effect(/datum/status_effect/debuff/slip_recovery)
+	H.pulledby?.stop_pulling()
 	return TRUE
