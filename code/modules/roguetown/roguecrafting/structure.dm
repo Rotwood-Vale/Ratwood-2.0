@@ -1820,3 +1820,148 @@
 /datum/crafting_recipe/roguetown/structure/tablecloth/sun
 	name = "tablecloth (sun)"
 	result = /obj/structure/fluff/clutter/tablecloth/sun
+
+/datum/crafting_recipe/roguetown/structure/large_pillow
+	name = "large floor pillow"
+	result = /obj/structure/bed/rogue/pillow
+	reqs = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/feather = 2)
+	tools = list(/obj/item/needle)
+	verbage_simple = "sew"
+	verbage = "sews"
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/red
+	name = "large floor pillow (red)"
+	result = /obj/structure/bed/rogue/pillow/red
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/red/regal
+	name = "large floor pillow (regal red)"
+	result = /obj/structure/bed/rogue/pillow/red/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/blue
+	name = "large floor pillow (blue)"
+	result = /obj/structure/bed/rogue/pillow/blue
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/blue/regal
+	name = "large floor pillow (regal blue)"
+	result = /obj/structure/bed/rogue/pillow/blue/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/cyan
+	name = "large floor pillow (cyan)"
+	result = /obj/structure/bed/rogue/pillow/cyan
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/cyan/regal
+	name = "large floor pillow (regal cyan)"
+	result = /obj/structure/bed/rogue/pillow/cyan/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/purple
+	name = "large floor pillow (purple)"
+	result = /obj/structure/bed/rogue/pillow/purple
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/purple/regal
+	name = "large floor pillow (regal purple)"
+	result = /obj/structure/bed/rogue/pillow/purple/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/navy
+	name = "large floor pillow (navy)"
+	result = /obj/structure/bed/rogue/pillow/navy
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/navy/regal
+	name = "large floor pillow (regal navy)"
+	result = /obj/structure/bed/rogue/pillow/navy/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/orange
+	name = "large floor pillow (orange)"
+	result = /obj/structure/bed/rogue/pillow/orange
+
+/datum/crafting_recipe/roguetown/structure/large_pillow/orange/regal
+	name = "large floor pillow (regal orange)"
+	result = /obj/structure/bed/rogue/pillow/orange/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/topiary
+	name = "topiary (saiga)"
+	result = /obj/structure/fluff/statue/topiary
+	reqs = list(/obj/item/grown/log/tree/small = 1,
+				/obj/item/natural/thorn = 2,
+				/obj/item/natural/fibers = 3)
+	tools = list(/obj/item/rogueweapon/huntingknife/scissors)
+	verbage_simple = "trim"
+	verbage = "trims"
+	skillcraft = /datum/skill/labor/farming
+	craftdiff = 1
+
+/datum/crafting_recipe/roguetown/structure/topiary/sphere
+	name = "topiary (sphere)"
+	result = /obj/structure/fluff/statue/topiary/sphere
+
+/datum/crafting_recipe/roguetown/structure/topiary/spiral
+	name = "topiary (spiral)"
+	result = /obj/structure/fluff/statue/topiary/spiral
+
+/datum/crafting_recipe/roguetown/structure/topiary/stack
+	name = "topiary (stack)"
+	result = /obj/structure/fluff/statue/topiary/stack
+
+/datum/crafting_recipe/roguetown/structure/topiary/spear
+	name = "topiary (spear)"
+	result = /obj/structure/fluff/statue/topiary/spear
+
+/datum/crafting_recipe/roguetown/structure/topiary/man
+	name = "topiary (man)"
+	result = /obj/structure/fluff/statue/topiary/man
+
+/datum/crafting_recipe/roguetown/structure/topiary/man/flowers
+	name = "topiary (man with flowers)"
+	result = /obj/structure/fluff/statue/topiary/man/flowers
+	reqs = list(/obj/item/grown/log/tree/small = 1,
+				/obj/item/natural/thorn = 2,
+				/obj/item/natural/fibers = 3,
+				/obj/item/alch/salvia = 1,
+				/obj/item/alch/matricaria = 1)
+
+/datum/crafting_recipe/roguetown/structure/topiary/bunny
+	name = "topiary (bunny)"
+	result = /obj/structure/fluff/statue/topiary/bunny
+
+/datum/crafting_recipe/roguetown/structure/topiary/bunny/flowers
+	name = "topiary (bunny with flowers)"
+	result = /obj/structure/fluff/statue/topiary/bunny/flowers
+	reqs = list(/obj/item/grown/log/tree/small = 1,
+				/obj/item/natural/thorn = 2,
+				/obj/item/natural/fibers = 3,
+				/obj/item/alch/salvia = 1,
+				/obj/item/alch/matricaria = 1)
+
+/datum/crafting_recipe/roguetown/structure/rosa_tub
+	name = "wooden rosa tub"
+	result = /obj/structure/fluff/clutter/woodbucket_rosa
+	reqs = list(/obj/item/grown/log/tree/small = 1,
+				/obj/item/natural/thorn = 2,
+				/obj/item/natural/fibers = 3,
+				/obj/item/alch/rosa = 4)
+	verbage_simple = "plant"
+	verbage = "plants"
+	skillcraft = /datum/skill/labor/farming
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/rosa_tub/blue
+	name = "wooden azurosa tub"
+	result = /obj/structure/fluff/clutter/woodbucket_rosa/blue
+	reqs = list(/obj/item/grown/log/tree/small = 1,
+				/obj/item/natural/thorn = 2,
+				/obj/item/natural/fibers = 3,
+				/obj/item/alch/azurosa = 4)

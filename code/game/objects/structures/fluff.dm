@@ -81,6 +81,43 @@
 	desc = "A stone pot with a cold tundra shrub therein."
 	icon_state = "pottedshrub_tundra"
 
+/obj/structure/fluff/clutter/woodbucket_rosa
+	name = "wooden rosa tub"
+	desc = "A wooden pot with a flourishing display of rosa inside."
+	icon = 'icons/roguetown/misc/domotan/plantpots.dmi'
+	icon_state = "woodbucket_rosa"
+	density = TRUE
+
+/obj/structure/fluff/clutter/woodbucket_rosa/blue
+	name = "wooden azurosa tub"
+	desc = "A wooden pot with a flourishing display of azurosa inside, a costly sign of wealth."
+	icon_state = "woodbucket_bluerosa"
+
+/// Festive decorations that hang overhead, drawn above anyone walking beneath them.
+/obj/structure/fluff/celebration
+	name = "flowered twine decorum"
+	desc = "Twine tightly bound with woven flowers and lace of vine and garland. Festive!"
+	icon = 'icons/roguetown/misc/domotan/festival.dmi'
+	icon_state = "garland_flower"
+	layer = ABOVE_MOB_LAYER
+	plane = GAME_PLANE_UPPER
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/celebration/canopy
+	name = "verdant garland arch"
+	desc = "Verdant green, winding tightly in joyous bounds round a pillar of timber. Wreaths of sacred glee!"
+	icon_state = "canopy_garland_l"
+
+/obj/structure/fluff/celebration/canopy/right
+	icon_state = "canopy_garland_r"
+
+/obj/structure/fluff/celebration/canopy/flowers
+	name = "verdant flowered arch"
+	icon_state = "canopy_flowers_l"
+
+/obj/structure/fluff/celebration/canopy/flowers/right
+	icon_state = "canopy_flowers_r"
+
 /// Decorative rugs and mats that lie flat on the floor.
 /obj/structure/fluff/floor_mat
 	name = "round fiber mat"
@@ -1087,6 +1124,55 @@
 
 /obj/structure/fluff/statue/gargoyle/moss/candles
 	icon_state = "mgargoyle_candles"
+
+/obj/structure/fluff/statue/topiary
+	name = "saiga topiary"
+	desc = "A shrub carefully trimmed into the shape of a saiga."
+	icon = 'icons/roguetown/misc/domotan/topiary.dmi'
+	icon_state = "topiary_saiga"
+	blade_dulling = DULLING_BASHCHOP
+	max_integrity = 100
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/statue/topiary/sphere
+	name = "sphere topiary"
+	desc = "A shrub carefully trimmed into a neat sphere."
+	icon_state = "topiary_sphere"
+
+/obj/structure/fluff/statue/topiary/spiral
+	name = "spiral topiary"
+	desc = "A shrub carefully trimmed into a winding spiral."
+	icon_state = "topiary_spiral"
+
+/obj/structure/fluff/statue/topiary/stack
+	name = "stacked topiary"
+	desc = "A shrub carefully trimmed into a stack of rounded tiers."
+	icon_state = "topiary_stack"
+
+/obj/structure/fluff/statue/topiary/spear
+	name = "spear topiary"
+	desc = "A shrub carefully trimmed into a tall, pointed spear."
+	icon_state = "topiary_spear"
+
+/obj/structure/fluff/statue/topiary/man
+	name = "man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man."
+	icon_state = "topiary_man"
+
+/obj/structure/fluff/statue/topiary/man/flowers
+	name = "flowered man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man, dotted with flowers."
+	icon_state = "topiary_man_flowers"
+
+/obj/structure/fluff/statue/topiary/bunny
+	name = "bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny."
+	icon_state = "topiary_bunny"
+
+/obj/structure/fluff/statue/topiary/bunny/flowers
+	name = "flowered bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny, dotted with flowers."
+	icon_state = "topiary_bunny_flowers"
 
 /obj/structure/fluff/statue/knight
 	name = "templar statue"

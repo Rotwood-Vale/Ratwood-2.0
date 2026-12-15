@@ -33046,10 +33046,6 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woodsrat/south)
 "gzI" = (
-/obj/item/cushion/desert1{
-	pixel_x = -6;
-	pixel_y = -20
-	},
 /obj/effect/wisp{
 	pixel_x = -16;
 	pixel_y = 7
@@ -46953,11 +46949,15 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep)
 "jmy" = (
-/obj/item/cushion/desert1{
-	pixel_x = 5;
-	pixel_y = 20
+/obj/structure/bed/rogue/pillow/navy{
+	pixel_x = 6;
+	pixel_y = -9
 	},
-/turf/open/floor/rogue/greenstone,
+/obj/item/pillow/navy{
+	pixel_x = 9;
+	pixel_y = 7
+	},
+/turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/magician/rockhill)
 "jmz" = (
 /obj/structure/roguemachine/atm{
@@ -48089,9 +48089,13 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/bath)
 "jyd" = (
-/obj/item/cushion/desert1{
+/obj/structure/bed/rogue/pillow/navy{
 	pixel_x = -9;
-	pixel_y = 7
+	pixel_y = 16
+	},
+/obj/item/pillow/navy{
+	pixel_x = 4;
+	pixel_y = 4
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/magician/rockhill)
@@ -95390,9 +95394,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
 "sZU" = (
-/obj/item/cushion/desert1{
-	pixel_x = 14;
-	pixel_y = -6
+/obj/structure/bed/rogue/pillow/navy{
+	pixel_x = -7;
+	pixel_y = 18
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/magician/rockhill)
@@ -121493,6 +121497,13 @@
 /obj/machinery/light/rogue/candle/red,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/church/basement)
+"yjp" = (
+/obj/structure/bed/rogue/pillow/navy{
+	pixel_x = -16;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/greenstone,
+/area/rogue/indoors/town/magician/rockhill)
 "yjq" = (
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/cave)
@@ -509741,8 +509752,8 @@ hLa
 hLa
 uyM
 kzh
-kzh
 jmy
+alD
 dKx
 nnr
 kzh
@@ -510172,7 +510183,7 @@ ibP
 hYq
 hLa
 lVZ
-sZU
+kzh
 kiv
 odo
 alD
@@ -510604,7 +510615,7 @@ ssz
 tAl
 oNO
 kzh
-alD
+yjp
 cyw
 oyU
 jyd
@@ -511038,7 +511049,7 @@ mAM
 kzh
 alD
 gzI
-kzh
+sZU
 alD
 alD
 bGq

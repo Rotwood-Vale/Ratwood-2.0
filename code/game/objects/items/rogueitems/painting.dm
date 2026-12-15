@@ -126,3 +126,54 @@
 	desc = "A painting of Astrata's radiant dawn."
 	icon_state = "dawnpainting_deployed"
 	stolen_painting = /obj/item/rogue/painting/dawn
+
+/obj/item/rogue/painting/vamp
+	name = "painting of Vilhelm Dragowyla"
+	desc = "An ancient portrait of a menacing man. He looks quite lively."
+	icon = 'icons/roguetown/misc/domotan/painting_vamp.dmi'
+	icon_state = "painting_vamp1"
+	sellprice = 90
+	deployed_structure = /obj/structure/fluff/walldeco/painting/vamp
+
+/obj/structure/fluff/walldeco/painting/vamp
+	name = "painting of Vilhelm Dragowyla"
+	desc = "An ancient portrait of a menacing man. He looks quite lively."
+	icon = 'icons/roguetown/misc/domotan/painting_vamp.dmi'
+	icon_state = "painting_vamp1_deployed"
+	stolen_painting = /obj/item/rogue/painting/vamp
+
+/obj/item/rogue/painting/vamp/two
+	name = "painting of Ion Dragowyla"
+	desc = "An ancient portrait of a time-forgotten lord."
+	icon_state = "painting_vamp2"
+	deployed_structure = /obj/structure/fluff/walldeco/painting/vamp/two
+
+/obj/structure/fluff/walldeco/painting/vamp/two
+	name = "painting of Ion Dragowyla"
+	desc = "An ancient portrait of a time-forgotten lord."
+	icon_state = "painting_vamp2_deployed"
+	stolen_painting = /obj/item/rogue/painting/vamp/two
+
+/obj/item/rogue/painting/vamp/three
+	name = "painting of Ursula Dragowyla"
+	desc = "An ancient portrait of a raven-haired woman."
+	icon_state = "painting_vamp3"
+	deployed_structure = /obj/structure/fluff/walldeco/painting/vamp/three
+
+/obj/structure/fluff/walldeco/painting/vamp/three
+	name = "painting of Ursula Dragowyla"
+	desc = "An ancient portrait of a raven-haired woman."
+	icon_state = "painting_vamp3_deployed"
+	stolen_painting = /obj/item/rogue/painting/vamp/three
+
+/obj/item/rogue/painting/vamp/four
+	name = "painting of Anton Dragowyla"
+	desc = "An ancient portrait of a time-forgotten lord."
+	icon_state = "painting_vamp4"
+	deployed_structure = /obj/structure/fluff/walldeco/painting/vamp/four
+
+/obj/structure/fluff/walldeco/painting/vamp/four
+	name = "painting of Anton Dragowyla"
+	desc = "An ancient portrait of a time-forgotten lord."
+	icon_state = "painting_vamp4_deployed"
+	stolen_painting = /obj/item/rogue/painting/vamp/four
