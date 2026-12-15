@@ -9,7 +9,7 @@
 			turfs += T
 	return turfs
 
-/proc/kinesis_shove(mob/living/caster, mob/living/target, push_dir, push_dist)
+/proc/kinesis_shove(mob/living/caster, mob/living/target, push_dir, push_dist, slam = TRUE)
 	if(!isliving(target) || !push_dir || push_dist <= 0)
 		return
 	if(target.anchored || target.move_resist == INFINITY || MOVE_FORCE_STRONG < target.move_resist * MOVE_FORCE_THROW_RATIO)
@@ -23,6 +23,8 @@
 			blocked = TRUE
 			break
 		current = next
+	if(!slam)
+		blocked = FALSE
 	if(current == start)
 		if(blocked)
 			kinesis_wall_slam(caster, target)

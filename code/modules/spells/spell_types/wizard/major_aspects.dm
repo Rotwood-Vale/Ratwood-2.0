@@ -214,6 +214,7 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/arcyne_volley,
 		/datum/action/cooldown/spell/void_beam,
+		/datum/action/cooldown/spell/projectile/void_orb,
 		/datum/action/cooldown/spell/arcyne_burst,
 		/datum/action/cooldown/spell/circumdatum,
 		/datum/action/cooldown/spell/arcyne_forge,

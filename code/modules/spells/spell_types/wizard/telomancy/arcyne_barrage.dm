@@ -29,7 +29,7 @@
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
 	charge_sound = 'sound/magic/charging.ogg'
-	cooldown_time = 90 SECONDS
+	cooldown_time = 60 SECONDS
 
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 4

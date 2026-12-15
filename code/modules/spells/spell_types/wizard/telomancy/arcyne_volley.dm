@@ -86,21 +86,7 @@
 		if("stream")
 			INVOKE_ASYNC(src, PROC_REF(fire_stream), target)
 			return TRUE
-		if("homing")
-			return fire_seeker_volley(target)
 	return ..()
-
-/datum/action/cooldown/spell/projectile/arcyne_volley/proc/fire_seeker_volley(atom/target)
-	var/list/volley = list()
-	for(var/i in 1 to projectiles_per_fire)
-		var/obj/projectile/to_fire = new projectile_type(owner.loc)
-		ready_projectile(to_fire, target, owner, i)
-		if(istype(to_fire, /obj/projectile/magic/seeker_orb/greater))
-			var/obj/projectile/magic/seeker_orb/greater/orb = to_fire
-			orb.volley = volley
-			volley += orb
-		to_fire.fire()
-	return TRUE
 
 /datum/action/cooldown/spell/projectile/arcyne_volley/proc/fire_stream(atom/target)
 	var/turf/last_turf = get_turf(target)
@@ -150,7 +136,7 @@
 	for(var/i in stats.Copy())
 		if(findtext(i, "Damage:") || findtext(i, "Arc Mode"))
 			stats -= i
-	stats += span_info("Firing mode (Shift+G): Cascade (4x20 stream) / Seeker (3x20 homing, marks) / Soulshot (80 piercing beam).")
+	stats += span_info("Firing mode (Shift+G): Cascade (4x20 stream) / Seeker (5x20 homing, marks) / Soulshot (80 piercing beam).")
 	return stats
 
 /obj/projectile/magic/greater_arcyne_bolt/flurry
@@ -163,23 +149,17 @@
 	impact_sounds = list('sound/combat/hits/bladed/genthrust (1).ogg', 'sound/combat/hits/bladed/genthrust (2).ogg')
 
 /obj/projectile/magic/seeker_orb/greater
-	damage = 15
+	damage = 20
 	flag = "piercing"
 	woundclass = BCLASS_PIERCE
 	speed = 5
 	hitsound = 'sound/combat/hits/bladed/genthrust (1).ogg'
 	impact_sounds = list('sound/combat/hits/bladed/genthrust (1).ogg', 'sound/combat/hits/bladed/genthrust (2).ogg')
-	var/list/volley
 
 /obj/projectile/magic/seeker_orb/greater/on_guard_deflect(mob/living/defender, silent = FALSE)
 	var/mob/living/caster = firer
-	var/list/flight = volley
 	. = ..()
-	if(!isliving(caster) || QDELETED(caster) || !flight)
+	if(QDELETED(src) || !isliving(caster) || QDELETED(caster))
 		return
-	for(var/obj/projectile/magic/seeker_orb/greater/orb in flight)
-		if(QDELETED(orb))
-			continue
-		orb.firer = defender
-		orb.original = caster
-		orb.set_homing_target(caster)
+	original = caster
+	set_homing_target(caster)
