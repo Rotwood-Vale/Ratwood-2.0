@@ -393,7 +393,7 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/spitfire,
 		/datum/action/cooldown/spell/fire_curtain,
-		/datum/action/cooldown/spell/create_campfire,
+		/datum/action/cooldown/spell/projectile/smoke_burst,
 	)
 
 /datum/magic_aspect/cryomancy/novice
@@ -413,7 +413,7 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/arc_bolt,
 		/datum/action/cooldown/spell/levinstroke,
-		/datum/action/cooldown/spell/light,
+		/datum/action/cooldown/spell/projectile/lightning_bolt,
 	)
 
 /datum/magic_aspect/geomancy/novice
