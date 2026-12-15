@@ -95,15 +95,15 @@
 		H = hat?.loc
 		if(!ishuman(H))
 			return
+	H.rebuild_obscured_flags()
+	var/previous_obscured = H.obscured_flags
 	set_stage(stage == length(states) ? 1 : stage + 1)
 	var/sound = states[stage].sound || C.adjust_sound
 	if(sound)
 		playsound(C, sound, 50, TRUE, -1)
 	C.update_icon()
 	C.update_slot_icon()
-	H.update_inv_head()
-	H.update_inv_wear_mask()
-	H.update_inv_neck()
+	H.refresh_obscured(previous_obscured)
 	H.update_fov_angles()
 
 //We force it closed to make sure we can't equip an opened item if one IS on the ground somehow.
