@@ -65,7 +65,7 @@
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/henry/retinue //Come on, KCD is Retainer: The Game. 
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	gloves = /obj/item/clothing/gloves/roguetown/angle
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath = 1, /obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,)
+	backpack_contents = list(/obj/item/storage/keyring/baron_manor/retainer = 1, /obj/item/flashlight/flare/torch/lantern = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath = 1, /obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,)
 	add_verb(H, list(/mob/proc/haltyell))
 	if(H.mind)
 		var/weapons = list("Polearm", "Poleaxe", "Bludgeon", "Grand Mace", "Sword & Shield", "Flail & Shield", "Greatsword")
