@@ -30530,7 +30530,6 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/sewer)
 "fxh" = (
-/obj/structure/table/vtable/v2,
 /obj/item/paper/scroll{
 	pixel_y = 7
 	},
@@ -30543,6 +30542,7 @@
 /obj/item/natural/feather{
 	pixel_y = 5
 	},
+/obj/structure/table/vtable,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "fxk" = (
@@ -37502,13 +37502,15 @@
 /turf/closed/wall/mineral/rogue/stone/moss,
 /area/rogue/outdoors/beach)
 "gKe" = (
+/obj/item/candle/gold/lit{
+	pixel_y = 13;
+	pixel_x = 7
+	},
+/obj/item/reagent_containers/glass/cup/golden/small{
+	pixel_y = 5;
+	pixel_x = 11
+	},
 /obj/structure/table/vtable/v2,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "gKf" = (
@@ -105698,17 +105700,17 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/his_vault)
 "sNe" = (
-/obj/structure/table/vtable,
-/obj/item/candle/gold/lit{
-	pixel_y = 13;
-	pixel_x = 7
-	},
-/obj/item/reagent_containers/glass/cup/golden/small{
-	pixel_y = 5;
-	pixel_x = 11
-	},
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
 /obj/structure/roguemachine/mail/l{
 	mailtag = "Lowtown Baron's Manor - Baron's Quarters"
+	},
+/obj/structure/closet/crate/chest/neu_iron{
+	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)

@@ -17915,7 +17915,6 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/rtfield/rockhill/above)
 "dAB" = (
-/obj/structure/table/vtable/v2,
 /obj/item/paper/scroll{
 	pixel_y = 7
 	},
@@ -17928,6 +17927,7 @@
 /obj/item/natural/feather{
 	pixel_y = 5
 	},
+/obj/structure/table/vtable,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "dAF" = (
@@ -51441,9 +51441,6 @@
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/wood,
 /area/rogue/outdoors/town/roofs/tavern)
-"kka" = (
-/turf/closed/void,
-/area/rogue/outdoors/rtfield/rockhill/above)
 "kkc" = (
 /obj/structure/closet/crate/chest/gold,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/money,
@@ -92992,13 +92989,15 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave)
 "sAG" = (
+/obj/item/candle/gold/lit{
+	pixel_y = 13;
+	pixel_x = 7
+	},
+/obj/item/reagent_containers/glass/cup/golden/small{
+	pixel_y = 5;
+	pixel_x = 11
+	},
 /obj/structure/table/vtable/v2,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
-/obj/item/storage/keyring,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "sAI" = (
@@ -105997,17 +105996,17 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/academy)
 "vil" = (
-/obj/structure/table/vtable,
-/obj/item/candle/gold/lit{
-	pixel_y = 13;
-	pixel_x = 7
-	},
-/obj/item/reagent_containers/glass/cup/golden/small{
-	pixel_y = 5;
-	pixel_x = 11
-	},
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
+/obj/item/storage/keyring,
 /obj/structure/roguemachine/mail/l{
 	mailtag = "Lowtown Baron's Manor - Baron's Quarters"
+	},
+/obj/structure/closet/crate/chest/neu_iron{
+	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
@@ -391897,8 +391896,8 @@ xlA
 xlA
 xlA
 xlA
-kka
-kka
+xlA
+xlA
 pAV
 qAN
 xUD
@@ -392329,8 +392328,8 @@ bpD
 bpD
 vRu
 vRu
-kka
-kka
+xlA
+xlA
 pAV
 pAV
 kxS
@@ -392761,9 +392760,9 @@ bpD
 vRu
 bpD
 vRu
-kka
-kka
-kka
+xlA
+xlA
+xlA
 pOX
 ayq
 deE
@@ -393193,9 +393192,9 @@ bpD
 bpD
 bpD
 vRu
-kka
-kka
-kka
+xlA
+xlA
+xlA
 pOX
 dWP
 gFG
@@ -393625,9 +393624,9 @@ bpD
 bpD
 bpD
 vRu
-kka
-kka
-kka
+xlA
+xlA
+xlA
 pOX
 ryI
 iZp
@@ -497733,10 +497732,10 @@ xlA
 xlA
 xlA
 xlA
-kka
 xlA
-kka
-kka
+xlA
+xlA
+xlA
 xlA
 xlA
 xlA
@@ -498163,12 +498162,12 @@ czk
 czk
 xlA
 xlA
-kka
-kka
-kka
 xlA
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
 xlA
 xlA
 xlA
@@ -498595,13 +498594,13 @@ czk
 czk
 xlA
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 xlA
 xlA
 xlA
@@ -499027,13 +499026,13 @@ vRu
 czk
 xlA
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 cvU
 jVw
 auq
@@ -499459,13 +499458,13 @@ vRu
 czk
 xlA
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 sNG
 hFY
 ryI
@@ -499891,13 +499890,13 @@ vRu
 vRu
 vRu
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 sNG
 vfU
 dzV
@@ -500323,13 +500322,13 @@ czk
 vRu
 vRu
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 sNG
 cSF
 rqD
@@ -500755,13 +500754,13 @@ czk
 czk
 sSS
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 sNG
 cSF
 ryI
@@ -501187,13 +501186,13 @@ czk
 czk
 czk
 xlA
-kka
-kka
-kka
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 gXy
 ekj
 hNC
@@ -502057,9 +502056,9 @@ xlA
 xlA
 xlA
 xlA
-kka
-kka
-kka
+xlA
+xlA
+xlA
 pAV
 jCh
 tFv
@@ -502489,9 +502488,9 @@ vRu
 vRu
 vRu
 czk
-kka
-kka
-kka
+xlA
+xlA
+xlA
 pAV
 pAV
 pAV
@@ -502921,10 +502920,10 @@ vRu
 vRu
 vRu
 vRu
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
 pOX
 hia
 sCf
@@ -503353,10 +503352,10 @@ czk
 czk
 vRu
 vRu
-kka
-kka
-kka
-kka
+xlA
+xlA
+xlA
+xlA
 pOX
 qGC
 giC
@@ -503785,9 +503784,9 @@ vRu
 czk
 czk
 vRu
-kka
-kka
-kka
+xlA
+xlA
+xlA
 xlA
 pOX
 iUm
