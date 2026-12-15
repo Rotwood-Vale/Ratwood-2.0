@@ -24,7 +24,7 @@
 		render_target = VAMPIRE_SIGHT_TARGET(plane)
 		return
 	if(render_target == VAMPIRE_SIGHT_TARGET(plane))
-		render_target = null
+		render_target = initial(render_target)
 
 /atom/movable/screen/plane_master/vampire_sight
 	name = "blood-sight plane master"
@@ -143,6 +143,10 @@
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
 
+/atom/movable/screen/plane_master/camera_static/Initialize(mapload)
+	. = ..()
+	filters += filter(type = "alpha", render_source = GAME_PLANE_FOV_SELF_RENDER_TARGET, flags = MASK_INVERSE)
+
 /atom/movable/screen/plane_master/indoor_mask
 	plane = INDOOR_PLANE
 	mouse_opacity = 0
@@ -176,6 +180,7 @@
 /atom/movable/screen/plane_master/game_world_above
 	name = "above game world plane master"
 	plane = GAME_PLANE_UPPER
+	render_target = GAME_PLANE_UPPER_RENDER_TARGET
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
 
@@ -239,6 +244,23 @@
 	render_target = FIELD_OF_VISION_BLOCKER_RENDER_TARGET
 	mouse_opacity = 0
 	appearance_flags = PLANE_MASTER
+
+/// The part of the viewer's own mob that the fov blocker cuts off the mob plane, drawn back over the game planes.
+/atom/movable/screen/plane_master/game_world_fov_self
+	name = "game world fov self plane master"
+	plane = GAME_PLANE_FOV_SELF
+	render_target = GAME_PLANE_FOV_SELF_RENDER_TARGET
+	mouse_opacity = 0
+	appearance_flags = PLANE_MASTER
+	blend_mode = BLEND_OVERLAY
+
+/atom/movable/screen/plane_master/game_world_fov_self/backdrop(mob/mymob)
+	clear_filters()
+	if(istype(mymob) && mymob.eye_blurry)
+		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
+	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET)
+	// This plane is drawn above the upper game plane, so whatever is there has to cover it by hand.
+	filters += filter(type = "alpha", render_source = GAME_PLANE_UPPER_RENDER_TARGET, flags = MASK_INVERSE)
 
 /atom/movable/screen/plane_master/o_light_visual
 	name = "overlight light visual plane master"

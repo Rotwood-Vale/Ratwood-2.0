@@ -26454,22 +26454,6 @@
 	},
 /turf/open/water/swamp/deep,
 /area/rogue/outdoors/mountains/decap)
-"eMH" = (
-/obj/item/clothing/cloak/lordcloak,
-/obj/item/clothing/shoes/roguetown/boots/nobleboot,
-/obj/item/clothing/suit/roguetown/shirt/tunic/noblecoat,
-/obj/item/clothing/suit/roguetown/shirt/tunic/purple,
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal,
-/obj/item/storage/backpack/rogue/satchel,
-/obj/item/rogueweapon/mace/parasol/noble,
-/obj/item/clothing/suit/roguetown/armor/leather/newkeep/duke,
-/obj/structure/closet/crate/roguecloset/dark{
-	pixel_x = -2;
-	keylock = 1;
-	locked = "royal"
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/town/manor)
 "eMK" = (
 /obj/structure/rack/rogue,
 /obj/item/bedroll,
@@ -29807,6 +29791,22 @@
 "fpx" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town)
+"fpB" = (
+/obj/item/clothing/cloak/lordcloak,
+/obj/item/clothing/shoes/roguetown/boots/nobleboot,
+/obj/item/clothing/suit/roguetown/shirt/tunic/noblecoat,
+/obj/item/clothing/suit/roguetown/shirt/tunic/purple,
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal,
+/obj/item/storage/backpack/rogue/satchel,
+/obj/item/rogueweapon/mace/parasol/noble,
+/obj/item/clothing/suit/roguetown/armor/leather/newkeep/duke,
+/obj/structure/closet/crate/roguecloset/dark{
+	pixel_x = -2;
+	keylock = 1;
+	locked = "royal"
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/town/manor)
 "fpE" = (
 /obj/structure/flora/newleaf,
 /obj/structure/flora/newleaf,
@@ -63875,11 +63875,6 @@
 /obj/structure/fluff/walldeco/chains,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/cave/mazedungeon)
-"lwc" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/portal_pair_case,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/town/magician)
 "lwe" = (
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/cobble,
@@ -129818,6 +129813,11 @@
 /obj/structure/flora/rogueshroom,
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/indoors/cave)
+"wYX" = (
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/item/portal_pair_case,
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/magician)
 "wYZ" = (
 /obj/effect/decal/cobbleedge{
 	dir = 8;
@@ -574501,7 +574501,7 @@ ddG
 cMU
 aST
 aST
-lwc
+wYX
 ohP
 olG
 lQS
@@ -579411,7 +579411,7 @@ liT
 nhx
 mnz
 xgg
-eMH
+fpB
 vxe
 dDA
 lXn
