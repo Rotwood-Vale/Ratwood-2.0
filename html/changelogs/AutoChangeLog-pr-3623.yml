@@ -1,0 +1,4 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - qol: "Adds in sack dumping for fertilizing crops. Just fill a sack with compost or ash and it will draw from the sack."

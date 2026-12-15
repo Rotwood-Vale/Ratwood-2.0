@@ -1,0 +1,4 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - bugfix: "Adds Mage dexterity to the Old Magick witch, as intended for all fully fledged major casters."

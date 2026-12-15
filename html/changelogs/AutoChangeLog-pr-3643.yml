@@ -1,0 +1,12 @@
+author: "Witch Lilly"
+delete-after: True
+changes:
+  - rscadd: "Adds 131 new cooking recipes"
+  - rscadd: "Adds 62 new drinks, please review PR for more details"
+  - rscadd: "Adds the smoker from Azure Peak"
+  - rscadd: "Adds 16 new crops, with seeds and spores sold by the merchant. They have stockpile slots and are affected by blockades."
+  - rscadd: "Boars and hogs now drop can now provide rib racks when butchered, and swordfish can be caught."
+  - qol: "You can cook four foods at a time in a frypan"
+  - qol: "Adds the bakers trough from AP, lets you make 20 dough from one fill"
+  - qol: "Washing rice speed now scales with your cooking skill"
+  - rscdel: "Replaced the plum, tangerine and chocolate biscuits with scones. Add sugar to a butter dough piece"

@@ -1,0 +1,6 @@
+author: "Kaolin1234"
+delete-after: True
+changes:
+  - bugfix: "Harmless floor decorations no longer prevent silk-bed weaving or bedroll deployment."
+  - rscadd: "Silk beds can be woven and upgraded on supported tree branches. Losing the final support collapses the bed and releases its sleeper."
+  - balance: "Completing only the thin-web pass halves Weave Web's cooldown, giving a 15-second base cooldown. Dense weaving keeps its normal cooldown."

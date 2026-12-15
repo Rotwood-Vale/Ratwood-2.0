@@ -1,0 +1,5 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - rscadd: "Gives Dendorite acolytes and adventurer missionaries journeyman druidic trickery."
+  - balance: "Gives druids expert druidic trickery."

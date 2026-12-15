@@ -1,0 +1,7 @@
+author: "mushy"
+delete-after: True
+changes:
+  - rscadd: "Mage dexterity will now tell you which items are compatible and incompatible."
+  - rscadd: "New minor school: Armigery"
+  - balance: "Mage dexterity has been made more forgiving."
+  - balance: "Ferramancy now makes you immune to mage dexterity."

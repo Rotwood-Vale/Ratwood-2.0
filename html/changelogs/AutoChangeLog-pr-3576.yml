@@ -1,0 +1,4 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - rscadd: "Added Swap Lying Direction in IC tab; allows to change lying direction."

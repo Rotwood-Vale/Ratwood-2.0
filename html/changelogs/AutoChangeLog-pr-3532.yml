@@ -1,0 +1,4 @@
+author: "wikimody"
+delete-after: True
+changes:
+  - rscdel: "Stumbling on stairs can no longer cause falling a zlevel when going down"

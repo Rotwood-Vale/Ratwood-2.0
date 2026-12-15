@@ -1,0 +1,5 @@
+author: "AlucardHellsingChapel"
+delete-after: True
+changes:
+  - rscadd: "Added new skincrafting recipes for all of the ponygear set"
+  - rscadd: "Added an option to buy it through the bathmaster's brassface"
