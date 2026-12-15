@@ -9,7 +9,7 @@
 			turfs += T
 	return turfs
 
-/proc/kinesis_shove(mob/living/caster, mob/living/target, push_dir, push_dist, slam = TRUE)
+/proc/kinesis_shove(mob/living/caster, mob/living/target, push_dir, push_dist)
 	if(!isliving(target) || !push_dir || push_dist <= 0)
 		return
 	if(target.anchored || target.move_resist == INFINITY || MOVE_FORCE_STRONG < target.move_resist * MOVE_FORCE_THROW_RATIO)
@@ -23,21 +23,14 @@
 			blocked = TRUE
 			break
 		current = next
-	if(!slam)
-		blocked = FALSE
 	if(current == start)
 		if(blocked)
 			kinesis_wall_slam(caster, target)
 		return
-	if(target.throwing)
-		target.throwing.finalize(FALSE)
-	if(target.force_moving)
-		qdel(target.force_moving)
-	var/datum/callback/on_step = blocked ? CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(kinesis_shove_step), caster, target, current) : null
-	target.set_glide_size(DELAY_TO_GLIDE_SIZE(SSfastprocess.wait))
-	new /datum/forced_movement(target, current, 0.5, FALSE, on_step)
+	var/datum/callback/on_land = blocked ? CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(kinesis_shove_land), caster, target, current) : null
+	target.safe_throw_at(current, get_dist(start, current), 4, caster, callback = on_land, force = MOVE_FORCE_STRONG)
 
-/proc/kinesis_shove_step(mob/living/caster, mob/living/target, turf/dest)
+/proc/kinesis_shove_land(mob/living/caster, mob/living/target, turf/dest)
 	if(QDELETED(target) || get_turf(target) != dest)
 		return
 	kinesis_wall_slam(caster, target)
