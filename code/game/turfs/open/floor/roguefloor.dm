@@ -1564,6 +1564,12 @@
 	icon_state = "masonicsingleinvert"
 /turf/open/floor/rogue/tile/masonic/spiral
 	icon_state = "masonicspiral"
+/turf/open/floor/rogue/tile/masonic/moondark
+	icon_state = "moontile_dark"
+/turf/open/floor/rogue/tile/masonic/moonbw
+	icon_state = "moontile_bw"
+/turf/open/floor/rogue/tile/masonic/suntile
+	icon_state = "suntile"
 
 /turf/open/floor/rogue/tile/bath
 	name = "bath tiles"

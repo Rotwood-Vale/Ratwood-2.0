@@ -1581,3 +1581,242 @@
 	reqs = list(/obj/item/natural/cloth = 2)
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/structure/smooth_table
+	name = "wooden table (joining)"
+	result = /obj/structure/table/wood/smooth
+	reqs = list(/obj/item/grown/log/tree/stick = 2,
+				/obj/item/natural/wood/plank = 1)
+	verbage_simple = "build"
+	verbage = "builds"
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/wooden_barrier
+	name = "wooden barrier"
+	result = /obj/structure/bars/wood
+	reqs = list(/obj/item/grown/log/tree/stick = 2,
+				/obj/item/natural/wood/plank = 1)
+	verbage_simple = "build"
+	verbage = "builds"
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain
+	name = "fancy curtain (blue)"
+	result = /obj/structure/curtain/fancy
+	reqs = list(/obj/item/grown/log/tree/stick = 1,
+				/obj/item/natural/cloth = 2)
+	tools = list(/obj/item/needle)
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 2
+	ignoredensity = TRUE
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/cyan
+	name = "fancy curtain (cyan)"
+	result = /obj/structure/curtain/fancy/cyan
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/brown
+	name = "fancy curtain (brown)"
+	result = /obj/structure/curtain/fancy/brown
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/green
+	name = "fancy curtain (green)"
+	result = /obj/structure/curtain/fancy/green
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/purple
+	name = "fancy curtain (purple)"
+	result = /obj/structure/curtain/fancy/purple
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/red
+	name = "fancy curtain (red)"
+	result = /obj/structure/curtain/fancy/red
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/noc
+	name = "fancy curtain (navy)"
+	result = /obj/structure/curtain/fancy/noc
+
+/datum/crafting_recipe/roguetown/structure/wickertrunk
+	name = "wicker trunk"
+	result = /obj/structure/closet/crate/chest/wickertrunk
+	reqs = list(/obj/item/grown/log/tree/stick = 1,
+				/obj/item/natural/fibers = 2)
+	verbage_simple = "weave"
+	verbage = "weaves"
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/wickertrunk/blue
+	name = "wicker trunk (blue throw)"
+	result = /obj/structure/closet/crate/chest/wickertrunk/blue
+	reqs = list(/obj/item/grown/log/tree/stick = 1,
+				/obj/item/natural/fibers = 2,
+				/obj/item/natural/cloth = 1)
+
+/datum/crafting_recipe/roguetown/structure/wickertrunk/red
+	name = "wicker trunk (red throw)"
+	result = /obj/structure/closet/crate/chest/wickertrunk/red
+	reqs = list(/obj/item/grown/log/tree/stick = 1,
+				/obj/item/natural/fibers = 2,
+				/obj/item/natural/cloth = 1)
+
+/datum/crafting_recipe/roguetown/structure/shippingcrate
+	name = "shipping crate"
+	result = /obj/structure/closet/crate/chest/shippingcrate
+	reqs = list(/obj/item/grown/log/tree/stick = 3)
+	tools = list(/obj/item/rogueweapon/hammer)
+	verbage_simple = "build"
+	verbage = "builds"
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/navy_carpet
+	name = "carpet (navy)"
+	result = /obj/structure/carpet/navy
+	reqs = list(/obj/item/natural/silk = 2)
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/moon_rug
+	name = "moon rug"
+	result = /obj/structure/fluff/floor_mat/moon
+	reqs = list(/obj/item/natural/cloth = 3)
+	tools = list(/obj/item/needle)
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/structure/fiber_mat
+	name = "fiber mat (round)"
+	result = /obj/structure/fluff/floor_mat
+	reqs = list(/obj/item/natural/fibers = 2)
+	tools = list(/obj/item/needle)
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/fiber_mat/square
+	name = "fiber mat (square)"
+	result = /obj/structure/fluff/floor_mat/square
+
+/datum/crafting_recipe/roguetown/structure/clutter_books
+	name = "clutter (books)"
+	result = /obj/structure/fluff/clutter/books
+	reqs = list(/obj/item/natural/fibers = 2,
+				/obj/item/natural/hide/cured = 1)
+	craftdiff = 0
+	ignoredensity = TRUE // Meant to sit on tables.
+
+/datum/crafting_recipe/roguetown/structure/clutter_teapot
+	name = "clutter (teapot)"
+	result = /obj/structure/fluff/clutter/teapot
+	reqs = list(/obj/item/natural/stone = 2)
+	craftdiff = 0
+	ignoredensity = TRUE // Meant to sit on tables.
+
+/datum/crafting_recipe/roguetown/structure/potted_shrub
+	name = "potted shrub (red)"
+	result = /obj/structure/fluff/clutter/shrub
+	reqs = list(/obj/item/natural/stone = 2,
+				/obj/item/natural/dirtclod = 1)
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/potted_shrub/tundra
+	name = "potted shrub (tundra)"
+	result = /obj/structure/fluff/clutter/shrub/tundra
+
+/datum/crafting_recipe/roguetown/structure/fancytablenavy
+	name = "fancy wooden table(navy)"
+	result = /obj/structure/table/wood/fancy/navy
+	reqs = list(/obj/item/natural/wood/plank = 1, /obj/item/natural/silk = 1)
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 4
+
+/datum/crafting_recipe/roguetown/structure/round_table
+	name = "round wooden table"
+	result = /obj/structure/table/wood/round
+	reqs = list(/obj/item/grown/log/tree/stick = 2,
+				/obj/item/natural/wood/plank = 1)
+	verbage_simple = "build"
+	verbage = "builds"
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/draped_table
+	name = "draped table (brown)"
+	result = /obj/structure/table/wood/cloth
+	reqs = list(/obj/item/grown/log/tree/stick = 2,
+				/obj/item/natural/wood/plank = 1,
+				/obj/item/natural/cloth = 2)
+	verbage_simple = "build"
+	verbage = "builds"
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 0
+
+/datum/crafting_recipe/roguetown/structure/draped_table/beige
+	name = "draped table (beige)"
+	result = /obj/structure/table/wood/cloth/beige
+
+/datum/crafting_recipe/roguetown/structure/draped_table/red
+	name = "draped table (red)"
+	result = /obj/structure/table/wood/cloth/red
+
+/datum/crafting_recipe/roguetown/structure/draped_table/blue
+	name = "draped table (blue)"
+	result = /obj/structure/table/wood/cloth/blue
+
+/datum/crafting_recipe/roguetown/structure/draped_table/green
+	name = "draped table (green)"
+	result = /obj/structure/table/wood/cloth/green
+
+/datum/crafting_recipe/roguetown/structure/draped_table/purple
+	name = "draped table (purple)"
+	result = /obj/structure/table/wood/cloth/purple
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old
+	name = "old curtain (brown)"
+	result = /obj/structure/curtain/fancy/old
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old/beige
+	name = "old curtain (beige)"
+	result = /obj/structure/curtain/fancy/old/beige
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old/red
+	name = "old curtain (red)"
+	result = /obj/structure/curtain/fancy/old/red
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old/blue
+	name = "old curtain (blue)"
+	result = /obj/structure/curtain/fancy/old/blue
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old/green
+	name = "old curtain (green)"
+	result = /obj/structure/curtain/fancy/old/green
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/old/purple
+	name = "old curtain (purple)"
+	result = /obj/structure/curtain/fancy/old/purple
+
+/datum/crafting_recipe/roguetown/structure/fancy_curtain/sun
+	name = "sun curtain"
+	result = /obj/structure/curtain/fancy/sun
+
+/datum/crafting_recipe/roguetown/structure/moon_rug/sun
+	name = "sun rug"
+	result = /obj/structure/fluff/floor_mat/sun
+
+/datum/crafting_recipe/roguetown/structure/clutter_sewing
+	name = "clutter (sewing kit)"
+	result = /obj/structure/fluff/clutter/sewing
+	reqs = list(/obj/item/natural/fibers = 1,
+				/obj/item/natural/cloth = 2)
+	craftdiff = 0
+	ignoredensity = TRUE // Meant to sit on tables.
+
+/datum/crafting_recipe/roguetown/structure/tablecloth
+	name = "tablecloth (moon)"
+	result = /obj/structure/fluff/clutter/tablecloth
+	reqs = list(/obj/item/natural/cloth = 2)
+	craftdiff = 0
+	ignoredensity = TRUE // Meant to sit on tables.
+
+/datum/crafting_recipe/roguetown/structure/tablecloth/sun
+	name = "tablecloth (sun)"
+	result = /obj/structure/fluff/clutter/tablecloth/sun

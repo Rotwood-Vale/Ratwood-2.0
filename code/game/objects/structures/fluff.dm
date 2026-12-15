@@ -39,6 +39,80 @@
 /obj/structure/fluff/pillow/black
 	color = CLOTHING_BLACK
 
+/// Small decorative odds and ends that can be pushed around.
+/obj/structure/fluff/clutter
+	name = "clutter"
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "clutter_books"
+	anchored = FALSE
+
+/obj/structure/fluff/clutter/books
+	name = "stack of books and inkpot"
+	desc = "A few stacks of books with a pot of ink and a quill waiting for inspiration."
+	icon_state = "clutter_books"
+
+/obj/structure/fluff/clutter/teapot
+	name = "teapot and cups"
+	desc = "A teapot and accompanying cups on a mat."
+	icon_state = "clutter_teapot"
+
+/obj/structure/fluff/clutter/sewing
+	name = "sewing kit"
+	desc = "A handful of fiber and cloth."
+	icon_state = "clutter_sewing"
+
+/obj/structure/fluff/clutter/tablecloth
+	name = "moon tablecloth"
+	desc = "A decorative tablecloth depicting the moon."
+	icon_state = "tablecloth_moon"
+
+/obj/structure/fluff/clutter/tablecloth/sun
+	name = "sun tablecloth"
+	desc = "A decorative tablecloth depicting the sun."
+	icon_state = "tablecloth_sun"
+
+/obj/structure/fluff/clutter/shrub
+	name = "potted shrub"
+	desc = "A stone pot with a red autumnal shrub therein."
+	icon_state = "pottedshrub_red"
+	density = TRUE
+
+/obj/structure/fluff/clutter/shrub/tundra
+	desc = "A stone pot with a cold tundra shrub therein."
+	icon_state = "pottedshrub_tundra"
+
+/// Decorative rugs and mats that lie flat on the floor.
+/obj/structure/fluff/floor_mat
+	name = "round fiber mat"
+	desc = "A rustic mat woven from fiber."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "fibermat_round"
+	plane = FLOOR_PLANE
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/floor_mat/square
+	name = "square fiber mat"
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "fibermat"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/moon
+	name = "moon rug"
+	desc = "A decorative rug depicting the phases of the moon."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "moonrug"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/sun
+	name = "sun rug"
+	desc = "A decorative rug depicting the sun."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "sunrug"
+	pixel_x = -16
+	pixel_y = -16
+
 /obj/structure/fluff/drake_statue //Ash drake status spawn on either side of the necropolis gate in lavaland.
 	name = "drake statue"
 	desc = "Possibly the only time you'll ever see its likeness up close and live to tell the tale."
@@ -375,6 +449,17 @@
 
 /obj/structure/bars/chainlink
 	icon_state = "chainlink"
+
+/obj/structure/bars/wood
+	name = "wooden barrier"
+	desc = "A decorative wooden barrier made to keep things in or out."
+	icon_state = "wooden_barrier"
+	max_integrity = 300
+	damage_deflection = 0
+	integrity_failure = 0 // No broken sprite, so it is simply destroyed.
+	resistance_flags = FLAMMABLE
+	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
+	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 
 /obj/structure/bars/steel
 	name = "steel bars"
@@ -1726,6 +1811,18 @@
 	name = "lit noc statue"
 	desc = "In the cold light of the statue's staff you can see a brief glimpse into the truth of this world, the mad and uncontrolled change of the last thousand years, of how little hope remains. And as you look away, you forget."
 	icon_state = "noc_guard"
+
+/obj/structure/fluff/statue/noc/reclining
+	name = "reclining noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/tallandwide.dmi'
+	icon_state = "noc_reclining"
+
+/obj/structure/fluff/statue/noc/standing
+	name = "standing noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/statues/statue_noc_standing.dmi'
+	icon_state = "noc_standing"
 
 /obj/structure/fluff/statue/eora
 	name = "eora statue"

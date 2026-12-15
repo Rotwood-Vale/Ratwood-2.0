@@ -36,7 +36,7 @@
 /obj/structure/bookcase/random/Initialize(mapload)
 	. = ..()
 	if(category)
-		name = "bookcase ([category])"
+		name = "[name] ([category])"
 	if(book_count && isnum(book_count))
 		book_count += pick(-5,-5,-5,-5,-5,-4,-4,-4,-4,-3,-3,-3,-2,-2,-1,-1,0,)
 		SSlibrarian.pending_random_books += CALLBACK(src, PROC_REF(stock_books))
@@ -104,6 +104,21 @@
 /obj/structure/bookcase/random/reference
 	category = "Reference"
 	var/ref_book_prob = 20
+
+/obj/structure/bookcase/random/fancy
+	name = "fancy bookcase"
+	icon = 'icons/roguetown/misc/fancybookshelf.dmi'
+	icon_state = "fancybookcase"
+	empty_icon_state = "fancybookcase"
+
+/obj/structure/bookcase/random/fancy/fiction
+	category = "Fiction"
+/obj/structure/bookcase/random/fancy/nonfiction
+	category = "Non-fiction"
+/obj/structure/bookcase/random/fancy/religion
+	category = "Religion"
+/obj/structure/bookcase/random/fancy/adult
+	category = "Adult"
 
 /// Bookcase filled only with a random selection of archived player books. These do not count as placed, so the same books can still turn up in other bookcases.
 /obj/structure/bookcase/player_archive

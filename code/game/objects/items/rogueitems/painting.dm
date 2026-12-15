@@ -87,3 +87,42 @@
 	desc = "A painting of a candelabra and human skull on a covered table, it is a modestly grim yet tasteful piece of art. Memento mori."
 	icon_state = "skullpainting_deployed"
 	stolen_painting = /obj/item/rogue/painting/skullzhg
+
+/obj/item/rogue/painting/moon
+	icon_state = "moonpainting"
+	name = "moonlit coast painting"
+	desc = "A painting of a moonlit nite on the broken coast."
+	sellprice = 40
+	deployed_structure = /obj/structure/fluff/walldeco/painting/moon
+
+/obj/structure/fluff/walldeco/painting/moon
+	name = "moonlit coast painting"
+	desc = "A painting of a moonlit nite on the broken coast."
+	icon_state = "moonpainting_deployed"
+	stolen_painting = /obj/item/rogue/painting/moon
+
+/obj/item/rogue/painting/flower
+	icon_state = "flowerpainting"
+	name = "flower vase painting"
+	desc = "A painting of a lantern-lit vase of flowers."
+	sellprice = 40
+	deployed_structure = /obj/structure/fluff/walldeco/painting/flower
+
+/obj/structure/fluff/walldeco/painting/flower
+	name = "flower vase painting"
+	desc = "A painting of a lantern-lit vase of flowers."
+	icon_state = "flowerpainting_deployed"
+	stolen_painting = /obj/item/rogue/painting/flower
+
+/obj/item/rogue/painting/dawn
+	icon_state = "dawnpainting"
+	name = "radiant dawn painting"
+	desc = "A painting of Astrata's radiant dawn."
+	sellprice = 40
+	deployed_structure = /obj/structure/fluff/walldeco/painting/dawn
+
+/obj/structure/fluff/walldeco/painting/dawn
+	name = "radiant dawn painting"
+	desc = "A painting of Astrata's radiant dawn."
+	icon_state = "dawnpainting_deployed"
+	stolen_painting = /obj/item/rogue/painting/dawn
