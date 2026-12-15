@@ -70,7 +70,6 @@
 		H.real_name = "[H.real_name] the Wise"
 		H.name = "[H.name] the Wise"
 		H.facial_hairstyle = "Knowledge"
-		H.update_hair()
 		H.age = AGE_OLD
 		return
 	if(prob(20))

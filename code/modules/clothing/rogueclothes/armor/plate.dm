@@ -39,6 +39,16 @@
 	max_integrity = ARMOR_INT_CHEST_PLATE_IRON
 	smeltresult = /obj/item/ingot/iron
 
+/obj/item/clothing/suit/roguetown/armor/plate/iron/bikini
+	name = "iron half-plate corslet"
+	desc = "A high breastplate and hip armor of iron. It allows flexibility and great protection, save for the stomach."
+	body_parts_covered = CHEST|GROIN
+	icon_state = "ihalfplatekini"
+	item_state = "ihalfplatekini"
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_IRON
+	armor_class = ARMOR_CLASS_MEDIUM // This is a cuirass' durability
+	smelt_bar_num = 2
+
 /obj/item/clothing/suit/roguetown/armor/plate/ancient
 	name = "ancient half-plate"
 	desc = "Polished gilbranze layers, magewelded into plate armor. Let none impede the march of ambition, and let Her champions bring the unenlightened masses to kneel."
@@ -244,6 +254,16 @@
 	smeltresult = /obj/item/ingot/iron
 	max_integrity = ARMOR_INT_CHEST_PLATE_IRON
 
+/obj/item/clothing/suit/roguetown/armor/plate/full/iron/bikini
+	name = "iron full-plate corset"
+	desc = "Breastplate, pauldrons, couters, cuisses.. did you forget something?"
+	icon_state = "iplatekini"
+	body_parts_covered = CHEST|GROIN|LEGS|ARMS
+	equip_delay_self = 8 SECONDS
+	unequip_delay_self = 8 SECONDS
+	equip_delay_other = 3 SECONDS
+	smelt_bar_num = 3
+
 /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa
 	name = "samsibsa scaleplate"
 	desc = "A heavy set of armour worn by the kouken of distant Kazengun. As opposed to the plate armour utilized by most of Psydonia and the West, samsiba-cheolpan is made of thirty-four rows of composite scales, each an ultra-thin sheet of blacksteel gilded over steel. </br> It is an extremely common practice to engrave characters onto individual plates - such as LUCK, HONOR, or HEAVEN."
@@ -279,7 +299,7 @@
 /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -420,7 +440,7 @@
 /obj/item/clothing/suit/roguetown/armor/plate/otavan/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -617,6 +637,15 @@
 	equip_delay_self = 4 SECONDS
 	armor_class = ARMOR_CLASS_MEDIUM
 	smelt_bar_num = 2
+
+/obj/item/clothing/suit/roguetown/armor/plate/scale/iron
+	name = "lamellar"
+	desc = "A coat of small iron plates, segmented together in a manner not unlike chainmail. This curious combination \
+	provides the best of both worlds; protection on par with more rigid sets of plate armor, but without all the weight."
+	icon_state = "ilamellar"
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_IRON
+	smeltresult = /obj/item/ingot/iron
+	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/plate/scale/steppe
 	name = "steel heavy lamellar"
@@ -832,7 +861,7 @@
 /obj/item/clothing/suit/roguetown/armor/plate/citywatch/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -885,3 +914,26 @@
 	drop_sound = 'sound/foley/dropsound/scrap_drop.ogg'
 	pickup_sound = 'sound/foley/equip/scrap_equip.ogg'
 	equip_sound = 'sound/foley/equip/scrap_equip.ogg'
+
+/obj/item/clothing/suit/roguetown/armor/plate/silver
+	slot_flags = ITEM_SLOT_ARMOR
+	name = "templar's half-plate"
+	desc = "Noc's holy silver, one fifth. Steel, three fifths. Chosen Material, one fifth. The armor of the Templar, protector and \
+	warrior of the Ten's Faithful."
+	body_parts_covered = COVERAGE_TORSO
+	icon_state = "silverhalfplate"
+	item_state = "silverhalfplate"
+	armor = ARMOR_PLATE
+	max_integrity = ARMOR_INT_CHEST_PLATE_STEEL
+	allowed_sex = list(MALE, FEMALE)
+	anvilrepair = /datum/skill/craft/armorsmithing
+	smeltresult = /obj/item/ingot/steel
+	smelt_bar_num = 3
+
+/obj/item/clothing/suit/roguetown/armor/plate/half/fluted/holysee
+	name = "holy see cuirass"
+	desc = "A blessed steel cuirass, fitted with tassets for additional coverage. Noc's holy silver, and Astratan gold are woven into the fluting. \
+			When the world was ending, and hunger of the nite ravenous, Templars one and all remember the radiance of the blessed metals, \
+			and the warmth of home. Then and forever, the Ten have not forgotten their faithful."
+	icon_state = "seecuirass"
+	item_state = "seecuirass"
