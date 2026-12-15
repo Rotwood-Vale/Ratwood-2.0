@@ -1735,6 +1735,14 @@
 /turf/open/floor/rogue/carpet/lord/right
 	icon_state = "carpet_r"
 
+/turf/open/floor/rogue/carpet/lord/corner
+	icon = 'icons/turf/lordcarpet_corners.dmi'
+	icon_state = "carpet_corner"
+
+/turf/open/floor/rogue/carpet/lord/corner_inner
+	icon = 'icons/turf/lordcarpet_corners.dmi'
+	icon_state = "carpet_cornerin"
+
 /turf/open/floor/rogue/shroud
 	name = "treetop"
 	icon_state = "treetop1"
