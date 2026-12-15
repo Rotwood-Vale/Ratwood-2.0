@@ -29444,14 +29444,6 @@
 /obj/structure/fluff/statue/gargoyle,
 /turf/closed/wall/mineral/rogue/stone/moss,
 /area/rogue/under/dungeon/oldgoblincamp)
-"fOg" = (
-/obj/structure/table/wood/fancy/navy,
-/obj/item/candle/incense/lit{
-	pixel_x = -4;
-	pixel_y = 16
-	},
-/turf/open/floor/rogue/churchmarble,
-/area/rogue/indoors/town/manor/rockhill)
 "fOj" = (
 /obj/structure/closet/crate/chest/old_crate,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
@@ -30632,6 +30624,14 @@
 "fZb" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/church)
+"fZd" = (
+/obj/structure/table/wood/fancy/navy,
+/obj/item/candle/incense/lit{
+	pixel_x = -4;
+	pixel_y = 16
+	},
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/town/manor/rockhill)
 "fZe" = (
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/open/floor/rogue/dirt,
@@ -36275,7 +36275,8 @@
 /area/rogue/indoors/town/dwarfin/rockhill)
 "hhw" = (
 /obj/structure/fluff/clutter/shrub{
-	pixel_x = 16
+	pixel_x = 16;
+	density = 0
 	},
 /turf/open/floor/rogue/tile/masonic{
 	dir = 4
@@ -59172,7 +59173,8 @@
 /area/rogue/indoors/town/manor/rockhill)
 "lMg" = (
 /obj/structure/fluff/clutter/shrub{
-	pixel_x = -16
+	pixel_x = -16;
+	density = 0
 	},
 /turf/open/floor/rogue/tile/masonic{
 	dir = 8
@@ -60126,6 +60128,12 @@
 	},
 /turf/open/floor/rogue/greenstone,
 /area/rogue/indoors/town/magician/rockhill)
+"lWi" = (
+/obj/structure/chair/wood/rogue/chair4{
+	dir = 4
+	},
+/turf/closed/mineral/rogue,
+/area/rogue/under/cave)
 "lWk" = (
 /obj/effect/decal/cobbleedge{
 	dir = 1;
@@ -82367,6 +82375,10 @@
 /obj/structure/ritualcircle/abyssor,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cavewet)
+"qsm" = (
+/obj/structure/fluff/clutter/shrub,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/manor/rockhill)
 "qsr" = (
 /turf/open/floor/carpet/stellar,
 /area/rogue/indoors/town/physician)
@@ -106033,6 +106045,15 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/magician/rockhill)
+"viW" = (
+/obj/structure/fluff/walldeco/church/line{
+	dir = 1
+	},
+/obj/structure/chair/wood/rogue/chair4{
+	dir = 4
+	},
+/turf/open/floor/rogue/churchrough,
+/area/rogue/indoors/town/magician/rockhill)
 "viY" = (
 /obj/structure/fluff/wallclock,
 /turf/open/floor/carpet/inn,
@@ -111183,10 +111204,6 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/town/basement)
-"wlt" = (
-/obj/structure/fluff/clutter/shrub,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/manor/rockhill)
 "wlF" = (
 /obj/item/roguekey{
 	desc = "this key opens the guard's doors in the old goblin encampment";
@@ -395243,7 +395260,7 @@ gPy
 gPy
 ibP
 aRw
-gFS
+viW
 phI
 ibP
 jeJ
@@ -518773,7 +518790,7 @@ xZt
 wtF
 mcz
 jRC
-wlt
+qsm
 wtF
 nBW
 nBW
@@ -522229,7 +522246,7 @@ uib
 fFW
 vaA
 pjX
-fOg
+fZd
 xSU
 iur
 eWM
@@ -525685,7 +525702,7 @@ xZt
 wtF
 pkR
 jRC
-wlt
+qsm
 wtF
 rTK
 bzD
@@ -529134,7 +529151,7 @@ euP
 euP
 euP
 vRu
-vRu
+lWi
 vRu
 vRu
 sHm
