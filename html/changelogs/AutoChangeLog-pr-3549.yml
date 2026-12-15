@@ -1,0 +1,6 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - rscadd: "Added new weapon intents for the lightweight stabbing daggers"
+  - balance: "Updated the rondel, stiletto, and misericorde daggers to have the aforementioned new dagger intents."
+  - bugfix: "fixed an issue with prose regarding the Kukri knife's item description."

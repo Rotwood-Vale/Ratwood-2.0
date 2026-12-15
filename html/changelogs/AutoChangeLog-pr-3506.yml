@@ -1,0 +1,4 @@
+author: "Arturlang"
+delete-after: True
+changes:
+  - rscadd: "male dolls use male elf sprites"

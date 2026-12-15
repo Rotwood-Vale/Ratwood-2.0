@@ -1,0 +1,5 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - balance: "Balanced out beespider and mirespider forms. Beespider no longer has DE and slightly less wrestling. Mirespider is now a dedicated and better rogue form with DE and some missing traits added."
+  - rscadd: "Beespider and mirespider forms now have the same web spinning abilities arachnids get."

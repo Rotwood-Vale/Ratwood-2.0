@@ -1,0 +1,4 @@
+author: "awwlie"
+delete-after: True
+changes:
+  - bugfix: "dying in a ravoxian arena no longer leads to years of invisibility."

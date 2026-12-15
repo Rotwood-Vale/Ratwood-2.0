@@ -1,0 +1,7 @@
+author: "WitchLilly"
+delete-after: True
+changes:
+  - rscadd: "Added the Weak Heart vice (+2 Q-Points). Your stamina recovers slower unless you rest, and exertion brings on chest pain and fainting spells. Stress makes the symptoms come sooner."
+  - rscadd: "Characters with a Weak Heart suffer a heart attack from exhaustion at 20 stress instead of 30."
+  - rscadd: "Characters close to a heart attack now look visibly unwell on examine. Physicians with Medicine skill can spot a Weak Heart's labored breathing earlier, up close."
+  - bugfix: "Heart attacks can now happen more than once per life. Previously, after a character's first heart attack, later ones (including the Curse of Zizo) silently failed."

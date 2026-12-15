@@ -1,0 +1,5 @@
+author: "WitchLilly"
+delete-after: True
+changes:
+  - rscadd: "Various furniture pieces from Vanderlin, please review the PR for more details"
+  - map: "Adds some of the aforementioned new items to rock hill"

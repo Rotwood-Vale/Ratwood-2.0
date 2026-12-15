@@ -1,0 +1,4 @@
+author: "Gamma"
+delete-after: True
+changes:
+  - rscadd: "Ultrarich and max-gold pouch types"

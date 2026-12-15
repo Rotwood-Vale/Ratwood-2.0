@@ -1,0 +1,5 @@
+author: "Witch Lilly"
+delete-after: True
+changes:
+  - bugfix: "Fixes being able to access the pans contents while on the heath"
+  - bugfix: "gives sliced tomatos a sprite, whoops"

@@ -1,0 +1,4 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - bugfix: "Binds now require aiming at the correct limb (left / right) to trigger on hands / feet."

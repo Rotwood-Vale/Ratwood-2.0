@@ -1,0 +1,5 @@
+author: "Ducky-Momo"
+delete-after: True
+changes:
+  - rscadd: "adds 'a mote of vice' baothan ritual"
+  - bugfix: "fixed zigar item referencing a nonexisting sprite, now references spliffon and spliffoff like every other zig"

@@ -1,0 +1,8 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - refactor: "Rewrote the entirety of Scandinavian-themed \"Gronnic\" roles and items to be appropriately Hammerholdian."
+  - rscadd: "Adds the Hammerholdian Privateers, a new mercenary class for players who don't wish to appear explicitly heretical, but want to play as a Hammerholdian."
+  - rscadd: "Added a brand-new Gronnic mercenary class to compensate for the lore retcon writing them out of being Atgervi."
+  - rscadd: "Added a plethora of new weapons and armor to accompany the Gronnic raider-mercs."
+  - rscadd: "Added the steel poleaxe into the game. Will expand on this in a future PR."

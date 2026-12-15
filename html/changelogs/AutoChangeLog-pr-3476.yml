@@ -1,0 +1,10 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - rscadd: "Given JOURNEYMAN RIDING to Otavan Routier."
+  - rscadd: "Given EQUESTRIAN TRAIT to Otavan Routier."
+  - rscadd: "Gives noble scabbard to the respective Otavan Routier classes."
+  - rscadd: "Added 'Fencer' class to Otavan Routier; estoc-only swordsman."
+  - rscadd: "Added 'Arbalester' class to Otavan Routier; light-armored crossbowman."
+  - spellcheck: "Renamed 'Foot Lancer' into 'Lancer' for Otavan Routier; has a mount now."
+  - rscadd: "Given a steel shortsword to 'Lancer' class for Otavan Routier."

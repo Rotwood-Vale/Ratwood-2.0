@@ -1,0 +1,4 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - bugfix: "Added Iconoclast to the bloodless species blacklist, as intended for all roles with pure unarmed, bloodloss resistant abilities."

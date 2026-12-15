@@ -1,0 +1,7 @@
+author: "MrShibaa"
+delete-after: True
+changes:
+  - balance: "Gives psy heretic spy orthodoxis class a lesser runelock and lesser ammo bag."
+  - balance: "you can now use runelock if you have fusilier and psydonian grit trait."
+  - rscadd: "Added a new lesser runicbag thats locked to 1 armor type and 8 bullets only."
+  - code_imp: " put a sheath and dagger into hspy satchel rather than, two sheaths on belts when picking daggers (mainly so that runelock wouldn't delete itself when attempting to spawn on your hip + hand when your hip slot is full..)"

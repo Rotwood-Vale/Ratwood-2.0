@@ -1,0 +1,5 @@
+author: "WitchLilly"
+delete-after: True
+changes:
+  - rscadd: "Adds an irrigation watering system for soilsons, use hoe intent on a shovel near an open water source"
+  - rscadd: "Adds the ability to make a water source tile, splash a bucket of water on a grave depth hole. A water source made this way will dry up in 30 minutes"
