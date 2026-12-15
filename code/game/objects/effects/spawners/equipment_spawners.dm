@@ -397,6 +397,7 @@
 		/obj/item/clothing/head/roguetown/helmet/heavy/zizo = 8,
 		/obj/item/clothing/gloves/roguetown/plate/zizo = 5,
 		/obj/item/book/rogue/bibble/zizo = 15,
+		/obj/item/book/rogue/bibble/baotha =15,
 		/obj/item/necro_relics/necro_crystal = 10,
 		/obj/item/flashlight/flare/torch/lantern/pumpkin/zizo = 1,
 		/obj/item/carvedgem/onyxa/snake = 5,

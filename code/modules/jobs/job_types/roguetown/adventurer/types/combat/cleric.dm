@@ -278,7 +278,7 @@
 			wrists = /obj/item/clothing/neck/roguetown/psicross/astrata
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
 			cloak = /obj/item/clothing/cloak/templar/astrata
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor // Added for Sublass Prewiew.
+			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric // Added for Sublass Prewiew.
 			if(H.mind)
 				var/helmets = list("Barbute", "Visored Barbute","Buckethelm")
 				var/helmet_choice = input(H, "Choose your HELMET.", "WALK IN HER LIGHT.") as anything in helmets
@@ -286,7 +286,7 @@
 					if("Barbute")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm
 					if("Visored Barbute")
-						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor
+						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric
 					if("Buckethelm")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratan
 		if(/datum/patron/divine/noc)
@@ -674,6 +674,7 @@
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg' // see: druid.dm
 			head = /obj/item/clothing/head/roguetown/dendormask
 			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/dendor
+			H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank(/datum/skill/labor/farming, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/hunting, SKILL_LEVEL_NOVICE, TRUE)
 			ADD_TRAIT(H, TRAIT_EXPERT_HUNTER, TRAIT_GENERIC)

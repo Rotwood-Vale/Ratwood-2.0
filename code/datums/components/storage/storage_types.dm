@@ -307,3 +307,21 @@
 	max_w_class = WEIGHT_CLASS_HUGE
 	screen_max_rows = 8
 	screen_max_columns = 4
+
+/// Frying pan surface. Nesting is allowed so that pans still fit in every bag they used to fit in.
+/datum/component/storage/concrete/grid/pan
+	grid = TRUE
+	max_w_class = WEIGHT_CLASS_NORMAL
+	screen_max_rows = 2
+	screen_max_columns = 2
+	insert_preposition = "on"
+	allow_nesting = TRUE
+	intercept_parent_attack = FALSE
+	rustle_sound = null
+
+/datum/component/storage/concrete/grid/pan/New(list/raw_args)
+	. = ..()
+	set_holdable(list(
+		/obj/item/reagent_containers/food/snacks,
+		/obj/item/seeds
+	))
