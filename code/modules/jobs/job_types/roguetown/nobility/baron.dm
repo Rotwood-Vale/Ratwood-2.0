@@ -75,7 +75,7 @@
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/storage/keyring/baron_manor/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baron_manor/spares = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+	backpack_contents = list(/obj/item/storage/keyring/baron_manor/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baron_manor/spares = 1)
 
 /datum/advclass/baron/landed_knight
 	parent_type = /datum/advclass
@@ -109,7 +109,7 @@
 	beltl = /obj/item/rogueweapon/scabbard/sword/royal
 	backl = /obj/item/rogueweapon/shield/iron
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/storage/keyring/baron_manor/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baron_manor/spares = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+	backpack_contents = list(/obj/item/storage/keyring/baron_manor/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baron_manor/spares = 1)
 
 	if(H.mind)
 		var/weapons = list("Decorated Saber - Elegance and Splendor", "Longsword - Balance and Pragmatism", "Broadsword - Strength and Decisiveness")
