@@ -303,42 +303,54 @@
 	book_category = FOOD_CAT_BAKED
 
 /datum/food_recipe/decabun
-	name = "raw decabun"
+	name = "raw holy see bun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/doughslice
 	ingredients = list(/obj/item/clothing/neck/roguetown/psicross/undivided = COOKSTEP_TOOL)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/foodbase/decabun_raw
 	book_category = FOOD_CAT_BAKED
 
 /datum/food_recipe/zbun
-	name = "raw zbun"
+	name = "raw zun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/doughslice
 	ingredients = list(/obj/item/clothing/neck/roguetown/psicross/inhumen = COOKSTEP_TOOL)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/foodbase/zbun_raw
 	book_category = FOOD_CAT_BAKED
+	/// Crosses that bear Zizo's mark. The amulets of the other inhumen gods are subtypes of hers, so they have to be left out by exact type.
+	var/static/list/zizo_crosses = list(
+		/obj/item/clothing/neck/roguetown/psicross/inhumen,
+		/obj/item/clothing/neck/roguetown/psicross/inhumen/ancient,
+		/obj/item/clothing/neck/roguetown/psicross/inhumen/bronze,
+		/obj/item/clothing/neck/roguetown/psicross/inhumen/g,
+	)
+
+/datum/food_recipe/zbun/step_match(step, obj/item/ingredient)
+	if(!(ingredient.type in zizo_crosses))
+		return 0
+	return ..()
 
 /datum/food_recipe/decabun_jamtallow
-	name = "jamtallowed decabun"
+	name = "jamtallowed holy see bun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/decabun
 	ingredients = list(/obj/item/reagent_containers/food/snacks/jamtallowslice)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/decabun_jamtallowed
 	book_category = FOOD_CAT_SANDWICH
 
 /datum/food_recipe/decabun_marmalade
-	name = "marmaladed decabun"
+	name = "marmaladed holy see bun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/decabun
 	ingredients = list(/obj/item/reagent_containers/food/snacks/marmaladeslice)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/decabun_marmaladed
 	book_category = FOOD_CAT_SANDWICH
 
 /datum/food_recipe/zbun_jamtallow
-	name = "jamtallowed zbun"
+	name = "jamtallowed zun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/zbun
 	ingredients = list(/obj/item/reagent_containers/food/snacks/jamtallowslice)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/zbun_jamtallow
 	book_category = FOOD_CAT_SANDWICH
 
 /datum/food_recipe/zbun_marmalade
-	name = "marmaladed zbun"
+	name = "marmaladed zun"
 	base_item = /obj/item/reagent_containers/food/snacks/rogue/zbun
 	ingredients = list(/obj/item/reagent_containers/food/snacks/marmaladeslice)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/zbun_marmalade

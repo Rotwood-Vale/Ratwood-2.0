@@ -1,6 +1,6 @@
 /obj/item/reagent_containers/food/snacks/rogue/foodbase/decabun_raw
-	name = "raw decabun"
-	desc = "A piece of raw dough with the shape of the Undivided cross pressed onto it."
+	name = "raw holy see bun"
+	desc = "A piece of raw dough with the shape of a see amulet pressed onto it."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "decabun_raw"
 	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/decabun
@@ -13,7 +13,7 @@
 	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/zbun
 
 /obj/item/reagent_containers/food/snacks/rogue/decabun
-	name = "decabun"
+	name = "holy see bun"
 	desc = "A bun bearing the symbol of the Ten, undivided and ever whole. The only thing to possibly separate them would be a \
 		helping of jam or marmalade."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
@@ -26,8 +26,8 @@
 	rotprocess = SHELFLIFE_EXTREME
 
 /obj/item/reagent_containers/food/snacks/rogue/decabun_jamtallowed
-	name = "jamtallowed decabun"
-	desc = "A decabun, cruelly parted to be slathered with a spread of jamtallow. Separate, but joined in sweet unity."
+	name = "jamtallowed holy see bun"
+	desc = "A holy see bun, cruelly parted to be slathered with a spread of jamtallow. Separate, but joined in sweet unity."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "decabun_jamtallow"
 	list_reagents = list(/datum/reagent/consumable/nutriment = NUTRITION_THREE_QUARTER_MEAL)
@@ -39,8 +39,8 @@
 	eat_effect = /datum/status_effect/buff/greatsnackbuff
 
 /obj/item/reagent_containers/food/snacks/rogue/decabun_marmaladed
-	name = "marmaladed decabun"
-	desc = "A decabun decorated in a tangy coating of marmalade. The tart flavor tends to give pause, \
+	name = "marmaladed holy see bun"
+	desc = "A holy see bun decorated in a tangy coating of marmalade. The tart flavor tends to give pause, \
 		but the overall texture goes down smoothly."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "decabun_marmalade"
