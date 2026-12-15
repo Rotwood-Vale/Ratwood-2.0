@@ -153,15 +153,14 @@
 /datum/supply_pack/rogue/bath_clothes/horsey
 	name = "Bit, Blinders & Barding (full set)"
 	cost = 80
-	contains = list(/obj/structure/closet/crate/chest/horsey_set)
+	contains = list(/obj/effect/spawner/structure/horsey_set)
 
-/obj/structure/closet/crate/chest/horsey_set
-	name = "bit, blinders & barding chest"
-
-/obj/structure/closet/crate/chest/horsey_set/Initialize(mapload)
-	. = ..()
-	new /obj/item/clothing/gloves/roguetown/leather/horsey(src)
-	new /obj/item/clothing/head/roguetown/horsey(src)
-	new /obj/item/clothing/shoes/roguetown/boots/horsey(src)
-	new /obj/item/clothing/mask/rogue/horsey(src)
-	new /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey(src)
+/obj/effect/spawner/structure/horsey_set
+	name = "horsey set spawner"
+	spawn_list = list(
+		/obj/item/clothing/gloves/roguetown/leather/horsey,
+		/obj/item/clothing/head/roguetown/horsey,
+		/obj/item/clothing/shoes/roguetown/boots/horsey,
+		/obj/item/clothing/mask/rogue/horsey,
+		/obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey
+	)
