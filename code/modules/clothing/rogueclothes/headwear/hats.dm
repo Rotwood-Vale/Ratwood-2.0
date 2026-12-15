@@ -573,7 +573,7 @@
 
 /obj/item/clothing/head/roguetown/veiled/ComponentInitialize()
 	..()
-	AddComponent(/datum/component/adjustable_clothing, (NECK|HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))
+	AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/veil_lifted), 'sound/foley/equip/cloak (3).ogg', UPD_HEAD|UPD_MASK)
 
 /obj/item/clothing/head/roguetown/veiled/loudmouth
 	name = "loudmouth's headcover"

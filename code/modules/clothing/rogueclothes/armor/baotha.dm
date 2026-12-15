@@ -255,7 +255,7 @@
 /obj/item/clothing/neck/roguetown/coif/baotha/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_DEPRAVED, "VEIL")
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/cloth_wipe (1).ogg', null, (UPD_HEAD|UPD_MASK|UPD_NECK))
+	AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/pulled_down), 'sound/foley/cloth_wipe (1).ogg', UPD_HEAD|UPD_MASK|UPD_NECK)
 	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted/baotha

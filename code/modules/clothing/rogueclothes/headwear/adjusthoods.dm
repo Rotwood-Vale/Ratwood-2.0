@@ -33,7 +33,7 @@
 
 /obj/item/clothing/head/roguetown/roguehood/ComponentInitialize()
 	. = ..()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))	//Standard hood
+	AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/pulled_down), 'sound/foley/equip/cloak (3).ogg', UPD_HEAD|UPD_MASK)	//Standard hood
 
 /obj/item/clothing/head/roguetown/roguehood/MiddleClick(mob/user)
 	..()

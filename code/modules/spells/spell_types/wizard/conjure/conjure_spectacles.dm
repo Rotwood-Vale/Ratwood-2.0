@@ -93,4 +93,4 @@
 	var/active_item = FALSE
 
 /obj/item/clothing/mask/rogue/spectacles/golden_lesser_summoned/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	AddComponent(/datum/component/adjustable_clothing, list(/datum/clothing_adjust_state/pulled_down), 'sound/foley/equip/rummaging-03.ogg', UPD_HEAD|UPD_MASK)	//Standard mask
