@@ -483,6 +483,12 @@
 	output = /datum/reagent/consumable/soup/stew/frysquash_soup
 
 // DRINKS
+/// Listed before rose tea, since dried azurosa petals are a subtype of dried rosa petals.
+/datum/stew_recipe/azurosa_tea
+	inputs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried/azurosa)
+	output = /datum/reagent/water/rosewater/azurosa
+	cooktime = STEW_COOKING_TIME / 4
+
 /datum/stew_recipe/rose_tea
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried)
 	output = /datum/reagent/water/rosewater
