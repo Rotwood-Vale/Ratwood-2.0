@@ -184,41 +184,37 @@
 	list_reagents = list(/datum/reagent/poison/drowsbane = 20, /datum/reagent/consumable/nutriment = NUTRITION_FULL_MEAL)
 
 /obj/item/reagent_containers/food/snacks/rogue/foodbase/tartdough_lemon
-	name = "raw lemon dot tart"
+	name = "uncooked dot tart with lemons"
+	desc = "A hollow bowl of butterdough, filled with zesty lemons. It merely needs a stint in the oven, now, to achieve its fullest potential."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "lemon_dottart_base"
-	foodtype = GRAIN | DAIRY | RAW | FRUIT
-	list_reagents = list(/datum/reagent/consumable/nutriment = NUTRITION_MEAL_AND_QUARTER)
-	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/dottart_lemon
+	w_class = WEIGHT_CLASS_NORMAL
+	eat_effect = null
+	cooked_smell = /datum/pollutant/food/fruity_dottart
+	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/dot_tart/lemon
+	foodtype = GRAIN | FRUIT
 
-/obj/item/reagent_containers/food/snacks/rogue/dottart_lemon
+/obj/item/reagent_containers/food/snacks/rogue/dot_tart/lemon
 	name = "lemon dot tart"
-	desc = "A small lemon jam-filled pastry, for when a whole pie would be inappropriate for canapes."
+	desc = "A small pastry filled with jammed lemons, for when a whole pie would be inappropriate for canapes."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "lemon_dottart"
-	bitesize = 2
-	tastes = list("crispy butterdough" = 1, "lemon jam" = 1)
-	rotprocess = SHELFLIFE_LONG
-	faretype = FARE_NEUTRAL
-	foodtype = GRAIN | DAIRY | FRUIT
-	list_reagents = list(/datum/reagent/consumable/nutriment = NUTRITION_TWO_MEALS)
+	tastes = list("crispy dough" = 1, "lemon jam with a hint of sunny tartness" = 1)
 
 /obj/item/reagent_containers/food/snacks/rogue/foodbase/tartdough_lime
-	name = "raw lime dot tart"
+	name = "uncooked dot tart with limes"
+	desc = "A hollow bowl of butterdough, filled with zesty limes. It merely needs a stint in the oven, now, to achieve its fullest potential."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "lime_dottart_base"
-	foodtype = GRAIN | DAIRY | RAW | FRUIT
-	list_reagents = list(/datum/reagent/consumable/nutriment = NUTRITION_MEAL_AND_QUARTER)
-	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/dottart_lime
+	w_class = WEIGHT_CLASS_NORMAL
+	eat_effect = null
+	cooked_smell = /datum/pollutant/food/fruity_dottart
+	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/dot_tart/lime
+	foodtype = GRAIN | FRUIT
 
-/obj/item/reagent_containers/food/snacks/rogue/dottart_lime
+/obj/item/reagent_containers/food/snacks/rogue/dot_tart/lime
 	name = "lime dot tart"
-	desc = "A small lime jam-filled pastry, for when a whole pie would be inappropriate for canapes."
+	desc = "A small pastry filled with jammed limes, for when a whole pie would be inappropriate for canapes."
 	icon = 'modular/Neu_Food/icons/expansion/expansion_food.dmi'
 	icon_state = "lime_dottart"
-	bitesize = 2
-	tastes = list("crispy butterdough" = 1, "lime jam" = 1)
-	rotprocess = SHELFLIFE_LONG
-	faretype = FARE_NEUTRAL
-	foodtype = GRAIN | DAIRY | FRUIT
-	list_reagents = list(/datum/reagent/consumable/nutriment = NUTRITION_TWO_MEALS)
+	tastes = list("crispy dough" = 1, "lime jam with a hint of sharp sweetness" = 1)
