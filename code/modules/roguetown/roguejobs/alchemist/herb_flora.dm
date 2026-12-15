@@ -84,6 +84,9 @@
 	/obj/structure/flora/roguegrass/herb/valeriana,
 	/obj/structure/flora/roguegrass/herb/artemisia,
 	/obj/structure/flora/roguegrass/herb/rosa,
+	/obj/structure/flora/roguegrass/herb/azurosa,
+	/obj/structure/flora/roguegrass/herb/azalea_blue,
+	/obj/structure/flora/roguegrass/herb/azalea_pink,
 	/obj/structure/flora/roguegrass/swampweed))
 
 	var/obj/structure/flora/roguegrass/herb/boi = new type
@@ -183,6 +186,24 @@
 	icon_state = "rosa"
 
 	herbtype = /obj/item/alch/rosa
+
+/obj/structure/flora/roguegrass/herb/azurosa
+	name = "azurosa"
+	icon_state = "azurosa"
+
+	herbtype = /obj/item/alch/azurosa
+
+/obj/structure/flora/roguegrass/herb/azalea_blue
+	name = "blue azalea"
+	icon_state = "azalea_blue"
+
+	herbtype = /obj/item/alch/azalea
+
+/obj/structure/flora/roguegrass/herb/azalea_pink
+	name = "pink azalea"
+	icon_state = "azalea_pink"
+
+	herbtype = /obj/item/alch/azalea/pink
 
 /obj/structure/flora/roguegrass/herb/manabloom
 	name = "manabloom"

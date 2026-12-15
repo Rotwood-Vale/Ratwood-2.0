@@ -499,6 +499,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Assoc list of culinary preferences, where the key is the type of the culinary preference, and value is food/drink typepath
 	var/list/culinary_preferences = list()
 
+	/// Assoc list of brand slot label to html-encoded brand text, applied as healed brands on spawn
+	var/list/pref_brands = list()
+
 	var/datum/advclass/preview_subclass
 
 	var/preview_erect_state = ERECT_STATE_NONE//toggle pintle floppy, half-chubbed, or full mast on preview dummy.
@@ -1506,6 +1509,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	else if(href_list["preference"] == "culinary")
 		show_culinary_ui(user)
 		return
+	else if(href_list["preference"] == "branding")
+		show_branding_ui(user)
+		return
 	else if(href_list["preference"] == "markings")
 		ShowMarkings(user)
 		return
@@ -1626,6 +1632,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		if("change_culinary_preferences")
 			handle_culinary_topic(user, href_list)
 			show_culinary_ui(user)
+			return
+		if("change_branding")
+			handle_branding_topic(user, href_list)
+			show_branding_ui(user)
 			return
 		if("random")
 			switch(href_list["preference"])
@@ -3127,6 +3137,11 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	if(culinary_preferences)
 		apply_culinary_preferences(character)
+
+	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs),
+	// nor on pooled dummies (get_flat_human_icon passes character_setup FALSE, and fill-empty would carry brands to the next user)
+	if(!character_setup && !skip_normal_prefs && !istype(character, /mob/living/carbon/human/dummy))
+		apply_pref_brands(character)
 
 /datum/preferences/proc/get_default_name(name_id)
 	switch(name_id)

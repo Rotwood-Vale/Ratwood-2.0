@@ -80,6 +80,8 @@
 	return TRUE
 
 /obj/item/reagent_containers/food/snacks/grown/wheat
+	slice_path = /obj/item/reagent_containers/food/snacks/rogue/bulgur_raw
+	slices_num = 1
 	seed = /obj/item/seeds/wheat
 	name = "wheat grain"
 	desc = "Wheat grains, ready to be milled into powder."
@@ -210,6 +212,7 @@
 	eat_effect = null
 
 /obj/item/reagent_containers/food/snacks/grown/apple
+	juice_results = list(/datum/reagent/consumable/juice/apple = JUICE_YIELD)
 	seed = /obj/item/seeds/apple
 	name = "apple"
 	desc = "Deliciously crisp and fragrant. It's said that archers will sometimes \
@@ -293,6 +296,7 @@
 	splat_type = /obj/effect/decal/cleanable/food/plant_smudge
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/pear
+	juice_results = list(/datum/reagent/consumable/juice/pear = JUICE_YIELD)
 	name = "pear"
 	seed = /obj/item/seeds/pear
 	desc = "A juicy, bell-shaped fruit with a delicate sweetness and soft, grainy flesh."
@@ -301,6 +305,7 @@
 	splat_color = "#D2B48C"
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/lemon
+	juice_results = list(/datum/reagent/consumable/juice/lemon = JUICE_YIELD)
 	name = "lemon"
 	seed = /obj/item/seeds/lemon
 	desc = "A bright yellow citrus fruit, prized for its tart, refreshing juice and fragrant zest."
@@ -309,6 +314,7 @@
 	splat_color = "#FFFF00"
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/lime
+	juice_results = list(/datum/reagent/consumable/juice/lime = JUICE_YIELD)
 	name = "lime"
 	seed = /obj/item/seeds/lime
 	desc = "A small, green citrus fruit with a sharp, tangy flavor, often used to add zest to dishes and drinks."
@@ -328,6 +334,7 @@
 		)
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/tangerine
+	juice_results = list(/datum/reagent/consumable/juice/orange = JUICE_YIELD)
 	name = "tangerine"
 	seed = /obj/item/seeds/tangerine
 	desc = "A small, easy-to-peel citrus fruit with a vibrant orange color and sweet, juicy segments. It is most popularly known for \
@@ -348,6 +355,7 @@
 	eat_effect = /datum/status_effect/buff/sweet
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/plum
+	juice_results = list(/datum/reagent/consumable/juice/plum = JUICE_YIELD)
 	name = "plum"
 	seed = /obj/item/seeds/plum
 	desc = "A smooth-skinned fruit with juicy, sweet-tart flesh and a deep purple or red hue."
@@ -356,6 +364,7 @@
 	splat_color = "#8B008B"
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/strawberry
+	juice_results = list(/datum/reagent/consumable/juice/strawberry = JUICE_YIELD)
 	name = "strawberry"
 	seed = /obj/item/seeds/strawberry
 	desc = "A small, red fruit with a sweet taste. It is often used in desserts."
@@ -375,6 +384,7 @@
 		)
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/blackberry
+	juice_results = list(/datum/reagent/consumable/juice/blackberry = JUICE_YIELD)
 	name = "blackberry"
 	seed = /obj/item/seeds/blackberry
 	desc = "A small, dark fruit with a sweet and slightly tart taste. It is often used in desserts, or - when smothered in sugar and doused in boiling fat - jams."
@@ -405,6 +415,7 @@
 	eat_effect = /datum/status_effect/buff/sweet
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/raspberry
+	juice_results = list(/datum/reagent/consumable/juice/raspberry = JUICE_YIELD)
 	name = "raspberry"
 	seed = /obj/item/seeds/raspberry
 	desc = "A small, red fruit with a sweet and slightly tart taste. It is often used in desserts."
@@ -413,6 +424,8 @@
 	splat_color = "#A01600"
 
 /obj/item/reagent_containers/food/snacks/grown/fruit/tomato
+	mill_result = /obj/item/reagent_containers/food/snacks/grown/fruit/tomato_sauce
+	juice_results = list(/datum/reagent/consumable/juice/tomato = JUICE_YIELD)
 	name = "tomato"
 	seed = /obj/item/seeds/tomato
 	desc = "A plump, red fruit with juicy flesh and a balanced sweet-tart flavor, essential in salads and sauces. A seasoned culinarian knowns to always split their tomatoes, in order to fashion the smoothest sauces."
@@ -431,6 +444,7 @@
 	splat_color = "#CD5320"
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue
+	juice_results = list(/datum/reagent/consumable/juice/jackberry = JUICE_YIELD)
 	seed = /obj/item/seeds/berryrogue
 	name = "jacksberries"
 	desc = ""
@@ -489,6 +503,7 @@
 	add_overlay(item_overlay)
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/poison
+	juice_results = list(/datum/reagent/consumable/juice/jackberry = JUICE_YIELD, /datum/reagent/berrypoison = 5)
 	seed = /obj/item/seeds/berryrogue/poison
 	icon_state = "berries"
 	tastes = list("berry" = 1)
