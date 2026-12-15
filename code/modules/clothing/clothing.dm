@@ -142,12 +142,12 @@
 /obj/item/clothing/proc/on_snout_toggled()
 	return
 
-/obj/item/clothing/proc/on_adjusted(stage)
+/obj/item/clothing/proc/on_adjusted(state_type)
 	return
 
-/obj/item/clothing/proc/adjust_stage()
+/obj/item/clothing/proc/is_adjusted()
 	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
-	return adjust ? adjust.stage : 1
+	return adjust && adjust.stage != 1
 
 /obj/item/clothing/proc/is_snoutable()
 	var/base = snout_base_state()

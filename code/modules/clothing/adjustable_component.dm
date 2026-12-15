@@ -9,7 +9,8 @@
 			Subtypes turn it off with adjust_states = null.
 		3. Reuse a shared state below, or declare a /datum/clothing_adjust_state subtype next to the item.
 			Unset vars are null. icon_state defaults to the item's "[icon_state]_t". A state's sound overrides adjust_sound.
-		4. Override on_adjusted(stage) for side effects, and use adjust_stage() to read the current state. Stage 1 is the default.
+		4. Override on_adjusted(state_type) for side effects; it gets the entered state's type, /datum/clothing_adjust_state/closed for the default.
+			Use is_adjusted() to check whether the item is out of its default state.
 		States are shared singletons: never change their vars at runtime.
 
 		A helmet with a visor, using a shared state:
@@ -131,4 +132,4 @@
 		C.icon_state = "[entering.icon_state]_snout"
 	else
 		C.icon_state = entering.icon_state || "[initial(C.icon_state)]_t"
-	C.on_adjusted(stage)
+	C.on_adjusted(entering.type)

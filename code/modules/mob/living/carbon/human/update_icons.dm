@@ -1354,7 +1354,7 @@ There are several things that need to be remembered:
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			var/femw = ((gender == FEMALE && !dna.species.use_m) || dna.species.use_f) ? "_f" : ""
-			var/pants_down = wear_pants.adjust_stage() != 1
+			var/pants_down = wear_pants.is_adjusted()
 			if(wear_pants.sleeved && legsindex > 0 && !pants_down && !should_hide_sleeves_for_layer(LEGSLEEVE_LAYER))
 				sleeves = get_sleeves_layer(wear_pants,legsindex,LEGSLEEVE_LAYER)
 			if(pants_down)

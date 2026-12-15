@@ -85,8 +85,8 @@
 
 /datum/clothing_adjust_state/pants_down
 
-/obj/item/clothing/under/roguetown/on_adjusted(stage)
-	slowdown = initial(slowdown) + (stage == 1 ? 0 : 2)
+/obj/item/clothing/under/roguetown/on_adjusted(state_type)
+	slowdown = initial(slowdown) + (state_type == /datum/clothing_adjust_state/pants_down ? 2 : 0)
 	if(ismob(loc))
 		var/mob/M = loc
 		M.update_equipment_speed_mods()

@@ -452,16 +452,16 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
-/obj/item/clothing/suit/roguetown/armor/plate/otavan/on_adjusted(stage)
-	if(stage == 1)
+/obj/item/clothing/suit/roguetown/armor/plate/otavan/on_adjusted(state_type)
+	if(state_type == /datum/clothing_adjust_state/otavan_corset_off)
+		swapped_color = detail_color
+		detail_color = "#ffffff"
+		emote_environment = 0
+	else
 		if(swapped_color)
 			detail_color = swapped_color
 			swapped_color = null
 		emote_environment = initial(emote_environment)
-	else
-		swapped_color = detail_color
-		detail_color = "#ffffff"
-		emote_environment = 0
 	update_icon()
 
 /obj/item/clothing/suit/roguetown/armor/plate/hussar

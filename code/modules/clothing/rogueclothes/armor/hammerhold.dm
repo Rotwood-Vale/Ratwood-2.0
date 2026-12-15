@@ -138,7 +138,7 @@
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/MiddleClick(mob/user)
 	if(.)
 		return
-	if(adjust_stage() != 1)
+	if(is_adjusted())
 		return
 	user.changeNext_move(CLICK_CD_MELEE)
 	toggle_helmet_light(user)
@@ -155,7 +155,7 @@
 	update_icon()
 
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/update_icon()
-	if(adjust_stage() != 1)
+	if(is_adjusted())
 		item_state = "hammerholdfurhood_down"
 		..()
 		return
@@ -172,7 +172,7 @@
 
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/reagent_containers/lux))
-		if(adjust_stage() != 1)
+		if(is_adjusted())
 			to_chat(user, span_warning("The hood must be up for this to work!"))
 			return
 		if(lux_consumed)
@@ -189,8 +189,8 @@
 	. = ..()
 
 
-/obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/on_adjusted(stage)
-	if(stage != 1 && on)
+/obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/on_adjusted(state_type)
+	if(state_type == /datum/clothing_adjust_state/shaman_hood_down && on)
 		toggle_helmet_light(loc)
 
 // MEDIUM ARMOR -- Iron reskins
