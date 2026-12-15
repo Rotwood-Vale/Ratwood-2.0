@@ -1,5 +1,0 @@
-author: "Kaolin1234"
-delete-after: True
-changes:
-  - qol: "Automatic character-creation triumph costs can be refunded by voluntarily far travelling within five minutes of finishing setup, provided no stash item has been retrieved and the character has not died."
-  - rscadd: "A Triumph Refund status icon shows the remaining correction window and refundable cost."

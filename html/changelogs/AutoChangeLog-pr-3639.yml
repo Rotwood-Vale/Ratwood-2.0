@@ -1,5 +1,0 @@
-author: "ronfino"
-delete-after: True
-changes:
-  - qol: "You can Shift Layer while standing now."
-  - bugfix: "Fixed a client-side issue where you couldn't see your sprite layered correctly."

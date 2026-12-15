@@ -1,6 +1,0 @@
-author: "AlucardHellsingChapel"
-delete-after: True
-changes:
-  - rscadd: "Added Abbot with a bayonet"
-  - qol: "gave it alt grips to easily swap between modes"
-  - image: "added new sprites for abbot bayonet"

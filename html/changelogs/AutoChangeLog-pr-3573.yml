@@ -1,4 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - bugfix: "Druid shifting no longer drops your pouch on the neck on the floor but retains it on your neck as intended."

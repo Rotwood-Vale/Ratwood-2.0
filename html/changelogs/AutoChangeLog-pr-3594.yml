@@ -1,4 +1,0 @@
-author: "Teragen"
-delete-after: True
-changes:
-  - bugfix: "Gives Steel Greataxe, Blacksteel Greataxe, and Double-head Steel Greataxe 'Chop/Heavy' intent. Because Iron one gets it."

@@ -1,9 +1,0 @@
-author: "Teragenic"
-delete-after: True
-changes:
-  - rscadd: "Zybantine Envoy wave spawns with a camel on spawn-now and Jannissary Bodyguards get weapon options now."
-  - rscadd: "Heartfelt Fogbeast Caparisons added."
-  - qol: "Allows Keyrings to hold tallowpots"
-  - qol: "Heartfelt Lord now spawns with Lamptern"
-  - balance: "Migrant Envoys, Heartfelt, and Czwarteki now get stamps and their iron knives became steel."
-  - qol: "Heartfelt on-spawn Saigas now spawn with Heartfelt caparisons."

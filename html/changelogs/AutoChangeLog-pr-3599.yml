@@ -1,5 +1,0 @@
-author: "Gamma"
-delete-after: True
-changes:
-  - bugfix: "Fixed bugs where tallowpots subtracted a negative, causing them to gain tallow charges instead of lose them, and they did it when processing the cool-off timer instead of when transferring to rings or stamps. A single glob of tallow is now good for fifteen transfers."
-  - code_imp: "Clean up some of the tallowpot code."

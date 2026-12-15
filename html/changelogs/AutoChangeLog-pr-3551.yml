@@ -1,4 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "the tooltips now properly tell you that a swift balanced weapon can scale with STR or SPD when examined."

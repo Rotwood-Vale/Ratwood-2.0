@@ -1,4 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "fixed an issue with shield heraldries that wouldn't show some heraldries in-hand."

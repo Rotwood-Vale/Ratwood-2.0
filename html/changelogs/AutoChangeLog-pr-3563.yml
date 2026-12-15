@@ -1,4 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - bugfix: "Bless crops no longer makes you unable to click anything when it's open. It also has a cooldown timer like all other spells when all its charges are used up."

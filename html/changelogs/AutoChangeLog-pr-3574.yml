@@ -1,8 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - rscadd: "Adds the choice between a padded gambeson and a hauberk for deserter roles."
-  - rscadd: "Adds the \"stolen half-plate\" option for Deserter."
-  - rscadd: "Adds a longsword/shortsword option for Deserter weapons."
-  - rscadd: "Updates the helmet roster for Heretic - now they get barbutes and froggemunds."
-  - bugfix: "fixed an issue where selecting cuirass options for Deserter gave you half-plate instead."

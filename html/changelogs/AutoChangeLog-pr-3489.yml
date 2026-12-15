@@ -1,5 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - rscadd: "Makes Resident virtue a quirk."
-  - rscdel: "Removed Resident and Trusted Housekeeper as virtues."

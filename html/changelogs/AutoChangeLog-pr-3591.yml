@@ -1,4 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - rscadd: "Adds an option for round end music to not play in the toggles menu."

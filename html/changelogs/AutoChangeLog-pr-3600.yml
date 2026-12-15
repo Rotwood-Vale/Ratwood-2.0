@@ -1,5 +1,0 @@
-author: "Gamma"
-delete-after: True
-changes:
-  - code_imp: "Refactored royal gambesons under a \"house_colored\" heavy gambeson type. This new type is also the parent of a new baronial gambeson."
-  - bugfix: "Landed knight now spawns with a gambeson, as was intended in the original implementation. It has the same stats as the royal gambeson but uses a custom name and description and gets the baron's colors instead of the duke's."

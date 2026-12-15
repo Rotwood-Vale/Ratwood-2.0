@@ -1,4 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "fixed a bug that was allowing players to join the Atgervi Shaman role as any patron, and not the designated six."

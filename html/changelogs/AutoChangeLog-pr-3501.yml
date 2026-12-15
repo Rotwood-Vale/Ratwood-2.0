@@ -1,4 +1,0 @@
-author: "jgDarkWolf"
-delete-after: True
-changes:
-  - bugfix: "fixed way npcs handled aggroing faction members if they were factioned after previously aggroing."

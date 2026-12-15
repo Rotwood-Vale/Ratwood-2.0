@@ -1,5 +1,0 @@
-author: "Skuyno"
-delete-after: True
-changes:
-  - qol: "Added separate Standard/Taur genital sprite toggles."
-  - rscadd: "Enabled taur sprites on all taur bodies."
