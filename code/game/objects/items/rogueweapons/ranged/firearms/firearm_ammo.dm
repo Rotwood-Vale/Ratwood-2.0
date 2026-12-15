@@ -14,7 +14,7 @@
 
 /obj/projectile/bullet/firearm
 	name = "PARENT SMOKEPOWDER PROJECTILE"
-	damage = 90//Do you see how infrequently these things fire...
+	damage = 140//Do you see how infrequently these things fire...
 	armor_penetration = PEN_BSTEEL //... and yet I need to explain?
 	range = 7 //Effective range? 7 tiles. You aren't sniping with this.
 	embedchance = 100//Yessir.

@@ -218,7 +218,6 @@
 	spend_spawn_triumphs(MASSIVE_PENIS_TRIUMPH_COST, buyer, TRIUMPH_SINK_MASSIVE_PINTLE)
 	ADD_TRAIT(src, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
 	penis.set_massive(TRUE)
-	update_body_parts(TRUE)
 
 /mob/living/carbon/human/proc/get_highest_grab_state_on(mob/living/carbon/human/victim)
 	var/grabstate = null
