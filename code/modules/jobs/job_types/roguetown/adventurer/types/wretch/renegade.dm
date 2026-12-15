@@ -43,17 +43,33 @@
 /datum/outfit/job/roguetown/wretch/renegade/pre_equip(mob/living/carbon/human/H)
 	H.set_patron(/datum/patron/old_god)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
-	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Piss-weak Devotion, just for ENDURE miracle and TRAIT_PSYDONITE.
-	head = /obj/item/clothing/head/roguetown/helmet/leather/advanced/renegadetricorn // Hardened leather helmet reskin.
-	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/renegade
-	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
-	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/renegade
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
+	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_4) 
+
+	var/clothing_sets = list("RENEGADE - TRICORN & HEAVY COAT", "INQUISITORIAL - HAT, SPECTACLES & COAT")
+	var/clothing_choice = input(H, "Choose your attire.", "LEAVE THE SECT BEHIND") as anything in clothing_sets
+	switch(clothing_choice)
+		if("RENEGADE - TRICORN & HEAVY COAT")
+			head = /obj/item/clothing/head/roguetown/helmet/leather/advanced/renegadetricorn // Hardened leather helmet reskin.
+			neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/renegade
+			pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
+			armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/renegade
+			shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
+			gloves = /obj/item/clothing/gloves/roguetown/angle
+			shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
+		if("INQUISITORIAL - HAT, SPECTACLES & COAT")
+			head = /obj/item/clothing/head/roguetown/inqhat
+			mask = /obj/item/clothing/mask/rogue/spectacles/inq/spawnpair
+			neck = /obj/item/clothing/neck/roguetown/gorget
+			pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan
+			armor = /obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat
+			shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/inq
+			gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves
+			shoes = /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots
+			wrists = /obj/item/clothing/wrists/roguetown/sheathebracers
+
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather/magical_pistols
-	gloves = /obj/item/clothing/gloves/roguetown/angle
-	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
-	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 	id = /obj/item/clothing/neck/roguetown/psicross/silver
 	l_hand = /obj/item/gun/ballistic/revolver/rune/twilight_runelock/rifle/lesser
 	beltl = /obj/item/quiver/twilight_bullet/runicbag/daecon
