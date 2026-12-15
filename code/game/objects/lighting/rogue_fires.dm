@@ -311,27 +311,6 @@
 	pixel_y = 0
 	pixel_x = -32
 
-/obj/machinery/light/rogue/candle/incense
-	name = "incense"
-	desc = "Fragrant smoke curls up from a smouldering stick of incense."
-	bulb_colour = "#ffa35c"
-	icon_state = "incense1"
-	base_state = "incense"
-
-/obj/machinery/light/rogue/candle/silver
-	name = "silver candle"
-	desc = "A candle set in a polished silver holder."
-	bulb_colour = "#ffa35c"
-	icon_state = "silvercandle1"
-	base_state = "silvercandle"
-
-/obj/machinery/light/rogue/candle/gold
-	name = "gold candle"
-	desc = "A candle set in a gleaming gold holder."
-	bulb_colour = "#ffa35c"
-	icon_state = "goldcandle1"
-	base_state = "goldcandle"
-
 
 /obj/machinery/light/rogue/candle/weak
 	light_power = 0.9

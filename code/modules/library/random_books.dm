@@ -120,6 +120,12 @@
 /obj/structure/bookcase/random/fancy/adult
 	category = "Adult"
 
+/obj/structure/bookcase/random/fancy/misc
+	category = PLAYER_BOOK_DEFAULT_CATEGORY
+
+/obj/structure/bookcase/random/fancy/reference
+	category = "Reference"
+
 /// Bookcase filled only with a random selection of archived player books. These do not count as placed, so the same books can still turn up in other bookcases.
 /obj/structure/bookcase/player_archive
 	name = "bookcase (Archive)"
@@ -134,6 +140,12 @@
 	for(var/i in 1 to min(book_count, max_books - length(contents), length(player_titles)))
 		new /obj/item/book/rogue/playerbook(src, FALSE, null, null, pick_n_take(player_titles))
 	update_icon()
+
+/obj/structure/bookcase/player_archive/fancy
+	name = "fancy bookcase (Archive)"
+	icon = 'icons/roguetown/misc/fancybookshelf.dmi'
+	icon_state = "fancybookcase"
+	empty_icon_state = "fancybookcase"
 
 /obj/structure/bookcase/random_recipes
 	name = "bookcase (Recipes)"
@@ -150,3 +162,9 @@
 		var/obj/item/recipe_book/book = pick_n_take(books)
 		new book(src)
 	update_icon()
+
+/obj/structure/bookcase/random_recipes/fancy
+	name = "fancy bookcase (Recipes)"
+	icon = 'icons/roguetown/misc/fancybookshelf.dmi'
+	icon_state = "fancybookcase"
+	empty_icon_state = "fancybookcase"
