@@ -261,7 +261,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	/// The amount of salvage we get out of salvaging with scissors
 	var/salvage_amount = 0 //This will be more accurate when sewing recipes get sorted
 
-	/// Optional additional output when salvaging.
+	/// Additional output when salvaging.
 	var/obj/item/additional_salvage_result = null
 	var/additional_salvage_amount = 0
 
