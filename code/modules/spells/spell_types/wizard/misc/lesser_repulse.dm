@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/lesser_repulse
 	name = "Lesser Repulse"
-	desc = "Release a wave of force that throws everyone adjacent to you back 3 tiles and knocks them off their feet. Has no effect on mindless creatures or anyone in combat mode."
+	desc = "Release a lesser wave of force that throws everyone adjacent to you back 3 tiles and knocks them off their feet. Has no effect on mindless creatures or anyone in combat mode."
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	button_icon_state = "repulse"
 	sound = 'sound/magic/repulse.ogg'
