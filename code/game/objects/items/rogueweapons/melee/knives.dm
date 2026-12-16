@@ -1151,6 +1151,14 @@
 	icon_state = "sscissors"
 	smeltresult = /obj/item/ingot/steel
 
+/obj/item/rogueweapon/huntingknife/scissors/pre_attack(atom/target, mob/living/user, params)
+	if(user.used_intent?.type == /datum/intent/snip && isitem(target))
+		var/obj/item/item = target
+		var/skill = user.get_skill_level(/datum/skill/craft/sewing)
+		if(item.try_salvage(user, skill, skill))
+			return TRUE
+	return ..()
+
 /datum/intent/snip // The salvaging intent!
 	name = "snip"
 	icon_state = "insnip"
