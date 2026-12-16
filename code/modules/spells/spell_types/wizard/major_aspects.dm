@@ -76,6 +76,7 @@
 		/datum/action/cooldown/spell/projectile/rimecast,
 		/datum/action/cooldown/spell/forcewall/ice,
 		/datum/action/cooldown/spell/verglas,
+		/datum/action/cooldown/spell/fridigitation,
 	)
 	spell_order = list(
 		/datum/action/cooldown/spell/projectile/frost_bolt,
@@ -83,6 +84,7 @@
 		/datum/action/cooldown/spell/projectile/rimecast,
 		/datum/action/cooldown/spell/forcewall/ice,
 		/datum/action/cooldown/spell/verglas,
+		/datum/action/cooldown/spell/fridigitation,
 	)
 	variants = list(
 		"mastery" = list(
