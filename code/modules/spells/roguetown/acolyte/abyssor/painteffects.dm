@@ -2,10 +2,10 @@
 
 #define INK_MAX_HEAL_STACKS			6
 #define INK_STACK_LIFETIME			5 SECONDS
-// 2 at one stack - 7 at max stacks
-// 2/3/4/5/6/7
-#define INK_HEAL_BASE				1
-#define INK_HEAL_PER_STACK			1
+// 2.25 at one stack - 6 at max stacks
+// 2.25/3/3.75/4.5/5.25/6
+#define INK_HEAL_BASE				1.5
+#define INK_HEAL_PER_STACK			0.75
 #define INK_SPIKE_MINDLESS_DAMAGE 60
 #define INK_SPIKE_CONSCIOUS_DAMAGE 30
 #define INK_SPIKE_AFFINITY_DAMAGE 6
