@@ -1,7 +1,7 @@
 #define CURTAIN_TICK_DAMAGE 50
 #define CURTAIN_SCORCH_PER_TICK 2
 #define CURTAIN_THROWN_BURN_COOLDOWN (2 SECONDS)
-#define CURTAIN_THROWN_GRACE (1 SECONDS)
+#define CURTAIN_BURN_GRACE (1 SECONDS)
 #define CURTAIN_BURN_KEY "curtain_burn"
 #define CURTAIN_GRACE_KEY "curtain_grace"
 
@@ -46,7 +46,7 @@
 	var/curtain_width = 5
 	var/curtain_depth = 2
 	var/curtain_life = 10 SECONDS
-	var/telegraph_time = 1.5 SECONDS
+	var/telegraph_time = 2 SECONDS
 
 /datum/action/cooldown/spell/fire_curtain/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
@@ -134,8 +134,6 @@
 	ai_path_weight = 15
 	var/lifetime = 10 SECONDS
 	var/tick_damage = CURTAIN_TICK_DAMAGE
-	var/burn_cooldown = 1 SECONDS
-	var/list/burn_times
 	var/datum/weakref/caster_ref
 	var/aim_zone
 
@@ -169,19 +167,12 @@
 /obj/effect/curtain_fire/proc/burn_occupant(mob/living/L, involuntary = FALSE)
 	if(HAS_TRAIT(L, TRAIT_NOFIRE))
 		return
-	// Grace timer for those who were involuntarily thrown into the fire curtain so that it doesn't instaproc charred in involuntary situation
 	if(L.mob_timers[CURTAIN_GRACE_KEY] && world.time < L.mob_timers[CURTAIN_GRACE_KEY])
 		return
-	var/mob_key = REF(L)
-	if(involuntary)
-		if(L.mob_timers[CURTAIN_BURN_KEY] && world.time < L.mob_timers[CURTAIN_BURN_KEY])
-			return
-	else if(LAZYACCESS(burn_times, mob_key) && world.time < burn_times[mob_key])
+	if(involuntary && L.mob_timers[CURTAIN_BURN_KEY] && world.time < L.mob_timers[CURTAIN_BURN_KEY])
 		return
 	L.mob_timers[CURTAIN_BURN_KEY] = world.time + CURTAIN_THROWN_BURN_COOLDOWN
-	LAZYSET(burn_times, mob_key, world.time + burn_cooldown)
-	if(involuntary)
-		L.mob_timers[CURTAIN_GRACE_KEY] = world.time + CURTAIN_THROWN_GRACE
+	L.mob_timers[CURTAIN_GRACE_KEY] = world.time + CURTAIN_BURN_GRACE
 	var/hit_zone = aim_zone || BODY_ZONE_CHEST
 	var/mob/living/carbon/human/caster = caster_ref?.resolve()
 	if(istype(caster) && !QDELETED(caster))
@@ -197,6 +188,6 @@
 #undef CURTAIN_TICK_DAMAGE
 #undef CURTAIN_SCORCH_PER_TICK
 #undef CURTAIN_THROWN_BURN_COOLDOWN
-#undef CURTAIN_THROWN_GRACE
+#undef CURTAIN_BURN_GRACE
 #undef CURTAIN_BURN_KEY
 #undef CURTAIN_GRACE_KEY
