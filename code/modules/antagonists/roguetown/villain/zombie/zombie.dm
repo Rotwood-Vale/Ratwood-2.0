@@ -188,7 +188,7 @@
 			if(vice.ephemeral)
 				zombie.vices -= vice
 		
-		zombie.update_body()
+		zombie.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 		zombie.STASTR = src.STASTR
 		zombie.STASPD = src.STASPD
@@ -232,10 +232,10 @@
 				to_chat(zombie, span_green("I no longer crave for flesh..."))
 
 		for(var/obj/item/bodypart/zombie_part as anything in zombie.bodyparts) //Cure all limbs
-			zombie_part.rotted = FALSE
+			zombie_part.set_rotted(FALSE)
 			zombie_part.update_disabled()
 			zombie_part.update_limb()
-		zombie.update_body()
+		zombie.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	// Bandaid to fix the zombie ghostizing not allowing you to re-enter
 	if(zombie)
 		var/mob/dead/observer/ghost = zombie.get_ghost(TRUE)
@@ -288,7 +288,7 @@
 	add_verb(zombie, /mob/living/carbon/human/proc/zombie_seek)
 	for(var/obj/item/bodypart/zombie_part as anything in zombie.bodyparts)
 		if(!zombie_part.rotted && !zombie_part.skeletonized)
-			zombie_part.rotted = TRUE
+			zombie_part.set_rotted(TRUE)
 		zombie_part.update_disabled()
 
 	zombie.add_client_colour(/datum/client_colour/monochrome)
@@ -306,7 +306,7 @@
 
 //Add claws here if wanted.
 
-	zombie.update_body()
+	zombie.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	to_chat(zombie, span_narsiesmall("Hungry... so hungry... I CRAVE FLESH!"))
 	zombie.cmode_music = 'sound/music/combat_weird.ogg'
 

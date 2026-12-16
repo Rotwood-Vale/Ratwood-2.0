@@ -41,11 +41,16 @@
 		/datum/crafting_recipe/roguetown/survival/boneaxe,
 		/datum/crafting_recipe/roguetown/survival/goodluckcharm,
 		/datum/crafting_recipe/roguetown/survival/bouquet_rosa,
+		/datum/crafting_recipe/roguetown/survival/bouquet_azurosa,
 		/datum/crafting_recipe/roguetown/survival/bouquet_salvia,
 		/datum/crafting_recipe/roguetown/survival/bouquet_matricaria,
 		/datum/crafting_recipe/roguetown/survival/bouquet_calendula,
 		/datum/crafting_recipe/roguetown/survival/flowercrown_rosa,
 		/datum/crafting_recipe/roguetown/survival/flowercrown_salvia,
+		/datum/crafting_recipe/roguetown/survival/flowercrown_azurosa,
+		/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_blue,
+		/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_pink,
+		/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_mixed,
 		)
 
 	AddElement(

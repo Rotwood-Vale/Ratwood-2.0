@@ -1341,7 +1341,7 @@
 	name = "hunting sword"
 	desc = "A basic single-edge sword that is usually used to finish off hunted game. It excels at slicing and chopping, and it's made of iron. \
 	It's a fairly reliable and affordable self-defense weapon."
-	icon_state = "imesser"
+	icon_state = "ihunting"
 	minstr = 4
 	wdefense = 2
 	wlength = WLENGTH_NORMAL

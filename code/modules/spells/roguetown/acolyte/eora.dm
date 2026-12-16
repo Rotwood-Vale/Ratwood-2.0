@@ -1301,7 +1301,7 @@
 
 		target.emote("breathgasp")
 		target.Jitter(100)
-		target.update_body()
+		target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		target.visible_message(span_notice("[target] is revived by divine magic!"), span_green("I awake from the void."))
 
 		ADD_TRAIT(target, TRAIT_IWASREVIVED, "ochre_aril")

@@ -163,3 +163,93 @@
 	stockpile_amount = 5
 	stockpile_limit = 50
 	category = "Vegetable"
+
+/datum/roguestock/stockpile/beans
+	name = "Beans"
+	desc = "Hearty red beans, filling and cheap."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/beans
+	trade_good_id = TRADE_GOOD_BEANS
+	importexport_amt = 10
+	stockpile_amount = 10
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/lentils
+	name = "Lentils"
+	desc = "Small pulses, a staple of Naledi kitchens."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/lentils
+	trade_good_id = TRADE_GOOD_LENTILS
+	importexport_amt = 10
+	stockpile_amount = 10
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/maize
+	name = "Maize"
+	desc = "Golden cobs, ready to be milled into cornmeal or roasted whole."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/maize
+	trade_good_id = TRADE_GOOD_MAIZE
+	importexport_amt = 10
+	stockpile_amount = 10
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/borowiki
+	name = "Borowiki"
+	desc = "A meaty, nutty mushroom prized for stews and pies."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/borowiki
+	trade_good_id = TRADE_GOOD_BOROWIKI
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/waddle
+	name = "Waddle"
+	desc = "A bright forest mushroom, said to taste like roast bird."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/waddle
+	trade_good_id = TRADE_GOOD_WADDLE
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/merkel
+	name = "Merkel"
+	desc = "A rare and fragrant mushroom, popular in Grenzelhoft."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/merkel
+	trade_good_id = TRADE_GOOD_MERKEL
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/caveweep
+	name = "Caveweep"
+	desc = "A sweet and briny fungus found deep within damp caves."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/caveweep
+	trade_good_id = TRADE_GOOD_CAVEWEEP
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/drowsbane
+	name = "Drowsbane"
+	desc = "A searingly hot mushroom. Dark elves should keep well away from it."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/drowsbane
+	trade_good_id = TRADE_GOOD_DROWSBANE
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"
+
+/datum/roguestock/stockpile/capillus
+	name = "Capillus Mort"
+	desc = "A toxic fungus. Its dried gills are woven into winding sheets."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/capillus
+	trade_good_id = TRADE_GOOD_CAPILLUS
+	importexport_amt = 10
+	stockpile_amount = 5
+	stockpile_limit = 50
+	category = "Vegetable"

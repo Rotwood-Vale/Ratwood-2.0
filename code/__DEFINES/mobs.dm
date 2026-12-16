@@ -372,7 +372,7 @@
 
 // Pending icon update bitflags for deferred batching
 #define PENDING_UPDATE_BODY       (1<<0)
-#define PENDING_UPDATE_HAIR       (1<<1)
+#define PENDING_UPDATE_BODY_REDRAW (1<<1)
 #define PENDING_UPDATE_DAMAGE     (1<<2)
 #define PENDING_UPDATE_INV_HANDS  (1<<3)
 #define PENDING_UPDATE_INV_GLOVES (1<<4)

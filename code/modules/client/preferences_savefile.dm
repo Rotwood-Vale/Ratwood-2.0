@@ -977,6 +977,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	_load_culinary_preferences(S)
 
+	var/list/loaded_pref_brands
+	loaded_pref_brands = S["pref_brands"]
+	pref_brands = sanitize_pref_brands(loaded_pref_brands)
+
 	// LETHALSTONE edit: jank-ass load our statpack choice
 	_load_statpack(S)
 
@@ -1289,6 +1293,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["taur_markings"] = taur_markings
 	S["taur_tertiary"] = taur_tertiary
 	S["culinary_preferences"] = culinary_preferences
+	S["pref_brands"] = pref_brands
 
 	//Custom names
 	for(var/custom_name_id in GLOB.preferences_custom_names)

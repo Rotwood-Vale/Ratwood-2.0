@@ -521,10 +521,12 @@
 	)
 	incompatible_vices = list(/datum/charflaw/lawless)
 	incompatible_quirks = list(/datum/quirk/disgracednoble, /datum/quirk/gossiper)
-	incompatible_traits = list(TRAIT_NOBLE)
 
 /datum/quirk/noble/apply_to_human(mob/living/carbon/human/recipient)
-	SStreasury.noble_incomes[recipient] += 15
+	var/estate_income = SStreasury.noble_incomes[recipient]
+	if(isnull(estate_income))
+		estate_income = 0
+	SStreasury.noble_incomes[recipient] = estate_income + 15
 	recipient.social_rank = max(recipient.social_rank, SOCIAL_RANK_MINOR_NOBLE)
 
 /datum/quirk/outdoorsy

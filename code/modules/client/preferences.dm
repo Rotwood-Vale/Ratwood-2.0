@@ -500,6 +500,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Assoc list of culinary preferences, where the key is the type of the culinary preference, and value is food/drink typepath
 	var/list/culinary_preferences = list()
 
+	/// Assoc list of brand slot label to html-encoded brand text, applied as healed brands on spawn
+	var/list/pref_brands = list()
+
 	var/datum/advclass/preview_subclass
 
 	var/preview_erect_state = ERECT_STATE_NONE//toggle pintle floppy, half-chubbed, or full mast on preview dummy.
@@ -1507,6 +1510,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	else if(href_list["preference"] == "culinary")
 		show_culinary_ui(user)
 		return
+	else if(href_list["preference"] == "branding")
+		show_branding_ui(user)
+		return
 	else if(href_list["preference"] == "markings")
 		ShowMarkings(user)
 		return
@@ -1627,6 +1633,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		if("change_culinary_preferences")
 			handle_culinary_topic(user, href_list)
 			show_culinary_ui(user)
+			return
+		if("change_branding")
+			handle_branding_topic(user, href_list)
+			show_branding_ui(user)
 			return
 		if("random")
 			switch(href_list["preference"])
@@ -2897,7 +2907,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
 		// Set gender to MALE as a neutral default. Gnoll pronouns override the displayed pronoun
-		character.gender = MALE
+		character.set_gender(MALE)
 		if(gnoll_prefs?.gnoll_pronouns)
 			character.pronouns = gnoll_prefs.gnoll_pronouns
 		var/gnoll_name = gnoll_prefs?.ensure_gnoll_name() || "Gnoll"
@@ -2947,7 +2957,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	character.age = age
 	character.dna.features = features.Copy()
-	character.gender = gender
+	character.set_gender(gender)
 	character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
 	character.dna.update_body_size()
 
@@ -3000,8 +3010,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			organ_eyes.eye_color = eye_color
 	character.hair_color = hair_color
 	character.facial_hair_color = facial_hair_color
-	character.skin_tone = skin_tone
-	character.mutant_skin = mutant_skin
+	character.set_skin_tone(skin_tone)
+	character.set_mutant_skin(mutant_skin)
 	character.hairstyle = hairstyle
 	character.facial_hairstyle = facial_hairstyle
 	character.detail = detail
@@ -3110,9 +3120,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		preview_penis?.set_massive(wants_massive_pintle())
 
 	if(icon_updates)
-		character.update_body()
-		character.update_hair()
-		character.update_body_parts(redraw = TRUE)
+		character.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	if (character.char_accent in GLOB.character_accents)
 		character.char_accent = char_accent
@@ -3128,6 +3136,11 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	if(culinary_preferences)
 		apply_culinary_preferences(character)
+
+	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs),
+	// nor on pooled dummies (get_flat_human_icon passes character_setup FALSE, and fill-empty would carry brands to the next user)
+	if(!character_setup && !skip_normal_prefs && !istype(character, /mob/living/carbon/human/dummy))
+		apply_pref_brands(character)
 
 /datum/preferences/proc/get_default_name(name_id)
 	switch(name_id)

@@ -82,7 +82,7 @@
 
 
 	W.set_patron(src.patron)
-	W.gender = gender
+	W.set_gender(gender)
 	W.regenerate_icons()
 	W.stored_mob = src
 

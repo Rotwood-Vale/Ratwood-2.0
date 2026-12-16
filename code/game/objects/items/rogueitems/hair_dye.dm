@@ -56,9 +56,7 @@
 						head.add_bodypart_feature(new_hair)
 						use_cream()
 						H.dna.species.handle_body(H)
-						H.update_body()
-						H.update_hair()
-						H.update_body_parts()
+						H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						user.visible_message(span_notice("[user] dyes [H]'s hair."), span_notice("You dye [H == user ? "your" : "[H]'s"] hair."))
 
 		if("facial hair color")
@@ -90,9 +88,7 @@
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
 						use_cream()
-						H.update_body()
-						H.update_hair()
-						H.update_body_parts()
+						H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 						user.visible_message(span_notice("[user] dyes [H]'s facial hair."), span_notice("You dye [H == user ? "your" : "[H]'s"] facial hair."))
 
 		if("natural gradient")
@@ -129,7 +125,6 @@
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
 						use_cream()
-						H.update_hair()
 						user.visible_message(span_notice("[user] dyes [H]'s natural gradient."), span_notice("You dye [H == user ? "your" : "[H]'s"] natural gradient."))
 
 		if("natural gradient color")
@@ -164,7 +159,6 @@
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
 						use_cream()
-						H.update_hair()
 						user.visible_message(span_notice("[user] dyes [H]'s natural gradient."), span_notice("You dye [H == user ? "your" : "[H]'s"] natural gradient."))
 
 		if("dye gradient")
@@ -201,7 +195,6 @@
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
 						use_cream()
-						H.update_hair()
 						user.visible_message(span_notice("[user] dyes [H]'s gradient."), span_notice("You dye [H == user ? "your" : "[H]'s"] gradient."))
 
 		if("dye gradient color")
@@ -236,7 +229,6 @@
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
 						use_cream()
-						H.update_hair()
 						user.visible_message(span_notice("[user] dyes [H]'s gradient."), span_notice("You dye [H == user ? "your" : "[H]'s"] gradient."))
 
 /obj/item/hair_dye_cream/proc/use_cream()
