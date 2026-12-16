@@ -74,7 +74,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	salvage_result = /obj/item/natural/cloth
@@ -92,7 +91,6 @@
 	icon_state = "leaderhelm"
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDESNOUT
 	body_parts_covered = FULL_HEAD
-	adjustable = CANT_CADJUST
 	smeltresult = null
 	// Given it's dream-metal, allows dreamwalkers to repair this... should they pilfer it.
 	item_flags = DREAM_ITEM
