@@ -1,0 +1,4 @@
+author: "AlucardHellsingChapel"
+delete-after: True
+changes:
+  - bugfix: " properly spawns all the clothing options."

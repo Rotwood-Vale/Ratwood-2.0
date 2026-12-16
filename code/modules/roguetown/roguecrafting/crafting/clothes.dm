@@ -117,6 +117,28 @@
 	verbage_simple = "arranged"
 	verbage = "arranges"
 
+/datum/crafting_recipe/roguetown/survival/bouquet_rosa/alt
+	name = "rosa bouquet (alternate)"
+	result = /obj/item/bouquet/rosa/alt
+
+/datum/crafting_recipe/roguetown/survival/bouquet_azurosa
+	display_category = ITEM_CAT_TAILOR_MISC
+	name = "azurosa bouquet"
+	category = "Clothes"
+	result = /obj/item/bouquet/azurosa
+	reqs = list(
+		/obj/item/alch/azurosa = 4,
+		/obj/item/natural/fibers = 2,
+		/obj/item/paper/scroll = 1,
+		)
+	craftdiff = 0
+	verbage_simple = "arranged"
+	verbage = "arranges"
+
+/datum/crafting_recipe/roguetown/survival/bouquet_azurosa/alt
+	name = "azurosa bouquet (alternate)"
+	result = /obj/item/bouquet/rosa/blue
+
 /datum/crafting_recipe/roguetown/survival/bouquet_salvia
 	display_category = ITEM_CAT_TAILOR_MISC
 	name = "salvia bouquet"
@@ -179,6 +201,59 @@
 	result = /obj/item/flowercrown/salvia
 	reqs = list(
 		/obj/item/alch/salvia = 4,
+		/obj/item/natural/fibers = 2,
+		)
+	craftdiff = 0
+	verbage_simple = "tied"
+	verbage = "ties"
+
+/datum/crafting_recipe/roguetown/survival/flowercrown_azurosa
+	display_category = ITEM_CAT_TAILOR_MISC
+	name = "azurosa crown"
+	category = "Clothes"
+	result = /obj/item/flowercrown/azurosa
+	reqs = list(
+		/obj/item/alch/azurosa = 4,
+		/obj/item/natural/fibers = 2,
+		)
+	craftdiff = 0
+	verbage_simple = "tied"
+	verbage = "ties"
+
+/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_blue
+	display_category = ITEM_CAT_TAILOR_MISC
+	name = "blue azalea crown"
+	category = "Clothes"
+	result = /obj/item/flowercrown/azalea_blue
+	reqs = list(
+		/obj/item/alch/azalea = 4,
+		/obj/item/natural/fibers = 2,
+		)
+	craftdiff = 0
+	verbage_simple = "tied"
+	verbage = "ties"
+
+/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_pink
+	display_category = ITEM_CAT_TAILOR_MISC
+	name = "pink azalea crown"
+	category = "Clothes"
+	result = /obj/item/flowercrown/azalea_pink
+	reqs = list(
+		/obj/item/alch/azalea/pink = 4,
+		/obj/item/natural/fibers = 2,
+		)
+	craftdiff = 0
+	verbage_simple = "tied"
+	verbage = "ties"
+
+/datum/crafting_recipe/roguetown/survival/flowercrown_azalea_mixed
+	display_category = ITEM_CAT_TAILOR_MISC
+	name = "azalea crown"
+	category = "Clothes"
+	result = /obj/item/flowercrown/azalea_mixed
+	reqs = list(
+		/obj/item/alch/azalea = 2,
+		/obj/item/alch/azalea/pink = 2,
 		/obj/item/natural/fibers = 2,
 		)
 	craftdiff = 0

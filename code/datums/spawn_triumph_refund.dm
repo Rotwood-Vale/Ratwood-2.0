@@ -96,7 +96,7 @@
 /datum/mind/proc/update_spawn_refund_indicator(mob/living/old_character)
 	if(isliving(old_character) && old_character != current)
 		old_character.remove_status_effect(/datum/status_effect/spawn_triumph_refund)
-	if(QDELETED(current) || !isliving(current))
+	if(!isliving(current) || QDELETED(current))
 		return
 	if(ishuman(current) && get_spawn_triumph_refund(current))
 		current.apply_status_effect(/datum/status_effect/spawn_triumph_refund)

@@ -48,6 +48,20 @@ GLOBAL_LIST_EMPTY(soil_list)
 /obj/structure/soil/Initialize(mapload)
 	. = ..()
 	GLOB.soil_list += src
+	// Soil placed over a channel fills it in
+	for(var/obj/structure/irrigation_channel/channel in loc)
+		qdel(channel)
+
+/// Returns TRUE if a wet irrigation channel is next to this soil
+/obj/structure/soil/proc/is_irrigated()
+	var/turf/soil_turf = get_turf(src)
+	if(!soil_turf)
+		return FALSE
+	for(var/direction in GLOB.alldirs)
+		var/obj/structure/irrigation_channel/channel = locate() in get_step(soil_turf, direction)
+		if(channel?.is_wet())
+			return TRUE
+	return FALSE
 
 /obj/structure/soil/Destroy()
 	GLOB.soil_list -= src
@@ -65,9 +79,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 	add_sleep_experience(user, /datum/skill/labor/farming, user.STAINT * 2)
 
 	var/farming_skill = user.get_skill_level(/datum/skill/labor/farming)
-	var/is_legendary = FALSE
-	if(farming_skill == SKILL_LEVEL_LEGENDARY) //check if the user has legendary farming skill
-		is_legendary = TRUE //we do
+	var/can_replant = farming_skill >= SKILL_LEVEL_MASTER
 	var/chance_to_ruin = 50 - (farming_skill * 25)
 	if(prob(chance_to_ruin))
 		ruin_produce()
@@ -91,7 +103,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 	record_featured_stat(FEATURED_STATS_FARMERS, user)
 	record_round_statistic(STATS_PLANTS_HARVESTED)
 	to_chat(user, span_notice(feedback))
-	yield_produce(modifier, is_legendary)
+	yield_produce(modifier, can_replant)
 	// Dendor patrons earn 2 Druidic Trickery XP per successful harvest.
 	if(istype(user, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = user
@@ -143,15 +155,9 @@ GLOBAL_LIST_EMPTY(soil_list)
 
 /obj/structure/soil/proc/try_handle_tilling(obj/item/attacking_item, mob/user, params)
 	if(istype(attacking_item, /obj/item/rogueweapon/hoe))
-		var/is_legendary = FALSE
-		if(user.get_skill_level(/datum/skill/labor/farming) == SKILL_LEVEL_LEGENDARY)
-			is_legendary = TRUE
-		var/work_time = 4 SECONDS
-		if(is_legendary)
-			work_time = 1.5 SECONDS //this is then by get_farming_do_time to around .5 seconds
 		to_chat(user, span_notice("I begin to till the soil..."))
 		playsound(src,'sound/items/dig_shovel.ogg', 100, TRUE)
-		if(do_after(user, get_farming_do_time(user, work_time), target = src))
+		if(do_after(user, get_hoe_tilling_time(user), target = src))
 			to_chat(user, span_notice("I till the soil."))
 			playsound(src,'sound/items/dig_shovel.ogg', 100, TRUE)
 			user_till_soil(user)
@@ -292,6 +298,23 @@ GLOBAL_LIST_EMPTY(soil_list)
 		return
 	if(try_handle_watering(attacking_item, user, params))
 		return
+	if(istype(attacking_item, /obj/item/storage/roguebag) && attacking_item.contents.len)
+		var/success = FALSE
+		var/already_fertilized = FALSE
+		for(var/obj/item/bagged_item in attacking_item.contents)
+			if(nutrition >= MAX_PLANT_NUTRITION * 0.8 && (istype(bagged_item, /obj/item/ash) || istype(bagged_item, /obj/item/natural/poo) || istype(bagged_item, /obj/item/compost)))
+				already_fertilized = TRUE
+				continue
+			if(try_handle_fertilizing(bagged_item, user, params))
+				success = TRUE
+		if(success)
+			to_chat(user, span_info("I apply the fertilizer inside [attacking_item] to [src]."))
+			attacking_item.update_icon()
+		else if(already_fertilized)
+			to_chat(user, span_warning("The soil is already fertilized!"))
+		else
+			to_chat(user, span_warning("There's nothing in [attacking_item] that can fertilize the soil."))
+		return TRUE
 	if(try_handle_fertilizing(attacking_item, user, params))
 		return
 	if(try_handle_harvest(attacking_item, user, params))
@@ -550,6 +573,8 @@ GLOBAL_LIST_EMPTY(soil_list)
 			. += span_info("The soil is sated.")
 		else
 			. += span_info("The soil looks fertile.")
+	if(is_irrigated())
+		. += span_info("An irrigation channel keeps it watered.")
 	// Weeds feedback
 	if(weeds >= MAX_PLANT_WEEDS * 0.6)
 		. += span_warning("It's overtaken by the weeds!")
@@ -796,7 +821,10 @@ GLOBAL_LIST_EMPTY(soil_list)
 		// Otherwise, "decay" the soil
 		soil_decay_time = max(soil_decay_time - dt, 0)
 
-	adjust_water(-dt * SOIL_WATER_DECAY_RATE)
+	if(is_irrigated())
+		adjust_water(dt)
+	else
+		adjust_water(-dt * SOIL_WATER_DECAY_RATE)
 	adjust_nutrition(-dt * SOIL_NUTRIMENT_DECAY_RATE * (blessed_time > 0 ? 0.5 : 1))
 	if(fertilized_time > 0)
 		nutrition = 100
@@ -830,7 +858,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 	update_icon()
 
 /// Yields produce on its tile if it's ready for harvest
-/obj/structure/soil/proc/yield_produce(modifier = 0, is_legendary = FALSE)
+/obj/structure/soil/proc/yield_produce(modifier = 0, can_replant = FALSE)
 	if(!produce_ready)
 		return
 	var/base_amount = rand(plant.produce_amount_min, plant.produce_amount_max)
@@ -839,7 +867,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 		new plant.produce_type(loc)
 	produce_ready = FALSE
 	if(!plant.perennial)
-		if(is_legendary) //the user has legendary skill
+		if(can_replant)
 			growth_time = 0 //reset growth time
 			matured = FALSE //not mature anymore
 		else

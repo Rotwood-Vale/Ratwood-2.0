@@ -52,6 +52,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Nimrodded"=/datum/charflaw/dull,
 	"Unlucky"=/datum/charflaw/unlucky,
 	"Virgin"=/datum/charflaw/virgin,
+	"Weak Heart (+2 Q-Points)"=/datum/charflaw/weak_heart,
 	))
 
 /datum/charflaw
@@ -801,7 +802,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	ADD_TRAIT(vamp_wannabe, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
 	ADD_TRAIT(vamp_wannabe, TRAIT_VAMPBITE, TRAIT_GENERIC)
 
-/datum/charflaw/silverweakness/on_removal(mob/user)
+/datum/charflaw/hemophage/on_removal(mob/user)
 	..()
 	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
 	REMOVE_TRAIT(user, TRAIT_VAMPBITE, TRAIT_GENERIC)

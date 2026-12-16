@@ -1,6 +1,8 @@
 /datum/voicepack/zombie/m/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("superagony") //Close enough, use sparingly
+			used = pick('sound/vo/mobs/zombie/firescream (1).ogg','sound/vo/mobs/zombie/firescream (2).ogg','sound/vo/mobs/zombie/firescream (3).ogg')
 		if("idle")
 			used = pick('sound/vo/mobs/zombie/idle (1).ogg','sound/vo/mobs/zombie/idle (2).ogg','sound/vo/mobs/zombie/idle (3).ogg')
 		if("deathgurgle")
@@ -20,6 +22,8 @@
 /datum/voicepack/zombie/f/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("superagony") //Close enough, use sparingly
+			used = pick('sound/vo/mobs/zombie/firescream (1).ogg','sound/vo/mobs/zombie/firescream (2).ogg','sound/vo/mobs/zombie/firescream (3).ogg')
 		if("idle")
 			used = pick('sound/vo/mobs/zombie/f/idle (1).ogg','sound/vo/mobs/zombie/f/idle (2).ogg','sound/vo/mobs/zombie/f/idle (3).ogg')
 		if("deathgurgle")

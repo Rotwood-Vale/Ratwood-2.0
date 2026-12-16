@@ -58,13 +58,15 @@
 	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(!modifiers["middle"])
+		return FALSE
 	. = ..()
 	if(.)
 		return TRUE
 	// Special case: targeting a lesser dryad triggers Dendor's Blessed Frenzy.
 	if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser))
 		if(!can_cast(caller))
-			deactivate(caller)
 			return TRUE
 		var/mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser/dryad = target
 		if(dryad.frenzy_timer)
@@ -83,15 +85,13 @@
 		playsound(caller, sound, 100, TRUE)
 		charge_counter--
 		after_cast(list(target), caller)
-		deactivate(caller)
 		return TRUE
 	if(ismob(target))
 		to_chat(caller, span_warning("Bless Crops must be aimed at a tree, long log, or soil plot."))
 		return TRUE
 	if(!can_cast(caller) || !cast_check(FALSE, ranged_ability_user))
 		return TRUE
-	if(perform(list(target), TRUE, user = ranged_ability_user))
-		return TRUE
+	perform(list(target), TRUE, user = ranged_ability_user)
 	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/Initialize(mapload)
@@ -128,6 +128,7 @@
 	START_PROCESSING(SSfastprocess, src)
 	if(action)
 		action.build_all_button_icons()
+		action.update_all_maptext(30 SECONDS)
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/proc/spend_all_bless_charges()
 	charge_counter = 0
@@ -157,7 +158,10 @@
 			charge_counter = max_bless_charges
 			if(action)
 				action.build_all_button_icons()
+				action.update_all_maptext(0)
 			STOP_PROCESSING(SSfastprocess, src)
+		else
+			action?.update_all_maptext(30 SECONDS - empty_refill_elapsed)
 		return
 	if(charge_counter < max_bless_charges)
 		charge_regen_elapsed += 2
@@ -168,6 +172,7 @@
 			action.build_all_button_icons()
 		if(charge_counter >= max_bless_charges)
 			charge_counter = max_bless_charges
+			action?.update_all_maptext(0)
 			STOP_PROCESSING(SSfastprocess, src)
 		return
 	STOP_PROCESSING(SSfastprocess, src)

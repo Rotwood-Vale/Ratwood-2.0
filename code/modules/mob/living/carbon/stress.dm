@@ -158,10 +158,7 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 	//grain_obj.alpha = 55 + (new_stress * 1.5)
 
 	var/fade_progress = 0
-	if(new_stress < 5)
-		fade_progress = 0
-		remove_client_colour(/datum/client_colour/stress_fade)
-	else
+	if(new_stress >= 5)
 		fade_progress = clamp(((new_stress - 5) / 50), 0, 0.6)
 
 	/// Update screen black/white

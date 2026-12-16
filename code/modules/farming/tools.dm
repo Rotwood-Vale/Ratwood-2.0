@@ -147,7 +147,6 @@
 	drop_sound = 'sound/foley/dropsound/wooden_drop.ogg'
 	smeltresult = /obj/item/ingot/iron
 	hoe_damage = null
-	work_time = 3 SECONDS
 	is_tool = TRUE
 
 /obj/item/rogueweapon/hoe/decrepit
@@ -180,10 +179,8 @@
 	icon_state = "stonehoe"
 	//dropshrink = 0.8
 	smeltresult = null
-	anvilrepair = null
 	max_integrity = 100
-	hoe_damage = 25
-	work_time = 15 SECONDS
+	hoe_damage = 10
 
 /obj/item/rogueweapon/hoe/examine(mob/user)
 	. = ..()
@@ -240,47 +237,47 @@
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
-/obj/item/rogueweapon/attack_turf(turf/T, mob/living/user)
+/obj/item/rogueweapon/attack_turf(turf/target_turf, mob/living/user)
 	if(user.used_intent.type == /datum/intent/till)
-		if(user.get_skill_level(/datum/skill/labor/farming) == SKILL_LEVEL_LEGENDARY) //check if the user has legendary farming skill
-			work_time = 0.5 SECONDS //if legendary skill, do_afters take half a second instead of 3
-
 		user.changeNext_move(CLICK_CD_INTENTCAP)
-		if(istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
-			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+		if(istype(target_turf, /turf/open/floor/rogue/snow) || istype(target_turf, /turf/open/floor/rogue/snowrough) || istype(target_turf, /turf/open/floor/rogue/snowpatchy))
+			playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
 					src.take_damage(hoe_damage, BRUTE, "blunt")
-				T.ChangeTurf(/turf/open/floor/rogue/grasscold, flags = CHANGETURF_INHERIT_AIR)
-				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
+				target_turf.ChangeTurf(/turf/open/floor/rogue/grasscold, flags = CHANGETURF_INHERIT_AIR)
+				playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
-		if(istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
-			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+		if(istype(target_turf, /turf/open/floor/rogue/grass) || istype(target_turf, /turf/open/floor/rogue/grassred) || istype(target_turf, /turf/open/floor/rogue/grassyel) || istype(target_turf, /turf/open/floor/rogue/grasscold) || istype(target_turf, /turf/open/floor/rogue/grasspurple) || istype(target_turf, /turf/open/floor/rogue/grassgrey))
+			playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
 					src.take_damage(hoe_damage, BRUTE, "blunt")
-				T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
-				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
+				target_turf.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
+				playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
-		if(istype(T, /turf/open/floor/rogue/desert_grass))
-			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if (do_after(user, work_time, target = src))
+		if(istype(target_turf, /turf/open/floor/rogue/desert_grass))
+			playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
+			if (do_after(user, get_hoe_tilling_time(user), target = src))
 				apply_farming_fatigue(user, 10)
 				if(hoe_damage)
 					to_chat(user,span_warning("[src] degrades."))
 					src.take_damage(hoe_damage, BRUTE, "blunt")
-				T.ChangeTurf(/turf/open/floor/rogue/dirt/desert, flags = CHANGETURF_INHERIT_AIR)
-				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
+				target_turf.ChangeTurf(/turf/open/floor/rogue/dirt/desert, flags = CHANGETURF_INHERIT_AIR)
+				playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
 			return
-		if(istype(T, /turf/open/floor/rogue/dirt))
-			playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-			if(do_after(user, work_time, target = src))
-				playsound(T,'sound/items/dig_shovel.ogg', 100, TRUE)
-				var/obj/structure/soil/soil = get_soil_on_turf(T)
+		if(istype(target_turf, /turf/open/floor/rogue/dirt))
+			if(locate(/obj/structure/irrigation_channel) in target_turf)
+				to_chat(user, span_warning("I can't till over an irrigation channel."))
+				return
+			playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
+			if(do_after(user, get_hoe_tilling_time(user), target = src))
+				playsound(target_turf,'sound/items/dig_shovel.ogg', 100, TRUE)
+				var/obj/structure/soil/soil = get_soil_on_turf(target_turf)
 				if(soil)
 					soil.user_till_soil(user)
 					if(hoe_damage)
@@ -291,7 +288,7 @@
 					if(hoe_damage)
 						to_chat(user,span_warning("[src] degrades."))
 						src.take_damage(hoe_damage, BRUTE, "blunt")
-					new /obj/structure/soil(T)
+					new /obj/structure/soil(target_turf)
 			return
 	. = ..()
 

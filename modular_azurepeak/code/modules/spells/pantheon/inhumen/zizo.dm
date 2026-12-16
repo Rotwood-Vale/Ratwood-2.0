@@ -459,7 +459,6 @@
 			return FALSE
 		target.emote("agony")
 		target.Jitter(100)
-		target.update_body()
 		target.visible_message(span_notice("[target] is reanimated by unholy magic!"), span_warning("My soul is snatched from Necra's grasp. Damnation continues."))
 		if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 			adjust_playerquality(revive_pq, user.ckey)
@@ -805,7 +804,6 @@
 	target.fully_heal()
 	target.emote("breathgasp")
 	target.Jitter(100)
-	target.update_body()
 	target.visible_message(span_notice("[target] shudders as the hunger leaves them!"), span_green("The hunger fades. She has called me back."))
 	if(revive_pq && !HAS_TRAIT(target, TRAIT_IWASREVIVED) && user?.ckey)
 		adjust_playerquality(revive_pq, user.ckey)
@@ -829,7 +827,6 @@
 		return
 	var/obj/item/bodypart/claimed = pick(candidates)
 	claimed.skeletonize(FALSE)
-	target.update_body_parts()
 	playsound(target.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
 	target.visible_message(
 		span_danger("The flesh sloughs from [target]'s [claimed.name], leaving only bone!"),

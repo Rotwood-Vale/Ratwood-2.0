@@ -23,6 +23,12 @@
 			if (upd)
 				M.update_damage_overlays()
 
+/datum/reagent/water/rosewater/azurosa
+	name = "azurosa tea"
+	description = "Steeped azurosa petals with mild health regeneration and antidotal properties."
+	color = "#5b7fd6"
+	taste_description = "cool, faintly briny sweetness"
+
 /datum/reagent/water/rosewater_spiced
 	name = "spiced rosa tea"
 	description = "Spiced rose petals that help to reinvigorate the body's humors, providing modest health regeneration and antidotal properties."
