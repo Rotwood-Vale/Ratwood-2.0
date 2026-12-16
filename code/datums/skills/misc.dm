@@ -105,7 +105,7 @@
 	)
 	expert_name = "Barber"
 	max_untraited_level = SKILL_LEVEL_APPRENTICE // The original philosophy was to allow ANY players to be capable of revival, which resulted in a siginficant chunk of the playerbase grinding to expert medicine at roundstart, thusly undermining the entire point of medical roles. Pick a virtue next time.
-	trait_uncap = list(TRAIT_MEDICINE_EXPERT = SKILL_LEVEL_LEGENDARY, TRAIT_SELF_SUSTENANCE = SKILL_LEVEL_JOURNEYMAN, TRAIT_SEWING_EXPERT = SKILL_LEVEL_JOURNEYMAN, TRAIT_HOMESTEAD_EXPERT = SKILL_LEVEL_JOURNEYMAN)
+	trait_uncap = list(TRAIT_MEDICINE_EXPERT = SKILL_LEVEL_LEGENDARY, TRAIT_SELF_SUSTENANCE = SKILL_LEVEL_JOURNEYMAN, TRAIT_SEWING_EXPERT = SKILL_LEVEL_JOURNEYMAN, TRAIT_HOMESTEAD_EXPERT = SKILL_LEVEL_JOURNEYMAN, TRAIT_CLERGYRADICAL = SKILL_LEVEL_EXPERT)
 
 /datum/skill/misc/tracking
 	name = "Tracking"
