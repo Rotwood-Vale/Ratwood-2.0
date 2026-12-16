@@ -265,7 +265,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/obj/item/additional_salvage_result = null
 	var/additional_salvage_amount = 0
 
-	/// Number of fibers salvaged when snipping, to avoid material duping
+	/// Number of fibers salvaged when snipping.
 	var/fiber_salvage = 0
 
 	/// Number of torn sleves, important for salvaging calculations and examine text
