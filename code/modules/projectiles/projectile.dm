@@ -134,6 +134,7 @@
 	var/guard_deflectable = FALSE
 	/// Multiplier for integrity damage dealt to armor. 1 is default. Higher = harder on armor.
 	var/intdamfactor = 1
+	var/armor_passthrough = 0
 	/// On ricochet, if ricochet_auto_aim_range is nonzero, we'll consider any mobs within this range of the normal angle of incidence to home in on, higher = more auto aim
 	var/ricochet_auto_aim_angle = 30
 	/// On ricochet, if nonzero, we consider all mobs within this range of our projectile at the time of ricochet to home in on like Revolver Ocelot, as governed by ricochet_auto_aim_angle

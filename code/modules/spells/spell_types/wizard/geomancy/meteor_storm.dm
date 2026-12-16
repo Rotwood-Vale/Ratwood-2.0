@@ -7,7 +7,7 @@
 	button_icon = 'icons/mob/actions/mage_geomancy.dmi'
 	name = "Meteor Storm"
 	expose_caster_on_deflect = FALSE
-	desc = "Call down a devastating barrage of nine boulders onto a wide area. \
+	desc = "Call down a devastating barrage of twelve boulders onto a wide area. \
 	Each boulder deals heavy damage on direct hit, splashes nearby, and sends gravel fragments flying. \
 	Deals 2x damage to structures. \
 	Extremely telegraphed - only a fool would stand in the impact zone."
@@ -86,15 +86,22 @@
 
 	// Boulders start dropping after the telegraph
 	var/delay_offset = METEOR_TELEGRAPH_TIME
-	for(var/turf/impact_turf in impact_turfs)
-		addtimer(CALLBACK(src, PROC_REF(drop_boulder), impact_turf), delay_offset)
+	for(var/i in 1 to length(impact_turfs))
+		addtimer(CALLBACK(src, PROC_REF(drop_boulder), impact_turfs[i], (i % 3) ? null : centerpoint), delay_offset)
 		delay_offset += rand(3, 5)
 
 	return TRUE
 
-/datum/action/cooldown/spell/meteor_strike/proc/drop_boulder(turf/T)
+/datum/action/cooldown/spell/meteor_strike/proc/drop_boulder(turf/T, turf/center)
 	if(QDELETED(src) || QDELETED(owner))
 		return
+	if(center)
+		var/list/victims = list()
+		for(var/mob/living/L in range(METEOR_STRIKE_RADIUS, center))
+			if(L != owner && L.stat != DEAD)
+				victims += L
+		if(length(victims))
+			T = get_turf(pick(victims))
 	// Telegraph + falling boulder visual
 	new /obj/effect/temp_visual/falling_boulder(T, CALLBACK(src, PROC_REF(meteor_impact), T))
 
@@ -124,11 +131,11 @@
 			if(arcyne_strike(caster, L, null, actual_damage, pick(random_zones), \
 				BCLASS_BLUNT, spell_name = "Meteor Strike", \
 				damage_type = BRUTE, \
-				skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
+				skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
 				continue
 		else
 			L.adjustBruteLoss(actual_damage)
-		L.Knockdown(3)
+		L.Knockdown(1 SECONDS)
 		new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 	// Splash damage on adjacent tiles
 	for(var/turf/aoe_turf in range(METEOR_SPLASH_RADIUS, T))
@@ -144,7 +151,7 @@
 				if(arcyne_strike(caster, L, null, actual_damage, pick(random_zones), \
 					BCLASS_BLUNT, spell_name = "Meteor Strike", \
 					damage_type = BRUTE, \
-					skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
+					skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
 					continue
 			else
 				L.adjustBruteLoss(actual_damage)

@@ -44,7 +44,7 @@
 	var/heave_damage = 90
 	var/drop_damage = 90
 	var/drop_splash = 35
-	var/drop_telegraph_time = 3
+	var/drop_telegraph_time = 2
 	var/frag_count = 8
 	var/frag_damage = 15
 	var/pillar_lifetime = 15 SECONDS
@@ -56,6 +56,7 @@
 
 /datum/action/cooldown/spell/menhir/toggle_alt_mode(mob/user)
 	boulder_mode = (boulder_mode == BOULDER_MODE_HEAVE) ? BOULDER_MODE_DROP : BOULDER_MODE_HEAVE
+	charge_time = (boulder_mode == BOULDER_MODE_DROP) ? CHARGETIME_MINOR : CHARGETIME_MAJOR
 	to_chat(user, span_notice("Menhir set to: [mode_labels[boulder_mode]]."))
 	update_mode_maptext()
 	return TRUE
@@ -100,6 +101,8 @@
 	B.frag_damage = frag_damage
 	B.pillar_lifetime = pillar_lifetime
 	B.firer = H
+	B.def_zone = H.zone_selected
+	H.apply_spell_accuracy(B)
 	B.preparePixelProjectile(aim, H)
 	B.fire()
 
@@ -122,7 +125,7 @@
 	for(var/obj/structure/S in target)
 		S.take_damage_from(H, drop_damage * 2, BRUTE, "blunt", cause = "with [name]")
 	for(var/mob/living/L in target)
-		strike_mob(H, L, drop_damage)
+		strike_mob(H, L, drop_damage, TRUE)
 	for(var/turf/T in range(1, target))
 		if(T == target)
 			continue
@@ -143,7 +146,7 @@
 	pillar.caster_ref = WEAKREF(H)
 	QDEL_IN(pillar, pillar_lifetime)
 
-/datum/action/cooldown/spell/menhir/proc/strike_mob(mob/living/carbon/human/H, mob/living/L, dmg)
+/datum/action/cooldown/spell/menhir/proc/strike_mob(mob/living/carbon/human/H, mob/living/L, dmg, direct = FALSE)
 	if(QDELETED(L))
 		return
 	if(L.anti_magic_check())
@@ -152,10 +155,12 @@
 		return
 	if(ishuman(L))
 		if(arcyne_strike(H, L, null, dmg, H.zone_selected || BODY_ZONE_CHEST, BCLASS_BLUNT, \
-			spell_name = name, damage_type = BRUTE, skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
+			spell_name = name, damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
 			return
 	else
 		L.adjustBruteLoss(dmg)
+	if(direct)
+		L.Knockdown(1 SECONDS)
 	new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 
 /datum/action/cooldown/spell/menhir/proc/fragment_burst(turf/T, mob/living/carbon/human/H)
@@ -180,9 +185,10 @@
 	damage_type = BRUTE
 	woundclass = BCLASS_BLUNT
 	flag = "blunt"
-	intdamfactor = SPELL_BLUNT_INT_DAMAGEFACTOR
+	intdamfactor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
+	armor_passthrough = 0.4
 	range = SPELL_RANGE_PROJECTILE
-	speed = 3.5
+	speed = 2
 	guard_deflectable = TRUE
 	expose_caster_on_deflect = TRUE
 	object_damage_multiplier = 2
@@ -191,10 +197,13 @@
 	var/frag_damage = 15
 	var/pillar_lifetime = 0
 
-/obj/projectile/magic/boulder/on_hit(target)
+/obj/projectile/magic/boulder/on_hit(atom/target, blocked = FALSE)
 	. = ..()
 	if(out_of_effective_range())
 		return
+	if(isliving(target) && blocked < 100)
+		var/mob/living/L = target
+		L.Knockdown(0.5 SECONDS)
 	var/turf/impact = get_turf(src)
 	if(!impact)
 		return
@@ -210,12 +219,12 @@
 		frag.fire(angle)
 	playsound(impact, 'sound/combat/hits/onstone/stonedeath.ogg', 100, TRUE, 5)
 	if(pillar_lifetime > 0 && !impact.density && !(locate(/obj/structure/earthen_pillar) in impact))
-		var/blocked = FALSE
+		var/pillar_blocked = FALSE
 		for(var/obj/structure/S in impact)
 			if(S.density)
-				blocked = TRUE
+				pillar_blocked = TRUE
 				break
-		if(!blocked)
+		if(!pillar_blocked)
 			var/obj/structure/earthen_pillar/pillar = new(impact)
 			pillar.caster_ref = WEAKREF(firer)
 			QDEL_IN(pillar, pillar_lifetime)

@@ -3287,6 +3287,7 @@
 #include "code\modules\spells\spell_types\wizard\fulgurmancy\levinstroke.dm"
 #include "code\modules\spells\spell_types\wizard\fulgurmancy\sundering_lightning.dm"
 #include "code\modules\spells\spell_types\wizard\geomancy\_geomancy_shared.dm"
+#include "code\modules\spells\spell_types\wizard\geomancy\clashing_stones.dm"
 #include "code\modules\spells\spell_types\wizard\geomancy\geas.dm"
 #include "code\modules\spells\spell_types\wizard\geomancy\gravel_blast.dm"
 #include "code\modules\spells\spell_types\wizard\geomancy\magicians_rock.dm"
