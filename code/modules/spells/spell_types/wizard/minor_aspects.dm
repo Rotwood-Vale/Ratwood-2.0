@@ -56,6 +56,7 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/phase,
 		/datum/action/cooldown/spell/levitation,
+		/datum/action/cooldown/spell/lesser_repulse,
 	)
 
 /datum/magic_aspect/autowardry
