@@ -33,6 +33,7 @@
 	name = "arming jacket"
 	desc = "A collared jacket, purpose-woven for warfare. The flared collar and sleeves keep the wearer's dexterity from being mitigated, while its tighter presentation helps to ward off killing blows from afar."
 	icon_state = "dgamb"
+	flags_inv = HIDEBOOB
 	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
 	color = null
 	chunkcolor = null
