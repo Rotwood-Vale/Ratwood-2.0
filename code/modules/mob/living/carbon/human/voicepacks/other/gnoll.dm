@@ -1,6 +1,10 @@
 /datum/voicepack/gnoll/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("superagony") // to bypass painless override, use responsibly
+			used = pick('sound/vo/mobs/wwolf/painscream.ogg')
+		if("bellow")
+			used = pick('sound/vo/LizardBellow.ogg')
 		if("aggro")
 			used = pick('sound/vo/mobs/wwolf/roar.ogg')
 		if("rage")

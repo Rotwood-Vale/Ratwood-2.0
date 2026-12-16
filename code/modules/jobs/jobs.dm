@@ -318,3 +318,21 @@ GLOBAL_PROTECT(exp_specialmap)
 	job = borg_expand.Replace(job, "cyborg")
 	return job
 
+
+
+/// Retinue jobs. Used by the Rite of Martial Supercession.
+GLOBAL_LIST_INIT(retinue_positions, list( //Manorites
+	"Knight Captain",
+	"Marshal",
+	"Knight",
+	"Squire",
+))
+
+/// Sidefolk jobs. Used by the Rite of Popular Acclaim.
+GLOBAL_LIST_INIT(sidefolk_positions, list( //Weerdoes who hang around the town
+	"Lunatic",
+	"Vagabond",
+	"Pilgrim",
+	"Mercenary",
+	"Veteran",
+))

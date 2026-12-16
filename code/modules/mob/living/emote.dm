@@ -941,6 +941,10 @@
 			if(L.has_flaw(/datum/charflaw/addiction/sadist))
 				L.sate_addiction(/datum/charflaw/addiction/sadist)
 
+/datum/emote/living/scream/painscream/superagony
+	key = "superagony"
+	message = "screams in ungodly agony!"
+
 /datum/emote/living/scream/strain
 	key = "strain"
 	message = "strains themselves!"
@@ -1221,6 +1225,51 @@
 	set category = "Emotes.Noises"
 
 	emote("whistle", intentional = TRUE)
+
+/datum/emote/living/wwhistle
+	key = "wwhistle"
+	key_third_person = "whistles!"
+	message = "whistles appreciatively!"
+	message_muffled = "makes a muffled noise."
+	emote_type = EMOTE_AUDIBLE
+	show_runechat = FALSE
+
+/mob/living/carbon/human/verb/emote_wwhistle()
+	set name = "Wolf Whistle"
+	set category = "Emotes.Noises"
+
+	emote("wwhistle", intentional = TRUE)
+
+/datum/emote/living/iwhistle
+	key = "iwhistle"
+	key_third_person = "whistles."
+	message = "lets out an impressed whistle."
+	message_muffled = "makes a muffled noise."
+	emote_type = EMOTE_AUDIBLE
+	show_runechat = FALSE
+
+/mob/living/carbon/human/verb/emote_iwhistle()
+	set name = "Impressed Whistle"
+	set category = "Emotes.Noises"
+
+	emote("iwhistle", intentional = TRUE)
+
+/datum/emote/living/pleased
+	key = "pleased"
+	key_third_person = "pleased"
+	message = "makes a pleased sound."
+	message_muffled = "makes a muffled noise."
+	emote_type = EMOTE_AUDIBLE
+	show_runechat = FALSE
+
+/datum/emote/living/attack
+	key = "attack"
+	key_third_person = "attacks"
+	message = ""
+	nomsg = TRUE
+	message_muffled = "makes a muffled groan."
+	emote_type = EMOTE_AUDIBLE
+	show_runechat = FALSE
 
 /datum/emote/living/hmm
 	key = "hmm"
@@ -1615,6 +1664,18 @@
 		/mob/living/carbon/human/verb/emote_dgrowl,
 		/mob/living/carbon/human/verb/emote_dwhine,
 		/mob/living/carbon/human/verb/emote_flutter,
+		/mob/living/carbon/human/verb/emote_mreow,
+		/mob/living/carbon/human/verb/emote_mrrp,
+		/mob/living/carbon/human/verb/emote_prbt,
+		/mob/living/carbon/human/verb/emote_fwhine,
+		/mob/living/carbon/human/verb/emote_psnort,
+		/mob/living/carbon/human/verb/emote_oink,
+		/mob/living/carbon/human/verb/emote_bellow,
+		/mob/living/carbon/human/verb/emote_squeal,
+		/mob/living/carbon/human/verb/emote_thump,
+		/mob/living/carbon/human/verb/emote_tick,
+		/mob/living/carbon/human/verb/emote_creak,
+		/mob/living/carbon/human/verb/emote_spark,
 		/mob/living/carbon/human/verb/emote_neigh,
 	)
 	var/static/list/wild_tongue_noise_verbs = list(
@@ -1646,6 +1707,15 @@
 		/mob/living/carbon/human/verb/emote_dcomplain,
 		/mob/living/carbon/human/verb/emote_dgrowl,
 		/mob/living/carbon/human/verb/emote_dwhine,
+		/mob/living/carbon/human/verb/emote_mreow,
+		/mob/living/carbon/human/verb/emote_mrrp,
+		/mob/living/carbon/human/verb/emote_prbt,
+		/mob/living/carbon/human/verb/emote_fwhine,
+		/mob/living/carbon/human/verb/emote_psnort,
+		/mob/living/carbon/human/verb/emote_oink,
+		/mob/living/carbon/human/verb/emote_bellow,
+		/mob/living/carbon/human/verb/emote_squeal,
+		/mob/living/carbon/human/verb/emote_thump,
 		/mob/living/carbon/human/verb/emote_neigh,
 	)
 	var/static/list/harpy_tongue_noise_verbs = list(
@@ -1671,6 +1741,14 @@
 	var/static/list/lizard_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_hiss,
 		/mob/living/carbon/human/verb/emote_phiss,
+		/mob/living/carbon/human/verb/emote_bellow,
+		/mob/living/carbon/human/verb/emote_squeal,
+		/mob/living/carbon/human/verb/emote_thump,
+	)
+	var/static/list/construct_tongue_noise_verbs = list(
+		/mob/living/carbon/human/verb/emote_tick,
+		/mob/living/carbon/human/verb/emote_creak,
+		/mob/living/carbon/human/verb/emote_spark,
 	)
 	var/static/list/moth_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_chitter,
@@ -1695,6 +1773,8 @@
 		allowed_verbs += harpy_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/lizard))
 		allowed_verbs += lizard_tongue_noise_verbs
+	if(istype(tongue, /obj/item/organ/tongue/construct))
+		allowed_verbs += construct_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/moth))
 		allowed_verbs += moth_tongue_noise_verbs
 	if(istype(wings, /obj/item/organ/wings/moth))
@@ -3000,6 +3080,227 @@
 	else
 		show_tongue_noise_warning()
 		return
+
+/datum/emote/living/mreow
+	key = "mreow"
+	key_third_person = "meows!"
+	message = "meows!"
+	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_mreow()
+	set name = "Mreow"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("mreow", intentional = TRUE)
+
+/datum/emote/living/mrrp
+	key = "mrrp"
+	key_third_person = "mrrps!"
+	message = "mrrps!"
+	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_mrrp()
+	set name = "Mrrp"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("mrrp", intentional = TRUE)
+
+/datum/emote/living/prbt
+	key = "prbt"
+	key_third_person = "prbts!"
+	message = "prbts!"
+	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_prbt()
+	set name = "Prbt"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("prbt", intentional = TRUE)
+
+/datum/emote/living/fwhine
+	key = "fwhine"
+	key_third_person = "whines like a Venard."
+	message = "whines like a Venard."
+	emote_type = EMOTE_AUDIBLE | EMOTE_VISIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_fwhine()
+	set name = "Whine (Venard)"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("fwhine", intentional = TRUE)
+
+/datum/emote/living/psnort
+	key = "psnort"
+	key_third_person = "psnorts"
+	message = "lets out an elongated snort."
+	emote_type = EMOTE_AUDIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_psnort()
+	set name = "Snort (Animal)"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("psnort", intentional = TRUE)
+
+/datum/emote/living/oink
+	key = "oink"
+	key_third_person = "oinks."
+	message = "oinks."
+	emote_type = EMOTE_AUDIBLE
+	message_muffled = "makes a muffled sound!"
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_oink()
+	set name = "Oink"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
+		show_tongue_noise_warning()
+		return
+	emote("oink", intentional = TRUE)
+
+/datum/emote/living/bellow
+	key = "bellow"
+	key_third_person = "bellows"
+	message = "bellows!"
+	emote_type = EMOTE_AUDIBLE
+	message_muffled = "makes a muffled bellow!"
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_bellow()
+	set name = "Bellow"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue) && !istype(tongue, /obj/item/organ/tongue/lizard))
+		show_tongue_noise_warning()
+		return
+	emote("bellow", intentional = TRUE)
+
+/datum/emote/living/squeal
+	key = "squeal"
+	key_third_person = "squeals"
+	message = "squeals!"
+	emote_type = EMOTE_AUDIBLE
+	message_muffled = "makes a muffled squeal!"
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_squeal()
+	set name = "Squeal"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue) && !istype(tongue, /obj/item/organ/tongue/lizard))
+		show_tongue_noise_warning()
+		return
+	emote("squeal", intentional = TRUE)
+
+/datum/emote/living/thump
+	key = "thump"
+	key_third_person = "thumps"
+	message = "thumps!"
+	emote_type = EMOTE_VISIBLE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_thump()
+	set name = "Thump"
+	set category = "Emotes.Wildtongue"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue) && !istype(tongue, /obj/item/organ/tongue/lizard))
+		show_tongue_noise_warning()
+		return
+	emote("thump", intentional = TRUE)
+
+/datum/emote/living/tick
+	key = "tick"
+	key_third_person = "ticks"
+	message = "emits a mechanical ticking."
+	emote_type = EMOTE_AUDIBLE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_tick()
+	set name = "Tick"
+	set category = "Emotes.Noises"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/construct))
+		show_tongue_noise_warning()
+		return
+	emote("tick", intentional = TRUE)
+
+/datum/emote/living/creak
+	key = "creak"
+	key_third_person = "creaks"
+	message = "creaks."
+	emote_type = EMOTE_AUDIBLE
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_creak()
+	set name = "Creak"
+	set category = "Emotes.Noises"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/construct))
+		show_tongue_noise_warning()
+		return
+	emote("creak", intentional = TRUE)
+
+/datum/emote/living/spark
+	key = "spark"
+	key_third_person = "sparks"
+	message = "twitches and emits a small arcyne spark."
+	emote_type = EMOTE_AUDIBLE
+	snd_vol = 25
+	vary = TRUE
+	show_runechat = FALSE
+	anthro_noise = TRUE
+
+/mob/living/carbon/human/verb/emote_spark()
+	set name = "Spark"
+	set category = "Emotes.Noises"
+	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
+	if(!istype(tongue, /obj/item/organ/tongue/construct))
+		show_tongue_noise_warning()
+		return
+	emote("spark", intentional = TRUE)
 
 /datum/emote/living/ycackle
 	key = "ycackle"
