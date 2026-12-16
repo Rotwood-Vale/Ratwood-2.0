@@ -40,8 +40,7 @@
 /obj/projectile/magic/void_orb
 	name = "void orb"
 	icon = 'icons/obj/magic_projectiles.dmi'
-	icon_state = "seeker_orb"
-	color = "#9400D3"
+	icon_state = "void_orb"
 	damage = 100
 	damage_type = BRUTE
 	nodamage = FALSE
@@ -53,7 +52,7 @@
 	guard_deflectable = TRUE
 	expose_caster_on_deflect = FALSE
 	hitsound = 'sound/magic/obeliskbeam.ogg'
-	light_color = "#9400D3"
+	light_color = "#81deb8"
 	light_outer_range = 3
 	light_power = 2
 	spell_impact_intensity = SPELL_IMPACT_MEDIUM
