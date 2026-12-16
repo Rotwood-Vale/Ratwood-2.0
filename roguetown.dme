@@ -1821,8 +1821,8 @@
 #include "code\modules\client\customizer\customizers\bodypart_feature\pubes.dm"
 #include "code\modules\client\customizer\customizers\organ\antennas.dm"
 #include "code\modules\client\customizer\customizers\organ\back_feature.dm"
-#include "code\modules\client\customizer\customizers\organ\butt.dm"
 #include "code\modules\client\customizer\customizers\organ\belly.dm"
+#include "code\modules\client\customizer\customizers\organ\butt.dm"
 #include "code\modules\client\customizer\customizers\organ\ears.dm"
 #include "code\modules\client\customizer\customizers\organ\eyes.dm"
 #include "code\modules\client\customizer\customizers\organ\frills.dm"
@@ -3531,6 +3531,7 @@
 #include "interface\interface.dm"
 #include "interface\menu.dm"
 #include "interface\stylesheet.dm"
+#include "interface\skin.dmf"
 #include "modular\ambush\ambush_config\antlion_ambush.dm"
 #include "modular\ambush\ambush_config\bog_deserters_ambush.dm"
 #include "modular\ambush\ambush_config\dunewell_raiders_ambush.dm"
@@ -3906,5 +3907,4 @@
 #include "modular_twilight_axis\code\game\objects\items\scabbard.dm"
 #include "modular_twilight_axis\code\modules\bildings\blueprint_planner.dm"
 #include "modular_twilight_axis\code\modules\structures\cannon.dm"
-#include "interface\skin.dmf"
 // END_INCLUDE
