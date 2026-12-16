@@ -101,3 +101,402 @@
       removal (Astarta is not a plesant goddes)
   - qol: Pestra denies all conotetions to light and leaves mass flashbanging people
       to Astarta
+2026-12-15:
+  AllCorruptingWyrm:
+  - rscadd: Ovi for Demis
+  AlucardHellsingChapel:
+  - rscadd: Added consent prompt to Goodnite vial
+  - rscadd: Added Battleready and Longstrider to the Gilded Dragon
+  - rscadd: Added Abbot with a bayonet
+  - qol: gave it alt grips to easily swap between modes
+  - image: added new sprites for abbot bayonet
+  - rscadd: Added new skincrafting recipes for all of the ponygear set
+  - rscadd: Added an option to buy it through the bathmaster's brassface
+  - bugfix: Let Abbot sunder undead
+  Arturlang:
+  - rscadd: male dolls use male elf sprites
+  - rscadd: replace hemophagia with thinblooded
+  CVSthePharmacy:
+  - rscadd: fusilier role to garrison
+  - balance: makes arquebus damage 140 now
+  CentralSmith:
+  - bugfix: Releasing Ctrl or Shift now clears the Ctrl+Shift movement block.
+  - bugfix: Custom hold bindings like Pixel Shift release when their keys are let
+      go.
+  Ducky-Momo:
+  - rscadd: adds 'a mote of vice' baothan ritual
+  - bugfix: fixed zigar item referencing a nonexisting sprite, now references spliffon
+      and spliffoff like every other zig
+  Gamma:
+  - rscadd: Ultrarich and max-gold pouch types
+  - rscadd: Baron now has his own stamp and a tallowpot.
+  - rscadd: Landed Knight now gets a choice of the decorated sabre, a longsword, or
+      a broadsword.
+  - bugfix: Fixed bugs where tallowpots subtracted a negative, causing them to gain
+      tallow charges instead of lose them, and they did it when processing the cool-off
+      timer instead of when transferring to rings or stamps. A single glob of tallow
+      is now good for fifteen transfers.
+  - code_imp: Clean up some of the tallowpot code.
+  - code_imp: Refactored royal gambesons under a "house_colored" heavy gambeson type.
+      This new type is also the parent of a new baronial gambeson.
+  - bugfix: Landed knight now spawns with a gambeson, as was intended in the original
+      implementation. It has the same stats as the royal gambeson but uses a custom
+      name and description and gets the baron's colors instead of the duke's.
+  IronDragoon:
+  - rscadd: Added new character sheet option to apply preround brands
+  - map: fix dunworld atm tagging
+  - map: small fixes to RH and DW, RH church forge, DW university brought closer to
+      RH
+  IsaacTheSharkWolf:
+  - code_imp: edited the Pintle size quirk's triumph cost.
+  JustMeTheIInd:
+  - bugfix: "Fixed Nobility Quirk being passed over whenever the owner was already\
+      \ a noble.\n<!-- Both :cl:'s are required for the changelog to work! You can\
+      \ put your name to the right of the first :cl: if you want to overwrite your\
+      \ GitHub username as author ingame. -->\n<!-- You can use multiple of the same\
+      \ prefix (they're only used for the icon ingame) and delete the unneeded ones.\
+      \ Despite some of the tags, changelogs should generally represent how a player\
+      \ might be affected by the changes rather than a summary of the PR's contents.\
+      \ -->\n<!-- By contributing to this codebase, you confirm that any code and\
+      \ sprites you provide are legal to share and will be licensed under the terms\
+      \ specified in README.md \u2014 AGPLv3 for code and CC-BY-SA 3.0 for assets,\
+      \ unless otherwise stated. You acknowledge that the project maintainers are\
+      \ under no obligation to remove any materials that do not violate these licenses.\
+      \ -->"
+  Kaolin1234:
+  - qol: Automatic character-creation triumph costs can be refunded by voluntarily
+      far travelling within five minutes of finishing setup, provided no stash item
+      has been retrieved and the character has not died.
+  - rscadd: A Triumph Refund status icon shows the remaining correction window and
+      refundable cost.
+  - bugfix: Harmless floor decorations no longer prevent silk-bed weaving or bedroll
+      deployment.
+  - rscadd: Silk beds can be woven and upgraded on supported tree branches. Losing
+      the final support collapses the bed and releases its sleeper.
+  - balance: Completing only the thin-web pass halves Weave Web's cooldown, giving
+      a 15-second base cooldown. Dense weaving keeps its normal cooldown.
+  - bugfix: Arachnids can choose the Physical Descriptor used before their stature
+      in anonymous names.
+  Kroto-Ker:
+  - bugfix: Fixes snouted helmet.
+  Maggotbait:
+  - image: A volf skull snout has been added, different from the skull dog snout.
+      The old one is still there for you to use if you wish.
+  MrShibaa:
+  - balance: Gives psy heretic spy orthodoxis class a lesser runelock and lesser ammo
+      bag.
+  - balance: you can now use runelock if you have fusilier and psydonian grit trait.
+  - rscadd: Added a new lesser runicbag thats locked to 1 armor type and 8 bullets
+      only.
+  - code_imp: ' put a sheath and dagger into hspy satchel rather than, two sheaths
+      on belts when picking daggers (mainly so that runelock wouldn''t delete itself
+      when attempting to spawn on your hip + hand when your hip slot is full..)'
+  - balance: Steel Nodachi gets rending cleave.
+  - balance: Baothan swordspear + Naginata is now swift balanced.
+  - balance: Replaced Naginata's rend with a rending slash that was on swordspear
+      and gave it a stab instead of a bash.
+  - balance: increased max blade integ for Naginata to 200 <---- 150
+  Nightily:
+  - rscadd: Added TAUR bodies to Revenant race
+  SirSwagmeyer:
+  - bugfix: fixed a bug that was allowing players to join the Atgervi Shaman role
+      as any patron, and not the designated six.
+  - bugfix: Adds Mage dexterity to the Old Magick witch, as intended for all fully
+      fledged major casters.
+  - bugfix: Fixes a bug that gave light brigandine plate-tier protection.
+  - balance: Blacklisted bloodless species from Thespian Errant, Monk, Stigmata and
+      Absolver
+  - rscadd: Added chain and padded hosen to the game. This is currently distributed
+      to the Keep and Barony!
+  - rscadd: Added the ability to wear bedsheets around your waist?! Eek!
+  - rscadd: Added a new shield heraldry selection system.
+  - rscadd: Added a NEW SET OF DRIP for the Vanguards, now bearing their noble Baron's
+      heraldry, and looking like REAL conscripts,
+  - rscadd: Added new helmets/robes for Astratan/Ravoxite templars and heretics.
+  - rscadd: Added new, unique armor for Templars and Martyr, including holy half-plate,
+      fluted cuirass, and barbute.
+  - rscadd: Added Heavy Brigandine (Brigandine With Plate) to the game. This is currently
+      distributed to knights, disgraced knight, and any other heavy-armor wearing
+      nobleman that isn't an Adventurer or a Merc. May be subject to change at a future
+      date!
+  - rscadd: Added a bunch of the new armor into a variety of miscellaneous roles that
+      would realistically spawn whilst wearing one.
+  - rscadd: Added clearer role description for Martyr.
+  - image: Resprited the ENTIRE iron item/weapon palette in the game. LMK in the discord
+      if I missed a sprite!
+  - image: Resprited arming jackets, so that they ACTUALLY look like an arming jacket.
+      Now dyeable!
+  - image: Resprited the old brigandine to look like the historically-faithful Milanese
+      brigandine, as written in the lore by their in-game counterpart/analogue.
+  - rscadd: Readded rending cleave to zweihanders and zweihander variants.
+  - rscadd: Adds the choice between a padded gambeson and a hauberk for deserter roles.
+  - rscadd: Adds the "stolen half-plate" option for Deserter.
+  - rscadd: Adds a longsword/shortsword option for Deserter weapons.
+  - rscadd: Updates the helmet roster for Heretic - now they get barbutes and froggemunds.
+  - bugfix: fixed an issue where selecting cuirass options for Deserter gave you half-plate
+      instead.
+  - bugfix: the tooltips now properly tell you that a swift balanced weapon can scale
+      with STR or SPD when examined.
+  - bugfix: Added Iconoclast to the bloodless species blacklist, as intended for all
+      roles with pure unarmed, bloodloss resistant abilities.
+  - rscdel: Removed the +1 INT bonus from Intellectual.
+  - bugfix: fixed a bug that caused the vulnerable/exposed visual indicators to remain
+      on the target, even after it was consumed.
+  - bugfix: fixed a bug that caused the user to instantly consume their exposed effect
+      after instafailing a CON check.
+  - balance: Heavy penetrating attacks do more damage to armor
+  - balance: Bleed rates scale off damage of attack
+  - rscadd: The steel poleaxe is no longer a smithing-exclusive, and can now be picked
+      out by a variety of garrison-adjacent roles.
+  - balance: Poleaxes as a whole now scale with axes, as it was always intended to
+      be.
+  - rscadd: Added new weapon intents for the lightweight stabbing daggers
+  - balance: Updated the rondel, stiletto, and misericorde daggers to have the aforementioned
+      new dagger intents.
+  - bugfix: fixed an issue with prose regarding the Kukri knife's item description.
+  - rscdel: Removes stair stumbling from the game.
+  - bugfix: fixed an issue with shield heraldries that wouldn't show some heraldries
+      in-hand.
+  - bugfix: fixed the Kargrund maul not having its sprite.
+  - refactor: Rewrote the entirety of Scandinavian-themed "Gronnic" roles and items
+      to be appropriately Hammerholdian.
+  - rscadd: Adds the Hammerholdian Privateers, a new mercenary class for players who
+      don't wish to appear explicitly heretical, but want to play as a Hammerholdian.
+  - rscadd: Added a brand-new Gronnic mercenary class to compensate for the lore retcon
+      writing them out of being Atgervi.
+  - rscadd: Added a plethora of new weapons and armor to accompany the Gronnic raider-mercs.
+  - rscadd: Added the steel poleaxe into the game. Will expand on this in a future
+      PR.
+  - bugfix: Binds now require aiming at the correct limb (left / right) to trigger
+      on hands / feet.
+  Skuyno:
+  - qol: Added separate Standard/Taur genital sprite toggles.
+  - rscadd: Enabled taur sprites on all taur bodies.
+  Teragen:
+  - bugfix: Gives Steel Greataxe, Blacksteel Greataxe, and Double-head Steel Greataxe
+      'Chop/Heavy' intent. Because Iron one gets it.
+  Teragenic:
+  - rscadd: Zybantine Envoy wave spawns with a camel on spawn-now and Jannissary Bodyguards
+      get weapon options now.
+  - rscadd: Heartfelt Fogbeast Caparisons added.
+  - qol: Allows Keyrings to hold tallowpots
+  - qol: Heartfelt Lord now spawns with Lamptern
+  - balance: Migrant Envoys, Heartfelt, and Czwarteki now get stamps and their iron
+      knives became steel.
+  - qol: Heartfelt on-spawn Saigas now spawn with Heartfelt caparisons.
+  UntoldTactics:
+  - code_imp: It is now the year 700 After Psydon. The calender accurately reflects
+      this date.
+  Useroth:
+  - bugfix: changelog now should work fine and is backfilled since github changed
+      some config stuff earlier this month
+  - bugfix: labeler doesn't fail with unknown tags (also handles map tags now)
+  Witch Lilly:
+  - rscadd: Adds 131 new cooking recipes
+  - rscadd: Adds 62 new drinks, please review PR for more details
+  - rscadd: Adds the smoker from Azure Peak
+  - rscadd: Adds 16 new crops, with seeds and spores sold by the merchant. They have
+      stockpile slots and are affected by blockades.
+  - rscadd: Boars and hogs now drop can now provide rib racks when butchered, and
+      swordfish can be caught.
+  - qol: You can cook four foods at a time in a frypan
+  - qol: Adds the bakers trough from AP, lets you make 20 dough from one fill
+  - qol: Washing rice speed now scales with your cooking skill
+  - rscdel: Replaced the plum, tangerine and chocolate biscuits with scones. Add sugar
+      to a butter dough piece
+  - bugfix: Fixes being able to access the pans contents while on the heath
+  - bugfix: gives sliced tomatos a sprite, whoops
+  WitchLilly:
+  - rscadd: Various furniture pieces from Vanderlin, please review the PR for more
+      details
+  - map: Adds some of the aforementioned new items to rock hill
+  - rscadd: Allows people to eat glass shards (target mouth, non combat, click self)...why
+      would you do that though?
+  - rscadd: Adds an irrigation watering system for soilsons, use hoe intent on a shovel
+      near an open water source
+  - rscadd: Adds the ability to make a water source tile, splash a bucket of water
+      on a grave depth hole. A water source made this way will dry up in 30 minutes
+  - balance: Lets Iconoclast select between a longsword and quarterstaff upon spawn
+  - rscadd: Added the Weak Heart vice (+2 Q-Points). Your stamina recovers slower
+      unless you rest, and exertion brings on chest pain and fainting spells. Stress
+      makes the symptoms come sooner.
+  - rscadd: Characters with a Weak Heart suffer a heart attack from exhaustion at
+      20 stress instead of 30.
+  - rscadd: Characters close to a heart attack now look visibly unwell on examine.
+      Physicians with Medicine skill can spot a Weak Heart's labored breathing earlier,
+      up close.
+  - bugfix: Heart attacks can now happen more than once per life. Previously, after
+      a character's first heart attack, later ones (including the Curse of Zizo) silently
+      failed.
+  - rscadd: Adds the throne/crown Ascension from Azure Peak.
+  Xander3359:
+  - qol: Added chat filters for LOOC / SLOOC independent of normal OOC
+  - balance: Lowered the stairfall penalty to 8 luck instead of 9
+  - qol: Hidden genitals no longer show up on ERP panel
+  - bugfix: Fix corset being unrepairable
+  - rscadd: It's now possible to light someone's cigarette by kissing them with your
+      own lit cigarette
+  - bugfix: fixed an NPC skeleton having less skills than intended
+  acssination:
+  - rscadd: Added cosmetic slots to gloves
+  - rscadd: Added cosmetic slots to pants
+  - rscadd: Added cosmetic slots to boots
+  - rscadd: Added the ability to hide bracers
+  - rscadd: Added the ability to hide pants(as long as you have a cosmetic pants in
+      slot)
+  - rscadd: Added the ability to hide shoes(as long as you have a cosmetic shoes in
+      slot)
+  - code_imp: Changed hiding tails in pants from ShiftRightClick to MiddleClick
+  - bugfix: Silver Psycrosses now protect you from being sucked by vampires and transfix.
+  awwlie:
+  - bugfix: dying in a ravoxian arena no longer leads to years of invisibility.
+  eirenxiv:
+  - rscadd: Added option to trade thick blood for dexpert on mistwalker
+  - rscadd: Added longbow option to mistwalker
+  - rscadd: Added floating indicator for journeys end progression
+  - qol: made mistwalker examine text actually readable
+  - balance: added bogwalker to mistwalker
+  - balance: added ignore damage slowdown to thick blooded mistwalker
+  - balance: rebalanced mistwalker weighted stats to 10 and 12 respectively, reshuffled
+      base stats
+  - balance: lightly adjusted mistwalker spawn gear
+  - balance: rebalanced journeys end pure stat buffs
+  - balance: added fortitude to T2 journeys end and guidance + hard dismember to T3
+  - bugfix: fixed mistwalker not getting their own ability
+  fabuloustwink:
+  - rscadd: Book of Revelry (Baotha Bible)
+  - image: Added Book of Revelry sprites
+  jgDarkWolf:
+  - qol: Zizo revive works on deadites and ancient champion, also heals on revival
+  - bugfix: fixed way npcs handled aggroing faction members if they were factioned
+      after previously aggroing.
+  mushy:
+  - rscadd: Mage dexterity will now tell you which items are compatible and incompatible.
+  - rscadd: 'New minor school: Armigery'
+  - balance: Mage dexterity has been made more forgiving.
+  - balance: Ferramancy now makes you immune to mage dexterity.
+  - rscadd: Added a momentum banking to spellblades.
+  - balance: Ranged spellblade builds momentum a bit easier.
+  - rscadd: Old Court Magos gets a trait that lets their int cooldown scale to 20.
+  ophaq:
+  - rscadd: Adds an option for round end music to not play in the toggles menu.
+  - bugfix: Bless crops no longer makes you unable to click anything when it's open.
+      It also has a cooldown timer like all other spells when all its charges are
+      used up.
+  - rscadd: Makes Resident virtue a quirk.
+  - rscdel: Removed Resident and Trusted Housekeeper as virtues.
+  - balance: Balanced out beespider and mirespider forms. Beespider no longer has
+      DE and slightly less wrestling. Mirespider is now a dedicated and better rogue
+      form with DE and some missing traits added.
+  - rscadd: Beespider and mirespider forms now have the same web spinning abilities
+      arachnids get.
+  - rscadd: Gives Dendorite acolytes and adventurer missionaries journeyman druidic
+      trickery.
+  - balance: Gives druids expert druidic trickery.
+  - qol: Adds in sack dumping for fertilizing crops. Just fill a sack with compost
+      or ash and it will draw from the sack.
+  - qol: Lets you water soil plots with orison fill intent.
+  - bugfix: Druid shifting no longer drops your pouch on the neck on the floor but
+      retains it on your neck as intended.
+  - qol: Reworked hoe speeds. Below journeyman, you till for 3 seconds as usual. At
+      journeyman, it's 2 seconds, expert is 1.5, master is 1, and legendary is 0.5
+      (legendary was untouched).
+  - qol: Stone hoes no longer force you to till for 15 seconds. They are based off
+      your farming. Also, they degrade slightly slower at 10% per tilling instead
+      of 25%. You can also repair them now with a hammer!
+  - qol: Bumped the replanting crop requirement down to master farming.
+  - qol: Bush searching and foraging in general has been doubled in speed and auto
+      repeats until they're empty.
+  - rscadd: Added a middle mouse auto removal feature to composters that drops the
+      compost at your feet.
+  - rscadd: Fixes up mirror transform so it works like pre-AP magic update.
+  - rscadd: Cleans up single letter variables in the mirror transform spell code.
+  - bugfix: Tail maw verbs not showing up in sexcon after conjuring them.
+  petwir1:
+  - qol: Dunewell nomads now get a weapon they can use if they choose the miraclist
+      path
+  ronfino:
+  - config: Changed turf icon cap from 25 to 40
+  - qol: You can Shift Layer while standing now.
+  - bugfix: Fixed a client-side issue where you couldn't see your sprite layered correctly.
+  - rscadd: Added Swap Lying Direction in IC tab; allows to change lying direction.
+  - rscadd: Given JOURNEYMAN RIDING to Otavan Routier.
+  - rscadd: Given EQUESTRIAN TRAIT to Otavan Routier.
+  - rscadd: Gives noble scabbard to the respective Otavan Routier classes.
+  - rscadd: Added 'Fencer' class to Otavan Routier; estoc-only swordsman.
+  - rscadd: Added 'Arbalester' class to Otavan Routier; light-armored crossbowman.
+  - spellcheck: Renamed 'Foot Lancer' into 'Lancer' for Otavan Routier; has a mount
+      now.
+  - rscadd: Given a steel shortsword to 'Lancer' class for Otavan Routier.
+  - sound: Adds one-bang sound effect for the gavel hammer; left click the gavel block.
+  - sound: Adds two-bang sound effect for the gavel hammer; right click the gavel
+      block.
+  - sound: Adds three-bang sound effect for the gavel hammer; left click with SWIFT
+      stance the gavel block.
+  - sound: Adds lound bang sound effect for the gavel hammer; left click with STRONG
+      stance the gavel block.
+  - qol: Flavored the description of gavel hammer and gavel block.
+  - rscadd: Added crafting recipe for gavel hammer and gavel block.
+  - rscadd: Bronze Handcart; very spacious and moderately more durable than the wooden
+      handcart.
+  - rscadd: Iron Handcart; high integrity and slight space improvement.
+  - rscadd: Steel Handcart; Extreme high integrity and more spacious than the bronze
+      handcart.
+  - rscadd: Added additional upgrade slots; steel handcart can have up to two upgrades.
+      Overupgrading attempts might be dangerous.
+  - qol: Hammers can repair the wooden handcart; Carpentry skill improves repairs.
+  - qol: Armor Plates, Metal Repair Kit and hammers can repair metal handcarts; Blacksmithing
+      and Engineering skills improves hammer-repairs.
+  - qol: Added mechanics explanation for the respective handcarts
+  - qol: Trying to put items in full handcarts shows a notice in chat.
+  - qol: Structure Repair Kits now has charges.
+  - qol: You can now craft directly from a cart's inventory.
+  - qol: Hammers and Structure Repair Kits can repair the wooden handcart; Carpentry
+      skill improves repairs.
+  - qol: You can store kegs and chests in handcarts.
+  - spellcheck: Renamed "cart" into "wooden cart" for better readibility.
+  - spellcheck: Reflavored the wooden cart's description
+  - balance: Handcarts' maximum capacity sums up with the applied upgrade.
+  - refactor: Slightly refactored the handcart code.
+  - sound: Adds attacked/destroyed sounds to Wooden Handcart.
+  - sound: Adds attacked/destroyed sounds to Iron Handcart.
+  - sound: Adds attacked/destroyed sounds to Steel Handcart.
+  - sound: Adds attacked/destroyed sounds to Bronze Handcart.
+  - image: Adds sprite for Iron Handcart.
+  - image: Adds sprite for Steel Handcart.
+  - image: Adds sprite for Bronze Handcart.
+  - balance: Light Crossbowman's Maces skill adjusted from 'JOURNEYMAN' to 'EXPERT'
+  - balance: Longbowman's Axes/Knife-fighting skill adjusted from 'JOURNEYMAN' to
+      'EXPERT'
+  - balance: Longbowman's Slings skill adjusted from 'EXPERT' to 'JOURNEYMAN'
+  string-thing:
+  - rscadd: Added divine blast to keepers and druids
+  - rscadd: Added a new virtue, 'Amphibian'
+  wikimody:
+  - rscadd: Inqusitions torment box is now much more effective at being horrible,
+      evil, terryfying torment box
+  - rscdel: Stumbling on stairs can no longer cause falling a zlevel when going down
+  - rscadd: Chance to stumble on the stairs if unlucky, ofbalanced or drunk
+  - bugfix: Stair stumble now correctly gives different messages to different people
+  - rscadd: Cane swords are now more hidden, stronger, behave like actual canes and
+      hands serves as casting aid
+  - rscadd: Malpractitioner hat is now armored and sawbones can get his armoured plauge
+      doctor gettup. Both can get cane swords like court physician one
+2026-12-16:
+  IronDragoon:
+  - bugfix: fixed magehand erp actions being available when they shouldn't have been
+  SirSwagmeyer:
+  - bugfix: fixed a bug that caused the padded chausses to not properly display it's
+      alt detail color when dyed.
+  WitchLilly:
+  - bugfix: The Throne/Throat will now obey commands regardless of what accent you
+      have
+  - rscadd: Berry fruit can be crushed into juice in an unlit pot, one fruit per 30
+      drams of clean water
+  - qol: Right-click a millstone to grind everything millable around you, speed scales
+      with cooking skill
+  - balance: Juicing food in a mortar no longer adds nutriment
+  - bugfix: Lemonade can now be made by adding sugar to lemon juice and water in a
+      pot
+  - bugfix: Split tomatoes no longer show a broken sprite (For real this time)
+  - bugfix: Porcelain teapots are no longer invisible
