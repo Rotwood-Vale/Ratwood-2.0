@@ -1151,7 +1151,7 @@
 	icon_state = "sscissors"
 	smeltresult = /obj/item/ingot/steel
 
-/obj/item/rogueweapon/huntingknife/scissors/pre_attack(atom/target, mob/living/user, params)
+/obj/item/rogueweapon/huntingknife/pre_attack(atom/target, mob/living/user, params)
 	if(user.used_intent?.type == /datum/intent/snip && isitem(target))
 		var/obj/item/item = target
 		var/skill = user.get_skill_level(/datum/skill/craft/sewing)

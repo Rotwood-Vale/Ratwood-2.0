@@ -2022,9 +2022,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(istype(src, /obj/item/storage))
 		var/obj/item/storage/bag = src
 		bag.emptyStorage()
-	else if(istype(src, /obj/item/rogueweapon/scabbard))
-		for(var/obj/item/blade in contents)
-			blade.forceMove(T)
+	else
+		for(var/obj/item/contained_item in contents)
+			contained_item.forceMove(T)
 	user.mind?.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT)
 	if(prob(50 - fail_skill * 10))
 		to_chat(user, span_info("I ruined some of the materials due to my lack of skill..."))
