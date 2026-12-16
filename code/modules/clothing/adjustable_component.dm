@@ -38,8 +38,13 @@
 	var/flags_cover
 	///The block2add the item is meant to have in this state.
 	var/fov
+	///Icon state in this state. Null uses the item's "[icon_state]_t".
 	var/icon_state
+	///Sound played when entering this state. Null uses the item's adjust_sound.
 	var/sound
+
+///The item's default look, built per item from its initial vars. Always stage 1.
+/datum/clothing_adjust_state/closed
 
 /datum/clothing_adjust_state/closed/New(obj/item/clothing/item)
 	coverage = initial(item.body_parts_covered)
@@ -48,31 +53,40 @@
 	fov = initial(item.block2add)
 	icon_state = initial(item.icon_state)
 
+///Mask, hood or coif pulled down to the neck.
 /datum/clothing_adjust_state/pulled_down
 	coverage = NECK
 
+///Face veil lifted. The headcover still hides hair and ears.
 /datum/clothing_adjust_state/veil_lifted
 	coverage = NECK|HEAD|EARS|HAIR
 	flags_inv = HIDEEARS|HIDEHAIR
 
+///Visor up. Hair and ears stay hidden.
 /datum/clothing_adjust_state/visor_raised
 	coverage = HEAD|EARS|HAIR
 	flags_inv = HIDEEARS|HIDEHAIR
 
+///Visor up on a helmet that only hides the ears.
 /datum/clothing_adjust_state/visor_raised/ears_hidden
 	flags_inv = HIDEEARS
 
+///Visor up on a helmet that only hides the hair.
 /datum/clothing_adjust_state/visor_raised/hair_hidden
 	flags_inv = HIDEHAIR
 
+///Visor up, with the aventail still covering mouth and neck.
 /datum/clothing_adjust_state/visor_raised/aventail
 	coverage = HEAD|EARS|HAIR|MOUTH|NECK
 
 /datum/component/adjustable_clothing
+	///The item's states in click order. The first is its default look, the rest are shared instances.
 	var/list/datum/clothing_adjust_state/states
+	///Index of the current state in states. 1 is the default look.
 	var/stage = 1
 	///Dynamic variable that keeps track of any missing coverage zones and applies them to either applicable state. Do not change this.
 	var/flags_removed = NONE
+	///One instance per state type, shared by every adjustable item.
 	var/static/list/shared_states = list()
 
 /datum/component/adjustable_clothing/Initialize()
@@ -87,6 +101,7 @@
 			shared_states[state_type] = new state_type
 		states += shared_states[state_type]
 
+///Right-click: moves to the next state, back to the default after the last, and redraws what changed.
 /datum/component/adjustable_clothing/proc/on_attack_right(mob/user)
 	var/obj/item/clothing/C = parent
 	var/mob/living/carbon/human/H = C.loc
@@ -116,6 +131,7 @@
 		var/mob/living/carbon/human/H = C.loc
 		H.update_fov_angles()
 
+///Applies states[new_stage] to the item, carrying torn coverage zones across states.
 /datum/component/adjustable_clothing/proc/set_stage(new_stage)
 	var/obj/item/clothing/C = parent
 	var/datum/clothing_adjust_state/leaving = states[stage]

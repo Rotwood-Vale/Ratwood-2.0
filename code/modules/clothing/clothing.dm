@@ -61,7 +61,9 @@
 	var/is_cult = FALSE
 	var/material_category = ARMOR_MAT_LEATHER
 
+	///Adjust states after the default look, in click order: one /datum/clothing_adjust_state type or a list. Setting it adds the adjustable_clothing component.
 	var/adjust_states
+	///Sound played when adjusting, unless the state has its own.
 	var/adjust_sound
 	var/snouting = FALSE //do we have the snout-snug sprite toggled?
 	var/adjusted_inv_mask = NONE
@@ -142,9 +144,11 @@
 /obj/item/clothing/proc/on_snout_toggled()
 	return
 
+///Called after the item enters an adjust state, with that state's type. Override for side effects.
 /obj/item/clothing/proc/on_adjusted(state_type)
 	return
 
+///Whether the item is out of its default look.
 /obj/item/clothing/proc/is_adjusted()
 	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
 	return adjust && adjust.stage != 1

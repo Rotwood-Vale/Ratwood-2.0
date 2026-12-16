@@ -101,6 +101,7 @@
 			if(BP.obscured_mask & changed_flags)
 				BP.set_render_dirty()
 
+///Rebuilds obscured_flags and redraws the slots whose hide flag changed since previous_flags, an earlier obscured_flags value.
 /mob/living/proc/refresh_obscured(previous_flags)
 	rebuild_obscured_flags()
 	var/changed_flags = previous_flags ^ obscured_flags
