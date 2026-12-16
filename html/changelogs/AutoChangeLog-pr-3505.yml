@@ -1,5 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "fixed a bug that caused the vulnerable/exposed visual indicators to remain on the target, even after it was consumed."
-  - bugfix: "fixed a bug that caused the user to instantly consume their exposed effect after instafailing a CON check."

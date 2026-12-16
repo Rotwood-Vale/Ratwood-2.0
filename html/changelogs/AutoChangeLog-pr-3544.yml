@@ -1,4 +1,0 @@
-author: "wikimody"
-delete-after: True
-changes:
-  - bugfix: "Stair stumble now correctly gives different messages to different people"

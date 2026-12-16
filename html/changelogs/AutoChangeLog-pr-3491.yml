@@ -1,6 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - rscadd: "Fixes up mirror transform so it works like pre-AP magic update."
-  - rscadd: "Cleans up single letter variables in the mirror transform spell code."
-  - bugfix: "Tail maw verbs not showing up in sexcon after conjuring them."

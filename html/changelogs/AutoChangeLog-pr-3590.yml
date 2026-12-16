@@ -1,4 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - rscadd: "Added a middle mouse auto removal feature to composters that drops the compost at your feet."

@@ -1,6 +1,0 @@
-author: "MrShibaa"
-delete-after: True
-changes:
-  - balance: "Baothan swordspear + Naginata is now swift balanced."
-  - balance: "Replaced Naginata's rend with a rending slash that was on swordspear and gave it a stab instead of a bash."
-  - balance: "increased max blade integ for Naginata to 200 <---- 150"

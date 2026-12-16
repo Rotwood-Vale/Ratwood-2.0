@@ -1,5 +1,0 @@
-author: "Useroth"
-delete-after: True
-changes:
-  - bugfix: "changelog now should work fine and is backfilled since github changed some config stuff earlier this month"
-  - bugfix: "labeler doesn't fail with unknown tags (also handles map tags now)"

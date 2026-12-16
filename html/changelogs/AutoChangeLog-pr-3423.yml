@@ -1,5 +1,0 @@
-author: "mushy"
-delete-after: True
-changes:
-  - rscadd: "Added a momentum banking to spellblades."
-  - balance: "Ranged spellblade builds momentum a bit easier."

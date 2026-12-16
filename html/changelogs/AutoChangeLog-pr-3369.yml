@@ -1,6 +1,0 @@
-author: "ronfino"
-delete-after: True
-changes:
-  - balance: "Light Crossbowman's Maces skill adjusted from 'JOURNEYMAN' to 'EXPERT'"
-  - balance: "Longbowman's Axes/Knife-fighting skill adjusted from 'JOURNEYMAN' to 'EXPERT'"
-  - balance: "Longbowman's Slings skill adjusted from 'EXPERT' to 'JOURNEYMAN'"

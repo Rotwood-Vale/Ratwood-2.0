@@ -1,5 +1,0 @@
-author: "CentralSmith"
-delete-after: True
-changes:
-  - bugfix: "Releasing Ctrl or Shift now clears the Ctrl+Shift movement block."
-  - bugfix: "Custom hold bindings like Pixel Shift release when their keys are let go."

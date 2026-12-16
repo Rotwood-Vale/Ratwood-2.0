@@ -1,5 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - balance: "Heavy penetrating attacks do more damage to armor"
-  - balance: "Bleed rates scale off damage of attack"

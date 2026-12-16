@@ -1,6 +1,0 @@
-author: "ophaq"
-delete-after: True
-changes:
-  - qol: "Reworked hoe speeds. Below journeyman, you till for 3 seconds as usual. At journeyman, it's 2 seconds, expert is 1.5, master is 1, and legendary is 0.5 (legendary was untouched)."
-  - qol: "Stone hoes no longer force you to till for 15 seconds. They are based off your farming. Also, they degrade slightly slower at 10% per tilling instead of 25%. You can also repair them now with a hammer!"
-  - qol: "Bumped the replanting crop requirement down to master farming."

@@ -1,9 +1,0 @@
-author: "ronfino"
-delete-after: True
-changes:
-  - sound: "Adds one-bang sound effect for the gavel hammer; left click the gavel block."
-  - sound: "Adds two-bang sound effect for the gavel hammer; right click the gavel block."
-  - sound: "Adds three-bang sound effect for the gavel hammer; left click with SWIFT stance the gavel block."
-  - sound: "Adds lound bang sound effect for the gavel hammer; left click with STRONG stance the gavel block."
-  - qol: "Flavored the description of gavel hammer and gavel block."
-  - rscadd: "Added crafting recipe for gavel hammer and gavel block."

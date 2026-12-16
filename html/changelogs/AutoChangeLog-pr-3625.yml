@@ -1,5 +1,0 @@
-author: "CVSthePharmacy"
-delete-after: True
-changes:
-  - rscadd: "fusilier role to garrison"
-  - balance: "makes arquebus damage 140 now"

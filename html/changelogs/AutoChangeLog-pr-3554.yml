@@ -1,5 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - rscadd: "The steel poleaxe is no longer a smithing-exclusive, and can now be picked out by a variety of garrison-adjacent roles."
-  - balance: "Poleaxes as a whole now scale with axes, as it was always intended to be."
