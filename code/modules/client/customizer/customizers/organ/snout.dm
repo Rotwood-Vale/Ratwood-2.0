@@ -14,7 +14,7 @@
 	customizer_choices = list(/datum/customizer_choice/organ/snout/lizard)
 
 /datum/customizer/organ/snout/lizard/dracon
-	allows_disabling = FALSE//I HATE YOU!!!
+	allows_disabling = TRUE
 	default_disabled = FALSE
 
 /datum/customizer_choice/organ/snout/lizard
