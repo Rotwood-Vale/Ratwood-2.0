@@ -111,7 +111,8 @@
 		return
 
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
-	H.adjust_skillrank_down_to(/datum/skill/misc/medicine, SKILL_LEVEL_EXPERT, TRUE)
+	ADD_TRAIT(H, TRAIT_MEDICINE_EXPERT, TRAIT_GENERIC)
+	H.adjust_skillrank_up_to(/datum/skill/misc/medicine, SKILL_LEVEL_EXPERT, TRUE)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 
 	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
