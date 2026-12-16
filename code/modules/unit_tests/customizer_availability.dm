@@ -309,13 +309,13 @@
 	member.penis_size = MAX_PENIS_SIZE
 	member.sheath_type = SHEATH_TYPE_SLIT
 	member.erect_state = ERECT_STATE_PARTIAL
-	var/original_key = member.get_icon_cache_key(null)
+	var/original_key = organ_sprite_appearance(member)
 	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), member.accessory_type, "Taur art must be selected on the taur body.")
 	person.ensure_not_taur()
 	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/knotted, "Losing the taur body must select ordinary art.")
-	TEST_ASSERT(member.get_icon_cache_key(null) != original_key, "Body changes must invalidate chest overlay caches.")
+	TEST_ASSERT(organ_sprite_appearance(member) != original_key, "Body changes must invalidate chest overlay caches.")
 	person.Taurize(/obj/item/bodypart/taur/horse)
-	TEST_ASSERT_EQUAL(member.get_icon_cache_key(null), original_key, "Bodies using the same sprite set should reuse the same cache key.")
+	TEST_ASSERT_EQUAL(organ_sprite_appearance(member), original_key, "Bodies using the same sprite set should reuse the same cache key.")
 	member.Remove(person, TRUE)
 	member.Insert(recipient, TRUE, FALSE)
 	TEST_ASSERT_EQUAL(member.get_render_accessory_type(), /datum/sprite_accessory/penis/knotted, "A new ordinary owner must get ordinary art.")

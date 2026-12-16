@@ -102,7 +102,7 @@
 		// Auto-close opened wings after moving to avoid making your sprite bigger or other janky stuff
 		if(wings_force_open)
 			wings_force_open = FALSE
-			update_body_parts(TRUE)
+			getorganslot(ORGAN_SLOT_WINGS)?.set_render_dirty()
 		else
 			var/obj/item/organ/wings/W = getorganslot(ORGAN_SLOT_WINGS)
 			if(W && W.is_open)

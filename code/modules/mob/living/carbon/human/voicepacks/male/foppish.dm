@@ -1,6 +1,10 @@
 /datum/voicepack/male/foppish/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("attack")
+			used = list('sound/vo/male/foppish/attack (1).ogg', 'sound/vo/male/foppish/attack (2).ogg', 'sound/vo/male/foppish/attack (3).ogg', 'sound/vo/male/foppish/attack (4).ogg', 'sound/vo/male/foppish/attack (5).ogg', 'sound/vo/male/foppish/attack (6).ogg', 'sound/vo/male/foppish/attack (7).ogg', 'sound/vo/male/foppish/attack (8).ogg', 'sound/vo/male/foppish/attack (9).ogg', 'sound/vo/male/foppish/attack (10).ogg', 'sound/vo/male/foppish/attack (11).ogg', 'sound/vo/male/foppish/attack (12).ogg', 'sound/vo/male/foppish/attack (13).ogg', 'sound/vo/male/foppish/attack (14).ogg', 'sound/vo/male/foppish/attack (15).ogg', 'sound/vo/male/foppish/attack (16).ogg')
+		if("pleased")
+			used = list('sound/vo/male/foppish/pleased (1).ogg', 'sound/vo/male/foppish/pleased (2).ogg', 'sound/vo/male/foppish/pleased (3).ogg', 'sound/vo/male/foppish/pleased (4).ogg', 'sound/vo/male/foppish/pleased (5).ogg')
 		if("gasp")
 			used = list('sound/vo/male/foppish/gasp (1).ogg', 'sound/vo/male/foppish/gasp (2).ogg', 'sound/vo/male/foppish/gasp (3).ogg', 'sound/vo/male/foppish/gasp (4).ogg')
 		if("paincrit")

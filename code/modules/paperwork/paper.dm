@@ -273,7 +273,7 @@
 			// action instead of a separate update_draft + sign (avoids the race under
 			// server time dilation where the debounce timer fires in between).
 			if(!isnull(params["draft"]))
-				writer_draft = copytext(params["draft"], 1, maxlen + 1)
+				writer_draft = html_encode(copytext(params["draft"], 1, maxlen + 1))
 			if(!isnull(params["font"]))
 				writer_font = sanitize_writer_font(params["font"])
 			append_writer_chunk(user, TRUE)

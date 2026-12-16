@@ -11,6 +11,8 @@
 	var/check_flags = COVEN_CHECK_CONSCIOUS | COVEN_CHECK_CAPABLE
 	/// How many blood points this power costs to activate
 	var/vitae_cost = 50
+	/// If FALSE, covens don't gather this as a rank from power_type, it has to be named in their all_powers
+	var/coven_rank = TRUE
 	/// Bitflags determining what types of entities this power is allowed to target. NONE if self-targeting only.
 	var/target_type = NONE
 	/// How many tiles away this power can be used from.
