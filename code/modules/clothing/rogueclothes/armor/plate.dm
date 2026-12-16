@@ -276,21 +276,7 @@
 	detail_color = CLOTHING_WHITE
 	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
 	max_integrity = ARMOR_INT_CHEST_PLATE_STEEL - 75 //heavy brig
-	var/picked = FALSE
-
-/obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Uniform colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_armor()
-			H.update_icon()
+	colorable_color_slots = list("Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa/Initialize(mapload)
 	. = ..()

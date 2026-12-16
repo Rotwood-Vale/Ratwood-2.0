@@ -110,6 +110,7 @@
 	color = null
 	detail_color = CLOTHING_WHITE
 	altdetail_color = CLOTHING_WHITE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color", "Tertiary" = "altdetail_color")
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'

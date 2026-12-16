@@ -12,6 +12,8 @@
 		AdjustClothes(user)
 	if(hoodtype)
 		ToggleHood(user)
+	if(length(colorable_color_slots) && !colorable_colors_picked)
+		choose_colorable_colors(user)
 
 /obj/item/clothing/proc/AdjustClothes(mob/user)
 	return //override this in the clothing item itself so we can update the right inv

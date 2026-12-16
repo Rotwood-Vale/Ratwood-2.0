@@ -594,6 +594,7 @@
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
 	nudist_approved = TRUE
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/physician/head
 	name = "head physician's mask"
@@ -641,6 +642,7 @@
 	experimental_onhip = TRUE
 	sewrepair = TRUE
 	nudist_approved = TRUE
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/ragmask/ComponentInitialize()
 	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
@@ -853,6 +855,7 @@
 	var/static/list/xylixmask_base_states = list("xylixmask", "xylixmask2", "xylixmask3", "xylixmask4", "xylixmask5", "xylixmask6")
 	var/static/list/xylixmask_snout_states = list("xylixmask_snout", "xylixmask_snout2", "xylixmask_snout3", "xylixmask_snout4", "xylixmask_snout5", "xylixmask_snout6")
 	var/static/list/xylixmask_special_states = list("xylixmask3", "xylixmask4", "xylixmask_snout3", "xylixmask_snout4")
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/xylixmask/proc/is_special_state()
 	return (icon_state in xylixmask_special_states)
@@ -998,6 +1001,7 @@
 	salvage_result = /obj/item/natural/fibers
 	salvage_amount = 1
 	smeltresult = /obj/item/ash
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/facemask/padded/ComponentInitialize()
 	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
@@ -1016,6 +1020,7 @@
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
 	smeltresult = /obj/item/ash
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/facemask/leather/ComponentInitialize()
 	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
@@ -1118,6 +1123,7 @@
 	item_state = "xylixmask"
 	detail_tag = "_l"
 	altdetail_tag = "_r"
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color", "AltDetail" = "altdetail_color")
 	color = "#FFFFFF"
 	detail_color = "#4756d8"
 	altdetail_color = "#b8252c"
@@ -1153,6 +1159,7 @@
 	toggle_icon_state = TRUE
 	grid_width = 32
 	grid_height = 32
+	colorable_color_slots = list("Primary" = "color")
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 
@@ -1202,6 +1209,7 @@
 	desc = "An ivory ceramic mask, plain and vacant. What is a joke with a smile missing? Ever so drought of what used to be painted with colors and joy."
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/mask/rogue/xylixmask/weathered
 	name = "weathered mask"
