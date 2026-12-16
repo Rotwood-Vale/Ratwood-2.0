@@ -1,9 +1,0 @@
-author: "WitchLilly"
-delete-after: True
-changes:
-  - rscadd: "Berry fruit can be crushed into juice in an unlit pot, one fruit per 30 drams of clean water"
-  - qol: "Right-click a millstone to grind everything millable around you, speed scales with cooking skill"
-  - balance: "Juicing food in a mortar no longer adds nutriment"
-  - bugfix: "Lemonade can now be made by adding sugar to lemon juice and water in a pot"
-  - bugfix: "Split tomatoes no longer show a broken sprite (For real this time)"
-  - bugfix: "Porcelain teapots are no longer invisible"

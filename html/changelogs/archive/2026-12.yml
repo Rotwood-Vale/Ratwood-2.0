@@ -482,3 +482,21 @@
       hands serves as casting aid
   - rscadd: Malpractitioner hat is now armored and sawbones can get his armoured plauge
       doctor gettup. Both can get cane swords like court physician one
+2026-12-16:
+  IronDragoon:
+  - bugfix: fixed magehand erp actions being available when they shouldn't have been
+  SirSwagmeyer:
+  - bugfix: fixed a bug that caused the padded chausses to not properly display it's
+      alt detail color when dyed.
+  WitchLilly:
+  - bugfix: The Throne/Throat will now obey commands regardless of what accent you
+      have
+  - rscadd: Berry fruit can be crushed into juice in an unlit pot, one fruit per 30
+      drams of clean water
+  - qol: Right-click a millstone to grind everything millable around you, speed scales
+      with cooking skill
+  - balance: Juicing food in a mortar no longer adds nutriment
+  - bugfix: Lemonade can now be made by adding sugar to lemon juice and water in a
+      pot
+  - bugfix: Split tomatoes no longer show a broken sprite (For real this time)
+  - bugfix: Porcelain teapots are no longer invisible
