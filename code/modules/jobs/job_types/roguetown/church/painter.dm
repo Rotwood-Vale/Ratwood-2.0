@@ -214,16 +214,16 @@
 /datum/advclass/templar/maris
 	name = "Maris"
 	tutorial = "One of Abyssor's sentinels dedicated to the path of the dream painter. You are amongst the protectors of the cult, keeping your fellow cultists safe from dreamfiends."
+	extra_context = "This class can choose between the Vow of the Tide (+2 SPD, Dodge Expert) and the Vow of the Depths (+2 STR, Blood Resistance)."
 	outfit = /datum/outfit/job/roguetown/templar/maris
 	allowed_patrons = list(/datum/patron/divine/abyssor)
-	traits_applied = list(TRAIT_WATERBREATHING, TRAIT_CIVILIZEDBARBARIAN, TRAIT_DODGEEXPERT)
+	traits_applied = list(TRAIT_WATERBREATHING, TRAIT_CIVILIZEDBARBARIAN)
 	category_tags = list(CTAG_DREAMMARIS)
 	maximum_possible_slots = 2
 	subclass_stats = list(
-		STATKEY_STR = 2,
+		STATKEY_STR = 1,
 		STATKEY_CON = 1,
-		STATKEY_WIL = 2,
-		STATKEY_SPD = 1
+		STATKEY_WIL = 2
 	)
 	subclass_skills = list(
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
@@ -267,6 +267,16 @@
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
 	C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_2)
+	if(H.mind)
+		var/maris_vows = list("Vow of the Tide | +2SPD, Dodge Expert","Vow of the Depths | +2STR, Blood Resistance")
+		var/vow_choice = input(H, "Choose your VOW", "HEAR THE DREAMER") as anything in maris_vows
+		switch(vow_choice)
+			if("Vow of the Tide | +2SPD, Dodge Expert")
+				H.change_stat(STATKEY_SPD, 2)
+				ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+			if("Vow of the Depths | +2STR, Blood Resistance")
+				H.change_stat(STATKEY_STR, 2)
+				ADD_TRAIT(H, TRAIT_BLOOD_RESISTANCE, TRAIT_GENERIC)
 	var/weapons = list("Discipline - Unarmed","Knuckledusters","Paintbrush")
 	var/weapon_choice = input(H,"Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 	switch(weapon_choice)
