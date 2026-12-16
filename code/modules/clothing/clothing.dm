@@ -55,7 +55,10 @@
 	var/list/allowed_race = CLOTHED_RACES_TYPES
 	var/immune_to_genderswap = FALSE
 	var/armor_class = ARMOR_CLASS_NONE
+
+	/// List of color slots that can be changed by the user, with the key being the slot name and the value being the variable name to change. Example: list("Primary" = "color", "Detail" = "detail_color", "Tertiary" = "altdetail_color")
 	var/list/colorable_color_slots
+	/// Whether the user has already picked colors for this item. If TRUE, choose_colorable_colors() will not run again until the item is reloaded.
 	var/colorable_colors_picked = FALSE
 
 	var/naledicolor = FALSE
@@ -146,10 +149,10 @@
 
 	if(!preview_color_changes(user, color_changes))
 		return FALSE
-
+	/// We don't want to run this again until the item is reloaded, so we set this to TRUE
 	colorable_colors_picked = TRUE
 	return TRUE
-
+/// returns TRUE if the user accepts the changes, FALSE if they cancel
 /obj/item/clothing/proc/preview_color_changes(mob/user, list/color_changes)
 	var/original_color = color
 	var/original_detail_color = detail_color
@@ -161,7 +164,7 @@
 	var/original_icon_state = icon_state
 	var/original_item_state = item_state
 	var/original_base_icon_state = base_icon_state
-
+	/// Apply the color changes to the item
 	for(var/color_field in color_changes)
 		switch(color_field)
 			if("color")
