@@ -105,3 +105,45 @@
 	base_price = SELLPRICE_TEA
 	source_region_id = TRADE_REGION_ROCKHILL
 	item_type = /obj/item/reagent_containers/food/snacks/grown/rogue/tealeaves_dry
+
+/datum/trade_good/vegetable/borowiki
+	id = TRADE_GOOD_BOROWIKI
+	name = "Borowiki"
+	base_price = SELLPRICE_BOROWIKI
+	source_region_id = TRADE_REGION_BLACKHOLT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/borowiki
+
+/datum/trade_good/vegetable/waddle
+	id = TRADE_GOOD_WADDLE
+	name = "Waddle"
+	base_price = SELLPRICE_WADDLE
+	source_region_id = TRADE_REGION_BLACKHOLT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/waddle
+
+/datum/trade_good/vegetable/merkel
+	id = TRADE_GOOD_MERKEL
+	name = "Merkel"
+	base_price = SELLPRICE_MERKEL
+	source_region_id = TRADE_REGION_DAFTSMARCH
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/merkel
+
+/datum/trade_good/vegetable/caveweep
+	id = TRADE_GOOD_CAVEWEEP
+	name = "Caveweep"
+	base_price = SELLPRICE_CAVEWEEP
+	source_region_id = TRADE_REGION_DAFTSMARCH
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/caveweep
+
+/datum/trade_good/vegetable/drowsbane
+	id = TRADE_GOOD_DROWSBANE
+	name = "Drowsbane"
+	base_price = SELLPRICE_DROWSBANE
+	source_region_id = TRADE_REGION_DAFTSMARCH
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/drowsbane
+
+/datum/trade_good/vegetable/capillus
+	id = TRADE_GOOD_CAPILLUS
+	name = "Capillus Mort"
+	base_price = SELLPRICE_CAPILLUS
+	source_region_id = TRADE_REGION_DAFTSMARCH
+	item_type = /obj/item/reagent_containers/food/snacks/grown/mushroom/capillus

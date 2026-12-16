@@ -11,7 +11,7 @@
 /mob/living/carbon/human/species/wildshape/spider/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
 		src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE) //For the bog mainly
 		src.adjust_skillrank(/datum/skill/misc/athletics, 3, TRUE)
@@ -26,7 +26,9 @@
 
 		AddSpell(new /obj/effect/proc_holder/spell/self/spiderfangs)
 		AddSpell(new /obj/effect/proc_holder/spell/self/createhoney)
-		AddSpell(new /obj/effect/proc_holder/spell/self/weaveweb)
+		AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+		AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
+		AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 		faction += "spiders" // It IS a spider
 		if (src.client.prefs?.wildshape_name)
 			real_name = "beespider ([stored_mob.real_name])"
@@ -50,7 +52,6 @@
 		TRAIT_ORGAN_EATER,
 		TRAIT_PIERCEIMMUNE, //Prevents weapon dusting and caltrop effects when killed/stepping on shards, also 8 legs.
 		TRAIT_LONGSTRIDER,
-		TRAIT_DODGEEXPERT,
 	)
 	inherent_biotypes = MOB_HUMANOID
 	no_equip = list(SLOT_SHIRT, SLOT_HEAD, SLOT_WEAR_MASK, SLOT_ARMOR, SLOT_GLOVES, SLOT_SHOES, SLOT_PANTS, SLOT_CLOAK, SLOT_BELT, SLOT_BACK_R, SLOT_BACK_L, SLOT_S_STORE)

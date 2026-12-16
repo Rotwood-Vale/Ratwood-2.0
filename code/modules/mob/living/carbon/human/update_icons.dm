@@ -1354,10 +1354,13 @@ There are several things that need to be remembered:
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			var/femw = ((gender == FEMALE && !dna.species.use_m) || dna.species.use_f) ? "_f" : ""
-			if(wear_pants.sleeved && legsindex > 0 && wear_pants.adjustable != CADJUSTED && !should_hide_sleeves_for_layer(LEGSLEEVE_LAYER))
+			var/pants_down = wear_pants.is_adjusted()
+			if(wear_pants.sleeved && legsindex > 0 && !pants_down && !should_hide_sleeves_for_layer(LEGSLEEVE_LAYER))
 				sleeves = get_sleeves_layer(wear_pants,legsindex,LEGSLEEVE_LAYER)
-			if(wear_pants.adjustable == CADJUSTED)
+			if(pants_down)
 				var/mutable_appearance/overleg = mutable_appearance(wear_pants.mob_overlay_icon, "[wear_pants.icon_state][femw][racecustom ? "_[racecustom]" : ""]", -LEGSLEEVE_LAYER)
+				overleg.color = wear_pants.color
+				overleg.alpha = wear_pants.alpha
 				sleeves += overleg
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -1758,6 +1761,12 @@ generate/load female uniform sprites matching all previously decided variables
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
+		if(I.get_altdetail_tag() && I.sleeved_detail)
+			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_altdetail_tag()]", -layer2use)
+			if(I.get_altdetail_color())
+				pic.color = I.get_altdetail_color()
+			sleeves += pic
+
 		if(HAS_BLOOD_DNA(I))
 			var/icon/blood_overlay = bloody_r["[I.sleeved]-[used]"]
 			if(!blood_overlay)
@@ -1784,6 +1793,12 @@ generate/load female uniform sprites matching all previously decided variables
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
+			sleeves += pic
+
+		if(I.get_altdetail_tag() && I.sleeved_detail)
+			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_altdetail_tag()]", -layer2use)
+			if(I.get_altdetail_color())
+				pic.color = I.get_altdetail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))

@@ -58,6 +58,10 @@ All foods are distributed among various categories. Use common sense.
 	var/portable = TRUE
 	var/fried_type = null	//instead of becoming
 	var/deep_fried_type = null
+	/// What this becomes when boiled in a pot of water
+	var/boiled_type = null
+	/// What this becomes when cured in a smoker
+	var/smoked_type = null
 	var/filling_color = "#FFFFFF" //color to use when added to custom food.
 	var/custom_food_type = null  //for food customizing. path of the custom food to create
 	var/junkiness = 0  //for junk food. used to lower human satiety.
@@ -730,12 +734,21 @@ All foods are distributed among various categories. Use common sense.
 			trash = null
 			return
 
-/obj/item/reagent_containers/food/snacks/proc/update_snack_overlays(obj/item/reagent_containers/food/snacks/S)
+/obj/item/reagent_containers/food/snacks/proc/update_snack_overlays(obj/item/reagent_containers/food/snacks/source_snack)
 	cut_overlays()
-	var/mutable_appearance/filling = mutable_appearance(icon, "[initial(icon_state)]_filling")
+	var/filling_state = "[initial(icon_state)]_filling"
+	// A missing state would draw the icon file's unnamed placeholder sprite over the food
+	if(!icon_exists(icon, filling_state))
+		return
+	var/mutable_appearance/filling = mutable_appearance(icon, filling_state)
 	filling.color = filling_color
 
 	add_overlay(filling)
+
+/// Removes the reagents this food naturally comes with, such as nutriment. Anything added to it later stays.
+/obj/item/reagent_containers/food/snacks/proc/remove_natural_reagents()
+	for(var/natural_reagent in list_reagents)
+		reagents?.del_reagent(natural_reagent)
 
 // initialize_cooked_food() is called when microwaving the food
 /obj/item/reagent_containers/food/snacks/proc/initialize_cooked_food(obj/item/reagent_containers/food/snacks/S, cooking_efficiency = 1)
