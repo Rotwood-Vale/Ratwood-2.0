@@ -204,6 +204,10 @@
 	var/mob/living/carbon/target = targets[1]
 	// Reverse a recently departed soul. Must be done within 1 minute.
 	if(target?.stat == DEAD)
+		if(HAS_TRAIT(target, TRAIT_DNR))
+			to_chat(user, span_danger("None of the divine have them. Their only chance is spent."))
+			revert_cast()
+			return FALSE
 		if(!self.has_status_effect(/datum/status_effect/debuff/devitalised))
 			if(target.timeofdeath && (world.time - target.timeofdeath) <= 1 MINUTES)
 				if(alert(user, "[target] has very recently departed. Sacrifice your Lux to rewind their soul back?", "Origin Restoration", "Restore Them", "Leave Them") == "Restore Them")
@@ -223,7 +227,7 @@
 						target.Jitter(100)
 						if(target.mind)
 							target.mind.remove_antag_datum(/datum/antagonist/zombie)
-						target.apply_status_effect(/datum/status_effect/debuff/revived)
+						target.apply_revival_sickness()
 						target.visible_message(span_blue("[user]'s Lux is forcefully torn away as [target]'s soul is rewound back into their body!"),	span_blue("A distant darkness releases its grip on me. I wake once more, feeling the remnants of a dying light..."))
 						return TRUE
 					else

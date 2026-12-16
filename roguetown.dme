@@ -1066,6 +1066,7 @@
 #include "code\datums\status_effects\rogue\alerts.dm"
 #include "code\datums\status_effects\rogue\debuff.dm"
 #include "code\datums\status_effects\rogue\residual_focus.dm"
+#include "code\datums\status_effects\rogue\revival_sickness.dm"
 #include "code\datums\status_effects\rogue\roguebuff.dm"
 #include "code\datums\status_effects\rogue\roguestatus.dm"
 #include "code\datums\storytellers\_base.dm"
