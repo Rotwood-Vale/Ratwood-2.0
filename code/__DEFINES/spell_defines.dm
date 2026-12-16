@@ -114,9 +114,9 @@
 
 // Standardized mage projectile speeds — lower = faster
 #define MAGE_PROJ_FAST		1	// Quick bolts (arcyne bolt, frost bolt)
-#define MAGE_PROJ_MEDIUM		1	// Mid-range projectiles (spitfire, lance)
-#define MAGE_PROJ_SLOW		1		// Heavier projectiles (gravel blast)
-#define MAGE_PROJ_VERY_SLOW	1.25	// Looming doom (fireball)
+#define MAGE_PROJ_MEDIUM		1.1	// Mid-range projectiles (spitfire, lance)
+#define MAGE_PROJ_SLOW		1.2		// Heavier projectiles (gravel blast)
+#define MAGE_PROJ_VERY_SLOW	1.3	// Looming doom (fireball)
 
 // Standardized spell ranges
 #define SPELL_RANGE_PROJECTILE 10	// Standard projectile travel distance and projectile spell cast range
