@@ -1,7 +1,10 @@
 /datum/action/cooldown/spell/projectile/manipulate
 	button_icon = 'icons/mob/actions/mage_kinesis.dmi'
 	name = "Manipulate"
-	desc = "PH"
+	desc = "Fire a bolt of force that moves the target and leaves them off-balance. Toggle firing mode (Shift+G):\n\
+	Repulse: Pushes the target up to 3 tiles away.\n\
+	Pull: Pulls the target up to 2 tiles toward you.\n\
+	Targets slammed into an obstacle take extra damage and are knocked down."
 	button_icon_state = "repel"
 	sound = 'sound/magic/repulse.ogg'
 	spell_color = GLOW_COLOR_KINESIS

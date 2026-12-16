@@ -1,7 +1,8 @@
 /datum/action/cooldown/spell/projectile/frostbolt
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	name = "Frost Bolt"
-	desc = "PH"
+	desc = "Fire a fast bolt of frost that burns the target and applies a stack of frost. \
+	Toggle arc mode (Shift+G) while the spell is active to lob it over obstacles at reduced damage."
 	button_icon_state = "ice_shard"
 	sound = 'sound/spellbooks/icicle.ogg'
 	spell_color = GLOW_COLOR_ICE

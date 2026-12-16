@@ -390,7 +390,6 @@
 
 /datum/magic_aspect/pyromancy/novice
 	name = "Novice Pyromancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/spitfire,
@@ -400,7 +399,6 @@
 
 /datum/magic_aspect/cryomancy/novice
 	name = "Novice Cryomancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/frostbolt,
@@ -410,7 +408,6 @@
 
 /datum/magic_aspect/fulgurmancy/novice
 	name = "Novice Fulgurmancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/arc_bolt,
@@ -420,7 +417,6 @@
 
 /datum/magic_aspect/geomancy/novice
 	name = "Novice Geomancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/gravel_blast,
@@ -430,7 +426,6 @@
 
 /datum/magic_aspect/kinesis/novice
 	name = "Novice Kinesis"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/basic_offensive,
@@ -440,7 +435,6 @@
 
 /datum/magic_aspect/telomancy/novice
 	name = "Novice Telomancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/arcyne_volley,
@@ -450,7 +444,6 @@
 
 /datum/magic_aspect/ferramancy/novice
 	name = "Novice Ferramancy"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/ferramancy_strike/falling_crescent,
@@ -461,7 +454,6 @@
 
 /datum/magic_aspect/battlewardry/novice
 	name = "Novice Battlewardry"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/greater_arcyne_bolt,
@@ -471,7 +463,6 @@
 
 /datum/magic_aspect/augmentation/novice
 	name = "Novice Augmentation"
-	latin_name = "PH"
 	novice = TRUE
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/basic_offensive,

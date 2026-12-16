@@ -54,5 +54,5 @@
 
 /atom/movable/screen/alert/status_effect/debuff/charged
 	name = "Charged"
-	desc = "PH"
+	desc = "Lightning is building up in my body. At three charges, it will discharge and burn me."
 	icon_state = "debuff"

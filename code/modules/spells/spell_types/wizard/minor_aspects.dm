@@ -1,7 +1,8 @@
 /datum/magic_aspect/artifice
 	name = "Artifice"
 	latin_name = "Minor Aspectus Artificii"
-	desc = "TODO"
+	desc = "A second-order school focused on the works of humen hands. Where a Ferramancer shapes steel only to hurl it away, an Artificer shapes it to be held. \
+	Conjured weapons and tools are never as sturdy as the forged article, but a Magi who can arm themselves from nothing and mend what is broken is rarely caught unprepared."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_METAL
 	binding_chants = list(
@@ -20,7 +21,8 @@
 /datum/magic_aspect/exowardry
 	name = "Exowardry"
 	latin_name = "Minor Aspectus Exotutelae"
-	desc = "TODO"
+	desc = "A second-order school, and a narrower cousin of Battlewardry. Where Battlewardry focuses contingency and protection, Exowarders concern themselves with a single question - \
+	how to keep the foe on the other side."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_ARCANE
 	binding_chants = list(
@@ -39,7 +41,8 @@
 /datum/magic_aspect/displacement
 	name = "Displacement"
 	latin_name = "Minor Aspectus Translationis"
-	desc = "TODO"
+	desc = "A third-order school focused on the space between things. Its practitioners do not break through an obstacle, but slip partly out of the world to pass straight through their foes, \
+	or lift their feet from the ground so that no footstep betrays them. Some call it a coward's school - but a Magi who cannot be caught cannot be killed."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_DISPLACEMENT
 	binding_chants = list(
@@ -112,7 +115,8 @@
 /datum/magic_aspect/illusion
 	name = "Illusion"
 	latin_name = "Minor Aspectus Illusio"
-	desc = "TODO"
+	desc = "A third-order school focused on deceiving the eye. An Illusionist does not alter the world, only what others see of it, veiling themselves or an ally from sight entirely. \
+	All illusions, however, are a fragile thing."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_ILLUSION
 	binding_chants = list(
@@ -130,7 +134,8 @@
 /datum/magic_aspect/hearthcraft
 	name = "Hearthcraft"
 	latin_name = "Minor Aspectus Domus"
-	desc = "TODO"
+	desc = "A second-order school focused on the comforts of home. It has won no battles, and other Magi are quick to mock it for this. \
+	The same Magi tend to be far kinder once night falls, and the only warm bed for miles belongs to the Hearthcrafter."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_HEARTH
 	binding_chants = list(
@@ -167,7 +172,8 @@
 /datum/magic_aspect/hex
 	name = "Hex"
 	latin_name = "Minor Aspectus Maleficii"
-	desc = "TODO"
+	desc = "A left-handed school focused on manipulation of a foe's spirit. Where other Magi burn or crush the body, a Hexer lashes it with dark magic until the limbs grow weak and the grip falters. \
+	It is looked upon with suspicion in most circles, though rarely by those who fight beside one."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_HEX
 	binding_chants = list(
@@ -185,9 +191,18 @@
 /datum/magic_aspect/eclecticism
 	name = "Eclecticism"
 	latin_name = "Minor Aspectus Electionis"
-	desc = "PH"
+	desc = "Not a school at all, but the refusal to settle on one. An Eclectic studies the major aspects in passing, and takes a single spell from whichever suits them, without the years of devotion its masters demand. \
+A jack of all trades, however, tends to be a master of none."
 	aspect_type = ASPECT_MINOR
 	school_color = GLOW_COLOR_ARCANE
+	binding_chants = list(
+		"I seek the wisdom of many, and refuse to wear the shackles of knowledge.",
+		"Electio, mihi adesse!",
+	)
+	unbinding_chants = list(
+		"I return what I have borrowed.",
+		"Electio, me relinquere!",
+	)
 	var/static/list/spell_pool
 
 /datum/magic_aspect/eclecticism/New()

@@ -1,7 +1,8 @@
 /datum/action/cooldown/spell/projectile/greater_fireball
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Greater Fireball"
-	desc = "PH"
+	desc = "Hurl a slow, massive fireball that deals heavy burn damage and explodes on impact, setting the target alight and applying 2 stacks of scorched on a direct hit. \
+	You cannot move while charging it."
 	button_icon_state = "greater_fireball"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE

@@ -1,7 +1,8 @@
 /datum/action/cooldown/spell/sundering_lightning
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	name = "Sundering Lightning"
-	desc = "PH"
+	desc = "Call down a lightning storm over a 9x9 area. After 3 seconds, warnings spread outward from the center until every tile is marked. \
+	Lightning strikes each tile 1.5 seconds after it is marked. You are not immune to your own lightning, and cannot move while charging it."
 	button_icon_state = "lightning_sunder"
 	sound = null
 	spell_color = GLOW_COLOR_LIGHTNING
@@ -14,8 +15,8 @@
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = 50
 
-	invocations = list()
-	invocation_type = INVOCATION_NONE
+	invocations = list("Tempestas, Descende!")
+	invocation_type = INVOCATION_SHOUT
 
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
