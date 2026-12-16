@@ -198,7 +198,7 @@
 	if(!P)
 		return
 	P.accuracy += (STAINT - 9) * 4
-	P.bonus_accuracy += (STAINT - 8) * 3
+	P.bonus_accuracy += (STAPER - 8) * 3
 	P.bonus_accuracy += get_skill_level(P.source_spell?.associated_skill || /datum/skill/magic/arcane) * 5
 
 /// aim_stat defaults to Perception, the archery case. Spells pass Intelligence.
