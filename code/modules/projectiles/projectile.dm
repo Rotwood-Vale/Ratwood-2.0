@@ -45,8 +45,8 @@
 	var/spread = 0			//amount (in degrees) of projectile spread
 	animate_movement = NO_STEPS	//Use SLIDE_STEPS in conjunction with legacy
 	var/ricochets = 0
-	var/ricochets_max = 2
-	var/ricochet_chance = 30
+	var/ricochets_max = 0
+	var/ricochet_chance = 0
 	var/force_hit = FALSE //If the object being hit can pass ths damage on to something else, it should not do it for this bullet.
 
 	//Hitscan
@@ -307,7 +307,20 @@
 		return 50 //if the projectile doesn't do damage, play its hitsound at 50% volume
 
 /obj/projectile/proc/on_ricochet(atom/A)
-	return
+	if(!ricochet_auto_aim_range)
+		return
+	var/mob/living/best_target
+	var/best_angle = ricochet_auto_aim_angle
+	for(var/mob/living/L in range(ricochet_auto_aim_range, loc))
+		if(L == firer || L.stat == DEAD || (L in permutated) || !isInSight(src, L))
+			continue
+		var/angle_difference = abs(closer_angle_difference(Angle, Get_Angle(loc, L.loc)))
+		if(angle_difference < best_angle)
+			best_angle = angle_difference
+			best_target = L
+	if(best_target)
+		trajectory.initialize_location(x, y, z)
+		setAngle(Get_Angle(loc, best_target.loc))
 
 /obj/projectile/proc/store_hitscan_collision(datum/point/pcache)
 	beam_segments[beam_index] = pcache
