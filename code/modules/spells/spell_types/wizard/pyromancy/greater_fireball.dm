@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_pyromancy.dmi'
 	name = "Greater Fireball"
 	desc = "PH"
-	button_icon_state = "fireball_greater"
+	button_icon_state = "greater_fireball"
 	sound = 'sound/magic/fireball.ogg'
 	spell_color = GLOW_COLOR_FIRE
 	glow_intensity = GLOW_INTENSITY_VERY_HIGH

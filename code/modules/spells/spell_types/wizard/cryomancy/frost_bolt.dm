@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	name = "Frost Bolt"
 	desc = "PH"
-	button_icon_state = "frost_bolt"
+	button_icon_state = "ice_shard"
 	sound = 'sound/spellbooks/icicle.ogg'
 	spell_color = GLOW_COLOR_ICE
 	glow_intensity = GLOW_INTENSITY_LOW
