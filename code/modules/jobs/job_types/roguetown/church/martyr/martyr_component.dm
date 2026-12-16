@@ -298,6 +298,12 @@
 	var/obj/item/I = parent
 	if(HAS_TRAIT(parent, TRAIT_NODROP))
 		REMOVE_TRAIT(parent, TRAIT_NODROP, TRAIT_GENERIC)	//The weapon can be moved by the Priest again (or used, I suppose)
+	if(current_state == STATE_SAFE)
+		current_holder.adjust_skillrank_down_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+		current_holder.adjust_skillrank_down_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+		current_holder.adjust_skillrank_down_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
+		current_holder.adjust_skillrank_down_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
+		current_holder.adjust_skillrank_down_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
 	is_active = FALSE
 	I.damtype = BRUTE
 	I.possible_item_intents = inactive_intents
@@ -382,6 +388,12 @@
 				current_holder.energy = current_holder.max_energy
 				current_holder.stamina = 0
 				I.blade_int = I.max_blade_int
+				current_holder.adjust_skillrank_down_to(/datum/skill/combat/wrestling, SKILL_LEVEL_NONE, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 			if(STATE_MARTYR)
 				end_activation = world.time + martyr_duration
 				I.max_integrity = 2000				//If you're committing, we repair the weapon and give it a boost so it lasts the whole fight
@@ -394,6 +406,11 @@
 				current_holder.energy = current_holder.max_energy
 
 				current_holder.adjust_skillrank_down_to(/datum/skill/combat/wrestling, SKILL_LEVEL_NONE, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+				current_holder.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 			if(STATE_MARTYRULT)
 				end_activation = world.time + ultimate_duration
 				I.max_integrity = 9999				//why not, they got 2 mins anyway
