@@ -91,7 +91,7 @@
 			continue
 		if(ishuman(L) && !QDELETED(H))
 			if(arcyne_strike(H, L, null, crush_damage, H.zone_selected || BODY_ZONE_CHEST, BCLASS_BLUNT, \
-				spell_name = name, damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
+				spell_name = name, damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 				continue
 		else
 			L.adjustBruteLoss(crush_damage)

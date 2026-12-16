@@ -155,7 +155,7 @@
 		return
 	if(ishuman(L))
 		if(arcyne_strike(H, L, null, dmg, H.zone_selected || BODY_ZONE_CHEST, BCLASS_BLUNT, \
-			spell_name = name, damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
+			spell_name = name, damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 			return
 	else
 		L.adjustBruteLoss(dmg)
@@ -186,7 +186,7 @@
 	woundclass = BCLASS_BLUNT
 	flag = "blunt"
 	intdamfactor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
-	armor_passthrough = 0.4
+	armor_passthrough = 0.3
 	range = SPELL_RANGE_PROJECTILE
 	speed = 2
 	guard_deflectable = TRUE

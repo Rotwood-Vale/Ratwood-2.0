@@ -144,7 +144,7 @@
 			victim.visible_message(span_warning("[victim] braces against the eruption!"))
 			continue
 		if(arcyne_strike(caster, victim, null, erupt_direct, target_zone, BCLASS_BLUNT, \
-			spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
+			spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 			continue
 		victim.apply_status_effect(/datum/status_effect/debuff/vulnerable, vuln_duration)
 		to_chat(victim, span_userdanger("Stone erupts beneath me!"))
@@ -164,7 +164,7 @@
 			if(spell_guard_check(victim, TRUE))
 				continue
 			if(arcyne_strike(caster, victim, null, erupt_aoe, target_zone, BCLASS_BLUNT, \
-				spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
+				spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 				continue
 			victim.apply_status_effect(/datum/status_effect/debuff/vulnerable, vuln_duration)
 			var/push_dir = get_dir(T, victim) || get_dir(caster, victim) || pick(GLOB.cardinals)

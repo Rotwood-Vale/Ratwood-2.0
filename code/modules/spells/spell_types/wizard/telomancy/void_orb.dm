@@ -41,7 +41,7 @@
 	name = "void orb"
 	icon = 'icons/obj/magic_projectiles.dmi'
 	icon_state = "void_orb"
-	damage = 100
+	damage = 80
 	damage_type = BRUTE
 	nodamage = FALSE
 	woundclass = BCLASS_PIERCE

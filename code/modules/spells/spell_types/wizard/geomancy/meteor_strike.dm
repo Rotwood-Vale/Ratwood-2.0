@@ -82,7 +82,7 @@
 				L.visible_message(span_warning("[L] endures the meteor strike!"))
 				continue
 			if(istype(caster) && ishuman(L))
-				if(arcyne_strike(caster, L, null, head_damage, BODY_ZONE_HEAD, BCLASS_BLUNT, spell_name = "Meteor Strike", damage_type = BRUTE, skip_animation = TRUE, exact_zone = TRUE, armor_passthrough = 0.4) == ARCYNE_STRIKE_WARDED)
+				if(arcyne_strike(caster, L, null, head_damage, BODY_ZONE_HEAD, BCLASS_BLUNT, spell_name = "Meteor Strike", damage_type = BRUTE, skip_animation = TRUE, exact_zone = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 					continue
 			else
 				L.adjustBruteLoss(head_damage)
