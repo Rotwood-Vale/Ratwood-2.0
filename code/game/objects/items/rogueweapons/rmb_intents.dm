@@ -9,13 +9,21 @@
 	/// Determines whether this intent can be used during click cd
 	var/bypasses_click_cd = FALSE
 
+/// Whether or not the player is immune to feints while out of combat mode
+/mob/var/feint_immunity = TRUE
+
 /mob/living/carbon/human/on_cmode()
 	drop_hiked_hem()
 	if(!cmode)	//We just toggled it off.
+		feint_immunity = FALSE
+		addtimer(CALLBACK(src, PROC_REF(reset_feint_immunity)), 20 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 		addtimer(CALLBACK(src, PROC_REF(purge_bait)), 30 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 		addtimer(CALLBACK(src, PROC_REF(reset_dodgetime), 20 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE))
 	if(!HAS_TRAIT(src, TRAIT_GUARD_RAISED))
 		filtered_balloon_alert(TRAIT_COMBAT_AWARE, (cmode ? ("<i><font color = '#831414'>Tense</font></i>") : ("<i><font color = '#c7c6c6'>Relaxed</font></i>")), y_offset = 32)
+
+/mob/living/carbon/human/proc/reset_feint_immunity()
+	feint_immunity = TRUE
 
 /datum/rmb_intent/proc/special_attack(mob/living/user, atom/target)
 	return
@@ -171,7 +179,7 @@
 
 /datum/rmb_intent/feint
 	name = "feint"
-	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Will fail on targets that are relaxed and less alert."
+	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Will fail on targets that have been out of combat mode for 20 seconds and are not guarding."
 	icon_state = "rmbfeint"
 
 /datum/rmb_intent/feint/special_attack(mob/living/user, atom/target)
@@ -187,7 +195,7 @@
 		to_chat(user, span_warning(pick("I will not invite violence with false intent.", "I will not provoke bloodshed through trickery.", "I cannot bring myself to threaten another, even falsely.", "I will not pretend to attack another.")))
 		return
 	var/mob/living/L = target
-	if (L.client && !L.cmode && !L.has_status_effect(/datum/status_effect/buff/clash))
+	if(L.client && !L.cmode && L.feint_immunity && !L.has_status_effect(/datum/status_effect/buff/clash))
 		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
 		user.visible_message(span_danger("[user] attempts to feint an attack at [L], but only makes a fool of themselves!"))
 		user.OffBalance(3 SECONDS)
