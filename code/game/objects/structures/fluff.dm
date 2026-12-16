@@ -39,6 +39,117 @@
 /obj/structure/fluff/pillow/black
 	color = CLOTHING_BLACK
 
+/// Small decorative odds and ends that can be pushed around.
+/obj/structure/fluff/clutter
+	name = "clutter"
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "clutter_books"
+	anchored = FALSE
+
+/obj/structure/fluff/clutter/books
+	name = "stack of books and inkpot"
+	desc = "A few stacks of books with a pot of ink and a quill waiting for inspiration."
+	icon_state = "clutter_books"
+
+/obj/structure/fluff/clutter/teapot
+	name = "teapot and cups"
+	desc = "A teapot and accompanying cups on a mat."
+	icon_state = "clutter_teapot"
+
+/obj/structure/fluff/clutter/sewing
+	name = "sewing kit"
+	desc = "A handful of fiber and cloth."
+	icon_state = "clutter_sewing"
+
+/obj/structure/fluff/clutter/tablecloth
+	name = "moon tablecloth"
+	desc = "A decorative tablecloth depicting the moon."
+	icon_state = "tablecloth_moon"
+
+/obj/structure/fluff/clutter/tablecloth/sun
+	name = "sun tablecloth"
+	desc = "A decorative tablecloth depicting the sun."
+	icon_state = "tablecloth_sun"
+
+/obj/structure/fluff/clutter/shrub
+	name = "potted shrub"
+	desc = "A stone pot with a red autumnal shrub therein."
+	icon_state = "pottedshrub_red"
+	density = TRUE
+
+/obj/structure/fluff/clutter/shrub/tundra
+	desc = "A stone pot with a cold tundra shrub therein."
+	icon_state = "pottedshrub_tundra"
+
+/obj/structure/fluff/clutter/woodbucket_rosa
+	name = "wooden rosa tub"
+	desc = "A wooden pot with a flourishing display of rosa inside."
+	icon = 'icons/roguetown/misc/domotan/plantpots.dmi'
+	icon_state = "woodbucket_rosa"
+	density = TRUE
+
+/obj/structure/fluff/clutter/woodbucket_rosa/blue
+	name = "wooden azurosa tub"
+	desc = "A wooden pot with a flourishing display of azurosa inside, a costly sign of wealth."
+	icon_state = "woodbucket_bluerosa"
+
+/// Festive decorations that hang overhead, drawn above anyone walking beneath them.
+/obj/structure/fluff/celebration
+	name = "flowered twine decorum"
+	desc = "Twine tightly bound with woven flowers and lace of vine and garland. Festive!"
+	icon = 'icons/roguetown/misc/domotan/festival.dmi'
+	icon_state = "garland_flower"
+	layer = ABOVE_MOB_LAYER
+	plane = GAME_PLANE_UPPER
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/celebration/canopy
+	name = "verdant garland arch"
+	desc = "Verdant green, winding tightly in joyous bounds round a pillar of timber. Wreaths of sacred glee!"
+	icon_state = "canopy_garland_l"
+
+/obj/structure/fluff/celebration/canopy/right
+	icon_state = "canopy_garland_r"
+
+/obj/structure/fluff/celebration/canopy/flowers
+	name = "verdant flowered arch"
+	icon_state = "canopy_flowers_l"
+
+/obj/structure/fluff/celebration/canopy/flowers/right
+	icon_state = "canopy_flowers_r"
+
+/// Decorative rugs and mats that lie flat on the floor.
+/obj/structure/fluff/floor_mat
+	name = "round fiber mat"
+	desc = "A rustic mat woven from fiber."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "fibermat_round"
+	plane = FLOOR_PLANE
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/floor_mat/square
+	name = "square fiber mat"
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "fibermat"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/moon
+	name = "moon rug"
+	desc = "A decorative rug depicting the phases of the moon."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "moonrug"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/sun
+	name = "sun rug"
+	desc = "A decorative rug depicting the sun."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "sunrug"
+	pixel_x = -16
+	pixel_y = -16
+
 /obj/structure/fluff/drake_statue //Ash drake status spawn on either side of the necropolis gate in lavaland.
 	name = "drake statue"
 	desc = "Possibly the only time you'll ever see its likeness up close and live to tell the tale."
@@ -375,6 +486,17 @@
 
 /obj/structure/bars/chainlink
 	icon_state = "chainlink"
+
+/obj/structure/bars/wood
+	name = "wooden barrier"
+	desc = "A decorative wooden barrier made to keep things in or out."
+	icon_state = "wooden_barrier"
+	max_integrity = 300
+	damage_deflection = 0
+	integrity_failure = 0 // No broken sprite, so it is simply destroyed.
+	resistance_flags = FLAMMABLE
+	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
+	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 
 /obj/structure/bars/steel
 	name = "steel bars"
@@ -1002,6 +1124,55 @@
 
 /obj/structure/fluff/statue/gargoyle/moss/candles
 	icon_state = "mgargoyle_candles"
+
+/obj/structure/fluff/statue/topiary
+	name = "saiga topiary"
+	desc = "A shrub carefully trimmed into the shape of a saiga."
+	icon = 'icons/roguetown/misc/domotan/topiary.dmi'
+	icon_state = "topiary_saiga"
+	blade_dulling = DULLING_BASHCHOP
+	max_integrity = 100
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/statue/topiary/sphere
+	name = "sphere topiary"
+	desc = "A shrub carefully trimmed into a neat sphere."
+	icon_state = "topiary_sphere"
+
+/obj/structure/fluff/statue/topiary/spiral
+	name = "spiral topiary"
+	desc = "A shrub carefully trimmed into a winding spiral."
+	icon_state = "topiary_spiral"
+
+/obj/structure/fluff/statue/topiary/stack
+	name = "stacked topiary"
+	desc = "A shrub carefully trimmed into a stack of rounded tiers."
+	icon_state = "topiary_stack"
+
+/obj/structure/fluff/statue/topiary/spear
+	name = "spear topiary"
+	desc = "A shrub carefully trimmed into a tall, pointed spear."
+	icon_state = "topiary_spear"
+
+/obj/structure/fluff/statue/topiary/man
+	name = "man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man."
+	icon_state = "topiary_man"
+
+/obj/structure/fluff/statue/topiary/man/flowers
+	name = "flowered man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man, dotted with flowers."
+	icon_state = "topiary_man_flowers"
+
+/obj/structure/fluff/statue/topiary/bunny
+	name = "bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny."
+	icon_state = "topiary_bunny"
+
+/obj/structure/fluff/statue/topiary/bunny/flowers
+	name = "flowered bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny, dotted with flowers."
+	icon_state = "topiary_bunny_flowers"
 
 /obj/structure/fluff/statue/knight
 	name = "templar statue"
@@ -1726,6 +1897,18 @@
 	name = "lit noc statue"
 	desc = "In the cold light of the statue's staff you can see a brief glimpse into the truth of this world, the mad and uncontrolled change of the last thousand years, of how little hope remains. And as you look away, you forget."
 	icon_state = "noc_guard"
+
+/obj/structure/fluff/statue/noc/reclining
+	name = "reclining noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/tallandwide.dmi'
+	icon_state = "noc_reclining"
+
+/obj/structure/fluff/statue/noc/standing
+	name = "standing noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/statues/statue_noc_standing.dmi'
+	icon_state = "noc_standing"
 
 /obj/structure/fluff/statue/eora
 	name = "eora statue"

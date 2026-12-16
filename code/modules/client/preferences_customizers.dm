@@ -234,7 +234,7 @@
 			choice.handle_topic(user, href_list, src, entry, customizer_type)
 	if(ishuman(user))
 		var/mob/living/carbon/human/humanized = user
-		humanized.update_body_parts(TRUE)
+		humanized.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /datum/preferences/proc/reset_all_customizer_accessory_colors()
 	for(var/datum/customizer_entry/entry as anything in customizer_entries)

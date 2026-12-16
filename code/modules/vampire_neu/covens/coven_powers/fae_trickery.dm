@@ -27,18 +27,18 @@
 	if(!.)
 		return
 
-	var/generation = max(owner.get_vampire_generation() || GENERATION_THINBLOOD, GENERATION_THINBLOOD)
+	var/potency = max(owner.get_vampire_generation() || GENERATION_FLEDGLING, GENERATION_FLEDGLING) - GENERATION_THINBLOOD
 	target.visible_message(span_suicide("[target] is disarmed!"),
 					span_boldwarning("I'm disarmed!"))
 	playsound(get_turf(target), 'sound/magic/mockery.ogg', 40, FALSE)
 	var/turnangle = (prob(50) ? 270 : 90)
 	var/turndir = turn(target.dir, turnangle)
-	var/dist = rand(1, generation)
+	var/dist = rand(1, potency)
 	var/current_turf = get_turf(target)
 	var/target_turf = get_ranged_target_turf(current_turf, turndir, dist)
 	target.throw_item(target_turf, FALSE)
-	if(generation > GENERATION_THINBLOOD)
-		target.apply_status_effect(/datum/status_effect/debuff/clickcd, (generation - 1) SECONDS)
+	if(potency > 1)
+		target.apply_status_effect(/datum/status_effect/debuff/clickcd, (potency - 1) SECONDS)
 
 //GOBLINISM
 /datum/coven_power/fae_trickery/goblinism

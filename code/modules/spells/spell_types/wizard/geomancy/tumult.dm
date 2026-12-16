@@ -202,7 +202,7 @@
 	var/commit_time = telegraph_time + dist * roll_speed * 2 + 4
 	H.changeNext_move(commit_time)
 	H.apply_status_effect(/datum/status_effect/swingdelay/penalty/committed, commit_time, TRUE)
-	H.tempfixeye = TRUE
+	H.set_tempfixeye(TRUE)
 	H.nodirchange = TRUE
 	H.notransform = TRUE
 	ADD_TRAIT(H, TRAIT_SPELLCOCKBLOCK, "ramstam_roll")
@@ -311,7 +311,7 @@
 		qdel(B)
 	if(!QDELETED(H))
 		H.alpha = restore_alpha
-		H.tempfixeye = FALSE
+		H.set_tempfixeye(FALSE)
 		H.nodirchange = FALSE
 		H.notransform = FALSE
 		REMOVE_TRAIT(H, TRAIT_SPELLCOCKBLOCK, "ramstam_roll")

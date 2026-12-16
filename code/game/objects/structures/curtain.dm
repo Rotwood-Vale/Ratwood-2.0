@@ -171,6 +171,177 @@
 
 /obj/structure/curtain/directional/yellow
 	color = "#a18727"
-	
+
 /obj/structure/curtain/directional/drab
 	color = CLOTHING_DRAB
+
+// Fancy curtains have their own sprites instead of being tinted.
+/obj/structure/curtain/fancy
+	name = "fancy blue curtain"
+	desc = "Decorative curtains of fine blue fabric."
+	icon_type = "curtain_blue"
+	icon_state = "curtain_blue-open"
+	color = null
+
+/obj/structure/curtain/fancy/cyan
+	name = "fancy cyan curtain"
+	desc = "Decorative curtains of fine cyan fabric."
+	icon_type = "curtain_cyan"
+	icon_state = "curtain_cyan-open"
+
+/obj/structure/curtain/fancy/brown
+	name = "fancy brown curtain"
+	desc = "Decorative curtains of fine brown fabric."
+	icon_type = "curtain_brown"
+	icon_state = "curtain_brown-open"
+
+/obj/structure/curtain/fancy/green
+	name = "fancy green curtain"
+	desc = "Decorative curtains of fine green fabric."
+	icon_type = "curtain_green"
+	icon_state = "curtain_green-open"
+
+/obj/structure/curtain/fancy/purple
+	name = "fancy purple curtain"
+	desc = "Decorative curtains of fine purple fabric."
+	icon_type = "curtain_purple"
+	icon_state = "curtain_purple-open"
+
+/obj/structure/curtain/fancy/red
+	name = "fancy red curtain"
+	desc = "Decorative curtains of fine red fabric."
+	icon_type = "curtain_red"
+	icon_state = "curtain_red-open"
+
+/obj/structure/curtain/fancy/noc
+	name = "fancy navy curtain"
+	desc = "Decorative navy curtains, popular amongst Noccites."
+	icon_type = "curtain_noc"
+	icon_state = "curtain_noc-open"
+
+/obj/structure/curtain/fancy/old
+	name = "old brown curtain"
+	desc = "Old brown curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_brown"
+	icon_state = "old_curtain_brown-open"
+
+/obj/structure/curtain/fancy/old/beige
+	name = "old beige curtain"
+	desc = "Old beige curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_beige"
+	icon_state = "old_curtain_beige-open"
+
+/obj/structure/curtain/fancy/old/red
+	name = "old red curtain"
+	desc = "Old red curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_red"
+	icon_state = "old_curtain_red-open"
+
+/obj/structure/curtain/fancy/old/blue
+	name = "old blue curtain"
+	desc = "Old blue curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_blue"
+	icon_state = "old_curtain_blue-open"
+
+/obj/structure/curtain/fancy/old/green
+	name = "old green curtain"
+	desc = "Old green curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_green"
+	icon_state = "old_curtain_green-open"
+
+/obj/structure/curtain/fancy/old/purple
+	name = "old purple curtain"
+	desc = "Old purple curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_purple"
+	icon_state = "old_curtain_purple-open"
+
+/obj/structure/curtain/fancy/sun
+	name = "sun curtain"
+	desc = "Curtains woven with warm hues to keep the cold out."
+	icon_type = "sun_curtain"
+	icon_state = "sun_curtain-open"
+
+/obj/structure/curtain/directional/fancy
+	name = "fancy blue curtain"
+	desc = "Decorative curtains of fine blue fabric."
+	icon_type = "curtain_blue"
+	icon_state = "curtain_bluedir"
+	color = null
+
+/obj/structure/curtain/directional/fancy/cyan
+	name = "fancy cyan curtain"
+	desc = "Decorative curtains of fine cyan fabric."
+	icon_type = "curtain_cyan"
+	icon_state = "curtain_cyandir"
+
+/obj/structure/curtain/directional/fancy/brown
+	name = "fancy brown curtain"
+	desc = "Decorative curtains of fine brown fabric."
+	icon_type = "curtain_brown"
+	icon_state = "curtain_browndir"
+
+/obj/structure/curtain/directional/fancy/green
+	name = "fancy green curtain"
+	desc = "Decorative curtains of fine green fabric."
+	icon_type = "curtain_green"
+	icon_state = "curtain_greendir"
+
+/obj/structure/curtain/directional/fancy/purple
+	name = "fancy purple curtain"
+	desc = "Decorative curtains of fine purple fabric."
+	icon_type = "curtain_purple"
+	icon_state = "curtain_purpledir"
+
+/obj/structure/curtain/directional/fancy/red
+	name = "fancy red curtain"
+	desc = "Decorative curtains of fine red fabric."
+	icon_type = "curtain_red"
+	icon_state = "curtain_reddir"
+
+/obj/structure/curtain/directional/fancy/noc
+	name = "fancy navy curtain"
+	desc = "Decorative navy curtains, popular amongst Noccites."
+	icon_type = "curtain_noc"
+	icon_state = "curtain_nocdir"
+
+/obj/structure/curtain/directional/fancy/old
+	name = "old brown curtain"
+	desc = "Old brown curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_brown"
+	icon_state = "old_curtain_browndir"
+
+/obj/structure/curtain/directional/fancy/old/beige
+	name = "old beige curtain"
+	desc = "Old beige curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_beige"
+	icon_state = "old_curtain_beigedir"
+
+/obj/structure/curtain/directional/fancy/old/red
+	name = "old red curtain"
+	desc = "Old red curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_red"
+	icon_state = "old_curtain_reddir"
+
+/obj/structure/curtain/directional/fancy/old/blue
+	name = "old blue curtain"
+	desc = "Old blue curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_blue"
+	icon_state = "old_curtain_bluedir"
+
+/obj/structure/curtain/directional/fancy/old/green
+	name = "old green curtain"
+	desc = "Old green curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_green"
+	icon_state = "old_curtain_greendir"
+
+/obj/structure/curtain/directional/fancy/old/purple
+	name = "old purple curtain"
+	desc = "Old purple curtains, moth-eaten and dusty."
+	icon_type = "old_curtain_purple"
+	icon_state = "old_curtain_purpledir"
+
+/obj/structure/curtain/directional/fancy/sun
+	name = "sun curtain"
+	desc = "Curtains woven with warm hues to keep the cold out."
+	icon_type = "sun_curtain"
+	icon_state = "sun_curtaindir"

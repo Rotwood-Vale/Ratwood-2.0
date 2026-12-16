@@ -45,8 +45,7 @@
 			bp.aux_markings = markings[aux_zone].Copy()
 		else
 			bp.aux_markings = null
-	human.update_body()
-	human.update_body_parts()
+	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Turns a color string such as "#FFFFFF#00FFFF" into a list of ("#FFFFFF", #00FFFF)
 /proc/color_string_to_list(color_string)
@@ -77,6 +76,7 @@
 		return TRUE
 	if(flags_inv == NONE)
 		return TRUE
+	human.rendering_bodypart?.obscured_mask |= flags_inv
 	// this previously monumentally sucked and iterated over every item in a person's inventory every time their appearance needed to be checked, which was often.
 	// replaced it by checking what hide slots are obscured at any given point in a /mob/'s `obscured_flags` var, so we check that instead
 	return !(human.obscured_flags & flags_inv)
@@ -93,10 +93,30 @@
 
 	if(new_flags == obscured_flags)
 		return
+	var/changed_flags = obscured_flags ^ new_flags
 	obscured_flags = new_flags
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		H.update_body_parts()
+		for(var/obj/item/bodypart/BP as anything in H.bodyparts)
+			if(BP.obscured_mask & changed_flags)
+				BP.set_render_dirty()
+
+///Rebuilds obscured_flags and redraws the slots whose hide flag changed since previous_flags, an earlier obscured_flags value.
+/mob/living/proc/refresh_obscured(previous_flags)
+	rebuild_obscured_flags()
+	var/changed_flags = previous_flags ^ obscured_flags
+	if(changed_flags & HIDENECK)
+		update_inv_neck()
+	if(changed_flags & HIDEMASK)
+		update_inv_wear_mask()
+	if(changed_flags & HIDEGLOVES)
+		update_inv_gloves()
+	if(changed_flags & HIDEJUMPSUIT)
+		update_inv_pants()
+	if(changed_flags & HIDESHOES)
+		update_inv_shoes()
+	if(changed_flags & HIDEBELT)
+		update_inv_belt()
 
 /// Tries to get the mob's displayed class title, and return it as a string.
 /// This should always return a string, even an empty one. CHECK ITS length()!

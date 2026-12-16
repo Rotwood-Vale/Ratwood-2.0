@@ -1,7 +1,7 @@
 /obj/item/rogueweapon/shovel
 	force = 21
-	possible_item_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel)
-	gripped_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/axe/chop/stone)
+	possible_item_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/irrigate)
+	gripped_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/axe/chop/stone, /datum/intent/irrigate)
 	name = "shovel"
 	desc = "Essential for digging (graves) in this darkened earth."
 	icon_state = "shovel"
@@ -41,6 +41,11 @@
 	else
 		icon_state = "[initial(icon_state)]"
 
+/obj/item/rogueweapon/shovel/examine(mob/user)
+	. = ..()
+	if(/datum/intent/irrigate in possible_item_intents)
+		. += span_notice("HOE intent digs an irrigation channel in bare dirt. A channel that reaches open water keeps the soil beside it watered. Fill one in with a shovel of dirt.")
+
 /datum/intent/mace/strike/shovel
 	hitsound = list('sound/combat/hits/blunt/shovel_hit.ogg', 'sound/combat/hits/blunt/shovel_hit2.ogg', 'sound/combat/hits/blunt/shovel_hit3.ogg')
 
@@ -60,41 +65,54 @@
 		heldclod = null
 		update_icon()
 
-/obj/item/rogueweapon/shovel/attack_turf(turf/T, mob/living/user)
+/obj/item/rogueweapon/shovel/attack_turf(turf/target_turf, mob/living/user)
 	user.changeNext_move(user.used_intent.clickcd)
 
+	if(user.used_intent.type == /datum/intent/irrigate)
+		var/obj/structure/irrigation_channel/existing_channel = locate() in target_turf
+		if(existing_channel)
+			existing_channel.attackby(src, user)
+			return
+		dig_irrigation_channel(target_turf, user)
+		return
+
 	if(user.used_intent.type == /datum/intent/shovelscoop)
-		if(istype(T, /turf/open/floor/rogue/dirt) || istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
-			var/turf/open/floor/rogue/dirt/D = T
+		// Clicks can pass through the channel sprite to the turf
+		var/obj/structure/irrigation_channel/channel = locate() in target_turf
+		if(channel)
+			channel.attackby(src, user)
+			return
+		if(istype(target_turf, /turf/open/floor/rogue/dirt) || istype(target_turf, /turf/open/floor/rogue/grass) || istype(target_turf, /turf/open/floor/rogue/grassred) || istype(target_turf, /turf/open/floor/rogue/grassyel) || istype(target_turf, /turf/open/floor/rogue/grasscold) || istype(target_turf, /turf/open/floor/rogue/grasspurple) || istype(target_turf, /turf/open/floor/rogue/grassgrey))
+			var/turf/open/floor/rogue/dirt/dirt_turf = target_turf
 
 			if(!heldclod && user && istype(user.rmb_intent, /datum/rmb_intent/strong) && HAS_TRAIT(user, TRAIT_GRAVEROBBER))
-				if(D.holie && D.holie.stage >= 3)
+				if(dirt_turf.holie && dirt_turf.holie.stage >= 3)
 					return
 
 				to_chat(user, span_notice("I tear into the earth, carving out a pit!"))
 
-				if(do_after(user, 5 SECONDS, target = T))
-					var/obj/structure/closet/dirthole/H = null
+				if(do_after(user, 5 SECONDS, target = target_turf))
+					var/obj/structure/closet/dirthole/pit = null
 
-					if(istype(T, /turf/open/floor/rogue/dirt))
-						var/turf/open/floor/rogue/dirt/curD = T
-						H = curD.holie
+					if(istype(target_turf, /turf/open/floor/rogue/dirt))
+						var/turf/open/floor/rogue/dirt/current_dirt = target_turf
+						pit = current_dirt.holie
 
-					if(!H)
-						if(istype(T, /turf/open/floor/rogue/dirt/road))
-							H = new /obj/structure/closet/dirthole(T)
+					if(!pit)
+						if(istype(target_turf, /turf/open/floor/rogue/dirt/road))
+							pit = new /obj/structure/closet/dirthole(target_turf)
 						else
-							T.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
-							var/turf/open/floor/rogue/dirt/newD = T
-							H = newD.holie
+							target_turf.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
+							var/turf/open/floor/rogue/dirt/new_dirt = target_turf
+							pit = new_dirt.holie
 
-					if(H)
-						H.stage = 3
-						H.faildirt = 0
-						H.climb_offset = 0
-						H.locked = FALSE
-						H.opened = TRUE
-						H.update_icon()
+					if(pit)
+						pit.stage = 3
+						pit.faildirt = 0
+						pit.climb_offset = 0
+						pit.locked = FALSE
+						pit.opened = TRUE
+						pit.update_icon()
 
 						heldclod = new(src)
 						update_icon()
@@ -108,79 +126,79 @@
 						)
 
 						var/spawned = 0
-						for(var/turf/spawnT in spawn_turfs)
-							if(!spawnT)
+						for(var/turf/spawn_turf in spawn_turfs)
+							if(!spawn_turf)
 								continue
 
-							new /obj/item/natural/dirtclod(spawnT)
+							new /obj/item/natural/dirtclod(spawn_turf)
 							spawned++
 
 							if(spawned >= 3)
 								break
 
-						playsound(T, 'sound/items/dig_shovel.ogg', 100, TRUE)
+						playsound(target_turf, 'sound/items/dig_shovel.ogg', 100, TRUE)
 						user.log_message("tore open a grave-sized pit with [src]", LOG_GAME)
 
 				return
 
 			if(heldclod)
-				if(D.holie && D.holie.stage < 4)
-					D.holie.attackby(src, user)
+				if(dirt_turf.holie && dirt_turf.holie.stage < 4)
+					dirt_turf.holie.attackby(src, user)
 				else
-					if(istype(T, /turf/open/floor/rogue/dirt/road/desert))
+					if(istype(target_turf, /turf/open/floor/rogue/dirt/road/desert))
 						qdel(heldclod)
-						T.ChangeTurf(/turf/open/floor/rogue/dirt/desert, flags = CHANGETURF_INHERIT_AIR)
-					else if(istype(T, /turf/open/floor/rogue/dirt/road))
+						target_turf.ChangeTurf(/turf/open/floor/rogue/dirt/desert, flags = CHANGETURF_INHERIT_AIR)
+					else if(istype(target_turf, /turf/open/floor/rogue/dirt/road))
 						qdel(heldclod)
-						T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
+						target_turf.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 					else
-						heldclod.forceMove(T)
+						heldclod.forceMove(target_turf)
 
 					heldclod = null
-					playsound(T, 'sound/items/empty_shovel.ogg', 100, TRUE)
+					playsound(target_turf, 'sound/items/empty_shovel.ogg', 100, TRUE)
 					update_icon()
 					return
 
 			else
-				if(D.holie)
-					D.holie.attackby(src, user)
+				if(dirt_turf.holie)
+					dirt_turf.holie.attackby(src, user)
 				else
-					if(istype(T, /turf/open/floor/rogue/dirt/road))
-						new /obj/structure/closet/dirthole(T)
+					if(istype(target_turf, /turf/open/floor/rogue/dirt/road))
+						new /obj/structure/closet/dirthole(target_turf)
 					else
-						T.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
+						target_turf.ChangeTurf(/turf/open/floor/rogue/dirt/road, flags = CHANGETURF_INHERIT_AIR)
 					user.log_message("started digging a hole with [src]", LOG_GAME)
 
 					heldclod = new(src)
-					playsound(T, 'sound/items/dig_shovel.ogg', 100, TRUE)
+					playsound(target_turf, 'sound/items/dig_shovel.ogg', 100, TRUE)
 					update_icon()
 
 			return
 
-		if(istype(T, /turf/open/floor/rogue/sand) || istype(T, /turf/open/floor/rogue/AzureSand) || istype(T, /turf/open/floor/rogue/dunes))
+		if(istype(target_turf, /turf/open/floor/rogue/sand) || istype(target_turf, /turf/open/floor/rogue/AzureSand) || istype(target_turf, /turf/open/floor/rogue/dunes))
 			if(heldclod)
-				heldclod.forceMove(T)
+				heldclod.forceMove(target_turf)
 				heldclod = null
-				playsound(T, 'sound/items/empty_shovel.ogg', 100, TRUE)
+				playsound(target_turf, 'sound/items/empty_shovel.ogg', 100, TRUE)
 				update_icon()
 				return
 
-			if(scoop_sand_clod(T))
+			if(scoop_sand_clod(target_turf))
 				return
 
 		if(heldclod)
-			if(istype(T, /turf/open/water))
+			if(istype(target_turf, /turf/open/water))
 				qdel(heldclod)
 			else
-				heldclod.forceMove(T)
+				heldclod.forceMove(target_turf)
 
 			heldclod = null
-			playsound(T, 'sound/items/empty_shovel.ogg', 100, TRUE)
+			playsound(target_turf, 'sound/items/empty_shovel.ogg', 100, TRUE)
 			update_icon()
 			return
 
-		if(istype(T, /turf/open/floor/rogue/snow) || istype(T, /turf/open/floor/rogue/snowrough) || istype(T, /turf/open/floor/rogue/snowpatchy))
-			T.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
+		if(istype(target_turf, /turf/open/floor/rogue/snow) || istype(target_turf, /turf/open/floor/rogue/snowrough) || istype(target_turf, /turf/open/floor/rogue/snowpatchy))
+			target_turf.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 			to_chat(user, span_warning("You scoop away the snow!"))
 
 		return
