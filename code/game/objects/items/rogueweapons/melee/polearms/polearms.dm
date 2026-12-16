@@ -895,6 +895,7 @@
 /obj/item/rogueweapon/halberd/pestran
 	name = "\"Lance of Boils\""
 	desc = "For when a scalpel is too short, and you still need to perform Pestra's holy work."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "pestranhalberd"
 	possible_item_intents = list(/datum/intent/spear/thrust/bad, SPEAR_BASH)
 	gripped_intents = list(/datum/intent/spear/cut/glaive, /datum/intent/spear/cut/glaive/sweep, /datum/intent/spear/thrust, SPEAR_BASH)

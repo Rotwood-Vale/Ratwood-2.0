@@ -405,7 +405,7 @@
 	icon = 'icons/roguetown/weapons/unarmed32.dmi'
 	wdefense = 3
 	force = 20
-	possible_item_intents = list(/datum/intent/mace/strike, /datum/intent/mace/smash/lesser, /datum/intent/mace/rangedthrust/short)
+	possible_item_intents = list(/datum/intent/mace/strike, /datum/intent/mace/smash, /datum/intent/mace/rangedthrust/short)
 	wbalance = WBALANCE_NORMAL
 	swingsound = BLUNTWOOSH_MED
 
@@ -439,7 +439,6 @@
 	wbalance = WBALANCE_HEAVY
 	max_blade_int = 333
 	max_integrity = 333
-	smeltresult = /obj/item/ingot/component/graggar
 
 /obj/item/rogueweapon/handclaw/steel/graggarblunt/Initialize(mapload)
 	. = ..()

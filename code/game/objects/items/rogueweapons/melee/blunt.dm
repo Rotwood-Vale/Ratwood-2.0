@@ -77,6 +77,12 @@
 	effective_range = 2
 	effective_range_type = EFF_RANGE_EXACT
 
+
+/datum/intent/mace/rangedthrust/short
+	reach = 1
+	swingdelay = 8
+	damfactor = 0.5
+
 //blunt objs ฅ^•ﻌ•^ฅ
 
 /obj/item/rogueweapon/mace
@@ -792,7 +798,7 @@
 	pixel_x = -16
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
-	dropshrink = 0.6
+	dropshrink = 1
 	bigboy = TRUE
 	gripsprite = TRUE
 	minstr_req = TRUE//You MUST have the required strength. No exceptions.

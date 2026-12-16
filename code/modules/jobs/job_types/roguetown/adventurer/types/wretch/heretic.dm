@@ -147,6 +147,13 @@
 		"None"
 		)
 
+	var/patron_dagger = get_templar_patron_dagger(H)
+	if(istype(H.patron, /datum/patron/old_god))
+		patron_dagger = /obj/item/rogueweapon/huntingknife/idagger/silver/psydagger
+	if(patron_dagger)
+		H.equip_to_slot_or_del(new patron_dagger(H), SLOT_IN_BACKPACK, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+
 	switch(H.patron?.type)
 		if(/datum/patron/inhumen/zizo)
 			H.cmode_music = 'sound/music/combat_heretic.ogg'
@@ -464,6 +471,13 @@
 
 /datum/outfit/job/roguetown/wretch/hereticspy/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
+	var/patron_dagger = get_templar_patron_dagger(H)
+	if(istype(H.patron, /datum/patron/old_god))
+		patron_dagger = /obj/item/rogueweapon/huntingknife/idagger/silver/psydagger
+	if(patron_dagger)
+		H.equip_to_slot_or_del(new patron_dagger(H), SLOT_IN_BACKPACK, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+
 	switch(H.patron?.type)
 		if(/datum/patron/inhumen/zizo)
 			H.cmode_music = 'sound/music/combat_heretic.ogg'
@@ -701,13 +715,21 @@
 				ADD_TRAIT(H, TRAIT_CRITICAL_RESISTANCE, TRAIT_GENERIC)
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
-				switch(style_choice)
-					if("Atgervi Shaman")
-						beltr = /obj/item/rogueweapon/handclaw/hammerhold
-					if("Disgraced Disciple (Natural Armor)")
-						beltr = /obj/item/clothing/gloves/roguetown/knuckles/psydon/old //Worse than steel or bronze knuckledusters, that's the price you pay for the drip and the natural armor.
-					else
-						beltr = /obj/item/clothing/gloves/roguetown/knuckles
+				if(istype(H.patron, /datum/patron/inhumen/graggar))
+					var/fist_choice = input(H, "Choose your fist weapon.", "TAKE UP ARMS") as anything in list("Sickleclaw", "Mantlebreaker")
+					switch(fist_choice)
+						if("Sickleclaw")
+							beltr = /obj/item/rogueweapon/handclaw/steel/graggaredged
+						if("Mantlebreaker")
+							beltr = /obj/item/rogueweapon/handclaw/steel/graggarblunt
+				else
+					switch(style_choice)
+						if("Atgervi Shaman")
+							beltr = /obj/item/rogueweapon/handclaw/hammerhold
+						if("Disgraced Disciple (Natural Armor)")
+							beltr = /obj/item/clothing/gloves/roguetown/knuckles/psydon/old //Worse than steel or bronze knuckledusters, that's the price you pay for the drip and the natural armor.
+						else
+							beltr = /obj/item/clothing/gloves/roguetown/knuckles
 			if("True Unarmed, No Weapons")
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 				ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
