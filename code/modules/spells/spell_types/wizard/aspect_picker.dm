@@ -366,11 +366,8 @@
 						return
 					if(path in staged_majors)
 						return
-					if(major_kind_full(temp))
+					if(temp.novice ? !max_novice : (!isnull(max_full_majors) && !max_full_majors))
 						to_chat(owner, span_warning("I cannot select another aspect of that kind."))
-						return
-					if(shares_major_school(path))
-						to_chat(owner, span_warning("I am already attuned to that school."))
 						return
 					staged_majors += path
 				if(ASPECT_MINOR)
@@ -954,39 +951,6 @@
 	for(var/datum/magic_aspect/A in source)
 		paths += A.type
 	return paths
-
-/datum/aspect_picker/proc/major_kind_full(datum/magic_aspect/candidate)
-	var/novice_count = 0
-	var/full_count = 0
-	for(var/datum/magic_aspect/A in owner.mind.major_aspects)
-		if(A.type in staged_unbind_aspects)
-			continue
-		if(A.novice)
-			novice_count++
-		else
-			full_count++
-	for(var/path in staged_majors)
-		if(owner.mind.has_aspect(path))
-			continue
-		var/datum/magic_aspect/staged = GLOB.magic_aspect_singletons[path]
-		if(staged.novice)
-			novice_count++
-		else
-			full_count++
-	if(candidate.novice)
-		return novice_count >= max_novice
-	return full_count >= (isnull(max_full_majors) ? MAX_MAJOR_ASPECTS : max_full_majors)
-
-/datum/aspect_picker/proc/shares_major_school(path)
-	for(var/datum/magic_aspect/A in owner.mind.major_aspects)
-		if(A.type in staged_unbind_aspects)
-			continue
-		if(ispath(path, A.type) || ispath(A.type, path))
-			return TRUE
-	for(var/staged_path in staged_majors)
-		if(ispath(path, staged_path) || ispath(staged_path, path))
-			return TRUE
-	return FALSE
 
 /datum/aspect_picker/ui_close(mob/user)
 	if(!chanting)
