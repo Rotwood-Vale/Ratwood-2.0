@@ -4,7 +4,7 @@
 	expose_caster_on_deflect = FALSE
 	desc = "Compress gravitational force over a wide area, crushing everyone within. \
 	The spell is highly telegraphed but devastating to anyone caught inside. \
-	Crushes the aimed body part through armor with exceptional force. Slows struck targets briefly."
+	Crushes the aimed body part through armor with exceptional force, knocking struck targets down and slowing them briefly."
 	button_icon_state = "crush"
 	sound = 'sound/magic/repulse.ogg'
 	spell_color = GLOW_COLOR_KINESIS
@@ -35,8 +35,8 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
 	var/telegraph_delay = TELEGRAPH_HIGH_IMPACT
-	var/crush_damage = 60
-	displayed_damage = 60
+	var/crush_damage = 100
+	displayed_damage = 100
 	var/crush_intdamage_factor = 2
 	var/aoe_range = 2 // 5x5
 
@@ -87,6 +87,7 @@
 				intdamage_factor = crush_intdamage_factor) == ARCYNE_STRIKE_WARDED)
 				continue
 			L.Slowdown(1)
+			L.Knockdown(1 SECONDS)
 			to_chat(L, span_userdanger("Gravitational force compresses around me!"))
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 

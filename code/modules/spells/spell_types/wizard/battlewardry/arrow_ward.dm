@@ -118,4 +118,4 @@
 
 /obj/structure/arrow_ward/examine(mob/user)
 	. = ..()
-	. += span_info("The ward shimmers faintly. Projectiles from the front are deflected, but you can walk and shoot through from behind.")
+	. += span_info("The ward shimmers faintly. Projectiles from the front are deflected, but you can [density ? "" : "walk and "]shoot through from behind.")
