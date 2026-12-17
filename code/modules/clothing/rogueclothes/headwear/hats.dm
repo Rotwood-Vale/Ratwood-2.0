@@ -556,11 +556,12 @@
 	flags_cover = HEADCOVERSEYES
 	body_parts_covered = HEAD|HAIR|EARS|NECK|MOUTH|NOSE|EYES
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = SOFTHIT
 	max_integrity = 100
 	nudist_approved = TRUE
+	adjust_states = /datum/clothing_adjust_state/veil_lifted
+	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
 /obj/item/clothing/head/roguetown/veiled/update_icon()
 	cut_overlays()
@@ -570,10 +571,6 @@
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
-
-/obj/item/clothing/head/roguetown/veiled/ComponentInitialize()
-	..()
-	AddComponent(/datum/component/adjustable_clothing, (NECK|HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))
 
 /obj/item/clothing/head/roguetown/veiled/loudmouth
 	name = "loudmouth's headcover"
