@@ -105,11 +105,12 @@ GLOBAL_VAR(king_throne)
 	if(!active_rite)
 		return
 	var/mob/living/carbon/human/speaker_human = speaker
-	if(active_rite.stage == RITE_STAGE_GATHERING && findtext(raw_message, "i assent"))
+	// original_message is the text as typed, before accents and stutters change it
+	if(active_rite.stage == RITE_STAGE_GATHERING && findtext(original_message, "i assent"))
 		active_rite.try_assent(speaker_human)
-	else if(active_rite.stage <= RITE_STAGE_GATHERING && findtext(raw_message, "i abdicate"))
+	else if(active_rite.stage <= RITE_STAGE_GATHERING && findtext(original_message, "i abdicate"))
 		active_rite.try_abdication(speaker_human)
-	else if(active_rite.stage == RITE_STAGE_CONTESTING && findtext(raw_message, "stop ascent"))
+	else if(active_rite.stage == RITE_STAGE_CONTESTING && findtext(original_message, "stop ascent"))
 		if(!(speaker_human in buckled_mobs))
 			to_chat(speaker_human, span_warning("You must be seated on the throne to halt the succession."))
 			return
