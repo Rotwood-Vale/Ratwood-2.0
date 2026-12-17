@@ -13,7 +13,6 @@
 	display_order = JDO_WRETCH
 	min_pq = 30//60>50>30. What a world. Fingers crossed that folks aren't as bad with it now.
 	max_pq = null
-	quirk_restrictions = list(/datum/quirk/assassintarget)
 
 	obsfuscated_job = TRUE
 	class_categories = TRUE

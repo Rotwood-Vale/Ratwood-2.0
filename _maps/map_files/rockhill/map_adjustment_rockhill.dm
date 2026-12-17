@@ -12,6 +12,7 @@
 		// /datum/job/roguetown/vizier,
 		/datum/job/roguetown/headslave,
 		// /datum/job/roguetown/sheikh,
+		/datum/job/roguetown/assassin,
 		/datum/job/roguetown/janissary,
 		/datum/job/roguetown/janissarysergeant,
 		/datum/job/roguetown/azeb,
