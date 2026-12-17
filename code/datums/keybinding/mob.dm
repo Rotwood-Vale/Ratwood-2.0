@@ -193,6 +193,11 @@
 	if(iscarbon(flyer))
 		var/mob/living/carbon/carbon_flyer = flyer
 		var/turf/open/transparent/openspace/turf_above = get_step_multiz(carbon_flyer, UP)
+		if(carbon_flyer.has_status_effect(/datum/status_effect/debuff/harpy_flight))
+			// Harpy flight can't move up in armor
+			if(carbon_flyer.highest_ac_worn() > ARMOR_CLASS_NONE)
+				to_chat(carbon_flyer, span_red("I'm too heavy to fly up like this!!"))
+				return
 		if(!carbon_flyer.canZMove(UP, turf_above))
 			to_chat(carbon_flyer, span_red("I can't fly up there!!"))
 			return
@@ -291,7 +296,7 @@
 		var/mob/living/simple_animal/hostile/retaliate/bat/mobius = flyer
 		var/turf/open/transparent/openspace/turf_below = get_step_multiz(mobius, DOWN)
 		if(mobius.canZMove(DOWN, turf_below))
-			if(!do_after(mobius, mobius.fly_time))
+			if(!move_after(mobius, mobius.fly_time, FALSE, target = mobius))
 				return
 			mobius.forceMove(turf_below)
 	else if(flyer.flying)
