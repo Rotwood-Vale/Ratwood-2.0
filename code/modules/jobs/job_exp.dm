@@ -231,7 +231,7 @@ GLOBAL_PROTECT(exp_to_update)
 							play_records[role] += minutes
 							if(announce_changes)
 								to_chat(mob,span_notice("I got: [minutes] [role] EXP!"))
-				if(mob.mind.special_role && !(mob.mind.datum_flags & DF_VAR_EDITED))
+				if(mob.mind.special_role && !play_records[mob.mind.special_role] && !(mob.mind.datum_flags & DF_VAR_EDITED))
 					var/trackedrole = mob.mind.special_role
 					play_records[trackedrole] += minutes
 					if(announce_changes)
@@ -262,8 +262,8 @@ GLOBAL_PROTECT(exp_to_update)
 			CRASH("invalid job value [jtype]:[jvalue]")
 		LAZYINITLIST(GLOB.exp_to_update)
 		GLOB.exp_to_update.Add(list(list(
-			"job" = "'[jtype]'",
-			"ckey" = "'[ckey]'",
+			"job" = jtype,
+			"ckey" = ckey,
 			"minutes" = jvalue)))
 		prefs.exp[jtype] += jvalue
 	addtimer(CALLBACK(SSblackbox,TYPE_PROC_REF(/datum/controller/subsystem/blackbox, update_exp_db)),20,TIMER_OVERRIDE|TIMER_UNIQUE)
