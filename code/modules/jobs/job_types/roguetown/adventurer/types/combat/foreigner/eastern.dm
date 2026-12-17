@@ -66,6 +66,11 @@
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+			if("Ssangsudo")
+				beltl = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
+				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 /datum/advclass/foreigner/yoruku
 	name = "Eastern Assassin"
 	tutorial = "The Yoruku are Kazengun agents trained in assassination, sabotage, and irregular combat. You are armed with daggers or a short sword, perfect \
