@@ -4,32 +4,14 @@
 	var/hoodtype
 	var/connected_hood
 	var/hoodtoggled = FALSE
-	var/adjustable = CANT_CADJUST
 
 /obj/item/clothing/attack_right(mob/user)
 	. = ..()
-	if(adjustable && is_worn_or_stored_by(user))
-		AdjustClothes(user)
 	if(hoodtype)
 		ToggleHood(user)
 
-/obj/item/clothing/proc/AdjustClothes(mob/user)
-	return //override this in the clothing item itself so we can update the right inv
-
-/obj/item/clothing/proc/ResetAdjust(mob/user)
-	adjustable = initial(adjustable)
-	icon_state = "[initial(icon_state)]"
-	slowdown = initial(slowdown)
-	body_parts_covered = initial(body_parts_covered)
-	flags_inv = initial(flags_inv)
-	flags_cover = initial(flags_cover)
-	block2add = initial(block2add)
-
 /obj/item/clothing/equipped(mob/user, slot)
 	..()
-	if(adjustable)
-		ResetAdjust(user)
-
 	if(hoodtoggled)
 		hoodtoggled = FALSE
 		if(toggle_icon_state)
@@ -46,11 +28,9 @@
 	if(toggle_icon_state)
 		icon_state = initial(icon_state)
 
-	if(adjustable)
-		ResetAdjust()
-
 // Called on the cloak by the linked hood right before it's destroyed.
 /obj/item/clothing/proc/RemoveHood()
+	connected_hood = null
 	hoodtoggled = FALSE
 	if(toggle_icon_state)
 		icon_state = initial(icon_state)
@@ -119,6 +99,14 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
 
 /obj/item/clothing/head/hooded/Destroy()
+	// The hood is temporary, but its cosmetic attachments are not.
+	var/turf/drop_turf = get_turf(src)
+	if(drop_turf)
+		var/datum/component/storage/storage_component = GetComponent(/datum/component/storage)
+		if(storage_component)
+			for(var/obj/item/attachment in storage_component.contents())
+				storage_component.remove_from_storage(attachment, drop_turf)
+				attachment.item_flags &= ~IN_STORAGE
 	if(connected_cloak)
 		connected_cloak.RemoveHood() // Notify the linked cloak.
 		connected_cloak = null

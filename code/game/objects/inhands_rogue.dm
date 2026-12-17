@@ -46,13 +46,21 @@
 	if(HAS_BLOOD_DNA(src))
 		used_index += "_b"
 	var/static/list/onmob_sprites = list()
-	var/icon/onmob = onmob_sprites["[tag][behind][mirrored][used_index]"]
+	var/cache_key = "[type]|[icon]|[color]|[tag]|[current_alt_grip?.type]|[behind]|[mirrored]|[used_index]|[get_onmob_overlay_signature()]"
+	var/icon/onmob = onmob_sprites[cache_key]
 	if(!onmob || force_reupdate_inhand)
-		if(force_reupdate_inhand)
-			has_behind_state = null
 		onmob = fcopy_rsc(generateonmob(tag, prop, behind, mirrored))
-		onmob_sprites["[tag][behind][mirrored][used_index]"] = onmob
+		onmob_sprites[cache_key] = onmob
+		force_reupdate_inhand = FALSE
 	return onmob
+
+/obj/item/proc/get_onmob_overlay_signature()
+	if(!length(overlays))
+		return ""
+	var/list/sig = list()
+	for(var/image/IM as anything in overlays)
+		sig += "[IM.icon]:[IM.icon_state]:[IM.color]"
+	return sig.Join(",")
 
 /obj/item/proc/get_extra_onmob_index()
 	//perhaps in the future: force items like flasks to use getflaticon to get their filled states and drinking cups too. that's all
@@ -130,7 +138,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		GLOB.icon_state_cache[checkkey] = check
 	. = check[checkstate]
 
-/obj/item/var/has_behind_state
+GLOBAL_LIST_EMPTY(has_behind_cache)
 
 /obj/item/proc/generateonmob(tag, prop, behind = FALSE, mirrored = FALSE, used_index = null)
 	if(!used_index)
@@ -145,9 +153,12 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	var/skipoverlays = FALSE
 
 	if(behind)
-		if(isnull(has_behind_state))
-			has_behind_state = check_state_in_icon("[used_index]_behind", icon)
-		if(has_behind_state)
+		var/behind_key = "[icon]|[used_index]"
+		var/has_behind = GLOB.has_behind_cache[behind_key]
+		if(isnull(has_behind))
+			has_behind = check_state_in_icon("[used_index]_behind", icon) ? TRUE : FALSE
+			GLOB.has_behind_cache[behind_key] = has_behind
+		if(has_behind)
 			blended = icon("icon"=icon, "icon_state"="[used_index]_behind")
 			skipoverlays = TRUE
 		else
@@ -735,7 +746,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -743,7 +754,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))
@@ -754,7 +765,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -768,7 +779,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -780,7 +791,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob

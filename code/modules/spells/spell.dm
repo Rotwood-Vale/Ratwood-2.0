@@ -130,11 +130,15 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	update_icon()
 
 /obj/effect/proc_holder/proc/remove_ranged_ability(msg)
-	if(!ranged_ability_user || !ranged_ability_user.client || (ranged_ability_user.ranged_ability && ranged_ability_user.ranged_ability != src)) //To avoid removing the wrong ability
+	if(!ranged_ability_user)
+		return
+	if(ranged_ability_user.ranged_ability && ranged_ability_user.ranged_ability != src) //To avoid removing the wrong ability
+		ranged_ability_user = null
 		return
 	// Clean up stale client signals from cooldown spells that may still be registered
-	for(var/datum/action/cooldown/spell/S in ranged_ability_user.actions)
-		S.UnregisterSignal(ranged_ability_user.client, list(COMSIG_CLIENT_MOUSEDOWN, COMSIG_CLIENT_MOUSEUP))
+	if(ranged_ability_user.client)
+		for(var/datum/action/cooldown/spell/S in ranged_ability_user.actions)
+			S.UnregisterSignal(ranged_ability_user.client, list(COMSIG_CLIENT_MOUSEDOWN, COMSIG_CLIENT_MOUSEUP))
 	ranged_ability_user.ranged_ability = null
 
 	ranged_ability_user.click_intercept = null
@@ -244,6 +248,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/newtime = chargetime
 	//skill block
 	newtime = newtime - (chargetime * (user.get_skill_level(associated_skill) * CHARGE_REDUCTION_PER_SKILL))
+	newtime += chargetime * user.get_magedex_penalty_mult()
 	if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE)) // Hastens Charge by 25%.
 		newtime *= 0.75
 	if(newtime > 0)
@@ -258,13 +263,14 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	newdrain = newdrain - (releasedrain * (user.get_skill_level(associated_skill) * FATIGUE_REDUCTION_PER_SKILL))
 	//int block
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		newdrain = newdrain - (releasedrain * diff * FATIGUE_REDUCTION_PER_INT)
 	else if(user.STAINT < 10)
 		var/diffy = SPELL_SCALING_THRESHOLD - user.STAINT
 		newdrain = newdrain + (releasedrain * (diffy * FATIGUE_REDUCTION_PER_INT))
 	if(!user.check_armor_skill())
 		newdrain += UNTRAINED_ARMOR_STAM_PENALTY
+	newdrain += releasedrain * user.get_magedex_penalty_mult()
 	// Armor weight penalty. Trained wearers
 	// still get a bit of a soft penalty
 	if(ishuman(user))
@@ -285,6 +291,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		var/skill_mod = chargetime * skill_level * CHARGE_REDUCTION_PER_SKILL
 		if(skill_mod > 0)
 			breakdown += span_smallgreen("  Skill: -[DisplayTimeText(skill_mod)]")
+	var/magedex_mult = user.get_magedex_penalty_mult()
+	if(magedex_mult > 0)
+		breakdown += span_smallred("  Ill-fitting armor: +[DisplayTimeText(chargetime * magedex_mult)]")
 	if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE))
 		breakdown += span_smallgreen("  <font color='#00e1ff'>Ley Lines (-25%)</font>")
 	return breakdown
@@ -292,7 +301,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/get_cooldown_breakdown(mob/living/user)
 	var/list/breakdown = list()
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		var/int_mod = initial(recharge_time) * diff * COOLDOWN_REDUCTION_PER_INT
 		breakdown += span_smallgreen("  Intelligence: -[DisplayTimeText(int_mod)]")
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
@@ -308,7 +317,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		var/skill_mod = releasedrain * skill_level * FATIGUE_REDUCTION_PER_SKILL
 		breakdown += span_smallgreen("  Skill: -[skill_mod]")
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		var/int_mod = releasedrain * diff * FATIGUE_REDUCTION_PER_INT
 		breakdown += span_smallgreen("  Intelligence: -[int_mod]")
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
@@ -317,6 +326,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		breakdown += span_smallred("  Intelligence: +[int_mod]")
 	if(!user.check_armor_skill())
 		breakdown += span_smallred("  Untrained armor: +[UNTRAINED_ARMOR_STAM_PENALTY]")
+	var/magedex_mult = user.get_magedex_penalty_mult()
+	if(magedex_mult > 0)
+		breakdown += span_smallred("  Ill-fitting armor: +[releasedrain * magedex_mult]")
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		var/ac = H.highest_ac_worn()
@@ -334,7 +346,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/base = initial(recharge_time)
 	var/newtime
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		newtime = base - (base * diff * COOLDOWN_REDUCTION_PER_INT)
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
 		var/diff2 = SPELL_SCALING_THRESHOLD - user.STAINT
@@ -610,7 +622,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 	if(user && !is_cdr_exempt)
 		if(user.STAINT > SPELL_SCALING_THRESHOLD)
-			var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+			var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 			recharge_time = initial(recharge_time) - (initial(recharge_time) * diff * COOLDOWN_REDUCTION_PER_INT)
 		else if(user.STAINT < SPELL_SCALING_THRESHOLD)
 			var/diff2 = SPELL_SCALING_THRESHOLD - user.STAINT

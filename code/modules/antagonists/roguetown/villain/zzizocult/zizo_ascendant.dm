@@ -21,6 +21,7 @@
 
 /mob/living/simple_animal/hostile/retaliate/rogue/zizo_ascendant/Initialize(mapload)
 	. = ..()
+	REMOVE_TRAIT(src, TRAIT_SIMPLE_WOUNDS, TRAIT_GENERIC)
 	set_light(4, 1, 1, l_color = "#ff4040")
 	for(var/spell in list(/datum/action/cooldown/spell/zizo_dominion, /datum/action/cooldown/spell/zizo_beam, /datum/action/cooldown/spell/projectile/zizo_orb))
 		var/datum/action/cooldown/spell/S = new spell(src)

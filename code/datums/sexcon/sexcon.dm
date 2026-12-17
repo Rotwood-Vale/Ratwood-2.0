@@ -303,8 +303,29 @@
 	// hey YOU, add the new targeted zone to SEX_ZONE bitfield, and update update_all_accessible_body_zones()/update_current_accessible_body_zones()
 	CRASH("sex_action: attempt to access non-existent bitfield for var body_zone_bitfield [body_zone]")
 
+/mob/living/carbon/human/proc/get_detached_head()
+	if(!isdullahan(src))
+		return null
+	var/datum/species/dullahan/dull = dna.species
+	if(dull.headless && dull.my_head)
+		return dull.my_head
+	return null
+
+/mob/living/carbon/human/proc/get_head_reach_atom()
+	var/obj/item/bodypart/head = get_detached_head()
+	if(!head)
+		return src
+	// someone might be carrying it
+	return ismob(head.loc) ? head.loc : head
+
 /datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE)
 	var/obj/item/bodypart/bodypart = target.get_bodypart(location)
+	var/atom/reach_target = target
+	// dullahan code is soo fucked.. that I do not want to look at it any longer.. it seems to work sooo let's hope it stays like that
+	if(!bodypart && (location in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_MOUTH)))
+		bodypart = target.get_detached_head()
+		if(bodypart)
+			reach_target = target.get_head_reach_atom()
 	if(!bodypart)
 		return FALSE
 
@@ -319,7 +340,7 @@
 		if(src.ranged_los_action)
 			if(!(target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(target) && !user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
@@ -346,7 +367,7 @@
 		if(src.ranged_los_action)
 			if(!(target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(target) && !user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 	if(!self_target && !isnull(target.buckled) && istype(target.buckled, /obj/structure/bondage/gloryhole)) // gloryhole buckled mobs ignore tile/grab checks
@@ -354,7 +375,7 @@
 		grabs = FALSE
 
 	if(src.check_same_tile && (user != target || self_target) && !(sigbitflags & SKIP_TILE_CHECK))
-		var/same_tile = (get_turf(user) == get_turf(target))
+		var/same_tile = (get_turf(user) == get_turf(target) || get_turf(user) == get_turf(reach_target))
 		var/grab_bypass = (src.aggro_grab_instead_same_tile && user.get_highest_grab_state_on(target) == GRAB_AGGRESSIVE)
 		if(!same_tile && !grab_bypass)
 			return FALSE
@@ -386,6 +407,7 @@
 /datum/sex_controller/proc/adjust_force(amt)
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_FORCE_MAX : SEX_FORCE_MAX - 1
 	force = clamp(force + amt, SEX_FORCE_MIN, max_setting)
+
 /datum/sex_controller/proc/adjust_arousal_manual(amt)
 	manual_arousal = clamp(manual_arousal + amt, SEX_MANUAL_AROUSAL_MIN, SEX_MANUAL_AROUSAL_MAX)
 
@@ -853,6 +875,8 @@
 	user.add_stress(/datum/stressevent/cumok)
 	user.emote_erp("sexmoanhvy")
 	user.playsound_local(user, 'sound/misc/mat/end.ogg', 100)
+	var/datum/charflaw/weak_heart/heart_flaw = user.get_flaw(/datum/charflaw/weak_heart)
+	heart_flaw?.climax_strain(user)
 	try_xylix_confetti_climax()
 	last_ejaculation_time = world.time
 	record_round_statistic(STATS_PLEASURES)
@@ -1359,12 +1383,12 @@
 	var/obj/item/organ/penis/got_cock = user.getorganslot(ORGAN_SLOT_PENIS)
 	var/obj/item/organ/vagina/got_pussy = user.getorganslot(ORGAN_SLOT_VAGINA)
 	dat += "<center><a href='?src=[REF(src)];task=speed_down'>\<</a> [speed_name] <a href='?src=[REF(src)];task=speed_up'>\></a> ~|~ <a href='?src=[REF(src)];task=force_down'>\<</a> [force_name] <a href='?src=[REF(src)];task=force_up'>\></a>"
-	if(got_cock)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals))
 		dat += " ~|~ <a href='?src=[REF(src)];task=manual_arousal_down'>\<</a> [manual_arousal_name] <a href='?src=[REF(src)];task=manual_arousal_up'>\></a>"
 	dat += "</center><center><a href='?src=[REF(src)];task=toggle_finished'>[do_until_finished ? "UNTIL IM FINISHED" : "UNTIL I STOP"]</a>"
-	if(got_cock && !got_pussy)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals) && !got_pussy)
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PINTLE EXPOSED" : "PINTLE CONCEALED"]</a>"
-	else if(!got_cock && got_pussy)
+	else if(!got_cock && got_pussy && !(ORGAN_SLOT_VAGINA in hidden_genitals))
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PUSSY EXPOSED" : "PUSSY CONCEALED"]</a>"
 	else
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "CROTCH EXPOSED" : "CROTCH CONCEALED"]</a>"
@@ -1737,6 +1761,8 @@
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.6
 		if(SEX_SPEED_LOW)
 			return 1.0
 		if(SEX_SPEED_MID)
@@ -1749,17 +1775,20 @@
 			return 3
 
 /datum/sex_controller/proc/get_stamina_cost_multiplier()
+	var/multiplier = 1.0
 	switch(force)
 		if(SEX_FORCE_LOW)
-			return 1.0
+			multiplier = 1.0
 		if(SEX_FORCE_MID)
-			return 1.5
+			multiplier = 1.5
 		if(SEX_FORCE_HIGH)
-			return 2.0
-		if(SEX_FORCE_EXTREME)
-			return 2.5
-		if(SEX_FORCE_LUDICROUS)
-			return 2.5
+			multiplier = 2.0
+		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
+			multiplier = 2.5
+	// A weak heart can't keep up with a rough pace
+	if(force >= SEX_FORCE_HIGH && HAS_TRAIT(user, TRAIT_WEAK_HEART))
+		multiplier *= 1.5
+	return multiplier
 
 /datum/sex_controller/proc/get_force_pleasure_multiplier(passed_force, giving)
 	switch(passed_force)
@@ -1804,6 +1833,8 @@
 
 /datum/sex_controller/proc/get_speed_pain_multiplier(passed_speed)
 	switch(passed_speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.4
 		if(SEX_SPEED_LOW)
 			return 0.8
 		if(SEX_SPEED_MID)
@@ -1827,8 +1858,11 @@
 			return "<font color='#d146f5'>BRUTAL</font>"
 		if(SEX_FORCE_LUDICROUS)
 			return "<font color='#d61a43'>FERAL</font>"
+
 /datum/sex_controller/proc/get_speed_string()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return "<font color='#ece2e9'>TANTRIC</font>"
 		if(SEX_SPEED_LOW)
 			return "<font color='#eac8de'>SLOW</font>"
 		if(SEX_SPEED_MID)
@@ -1839,6 +1873,7 @@
 			return "<font color='#d146f5'>UNRELENTING</font>"
 		if(SEX_SPEED_LUDICROUS)
 			return "<font color='#d61a43'>FURIOUS</font>"
+
 /datum/sex_controller/proc/get_manual_arousal_string()
 	switch(manual_arousal)
 		if(SEX_MANUAL_AROUSAL_DEFAULT)

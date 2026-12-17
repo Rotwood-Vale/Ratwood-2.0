@@ -13,24 +13,43 @@
 	if(!Adjacent(usr) || !over.Adjacent(usr))
 		return // should stop you from dragging through windows
 	var/list/L = params2list(params)
+	var/turf/source_turf = get_turf(src)
+	var/turf/drop_turf = get_turf(over)
+	var/is_surface_target = isturf(over) || istype(over, /obj/structure/table) || istype(over, /obj/structure/flora/roguetree/stump) || istype(over, /obj/structure/rack)
+	if(!is_surface_target && isturf(drop_turf))
+		is_surface_target = locate(/obj/structure/table) in drop_turf || locate(/obj/structure/flora/roguetree/stump) in drop_turf || locate(/obj/structure/rack) in drop_turf
 	if (L["middle"])
 		over.MiddleMouseDrop_T(src,usr)
 	else
 		if(over == src)
-			return usr.client.Click(src, src_location, src_control, params)
-		over.MouseDrop_T(src,usr)
-	if(isitem(src) && ((isturf(over) && loc == over) || ((istype(over, /obj/structure/table) || istype(over, /obj/structure/flora/roguetree/stump) || istype(over, /obj/structure/rack)) && loc == over.loc)) && (isliving(usr) || prob(10)))
+			if(!isitem(src) || !is_surface_target || loc != drop_turf)
+				return usr.client.Click(src, src_location, src_control, params)
+		else
+			over.MouseDrop_T(src,usr)
+	if(isitem(src) && source_turf && loc == source_turf && drop_turf && (isliving(usr) || prob(10)))
 		var/modifier = 1
 		var/obj/item/I = src
+		if(I.item_flags & ABSTRACT)
+			return
+		if(drop_turf != source_turf)
+			if(!I.try_mouse_drop_to_turf(source_turf, drop_turf))
+				return
 		if(isdead(usr))
 			modifier = 16
-		if(!(I.item_flags & ABSTRACT))
-			if(!L["icon-x"] || !L["icon-y"])
-				return
-			I.pixel_x = round(CLAMP(text2num(L["icon-x"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
-			I.pixel_y = round(CLAMP(text2num(L["icon-y"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
+		if(!is_surface_target && drop_turf == source_turf)
 			return
+		if(!L["icon-x"] || !L["icon-y"])
+			return
+		var/_pixel_x = I.base_pixel_x + round(CLAMP(text2num(L["icon-x"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
+		var/_pixel_y = I.base_pixel_y + round(CLAMP(text2num(L["icon-y"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
+		animate(I, pixel_x = _pixel_x, pixel_y = _pixel_y, time = 0.4 SECONDS + rand(1, 2) * 0.1, easing = CUBIC_EASING)
+		return
 	return
+
+/obj/item/proc/try_mouse_drop_to_turf(turf/source_turf, turf/drop_turf)
+	if(!source_turf || !drop_turf || loc != source_turf || get_dist(source_turf, drop_turf) != 1)
+		return FALSE
+	return forceMove(drop_turf)
 
 // receive a mousedrop
 /atom/proc/MouseDrop_T(atom/dropping, mob/user)
@@ -115,10 +134,8 @@
 		return
 
 	if(!mob.fixedeye)
-		mob.tempfixeye = TRUE
+		mob.set_tempfixeye(TRUE)
 		mob.nodirchange = TRUE
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob)
 
 	if(delay)
 		selected_target[1] = object
@@ -199,6 +216,9 @@
 	var/datum/intent/curplaying
 	var/obj/effect/spell_rune_under/spell_rune
 
+/atom/proc/should_click_on_mouse_up(atom/original_object)
+	return TRUE
+
 /client/MouseUp(object, location, control, params)
 	if(SEND_SIGNAL(src, COMSIG_CLIENT_MOUSEUP, object, location, control, params) & COMPONENT_CLIENT_MOUSEUP_INTERCEPT)
 		click_intercept_time = world.time
@@ -225,9 +245,7 @@
 		if(!mob.fixedeye)
 			mob.nodirchange = FALSE
 
-	if(mob.hud_used)
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob) //Update eye icon
+	mob.update_eye_intent_hud()
 
 	if(!mob.atkswinging)
 		return
@@ -255,7 +273,7 @@
 
 	if(tcompare)
 		var/atom/target_atom = object
-		if(istype(target_atom) && tcompare != mob && (mob.atkswinging == "middle" || mob.used_intent?.tranged || (mob.atkswinging && object != tcompare)))
+		if(istype(target_atom) && !istype(target_atom, /atom/movable/screen) && target_atom.should_click_on_mouse_up(tcompare) && tcompare != mob && (mob.atkswinging == "middle" || mob.used_intent?.tranged || (mob.atkswinging && object != tcompare)))
 			target_atom.Click(location, control, params)
 		tcompare = null
 

@@ -7,7 +7,7 @@ GLOBAL_DATUM(economic_chronicle, /datum/economic_chronicle)
 
 // Ratwood deviation: AP reaches this via round-end panel hrefs; give ES players a live OOC verb too.
 /client/verb/view_realm_economics()
-	set category = "Options"
+	set category = "Preferences.Options"
 	set name = "Realm Economics"
 	set desc = "Open the running economic chronicle of the realm - taxes, trade, ships and coin."
 	var/datum/economic_chronicle/chronicle = get_economic_chronicle()

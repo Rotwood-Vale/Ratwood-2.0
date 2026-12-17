@@ -14,6 +14,14 @@
 	var/flavortext
 	var/nsfwflavortext
 	var/headshot_link
+	var/headshot_zoom = HEADSHOT_ZOOM_MIN
+	var/headshot_x = HEADSHOT_X_DEFAULT
+	var/headshot_y = HEADSHOT_Y_DEFAULT
+	var/headshot_framed = FALSE
+	var/headshot_frame_chat = FALSE
+	var/image_backdrop = GALLERY_BACKDROP_TAVERN
+	var/list/card_backgrounds = list()
+	var/list/art_view_settings = list()
 	var/rumour
 	var/noble_gossip
 	var/list/img_gallery
@@ -57,6 +65,8 @@
 	flavortext = H.flavortext
 	nsfwflavortext = H.nsfwflavortext
 	headshot_link = H.headshot_link
+	COPY_GALLERY_PRESENTATION(src, H)
+	headshot_frame_chat = H.headshot_frame_chat
 	rumour = H.rumour
 	noble_gossip = H.noble_gossip
 	img_gallery = H.img_gallery?.Copy()
@@ -95,6 +105,8 @@
 	H.flavortext = flavortext
 	H.nsfwflavortext = nsfwflavortext
 	H.headshot_link = headshot_link
+	COPY_GALLERY_PRESENTATION(H, src)
+	H.headshot_frame_chat = headshot_frame_chat
 	H.rumour = rumour
 	H.noble_gossip = noble_gossip
 	H.img_gallery = img_gallery?.Copy()
@@ -134,7 +146,7 @@
 	stored_dna.transfer_identity(H)
 	H.real_name = stored_dna.real_name
 	H.name = H.real_name
-	H.skin_tone = skin_tone
+	H.set_skin_tone(skin_tone)
 	if(kept_head_features)
 		var/obj/item/bodypart/head/new_head = H.get_bodypart(BODY_ZONE_HEAD) // Refetched, a body plan change can swap the limb
 		if(new_head)
@@ -144,11 +156,7 @@
 	// rebuilds would be skipped. Clearing them forces the refresh the conversion actually needs
 	H.body_overlay_cache_key = null
 	H.damage_overlay_cache_key = null
-	H.icon_render_key = null
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
-	H.update_damage_overlays()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /// Admin content purge, mirrors the VV slot purge categories
 /datum/player_card/proc/vv_purge(choice)

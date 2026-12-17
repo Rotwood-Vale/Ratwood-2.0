@@ -8,7 +8,7 @@
 	body_parts_covered = CHEST
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
-
+	sewrepair = TRUE
 
 /obj/item/clothing/suit/roguetown/armor/longcoat
 	name = "longcoat"

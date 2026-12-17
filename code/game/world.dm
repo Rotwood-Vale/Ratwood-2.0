@@ -38,6 +38,9 @@ GLOBAL_VAR(restart_counter)
 
 /world/New()
 
+	Profile(PROFILE_RESTART)
+	Profile(PROFILE_RESTART, type = "sendmaps")
+
 	log_world("World loaded at [time_stamp()]!")
 
 	SetupExternalRSC()
@@ -55,8 +58,7 @@ GLOBAL_VAR(restart_counter)
 
 	//SetupLogs depends on the RoundID, so lets check
 	//DB schema and set RoundID if we can
-//	SSdbcore.CheckSchemaVersion()
-	SSdbcore.SetRoundID()
+	SSdbcore.InitializeRound()
 	var/timestamp = replacetext(time_stamp(), ":", ".")
 
 	if(!GLOB.round_id) // we do not have a db connected, back to pointless random numbers
@@ -181,6 +183,7 @@ GLOBAL_VAR(restart_counter)
 	GLOB.world_href_log = "[GLOB.log_directory]/hrefs.log"
 	GLOB.sql_error_log = "[GLOB.log_directory]/sql.log"
 	GLOB.world_qdel_log = "[GLOB.log_directory]/qdel.log"
+	GLOB.harddel_log = "[GLOB.log_directory]/harddels.log"
 	GLOB.world_mem_log = "[GLOB.log_directory]/memory_stats.log"
 	GLOB.world_map_error_log = "[GLOB.log_directory]/map_errors.log"
 	GLOB.character_list_log = "[GLOB.log_directory]/character_list.log"
@@ -465,7 +468,7 @@ GLOBAL_VAR(restart_counter)
 /*
 #ifdef TESTING
 /client/verb/maxzcdec()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "decr"
 	set desc = ""
 	world.decrementMaxZ()

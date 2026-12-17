@@ -10,21 +10,16 @@
 	experimental_inhand = FALSE
 	grid_width = 32
 	grid_height = 64
-	var/overarmor
-
-/obj/item/clothing/wrists/roguetown/get_mechanics_examine(mob/user)
-	. = ..()
-	. += span_info("Middle-clicking adjusts its layer, so it can be worn either above-or-below any armor and gloves.")
+	/// If TRUE, the bracer is worn but not drawn
+	var/hide_worn = FALSE
 
 /obj/item/clothing/wrists/roguetown/MiddleClick(mob/user, params)
 	. = ..()
-	overarmor = !overarmor
-	to_chat(user, span_info("I [overarmor ? "wear \the [src] over my armor" : "wear \the [src] under my armor"]."))
-	alternate_worn_layer = overarmor ? OVER_ARMOR_LAYER : initial(alternate_worn_layer)
+	if(!ishuman(user))
+		return
+	hide_worn = !hide_worn
+	to_chat(user, span_info("I [hide_worn ? "hide \the [src] from view" : "show \the [src]"]."))
 	user.update_inv_wrists()
-	user.update_inv_gloves()
-	user.update_inv_armor()
-	user.update_inv_shirt()
 
 /obj/item/clothing/wrists/roguetown/bracers
 	name = "bracers"
@@ -44,6 +39,7 @@
 
 /obj/item/clothing/wrists/roguetown/bracers/get_mechanics_examine(mob/user)
 	. = ..()
+	. += span_notice("Middle click to show/hide bracers")
 	. += span_notice("Allows unarmed parrying. Takes integrity damage when parrying.")
 	. += span_notice("Unarmed attacks are swift-balanced: faster attackers are harder to parry and dodge.")
 
@@ -248,7 +244,7 @@
 /obj/item/clothing/wrists/roguetown/royalsleeves/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -337,6 +333,20 @@
 	armor = ARMOR_BRIGANDINE
 	max_integrity = ARMOR_INT_SIDE_IRON
 	smeltresult = /obj/item/ingot/iron
+
+/obj/item/clothing/wrists/roguetown/bracers/matthios
+	name = "gilded bracers"
+	desc = "Away with you, vile beggar!"
+	icon_state = "matthiosbracers"
+	item_state = "matthiosbracers"
+	max_integrity = ARMOR_INT_SIDE_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+	chunkcolor = "#fff385"
+	material_category = ARMOR_MAT_PLATE
+
+/obj/item/clothing/wrists/roguetown/bracers/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "ARMOR")
 
 /obj/item/clothing/wrists/roguetown/bracers/iron
 	name = "iron bracers"
@@ -548,3 +558,123 @@
 		user.update_inv_shirt()
 		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
 		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain
+	name = "iron chain sleeves"
+	desc = "Coverings of iron maille, fashioned from hundreds of interlinked rings. An aura of traditional harlotry eminates from these sleeves. \
+	</br>I can adjust these sleeves to hang further down, rather than simply hugging my wrists."
+	icon_state = "ichainsleevesalt"
+	item_state = "ichainsleevesalt"
+	blocksound = CHAINHIT
+	armor = ARMOR_MAILLE
+	material_category = ARMOR_MAT_CHAINMAIL
+	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
+	pickup_sound = 'sound/foley/equip/equip_armor_chain.ogg'
+	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'
+	var/wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain/attack_right(mob/user)
+	. = ..()
+	if(!wrapped)
+		icon_state = "ichainsleeves"
+		item_state = "ichainsleeves"
+		user.update_inv_wrists()
+		user.update_inv_gloves()
+		user.update_inv_armor()
+		user.update_inv_shirt()
+		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
+		wrapped = TRUE
+	else
+		icon_state = initial(icon_state)
+		item_state = initial(item_state)
+		user.update_inv_wrists()
+		user.update_inv_gloves()
+		user.update_inv_armor()
+		user.update_inv_shirt()
+		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
+		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain/ComponentInitialize()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter
+	name = "blacksteeled bracers"
+	desc = "Discretion had always been the better part of valour, and nobody understands that better than the one holding an ace up their sleeve."
+	color = null
+	armor = ARMOR_PLATE_BSTEEL //chausses parity, unique
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
+
+/obj/item/clothing/wrists/roguetown/artificedbracers
+	name = "bracers"
+	desc = "Steel bracers that protect the arms."
+	body_parts_covered = ARMS
+	icon_state = "artibracers"
+	item_state = "bracers"
+	armor = ARMOR_PLATE
+	blocksound = PLATEHIT
+	resistance_flags = FIRE_PROOF
+	max_integrity = ARMOR_INT_SIDE_STEEL
+	pickup_sound = 'sound/foley/equip/equip_armor_plate.ogg'
+	equip_sound = 'sound/foley/equip/equip_armor_plate.ogg'
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	smeltresult = /obj/item/ingot/steel
+
+/obj/item/clothing/wrists/roguetown/artificedbracers/ComponentInitialize()
+	AddComponent(/datum/component/hidden_blades, 'sound/misc/grapple_attach.ogg', 'sound/misc/grapple_reel.ogg', "The inner mechanisms are jammed!", "The sounds of artificed mechanisms echo from the [src]!")
+
+/obj/item/clothing/wrists/roguetown/artificedbracers/attackby(obj/item/storing_item, mob/living/carbon/user, params)
+	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
+	if(hidden_blades && hidden_blades.stow(storing_item, user))
+		return TRUE
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/artificedbracers/attack_right(mob/user)
+	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
+	if(hidden_blades)
+		return hidden_blades.deploy(user)
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/sheathebracers
+	name = "leather bracers"
+	desc = "Standard leather bracers that offer some meager protection for the arms."
+	body_parts_covered = ARMS
+	icon_state = "hiddenbracers"
+	item_state = "lbracers"
+	max_integrity = ARMOR_INT_SIDE_LEATHER
+	armor = ARMOR_LEATHER
+	blocksound = SOFTHIT
+	blade_dulling = DULLING_BASHCHOP
+	equip_sound = 'sound/foley/equip/rummaging-01.ogg'
+	break_sound = 'sound/foley/cloth_rip.ogg'
+	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
+	anvilrepair = null
+	smeltresult = null
+	sewrepair = TRUE
+	smeltresult = null
+	dropshrink = null
+	salvage_amount = 0 // sry
+	salvage_result = /obj/item/natural/hide/cured
+	color = "#684338"
+	cold_protection = ARM_LEFT | ARM_RIGHT
+	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+
+/obj/item/clothing/wrists/roguetown/sheathebracers/ComponentInitialize()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg', "The sheath is jammed!", "Sounds of unsheathing ring out from the [src]!")
+
+/obj/item/clothing/wrists/roguetown/sheathebracers/attackby(obj/item/storing_item, mob/living/carbon/user, params)
+	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
+	if(hidden_blades && hidden_blades.stow(storing_item, user))
+		return TRUE
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/sheathebracers/attack_right(mob/user)
+	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
+	if(hidden_blades)
+		return hidden_blades.deploy(user)
+	return ..()

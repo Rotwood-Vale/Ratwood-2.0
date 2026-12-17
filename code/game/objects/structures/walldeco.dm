@@ -216,6 +216,17 @@
 	pixel_y = 32
 	pixel_x = -16
 
+/obj/structure/fluff/walldeco/bigpainting/rainuponthevalley
+	name = "rain upon the valley"
+	desc = "A painting of rolling rain clouds descending on a valley."
+	icon_state = "rain_upon_the_valley"
+
+/obj/structure/fluff/walldeco/bigpainting/relic
+	name = "shattered relic painting"
+	desc = "A painting of an old blade, said to be of great importance to the Vale, depicted shattered upon red velvet."
+	icon_state = "relicpainting"
+	pixel_y = 0 // Tall enough to stand on the floor against the wall.
+
 /obj/structure/fluff/walldeco/bigpainting/lake
 	name = "crimson lake lighthouse"
 	desc = "Made by the traveling scholar Johann Grünwald in his travels across the lands, this painting depicts a peaceful moonlit lake in the Otavan countryside. A popular piece among the wealthy, even a good replica can fetch a fine price."

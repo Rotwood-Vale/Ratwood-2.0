@@ -42,16 +42,14 @@ function parseChangelogBody(lines, openTag) {
 
 			const entry = CHANGELOG_KEYS_TO_ENTRY[type];
 
-			if (entry.placeholders.includes(description)) {
+			if (!entry || entry.placeholders.includes(description)) {
 				continue;
 			}
 
-			if (entry) {
-				changelog.changes.push({
-					type: entry,
-					description,
-				});
-			}
+			changelog.changes.push({
+				type: entry,
+				description,
+			});
 		} else {
 			const lastChange = changelog.changes[changelog.changes.length - 1];
 			if (lastChange) {

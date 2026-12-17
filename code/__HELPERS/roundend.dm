@@ -95,8 +95,8 @@
 	status_flags |= GODMODE
 	ai_controller?.set_ai_status(AI_STATUS_OFF)
 	if(client)
-		client.verbs |= /client/proc/lobbyooc
-		client.verbs |= /client/proc/view_stats
+		add_verb(client, /client/proc/lobbyooc)
+		add_verb(client, /client/proc/view_stats)
 		client.show_game_over()
 
 /mob/living/do_game_over()
@@ -126,7 +126,7 @@
 	log_game("The round has ended.")
 	dump_chronicle_stats() // weekly economy-stats disk dump (data/chronicle_stats/)
 
-	to_chat(world, "<BR><BR><BR><span class='reallybig'>So ends this tale on Ratwood Keep.</span>")
+	to_chat(world, "<BR><BR><BR><span class='reallybig'>So ends this tale on [realm_name].</span>")
 	get_end_reason()
 
 	var roundend_music = pick('sound/music/roundend.ogg','sound/music/roundend2.ogg','sound/music/roundend3.ogg')
@@ -134,7 +134,8 @@
 	for(var/client/C in GLOB.clients)
 		if(C.mob)
 			SSdroning.kill_droning(C)
-			C.mob.playsound_local(C.mob, roundend_music, 100, FALSE)
+			if(!C.prefs || !(C.prefs.toggles & SOUND_MUTE_ROUNDEND))
+				C.mob.playsound_local(C.mob, roundend_music, 100, FALSE)
 		if(isliving(C.mob) && C.ckey)
 			key_list += C.ckey
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
@@ -217,19 +218,21 @@
 /datum/controller/subsystem/ticker/proc/get_end_reason()
 	var/end_reason
 
-	if(!check_for_lord())
-		end_reason = pick("Without a Duke, they were doomed to become slaves of Zizo.",
-						"Without a Duke, they were doomed to be eaten by nite creachers.",
-						"Without a Duke, they were doomed to become victims of Gehenna.",
-						"Without a Duke, they were doomed to enjoy a mass-suicide.",
-						"Without a Duke, the Lich made them his playthings.",
-						"Without a Duke, some jealous rival reigned in tyranny.",
-						"Without a Duke, the town was abandoned.")
+	if(!check_for_lord(forced = TRUE))
+		end_reason = pick("Without a ruler, they were doomed to become slaves of Zizo.",
+						"Without a ruler, they were doomed to be eaten by nite creachers.",
+						"Without a ruler, they were doomed to become victims of Gehenna.",
+						"Without a ruler, they were doomed to wander the wilderness as exiles.",
+						"Without a ruler, the Lich made them his playthings.",
+						"Without a ruler, some jealous rival reigned in tyranny.",
+						"Without a ruler, the gnomes eventually destroyed the town with explosives.",
+						"Without a ruler, the courtesans sucked the town dry and moved on to the next one.",
+						"Without a ruler, the town was abandoned.")
 
 	if(vampire_werewolf() == "vampire")
 		end_reason = "When the Vampires finished sucking the town dry, they moved on to the next one."
 	if(vampire_werewolf() == "werewolf")
-		end_reason = "The Werevolves formed an unholy clan, marauding Ratwood Keep until the end of its daes."
+		end_reason = "The Werevolves formed an unholy clan, marauding [realm_name] until the end of its daes."
 
 	if(SSmapping.retainer.head_rebel_decree)
 		end_reason = "The peasant rebels took control of the throne, hail the new community!"
@@ -238,7 +241,30 @@
 	if(end_reason)
 		to_chat(world, span_bigbold("[end_reason]."))
 	else
-		to_chat(world, span_bigbold("The town has managed to survive another week."))
+		var/mob/living/ruler = rulermob
+		var/good_ending
+		if(ruler?.real_name)
+			var/ruler_name = ruler.real_name
+			var/title = rulertype || "Ruler"
+			good_ending = pick( \
+				"Under the rule of [title] [ruler_name], the realm endures.", \
+				"Under the watchful eye of [title] [ruler_name], [realm_name] lives to see another dae.", \
+				"By the grace of [title] [ruler_name], the people of [realm_name] have survived another week.", \
+				"[title] [ruler_name] has kept the realm together for another week.", \
+				"The rule of [title] [ruler_name] holds firm. [realm_name] endures.", \
+				"Through strife and struggle, [title] [ruler_name] has held [realm_name] together.")
+		else
+			// No ruler this round (e.g. nobody joined as Duke)
+			good_ending = pick( \
+				"Without a ruler to guide them, [realm_name] somehow endured another week.", \
+				"The throne sat empty, yet the people of [realm_name] survived another week.", \
+				"No crown was worn, but [realm_name] lives to see another dae.", \
+				"Leaderless and stubborn, the folk of [realm_name] held together for another week.")
+		to_chat(world, span_bigbold("[good_ending]"))
+
+	// Epilogue — additional flavor text set by usurpation rites
+	if(roundend_epilogue)
+		to_chat(world, "<BR><b><i>[roundend_epilogue]</i></b>")
 
 /datum/controller/subsystem/ticker/proc/gamemode_report()
 	var/list/all_teams = list()
@@ -358,7 +384,7 @@
 	if(!previous)
 		var/list/report_parts = list(personal_report(C), GLOB.common_report)
 		content = report_parts.Join()
-		C.verbs -= /client/proc/show_previous_roundend_report
+		remove_verb(C, /client/proc/show_previous_roundend_report)
 		fdel(filename)
 		text2file(content, filename)
 	else
@@ -613,7 +639,7 @@
 		var/datum/admins/A = GLOB.protected_admins[i]
 		sql_admins += list(list("ckey" = A.target, "rank" = A.rank.name))
 	SSdbcore.MassInsert(format_table_name("admin"), sql_admins, duplicate_key = TRUE)
-	var/datum/DBQuery/query_admin_rank_update = SSdbcore.NewQuery("UPDATE [format_table_name("player")] p INNER JOIN [format_table_name("admin")] a ON p.ckey = a.ckey SET p.lastadminrank = a.rank")
+	var/datum/db_query/query_admin_rank_update = SSdbcore.NewQuery("UPDATE [format_table_name("player")] p INNER JOIN [format_table_name("admin")] a ON p.ckey = a.ckey SET p.lastadminrank = a.rank")
 	query_admin_rank_update.Execute()
 	qdel(query_admin_rank_update)
 
@@ -637,26 +663,26 @@
 
 /datum/controller/subsystem/ticker/proc/update_everything_flag_in_db()
 	for(var/datum/admin_rank/R in GLOB.admin_ranks)
-		var/list/flags = list()
+		var/list/ss_flags = list()
 		if(R.include_rights == R_EVERYTHING)
-			flags += "flags"
+			ss_flags += "ss_flags"
 		if(R.exclude_rights == R_EVERYTHING)
-			flags += "exclude_flags"
+			ss_flags += "exclude_flags"
 		if(R.can_edit_rights == R_EVERYTHING)
-			flags += "can_edit_flags"
-		if(!flags.len)
+			ss_flags += "can_edit_flags"
+		if(!ss_flags.len)
 			continue
-		var/flags_to_check = flags.Join(" != [R_EVERYTHING] AND ") + " != [R_EVERYTHING]"
-		var/datum/DBQuery/query_check_everything_ranks = SSdbcore.NewQuery(
-			"SELECT flags, exclude_flags, can_edit_flags FROM [format_table_name("admin_ranks")] WHERE rank = :rank AND ([flags_to_check])",
+		var/flags_to_check = ss_flags.Join(" != [R_EVERYTHING] AND ") + " != [R_EVERYTHING]"
+		var/datum/db_query/query_check_everything_ranks = SSdbcore.NewQuery(
+			"SELECT ss_flags, exclude_flags, can_edit_flags FROM [format_table_name("admin_ranks")] WHERE rank = :rank AND ([flags_to_check])",
 			list("rank" = R.name)
 		)
 		if(!query_check_everything_ranks.Execute())
 			qdel(query_check_everything_ranks)
 			return
 		if(query_check_everything_ranks.NextRow()) //no row is returned if the rank already has the correct flag value
-			var/flags_to_update = flags.Join(" = [R_EVERYTHING], ") + " = [R_EVERYTHING]"
-			var/datum/DBQuery/query_update_everything_ranks = SSdbcore.NewQuery(
+			var/flags_to_update = ss_flags.Join(" = [R_EVERYTHING], ") + " = [R_EVERYTHING]"
+			var/datum/db_query/query_update_everything_ranks = SSdbcore.NewQuery(
 				"UPDATE [format_table_name("admin_ranks")] SET [flags_to_update] WHERE rank = :rank",
 				list("rank" = R.name)
 			)

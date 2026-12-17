@@ -192,7 +192,7 @@
 		M.emote("breathgasp")
 		M.Jitter(100)
 		record_round_statistic(STATS_LUX_REVIVALS)
-		M.update_body()
+		M.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		M.visible_message(span_notice("[M] is dragged back from Necra's hold!"), span_green("I awake from the void."))
 
 		M.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
