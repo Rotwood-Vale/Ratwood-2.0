@@ -656,6 +656,13 @@
 	. = ..()
 	AddElement(/datum/element/tipped_item)	//Lets you tip your weapon in poison
 
+/obj/item/rogueweapon/huntingknife/combat/messer/lesserpestrasickle
+	name ="plaguebringer sickle"
+	desc = "A wicked edge brings feculent delights. This one cannot be dipped in poison."
+	icon_state = "pestrasickle"
+	force = 22 // 10% - This is a 8 clickCD weapon
+	max_integrity = 200
+
 /obj/item/rogueweapon/huntingknife/idagger/dtace
 	name = "'De Tace'"
 	desc = "The right hand of the right hand, this narrow length of steel serves as a quick solution to petty greviences."
@@ -1394,7 +1401,7 @@
 		if(/datum/patron/divine/eora)
 			return /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/eora_misericorde
 		if(/datum/patron/divine/pestra)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/pestrasickle
+			return /obj/item/rogueweapon/huntingknife/combat/messer/lesserpestrasickle
 		if(/datum/patron/divine/xylix)
 			return /obj/item/rogueweapon/huntingknife/idagger/steel/devilsknife
 	return null
