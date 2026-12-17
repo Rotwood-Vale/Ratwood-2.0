@@ -101,6 +101,23 @@
 			if(BP.obscured_mask & changed_flags)
 				BP.set_render_dirty()
 
+///Rebuilds obscured_flags and redraws the slots whose hide flag changed since previous_flags, an earlier obscured_flags value.
+/mob/living/proc/refresh_obscured(previous_flags)
+	rebuild_obscured_flags()
+	var/changed_flags = previous_flags ^ obscured_flags
+	if(changed_flags & HIDENECK)
+		update_inv_neck()
+	if(changed_flags & HIDEMASK)
+		update_inv_wear_mask()
+	if(changed_flags & HIDEGLOVES)
+		update_inv_gloves()
+	if(changed_flags & HIDEJUMPSUIT)
+		update_inv_pants()
+	if(changed_flags & HIDESHOES)
+		update_inv_shoes()
+	if(changed_flags & HIDEBELT)
+		update_inv_belt()
+
 /// Tries to get the mob's displayed class title, and return it as a string.
 /// This should always return a string, even an empty one. CHECK ITS length()!
 /mob/living/proc/get_class_title(unknown_class_if_empty = FALSE)
