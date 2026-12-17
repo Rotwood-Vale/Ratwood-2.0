@@ -500,3 +500,6 @@
       pot
   - bugfix: Split tomatoes no longer show a broken sprite (For real this time)
   - bugfix: Porcelain teapots are no longer invisible
+2026-12-17:
+  AlucardHellsingChapel:
+  - bugfix: ' properly spawns all the clothing options.'
