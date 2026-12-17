@@ -190,14 +190,15 @@
 	if(!flyer.flying)
 		to_chat(flyer, span_red("I'm not flying!"))
 		return
+	if(ishuman(flyer))
+		var/mob/living/carbon/human/human_flyer = flyer
+		// Harpy flight can't move up in armor
+		if(human_flyer.has_status_effect(/datum/status_effect/debuff/harpy_flight) && human_flyer.highest_ac_worn() > ARMOR_CLASS_NONE)
+			to_chat(human_flyer, span_red("I'm too heavy to fly up like this!!"))
+			return
 	if(iscarbon(flyer))
 		var/mob/living/carbon/carbon_flyer = flyer
 		var/turf/open/transparent/openspace/turf_above = get_step_multiz(carbon_flyer, UP)
-		if(carbon_flyer.has_status_effect(/datum/status_effect/debuff/harpy_flight))
-			// Harpy flight can't move up in armor
-			if(carbon_flyer.highest_ac_worn() > ARMOR_CLASS_NONE)
-				to_chat(carbon_flyer, span_red("I'm too heavy to fly up like this!!"))
-				return
 		if(!carbon_flyer.canZMove(UP, turf_above))
 			to_chat(carbon_flyer, span_red("I can't fly up there!!"))
 			return
