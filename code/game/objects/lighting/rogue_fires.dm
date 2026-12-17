@@ -626,7 +626,12 @@
 				return
 // Stew + Deep Frying code - refactored!!
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			var/obj/item/reagent_containers/glass/bucket/pot = attachment
+			var/obj/item/reagent_containers/glass/bucket/pot/pot = attachment
+			// Over a lit fire, fruit goes through the stew recipes instead
+			if(!on && pot.reagents.chem_temp < MIN_STEW_TEMPERATURE && pot.try_make_juice(attacking_item, user))
+				return
+			if(pot.try_make_lemonade(attacking_item, user))
+				return
 			if(istype(attacking_item, /obj/item/reagent_containers/food/snacks))
 				var/obj/item/reagent_containers/food/snacks/snack = attacking_item
 				if(snack.fat_yield)
