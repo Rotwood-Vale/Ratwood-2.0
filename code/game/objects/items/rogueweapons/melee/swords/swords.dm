@@ -1341,7 +1341,7 @@
 	name = "hunting sword"
 	desc = "A basic single-edge sword that is usually used to finish off hunted game. It excels at slicing and chopping, and it's made of iron. \
 	It's a fairly reliable and affordable self-defense weapon."
-	icon_state = "imesser"
+	icon_state = "ihunting"
 	minstr = 4
 	wdefense = 2
 	wlength = WLENGTH_NORMAL
@@ -2824,7 +2824,7 @@
 /obj/item/rogueweapon/sword/falx/stalker
 	name = "stalker falx"
 	desc = "A jagged blade with an inward edge. A popular choice for drow warriors, the falx is adept at slicing through the armor of men and the flesh of lessers."
-	icon_state = "spiderfalx"
+	icon_state = "spidersaber"
 	sheathe_icon = "spidersaber"
 	wbalance = WBALANCE_SWIFT
 	possible_item_intents = list(/datum/intent/sword/cut/falx,  /datum/intent/sword/chop/falx, /datum/intent/dagger/sucker_punch)

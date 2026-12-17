@@ -451,6 +451,44 @@
 /obj/structure/table/wood/poker/narsie_act()
 	..(FALSE)
 
+/obj/structure/table/wood/smooth
+	name = "wooden table"
+	desc = "A sturdy wooden table that joins up neatly with others like it."
+	icon = 'icons/obj/smooth_structures/tablewood_smooth.dmi'
+	icon_state = "tablewood_smooth"
+	smooth = SMOOTH_TRUE
+	canSmoothWith = list(/obj/structure/table/wood/smooth)
+
+/obj/structure/table/wood/round
+	name = "round wooden table"
+	desc = "A sturdy, round wooden table."
+	icon_state = "tablewood_round"
+
+/obj/structure/table/wood/cloth
+	name = "brown draped table"
+	desc = "A sturdy wooden table draped in cloth."
+	icon_state = "tablecloth_brown"
+
+/obj/structure/table/wood/cloth/beige
+	name = "beige draped table"
+	icon_state = "tablecloth_beige"
+
+/obj/structure/table/wood/cloth/red
+	name = "red draped table"
+	icon_state = "tablecloth_red"
+
+/obj/structure/table/wood/cloth/blue
+	name = "blue draped table"
+	icon_state = "tablecloth_blue"
+
+/obj/structure/table/wood/cloth/green
+	name = "green draped table"
+	icon_state = "tablecloth_green"
+
+/obj/structure/table/wood/cloth/purple
+	name = "purple draped table"
+	icon_state = "tablecloth_purple"
+
 /obj/structure/table/wood/fancy
 	name = "fancy table"
 	desc = ""
@@ -466,7 +504,8 @@
 		/obj/structure/table/wood/fancy/purple,
 		/obj/structure/table/wood/fancy/red,
 		/obj/structure/table/wood/fancy/royalblack,
-		/obj/structure/table/wood/fancy/royalblue)
+		/obj/structure/table/wood/fancy/royalblue,
+		/obj/structure/table/wood/fancy/navy)
 	var/smooth_icon = 'icons/obj/smooth_structures/fancy_table.dmi' // see Initialize()
 
 /obj/structure/table/wood/fancy/Initialize(mapload)
@@ -512,6 +551,10 @@
 /obj/structure/table/wood/fancy/royalblue
 	icon_state = "fancy_table_royalblue"
 	smooth_icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+
+/obj/structure/table/wood/fancy/navy
+	icon_state = "fancy_table_navy"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_navy.dmi'
 
 /obj/structure/table/wood/folding
 	name = "folding table"
