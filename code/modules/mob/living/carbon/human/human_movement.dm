@@ -210,6 +210,10 @@
 	return ..()
 
 /mob/living/carbon/human/bullet_act(obj/projectile/P)
+
+
+	if(istype(P, /obj/projectile/ratworld))
+		return ..()
 	if(buckled && istype(buckled, /mob/living/carbon/human))
 		var/mob/living/carbon/human/mount = buckled
 		if(HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))

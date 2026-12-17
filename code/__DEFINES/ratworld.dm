@@ -1,0 +1,2 @@
+#define FROST_CHALLENGER_DUEL "Duel"
+#define FROST_CHALLENGER_GROUP "Group Aware"

@@ -80,10 +80,16 @@ GLOBAL_VAR(test_log)
 	log_world("::[priority] file=[file],line=[line],title=[map_name]: [type]::[annotation_text]")
 
 /proc/RunUnitTests()
+	if(!GLOB.test_log)
+		GLOB.test_log = "[GLOB.log_directory]/unit_tests.log"
 	CHECK_TICK
 
 	var/list/tests_to_run = sortTim(subtypesof(/datum/unit_test), /proc/cmp_unit_test_priority)
 	for(var/I in tests_to_run)
+#ifdef RATWORLD_TESTS_ONLY
+		if(!findtext("[I]", "/datum/unit_test/ratworld_"))
+			continue
+#endif
 		if(ispath(I, /datum/unit_test/focus_only))
 			continue
 		var/datum/unit_test/test = new I

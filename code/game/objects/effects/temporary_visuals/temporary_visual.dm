@@ -6,6 +6,8 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/duration = 10 //in deciseconds
 	var/randomdir = TRUE
+
+	var/managed_lifetime = FALSE
 	/// how long to fade away, if null, will disappear instantly.
 	var/fade_time
 
@@ -14,7 +16,8 @@
 	if(randomdir)
 		setDir(pick(GLOB.cardinals))
 
-	addtimer(CALLBACK(src, PROC_REF(timed_out)), duration)
+	if(!managed_lifetime)
+		addtimer(CALLBACK(src, PROC_REF(timed_out)), duration)
 
 /obj/effect/temp_visual/proc/timed_out()
 	if(fade_time)

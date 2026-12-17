@@ -216,6 +216,9 @@ SUBSYSTEM_DEF(throwing)
 			var/mob/living/thrown_mob = thrownthing
 			if(thrown_mob.buckled == AM)
 				continue
+
+			if(isliving(AM) && thrown_mob.ratworld_encounter?.friendly_pass(thrown_mob, AM, get_turf(thrownthing)))
+				continue
 		if (AM.density && !(AM.pass_flags & LETPASSTHROW) && !(AM.flags_1 & ON_BORDER_1))
 			finalize(hit=TRUE, target=AM)
 			return TRUE

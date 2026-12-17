@@ -70,6 +70,7 @@
 		HU.stamina_add(HU.max_stamina * 0.2)
 		HT.bait_stacks = 0
 		HT.apply_status_effect(/datum/status_effect/debuff/baited)
+		SEND_SIGNAL(HT, COMSIG_MOB_LIMB_BAIT_RESULT, HU, user_zone, FALSE)
 		return
 
 	var/fatiguemod	//The heavier the target's armor, the more fatigue (green bar) we drain.
@@ -115,6 +116,7 @@
 		to_chat(HT, span_danger("I fall for [HU.p_their()] bait <b>perfectly</b>! My balance is GONE!</b>"))
 		HT.bait_stacks = 0
 
+	SEND_SIGNAL(HT, COMSIG_MOB_LIMB_BAIT_RESULT, HU, user_zone, TRUE)
 	if(!HT.pulling)
 		return
 
@@ -192,6 +194,7 @@
 		user.visible_message(span_danger("[user] attempts to feint an attack at [L], but only makes a fool of themselves!"))
 		user.OffBalance(3 SECONDS)
 		user.apply_status_effect(/datum/status_effect/debuff/feintcd)
+		SEND_SIGNAL(L, COMSIG_MOB_FEINT_RESULT, user, FALSE, FALSE)
 		for(var/mob/living/carbon/human/H in view(7, user))
 			if(H == user || !H.client)
 				continue
@@ -257,6 +260,7 @@
 		if(L.d_intent == INTENT_DODGE)
 			L.changeNext_def(clamp(L.dodgetime - 2, 0, CLICK_CD_DODGE))
 			L.changeMaxDodge(-2)
+		SEND_SIGNAL(L, COMSIG_MOB_FEINT_RESULT, user, FALSE, !!guard && !L.has_status_effect(/datum/status_effect/buff/clash))
 		return
 	
 	var/effect_to_apply = (L.mind ? /datum/status_effect/debuff/vulnerable : /datum/status_effect/debuff/exposed)
@@ -276,6 +280,7 @@
 	to_chat(user, span_notice("[L.p_they(TRUE)] fell for my feint attack!"))
 	to_chat(L, span_danger("I fall for [user.p_their()] feint attack!"))
 	playsound(user, 'sound/combat/riposte.ogg', 100, TRUE)
+	SEND_SIGNAL(L, COMSIG_MOB_FEINT_RESULT, user, TRUE, !!guard && !L.has_status_effect(/datum/status_effect/buff/clash))
 
 
 /datum/rmb_intent/riposte
