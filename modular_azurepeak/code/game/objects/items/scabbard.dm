@@ -92,6 +92,9 @@
 /obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
 	return hol_comp?.puke_sword(user)
 
+/// Stow a weapon without user input, such as when spawning a pre-filled scabbard.
+/obj/item/rogueweapon/scabbard/proc/insert_weapon(obj/item/item)
+	return hol_comp?.insert_item(item)
 
 /obj/item/rogueweapon/scabbard/attackby(obj/item/I, mob/user, params)
 	if(!hol_comp.sheathed || hol_comp.locked_sheath)
