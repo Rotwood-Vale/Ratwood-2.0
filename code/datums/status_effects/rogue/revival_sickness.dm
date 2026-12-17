@@ -187,9 +187,13 @@
 /datum/status_effect/debuff/revival_sickness/proc/is_vigorized()
 	return owner.has_status_effect(/datum/status_effect/buff/vigorized)
 
-/// Dying inside the risk window leaves the body DNR for good. Either way the sickness ends; a new revival starts a fresh one.
 /datum/status_effect/debuff/revival_sickness/proc/on_owner_death(datum/source, gibbed)
 	SIGNAL_HANDLER
+	settle_death()
+
+/// The owner is dying. Inside the risk window that leaves the body DNR for good. Either way the sickness ends; a new revival starts a fresh one.
+/// Human death calls this directly, before deadite conversion clears status effects. The death signal covers every other mob.
+/datum/status_effect/debuff/revival_sickness/proc/settle_death()
 	if(in_risk_window())
 		ADD_TRAIT(owner, TRAIT_DNR, REVIVAL_RISK_TRAIT)
 		to_chat(owner, span_deadsay("Necra's grip closes around me. She will not let me go again."))
@@ -239,11 +243,14 @@
 	inspec += "<br>----------------------"
 	to_chat(user, "[inspec.Join()]")
 
-/// Applies Revival Sickness of the given tier, replacing any the mob already has. Does nothing if the revival didn't take.
+/// Applies Revival Sickness of the given tier. Does nothing if the revival didn't take.
+/// A death always ends the sickness, so a mob that still has one never died: an ooze reforming from its blob keeps the one it has, grace period and all.
 /mob/living/proc/apply_revival_sickness(sickness_type = /datum/status_effect/debuff/revival_sickness)
 	if(stat == DEAD)
 		return null
-	remove_status_effect(/datum/status_effect/debuff/revival_sickness)
+	var/datum/status_effect/debuff/revival_sickness/existing = has_status_effect(/datum/status_effect/debuff/revival_sickness)
+	if(existing)
+		return existing
 	return apply_status_effect(sickness_type)
 
 #undef REVIVAL_GRACE_PERIOD
