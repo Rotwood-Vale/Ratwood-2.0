@@ -24,6 +24,7 @@
 #define DEADMIN_ANTAGONIST		(1<<16)
 #define DEADMIN_POSITION_HEAD	(1<<17)
 #define SOUND_DEATH_ALARM		(1<<18)
+#define SOUND_MUTE_ROUNDEND		(1<<19)
 
 #define TOGGLE_FULLSCREEN		(1<<20)
 #define SCHIZO_VOICE			(1<<21)

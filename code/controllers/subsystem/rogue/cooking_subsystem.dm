@@ -8,25 +8,20 @@ SUBSYSTEM_DEF(cooking)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/cooking/proc/init_recipes()
-	for(var/R in typesof(/datum/food_recipe) - /datum/food_recipe)
-		var/datum/food_recipe/recipe = new R()
-		if(!recipe.base_item) 
+	for(var/recipe_path in typesof(/datum/food_recipe) - /datum/food_recipe)
+		var/datum/food_recipe/recipe = new recipe_path()
+		if(!recipe.base_item || !length(recipe.ingredients))
 			continue
-		if(!recipe_index[recipe.base_item])
-			recipe_index[recipe.base_item] = list()
-		recipe_index[recipe.base_item] += recipe
+		for(var/base_path in (islist(recipe.base_item) ? recipe.base_item : list(recipe.base_item)))
+			LAZYADD(recipe_index[base_path], recipe)
 
+/// Returns the recipe that the ingredient starts on the base. When several fit, the one asking for the closest type wins.
 /datum/controller/subsystem/cooking/proc/get_recipe(obj/item/base, obj/item/ingredient)
-	if(!recipe_index[base.type])
-		return null
-
-	for(var/datum/food_recipe/R in recipe_index[base.type])
-		var/first_req = R.ingredients[1]
-		if(ispath(first_req, /datum/reagent))
-			var/amt = R.ingredients[first_req]
-			if(ingredient.reagents && ingredient.reagents.has_reagent(first_req, amt))
-				return R
-		else if(istype(ingredient, first_req))
-			return R
-
-	return null
+	var/datum/food_recipe/best_recipe
+	var/best_score = 0
+	for(var/datum/food_recipe/recipe as anything in recipe_index[base.type])
+		var/score = recipe.step_match(1, ingredient)
+		if(score > best_score)
+			best_recipe = recipe
+			best_score = score
+	return best_recipe

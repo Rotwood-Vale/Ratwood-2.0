@@ -1280,6 +1280,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/max_minors = LAZYLEN(mage_aspect_config) ? mage_aspect_config["minor"] : MAX_MINOR_ASPECTS
 	var/max_novice = LAZYLEN(mage_aspect_config) ? (mage_aspect_config["novice"] || 0) : 0
 	var/has_mastery = LAZYLEN(mage_aspect_config) ? mage_aspect_config["mastery"] : FALSE
+	for(var/datum/magic_aspect/existing in list() + major_aspects + minor_aspects)
+		if(aspect.is_incompatible_with(existing.type)) // just to be safe we'll check again... in the mind!!
+			if(current)
+				to_chat(current, span_warning("[aspect.name] cannot be bound alongside [existing.name]."))
+			return FALSE
 	switch(aspect.aspect_type)
 		if(ASPECT_MAJOR)
 			var/novice_count = count_novice_aspects()

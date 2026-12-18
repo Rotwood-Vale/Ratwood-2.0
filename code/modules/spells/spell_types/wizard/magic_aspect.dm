@@ -27,7 +27,10 @@
 	var/list/unbinding_chants = list()
 	/// The choice spell that was actually picked during attunement. Set by grant_choice_spell().
 	var/chosen_spell
+<<<<<<< HEAD
 	var/novice = FALSE
+	var/list/incompatible_aspects = list()
+	var/list/passive_effects = list()
 
 /datum/magic_aspect/New()
 	. = ..()
@@ -37,6 +40,14 @@
 		pointbuy_spells = list()
 		spell_order = list()
 		variants = list()
+
+/datum/magic_aspect/proc/is_incompatible_with(aspect_path)
+	if(aspect_path in incompatible_aspects)
+		return TRUE
+	var/datum/magic_aspect/other = GLOB.magic_aspect_singletons[aspect_path]
+	if(other && (type in other.incompatible_aspects))
+		return TRUE
+	return FALSE
 
 /datum/magic_aspect/proc/get_implement_name(base_name)
 	if(!attuned_name)
