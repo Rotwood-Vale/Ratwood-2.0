@@ -77,6 +77,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	scores[joiner] = 0
 	rolled[joiner] = FALSE
 	busted[joiner] = FALSE
@@ -84,6 +85,10 @@
 	game_bag.visible_message(span_notice("[joiner] joined Three's Away! ([players.len]/[max_players] players)"))
 	if(players.len >= max_players)
 		start_game()
+
+/datum/threes_away_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
 
 /datum/threes_away_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
@@ -94,6 +99,7 @@
 	var/was_current = (leaver_index == current_player_index)
 
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	scores -= leaver
 	rolled -= leaver
 	busted -= leaver

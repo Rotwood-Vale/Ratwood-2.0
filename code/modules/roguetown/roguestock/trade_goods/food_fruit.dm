@@ -86,3 +86,52 @@
 	base_price = SELLPRICE_PUMPKIN
 	source_region_id = TRADE_REGION_KINGSFIELD
 	item_type = /obj/item/natural/shellplant/pumpkin
+
+/datum/trade_good/fruit/ollie
+	id = TRADE_GOOD_OLLIE
+	name = "Ollies"
+	base_price = SELLPRICE_OLLIE
+	source_region_id = TRADE_REGION_ROCKHILL
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/ollie
+
+/datum/trade_good/fruit/avocado
+	id = TRADE_GOOD_AVOCADO
+	name = "Avocado"
+	base_price = SELLPRICE_AVOCADO
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/avocado
+
+/datum/trade_good/fruit/mangga
+	id = TRADE_GOOD_MANGGA
+	name = "Mangga"
+	base_price = SELLPRICE_MANGGA
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/mango
+
+/datum/trade_good/fruit/mangosteen
+	id = TRADE_GOOD_MANGOSTEEN
+	name = "Mangosteen"
+	base_price = SELLPRICE_MANGOSTEEN
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/mangosteen
+
+/datum/trade_good/fruit/piyata
+	id = TRADE_GOOD_PIYATA
+	name = "Piyata"
+	base_price = SELLPRICE_PIYATA
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/dragonfruit
+
+/datum/trade_good/fruit/ananas
+	id = TRADE_GOOD_ANANAS
+	name = "Ananas"
+	base_price = SELLPRICE_ANANAS
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/pineapple
+
+/datum/trade_good/fruit/cocaudo
+	id = TRADE_GOOD_COCAUDO
+	name = "Cocaudo"
+	base_price = SELLPRICE_COCAUDO
+	source_region_id = TRADE_REGION_HEARTFELT
+	item_type = /obj/item/natural/cocaudo

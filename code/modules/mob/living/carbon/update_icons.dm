@@ -110,10 +110,8 @@
 	pending_icon_updates = NONE
 	defer_overlay_vision_updates()
 
-	if(updates & PENDING_UPDATE_BODY)
-		update_body_parts()
-	if(updates & PENDING_UPDATE_HAIR)
-		update_hair()
+	if(updates & (PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW))
+		update_body(updates & PENDING_UPDATE_BODY_REDRAW)
 	if(updates & PENDING_UPDATE_DAMAGE)
 		update_damage_overlays()
 	if(updates & PENDING_UPDATE_INV_HANDS)
@@ -519,70 +517,62 @@
 /mob/living/carbon/update_body(redraw = FALSE)
 	update_body_parts(redraw)
 
-/mob/living/carbon/proc/update_body_parts()
-	var/oldkey = icon_render_key
-	icon_render_key = generate_icon_render_key()
-	if(oldkey == icon_render_key)
+/mob/living/carbon/set_gender(new_gender)
+	if(gender == new_gender)
+		return
+	..()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/mob/living/carbon/proc/update_body_parts(redraw = FALSE)
+	if(pending_icon_updates & PENDING_UPDATE_BODY_REDRAW)
+		redraw = TRUE
+	var/changed = redraw || (pending_icon_updates & PENDING_UPDATE_BODY)
+	pending_icon_updates &= ~(PENDING_UPDATE_BODY | PENDING_UPDATE_BODY_REDRAW)
+#ifdef VERIFY_BODY_RENDERS
+	if(!redraw)
+		verify_body_render()
+#endif
+	for(var/obj/item/bodypart/BP as anything in bodyparts)
+		if(!redraw && !BP.render_dirty)
+			continue
+		BP.rendered_appearance = render_bodypart(BP)
+		BP.render_dirty = FALSE
+#ifdef VERIFY_BODY_RENDERS
+		BP.rendered_snapshot = render_appearance(BP.rendered_appearance)
+#endif
+		changed = TRUE
+	if(!changed)
 		return
 
 	defer_overlay_vision_updates()
 	remove_overlay(BODYPARTS_LAYER)
-
-	if(limb_icon_cache[icon_render_key])
-		load_limb_from_cache()
-		resume_overlay_vision_updates()
-		return
-
 	var/list/new_limbs = list()
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		BP.update_limb()
-		new_limbs += BP.get_limb_icon()
-
+		new_limbs += BP.rendered_appearance
 	if(length(new_limbs))
 		overlays_standing[BODYPARTS_LAYER] = new_limbs
-		limb_icon_cache[icon_render_key] = new_limbs
-
 	apply_overlay(BODYPARTS_LAYER)
 	update_damage_overlays()
 	resume_overlay_vision_updates()
 
+/mob/living/carbon/proc/render_bodypart(obj/item/bodypart/BP)
+	BP.update_limb()
+	BP.obscured_mask = NONE
+	rendering_bodypart = BP
+	. = BP.get_limb_icon(hideaux = BP.aux_hidden)
+	rendering_bodypart = null
 
+/proc/render_appearance(list/parts)
+	var/mutable_appearance/holder = new
+	holder.overlays += parts
+	return holder.appearance
 
-/////////////////////
-// Limb Icon Cache //
-/////////////////////
-/*
-	Called from update_body_parts() these procs handle the limb icon cache.
-	the limb icon cache adds an icon_render_key to a human mob, it represents:
-	- skin_tone (if applicable)
-	- gender
-	- limbs (stores as the limb name and whether it is removed/fine, organic/robotic)
-	These procs only store limbs as to increase the number of matching icon_render_keys
-	This cache exists because drawing 6/7 icons for humans constantly is quite a waste
-	See RemieRichards on irc.rizon.net #coderbus
-*/
-
-//produces a key based on the mob's limbs
-
-/mob/living/carbon/proc/generate_icon_render_key()
-	. = list()
+#ifdef VERIFY_BODY_RENDERS
+/mob/living/carbon/proc/verify_body_render()
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
-		. += BP.body_zone
-		switch(BP.use_digitigrade)
-			if(FULL_DIGITIGRADE)
-				. += "digitigrade_full"
-			if(SQUISHED_DIGITIGRADE)
-				. += "digitigrade_squashed"
-		. += (BP.status == BODYPART_ORGANIC) ? "organic" : "robotic"
-
-	if(HAS_TRAIT(src, TRAIT_HUSK))
-		. += "husk"
-	return jointext(., "-")
-
-//change the mob's icon to the one matching its key
-/mob/living/carbon/proc/load_limb_from_cache()
-	if(limb_icon_cache[icon_render_key])
-		remove_overlay(BODYPARTS_LAYER)
-		overlays_standing[BODYPARTS_LAYER] = limb_icon_cache[icon_render_key]
-		apply_overlay(BODYPARTS_LAYER)
-	update_damage_overlays()
+		if(BP.render_dirty)
+			continue
+		if(render_appearance(render_bodypart(BP)) != BP.rendered_snapshot)
+			stack_trace("[src] ([type]) [BP.body_zone] changed appearance without being marked dirty.")
+			BP.render_dirty = TRUE
+#endif

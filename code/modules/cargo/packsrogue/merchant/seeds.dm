@@ -313,3 +313,131 @@
 					/obj/item/seeds/rice,
 					/obj/item/seeds/rice
 					)
+
+/datum/supply_pack/rogue/seeds/beans
+	name = "Beans"
+	cost = 3
+	contains = list(
+					/obj/item/seeds/beans,
+					/obj/item/seeds/beans,
+				)
+
+/datum/supply_pack/rogue/seeds/lentils
+	name = "Lentils"
+	cost = 3
+	contains = list(
+					/obj/item/seeds/lentils,
+					/obj/item/seeds/lentils,
+				)
+
+/datum/supply_pack/rogue/seeds/maize
+	name = "Maize"
+	cost = 3
+	contains = list(
+					/obj/item/seeds/maize,
+					/obj/item/seeds/maize,
+				)
+
+/datum/supply_pack/rogue/seeds/avocado
+	name = "Avocado"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/avocado,
+					/obj/item/seeds/avocado,
+				)
+
+/datum/supply_pack/rogue/seeds/mango
+	name = "Mangga"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/mango,
+					/obj/item/seeds/mango,
+				)
+
+/datum/supply_pack/rogue/seeds/mangosteen
+	name = "Mangosteen"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/mangosteen,
+					/obj/item/seeds/mangosteen,
+				)
+
+/datum/supply_pack/rogue/seeds/ollie
+	name = "Ollie"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/ollie,
+					/obj/item/seeds/ollie,
+				)
+
+/datum/supply_pack/rogue/seeds/dragonfruit
+	name = "Piyata"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/dragonfruit,
+					/obj/item/seeds/dragonfruit,
+				)
+
+/datum/supply_pack/rogue/seeds/pineapple
+	name = "Ananas"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/pineapple,
+					/obj/item/seeds/pineapple,
+				)
+
+/datum/supply_pack/rogue/seeds/cocaudo
+	name = "Cocaudo"
+	cost = 6
+	contains = list(
+					/obj/item/seeds/cocaudo,
+					/obj/item/seeds/cocaudo,
+				)
+
+/datum/supply_pack/rogue/seeds/borowiki
+	name = "Borowiki Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/borowiki,
+					/obj/item/seeds/spore/borowiki,
+				)
+
+/datum/supply_pack/rogue/seeds/capillus
+	name = "Capillus Mort Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/capillus,
+					/obj/item/seeds/spore/capillus,
+				)
+
+/datum/supply_pack/rogue/seeds/caveweep
+	name = "Caveweep Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/caveweep,
+					/obj/item/seeds/spore/caveweep,
+				)
+
+/datum/supply_pack/rogue/seeds/drowsbane
+	name = "Drowsbane Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/drowsbane,
+					/obj/item/seeds/spore/drowsbane,
+				)
+
+/datum/supply_pack/rogue/seeds/merkel
+	name = "Merkel Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/merkel,
+					/obj/item/seeds/spore/merkel,
+				)
+
+/datum/supply_pack/rogue/seeds/waddle
+	name = "Waddle Spores"
+	cost = 5
+	contains = list(
+					/obj/item/seeds/spore/waddle,
+					/obj/item/seeds/spore/waddle,
+				)

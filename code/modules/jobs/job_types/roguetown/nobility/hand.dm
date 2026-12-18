@@ -20,7 +20,7 @@
 	round_contrib_points = 3
 	cmode_music = 'sound/music/cmode/nobility/combat_spymaster.ogg'
 	social_rank = SOCIAL_RANK_NOBLE
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE, TRAIT_EXPERT_HUNTER)
 	job_subclasses = list(
 		/datum/advclass/hand/blademaster,
@@ -254,7 +254,7 @@
 	backr = /obj/item/storage/backpack/rogue/satchel/short
 	belt = /obj/item/storage/belt/rogue/leather/plaquegold
 	r_hand = /obj/item/rogueweapon/sword/rapier/hand
-	beltr = /obj/item/rogueweapon/scabbard/sheath/courtphysician/hand
+	beltr = /obj/item/rogueweapon/scabbard/sword/royal/courtphysician/hand
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/dtace
 	head = /obj/item/clothing/head/roguetown/chaperon/noble/hand
 	pants = /obj/item/clothing/under/roguetown/tights/black

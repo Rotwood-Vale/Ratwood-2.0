@@ -24,7 +24,7 @@
 	var/mob/living/carbon/human/species/wildshape/W = new shapepath(loc) //We crate a new mob for the wildshaping player to inhabit
 
 	W.set_patron(src.patron)
-	W.gender = gender
+	W.set_gender(gender)
 	W.regenerate_icons()
 	W.stored_mob = src
 	W.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg'
@@ -34,6 +34,9 @@
 
 	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
 	src.forceMove(W)
+
+	if (stored_neck)
+		src.transferItemToLoc(stored_neck, W, force = TRUE)
 
 	// re-equip our stored neck and ring items, if we have them
 	if (stored_ring)
