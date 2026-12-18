@@ -1567,6 +1567,9 @@ Necra's Censer (by ARefrigerator)
 	if(!target.client)
 		to_chat(user, span_warning("[target.name] cannot accept the rite without a soul to answer (no client)."))
 		return
+	if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+		to_chat(user, span_warning("The Star doesn't respond. A horrible chill runs down your spine."))
+		return
 
 	var/mob/living/carbon/human/C = user
 
