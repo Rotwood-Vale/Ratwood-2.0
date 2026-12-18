@@ -14,6 +14,13 @@
 			REMOVE_TRAIT(recipient, TRAIT_BEAUTIFUL, TRAIT_VIRTUE)
 		REMOVE_TRAIT(recipient, TRAIT_UNSEEMLY, TRAIT_VIRTUE)
 
+/datum/virtue/utility/amphibian
+	name = "Amphibian"
+	desc = "By some quirk of biology I am able to breathe in water as easily as air."
+	added_traits = list(TRAIT_WATERBREATHING, TRAIT_WATERLOVING)
+	added_skills = list(list(/datum/skill/misc/swimming, 2, 4))
+	incompatible_traits = list(TRAIT_WATERBREATHING, TRAIT_WATERLOVING)
+
 /datum/virtue/utility/deadened
 	name = "Deadened"
 	desc = "Some terrible incident colours my past, and now, I feel nothing."
@@ -24,42 +31,6 @@
 	desc = "Years of skulking about have left my steps quiet, and my hunched gait quicker."
 	added_traits = list(TRAIT_LIGHT_STEP)
 	added_skills = list(list(/datum/skill/misc/sneaking, 3, 6))
-
-/datum/virtue/utility/resident
-	name = "Resident"
-	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
-	added_traits = list(TRAIT_RESIDENT)
-
-/datum/virtue/utility/resident/apply_to_human(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/assigned_role = recipient.mind.assigned_role
-	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
-		return
-
-	sync_towner_knowledge(recipient)
-	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
-
-/datum/virtue/utility/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
-	if(!towner_job)
-		return
-
-	for(var/X in towner_job.peopleknowme)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.person_knows_me(MF)
-
-	for(var/X in towner_job.peopleiknow)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.i_know_person(MF)
 
 /datum/virtue/utility/failed_squire
 	name = "Failed Squire"
@@ -80,7 +51,7 @@
 /datum/virtue/utility/linguist
 	name = "Intellectual"
 	desc = "I've spent my life surrounded by various books or sophisticated foreigners, be it through travel or other fortunes beset on my life. I've picked up several tongues and wits, and keep a journal closeby. I can tell people's exact prowess."
-	custom_text = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. +1 INT."
+	custom_text = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining."
 	added_traits = list(TRAIT_INTELLECTUAL)
 	added_skills = list(list(/datum/skill/misc/reading, 3, 6))
 	added_stashed_items = list(
@@ -135,7 +106,6 @@
 	languages = chosen
 
 /datum/virtue/utility/linguist/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.change_stat(STATKEY_INT, 1)
 	for(var/language in languages)
 		recipient.grant_language(language)
 
@@ -173,7 +143,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 /datum/virtue/utility/performer
 	name = "Performer"

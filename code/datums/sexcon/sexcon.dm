@@ -867,6 +867,8 @@
 	user.add_stress(/datum/stressevent/cumok)
 	user.emote_erp("sexmoanhvy")
 	user.playsound_local(user, 'sound/misc/mat/end.ogg', 100)
+	var/datum/charflaw/weak_heart/heart_flaw = user.get_flaw(/datum/charflaw/weak_heart)
+	heart_flaw?.climax_strain(user)
 	try_xylix_confetti_climax()
 	last_ejaculation_time = world.time
 	record_round_statistic(STATS_PLEASURES)
@@ -1373,12 +1375,12 @@
 	var/obj/item/organ/penis/got_cock = user.getorganslot(ORGAN_SLOT_PENIS)
 	var/obj/item/organ/vagina/got_pussy = user.getorganslot(ORGAN_SLOT_VAGINA)
 	dat += "<center><a href='?src=[REF(src)];task=speed_down'>\<</a> [speed_name] <a href='?src=[REF(src)];task=speed_up'>\></a> ~|~ <a href='?src=[REF(src)];task=force_down'>\<</a> [force_name] <a href='?src=[REF(src)];task=force_up'>\></a>"
-	if(got_cock)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals))
 		dat += " ~|~ <a href='?src=[REF(src)];task=manual_arousal_down'>\<</a> [manual_arousal_name] <a href='?src=[REF(src)];task=manual_arousal_up'>\></a>"
 	dat += "</center><center><a href='?src=[REF(src)];task=toggle_finished'>[do_until_finished ? "UNTIL IM FINISHED" : "UNTIL I STOP"]</a>"
-	if(got_cock && !got_pussy)
+	if(got_cock && !(ORGAN_SLOT_PENIS in hidden_genitals) && !got_pussy)
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PINTLE EXPOSED" : "PINTLE CONCEALED"]</a>"
-	else if(!got_cock && got_pussy)
+	else if(!got_cock && got_pussy && !(ORGAN_SLOT_VAGINA in hidden_genitals))
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "PUSSY EXPOSED" : "PUSSY CONCEALED"]</a>"
 	else
 		dat += "</center><center><a href='?src=[REF(src)];task=toggle_bottom_exposed'>[bottom_exposed ? "CROTCH EXPOSED" : "CROTCH CONCEALED"]</a>"
@@ -1737,9 +1739,17 @@
 
 /datum/sex_controller/proc/set_target(mob/living/carbon/human/new_target)
 	//remove_from_target_receiving()
+	if(target)
+		UnregisterSignal(target, COMSIG_QDELETING)
 	target = new_target
+	if(target)
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(clear_target))
 	//var/datum/sex_controller/target_con = new_target.sexcon
 	//target_con.receiving += user
+
+/datum/sex_controller/proc/clear_target(datum/source)
+	SIGNAL_HANDLER
+	set_target(null)
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)
@@ -1757,17 +1767,20 @@
 			return 3
 
 /datum/sex_controller/proc/get_stamina_cost_multiplier()
+	var/multiplier = 1.0
 	switch(force)
 		if(SEX_FORCE_LOW)
-			return 1.0
+			multiplier = 1.0
 		if(SEX_FORCE_MID)
-			return 1.5
+			multiplier = 1.5
 		if(SEX_FORCE_HIGH)
-			return 2.0
-		if(SEX_FORCE_EXTREME)
-			return 2.5
-		if(SEX_FORCE_LUDICROUS)
-			return 2.5
+			multiplier = 2.0
+		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
+			multiplier = 2.5
+	// A weak heart can't keep up with a rough pace
+	if(force >= SEX_FORCE_HIGH && HAS_TRAIT(user, TRAIT_WEAK_HEART))
+		multiplier *= 1.5
+	return multiplier
 
 /datum/sex_controller/proc/get_force_pleasure_multiplier(passed_force, giving)
 	switch(passed_force)

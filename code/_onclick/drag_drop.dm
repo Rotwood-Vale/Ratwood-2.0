@@ -134,10 +134,8 @@
 		return
 
 	if(!mob.fixedeye)
-		mob.tempfixeye = TRUE
+		mob.set_tempfixeye(TRUE)
 		mob.nodirchange = TRUE
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob)
 
 	if(delay)
 		selected_target[1] = object
@@ -218,6 +216,9 @@
 	var/datum/intent/curplaying
 	var/obj/effect/spell_rune_under/spell_rune
 
+/atom/proc/should_click_on_mouse_up(atom/original_object)
+	return TRUE
+
 /client/MouseUp(object, location, control, params)
 	if(SEND_SIGNAL(src, COMSIG_CLIENT_MOUSEUP, object, location, control, params) & COMPONENT_CLIENT_MOUSEUP_INTERCEPT)
 		click_intercept_time = world.time
@@ -244,9 +245,7 @@
 		if(!mob.fixedeye)
 			mob.nodirchange = FALSE
 
-	if(mob.hud_used)
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob) //Update eye icon
+	mob.update_eye_intent_hud()
 
 	if(!mob.atkswinging)
 		return
@@ -274,7 +273,7 @@
 
 	if(tcompare)
 		var/atom/target_atom = object
-		if(istype(target_atom) && !istype(target_atom, /atom/movable/screen) && tcompare != mob && (mob.atkswinging == "middle" || mob.used_intent?.tranged || (mob.atkswinging && object != tcompare)))
+		if(istype(target_atom) && !istype(target_atom, /atom/movable/screen) && target_atom.should_click_on_mouse_up(tcompare) && tcompare != mob && (mob.atkswinging == "middle" || mob.used_intent?.tranged || (mob.atkswinging && object != tcompare)))
 			target_atom.Click(location, control, params)
 		tcompare = null
 

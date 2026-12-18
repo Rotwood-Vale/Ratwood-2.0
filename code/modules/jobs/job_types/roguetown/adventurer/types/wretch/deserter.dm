@@ -49,7 +49,7 @@
 	..()
 	to_chat(H, span_warning("You were once a venerated and revered knight - now, a traitor who abandoned your liege. You lyve the lyfe of an outlaw, shunned and looked down upon by society."))
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-	H.verbs |= list(/mob/living/carbon/human/mind/proc/setorderswretch)
+	add_verb(H, list(/mob/living/carbon/human/mind/proc/setorderswretch))
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -65,6 +65,7 @@
 			"Longsword + Shield",
 			"Lucerne",
 			"Battle Axe + Shield",
+			"Poleaxe",
 			"Lance + Kite Shield",
 			"Shamshir",
 			"Ssangsudo",
@@ -105,6 +106,10 @@
 			if("Battle Axe + Shield")
 				r_hand = /obj/item/rogueweapon/stoneaxe/battle
 				backr = /obj/item/rogueweapon/shield/tower/metal
+				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
+				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
 			if("Lance + Kite Shield")
 				r_hand = /obj/item/rogueweapon/spear/lance
@@ -166,6 +171,9 @@
 			"Otavan Helmet" = /obj/item/clothing/head/roguetown/helmet/otavan,
 			"Cataphract Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/cataphract,
 			"Beaked Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/beakhelm,
+			"Owl Armet" = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/owl,
+			"Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/aventail,
+			"Aventailed Hounskull" = /obj/item/clothing/head/roguetown/helmet/heavy/aventail,
 			"None"
 		)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
@@ -175,14 +183,15 @@
 		var/armors = list(
 			"Fullplate"			= /obj/item/clothing/suit/roguetown/armor/plate/full,
 			"Fluted Fullplate"		= /obj/item/clothing/suit/roguetown/armor/plate/full/fluted,
-			"Fluted Cuirass"	= /obj/item/clothing/suit/roguetown/armor/plate/cuirass/fluted,
-			"Steel Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/cuirass,
+			"Fluted Cuirass"	= /obj/item/clothing/suit/roguetown/armor/plate/half/fluted,
+			"Steel Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/half,
 			"Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine,
 			"Coat of Plates"		= /obj/item/clothing/suit/roguetown/armor/brigandine/coatplates,
 			"Half-Plate"		= /obj/item/clothing/suit/roguetown/armor/plate,
 			"Lamellar Scalemail"		= /obj/item/clothing/suit/roguetown/armor/plate/scale/steppe,
 			"Haraate Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine/haraate,
 			"Cataphract's Armor"	= /obj/item/clothing/suit/roguetown/armor/plate/cataphract,
+			"Heavy Brigandine"	= /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/henry,
 		)
 		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		armor = armors[armorchoice]
@@ -263,7 +272,7 @@
 /datum/outfit/job/roguetown/wretch/deserter_maa/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)
-		var/weapons = list("Warhammer & Shield","Sabre & Shield","Axe & Shield","Billhook","Greataxe","Halberd","Crossbow")
+		var/weapons = list("Warhammer & Shield","Sabre & Shield", "Shortsword & Shield", "Longsword & Shield", "Axe & Shield","Billhook","Greataxe","Poleaxe","Halberd","Crossbow")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		H.set_blindness(0)
 		switch(weapon_choice)
@@ -273,6 +282,14 @@
 			if("Sabre & Shield")
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/sabre
+				backl = /obj/item/rogueweapon/shield/heater
+			if("Shortsword & Shield")
+				beltr = /obj/item/rogueweapon/scabbard/sword
+				r_hand = /obj/item/rogueweapon/sword/short
+				backl = /obj/item/rogueweapon/shield/tower/metal
+			if("Longsword & Shield")
+				beltr = /obj/item/rogueweapon/scabbard/sword
+				r_hand = /obj/item/rogueweapon/sword/long
 				backl = /obj/item/rogueweapon/shield/heater
 			if("Axe & Shield")
 				beltr = /obj/item/rogueweapon/stoneaxe/woodcut/steel
@@ -286,13 +303,16 @@
 			if("Greataxe")
 				r_hand = /obj/item/rogueweapon/greataxe
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
+			if("Poleaxe")
+				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
+				backl = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Crossbow")
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				beltr = /obj/item/quiver/heavybluntbolts
 
-	H.verbs += /mob/proc/haltyell //Ex-Garrisoner
-	H.verbs += /mob/living/carbon/human/mind/proc/setorders //Kill if problematic
+	add_verb(H, /mob/proc/haltyell) //Ex-Garrisoner
+	add_verb(H, /mob/living/carbon/human/mind/proc/setorders) //Kill if problematic
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
@@ -318,13 +338,22 @@
 		head = helmets[helmchoice]
 
 		var/armors = list(
-			"Cuirass"			= /obj/item/clothing/suit/roguetown/armor/plate/cuirass,
+			"Cuirass"			= /obj/item/clothing/suit/roguetown/armor/plate/half,
 			"Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine,
 			"Fluted Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/half/fluted,
 			"Scalemail"			= /obj/item/clothing/suit/roguetown/armor/plate/scale,
+			"Stolen Half-Plate"		= /obj/item/clothing/suit/roguetown/armor/plate/iron/stolen,
 		)
 		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		armor = armors[armorchoice]
+
+		var/underarmors = list("Hauberk","Padded Gambeson")
+		var/underarmor_choice = input(H, "Choose your underarmor.", "WHAT LIES BENEATH?") as anything in underarmors
+		switch(underarmor_choice)
+			if("Hauberk")
+				shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk
+			if("Padded Gambeson")
+				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 
 		var/cloaks = list("Bog Green","Black","Brown and Longcoat")
 		var/cloak_choice = input(H, "Choose your cloak.", "FOR THE BOG") as anything in cloaks
@@ -341,14 +370,13 @@
 
 		wretch_select_bounty(H)
 
-	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk
-	pants = /obj/item/clothing/under/roguetown/chainlegs
+	pants = /obj/item/clothing/under/roguetown/splintlegs
 	neck = /obj/item/clothing/neck/roguetown/bevor
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	gloves = /obj/item/clothing/gloves/roguetown/chain
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/iron
 	beltl = /obj/item/rogueweapon/mace/cudgel
-	belt = /obj/item/storage/belt/rogue/leather
+	belt = /obj/item/storage/belt/rogue/leather/steel/tasset
 	backr = /obj/item/storage/backpack/rogue/satchel
 
 	backpack_contents = list(/obj/item/natural/cloth = 1, /obj/item/rogueweapon/huntingknife/combat/messer = 1, /obj/item/rope/chain = 1, /obj/item/storage/belt/rogue/pouch/coins/poor = 1, /obj/item/flashlight/flare/torch/lantern/prelit = 1, /obj/item/rogueweapon/scabbard/sheath = 1)
@@ -560,7 +588,7 @@
 
 /mob/living/carbon/human/mind/proc/setorderswretch()
 	set name = "Rehearse Orders"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 	mind.retreattext = input("Send a message.", "Tactical Retreat!!") as text|null
 	if(!mind.retreattext)
 		to_chat(src, "I must rehearse something for this order...")

@@ -1311,3 +1311,51 @@
 		qdel(src)
 	else
 		src.dir = pick(dir_list) //Random directions are fun :)
+
+/atom/Topic(href, list/href_list)
+	. = ..()
+	if(!usr?.client)
+		return
+	var/client/usr_client = usr.client
+	var/list/paramslist = list()
+	var/icon_fraction_x = text2num(href_list["statpanel_item_x"])
+	var/icon_fraction_y = text2num(href_list["statpanel_item_y"])
+	if(isnum(icon_fraction_x) && isnum(icon_fraction_y))
+		paramslist["icon-x"] = "[clamp(round(icon_fraction_x * world.icon_size) + 1, 1, world.icon_size)]"
+		paramslist["icon-y"] = "[clamp(round(icon_fraction_y * world.icon_size) + 1, 1, world.icon_size)]"
+
+	if(href_list["statpanel_item_click"])
+		switch(href_list["statpanel_item_click"])
+			if("left")
+				paramslist[LEFT_CLICK] = "1"
+			if("right")
+				paramslist[RIGHT_CLICK] = "1"
+			if("middle")
+				paramslist[MIDDLE_CLICK] = "1"
+			else
+				return
+
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist[SHIFT_CLICKED] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist[CTRL_CLICKED] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist[ALT_CLICKED] = "1"
+
+		var/mouseparams = list2params(paramslist)
+		usr_client.Click(src, loc, null, mouseparams)
+		return TRUE
+
+	if(href_list["statpanel_item_drop"])
+		var/atom/over = locate(href_list["statpanel_item_drop"])
+		if(!istype(over) || over == src || !usr_client.statpanel_can_drag(src) || !usr_client.statpanel_can_drag(over))
+			return
+		paramslist[href_list["statpanel_item_button"] == "middle" ? MIDDLE_CLICK : LEFT_CLICK] = "1"
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist[SHIFT_CLICKED] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist[CTRL_CLICKED] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist[ALT_CLICKED] = "1"
+		usr_client.MouseDrop(src, over, loc, over.loc, null, null, list2params(paramslist))
+		return TRUE

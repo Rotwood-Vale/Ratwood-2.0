@@ -374,19 +374,19 @@
 
 /datum/stew_recipe/lemon
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/lemon, /obj/item/reagent_containers/food/snacks/rogue/lemoncoppiette)
-	output = /datum/reagent/consumable/soup/lemon
+	output = /datum/reagent/consumable/juice/lemon
 
 /datum/stew_recipe/lime
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/lime)
-	output = /datum/reagent/consumable/soup/lime
+	output = /datum/reagent/consumable/juice/lime
 
 /datum/stew_recipe/pear
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/pear)
-	output = /datum/reagent/consumable/soup/pear
+	output = /datum/reagent/consumable/juice/pear
 
 /datum/stew_recipe/apple
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/apple, /obj/item/reagent_containers/food/snacks/rogue/fruit/apple_sliced)
-	output = /datum/reagent/consumable/soup/apple
+	output = /datum/reagent/consumable/juice/apple
 
 /datum/stew_recipe/parmesan
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/cheddarwedge/aged, /obj/item/reagent_containers/food/snacks/rogue/cheddarslice/aged)
@@ -472,7 +472,7 @@
 
 /datum/stew_recipe/tangerine_marmalade
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/tangerine)
-	output = /datum/reagent/consumable/soup/tangerine_marmalade
+	output = /datum/reagent/consumable/juice/orange
 
 /datum/stew_recipe/squash_soup
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fruit/pumpkin_sliced)
@@ -483,6 +483,12 @@
 	output = /datum/reagent/consumable/soup/stew/frysquash_soup
 
 // DRINKS
+/// Listed before rose tea, since dried azurosa petals are a subtype of dried rosa petals.
+/datum/stew_recipe/azurosa_tea
+	inputs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried/azurosa)
+	output = /datum/reagent/water/rosewater/azurosa
+	cooktime = STEW_COOKING_TIME / 4
+
 /datum/stew_recipe/rose_tea
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried)
 	output = /datum/reagent/water/rosewater

@@ -133,7 +133,7 @@
 	if(p_input)
 		src.pronouns = p_input
 	if(alert(src, "Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
-		src.gender = (src.gender == MALE) ? FEMALE : MALE
+		set_gender((gender == MALE) ? FEMALE : MALE)
 	src.regenerate_icons()
 
 /obj/item/necro_relics/necro_crystal/proc/unbind_and_destroy()

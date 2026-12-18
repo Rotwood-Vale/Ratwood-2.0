@@ -5,6 +5,8 @@
 	solo = TRUE
 
 /datum/sex_action/holy/masturbate_breasts_orison/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!user_knows_required_spell(user))
+		return FALSE
 	if(!check_location_accessible(user, user, BODY_ZONE_CHEST, TRUE))
 		return FALSE
 	return TRUE

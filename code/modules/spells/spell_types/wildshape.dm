@@ -97,9 +97,9 @@
 			START_PROCESSING(SSobj, D)
 
 		if(!(/mob/living/carbon/human/proc/devotionreport in verbs))
-			verbs += /mob/living/carbon/human/proc/devotionreport
+			add_verb(src, /mob/living/carbon/human/proc/devotionreport)
 		if(!(/mob/living/carbon/human/proc/clericpray in verbs))
-			verbs += /mob/living/carbon/human/proc/clericpray	
+			add_verb(src, /mob/living/carbon/human/proc/clericpray	)
 
 /mob/living/carbon/human/species/wildshape/update_inv_gloves() //Prevents weird blood overlays
 	remove_overlay(GLOVES_LAYER)

@@ -166,8 +166,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 //Admin dismember - bypasses armor checks but otherwise functions like normal dismember
@@ -289,8 +289,8 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
 	return TRUE
 
 /obj/item/bodypart/chest/dismember(dam_type = BRUTE, bclass = BCLASS_CUT, mob/living/user, zone_precise = src.body_zone, damage = 0, vorpal = FALSE)
@@ -361,12 +361,11 @@
 		var/mob/living/carbon/human/H = was_owner
 		H.body_overlay_cache_key = null
 		H.damage_overlay_cache_key = null
-		H.icon_render_key = null
 
 	update_icon_dropped()
 	was_owner.update_health_hud() //update the healthdoll
 	was_owner.mark_zone_selector_hud_dirty()
-	was_owner.queue_icon_update(PENDING_UPDATE_BODY)
+	was_owner.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(!special)
 		was_owner.update_mobility()
 
@@ -612,19 +611,12 @@
 		var/mob/living/carbon/human/H = C
 		H.body_overlay_cache_key = null
 		H.damage_overlay_cache_key = null
-		// Clear limb cache entries for both old and new states in an attempt to prevent orphaned aux_zone overlays >:/
-		var/old_key = H.icon_render_key
-		if(old_key)
-			H.limb_icon_cache -= old_key
-		H.icon_render_key = null
-		var/new_key = H.generate_icon_render_key()
-		H.limb_icon_cache -= new_key
 
 	if(organ_slowdown)
 		C.add_movespeed_modifier("[src.type]_slow", update=TRUE, priority=100, flags=NONE, override=FALSE, multiplicative_slowdown=organ_slowdown, movetypes=GROUND, blacklisted_movetypes=NONE, conflict=FALSE)
 	C.updatehealth()
 	C.mark_zone_selector_hud_dirty()
-	C.queue_icon_update(PENDING_UPDATE_BODY | PENDING_UPDATE_HAIR | PENDING_UPDATE_DAMAGE)
+	C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW | PENDING_UPDATE_DAMAGE)
 	if(!special)
 		C.update_mobility()
 	return TRUE

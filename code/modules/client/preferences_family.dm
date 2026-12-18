@@ -349,6 +349,10 @@
 								first.family_member_datum.RemoveSpouse(second.family_member_datum, TRUE)
 								first.spouse_mob = null
 								second.spouse_mob = null
+								for(var/mob/living/carbon/human/partner as anything in list(first, second))
+									if(partner.spouse_indicator)
+										remove_images_from_clients(partner.spouse_indicator, GLOB.clients)
+										partner.spouse_indicator = null
 							if("sibling")
 								first.family_member_datum.siblings.Remove(second.family_member_datum)
 								second.family_member_datum.siblings.Remove(first.family_member_datum)
