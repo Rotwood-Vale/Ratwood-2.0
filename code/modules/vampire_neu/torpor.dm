@@ -39,11 +39,6 @@
 		return vampire.mind
 	return mind_ref?.resolve()
 
-/datum/component/vampire_torpor/proc/get_generation()
-	var/datum/mind/vampire_mind = get_mind()
-	var/datum/antagonist/vampire/vamp_datum = vampire_mind?.has_antag_datum(/datum/antagonist/vampire)
-	return vamp_datum?.generation || GENERATION_NEONATE
-
 /datum/component/vampire_torpor/proc/notify(message)
 	var/datum/mind/vampire_mind = get_mind()
 	to_chat(vampire_mind?.current || parent, message)
@@ -61,8 +56,8 @@
 	SIGNAL_HANDLER
 	if(final_death || source.stat == DEAD)
 		return
-	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead
-	if(source.health > source.crit_threshold)
+	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead. Being bled dry counts
+	if(source.health > source.crit_threshold && !lacks_blood(source, BLOOD_VOLUME_SURVIVE))
 		return
 	// we're in the middle of updatehealth() here, keep whatever starting torpor sets off out of it
 	INVOKE_ASYNC(src, PROC_REF(put_under), source)
@@ -74,6 +69,10 @@
 	// the death has to be refused right now, but starting the slumber itself doesn't have to happen inside death()
 	INVOKE_ASYNC(src, PROC_REF(put_under), source)
 	return COMPONENT_CANCEL_DEATH
+
+/// Are you actually missing blood and do you need it
+/datum/component/vampire_torpor/proc/lacks_blood(mob/living/carbon/human/source, threshold)
+	return source.get_blood_volume() <= threshold && !HAS_TRAIT(source, TRAIT_BLOODLOSS_IMMUNE)
 
 /// Whether torpor can take hold of them, rather than letting them die
 /datum/component/vampire_torpor/proc/can_put_under(mob/living/carbon/human/source)

@@ -2,6 +2,9 @@
 /datum/reagent/consumable/soup // so you get hydrated without the flavor system messing it up. Works like water with less hydration
 	var/hydration = 6
 /datum/reagent/consumable/soup/on_mob_life(mob/living/carbon/M)
+	if(SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src) & COMPONENT_FOOD_REJECTED)
+		M.reagents.remove_reagent(type, volume)
+		return
 	if(HAS_TRAIT(M, TRAIT_HEMOPHAGE))
 		M.adjustToxLoss(5)
 		M.add_nausea(8)
@@ -225,51 +228,6 @@
 	nutriment_factor = 40
 	metabolization_rate = 4
 	alpha = 222
-
-/datum/reagent/consumable/soup/lemon
-	name = "juice of lemon"
-	color = "#FFE88F"
-	taste_description = "puckeringly bright lemoniness"
-	hydration = 8
-	nutriment_factor = 8
-	metabolization_rate = 1.2
-	quality = DRINK_NICE
-
-/datum/reagent/consumable/soup/lime
-	name = "juice of lime"
-	color = "#BAE88F"
-	taste_description = "puckeringly bright limeyness"
-	hydration = 8
-	nutriment_factor = 8
-	metabolization_rate = 1.2
-	quality = DRINK_NICE
-
-/datum/reagent/consumable/soup/pear
-	name = "juice of pear"
-	color = "#BAAE8F"
-	taste_description = "pleasantly crisp peariness"
-	hydration = 8
-	nutriment_factor = 8
-	metabolization_rate = 1.2
-	quality = DRINK_NICE
-
-/datum/reagent/consumable/soup/apple
-	name = "juice of apple"
-	color = "#E0BE6D"
-	taste_description = "pleasantly crisp appleness"
-	hydration = 8
-	nutriment_factor = 8
-	metabolization_rate = 1.2
-	quality = DRINK_NICE
-
-/datum/reagent/consumable/soup/tangerine_marmalade
-	name = "juice of tangerine"
-	color = "#f0935d"
-	taste_description = "extremely sweet tangerines"
-	hydration = 8
-	nutriment_factor = 8
-	metabolization_rate = 1.2
-	quality = DRINK_NICE
 
 /datum/reagent/consumable/soup/bone_broth
 	name = "bone broth"

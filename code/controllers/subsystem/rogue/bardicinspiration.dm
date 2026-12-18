@@ -81,17 +81,26 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 	if(!holder || !target)
 		return FALSE
 	if(target in audience)
-		audience -= target
+		remove_audience_member(target)
 		to_chat(holder, span_notice("I stop performing for [target.real_name]."))
 		target.balloon_alert(holder, "removed from audience")
 		return TRUE
 	if(audience.len >= maxaudience)
 		to_chat(holder, span_warning("I cannot maintain an audience larger than [maxaudience]!"))
 		return FALSE
-	audience |= target
+	add_audience_member(target)
 	to_chat(holder, span_notice("I begin performing for [target.real_name]."))
 	target.balloon_alert(holder, "added to audience")
 	return TRUE
+
+/datum/inspiration/proc/add_audience_member(mob/living/carbon/human/target)
+	audience |= target
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(remove_audience_member), override = TRUE)
+
+/datum/inspiration/proc/remove_audience_member(mob/living/carbon/human/target)
+	SIGNAL_HANDLER
+	audience -= target
+	UnregisterSignal(target, COMSIG_QDELETING)
 
 /mob/living/carbon/human/proc/setaudience()
 	set name = "Audience Choice"
@@ -111,7 +120,7 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 		return
 	var/target = tgui_input_list(src, "Who will you perform for?", "Audience Choice", folksnearby)
 	if(target)
-		inspiration.audience |= target
+		inspiration.add_audience_member(target)
 
 
 	return TRUE
@@ -124,7 +133,8 @@ GLOBAL_LIST_INIT(learnable_rhythms, (list(/obj/effect/proc_holder/spell/self/rhy
 		return FALSE
 	if(src.has_status_effect(/datum/status_effect/buff/playing_music)) // cant clear while playing
 		return
-	inspiration.audience = list()
+	for(var/mob/living/carbon/human/member as anything in inspiration.audience.Copy())
+		inspiration.remove_audience_member(member)
 
 	return TRUE
 
