@@ -144,6 +144,8 @@
 		grabbee = null
 	for(var/datum/D in dependents)
 		D.grabdropped(src)
+	grabbed = null
+	limb_grabbed = null
 	return ..()
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
