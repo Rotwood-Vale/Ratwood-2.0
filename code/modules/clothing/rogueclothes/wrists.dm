@@ -10,21 +10,16 @@
 	experimental_inhand = FALSE
 	grid_width = 32
 	grid_height = 64
-	var/overarmor
-
-/obj/item/clothing/wrists/roguetown/get_mechanics_examine(mob/user)
-	. = ..()
-	. += span_info("Middle-clicking adjusts its layer, so it can be worn either above-or-below any armor and gloves.")
+	/// If TRUE, the bracer is worn but not drawn
+	var/hide_worn = FALSE
 
 /obj/item/clothing/wrists/roguetown/MiddleClick(mob/user, params)
 	. = ..()
-	overarmor = !overarmor
-	to_chat(user, span_info("I [overarmor ? "wear \the [src] over my armor" : "wear \the [src] under my armor"]."))
-	alternate_worn_layer = overarmor ? OVER_ARMOR_LAYER : initial(alternate_worn_layer)
+	if(!ishuman(user))
+		return
+	hide_worn = !hide_worn
+	to_chat(user, span_info("I [hide_worn ? "hide \the [src] from view" : "show \the [src]"]."))
 	user.update_inv_wrists()
-	user.update_inv_gloves()
-	user.update_inv_armor()
-	user.update_inv_shirt()
 
 /obj/item/clothing/wrists/roguetown/bracers
 	name = "bracers"
@@ -44,6 +39,7 @@
 
 /obj/item/clothing/wrists/roguetown/bracers/get_mechanics_examine(mob/user)
 	. = ..()
+	. += span_notice("Middle click to show/hide bracers")
 	. += span_notice("Allows unarmed parrying. Takes integrity damage when parrying.")
 	. += span_notice("Unarmed attacks are swift-balanced: faster attackers are harder to parry and dodge.")
 
@@ -248,7 +244,7 @@
 /obj/item/clothing/wrists/roguetown/royalsleeves/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -562,6 +558,44 @@
 		user.update_inv_shirt()
 		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
 		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain
+	name = "iron chain sleeves"
+	desc = "Coverings of iron maille, fashioned from hundreds of interlinked rings. An aura of traditional harlotry eminates from these sleeves. \
+	</br>I can adjust these sleeves to hang further down, rather than simply hugging my wrists."
+	icon_state = "ichainsleevesalt"
+	item_state = "ichainsleevesalt"
+	blocksound = CHAINHIT
+	armor = ARMOR_MAILLE
+	material_category = ARMOR_MAT_CHAINMAIL
+	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
+	pickup_sound = 'sound/foley/equip/equip_armor_chain.ogg'
+	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'
+	var/wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain/attack_right(mob/user)
+	. = ..()
+	if(!wrapped)
+		icon_state = "ichainsleeves"
+		item_state = "ichainsleeves"
+		user.update_inv_wrists()
+		user.update_inv_gloves()
+		user.update_inv_armor()
+		user.update_inv_shirt()
+		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
+		wrapped = TRUE
+	else
+		icon_state = initial(icon_state)
+		item_state = initial(item_state)
+		user.update_inv_wrists()
+		user.update_inv_gloves()
+		user.update_inv_armor()
+		user.update_inv_shirt()
+		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
+		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/iron/chain/ComponentInitialize()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/wrists/roguetown/bracers/arbiter
 	name = "blacksteeled bracers"

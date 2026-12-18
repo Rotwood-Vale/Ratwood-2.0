@@ -24,12 +24,14 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	if(!job)
 		// Apply the stuff if we dont have a job for some reason
 		apply_character_post_equipment(character, player)
+		character.mind?.start_spawn_triumph_refund()
 		return
 	if(length(job.advclass_cat_rolls))
 		// Dont apply the stuff, let adv class handler do it later
 		return
 	// Apply the stuff if we have a job that has no adv classes
 	apply_character_post_equipment(character, player)
+	character.mind?.start_spawn_triumph_refund()
 
 /proc/apply_character_post_equipment(mob/living/carbon/human/character, client/player)
 	if(!player)
@@ -160,7 +162,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		apply_quirk(character, Q)
 
 	if(triumphs_spent)
-		character.adjust_triumphs(-triumphs_spent, FALSE)
+		character.spend_spawn_triumphs(triumphs_spent)
 	character.unspent_quirk_points = available_points
 
 /proc/apply_prefs_race_bonus(mob/living/carbon/human/character, client/player)

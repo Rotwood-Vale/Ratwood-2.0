@@ -20,7 +20,7 @@
 	social_rank = SOCIAL_RANK_NOBLE
 	advclass_cat_rolls = list(CTAG_STEWARD = 2)
 	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor)
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/noble)
 
 	job_traits = list(TRAIT_NOBLE, TRAIT_SEEPRICES, TRAIT_ROYAL_SUBSIDY)
 	job_subclasses = list(
@@ -83,12 +83,12 @@
 		// shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/red//actually dress under overshirt doesn't look too bad
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
-	H.verbs |= /mob/living/carbon/human/proc/adjust_taxes
+	add_verb(H, /mob/living/carbon/human/proc/adjust_taxes)
 
 GLOBAL_VAR_INIT(steward_tax_cooldown, -50000) // Antispam
 /mob/living/carbon/human/proc/adjust_taxes()
 	set name = "Adjust Taxes"
-	set category = "Stewardry"
+	set category = "RoleUnique.Stewardry"
 	if(stat)
 		return
 	if(world.time < GLOB.steward_tax_cooldown + 600 SECONDS)

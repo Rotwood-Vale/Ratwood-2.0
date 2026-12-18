@@ -331,7 +331,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player/verb/do_rp_prompt()
 	set name = "Lore Primer"
-	set category = "IC"
+	set category = "IC.Memory"
 	var/list/dat = list()
 	dat += GLOB.roleplay_readme
 	if(dat)

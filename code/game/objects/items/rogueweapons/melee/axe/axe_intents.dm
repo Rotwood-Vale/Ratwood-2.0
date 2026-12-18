@@ -87,6 +87,11 @@
 	damfactor = 1
 	demolition_mod = 1
 
+/datum/intent/axe/cut/long/poleaxe
+	reach = 2
+	damfactor = 1
+	demolition_mod = 2.5
+
 /datum/intent/axe/cut/long/bronze
 	damfactor = 1.1
 	demolition_mod = 1.3
@@ -96,9 +101,15 @@
 	damfactor = 1.2
 	demolition_mod = 1.5
 
+/datum/intent/axe/chop/long/poleaxe
+	reach = 2
+	damfactor = 1.5
+	demolition_mod = 2.5
+
 /datum/intent/axe/chop/long/woodcutter
 	reach = 2
 	demolition_mod = 3
+
 /datum/intent/axe/chop/long/woodcutter/pioneer
 	demolition_mod = 4.5
 

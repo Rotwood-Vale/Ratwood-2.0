@@ -739,14 +739,14 @@ will handle it, but:
 		if(M.head && wash_obj(M.head,clean))
 			M.update_inv_head()
 
-		if(M.glasses && !(SLOT_GLASSES in obscured) && wash_obj(M.glasses,clean))
-			M.update_inv_glasses()
+		if(M.glasses && !(SLOT_GLASSES in obscured))
+			wash_obj(M.glasses,clean)
 
 		if(M.wear_mask && !(SLOT_WEAR_MASK in obscured) && wash_obj(M.wear_mask,clean))
 			M.update_inv_wear_mask()
 
-		if(M.ears && !(HIDEEARS in obscured) && wash_obj(M.ears,clean))
-			M.update_inv_ears()
+		if(M.ears && !(HIDEEARS in obscured))
+			wash_obj(M.ears,clean)
 
 		if(M.wear_neck && !(SLOT_NECK in obscured) && wash_obj(M.wear_neck,clean))
 			M.update_inv_neck()
@@ -773,7 +773,7 @@ will handle it, but:
 
 			if(!H.is_mouth_covered())
 				H.lip_style = null
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 			if(H.belt && wash_obj(H.belt,clean))
 				H.update_inv_belt()

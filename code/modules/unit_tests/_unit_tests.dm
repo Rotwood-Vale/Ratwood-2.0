@@ -85,6 +85,7 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "adjustable_clothing.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
 #include "arachnid_cocoon.dm"
@@ -113,6 +114,7 @@
 #include "silk_bed.dm"
 #include "sound_playback.dm"
 #include "spawn_humans.dm"
+#include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
 #include "surgery_diagnosis.dm"

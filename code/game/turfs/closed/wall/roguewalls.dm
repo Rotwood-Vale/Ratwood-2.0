@@ -256,6 +256,71 @@
 	sheet_type = /obj/item/natural/hide/cured
 	refund_material = /obj/item/natural/hide/cured
 
+/turf/closed/wall/mineral/rogue/tent/blue
+	name = "blue tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_blue"
+
+/turf/closed/wall/mineral/rogue/tent/cyan
+	name = "cyan tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_cyan"
+
+/turf/closed/wall/mineral/rogue/tent/brown
+	name = "brown tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_brown"
+
+/turf/closed/wall/mineral/rogue/tent/green
+	name = "green tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_green"
+
+/turf/closed/wall/mineral/rogue/tent/purple
+	name = "purple tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_purple"
+
+/turf/closed/wall/mineral/rogue/tent/red
+	name = "red tent wall"
+	desc = "A colourful tent wall. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_red"
+
+/turf/closed/wall/mineral/rogue/tent/bluedeco
+	name = "decorated blue tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_blue_deco"
+
+/turf/closed/wall/mineral/rogue/tent/cyandeco
+	name = "decorated cyan tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_cyan_deco"
+
+/turf/closed/wall/mineral/rogue/tent/browndeco
+	name = "decorated brown tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_brown_deco"
+
+/turf/closed/wall/mineral/rogue/tent/greendeco
+	name = "decorated green tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_green_deco"
+
+/turf/closed/wall/mineral/rogue/tent/purpledeco
+	name = "decorated purple tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_purple_deco"
+
+/turf/closed/wall/mineral/rogue/tent/reddeco
+	name = "decorated red tent wall"
+	desc = "A colourful tent wall embossed with gold. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_red_deco"
+
+/turf/closed/wall/mineral/rogue/tent/noc
+	name = "decorated navy tent wall"
+	desc = "A navy tent wall embossed with silver, popular amongst Noccites. Use a stake from the side it was built on to take it down."
+	icon_state = "tent_noc"
+
 /turf/closed/wall/mineral/rogue/wooddark
 	name = "dark wood wall"
 	desc = "Made from durable, somewhat darker wood." // i am not sure if the wood is really dark

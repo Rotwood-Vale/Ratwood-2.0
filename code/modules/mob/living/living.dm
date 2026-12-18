@@ -456,11 +456,6 @@
 
 	if(isliving(AM))
 		var/mob/living/target = AM
-		if(!iscarbon(src))
-			target.LAssailant = null
-		else
-			target.LAssailant = usr
-
 		target.update_damage_hud()
 
 		if(target.has_status_effect(/datum/status_effect/buff/oiled))
@@ -702,7 +697,6 @@
 
 /mob/living/verb/stop_pulling1()
 	set name = "Stop Pulling"
-	set category = "IC"
 	set hidden = 1
 	stop_pulling()
 
@@ -770,7 +764,6 @@
 
 /mob/living/proc/mob_sleep()
 	set name = "Sleep"
-	set category = "IC"
 	set hidden = 1
 	if(IsSleeping())
 		to_chat(src, span_warning("I am already sleeping!"))
@@ -786,7 +779,6 @@
 
 /mob/living/proc/lay_down()
 	set name = "Lay down"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -798,7 +790,6 @@
 
 /mob/living/proc/stand_up()
 	set name = "Stand up"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -817,7 +808,6 @@
 
 /mob/living/proc/toggle_rest()
 	set name = "Rest/Stand"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -855,6 +845,26 @@
 /mob/living/proc/update_resting()
 	update_rest_hud_icon()
 	update_mobility()
+
+/mob/living/proc/swap_lying_direction()
+	if(!lying)
+		to_chat(src, span_warning("I need to be lying down first."))
+		return FALSE
+
+	if(lying >= 180)
+		lying -= 180
+	else
+		lying += 180
+	update_transform()
+	lying_prev = lying
+	visible_message(span_notice("[src] shifts around and turns the other way."), span_notice("I shift around and turn the other way."))
+	return TRUE
+
+/mob/living/verb/swap_lying_direction_verb()
+	set name = "Swap Lying Direction"
+	set category = "IC"
+
+	swap_lying_direction()
 
 //Recursive function to find everything a mob is holding. Really shitty proc tbh.
 /mob/living/get_contents()
@@ -1194,8 +1204,12 @@
 
 /mob/living/verb/resist()
 	set name = "Resist"
-	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
+
+///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
+/mob/living/proc/execute_resist()
 	//giving up on a struggle must not wait on the breakout cooldown that same struggle charged up front
 	if(cancel_restraint_struggle())
 		return
@@ -1248,7 +1262,6 @@
 
 /mob/living/proc/submit(instant = FALSE)
 	set name = "Yield"
-	set category = "IC"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
 		return
@@ -1282,7 +1295,6 @@
 
 /mob/living/proc/toggle_compliance()
 	set name = "Toggle Compliance"
-	set category = "IC"
 	set hidden = 1
 
 	var/notifyme = TRUE
@@ -2040,10 +2052,6 @@
 	if(A.action)
 		A.action.Remove(src)
 
-/mob/living/proc/add_abilities_to_panel()
-	for(var/obj/effect/proc_holder/A in abilities)
-		statpanel("[A.panel]",A.get_panel_text(),A)
-
 /mob/living/lingcheck()
 	return LINGHIVE_NONE
 
@@ -2264,7 +2272,7 @@
 			if(marked)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
-					if(H.current_mark == M)
+					if(H.current_mark?.resolve() == M)
 						found_ping(get_turf(M), client, "trap")
 					else
 						found_ping(get_turf(M), client, "hidden")

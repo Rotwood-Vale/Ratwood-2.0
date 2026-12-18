@@ -32,42 +32,6 @@
 	added_traits = list(TRAIT_LIGHT_STEP)
 	added_skills = list(list(/datum/skill/misc/sneaking, 3, 6))
 
-/datum/virtue/utility/resident
-	name = "Resident"
-	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
-	added_traits = list(TRAIT_RESIDENT)
-
-/datum/virtue/utility/resident/apply_to_human(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/assigned_role = recipient.mind.assigned_role
-	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
-		return
-
-	sync_towner_knowledge(recipient)
-	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
-
-/datum/virtue/utility/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
-
-	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
-	if(!towner_job)
-		return
-
-	for(var/X in towner_job.peopleknowme)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.person_knows_me(MF)
-
-	for(var/X in towner_job.peopleiknow)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.i_know_person(MF)
-
 /datum/virtue/utility/failed_squire
 	name = "Failed Squire"
 	desc = "I was once a squire in training, but failed to achieve knighthood. Though my dreams of glory were dashed, I retained my knowledge of equipment maintenance and repair, including how to polish arms and armor."
@@ -179,7 +143,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 /datum/virtue/utility/performer
 	name = "Performer"

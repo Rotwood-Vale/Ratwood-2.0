@@ -410,7 +410,7 @@
 	var/list/corpse_titles = list()
 
 	for(var/mob/living/corpse_candidate in GLOB.dead_mob_list)
-		if(!corpse_candidate.mind || corpse_candidate.contract_spawned)
+		if(!corpse_candidate.mind || corpse_candidate.contract_spawned || HAS_TRAIT(corpse_candidate, TRAIT_DNR))
 			continue
 
 		if(istype(corpse_candidate, /mob/living/carbon/human))

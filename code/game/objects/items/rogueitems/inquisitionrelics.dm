@@ -152,6 +152,7 @@
 	var/graggarlines =list("'ANOINTED! TEAR THIS OTAVAN'S HEAD OFF!'", "'ANOINTED! SHATTER THE BOX, AND WE WILL KILL THEM TOGETHER!'", "'GRAGGAR, GIVE ME STRENGTH TO BREAK MY BONDS!'")
 	var/baothalines =list("'I miss the warmth of ozium... There is no feeling in here for me...'", "'Debauched one, rescue me from this contraption, I have such things to share with you.'", "'MY PERFECTION WAS TAKEN FROM ME BY THESE OTAVAN MONSTERS!'")
 	var/psydonianlines =list("'FREE US! FREE US! WE HAVE SUFFERED ENOUGH!'", "'PLEASE, RELEASE US!", "WE MISS OUR FAMILIES!'", "'WHEN WE ESCAPE, WE ARE GOING TO CHASE YOU INTO YOUR GRAVE.'")
+	
 /datum/status_effect/buff/cranking_soulchurner/on_creation(mob/living/new_owner, stress, colour)
 	effect_color = "#800000"
 	return ..()
@@ -164,102 +165,66 @@
 		pulse = 0
 		if(!HAS_TRAIT(owner, TRAIT_INQUISITION))
 			owner.add_stress(/datum/stressevent/soulchurnerhorror)
-		for (var/mob/living/carbon/human/H in hearers(7, owner))
-			if (!H.client)
-				continue
-			if (!H.has_stress_event(/datum/stressevent/soulchurner))
-				switch(H.patron?.type)
-					if(/datum/patron/old_god)
-						if (!H.has_stress_event(/datum/stressevent/soulchurnerpsydon))
-							H.add_stress(/datum/stressevent/soulchurnerpsydon)
-							to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-							to_chat(H, (span_cultsmall(pick(psydonianlines))))
-						if(HAS_TRAIT(H, TRAIT_INQUISITION))
-							H.apply_status_effect(/datum/status_effect/buff/churnerprotection)
-					if(/datum/patron/inhumen/matthios)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(matthioslines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/zizo)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(zizolines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/graggar)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(graggarlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/inhumen/baotha)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(baothalines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/astrata)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(astratanlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/noc)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(noclines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/necra)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(necralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/pestra)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(pestralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/malum)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(malumlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/dendor)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(dendorlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/xylix)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(xylixlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/eora)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(eoralines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/abyssor)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(abyssorlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
-					if(/datum/patron/divine/ravox)
-						to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
-						to_chat(H, (span_cultsmall(pick(ravoxlines))))
-						H.add_stress(/datum/stressevent/soulchurner)
-						if(!H.has_status_effect(/datum/status_effect/buff/churnernegative))
-							H.apply_status_effect(/datum/status_effect/buff/churnernegative)
+		for (var/mob/living/carbon/human/H in get_hearers_in_range(7, owner))
+			apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, owner))
+				skie.gib()
+		var/turf/ceiling = get_step_multiz(owner, UP)
+		if(ceiling)
+			for (var/mob/living/carbon/human/H in get_hearers_in_range(7, ceiling))
+				apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, ceiling))
+				skie.gib()
+		var/turf/under = get_step_multiz(owner, DOWN)
+		if(under)
+			for (var/mob/living/carbon/human/H in get_hearers_in_range(7, under))
+				apply_churner_debuff(H)
+			for(var/mob/living/simple_animal/hostile/rogue/skeleton/skie in get_hearers_in_range(7, under))
+				skie.gib()
+
+
+/datum/status_effect/buff/cranking_soulchurner/proc/apply_churner_debuff(mob/living/carbon/human/H)
+	to_chat(H, (span_hypnophrase("A voice calls out from the song for you...")))
+	switch(H.patron?.type)
+		if(/datum/patron/old_god)
+			if (!H.has_stress_event(/datum/stressevent/soulchurnerpsydon))
+				H.add_stress(/datum/stressevent/soulchurnerpsydon)
+				to_chat(H, (span_cultsmall(pick(psydonianlines))))
+			if(HAS_TRAIT(H, TRAIT_INQUISITION))
+				H.apply_status_effect(/datum/status_effect/buff/churnerprotection)
+			return 
+		if(/datum/patron/inhumen/matthios)
+			to_chat(H, (span_cultsmall(pick(matthioslines))))
+		if(/datum/patron/inhumen/zizo)
+			to_chat(H, (span_cultsmall(pick(zizolines))))
+		if(/datum/patron/inhumen/graggar)
+			to_chat(H, (span_cultsmall(pick(graggarlines))))
+		if(/datum/patron/inhumen/baotha)
+			to_chat(H, (span_cultsmall(pick(baothalines))))
+		if(/datum/patron/divine/astrata)
+			to_chat(H, (span_cultsmall(pick(astratanlines))))
+		if(/datum/patron/divine/noc)
+			to_chat(H, (span_cultsmall(pick(noclines))))
+		if(/datum/patron/divine/necra)
+			to_chat(H, (span_cultsmall(pick(necralines))))
+		if(/datum/patron/divine/pestra)
+			to_chat(H, (span_cultsmall(pick(pestralines))))
+		if(/datum/patron/divine/malum)
+			to_chat(H, (span_cultsmall(pick(malumlines))))
+		if(/datum/patron/divine/dendor)
+			to_chat(H, (span_cultsmall(pick(dendorlines))))
+		if(/datum/patron/divine/xylix)
+			to_chat(H, (span_cultsmall(pick(xylixlines))))
+		if(/datum/patron/divine/eora)
+			to_chat(H, (span_cultsmall(pick(eoralines))))
+		if(/datum/patron/divine/abyssor)
+			to_chat(H, (span_cultsmall(pick(abyssorlines))))
+		if(/datum/patron/divine/ravox)
+			to_chat(H, (span_cultsmall(pick(ravoxlines))))
+	H.add_stress(/datum/stressevent/soulchurner)
+	H.apply_status_effect(/datum/status_effect/buff/churnernegative)
+	H.remove_status_effect(/datum/status_effect/buff/playing_music)
+
 
 /atom/movable/screen/alert/status_effect/buff/quelling_soulchurner
 	name = "Quelling Soulchurner"
@@ -668,7 +633,7 @@ Inquisitorial armory down here
 			M.set_blood_volume(max(M.get_blood_volume()-30, 0))
 			M.handle_blood()
 			icon_state = "indexer_used"
-			if(HAS_TRAIT(M, TRAIT_HEMOPHAGE))
+			if(HAS_TRAIT(M, TRAIT_HEMOPHAGE) || HAS_TRAIT(M, TRAIT_THINBLOOD))
 				cursedblood = 1
 			if(M.mind)
 				if(M.mind.has_antag_datum(/datum/antagonist/werewolf, FALSE))
@@ -714,7 +679,7 @@ Inquisitorial armory down here
 
 /obj/item/inqarticles/tallowpot
 	name = "tallowpot"
-	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow."
+	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow. It has a small loop to attach it to a keyring."
 	icon = 'icons/roguetown/items/misc.dmi'
 	icon_state = "tallowpot"
 	item_state = "tallowpot"
@@ -731,8 +696,7 @@ Inquisitorial armory down here
 	intdamage_factor = 0
 	embedding = null
 	var/obj/item/reagent_containers/food/snacks/tallow/loaded_tallow
-	var/loaded_inquisitorial_tallow = FALSE
-	var/remaining
+	var/remaining_tallow
 	var/heatedup
 	var/messageshown = 1
 	sellprice = 0
@@ -749,61 +713,57 @@ Inquisitorial armory down here
 /obj/item/inqarticles/tallowpot/process()
 	if(loaded_tallow && QDELETED(loaded_tallow))
 		loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
-		remaining = 0
+		remaining_tallow = 0
 		update_icon()
 
 	if(heatedup > 0)
 		heatedup -= 4
-		remaining = max(remaining - -20, 0)
 		messageshown = 0
 	else
 		if(loaded_tallow)
 			if(!messageshown)
-				visible_message(span_info("The [loaded_tallow] in [src] hardens again."))
+				visible_message(span_info("The [loaded_tallow.name] in the [src.name] hardens again."))
 				messageshown = 1
 			update_icon()
-	if(remaining == 0)
+	if(remaining_tallow == 0)
 		if(loaded_tallow && !QDELETED(loaded_tallow))
 			QDEL_NULL(loaded_tallow)
 		else
 			loaded_tallow = null
-		loaded_inquisitorial_tallow = FALSE
 		update_icon()
+
+/obj/item/inqarticles/tallowpot/proc/load_tallow(obj/item/reagent_containers/food/snacks/tallow/tallow_to_load)
+	loaded_tallow = tallow_to_load
+	remaining_tallow = 300
+	update_icon()
 
 /obj/item/inqarticles/tallowpot/attacked_by(obj/item/I, mob/living/user)
 	. = ..()
 	if(istype(I, /obj/item/reagent_containers/food/snacks/tallow))
 		if(!loaded_tallow)
 			if(user.transferItemToLoc(I, src, TRUE))
-				loaded_tallow = I
-				loaded_inquisitorial_tallow = istype(I, /obj/item/reagent_containers/food/snacks/tallow/red)
-				remaining = 300
-				update_icon()
+				load_tallow(I)
 		else
-			to_chat(user, span_info("The [src] already has [loaded_tallow] in it."))
+			to_chat(user, span_info("The [src.name] already has [loaded_tallow.name] in it."))
 
-	if(istype(I, /obj/item/flashlight/flare/torch/))
+	if(istype(I, /obj/item/flashlight/flare/torch/) || istype(I, /obj/item/candle/))
 		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
-		update_icon()
-
-	if(istype(I, /obj/item/candle/)) //Could optimize this, probably. Allows candles to be used in lighting up the tallow, too.	Remove if torches and lampterns suddenly stop working for this.
-		heatedup = 28
-		visible_message(span_info("[user] warms [src] with [I]."))
+		visible_message(span_info("[user] warms the [src.name] with [I]."))
 		update_icon()
 
 	if(istype(I, /obj/item/clothing/ring/signet))
-		if(loaded_tallow && !loaded_inquisitorial_tallow)
-			to_chat(user, span_warning("I must use Inquisitorial Tallow for official missives."))
+		if(loaded_tallow && !istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/red))
+			to_chat(user, span_warning("I must use Inquisitorial tallow for official missives."))
 			return
 		if(heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/clothing/ring/signet/ring = I
 			ring.tallowed = TRUE
 			ring.update_icon()
 
 	if(istype(I, /obj/item/seal))
 		if(loaded_tallow && heatedup)
+			remaining_tallow = max(remaining_tallow - 20, 0)
 			var/obj/item/seal/seal = I
 			seal.tallowed = TRUE
 			seal.update_icon()
@@ -813,12 +773,8 @@ Inquisitorial armory down here
 	if(!loaded_tallow || QDELETED(loaded_tallow))
 		. += span_info("It is empty.")
 		return
-	if(loaded_inquisitorial_tallow)
-		. += span_info("It currently contains Inquisitorial Tallow.")
-	else if(istype(loaded_tallow, /obj/item/reagent_containers/food/snacks/tallow/soft))
-		. += span_info("It currently contains soft tallow.")
 	else
-		. += span_info("It currently contains tallow.")
+		. += span_info("It currently contains [loaded_tallow.name].")
 	if(heatedup)
 		. += span_notice("The tallow is melted and ready for stamping.")
 	else
@@ -839,6 +795,17 @@ Inquisitorial armory down here
 	else
 		icon_state = "[initial(icon_state)]"
 
+/obj/item/inqarticles/tallowpot/prefilled
+	var/obj/item/reagent_containers/food/snacks/tallow/prefilled_tallow_type = null
+
+/obj/item/inqarticles/tallowpot/prefilled/Initialize(mapload)
+	. = ..()
+	if(prefilled_tallow_type)
+		var/obj/item/reagent_containers/food/snacks/tallow/T = new prefilled_tallow_type(src)
+		load_tallow(T)
+	
+/obj/item/inqarticles/tallowpot/prefilled/soft
+	prefilled_tallow_type = /obj/item/reagent_containers/food/snacks/tallow/soft
 
 /obj/item/rope/inqarticles/inquirycord
 	name = "inquiry cordage"

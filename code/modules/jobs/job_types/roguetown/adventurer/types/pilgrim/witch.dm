@@ -81,6 +81,7 @@
 	switch (classchoice)
 		if("Old Magick")
 			ADD_TRAIT(H, TRAIT_ARCYNE, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_MAGEDEXTERITY, TRAIT_GENERIC)
 			H.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/arcyne, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/staves, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -96,7 +97,7 @@
 								/obj/item/chalk = 1,
 								)
 			if (H.age == AGE_OLD)
-				H.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_APPRENTICE, TRUE)
+				H.adjust_skillrank(/datum/skill/magic/arcane, SKILL_LEVEL_JOURNEYMAN, TRUE)
 		if("Godsblood")
 			//miracle witch: capped at t2 miracles. cannot pray to regain devo, but has high innate regen because of it (2 instead of 1 from major)
 			var/datum/devotion/D = new /datum/devotion/(H, H.patron)
