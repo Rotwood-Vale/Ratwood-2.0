@@ -135,7 +135,7 @@
 /datum/quirk/linguist/save_config()
 	return list("language" = language)
 
-/datum/quirk/linguist/load_config(list/data, savefile/S)
+/datum/quirk/linguist/load_config(list/data, list/S)
 	if(islist(data))
 		language = string_to_typepath(data["language"])
 
@@ -173,7 +173,7 @@
 /datum/quirk/quadrilingual/save_config()
 	return list("languages" = languages)
 
-/datum/quirk/quadrilingual/load_config(list/data, savefile/S)
+/datum/quirk/quadrilingual/load_config(list/data, list/S)
 	languages = list()
 	if(!islist(data) || !islist(data["languages"]))
 		return
@@ -233,17 +233,17 @@
 /datum/quirk/redolent/save_config()
 	return list("scent_type" = scent_type, "scent" = scent)
 
-/datum/quirk/redolent/load_config(list/data, savefile/S)
+/datum/quirk/redolent/load_config(list/data, list/S)
 	if(islist(data))
 		scent_type = data["scent_type"]
 		scent = data["scent"]
 	// ppl will get pissed if they have 2 rewrite their stink text
 	else if(S)
-		S["redolent_type"] >> scent_type
-		S["redolent_scent"] >> scent
+		scent_type = S["redolent_type"]
+		scent = S["redolent_scent"]
 		if(isnull(scent_type))
-			S["malodorous_type"] >> scent_type
-			S["malodorous_scent"] >> scent
+			scent_type = S["malodorous_type"]
+			scent = S["malodorous_scent"]
 	if(scent_type == "Positive")
 		scent_type = REDOLENT_SMELL_GOOD
 	if(!(scent_type in REDOLENT_SMELLS))
