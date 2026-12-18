@@ -337,7 +337,7 @@
 	owner.vars["[field]_size"] = size
 	owner.vars[field] = link ? ooc_extra_img_markup(link, size) : null
 
-/proc/load_gallery_images(savefile/S, datum/owner, prefix)
+/proc/load_gallery_images(list/S, datum/owner, prefix)
 	var/list/saved = read_gallery_images(S, prefix)
 	var/list/blocked = saved["blocked"]
 	var/list/settled = settle_gallery_rows(saved["rows"], saved["frame"], blocked)
@@ -353,31 +353,31 @@
 	owner.vars["card_backgrounds"] = settled["backgrounds"]
 	owner.vars["art_view_settings"] = settled["view_settings"]
 	var/artwork_defaults
-	S["[prefix]artwork_defaults"] >> artwork_defaults
+	artwork_defaults = S["[prefix]artwork_defaults"]
 	owner.vars["artwork_defaults"] = sanitize_artwork_defaults(artwork_defaults)
 	if(length(blocked) > IMAGE_BLOCKED_MAX)
 		blocked.Cut(1, length(blocked) - IMAGE_BLOCKED_MAX + 1)
 	owner.vars["blocked_links"] = blocked
 	owner.vars["image_backdrop"] = saved["backdrop"]
 
-/proc/read_gallery_images(savefile/S, prefix)
+/proc/read_gallery_images(list/S, prefix)
 	var/value
 	var/list/blocked = list()
-	S["[prefix]blocked_links"] >> value
+	value = S["[prefix]blocked_links"]
 	if(islist(value))
 		for(var/list/entry as anything in value)
 			if(islist(entry) && istext(entry["label"]))
 				add_blocked_link(blocked, entry["label"], entry["url"])
 
 	var/list/rows = list()
-	S["[prefix]headshot_link"] >> value
+	value = S["[prefix]headshot_link"]
 	rows["headshot"] = list("link" = value)
-	S["[prefix]ooc_extra_img_link"] >> value
+	value = S["[prefix]ooc_extra_img_link"]
 	rows["extra"] = list("link" = value)
-	S["[prefix]nsfw_ooc_extra_img_link"] >> value
+	value = S["[prefix]nsfw_ooc_extra_img_link"]
 	rows["nsfw_extra"] = list("link" = value)
 	for(var/art in GALLERY_ART_PREFIXES)
-		S["[prefix][GALLERY_NSFW_PREFIX(art == "nsfw_art")]img_gallery"] >> value
+		value = S["[prefix][GALLERY_NSFW_PREFIX(art == "nsfw_art")]img_gallery"]
 		if(!islist(value))
 			continue
 		var/raw_index = 0
@@ -385,19 +385,19 @@
 			rows["[art]_[++raw_index]"] = list("link" = link, "art" = art)
 	var/list/frame = list()
 	for(var/field in list("headshot_zoom", "headshot_x", "headshot_y", "headshot_framed"))
-		S["[prefix][field]"] >> value
+		value = S["[prefix][field]"]
 		frame += list(value)
 	frame = sanitize_gallery_frame(frame)
-	S["[prefix]gallery_alternates"] >> value
+	value = S["[prefix]gallery_alternates"]
 	attach_gallery_sources(rows, value, blocked)
-	S["[prefix]card_backgrounds"] >> value
+	value = S["[prefix]card_backgrounds"]
 	var/list/backgrounds = islist(value) ? value : list()
 	for(var/image in rows)
 		if(!is_gallery_art_slot(image))
 			continue
 		var/list/row = rows[image]
 		row["background"] = read_card_background(backgrounds, image, row["link"])
-	S["[prefix]art_view_settings"] >> value
+	value = S["[prefix]art_view_settings"]
 	var/list/view_settings = islist(value) ? value : list()
 	for(var/image in rows)
 		if(!is_gallery_art_slot(image))
@@ -406,10 +406,10 @@
 		row["view_settings"] = read_art_view_settings(view_settings, image, row["link"])
 
 	var/extra_size
-	S["[prefix]ooc_extra_img_size"] >> extra_size
+	extra_size = S["[prefix]ooc_extra_img_size"]
 	var/nsfw_extra_size
-	S["[prefix]nsfw_ooc_extra_img_size"] >> nsfw_extra_size
-	S["[prefix]image_backdrop"] >> value
+	nsfw_extra_size = S["[prefix]nsfw_ooc_extra_img_size"]
+	value = S["[prefix]image_backdrop"]
 	return list(
 		"blocked" = blocked,
 		"rows" = rows,
@@ -469,15 +469,15 @@
 	return list("links" = links, "alternates" = alternates, "galleries" = galleries, "frame" = frame, "backgrounds" = backgrounds, "view_settings" = view_settings)
 
 /// Also writes the extra markup, which a build reading the save back still needs
-/proc/save_gallery_images(savefile/S, datum/owner, prefix)
+/proc/save_gallery_images(list/S, datum/owner, prefix)
 	sync_gallery_alternates(owner)
 	for(var/field in gallery_value_fields())
-		WRITE_FILE(S["[prefix][field]"], owner.vars[field])
+		S["[prefix][field]"] = owner.vars[field]
 	// Left out of gallery_value_fields(), since the fingerprint covers markup through its link and sources and materials in slot order
 	var/static/list/save_only_fields = list("ooc_extra_img", "nsfw_ooc_extra_img", "gallery_alternates", "card_backgrounds", "art_view_settings")
 	for(var/field in save_only_fields)
-		WRITE_FILE(S["[prefix][field]"], owner.vars[field])
-	WRITE_FILE(S["[prefix]artwork_defaults"], gallery_artwork_defaults(owner))
+		S["[prefix][field]"] = owner.vars[field]
+	S["[prefix]artwork_defaults"] = gallery_artwork_defaults(owner)
 
 /// The vars saved under their own names and fingerprinted. Returns a static list, which callers must never change
 /proc/gallery_value_fields()

@@ -108,6 +108,7 @@
 #include "point_ambience_speed.dm"
 #include "point_ambience_tile_cache.dm"
 #include "prayer_healing.dm"
+#include "preferences_json.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
 #include "revival_sickness.dm"

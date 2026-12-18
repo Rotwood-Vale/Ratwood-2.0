@@ -503,3 +503,6 @@
 2026-12-17:
   AlucardHellsingChapel:
   - bugfix: ' properly spawns all the clothing options.'
+2026-12-18:
+  Xander3359:
+  - bugfix: fixed stalker falx being invisible

@@ -28,7 +28,7 @@ GLOBAL_LIST_INIT(quirks, init_subtypes_assoc(/datum/quirk))
 /datum/quirk/proc/save_config()
 	return list()
 
-/datum/quirk/proc/load_config(list/data, savefile/S)
+/datum/quirk/proc/load_config(list/data, list/S)
 	return
 
 /proc/apply_quirk(mob/living/carbon/human/recipient, datum/quirk/quirk_type)
