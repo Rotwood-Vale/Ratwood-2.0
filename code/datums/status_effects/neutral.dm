@@ -45,17 +45,18 @@
 	duration = -1
 	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/in_love
-	var/mob/living/date
+	var/datum/weakref/date
 
 /datum/status_effect/in_love/on_creation(mob/living/new_owner, mob/living/love_interest)
 	. = ..()
 	if(.)
-		date = love_interest
+		date = WEAKREF(love_interest)
 	linked_alert.desc = ""
 
 /datum/status_effect/in_love/tick()
-	if(date)
-		new /obj/effect/temp_visual/love_heart/invisible(get_turf(date.loc), owner)
+	var/mob/living/lover = date?.resolve()
+	if(lover)
+		new /obj/effect/temp_visual/love_heart/invisible(get_turf(lover.loc), owner)
 
 
 /datum/status_effect/throat_soothed
