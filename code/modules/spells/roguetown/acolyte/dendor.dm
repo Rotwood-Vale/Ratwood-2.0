@@ -1066,4 +1066,3 @@
 		qdel(seed)
 		return
 	to_chat(H, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))
-
