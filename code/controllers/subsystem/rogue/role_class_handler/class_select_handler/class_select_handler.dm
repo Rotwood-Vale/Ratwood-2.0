@@ -81,7 +81,7 @@
 
 /datum/class_select_handler/Destroy()
 	if(register_id)
-		SSrole_class_handler.remove_class_register_listener(register_id, linked_client.mob)
+		SSrole_class_handler.remove_class_register_listener(register_id, linked_client?.mob)
 	ForceCloseMenus() // force menus closed
 	// Cleanup anything holding references, aka these lists holding refs to class datums and the other two
 	linked_client = null
