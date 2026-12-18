@@ -27,7 +27,6 @@
 	var/list/unbinding_chants = list()
 	/// The choice spell that was actually picked during attunement. Set by grant_choice_spell().
 	var/chosen_spell
-<<<<<<< HEAD
 	var/novice = FALSE
 	var/list/incompatible_aspects = list()
 	var/list/passive_effects = list()
