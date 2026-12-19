@@ -245,6 +245,14 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 	spookysounds = SPOOKY_CAVE
 	spookynight = SPOOKY_GEN
 
+/area/rogue/under/frontier
+	name = "Frontier"
+	icon_state = "bogpost"
+	first_time_text = "No gods or kings. Only man"
+	droning_sound = "sound/music/area/The-Hamlet.ogg"
+	deathsight_message = "a lawless settlement on the edge of the swamp"
+	warden_area = FALSE
+
 /area/rogue/under/cave/dungeon1
 	name = "smalldungeon1"
 	icon_state = "spider"
