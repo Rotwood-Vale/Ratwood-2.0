@@ -276,6 +276,7 @@
 	desc = "This rough needle can be used to sew cloth and wounds."
 	stringamt = 5
 	maxstring = 5
+	metalizer_result = /obj/item/needle
 	anvilrepair = null
 
 /obj/item/needle/pestra

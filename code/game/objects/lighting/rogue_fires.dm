@@ -25,6 +25,7 @@
 	can_damage = TRUE
 	flags_1 = NONE
 	heat_level = 4
+	metalizer_result = /obj/machinery/light/rogue/lanternpost
 	point_ambience_category = /datum/point_ambience_category/fire
 	/// Slightly quieter than the category's full-sized fire
 	point_ambience_volume_scale = 0.9

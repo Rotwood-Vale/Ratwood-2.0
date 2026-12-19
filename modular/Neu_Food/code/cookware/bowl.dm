@@ -12,6 +12,7 @@
 	possible_transfer_amounts = list(7)
 	dropshrink = 1
 	w_class = WEIGHT_CLASS_NORMAL
+	metalizer_result = /obj/item/reagent_containers/glass/bowl/iron
 	volume = 30
 	obj_flags = CAN_BE_HIT
 	sellprice = 1

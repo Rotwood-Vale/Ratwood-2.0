@@ -561,6 +561,7 @@
 	anvilrepair = /datum/skill/craft/carpentry //Wood swords get this, too.
 	resistance_flags = FLAMMABLE //...It's made of wood.
 	picklvl = 0.7
+	metalizer_result = /obj/item/rogueweapon/huntingknife/idagger
 
 /obj/item/rogueweapon/huntingknife/idagger/steel
 	name = "steel dagger"

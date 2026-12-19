@@ -11,6 +11,7 @@
 	max_integrity = 40
 	wbalance = WBALANCE_SWIFT
 	thrown_bclass = BCLASS_STAB
+	metalizer_result = /obj/item/kitchen/fork/iron
 	possible_item_intents = list(/datum/intent/use, /datum/intent/dagger/thrust/fork)
 	swingsound = list('sound/combat/wooshes/bladed/wooshsmall (1).ogg','sound/combat/wooshes/bladed/wooshsmall (2).ogg','sound/combat/wooshes/bladed/wooshsmall (3).ogg')
 

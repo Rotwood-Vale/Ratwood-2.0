@@ -10,6 +10,7 @@
 	experimental_inhand = FALSE
 	grid_width = 64
 	grid_height = 32
+	metalizer_result = /obj/item/cooking/platter/pewter
 	obj_flags = UNIQUE_RENAME
 
 
