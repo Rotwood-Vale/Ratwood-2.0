@@ -2882,30 +2882,18 @@
 /obj/item/clothing/cloak/elven/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a style.", "Elven styles") as anything in elven_colors
-		picked = TRUE
-		switch(choice)
-			if("Blue Cloak")
-				detail_tag = "_blue"
-			if("Red Cloak")
-				detail_tag = "_red"
-			if("Blue Furcloak")
-				detail_tag = "_blue_alt"
-			if("Red Furcloak")
-				detail_tag = "_red_alt"
-			if("Blue Short Cloak")
-				detail_tag = "_blue"
-			if("Red Short Cloak")
-				detail_tag = "_red"
-			if("Blue Short Furcloak")
-				detail_tag = "_blue_alt"
-			if("Red Short Furcloak")
-				detail_tag = "_red_alt"
-		update_icon()
-		if(loc == user && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_cloak()
-			update_icon()
+		var/list/variant_tags = list(
+			"Blue Cloak" = "_blue",
+			"Red Cloak" = "_red",
+			"Blue Furcloak" = "_blue_alt",
+			"Red Furcloak" = "_red_alt",
+			"Blue Short Cloak" = "_blue",
+			"Red Short Cloak" = "_red",
+			"Blue Short Furcloak" = "_blue_alt",
+			"Red Short Furcloak" = "_red_alt"
+		)
+		if(choose_colorable_detail_variant(user, variant_tags, "Choose a style.", "Elven styles"))
+			picked = TRUE
 
 /obj/item/clothing/cloak/elven/update_icon()
 	cut_overlays()
@@ -2933,14 +2921,8 @@
 /obj/item/clothing/cloak/scarf/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
-		picked = TRUE
-		detail_tag = "_[choice]"
-		update_icon()
-		if(loc == user && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_cloak()
-			update_icon()
+		if(choose_colorable_detail_variant(user, elven_colors, "Choose a color.", "Elven colors"))
+			picked = TRUE
 
 /obj/item/clothing/cloak/scarf/update_icon()
 	cut_overlays()

@@ -21,6 +21,7 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	chunkcolor = "#978151"
 	material_category = ARMOR_MAT_LEATHER
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
@@ -84,14 +85,25 @@
 	var/shifted = FALSE
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/attack_right(mob/user)
-	if(!shiftable || !user)
+	if(!user)
 		return
+	if(!shiftable)
+		return ..()
+	if(length(colorable_color_slots) && !colorable_colors_picked)
+		var/color_action = input(user, "Choose an action.", name) as null|anything in list("Choose colors", "Change style")
+		if(color_action == "Choose colors")
+			choose_colorable_colors(user)
+			return
+		if(color_action != "Change style")
+			return
+
+	var/preserved_color = color
 
 	if(shifted)
 		if(alert("Would you like to wear your gambeson normally? -Restores greyscaling, new style.",, "Yes", "No") != "Yes")
 			return
 		icon_state = "gambesonp"
-		color = "#976E6B"
+		color = colorable_colors_picked ? preserved_color : "#976E6B"
 		update_icon()
 		shifted = FALSE
 		if(ishuman(user))
@@ -103,7 +115,7 @@
 	if(alert("Would you like to wear your gambeson traditionally? -Removes Greyscaling, old style.",, "Yes", "No") != "Yes")
 		return
 	icon_state = "gambesonpold"
-	color = null
+	color = colorable_colors_picked ? preserved_color : null
 	update_icon()
 	shifted = TRUE
 	if(ishuman(user))
@@ -125,6 +137,7 @@
 	detail_color = "#e2ab32"
 	max_integrity = 250 //Same as grenzelshirt
 	shiftable = FALSE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/update_icon()
 	cut_overlays()
@@ -187,21 +200,7 @@
 	detail_tag = "_detail"
 	shiftable = FALSE
 	dropshrink = 0.9
-	var/picked = FALSE
-
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Otavan colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
-			H.update_icon()
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan/Initialize(mapload)
 	. = ..()
@@ -232,7 +231,7 @@
 	altdetail_tag = "_detailalt"
 	resistance_flags = FIRE_PROOF
 	var/shiftable = FALSE
-	var/picked = FALSE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color", "Tertiary" = "altdetail_color")
 	armor = ARMOR_PADDED
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 35
 	sellprice = 25
@@ -252,20 +251,6 @@
 	name = "shepherd's shirt"
 	desc = "A strong loosely worn quilted shirt that places little weight on the arms."
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER - 35
-
-/obj/item/clothing/suit/roguetown/shirt/freifechter/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Fencing colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
-			H.update_icon()
 
 /obj/item/clothing/suit/roguetown/shirt/freifechter/Initialize(mapload)
 	. = ..()
@@ -294,6 +279,7 @@
 	color = "#ffffff"
 	boobed = TRUE
 	shiftable = FALSE
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/hatanga
 	name = "beast-hide coat"
@@ -302,6 +288,7 @@
 	color = "#ffffff"
 	boobed = TRUE
 	shiftable = FALSE
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/grenzelhoft
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -319,20 +306,7 @@
 	color = "#1d1d22"
 	detail_color = "#FFFFFF"
 	shiftable = FALSE
-	var/picked = FALSE
-
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/grenzelhoft/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Grenzelhoft colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/grenzelhoft/update_icon()
 	cut_overlays()
@@ -412,6 +386,7 @@
 	detail_tag = "_detail"
 	detail_color = "#404040"
 	shiftable = FALSE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/arbiter/Initialize(mapload)
 	. = ..()
@@ -438,3 +413,4 @@
 	color = "#b49679"
 	cold_protection = CHEST | GROIN
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color")

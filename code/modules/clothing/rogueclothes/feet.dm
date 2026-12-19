@@ -80,7 +80,7 @@
 
 /obj/item/clothing/shoes/roguetown/boots/attack_right(mob/user)
 	if(isnull(holdingknife))
-		return
+		return ..()
 	user.visible_message(span_warning("[user] is drawing something from [src]!"), span_warning("I begin drawing a knife from [src]!"))
 	if(!do_after(user, 2 SECONDS))
 		return
@@ -549,21 +549,7 @@
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#FFFFFF"
-	var/picked = FALSE
-
-/obj/item/clothing/shoes/roguetown/boots/leather/reinforced/kazengun/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Uniform colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_armor()
-			H.update_icon()
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/kazengun/update_icon()
 	cut_overlays()

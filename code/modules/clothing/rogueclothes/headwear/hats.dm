@@ -383,6 +383,7 @@
 	detail_tag = "_detail"
 	detail_color = COLOR_SILVER
 	nudist_approved = TRUE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/duelisthat
 	name = "duelist's hat"
@@ -391,6 +392,7 @@
 	detail_tag = "_detail"
 	detail_color = COLOR_SILVER
 	nudist_approved = TRUE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/wizhat
 	name = "wizard hat"
@@ -476,6 +478,7 @@
 	nudist_approved = TRUE
 	color = CLOTHING_BLACK
 	detail_color = CLOTHING_BROWN
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/witchhat/old
 	name = "decrepit witch hat"
@@ -560,6 +563,7 @@
 	blocksound = SOFTHIT
 	max_integrity = 100
 	nudist_approved = TRUE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 	adjust_states = /datum/clothing_adjust_state/veil_lifted
 	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
@@ -606,6 +610,7 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()
@@ -636,6 +641,7 @@
 	color = "#262927"
 	detail_color = "#FFFFFF"
 	altdetail_color = "#9c2525"
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color", "AltDetail" = "altdetail_color")
 
 /obj/item/clothing/head/roguetown/antlers
 	name = "old antlers"
@@ -707,6 +713,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/onmob/courtphys.dmi'
 	salvage_result = /obj/item/natural/silk
 	sewrepair = TRUE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/courtphysician/Initialize(mapload)
 	. = ..()
@@ -728,6 +735,7 @@
 	item_state = "dochat2"
 	detail_tag = "_detail"
 	detail_color = CLOTHING_RED
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/courtphysician/female/Initialize(mapload)
 	. = ..()
@@ -761,6 +769,7 @@
 	detail_color = CLOTHING_WHITE
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/duelhat/etrhat
 	name = "wanderer's hat"
@@ -867,6 +876,7 @@
 	sewrepair = TRUE
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/maidhead
 	name = "maid headdress"
@@ -1078,6 +1088,7 @@
 	detail_color = CLOTHING_WHITE
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/head/roguetown/headband/fur
 	name = "fur headband"
