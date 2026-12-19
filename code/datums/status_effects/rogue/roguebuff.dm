@@ -2893,7 +2893,7 @@
 /datum/status_effect/buff/bogfury
 	id = "bog fury"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/bogfury
-	effectedstats = list(STATKEY_STR = 2, STATKEY_PER = 2, STATKEY_INT = 2, STATKEY_CON = 2, STATKEY_WIL = 2, STATKEY_SPD = 2, STATKEY_LCK = 2)
+	effectedstats = list(STATKEY_STR = 3, STATKEY_PER = 3, STATKEY_INT = 3, STATKEY_CON = 3, STATKEY_WIL = 3, STATKEY_LCK = 3)
 	duration = 1 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/bogfury

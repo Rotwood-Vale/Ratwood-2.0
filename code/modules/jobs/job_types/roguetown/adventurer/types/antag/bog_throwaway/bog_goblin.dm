@@ -98,11 +98,11 @@
 		var/datum/antagonist/new_antag = new /datum/antagonist/bog_goblin()
 		H.mind.add_antag_datum(new_antag)
 
-	H.STASTR = 5
-	H.STASPD = 10
-	H.STACON = 5
-	H.STAWIL = 10
-	H.STAPER = 10
+	H.STASTR = 6
+	H.STASPD = 13
+	H.STACON = 3
+	H.STAWIL = 7
+	H.STAPER = 7
 	H.STAINT = 3
 	H.STALUC = 8
 

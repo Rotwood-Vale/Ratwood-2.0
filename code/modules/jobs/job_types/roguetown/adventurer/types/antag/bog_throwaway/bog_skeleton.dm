@@ -41,10 +41,10 @@
 		var/datum/antagonist/new_antag = new /datum/antagonist/bog_skeleton()
 		H.mind.add_antag_datum(new_antag)
 
-	H.STASTR = 10
+	H.STASTR = 7
 	H.STASPD = 8
-	H.STACON = 5
-	H.STAWIL = 10
+	H.STACON = 3
+	H.STAWIL = 7
 	H.STAPER = 3
 	H.STAINT = 3
 	H.STALUC = 10
