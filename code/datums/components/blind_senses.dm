@@ -226,6 +226,14 @@
 		return
 	if(!prob(going_up ? BLIND_SENSES_STAIRS_UP_CHANCE : BLIND_SENSES_STAIRS_DOWN_CHANCE))
 		return
+	// Damage and knockdown can lead to emotes and other procs that sleep, which a signal handler must not do.
+	INVOKE_ASYNC(src, PROC_REF(stumble_on_stairs), going_up)
+
+/// Trips our mob on the stairs: a caught foot going up, a fall going down.
+/datum/component/blind_senses/proc/stumble_on_stairs(going_up)
+	var/mob/living/owner = parent
+	if(QDELETED(owner))
+		return
 	if(going_up)
 		owner.visible_message(span_warning("[owner] catches [owner.p_their()] foot on a step."), \
 			span_warning("I catch my foot on a step I did not expect."))
