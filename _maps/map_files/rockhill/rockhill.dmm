@@ -58681,11 +58681,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/town/basement/tavern)
 "lfd" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/obj/effect/decal/remains/wolf,
+/obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/frontier)
 "lfg" = (
@@ -84509,6 +84505,7 @@
 	dir = 1;
 	icon_state = "borderfall"
 	},
+/obj/structure/fluff/statue/tdummy,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/frontier)
 "qcq" = (
@@ -101822,10 +101819,6 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/church)
-"tvZ" = (
-/obj/structure/flora/roguegrass/bush,
-/turf/open/floor/rogue/dirt,
-/area/rogue/under/frontier)
 "twd" = (
 /obj/structure/bars/passage/shutter{
 	redstone_id = "warehouse_inn02"
@@ -419784,11 +419777,11 @@ kKp
 kKp
 nvC
 vta
-nyC
 vta
 qRY
 tOX
 tOX
+qWV
 qWV
 qWV
 qWV
@@ -420216,12 +420209,12 @@ kKp
 kKp
 nvC
 wLf
-gJE
 wLf
 fGT
 sIG
 usT
 wIX
+bHZ
 bHZ
 qWV
 qWV
@@ -420648,12 +420641,12 @@ kKp
 kKp
 nvC
 wLf
-bUQ
 wLf
 tjX
 gjk
 nwh
 qcd
+kjK
 kjK
 vta
 gEu
@@ -421080,12 +421073,12 @@ kKp
 kKp
 nvC
 vta
-nyC
 vta
 fcY
 sIG
 vKo
 rRY
+qWV
 qWV
 gEu
 ujn
@@ -421512,12 +421505,12 @@ kKp
 kKp
 nvC
 wLf
-gJE
 wLf
 tjX
 rcU
 nwh
-lfd
+qcd
+rRY
 rRY
 gEu
 sfL
@@ -421944,12 +421937,12 @@ kKp
 kKp
 kKp
 wLf
-bUQ
 wLf
 vYg
 gjk
 nwh
 xLn
+dqc
 dqc
 gEu
 eFz
@@ -422376,12 +422369,12 @@ kKp
 kKp
 kKp
 vta
-nyC
 vta
 asp
 goj
 lxf
 bDQ
+dqc
 dqc
 gEu
 bro
@@ -424554,10 +424547,10 @@ dqc
 dqc
 viu
 viu
-viu
+lfd
+kjK
 bHZ
-bHZ
-uPs
+kjK
 ozK
 nCy
 bpD
@@ -425841,17 +425834,17 @@ wOK
 bXc
 qoD
 qWV
+kjK
+kjK
 dqc
-dqc
-dqc
-dqc
-dqc
+kjK
+kjK
 rRY
 bHZ
 bHZ
-bHZ
-bHZ
-bHZ
+kjK
+kjK
+kjK
 bHZ
 uPs
 kSp
@@ -426273,11 +426266,11 @@ xQD
 nrJ
 gdE
 qWV
+kjK
 dqc
 dqc
 dqc
-dqc
-dqc
+kjK
 rlS
 vta
 uYJ
@@ -428001,11 +427994,11 @@ sIG
 vKo
 qBb
 qWV
-uPs
+kjK
 dqc
 dqc
 dqc
-uPs
+kjK
 uPs
 wLf
 fbu
@@ -428433,8 +428426,8 @@ ebC
 nrJ
 sme
 uPs
-uPs
-uPs
+kjK
+kjK
 dqc
 uPs
 uPs
@@ -428867,8 +428860,8 @@ rRY
 rRY
 rRY
 rRY
-uPs
-uPs
+kjK
+kjK
 rRY
 rRY
 vta
@@ -429297,7 +429290,7 @@ rRY
 myp
 rRY
 rRY
-tvZ
+qDB
 uPs
 dqc
 tNv
