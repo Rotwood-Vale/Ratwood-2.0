@@ -77,6 +77,8 @@
  */
 /mob/living/carbon/human/get_touch_description(mob/living/toucher)
 	var/zone = toucher.zone_selected
+	if(!get_bodypart(check_zone(zone)))
+		return "I reach for [p_their()] [parse_zone(zone)], but there is nothing there."
 	var/list/details = list()
 	var/body_flag
 	var/bare_text

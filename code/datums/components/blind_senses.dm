@@ -6,6 +6,10 @@
 #define BLIND_SENSES_EDGE_BLUR 6
 /// Extra tiles of vision while another person leads us by the arm or hand.
 #define BLIND_SENSES_LED_BONUS 1
+/// The source of the traits this component grants.
+#define BLIND_SENSES_TRAIT "blind_senses"
+/// How much of the dark still shows inside the oval. Shapes stay clear at night, but night still looks like night.
+#define BLIND_SENSES_LIGHTING_ALPHA LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 /// How long an echo outline stays on screen.
 #define BLIND_SENSES_ECHO_TIME (2.5 SECONDS)
 /// How long an echo takes to fade in.
@@ -38,6 +42,10 @@
 #define BLIND_SENSES_YELL_VOLUME 90
 /// How far speech carries, for working out how loud it is when it reaches us.
 #define BLIND_SENSES_SPEECH_RANGE 7
+/// How many lines a blind mob must hear someone speak before they know their voice.
+#define BLIND_SENSES_LINES_TO_LEARN_VOICE 10
+/// How close someone must be for their speech to count as talking to, not overheard.
+#define BLIND_SENSES_CONVERSATION_RANGE 4
 /// Positions in the hearing args list from /atom/movable/proc/Hear().
 #define BLIND_SENSES_HEARING_RADIO_FREQ 5
 #define BLIND_SENSES_HEARING_SPANS 6
@@ -55,6 +63,9 @@
  * Sounds and speech leave a faint, blurry silhouette of whatever made them. Louder sounds show
  * more of what surrounds them, quiet ones nothing, and the silent stay unseen. Footsteps on
  * stone, wood and tile ring off the walls around the walker.
+ * Strangers are heard as their voice type alone, and sensed within the oval by build and bearing, as if hooded. People we know at the start of the round, or have
+ * since come to know by talking with them or feeling their face, are named when they speak.
+ * The oval is a sense of space, not sight: light and darkness barely matter in it, and flashes do nothing.
  */
 /datum/component/blind_senses
 	/// The darkness overlay shown to our mob.
@@ -75,6 +86,8 @@
 	var/list/active_echoes = list()
 	/// Stops touching from being spammed.
 	COOLDOWN_DECLARE(touch_cooldown)
+	/// Lines heard from each stranger, keyed by real name, counting toward learning their voice.
+	var/list/voice_familiarity = list()
 
 /datum/component/blind_senses/Initialize()
 	if(!isliving(parent))
@@ -87,6 +100,9 @@
 	RegisterSignal(owner, COMSIG_MOB_PRE_EXAMINATE, PROC_REF(on_pre_examinate))
 	RegisterSignal(owner, COMSIG_MOB_HEARD_SOUND, PROC_REF(on_heard_sound))
 	RegisterSignal(owner, COMSIG_MOVABLE_HEAR, PROC_REF(on_hear_speech))
+	RegisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
+	ADD_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
+	owner.update_sight()
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
 	update_vision(owner.dir)
 	// Grabs send no signal to both sides when they start or end, so leading is checked on a slow tick.
@@ -95,16 +111,26 @@
 /datum/component/blind_senses/UnregisterFromParent()
 	var/mob/living/owner = parent
 	STOP_PROCESSING(SSprocessing, src)
-	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE, COMSIG_MOB_HEARD_SOUND, COMSIG_MOVABLE_HEAR))
+	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE, COMSIG_MOB_HEARD_SOUND, COMSIG_MOVABLE_HEAR, COMSIG_MOB_UPDATE_SIGHT))
+	REMOVE_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
+	owner.update_sight()
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
-	owner.client?.images -= active_echoes
-	active_echoes.Cut()
+	clear_all_echoes()
 
 /datum/component/blind_senses/Destroy(force, silent)
 	// UnregisterFromParent() is skipped when our parent is deleted, so processing is stopped here as well.
 	STOP_PROCESSING(SSprocessing, src)
+	clear_all_echoes()
 	return ..()
+
+/// Clears every echo still showing from every client, since the timers that would have faded them die with us.
+/datum/component/blind_senses/proc/clear_all_echoes()
+	if(!length(active_echoes))
+		return
+	for(var/client/viewer_client in GLOB.clients)
+		viewer_client.images -= active_echoes
+	active_echoes.Cut()
 
 /datum/component/blind_senses/process()
 	if(QDELETED(parent))
@@ -150,6 +176,13 @@
 	else
 		to_chat(owner, span_notice("I am on my own again."))
 
+/// Lets us make out shapes in the dark. Everything outside the oval is black anyway, so this only reaches inside it.
+/datum/component/blind_senses/proc/on_update_sight(datum/source)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	owner.lighting_alpha = min(owner.lighting_alpha, BLIND_SENSES_LIGHTING_ALPHA)
+	owner.see_in_dark = max(owner.see_in_dark, 8)
+
 /// Turns the visible oval to match the way our mob now faces.
 /datum/component/blind_senses/proc/on_dir_change(datum/source, old_dir, new_dir)
 	SIGNAL_HANDLER
@@ -160,6 +193,22 @@
 	if(QDELETED(darkness))
 		return
 	darkness.set_shape(forward_range + range_bonus, side_range + range_bonus, facing)
+
+/// Returns TRUE if the turf lies inside the oval we can make out, the same shape the darkness overlay cuts.
+/datum/component/blind_senses/proc/can_see_turf(turf/target_turf)
+	var/mob/living/owner = parent
+	var/turf/owner_turf = get_turf(owner)
+	if(!target_turf || !owner_turf || target_turf.z != owner_turf.z)
+		return FALSE
+	var/x_offset = target_turf.x - owner_turf.x
+	var/y_offset = target_turf.y - owner_turf.y
+	var/facing_sideways = owner.dir & (EAST|WEST)
+	var/along_offset = facing_sideways ? x_offset : y_offset
+	var/across_offset = facing_sideways ? y_offset : x_offset
+	// The extra half tile matches the overlay, which keeps the outermost tiles inside the oval.
+	var/forward_reach = forward_range + range_bonus + 0.5
+	var/side_reach = side_range + range_bonus + 0.5
+	return ((along_offset / forward_reach) ** 2 + (across_offset / side_reach) ** 2) <= 1
 
 /// Returns TRUE if our mob holds a staff or anything else it can feel its way with.
 /datum/component/blind_senses/proc/holds_walking_stick()
@@ -188,11 +237,14 @@
 	owner.Knockdown(2 SECONDS)
 	owner.apply_damage(5, BRUTE, pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
 
-/// Replaces examining with touch. Our own body and whatever we carry are known by heart and examine as normal.
+/**
+ * Replaces examining with touch. Our own body and whatever we carry are known by heart and examine as normal,
+ * and so do HUD elements like alerts, which have no place in the world to touch.
+ */
 /datum/component/blind_senses/proc/on_pre_examinate(datum/source, atom/target)
 	SIGNAL_HANDLER
 	var/mob/living/owner = parent
-	if(owner.stat != CONSCIOUS || target == owner || is_carried(target))
+	if(owner.stat != CONSCIOUS || target == owner || !get_turf(target) || is_carried(target))
 		return NONE
 	if(!owner.Adjacent(target))
 		to_chat(owner, span_warning("I cannot make that out from here. I would have to touch it."))
@@ -213,12 +265,22 @@
 /datum/component/blind_senses/proc/touch(atom/target)
 	var/mob/living/owner = parent
 	var/description = target.get_touch_description(owner)
+	var/mob/living/carbon/human/face_owner
+	if(ishuman(target) && check_zone(owner.zone_selected) == BODY_ZONE_HEAD)
+		var/mob/living/carbon/human/touched_human = target
+		if(!touched_human.wear_mask && !(touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
+			face_owner = touched_human
+	// A face we already know is recognised by touch.
+	if(face_owner && knows_person(face_owner))
+		description += " It is [face_owner.real_name]."
 	if(isliving(target))
 		owner.visible_message(span_notice("[owner] feels [target]'s [parse_zone(owner.zone_selected)]."), span_notice(description))
 	else
 		owner.visible_message(span_notice("[owner] runs [owner.p_their()] hands over [target]."), span_notice(description))
 	// The outline helps with things the field of vision would otherwise hide, like something behind us.
 	show_echoes(list(build_blind_echo(target)))
+	if(face_owner && owner.mind && !knows_person(face_owner))
+		learn_person(face_owner, "I commit the shape of [face_owner.real_name]'s face to memory.")
 
 /// A sound reached us: work out how loud it was here and picture whatever made it.
 /datum/component/blind_senses/proc/on_heard_sound(datum/source, atom/sound_source, turf/sound_turf, volume, max_distance, muffled)
@@ -251,6 +313,72 @@
 		volume = BLIND_SENSES_YELL_VOLUME
 	var/loudness = volume * max(0, 1 - get_dist(owner, speaker_turf) / BLIND_SENSES_SPEECH_RANGE)
 	sense_noise(speaker, speaker_turf, loudness)
+	if(ishuman(speaker))
+		listen_to_voice(speaker)
+
+/// Returns TRUE if we know who this person is.
+/datum/component/blind_senses/proc/knows_person(mob/living/carbon/human/person)
+	var/mob/living/owner = parent
+	return !!(owner.mind && owner.mind.known_people[person.real_name])
+
+/// Returns TRUE if we can put a name to this person's voice. A disguised voice fools us like anyone else.
+/datum/component/blind_senses/proc/recognizes_voice(mob/living/carbon/human/speaker)
+	if(speaker.GetSpecialVoice())
+		return FALSE
+	return knows_person(speaker)
+
+/**
+ * Swaps a stranger's name in a heard message, such as an audible emote, for their voice type.
+ *
+ * Only people whose voice we know keep their name, the same as in speech.
+ */
+/datum/component/blind_senses/proc/hide_stranger_name(message, atom/source)
+	if(!ishuman(source) || source == parent || !message)
+		return message
+	var/mob/living/carbon/human/stranger = source
+	if(recognizes_voice(stranger))
+		return message
+	return replacetextEx(message, "[stranger]", stranger.get_alt_name(TRUE))
+
+/**
+ * Returns the name a stranger shows as within our oval: their build and bearing, as with someone hooded.
+ *
+ * Returns null for anyone we know, who keeps their usual name.
+ */
+/datum/component/blind_senses/proc/get_stranger_look(atom/source)
+	if(!ishuman(source) || source == parent)
+		return null
+	var/mob/living/carbon/human/stranger = source
+	if(knows_person(stranger))
+		return null
+	return stranger.get_descriptor_name()
+
+/// Swaps a stranger's name in a message we sense within our oval, such as a visible emote, for their build and bearing.
+/datum/component/blind_senses/proc/hide_stranger_look(message, atom/source)
+	var/stranger_look = get_stranger_look(source)
+	if(!stranger_look || !message)
+		return message
+	return replacetextEx(message, "[source]", stranger_look)
+
+/// Hearing a stranger speak up close counts toward learning their voice.
+/datum/component/blind_senses/proc/listen_to_voice(mob/living/carbon/human/speaker)
+	var/mob/living/owner = parent
+	if(!owner.mind || speaker.GetSpecialVoice() || knows_person(speaker))
+		return
+	if(get_dist(owner, speaker) > BLIND_SENSES_CONVERSATION_RANGE)
+		return
+	var/lines_heard = (voice_familiarity[speaker.real_name] || 0) + 1
+	if(lines_heard < BLIND_SENSES_LINES_TO_LEARN_VOICE)
+		voice_familiarity[speaker.real_name] = lines_heard
+		return
+	learn_person(speaker, "I know [speaker.real_name]'s voice well enough now.")
+
+/// Adds the person to those we know, so we can name them by voice from now on.
+/datum/component/blind_senses/proc/learn_person(mob/living/carbon/human/person, message)
+	var/mob/living/owner = parent
+	voice_familiarity -= person.real_name
+	owner.mind.i_know_person(person)
+	to_chat(owner, span_notice(message))
 
 /**
  * Pictures a noise of the given loudness, as it reached us.
@@ -321,14 +449,16 @@
 	var/mob/living/owner = parent
 	if(!owner.client || owner.stat != CONSCIOUS || !length(echoes))
 		return
+	if(length(active_echoes) >= BLIND_SENSES_MAX_ECHOES)
+		return
 	owner.client.images |= echoes
 	active_echoes |= echoes
-	addtimer(CALLBACK(src, PROC_REF(clear_echoes), echoes), BLIND_SENSES_ECHO_TIME)
+	// The client is passed along, so the echoes still come off it if we ghost or swap bodies before they fade.
+	addtimer(CALLBACK(src, PROC_REF(clear_echoes), echoes, owner.client), BLIND_SENSES_ECHO_TIME)
 
-/// Takes faded echo outlines off our client.
-/datum/component/blind_senses/proc/clear_echoes(list/echoes)
-	var/mob/living/owner = parent
-	owner?.client?.images -= echoes
+/// Takes faded echo outlines off the client they were shown to.
+/datum/component/blind_senses/proc/clear_echoes(list/echoes, client/viewer_client)
+	viewer_client?.images -= echoes
 	active_echoes -= echoes
 
 /**
@@ -454,6 +584,8 @@
 #undef BLIND_SENSES_DARKNESS_MARGIN
 #undef BLIND_SENSES_EDGE_BLUR
 #undef BLIND_SENSES_LED_BONUS
+#undef BLIND_SENSES_TRAIT
+#undef BLIND_SENSES_LIGHTING_ALPHA
 #undef BLIND_SENSES_ECHO_TIME
 #undef BLIND_SENSES_ECHO_FADE_IN
 #undef BLIND_SENSES_ECHO_LAYER
@@ -471,6 +603,8 @@
 #undef BLIND_SENSES_SPEECH_VOLUME
 #undef BLIND_SENSES_YELL_VOLUME
 #undef BLIND_SENSES_SPEECH_RANGE
+#undef BLIND_SENSES_LINES_TO_LEARN_VOICE
+#undef BLIND_SENSES_CONVERSATION_RANGE
 #undef BLIND_SENSES_HEARING_RADIO_FREQ
 #undef BLIND_SENSES_HEARING_SPANS
 #undef BLIND_SENSES_HEARING_MESSAGE_MODE

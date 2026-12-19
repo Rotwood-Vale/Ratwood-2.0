@@ -154,6 +154,12 @@ GLOBAL_LIST_INIT(freqtospan, list(
 					namepart = "Unknown"
 			spanpart1 = "<span class='smallyell'>"
 
+	// The blind put a name to a voice only if they know whose it is.
+	var/datum/component/blind_senses/listener_senses = GetComponent(/datum/component/blind_senses)
+	if(listener_senses && !radio_freq && ishuman(speaker) && speaker != src && !listener_senses.recognizes_voice(speaker))
+		var/mob/living/carbon/human/stranger = speaker
+		namepart = stranger.get_alt_name(TRUE)
+
 	var/languageicon = ""
 	if(message_language && show_language_icon())
 		var/datum/language/D = GLOB.language_datum_instances[message_language]

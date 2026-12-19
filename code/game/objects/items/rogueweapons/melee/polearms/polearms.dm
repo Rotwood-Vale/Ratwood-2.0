@@ -294,15 +294,13 @@
 #define STAFF_TAP_DROP 2
 
 // Lets the blind feel things out of arm's reach by poking them with a staff, outside of combat mode.
+// Anything within arm's reach is used as normal, so the staff can still be set on tables or put away.
 /obj/item/rogueweapon/woodstaff/pre_attack(atom/target, mob/living/user, params)
 	var/datum/component/blind_senses/senses = user.GetComponent(/datum/component/blind_senses)
-	if(!(senses || HAS_TRAIT(user, TRAIT_BLIND)) || user.cmode)
+	if(!(senses || HAS_TRAIT(user, TRAIT_BLIND)) || user.cmode || user.Adjacent(target))
 		return ..()
 	user.changeNext_move(CLICK_CD_MELEE)
 	var/description = target.get_touch_description(user)
-	if(target == user)
-		to_chat(user, span_notice(description))
-		return TRUE
 	user.visible_message(span_notice("[user] pokes [target] with [user.p_their()] [name]."), span_notice(description))
 	senses?.show_echoes(list(build_blind_echo(target)))
 	return TRUE
