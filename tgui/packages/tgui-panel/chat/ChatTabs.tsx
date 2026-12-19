@@ -4,21 +4,20 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
+import { useAtomValue } from 'jotai';
 import { Box, Button, Stack, Tabs } from 'tgui-core/components';
 
 import { openChatSettings } from '../settings/actions';
 import { addChatPage, changeChatPage } from './actions';
-import { selectChatPages, selectCurrentChatPage } from './selectors';
+import { chatPagesAtom, currentPageAtom } from './atoms';
 
 function UnreadCountWidget({ value }: { value: number }) {
   return <Box className="UnreadCount">{Math.min(value, 99)}</Box>;
 }
 
 export function ChatTabs(props) {
-  const pages = useSelector(selectChatPages);
-  const currentPage = useSelector(selectCurrentChatPage);
-  const dispatch = useDispatch();
+  const pages = useAtomValue(chatPagesAtom);
+  const currentPage = useAtomValue(currentPageAtom);
 
   return (
     <Stack align="center">
@@ -28,13 +27,7 @@ export function ChatTabs(props) {
             <Tabs.Tab
               key={page.id}
               selected={page === currentPage}
-              onClick={() =>
-                dispatch(
-                  changeChatPage({
-                    pageId: page.id,
-                  }),
-                )
-              }
+              onClick={() => changeChatPage(page.id)}
             >
               {page.name}
               {!page.hideUnreadCount && page.unreadCount > 0 && (
@@ -49,8 +42,8 @@ export function ChatTabs(props) {
           color="transparent"
           icon="plus"
           onClick={() => {
-            dispatch(addChatPage());
-            dispatch(openChatSettings());
+            addChatPage();
+            openChatSettings();
           }}
         />
       </Stack.Item>
