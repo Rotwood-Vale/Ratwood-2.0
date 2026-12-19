@@ -112,12 +112,16 @@
 
 /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey
 	name = "harness corset"
-	desc = "A tight-fitting leather bodice reinforced for protection."
+	desc = "A tight-fitting reinforced leather bodice. Clearly not intended for practical wear..."
 	icon_state = "hcorset"
 	item_state = "hcorset"
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	boobed = TRUE
 	flags_inv = 0
+	equip_delay_self = 5 SECONDS
+	unequip_delay_self = 5 SECONDS
+	equip_delay_other = 2 SECONDS
+	strip_delay = 2 SECONDS
 
 //Gronn
 /obj/item/clothing/suit/roguetown/armor/kurche
