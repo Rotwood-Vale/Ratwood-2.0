@@ -261,8 +261,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	/// The amount of salvage we get out of salvaging with scissors
 	var/salvage_amount = 0 //This will be more accurate when sewing recipes get sorted
 
-	/// Temporary snowflake var to be used in the rare cases clothing doesn't require fibers to sew, to avoid material duping
-	var/fiber_salvage = FALSE
+	/// Additional output when salvaging.
+	var/obj/item/additional_salvage_result = null
+	var/additional_salvage_amount = 0
+
+	/// Number of fibers salvaged when snipping.
+	var/fiber_salvage = 0
 
 	/// Number of torn sleves, important for salvaging calculations and examine text
 	var/torn_sleeve_number = 0
@@ -2013,11 +2017,14 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(!do_after(user, 70 - time_skill * 10, target = user))
 		return TRUE
 	var/turf/T = get_turf(src)
-	if(fiber_salvage)
+	for(var/i in 1 to fiber_salvage)
 		new /obj/item/natural/fibers(T)
 	if(istype(src, /obj/item/storage))
 		var/obj/item/storage/bag = src
 		bag.emptyStorage()
+	else
+		for(var/obj/item/contained_item in contents)
+			contained_item.forceMove(T)
 	user.mind?.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT)
 	if(prob(50 - fail_skill * 10))
 		to_chat(user, span_info("I ruined some of the materials due to my lack of skill..."))
@@ -2027,6 +2034,10 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	for(var/i in 1 to salvage_amount - torn_sleeve_number)
 		var/obj/item/salvaged = new salvage_result(T)
 		salvaged.color = color
+	if(additional_salvage_result)
+		for(var/i in 1 to additional_salvage_amount)
+			var/obj/item/additional_salvaged = new additional_salvage_result(T)
+			additional_salvaged.color = color
 	user.visible_message(span_notice("[user] salvages [src] into usable materials."))
 	playsound(T, 'sound/items/flint.ogg', 100, TRUE)
 	qdel(src)

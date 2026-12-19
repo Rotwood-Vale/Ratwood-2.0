@@ -15,6 +15,8 @@
 	fillsounds = list('sound/items/fillcup.ogg')
 	poursounds = list('sound/items/fillbottle.ogg')
 	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
 	desc_uncorked = "A leather waterskin. The cap on the mouth is off."
 
 /obj/item/reagent_containers/glass/bottle/waterskin/glass_shot()
@@ -29,6 +31,8 @@
 	icon_state = "water-purifier"
 	volume = 150 //doubling the amount due to the cost
 	desc_uncorked = "Bronze tubes spiral about from the mouth of this waterskin in complex, dizzying patterns. The cap on the mouth is off."
+	additional_salvage_result = /obj/item/ingot/bronze
+	additional_salvage_amount = 1
 	var/filtered_reagents = list(/datum/reagent/water/gross, /datum/reagent/water/bathwater,/datum/reagent/water/salty) // List of liquids it turns into drinkable water
 
 /obj/item/reagent_containers/glass/bottle/waterskin/purifier/onfill(obj/target, mob/user, silent = FALSE)

@@ -17,6 +17,8 @@
 	firefuel = 5 MINUTES
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sewrepair = TRUE
+	salvage_amount = 2
+	salvage_result = /obj/item/natural/fibers
 	grid_width = 32
 	grid_height = 64
 	nudist_approved = TRUE
