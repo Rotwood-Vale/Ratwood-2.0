@@ -320,7 +320,7 @@
 		STATKEY_WIL = 1,
 	)
 	// TODO // FULL ON REWORK Bard.
-	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 6)
+	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0," novice" = 1, "minor" = 2, "utilities" = 6)
 	subclass_skills = list(
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/music = SKILL_LEVEL_EXPERT,
@@ -368,7 +368,7 @@
 	subclass_languages = list(/datum/language/thievescant)
 	cmode_music = 'sound/music/cmode/antag/combat_cutpurse.ogg'
 	traits_applied = list(TRAIT_ARCYNE)
-	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 6)
+	subclass_mage_aspects = list("mastery" = FALSE, "novice" = 1, "major" = 0, "minor" = 2, "utilities" = 6)
 	subclass_stats = list(
 		STATKEY_INT = 2,
 		STATKEY_SPD = 2,
@@ -416,8 +416,6 @@
 		if(H.mind)
 			H.mind.AddSpell(new /datum/action/cooldown/spell/magicians_brick)
 			H.mind.AddSpell(new /datum/action/cooldown/spell/projectile/waterbolt)
-	if(H.mind)
-		H.mind.AddSpell(new /datum/action/cooldown/spell/blink)
 
 /datum/outfit/job/roguetown/adventurer/spellblade
 	var/subclass_selected

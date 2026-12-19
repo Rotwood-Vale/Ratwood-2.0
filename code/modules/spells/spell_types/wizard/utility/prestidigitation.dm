@@ -3,6 +3,22 @@
 #define PRESTI_MOTE "presti_mote"
 #define PRESTI_SENSE "presti_sense"
 
+GLOBAL_LIST_INIT(mote_light_tints, list(
+	"arcyne-blue" = "#3FBAFD",
+	"salt-gold" = "#ffd65c",
+	"copper-green" = "#8fe8a8",
+	"cinnabar-rose" = "#ffa6a0",
+	"manganese-violet" = "#c79bff"
+))
+
+GLOBAL_LIST_INIT(mote_tint_messages, list(
+	"arcyne-blue" = "My mote gutters and flickers, then steadies into its natural arcyne blue.",
+	"salt-gold" = "My mote sputters, flickers, and catches a salt-gold gleam.",
+	"copper-green" = "My mote wavers and flickers, then burns a verdigris copper-green.",
+	"cinnabar-rose" = "My mote gutters, flares, and settles into a smouldering cinnabar red.",
+	"manganese-violet" = "My mote flickers low and rekindles a manganese-violet."
+))
+
 /datum/action/cooldown/spell/touch/prestidigitation
 	name = "Prestidigitation"
 	desc = "A few basic tricks many apprentices use to practice basic manipulation of the arcyne. Except for light, cooldown is decreased by 10% per point of Int above 10 up to 50%. Includes the following modes:\n \
@@ -27,6 +43,8 @@
 	spell_impact_intensity = SPELL_IMPACT_NONE
 
 	point_cost = 0
+
+	var/mote_tint_index = 1
 
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
@@ -108,6 +126,23 @@
 /obj/item/melee/new_touch_attack/prestidigitation/Destroy()
 	QDEL_NULL(mote)
 	return ..()
+
+/obj/item/melee/new_touch_attack/prestidigitation/proc/apply_mote_tint()
+	var/datum/action/cooldown/spell/touch/prestidigitation/spell = spell_which_made_us?.resolve()
+	if(!mote || !spell)
+		return
+	var/tint_name = GLOB.mote_light_tints[spell.mote_tint_index]
+	mote.set_light_color(GLOB.mote_light_tints[tint_name])
+	mote.icon_state = (spell.mote_tint_index == 1) ? "wisp" : "wisp_[tint_name]"
+	return tint_name
+
+/obj/item/melee/new_touch_attack/prestidigitation/attack_self(mob/living/user)
+	var/datum/action/cooldown/spell/touch/prestidigitation/spell = spell_which_made_us?.resolve()
+	if(!spell || !mote || mote.loc == src || !istype(user.used_intent, /datum/intent/hand/light))
+		return ..()
+	spell.mote_tint_index = WRAP(spell.mote_tint_index + 1, 1, length(GLOB.mote_light_tints) + 1)
+	to_chat(user, span_notice(GLOB.mote_tint_messages[apply_mote_tint()]))
+	return TRUE
 
 /obj/item/melee/new_touch_attack/prestidigitation/proc/gather_thing(atom/target, mob/living/carbon/human/user)
 	var/skill_level = user.get_skill_level(/datum/skill/magic/arcane)
@@ -216,6 +251,7 @@
 	var/int_bonus = max(user.STAINT - 10, 0)
 	var/mote_power = 5 + FLOOR(int_bonus * 0.3, 1)
 	mote.set_light_range(mote_power)
+	apply_mote_tint()
 	if(mote.light_system == STATIC_LIGHT)
 		mote.update_light()
 

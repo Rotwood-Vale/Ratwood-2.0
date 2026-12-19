@@ -22,7 +22,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_POKE
-	charge_swingdelay_type = SWINGDELAY_PENALTY
+	charge_swingdelay_type = SWINGDELAY_NORMAL
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
 	charge_sound = 'sound/magic/charging.ogg'
@@ -86,21 +86,7 @@
 		if("stream")
 			INVOKE_ASYNC(src, PROC_REF(fire_stream), target)
 			return TRUE
-		if("homing")
-			return fire_seeker_volley(target)
 	return ..()
-
-/datum/action/cooldown/spell/projectile/arcyne_volley/proc/fire_seeker_volley(atom/target)
-	var/list/volley = list()
-	for(var/i in 1 to projectiles_per_fire)
-		var/obj/projectile/to_fire = new projectile_type(owner.loc)
-		ready_projectile(to_fire, target, owner, i)
-		if(istype(to_fire, /obj/projectile/magic/seeker_orb/greater))
-			var/obj/projectile/magic/seeker_orb/greater/orb = to_fire
-			orb.volley = volley
-			volley += orb
-		to_fire.fire()
-	return TRUE
 
 /datum/action/cooldown/spell/projectile/arcyne_volley/proc/fire_stream(atom/target)
 	var/turf/last_turf = get_turf(target)
@@ -129,7 +115,7 @@
 	. = ..()
 	if(istype(to_fire, /obj/projectile/magic/seeker_orb))
 		var/obj/projectile/magic/seeker_orb/orb = to_fire
-		var/mob/living/mark = isliving(target) ? target : pick_seeker_target(user)
+		var/mob/living/mark = isliving(target) ? target : pick_seeker_target(user, target)
 		if(mark)
 			orb.set_homing_target(mark)
 			orb.original = mark
@@ -137,20 +123,21 @@
 		if(iteration != (projectiles_per_fire + 1) / 2)
 			orb.woundclass = null
 
-/datum/action/cooldown/spell/projectile/arcyne_volley/proc/pick_seeker_target(mob/user)
-	var/list/mob/living/pool = list()
+/datum/action/cooldown/spell/projectile/arcyne_volley/proc/pick_seeker_target(mob/user, atom/target)
+	var/mob/living/closest
 	for(var/mob/living/M in view(cast_range, user))
-		if(M.stat == DEAD)
+		if(M == user || M.stat == DEAD)
 			continue
-		pool += M
-	return length(pool) ? pick(pool) : null
+		if(!closest || get_dist(target, M) < get_dist(target, closest))
+			closest = M
+	return closest
 
 /datum/action/cooldown/spell/projectile/arcyne_volley/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
 	for(var/i in stats.Copy())
 		if(findtext(i, "Damage:") || findtext(i, "Arc Mode"))
 			stats -= i
-	stats += span_info("Firing mode (Shift+G): Cascade (4x20 stream) / Seeker (3x20 homing, marks) / Soulshot (80 piercing beam).")
+	stats += span_info("Firing mode (Shift+G): Cascade (4x20 stream) / Seeker (5x20 homing, marks) / Soulshot (80 piercing beam).")
 	return stats
 
 /obj/projectile/magic/greater_arcyne_bolt/flurry
@@ -163,23 +150,17 @@
 	impact_sounds = list('sound/combat/hits/bladed/genthrust (1).ogg', 'sound/combat/hits/bladed/genthrust (2).ogg')
 
 /obj/projectile/magic/seeker_orb/greater
-	damage = 15
+	damage = 20
 	flag = "piercing"
 	woundclass = BCLASS_PIERCE
 	speed = 5
 	hitsound = 'sound/combat/hits/bladed/genthrust (1).ogg'
 	impact_sounds = list('sound/combat/hits/bladed/genthrust (1).ogg', 'sound/combat/hits/bladed/genthrust (2).ogg')
-	var/list/volley
 
 /obj/projectile/magic/seeker_orb/greater/on_guard_deflect(mob/living/defender, silent = FALSE)
 	var/mob/living/caster = firer
-	var/list/flight = volley
 	. = ..()
-	if(!isliving(caster) || QDELETED(caster) || !flight)
+	if(QDELETED(src) || !isliving(caster) || QDELETED(caster))
 		return
-	for(var/obj/projectile/magic/seeker_orb/greater/orb in flight)
-		if(QDELETED(orb))
-			continue
-		orb.firer = defender
-		orb.original = caster
-		orb.set_homing_target(caster)
+	original = caster
+	set_homing_target(caster)

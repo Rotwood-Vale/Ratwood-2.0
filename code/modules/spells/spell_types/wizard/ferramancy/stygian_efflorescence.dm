@@ -21,7 +21,6 @@
 
 	click_to_activate = FALSE
 	cardinal_aim = TRUE
-	shared_cooldown = "ferramancy_strike"
 
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = SPELLCOST_MAJOR_PROJECTILE // It is a big ass shotgun now
@@ -32,7 +31,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE // Use it with an arcyne armament noob 
 	charge_time = CHARGETIME_MINOR
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
 	charge_sound = 'sound/magic/charging.ogg'

@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_kinesis.dmi'
 	name = "Gravity"
 	expose_caster_on_deflect = FALSE
-	desc = "Weighten space around someone, crushing them and knocking them to the floor. Stronger opponents will resist and be off-balanced. Target can adapt to gravity for 15 seconds after being knocked down, making them stand firm against conseuctive hit."
+	desc = "Weighten space in a cross-shaped area, crushing the aimed body part of anyone inside and knocking them to the floor. Stronger opponents will resist and be off-balanced, unless they are already off-balanced. Target can adapt to gravity for 15 seconds after being knocked down, making them stand firm against conseuctive hit."
 	button_icon_state = "gravity"
 	sound = 'sound/magic/gravity.ogg'
 	spell_color = GLOW_COLOR_KINESIS
@@ -20,7 +20,7 @@
 
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
-	charge_time = CHARGETIME_MAJOR
+	charge_time = CHARGETIME_MINOR
 	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
@@ -41,7 +41,7 @@
 	/// Damage dealt to targets who resist via STR
 	var/resisted_damage = 15
 	/// Knockdown duration (in ticks) for targets who don't resist
-	var/knockdown_time = 5
+	var/knockdown_time = 1.5 SECONDS
 	/// Off-balance duration (in ticks) for targets who resist
 	var/offbalance_time = 10
 	/// STR threshold — at or below this, full knockdown. Above, off-balanced only
@@ -66,12 +66,18 @@
 		to_chat(H, span_warning("I can't cast where I can't see!"))
 		return FALSE
 
-	new /obj/effect/temp_visual/gravity_trap(T)
+	var/list/cross = kinesis_cross_turfs(T)
+	for(var/turf/CT in cross)
+		new /obj/effect/temp_visual/gravity_trap(CT)
 	playsound(T, 'sound/magic/gravity.ogg', 80, TRUE, soundping = FALSE)
-	addtimer(CALLBACK(src, PROC_REF(gravity_crush), T), telegraph_delay)
+	addtimer(CALLBACK(src, PROC_REF(gravity_crush), cross, H.zone_selected), telegraph_delay)
 	return TRUE
 
-/datum/action/cooldown/spell/gravity/proc/gravity_crush(turf/T)
+/datum/action/cooldown/spell/gravity/proc/gravity_crush(list/cross, aim_zone)
+	for(var/turf/T in cross)
+		gravity_crush_turf(T, aim_zone)
+
+/datum/action/cooldown/spell/gravity/proc/gravity_crush_turf(turf/T, aim_zone)
 	new /obj/effect/temp_visual/gravity(T)
 	for(var/mob/living/L in T.contents)
 		if(L.anti_magic_check())
@@ -82,13 +88,13 @@
 			L.visible_message(span_warning("[L] stands firm against the crushing force!"))
 			continue
 
-		var/target_zone = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST)
+		var/target_zone = aim_zone || BODY_ZONE_CHEST
 		// Gravity Adaptation: CC gated behind adaptation timer, damage always applies
 		var/adapted = L.mob_timers[MT_GRAVITY_ADAPTATION] && world.time < L.mob_timers[MT_GRAVITY_ADAPTATION] + GRAVITY_ADAPTATION_COOLDOWN
 		if(adapted)
 			var/remaining = round((L.mob_timers[MT_GRAVITY_ADAPTATION] + GRAVITY_ADAPTATION_COOLDOWN - world.time) / 10)
 			L.balloon_alert_to_viewers("<font color='#7B68EE'>gravity adapted ([remaining]s)!</font>")
-		if(L.STASTR <= str_threshold)
+		if(L.STASTR <= str_threshold || L.IsOffBalanced())
 			if(arcyne_strike(owner, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
 				spell_name = "Gravity", damage_type = BRUTE, \
 				skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)

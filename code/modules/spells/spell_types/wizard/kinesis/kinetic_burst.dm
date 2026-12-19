@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_kinesis.dmi'
 	name = "Kinetic Burst"
 	expose_caster_on_deflect = FALSE
-	desc = "Wind up raw arcyne force in a 5x5 area around yourself, then detonate it - hurling everyone caught back, hurting them and leaving them Vulnerable for a moment. \
+	desc = "Wind up raw arcyne force in a 5x5 area around yourself, then detonate it - hurling everyone caught back, hurting them and leaving them Vulnerable for a moment. Anyone slammed into an obstacle takes extra damage and is knocked down. \
 	The field follows you as you wind it up. Guard will deflect the strike entirely and you are vulnerable while charging this up."
 	button_icon_state = "gravity_anchor"
 	sound = 'sound/magic/repulse.ogg'
@@ -16,7 +16,7 @@
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = SPELLCOST_MAJOR_AOE
 
-	cooldown_time = 30 SECONDS
+	cooldown_time = 20 SECONDS
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 2
 	spell_impact_intensity = SPELL_IMPACT_MEDIUM
@@ -29,7 +29,7 @@
 	interruptible = FALSE
 	lock_direction = FALSE
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
-	windup_time = 2 SECONDS
+	windup_time = 1 SECONDS
 	sweep_step = 0
 	vuln_on_hit = 2 SECONDS
 	telegraph_type = /obj/effect/temp_visual/telegraph/kinesis
@@ -64,7 +64,7 @@
 	var/push_dir = get_dir(H, L)
 	if(!push_dir)
 		return
-	L.safe_throw_at(get_ranged_target_turf(L, push_dir, push_dist), push_dist, 2, H, force = MOVE_FORCE_STRONG)
+	kinesis_shove(H, L, push_dir, push_dist)
 
 /obj/effect/temp_visual/telegraph/kinesis
 	light_color = GLOW_COLOR_KINESIS
