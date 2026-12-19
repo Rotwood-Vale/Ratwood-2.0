@@ -69,6 +69,10 @@
 		return face_name
 	if(id_name)
 		return id_name
+	return get_descriptor_name()
+
+/// Returns the name a stranger knows us by when they cannot tell who we are, built from our trait and stature descriptors, like "Scarred Brute".
+/mob/living/carbon/human/proc/get_descriptor_name()
 	if(HAS_TRAIT(src, TRAIT_ANONYMOUS))
 		return "Unknown"
 	var/list/d_list = get_mob_descriptors()

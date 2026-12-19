@@ -757,6 +757,8 @@
 #include "code\datums\components\baothajoyride.dm"
 #include "code\datums\components\beauty.dm"
 #include "code\datums\components\beetlejuice.dm"
+#include "code\datums\components\blind_senses.dm"
+#include "code\datums\components\blind_senses_touch.dm"
 #include "code\datums\components\butchering.dm"
 #include "code\datums\components\caltrop.dm"
 #include "code\datums\components\construct_refueling.dm"

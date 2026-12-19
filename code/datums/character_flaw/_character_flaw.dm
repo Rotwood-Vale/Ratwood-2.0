@@ -334,21 +334,54 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/noeyeall
 	name = "Blindness"
-	desc = "I lost both of my eyes long ago."
+	desc = "Either through tragedy or an unlucky hand dealt at birth, I am completely blind. <br>\
+	<small>I sense only a few paces around me, and hear what I cannot see. I find my way with a staff, a guiding hand, and my fingertips.</small>"
 	point_value = 2
 	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind)
+	/// The mob this flaw blinded, so the blindness can be lifted if the flaw is ever deleted outright.
+	var/datum/weakref/blinded_mob
 
 /datum/charflaw/noeyeall/on_mob_creation(mob/user)
 	..()
-	if(!ishuman(user))
+	// Preview dummies get every flaw applied, and have no use for a processing component and timers.
+	if(!ishuman(user) || istype(user, /mob/living/carbon/human/dummy))
 		return
-	var/mob/living/carbon/human/H = user
-	var/obj/item/woodstaff = new /obj/item/rogueweapon/woodstaff(get_turf(H))
-	H.put_in_hands(woodstaff, forced = TRUE)
+	var/mob/living/carbon/human/blind_human = user
+	blind_human.AddComponent(/datum/component/blind_senses)
+	blinded_mob = WEAKREF(blind_human)
+	// Neither the player nor the mind is attached yet when flaws apply
+	addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
 
-	if(!H.wear_mask)
-		H.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold(H), SLOT_WEAR_MASK)
-	H.overlay_fullscreen("blind_flaw", /atom/movable/screen/fullscreen/impaired, 2)
+/**
+ * Once the class is picked, stashes a wooden staff and a blindfold, and gives the player a short reminder of how they get around.
+ *
+ * Both go in the stash rather than on the body, since some classes already start with a staff or a mask of their own.
+ */
+/datum/charflaw/noeyeall/proc/finish_setup(mob/living/carbon/human/blind_human)
+	if(QDELETED(blind_human))
+		return
+	if(blind_human.advsetup)
+		addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
+		return
+	blind_human.mind?.special_items["Wooden Staff"] = /obj/item/rogueweapon/woodstaff
+	blind_human.mind?.special_items["Blindfold"] = /obj/item/clothing/glasses/blindfold
+	to_chat(blind_human, span_info("I am blind. Right-click a staff in hand to tap the way ahead, and there is a wooden one in my stash if I need it. Examining something within reach lets me feel it. Holding someone's hand or arm lets them guide me."))
+
+/datum/charflaw/noeyeall/on_removal(mob/user)
+	lift_blindness(user)
+	return ..()
+
+// Some conversions, like becoming a lich, delete the flaw without calling on_removal().
+/datum/charflaw/noeyeall/Destroy(force)
+	lift_blindness(blinded_mob?.resolve())
+	blinded_mob = null
+	return ..()
+
+/// Takes away the blind senses this flaw gave, so the mob can see again.
+/datum/charflaw/noeyeall/proc/lift_blindness(mob/living/carbon/human/blind_human)
+	if(QDELETED(blind_human))
+		return
+	qdel(blind_human.GetComponent(/datum/component/blind_senses))
 
 /datum/charflaw/colorblind
 	name = "Colorblind"
