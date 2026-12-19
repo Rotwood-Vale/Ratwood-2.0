@@ -10,6 +10,10 @@
 #define DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS "Nieces & Nephews"
 /// How many suitor slots open when the ruler's relationship allows suitors.
 #define DUCAL_SUITOR_SLOTS 3
+/// How many consort slots open for a married ruler.
+#define DUCAL_CONSORT_SLOTS_MARRIED 1
+/// How many consort slots open for a polygamous ruler.
+#define DUCAL_CONSORT_SLOTS_POLYGAMOUS 2
 
 /// How the current ruler's heirs are related to them, one of the DUCAL_HEIR_RELATIONSHIP_* defines.
 GLOBAL_VAR(ducal_heir_relationship)
@@ -135,7 +139,8 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			return
 		surname = get_lord_surname(ruler.real_name)
 		if(!surname)
-			to_chat(owner, span_warning("The Grand Duke's surname could not be determined."))
+			// A ruler with a one word name has no surname to offer.
+			qdel(src)
 			return
 		UnregisterSignal(SSdcs, COMSIG_TICKER_RULERMOB_SET)
 	to_chat(owner, span_notice("Would I like to take the Grand Duke's surname, [html_encode(surname)]? <a href='?src=[REF(src)];ducal_surname=yes'>\[Yes\]</a> | <a href='?src=[REF(src)];ducal_surname=no'>\[No\]</a>"))
@@ -323,7 +328,12 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			GLOB.ducal_consort_pronouns += list(SHE_HER, SHE_HER_M)
 		if(DUCAL_AFFECTION_NONBINARY in affections)
 			GLOB.ducal_consort_pronouns += list(THEY_THEM, THEY_THEM_F, IT_ITS)
-	consort.total_positions = has_consort ? 1 : 0
+	if(!has_consort)
+		consort.total_positions = 0
+	else if(relationship == DUCAL_RELATIONSHIP_POLYGAMOUS)
+		consort.total_positions = DUCAL_CONSORT_SLOTS_POLYGAMOUS
+	else
+		consort.total_positions = DUCAL_CONSORT_SLOTS_MARRIED
 	consort.spawn_positions = consort.total_positions
 	suitor.total_positions = has_suitors ? DUCAL_SUITOR_SLOTS : 0
 	suitor.spawn_positions = suitor.total_positions

@@ -24,7 +24,7 @@ const relationships = [
   ['Married', 'I am wed, and my spouse stands beside me as my consort.'],
   [
     'Polygamous',
-    'I am wed, though the bonds of matrimony need not bind my affections to one alone. My court may yet entertain both a consort and other suitors who would seek my heart.',
+    'I am wed, though the bonds of matrimony need not bind my affections to one alone. My court may yet entertain two consorts, as well as other suitors who would seek my heart.',
   ],
   [
     'Single',

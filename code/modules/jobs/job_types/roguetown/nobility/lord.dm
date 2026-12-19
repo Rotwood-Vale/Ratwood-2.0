@@ -301,15 +301,15 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	..()
 	head = /obj/item/clothing/head/roguetown/crown/fakecrown //Prevents the crown of woe from happening again.
 
-/// Returns the surname of a ruler's name: everything after the first word, or "of <name>" for a single-word name.
+/// Returns the surname of a ruler's name: everything after the first word, or null for a single-word name.
 /proc/get_lord_surname(lord_name)
 	if(!lord_name)
 		return null
 	var/list/chopped_name = splittext(lord_name, " ")
-	if(length(chopped_name) > 1)
-		chopped_name.Cut(1, 2)
-		return jointext(chopped_name, " ")
-	return "of [lord_name]"
+	if(length(chopped_name) <= 1)
+		return null
+	chopped_name.Cut(1, 2)
+	return jointext(chopped_name, " ")
 
 /// Returns a name with the given surname, either appended or replacing everything after the first name.
 /proc/royal_name_with_surname(current_name, surname, preserve_original = FALSE)
