@@ -1032,6 +1032,10 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	return
 
 /mob/proc/RightClickOn(atom/A, params)
+	// A staff in hand taps the ground toward wherever we right-click, so the blind can sweep as they walk.
+	var/obj/item/rogueweapon/woodstaff/held_staff = get_active_held_item()
+	if(istype(held_staff) && held_staff.try_tap_toward(A, src))
+		return
 	if(A.Adjacent(src))
 		if(A.loc == src && (A == get_active_held_item()) )
 			A.rmb_self(src)

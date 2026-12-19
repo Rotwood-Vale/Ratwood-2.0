@@ -956,7 +956,7 @@
 	tinttotal = get_total_tint()
 	if(tinttotal >= TINT_BLIND)
 		become_blind(EYES_COVERED)
-	else if(tinttotal >= TINT_DARKENED)
+	else if(tinttotal >= TINT_DARKENED && !HAS_TRAIT(src, TRAIT_BLIND_SENSES))
 		cure_blind(EYES_COVERED)
 		overlay_fullscreen("tint", /atom/movable/screen/fullscreen/impaired, 2)
 	else

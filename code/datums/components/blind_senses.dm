@@ -1,9 +1,11 @@
 /// The fullscreen category used for the blind darkness overlay.
 #define BLIND_SENSES_SCREEN "blind_senses"
-/// How far the darkness reaches past each edge of the screen, in pixels, so the edge blur never shows there.
-#define BLIND_SENSES_DARKNESS_MARGIN 32
-/// How soft the edge of the visible oval is, in pixels.
-#define BLIND_SENSES_EDGE_BLUR 6
+/// How wide the faded edge of the visible oval is, in pixels.
+#define BLIND_SENSES_EDGE_BLUR 10
+/// The colour of the darkness, a near black with a cold cast that shows faintly inside the oval.
+#define BLIND_SENSES_DARKNESS_COLOR "#070a12"
+/// How much of the darkness still lies over the oval, from 0 for none to 1 for all, so it reads as sensed rather than seen.
+#define BLIND_SENSES_OVAL_TINT 0.5
 /// Extra tiles of vision while another person leads us by the arm or hand.
 #define BLIND_SENSES_LED_BONUS 1
 /// The source of the traits this component grants.
@@ -14,10 +16,16 @@
 #define BLIND_SENSES_ECHO_TIME (2.5 SECONDS)
 /// How long an echo takes to fade in.
 #define BLIND_SENSES_ECHO_FADE_IN (0.2 SECONDS)
-/// Echo outlines sit just above the darkness and below the crit and curse overlays.
-#define BLIND_SENSES_ECHO_LAYER (BLIND_LAYER + 0.01)
-/// The colour of an echo's outline.
-#define BLIND_SENSES_ECHO_COLOR "#a8b0c8"
+/// Echoes sit on the HUD plane, above all the darkness and overlays on the fullscreen plane, but under the HUD buttons.
+#define BLIND_SENSES_ECHO_PLANE HUD_PLANE
+/// Below the HUD buttons that share the plane.
+#define BLIND_SENSES_ECHO_LAYER (HUD_LAYER - 0.5)
+/// The pale colour echoes are drawn in, so they stand out against the darkness.
+#define BLIND_SENSES_ECHO_COLOR "#e4ebf7"
+/// How strong a wall's echo is next to other things, since a wall fills its whole tile.
+#define BLIND_SENSES_WALL_ECHO_STRENGTH 0.45
+/// How much a wall's echo is blurred, in pixels, to soften its hard square edges.
+#define BLIND_SENSES_WALL_ECHO_BLUR 2
 /// Chance to stumble walking down stairs alone, without a staff.
 #define BLIND_SENSES_STAIRS_DOWN_CHANCE 35
 /// Chance to stumble walking up stairs alone, without a staff.
@@ -54,8 +62,8 @@
 /**
  * The senses a blind mob uses in place of sight.
  *
- * The screen is black apart from a small oval around the mob. The oval reaches
- * further ahead of and behind the mob than to its sides, and turns as it turns.
+ * The screen is black apart from a small circle around the mob, reaching one tile out.
+ * The shape can be stretched ahead of the mob instead, and then turns as it turns.
  * Being led by a sighted person, hand in hand or by the arm, widens the oval. Combat mode is not considered being "led".
  * Echoes, such as a staff tapping nearby, briefly outline things beyond the oval.
  * Stairs are risky without a guide or a walking stick.
@@ -71,9 +79,9 @@
 	/// The darkness overlay shown to our mob.
 	var/atom/movable/screen/fullscreen/blind_senses/darkness
 	/// How many tiles ahead of and behind us we can make out.
-	var/forward_range = 3
+	var/forward_range = 1
 	/// How many tiles to our left and right we can make out.
-	var/side_range = 2
+	var/side_range = 1
 	/// Extra tiles added to both ranges, such as while being led.
 	var/range_bonus = 0
 	/// Whether a sighted person is leading us right now.
@@ -102,6 +110,9 @@
 	RegisterSignal(owner, COMSIG_MOVABLE_HEAR, PROC_REF(on_hear_speech))
 	RegisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
 	ADD_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
+	ADD_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
+	// A blindfold or hurt eyes would otherwise black out the screen we replace.
+	owner.update_blindness()
 	owner.update_sight()
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
 	update_vision(owner.dir)
@@ -113,6 +124,8 @@
 	STOP_PROCESSING(SSprocessing, src)
 	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE, COMSIG_MOB_HEARD_SOUND, COMSIG_MOVABLE_HEAR, COMSIG_MOB_UPDATE_SIGHT))
 	REMOVE_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
+	REMOVE_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
+	owner.update_blindness()
 	owner.update_sight()
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
@@ -269,7 +282,7 @@
 			return TRUE
 	return FALSE
 
-/// Feels the target by hand, telling our mob what it is like and briefly outlining it.
+/// Feels the target by hand, telling our mob what it is like. Anything in reach is already within the circle, so it needs no echo.
 /datum/component/blind_senses/proc/touch(atom/target)
 	var/mob/living/owner = parent
 	var/description = target.get_touch_description(owner)
@@ -285,8 +298,6 @@
 		owner.visible_message(span_notice("[owner] feels [target]'s [parse_zone(owner.zone_selected)]."), span_notice(description))
 	else
 		owner.visible_message(span_notice("[owner] runs [owner.p_their()] hands over [target]."), span_notice(description))
-	// The outline helps with things the field of vision would otherwise hide, like something behind us.
-	show_echoes(list(build_blind_echo(target)))
 	if(face_owner && owner.mind && !knows_person(face_owner))
 		learn_person(face_owner, "I commit the shape of [face_owner.real_name]'s face to memory.")
 
@@ -470,22 +481,31 @@
 	active_echoes -= echoes
 
 /**
- * Builds a faint outline of the target, drawn above the blind darkness.
+ * Builds a pale silhouette of the target, drawn above the blind darkness.
  *
- * The image copies the target's look, turns it black so only the pale outline
- * shows against the darkness, then fades in and out on its own. A blur softens
- * it into a silhouette, for things known only by the noise they make.
+ * The image copies the target's shape and fills it with one pale colour, so it stands
+ * out against the darkness, then fades in and out on its own. A blur softens it, for
+ * things known only by the noise they make.
  */
-/proc/build_blind_echo(atom/target, peak_alpha = 200, blur_size = 0)
+/proc/build_blind_echo(atom/target, peak_alpha = 170, blur_size = 0)
+	// Walls fill their whole tile, so they are drawn fainter and softer to keep a run of them from glaring.
+	if(isturf(target))
+		peak_alpha = round(peak_alpha * BLIND_SENSES_WALL_ECHO_STRENGTH)
+		blur_size = max(blur_size, BLIND_SENSES_WALL_ECHO_BLUR)
+	// Turns every pixel the pale echo colour while keeping its transparency, so only the shape remains.
+	var/static/list/silhouette_matrix
+	if(!silhouette_matrix)
+		var/list/echo_rgb = rgb2num(BLIND_SENSES_ECHO_COLOR)
+		silhouette_matrix = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, echo_rgb[1] / 255, echo_rgb[2] / 255, echo_rgb[3] / 255, 0)
 	var/image/echo = image(null, target)
 	echo.appearance = target.appearance
-	echo.plane = FULLSCREEN_PLANE
+	echo.plane = BLIND_SENSES_ECHO_PLANE
 	echo.layer = BLIND_SENSES_ECHO_LAYER
-	echo.color = "#000000"
+	echo.color = silhouette_matrix
 	echo.alpha = 0
 	echo.appearance_flags |= KEEP_TOGETHER
 	echo.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	echo.filters = filter(type = "outline", size = 1, color = BLIND_SENSES_ECHO_COLOR)
+	echo.filters = null
 	if(blur_size)
 		echo.filters += filter(type = "blur", size = blur_size)
 	animate(echo, alpha = peak_alpha, time = BLIND_SENSES_ECHO_FADE_IN)
@@ -507,14 +527,17 @@
  *
  * The oval is an inverted alpha mask, so changing its size or facing only swaps
  * the mask icon. Mask icons are built once per size and shared by every blind mob.
+ * The soft edge is drawn into the mask itself. A blur filter would also fade the
+ * darkness at the screen's borders, and drawing the darkness past them instead
+ * makes BYOND shrink the whole map to fit it.
  */
 /atom/movable/screen/fullscreen/blind_senses
 	icon = null
 	icon_state = null
-	screen_loc = "CENTER-7:-32,CENTER-7:-32"
+	screen_loc = "CENTER-7,CENTER-7"
 	layer = BLIND_LAYER
 	plane = FULLSCREEN_PLANE
-	color = "#000000"
+	color = BLIND_SENSES_DARKNESS_COLOR
 	/// Tiles visible ahead of and behind the mob.
 	var/forward_tiles = 0
 	/// Tiles visible to the left and right of the mob.
@@ -531,12 +554,10 @@
 /atom/movable/screen/fullscreen/blind_senses/Initialize(mapload)
 	. = ..()
 	if(!darkness_icon)
-		var/darkness_size = FULLSCREEN_OVERLAY_RESOLUTION_X * world.icon_size + BLIND_SENSES_DARKNESS_MARGIN * 2
 		darkness_icon = icon('icons/mob/screen_gen.dmi', "flash", SOUTH, 1)
-		darkness_icon.Scale(darkness_size, darkness_size)
+		darkness_icon.Scale(FULLSCREEN_OVERLAY_RESOLUTION_X * world.icon_size, FULLSCREEN_OVERLAY_RESOLUTION_Y * world.icon_size)
 		darkness_state = icon_states(darkness_icon)[1]
 	icon = darkness_icon
-	add_filter("vision_edge", 2, list("type" = "blur", "size" = BLIND_SENSES_EDGE_BLUR))
 
 /atom/movable/screen/fullscreen/blind_senses/update_for_view(client_view)
 	if(view == client_view)
@@ -564,40 +585,58 @@
 	var/facing_sideways = facing & (EAST|WEST)
 	var/horizontal_tiles = facing_sideways ? forward_tiles : side_tiles
 	var/vertical_tiles = facing_sideways ? side_tiles : forward_tiles
-	// The extra half tile keeps the outermost visible tiles fully inside the oval.
-	var/half_width = round((horizontal_tiles + 0.5) * world.icon_size / scale_x)
-	var/half_height = round((vertical_tiles + 0.5) * world.icon_size / scale_y)
+	// The extra half tile keeps the outermost visible tiles fully inside the oval, and half the soft edge sits outside it.
+	var/half_width = round((horizontal_tiles + 0.5) * world.icon_size / scale_x + BLIND_SENSES_EDGE_BLUR / 2)
+	var/half_height = round((vertical_tiles + 0.5) * world.icon_size / scale_y + BLIND_SENSES_EDGE_BLUR / 2)
 	add_filter("vision_oval", 1, alpha_mask_filter(icon = get_oval_mask(half_width, half_height), flags = MASK_INVERSE))
 
-/// Returns a solid oval icon of the given half sizes in pixels, building and caching it if needed.
+/**
+ * Returns an oval mask icon of the given half sizes in pixels, building and caching it if needed.
+ *
+ * The oval is drawn as rings from the outside in, each a little more solid than the last,
+ * which fades its edge. Even the middle stops short of solid, leaving a haze of the darkness over it.
+ */
 /atom/movable/screen/fullscreen/blind_senses/proc/get_oval_mask(half_width, half_height)
 	var/cache_key = "[half_width]x[half_height]"
 	if(mask_cache[cache_key])
 		return mask_cache[cache_key]
 	var/icon/mask = icon('icons/mob/screen_gen.dmi', "flash", SOUTH, 1)
 	mask.Scale(half_width * 2, half_height * 2)
-	for(var/row in 1 to half_height * 2)
-		// How far this row sits from the middle, from 0 at the centre to 1 at the top and bottom.
-		var/row_offset = abs(row - 0.5 - half_height) / half_height
-		var/row_half_width = round(half_width * sqrt(max(0, 1 - row_offset * row_offset)))
-		var/cut_width = half_width - row_half_width
-		if(cut_width < 1)
-			continue
-		mask.DrawBox(null, 1, row, cut_width, row)
-		mask.DrawBox(null, half_width * 2 - cut_width + 1, row, half_width * 2, row)
+	mask.DrawBox(null, 1, 1, half_width * 2, half_height * 2)
+	var/full_alpha = round(255 * (1 - BLIND_SENSES_OVAL_TINT))
+	for(var/ring in 1 to BLIND_SENSES_EDGE_BLUR)
+		var/inset = ring - 1
+		var/ring_half_width = half_width - inset
+		var/ring_half_height = half_height - inset
+		if(ring_half_width < 1 || ring_half_height < 1)
+			break
+		var/ring_color = rgb(255, 255, 255, round(full_alpha * ring / BLIND_SENSES_EDGE_BLUR))
+		for(var/row in 1 to half_height * 2)
+			// How far this row sits from the middle, against the ring's own height.
+			var/row_offset = abs(row - 0.5 - half_height) / ring_half_height
+			if(row_offset >= 1)
+				continue
+			var/span = round(ring_half_width * sqrt(1 - row_offset * row_offset))
+			if(span < 1)
+				continue
+			mask.DrawBox(ring_color, half_width - span + 1, row, half_width + span, row)
 	mask_cache[cache_key] = mask
 	return mask
 
 #undef BLIND_SENSES_SCREEN
-#undef BLIND_SENSES_DARKNESS_MARGIN
 #undef BLIND_SENSES_EDGE_BLUR
+#undef BLIND_SENSES_DARKNESS_COLOR
+#undef BLIND_SENSES_OVAL_TINT
 #undef BLIND_SENSES_LED_BONUS
 #undef BLIND_SENSES_TRAIT
 #undef BLIND_SENSES_LIGHTING_ALPHA
 #undef BLIND_SENSES_ECHO_TIME
 #undef BLIND_SENSES_ECHO_FADE_IN
+#undef BLIND_SENSES_ECHO_PLANE
 #undef BLIND_SENSES_ECHO_LAYER
 #undef BLIND_SENSES_ECHO_COLOR
+#undef BLIND_SENSES_WALL_ECHO_STRENGTH
+#undef BLIND_SENSES_WALL_ECHO_BLUR
 #undef BLIND_SENSES_STAIRS_DOWN_CHANCE
 #undef BLIND_SENSES_STAIRS_UP_CHANCE
 #undef BLIND_SENSES_TOUCH_COOLDOWN

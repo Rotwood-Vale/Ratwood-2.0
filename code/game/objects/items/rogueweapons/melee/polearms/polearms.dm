@@ -281,7 +281,9 @@
 	COOLDOWN_DECLARE(tap_cooldown)
 
 /// How many tiles ahead a staff tap reaches.
-#define STAFF_TAP_REACH 5
+#define STAFF_TAP_REACH 3
+/// How many lanes a staff tap sweeps to each side of the one straight ahead.
+#define STAFF_TAP_SWEEP 1
 /// How far away a blind listener can hear a staff tap and picture what it struck.
 #define STAFF_TAP_HEARING 7
 /// The time between taps.
@@ -312,7 +314,26 @@
 	tap_ahead(user)
 
 /**
- * Taps the ground in a short, three-tile-wide band ahead of the user.
+ * Right-clicking the world with a staff in hand turns toward the spot and taps that way.
+ *
+ * Returns TRUE if it tapped. Combat mode, things we carry and anything within reach other than
+ * plain floor are left to their usual right-click, so giving items, using doors or washing in water still works.
+ */
+/obj/item/rogueweapon/woodstaff/proc/try_tap_toward(atom/target, mob/user)
+	if(!isliving(user) || user.cmode || has_altgrip_modes())
+		return FALSE
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf || target == src || target.loc == user)
+		return FALSE
+	if(!isfloorturf(target) && user.Adjacent(target))
+		return FALSE
+	if(target_turf != get_turf(user))
+		user.face_atom(target_turf)
+	tap_ahead(user)
+	return TRUE
+
+/**
+ * Sweeps the ground in a short, three-tile-wide band just past what the blind can sense on their own.
  *
  * Every blind mob in earshot, the user included, briefly sees an outline of the walls,
  * doors and furniture the tap struck. A sighted person tapping can guide the blind this way.
@@ -333,13 +354,18 @@
 	var/list/echoes = list()
 	var/found_drop = FALSE
 	var/found_stairs_down = FALSE
-	for(var/side_turn in list(0, 90, -90))
+	for(var/lane_offset in -STAFF_TAP_SWEEP to STAFF_TAP_SWEEP)
 		var/turf/lane_turf = origin
-		// The side lanes start beside the user, so a wall at their shoulder still answers.
-		if(side_turn)
-			lane_turf = get_step(origin, turn(facing, side_turn))
+		// The side lanes start beside the user, so a wall at their shoulder still answers and stops the sweep that way.
+		var/side_dir = turn(facing, lane_offset > 0 ? -90 : 90)
+		var/lane_open = TRUE
+		for(var/tiles_aside in 1 to abs(lane_offset))
+			lane_turf = get_step(lane_turf, side_dir)
 			if(!lane_turf || tap_turf(lane_turf, echoes) != STAFF_TAP_CLEAR)
-				continue
+				lane_open = FALSE
+				break
+		if(!lane_open)
+			continue
 		for(var/tiles_out in 1 to STAFF_TAP_REACH)
 			lane_turf = get_step(lane_turf, facing)
 			if(!lane_turf)
@@ -380,6 +406,7 @@
 			. = STAFF_TAP_BLOCKED
 
 #undef STAFF_TAP_REACH
+#undef STAFF_TAP_SWEEP
 #undef STAFF_TAP_HEARING
 #undef STAFF_TAP_COOLDOWN
 #undef STAFF_TAP_CLEAR
