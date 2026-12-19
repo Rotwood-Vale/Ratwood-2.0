@@ -174,7 +174,9 @@ GLOBAL_LIST_EMPTY(players_in_dream)
 	if(!.)
 		return
 	original_turf = origin
+	ADD_TRAIT(owner, TRAIT_DARKVISION, TRAIT_STATUS_EFFECT(id))
 
 /datum/status_effect/dream_teleport/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_DARKVISION, TRAIT_STATUS_EFFECT(id))
 	return_from_dream(owner, original_turf)
 	return ..()
