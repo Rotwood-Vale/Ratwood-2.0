@@ -278,7 +278,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	if(!(relationship in GLOB.ducal_relationship_choices) || !(heirs in GLOB.ducal_heir_choices))
 		return FALSE
 	if(ducal_relationship_has_consort(relationship))
-		return valid_ducal_affection_selection(affection)
+		return valid_ducal_affection_selection(affections)
 	return TRUE
 
 /// Records the ruler's lineage choices, opens the matching court slots and tells any heirs. Returns TRUE on success.
