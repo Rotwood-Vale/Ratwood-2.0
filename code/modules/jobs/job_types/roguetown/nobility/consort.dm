@@ -16,8 +16,8 @@
 	outfit = /datum/outfit/job/roguetown/lady
 
 	display_order = JDO_LADY
-	give_bank_account = 50
-	noble_income = 22
+	give_bank_account = 500
+	noble_income = 60
 	min_pq = 5
 	max_pq = null
 	round_contrib_points = 3
