@@ -32,6 +32,8 @@ GLOBAL_LIST_INIT(alch_tier_easy, list(
 	/obj/item/natural/thorn,
 	/obj/item/natural/worms,
 	/obj/item/natural/worms/leech,
+	/obj/item/alch/azurosa,
+	/obj/item/alch/azalea,
 	/obj/item/natural/head/rous,
 	/obj/item/natural/poo/cow,
 	/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals,

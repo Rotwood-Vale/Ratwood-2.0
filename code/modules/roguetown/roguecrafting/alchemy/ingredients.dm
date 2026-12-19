@@ -365,9 +365,6 @@
 	muteinmouth = FALSE
 	alternate_worn_layer  = 8.9 //On top of helmet
 	mill_result = /obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals/azurosa
-	major_pot = /datum/alch_cauldron_recipe/mana_potion
-	med_pot = /datum/alch_cauldron_recipe/lck_potion
-	minor_pot = /datum/alch_cauldron_recipe/aphrodisiac
 
 /// Swaps to the mouth sprite when held in the teeth.
 /obj/item/alch/azurosa/equipped(mob/living/carbon/human/user, slot)
@@ -390,9 +387,6 @@
 	body_parts_covered = NONE
 	w_class = WEIGHT_CLASS_TINY
 	alternate_worn_layer  = 8.9 //On top of helmet
-	major_pot = /datum/alch_cauldron_recipe/end_potion
-	med_pot = /datum/alch_cauldron_recipe/spd_potion
-	minor_pot = /datum/alch_cauldron_recipe/antidote
 
 /// Swaps to the over-the-eye sprite when worn in the mask slot, like an eyepatch.
 /obj/item/alch/azalea/equipped(mob/living/carbon/human/user, slot)
@@ -408,9 +402,6 @@
 	name = "pink azalea"
 	icon_state = "azalea_pink"
 	item_state = "azalea_pink"
-	major_pot = /datum/alch_cauldron_recipe/aphrodisiac
-	med_pot = /datum/alch_cauldron_recipe/health_potion
-	minor_pot = /datum/alch_cauldron_recipe/spd_potion
 
 //dust mix crafting
 /datum/crafting_recipe/roguetown/alch/feaudust
