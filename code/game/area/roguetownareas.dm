@@ -249,11 +249,10 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 	name = "Frontier"
 	icon_state = "bogpost"
 	first_time_text = "No gods or kings. Only man"
-	droning_sound = 'sound/music/area/The-Hamlet.ogg'
-	droning_sound_dusk = 'sound/music/area/The-Hamlet.ogg'
-	droning_sound_night = 'sound/music/area/The-Hamlet.ogg'
+	droning_sound = 'sound/music/area/hamlet.ogg'
+	droning_sound_dusk = 'sound/music/area/hamlet.ogg'
+	droning_sound_night = 'sound/music/area/hamlet.ogg'
 	deathsight_message = "a lawless settlement on the edge of the swamp"
-	warden_area = FALSE
 
 /area/rogue/under/cave/dungeon1
 	name = "smalldungeon1"
