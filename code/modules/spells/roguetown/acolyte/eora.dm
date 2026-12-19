@@ -1305,6 +1305,7 @@
 		target.visible_message(span_notice("[target] is revived by divine magic!"), span_green("I awake from the void."))
 
 		ADD_TRAIT(target, TRAIT_IWASREVIVED, "ochre_aril")
+		target.apply_revival_sickness()
 		target.apply_status_effect(/datum/status_effect/debuff/metabolic_acceleration)
 		return TRUE
 	else
