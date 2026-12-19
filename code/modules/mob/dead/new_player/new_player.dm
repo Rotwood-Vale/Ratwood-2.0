@@ -538,6 +538,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(SSticker.late_join_disabled)
 		alert(src, "Something went bad.")
 		return FALSE
+
+	if(rank == "Consort" && !check_ducal_consort_approval())
+		return FALSE
 /*
 	var/arrivals_docked = TRUE
 	if(SSshuttle.arrivals)

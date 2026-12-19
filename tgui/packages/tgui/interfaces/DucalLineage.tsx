@@ -39,7 +39,7 @@ const relationships = [
 const heirs = [
   [
     'Children',
-    'Those whom I have raised as my own, whether of my bloodline, adopted into my family, or entrusted to my care by another noble.',
+    'Those whom I have raised as my own, whether of my bloodline or adopted into my family.',
   ],
   [
     'Siblings',
@@ -48,6 +48,10 @@ const heirs = [
   [
     'Nieces & Nephews',
     'Having outlived my siblings and borne no children of my own, I leave the crown to their surviving children.',
+  ],
+  [
+    'Wards',
+    'Children of other noble houses, entrusted to my care and fostered at my court. They share no blood with me and keep their own house names, yet the crown will pass to them.',
   ],
 ];
 

@@ -34,6 +34,9 @@
 		return FALSE
 	if(!C?.prefs)
 		return FALSE
+	// Applicants awaiting the Grand Duke's answer hold their slots.
+	if(current_positions + count_pending_ducal_consorts(C.ckey) >= total_positions)
+		return FALSE
 	return ducal_consort_pronoun_allowed(C.prefs.pronouns)
 
 /datum/advclass/lady/heartthrob

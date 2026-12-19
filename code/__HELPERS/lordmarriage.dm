@@ -8,6 +8,9 @@
 #define DUCAL_HEIR_RELATIONSHIP_CHILDREN "Children"
 #define DUCAL_HEIR_RELATIONSHIP_SIBLINGS "Siblings"
 #define DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS "Nieces & Nephews"
+#define DUCAL_HEIR_RELATIONSHIP_WARDS "Wards"
+/// How long the Grand Duke has to answer a consort's request before it is accepted on their behalf.
+#define DUCAL_CONSORT_APPROVAL_TIMEOUT (2 MINUTES)
 /// How many suitor slots open when the ruler's relationship allows suitors.
 #define DUCAL_SUITOR_SLOTS 3
 /// How many consort slots open for a married ruler.
@@ -30,7 +33,7 @@ GLOBAL_LIST_INIT(ducal_relationship_choices, list(DUCAL_RELATIONSHIP_MARRIED, DU
 /// Consort genders the ruler can pick.
 GLOBAL_LIST_INIT(ducal_affection_choices, list(DUCAL_AFFECTION_MEN, DUCAL_AFFECTION_WOMEN, DUCAL_AFFECTION_NONBINARY))
 /// Heir relationships the ruler can pick.
-GLOBAL_LIST_INIT(ducal_heir_choices, list(DUCAL_HEIR_RELATIONSHIP_CHILDREN, DUCAL_HEIR_RELATIONSHIP_SIBLINGS, DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS))
+GLOBAL_LIST_INIT(ducal_heir_choices, list(DUCAL_HEIR_RELATIONSHIP_CHILDREN, DUCAL_HEIR_RELATIONSHIP_SIBLINGS, DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS, DUCAL_HEIR_RELATIONSHIP_WARDS))
 /// Pronoun sets the ruler will accept from a consort.
 GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 
@@ -130,6 +133,13 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	if(owner.job != role || owner.mind?.assigned_role != role)
 		qdel(src)
 		return
+	if(role == "Prince" && SSticker.rulermob)
+		// Heirs wait for the lineage, since wards keep their own house name.
+		if(!GLOB.ducal_heir_relationship)
+			return
+		if(GLOB.ducal_heir_relationship == DUCAL_HEIR_RELATIONSHIP_WARDS)
+			qdel(src)
+			return
 	if(!surname)
 		var/mob/ruler = SSticker.rulermob
 		if(!ruler)
@@ -309,6 +319,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	for(var/mob/living/carbon/human/heir as anything in GLOB.human_list)
 		if(heir.job == "Prince" && heir.mind?.assigned_role == "Prince")
 			notify_ducal_heir(heir, heir)
+			heir.ducal_surname_offer?.show_prompt()
 	to_chat(owner, span_notice("Your story and lineage have been recorded."))
 	return TRUE
 
@@ -368,9 +379,14 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 /proc/ducal_family_relationship(viewer_role, target_role, heirs, target_pronouns)
 	var/list/terms
 	if(viewer_role == "Heir" && target_role == "Heir")
-		terms = list("brother", "sister", "sibling")
+		if(heirs == DUCAL_HEIR_RELATIONSHIP_WARDS)
+			terms = list("fellow ward", "fellow ward", "fellow ward")
+		else
+			terms = list("brother", "sister", "sibling")
 	else if(viewer_role == "Heir" && (target_role == "Ruler" || target_role == "Consort"))
 		switch(heirs)
+			if(DUCAL_HEIR_RELATIONSHIP_WARDS)
+				terms = list("guardian", "guardian", "guardian")
 			if(DUCAL_HEIR_RELATIONSHIP_CHILDREN)
 				terms = list("father", "mother", "parent")
 			if(DUCAL_HEIR_RELATIONSHIP_SIBLINGS)
@@ -379,6 +395,8 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 				terms = target_role == "Ruler" ? list("uncle", "aunt", "parent's sibling") : list("uncle-in-law", "aunt-in-law", "parent's sibling-in-law")
 	else if(target_role == "Heir" && (viewer_role == "Ruler" || viewer_role == "Consort"))
 		switch(heirs)
+			if(DUCAL_HEIR_RELATIONSHIP_WARDS)
+				terms = list("ward", "ward", "ward")
 			if(DUCAL_HEIR_RELATIONSHIP_CHILDREN)
 				terms = list("son", "daughter", "child")
 			if(DUCAL_HEIR_RELATIONSHIP_SIBLINGS)
@@ -405,6 +423,8 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			return "You are the Grand Duke's sibling, kin to the reigning house and a member of the royal bloodline. The Grand Duke has yet to produce any children of their own, and in their passing, the crown will fall to you."
 		if(DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS)
 			return "You are the Grand Duke's niece or nephew, born to their late sibling. With no living siblings or children of their own, the Grand Duke has named you next in line to inherit the crown."
+		if(DUCAL_HEIR_RELATIONSHIP_WARDS)
+			return "You are a ward of the Grand Duke, born to another noble house and fostered at court. You share no blood with the ruling family, yet you were raised at their side, and by the Grand Duke's decree, the crown will pass to you."
 	return null
 
 /// Returns the heir message for the latejoin menu, or a fallback if no lineage is recorded.
@@ -425,3 +445,147 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	heir.ducal_lineage_notified_revision = GLOB.ducal_lineage_revision
 	heir.mind?.store_memory(message)
 	to_chat(recipient, span_notice(message))
+
+/// Pending consort requests awaiting the Grand Duke's answer, keyed by the applicant's ckey.
+GLOBAL_LIST_EMPTY(ducal_consort_requests)
+
+/// Counts pending consort requests other than the given ckey's, so waiting applicants hold their slots.
+/proc/count_pending_ducal_consorts(excluded_ckey)
+	. = 0
+	for(var/request_ckey in GLOB.ducal_consort_requests)
+		if(request_ckey != excluded_ckey)
+			.++
+
+/// Returns TRUE if this player may spawn as Consort now. Otherwise sends their request to the Grand Duke and returns FALSE.
+/mob/dead/new_player/proc/check_ducal_consort_approval()
+	var/datum/ducal_consort_request/existing = GLOB.ducal_consort_requests[ckey]
+	if(existing)
+		if(existing.approved)
+			return TRUE
+		to_chat(src, span_warning("My suit is already before the Grand Duke. I must await their answer."))
+		return FALSE
+	var/mob/living/ruler = SSticker.rulermob
+	if(!ruler || QDELETED(ruler))
+		// There is no ruler to ask.
+		return TRUE
+	new /datum/ducal_consort_request(src, ruler)
+	return FALSE
+
+/// A latejoining player's request to join as Consort, waiting on the Grand Duke's answer.
+/datum/ducal_consort_request
+	/// The lobby mob asking to join.
+	var/mob/dead/new_player/applicant
+	/// The applicant's ckey, the key this request is stored under.
+	var/applicant_ckey
+	/// The ruler who must answer.
+	var/mob/living/ruler
+	/// Set once the request is accepted, so the applicant's spawn skips approval.
+	var/approved = FALSE
+	/// The timer that accepts the request if the ruler does not answer.
+	var/timeout_timer
+	/// A snapshot of the applicant's character from SSfamilytree.PrefInfo(), for the ruler to review.
+	var/list/profile
+	/// The browser window id of the ruler's review card.
+	var/window_id
+
+/datum/ducal_consort_request/New(mob/dead/new_player/new_applicant, mob/living/new_ruler)
+	applicant = new_applicant
+	applicant_ckey = new_applicant.ckey
+	ruler = new_ruler
+	window_id = "ducal_consort_[applicant_ckey]"
+	profile = SSfamilytree.PrefInfo(applicant.client.prefs)
+	GLOB.ducal_consort_requests[applicant_ckey] = src
+	RegisterSignal(applicant, COMSIG_PARENT_QDELETING, PROC_REF(on_applicant_deleted))
+	timeout_timer = addtimer(CALLBACK(src, PROC_REF(on_timeout)), DUCAL_CONSORT_APPROVAL_TIMEOUT, TIMER_STOPPABLE)
+	to_chat(applicant, span_notice("My suit has been sent to the Grand Duke. If they do not answer within [DisplayTimeText(DUCAL_CONSORT_APPROVAL_TIMEOUT)], I will be welcomed at court."))
+	to_chat(ruler, span_love("<b>[html_encode(profile["name"])]</b> seeks to join the court as my consort. <a href='?src=[REF(src)];ducal_consort=review'>\[Review\]</a> | <a href='?src=[REF(src)];ducal_consort=accept'>\[Accept\]</a> | <a href='?src=[REF(src)];ducal_consort=reject'>\[Reject\]</a>"))
+	to_chat(ruler, span_notice("If I do not answer within [DisplayTimeText(DUCAL_CONSORT_APPROVAL_TIMEOUT)], they will be welcomed."))
+	SEND_SOUND(ruler, sound('sound/misc/notice (2).ogg'))
+	show_card()
+
+/datum/ducal_consort_request/Destroy()
+	deltimer(timeout_timer)
+	if(GLOB.ducal_consort_requests[applicant_ckey] == src)
+		GLOB.ducal_consort_requests -= applicant_ckey
+	if(applicant)
+		UnregisterSignal(applicant, COMSIG_PARENT_QDELETING)
+	if(ruler?.client)
+		ruler << browse(null, "window=[window_id]")
+	applicant = null
+	ruler = null
+	return ..()
+
+/// Opens a card for the ruler with the applicant's headshot and details, and links to review, accept or reject them.
+/datum/ducal_consort_request/proc/show_card()
+	if(!ruler?.client)
+		return
+	var/html = "<table width='100%'><tr>"
+	if(profile["headshot"])
+		html += "<td width='136' valign='top'><img src='[html_encode(profile["headshot"])]' width='128' height='128'></td>"
+	html += "<td valign='top'><b>[html_encode(profile["name"])]</b><br>"
+	html += "[html_encode(profile["species"])], [html_encode("[profile["age"]]")], [html_encode(profile["pronouns"])]<br><br>"
+	html += "<i>This noble seeks to join the court as my consort.</i><br><br>"
+	html += "<a href='?src=[REF(src)];ducal_consort=view'>View Character</a><br><br>"
+	html += "<a href='?src=[REF(src)];ducal_consort=accept'>Accept</a> <a href='?src=[REF(src)];ducal_consort=reject'>Reject</a>"
+	html += "</td></tr></table>"
+	var/datum/browser/popup = new(ruler, window_id, "<div align='center'>A Suitor for the Consort</div>", 420, 260)
+	popup.set_content(html)
+	popup.open(FALSE)
+
+/// Drops the request when the applicant leaves the lobby.
+/datum/ducal_consort_request/proc/on_applicant_deleted()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/// Accepts the request when the ruler has not answered in time.
+/datum/ducal_consort_request/proc/on_timeout()
+	timeout_timer = null
+	if(ruler)
+		to_chat(ruler, span_notice("I gave no answer, so the suitor has been welcomed to court as my consort."))
+	accept()
+
+/datum/ducal_consort_request/Topic(href, list/href_list)
+	. = ..()
+	if(!usr || usr != ruler || SSticker.rulermob != ruler || approved)
+		return
+	switch(href_list["ducal_consort"])
+		if("review")
+			show_card()
+		if("view")
+			open_family_profile_panel(ruler, profile)
+		if("accept")
+			to_chat(ruler, span_notice("I have welcomed them to court as my consort."))
+			accept()
+		if("reject")
+			to_chat(ruler, span_notice("I have turned them away."))
+			reject()
+
+/// Lets the applicant spawn as Consort.
+/datum/ducal_consort_request/proc/accept()
+	if(approved)
+		return
+	if(QDELETED(applicant) || !applicant.client)
+		qdel(src)
+		return
+	approved = TRUE
+	deltimer(timeout_timer)
+	timeout_timer = null
+	if(ruler?.client)
+		ruler << browse(null, "window=[window_id]")
+	to_chat(applicant, span_notice("The Grand Duke has accepted my suit."))
+	INVOKE_ASYNC(src, PROC_REF(spawn_applicant))
+
+/// Spawns the accepted applicant as Consort, then ends the request.
+/datum/ducal_consort_request/proc/spawn_applicant()
+	var/mob/dead/new_player/joining = applicant
+	if(!SSticker?.IsRoundInProgress())
+		to_chat(joining, span_warning("The round is no longer in progress."))
+	else
+		joining.AttemptLateSpawn("Consort")
+	qdel(src)
+
+/// Turns the applicant away. They stay in the lobby and may pick another role.
+/datum/ducal_consort_request/proc/reject()
+	if(!QDELETED(applicant))
+		to_chat(applicant, span_warning("The Grand Duke has declined my suit. I may choose another role."))
+	qdel(src)

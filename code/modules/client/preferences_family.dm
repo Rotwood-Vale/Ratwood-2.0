@@ -181,34 +181,7 @@
 					profile = req["info"]
 			if(!profile)
 				return
-			// whole ass flavor text
-			var/datum/preferences/family_snapshot/snap = new
-			snap.real_name = profile["name"]
-			snap.headshot_link = profile["headshot"]
-			snap.flavortext = profile["flavortext"]
-			snap.nsfwflavortext = profile["nsfwflavortext"]
-			snap.ooc_notes = profile["ooc_notes"]
-			snap.erpprefs = profile["erpprefs"]
-			snap.ooc_extra = profile["ooc_extra"]
-			snap.ooc_extra_img = profile["ooc_extra_img"]
-			snap.nsfw_ooc_extra_img = profile["nsfw_ooc_extra_img"]
-			snap.song_artist = profile["song_artist"]
-			snap.song_title = profile["song_title"]
-			snap.img_gallery = profile["img_gallery"]
-			snap.nsfw_img_gallery = profile["nsfw_img_gallery"]
-			snap.headshot_zoom = profile["headshot_zoom"]
-			snap.headshot_x = profile["headshot_x"]
-			snap.headshot_y = profile["headshot_y"]
-			snap.headshot_framed = profile["headshot_framed"]
-			snap.image_backdrop = profile["image_backdrop"]
-			snap.card_backgrounds = profile["card_backgrounds"]
-			snap.art_view_settings = profile["art_view_settings"]
-			var/datum/examine_panel/panel = new(user)
-			panel.pref = snap
-			panel.holder = user
-			panel.viewing = user
-			panel.previewing = "character"
-			panel.ui_interact(user)
+			open_family_profile_panel(user, profile)
 			return
 		if("post")
 			var/list/old_ad = SSfamilytree.board[my_id]
@@ -316,14 +289,14 @@
 						continue
 					if(!SSfamilytree.FindLink(prefs.family_links, link[1], link[2], link[3]))
 						var/saved = TRUE
-						for(var/datum/preferences/P in list(prefs, from_prefs))
-							P.family_links += list(list(link[1], link[2], link[3], link[4], link[5], list()))
-							if(!P.save_family_data())
+						for(var/datum/preferences/linked_prefs in list(prefs, from_prefs))
+							linked_prefs.family_links += list(list(link[1], link[2], link[3], link[4], link[5], list()))
+							if(!linked_prefs.save_family_data())
 								saved = FALSE
 						if(!saved)
-							for(var/datum/preferences/P in list(prefs, from_prefs))
-								P.family_links -= list(SSfamilytree.FindLink(P.family_links, link[1], link[2], link[3]))
-								P.save_family_data()
+							for(var/datum/preferences/linked_prefs in list(prefs, from_prefs))
+								linked_prefs.family_links -= list(SSfamilytree.FindLink(linked_prefs.family_links, link[1], link[2], link[3]))
+								linked_prefs.save_family_data()
 							to_chat(user, span_warning("That relationship could not be saved."))
 							continue
 					if(!SSfamilytree.FindLink(SSfamilytree.links, link[1], link[2], link[3]))
@@ -338,11 +311,11 @@
 					SSfamilytree.RemoveLink(link)
 					var/mob/living/carbon/human/first
 					var/mob/living/carbon/human/second
-					for(var/mob/living/carbon/human/H in GLOB.human_list)
-						if(H.family_id == link[1])
-							first = H
-						if(H.family_id == link[2])
-							second = H
+					for(var/mob/living/carbon/human/linked_human in GLOB.human_list)
+						if(linked_human.family_id == link[1])
+							first = linked_human
+						if(linked_human.family_id == link[2])
+							second = linked_human
 					if(first?.family_member_datum && second?.family_member_datum)
 						switch(link[3])
 							if("spouse")
@@ -442,3 +415,34 @@
 
 /datum/preferences/family_snapshot/New()
 	return
+
+/// Opens the full character examine panel for a profile list from SSfamilytree.PrefInfo().
+/proc/open_family_profile_panel(mob/user, list/profile)
+	// whole ass flavor text
+	var/datum/preferences/family_snapshot/snap = new
+	snap.real_name = profile["name"]
+	snap.headshot_link = profile["headshot"]
+	snap.flavortext = profile["flavortext"]
+	snap.nsfwflavortext = profile["nsfwflavortext"]
+	snap.ooc_notes = profile["ooc_notes"]
+	snap.erpprefs = profile["erpprefs"]
+	snap.ooc_extra = profile["ooc_extra"]
+	snap.ooc_extra_img = profile["ooc_extra_img"]
+	snap.nsfw_ooc_extra_img = profile["nsfw_ooc_extra_img"]
+	snap.song_artist = profile["song_artist"]
+	snap.song_title = profile["song_title"]
+	snap.img_gallery = profile["img_gallery"]
+	snap.nsfw_img_gallery = profile["nsfw_img_gallery"]
+	snap.headshot_zoom = profile["headshot_zoom"]
+	snap.headshot_x = profile["headshot_x"]
+	snap.headshot_y = profile["headshot_y"]
+	snap.headshot_framed = profile["headshot_framed"]
+	snap.image_backdrop = profile["image_backdrop"]
+	snap.card_backgrounds = profile["card_backgrounds"]
+	snap.art_view_settings = profile["art_view_settings"]
+	var/datum/examine_panel/panel = new(user)
+	panel.pref = snap
+	panel.holder = user
+	panel.viewing = user
+	panel.previewing = "character"
+	panel.ui_interact(user)
