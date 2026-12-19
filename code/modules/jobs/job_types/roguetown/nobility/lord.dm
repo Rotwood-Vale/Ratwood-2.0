@@ -42,7 +42,8 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/advclass/lord/warrior,
 		/datum/advclass/lord/merchant,
 		/datum/advclass/lord/wizard,
-		/datum/advclass/lord/inbred
+		/datum/advclass/lord/inbred,
+		/datum/advclass/lord/shadow
 	)
 
 /datum/outfit/job/roguetown/lord
@@ -140,7 +141,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	tutorial = "You're a noble warrior. You rose to your rank through your own strength and skill, whether by leading your men or by fighting alongside them. Or perhaps you are none of that, but simply a well-trained heir elevated to the position of Lord. You're trained in the usage of heavy armor, and knows swordsmanship well."
 	outfit = /datum/outfit/job/roguetown/lord/warrior
 	category_tags = list(CTAG_LORD)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_HEAVYARMOR)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_HEAVYARMOR, TRAIT_STEELHEARTED)
 	subclass_stats = list(
 		STATKEY_LCK = 5,
 		STATKEY_INT = 3,
@@ -156,6 +157,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/swimming = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_NOVICE,
@@ -164,12 +166,15 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/riding = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/lord/warrior/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/warrior/pre_equip(mob/living/carbon/human/duke)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
+	r_hand = /obj/item/rogueweapon/sword/long/dec
+	beltr = /obj/item/rogueweapon/scabbard/sword/royal
+	backl = /obj/item/rogueweapon/shield/heater
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/seal/crown = 1)
-	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
+	if(duke.age == AGE_OLD)
+		duke.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
 
 /**
 	Merchant Lord subclass. Consider this an evolution from Sheltered Aristocrat.
@@ -185,7 +190,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	outfit = /datum/outfit/job/roguetown/lord/merchant
 	category_tags = list(CTAG_LORD)
 	noble_income = 400 // Let's go crazy. This is +400 per day for a total of 2400 per round at the end of a day. This is probably equal to doubling passive incomes of the keep.
-	traits_applied = list(TRAIT_NOBLE, TRAIT_SEEPRICES, TRAIT_CICERONE, TRAIT_KEENEARS, TRAIT_DNR, TRAIT_MEDIUMARMOR)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_SEEPRICES, TRAIT_CICERONE, TRAIT_KEENEARS, TRAIT_DNR, TRAIT_MEDIUMARMOR, TRAIT_EMPATH, TRAIT_ROYALSERVANT, TRAIT_BEAUTIFUL)
 	subclass_stats = list(
 		STATKEY_LCK = 5,
 		STATKEY_INT = 5,
@@ -209,16 +214,17 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/lord/merchant/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/merchant/pre_equip(mob/living/carbon/human/duke)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
 	beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
 	backr = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/quiver/bullet/lead,
-		/obj/item/powderflask,)
-	if(H.mind)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
+		/obj/item/powderflask,
+		/obj/item/clothing/suit/roguetown/armor/plate/half/fluted/decorated,)
+	if(duke.mind)
+		duke.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 
 /**
 	Wizard duke! We still want the court mage to be the most powerful wizard,
@@ -229,7 +235,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	tutorial = "A good ruler is backed with force. You just happen to have a keen amount of mastery over the world's strongest forces: Magic. Of course, having to manage your realm has meant that you aren't as studied as the realm's greatest wizards- but your cunning sorcery is what has you sat upon the throne."
 	outfit = /datum/outfit/job/roguetown/lord/wizard
 	category_tags = list(CTAG_LORD)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_INTELLECTUAL, TRAIT_ARCYNE)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_INTELLECTUAL, TRAIT_ARCYNE, TRAIT_MAGEDEXTERITY, TRAIT_GOODWRITER)
 	subclass_stats = list(
 		STATKEY_LCK = 5,
 		STATKEY_INT = 5,
@@ -240,6 +246,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	subclass_mage_aspects = list("mastery" = TRUE, "major" = 1, "minor" = 3, "utilities" = 9, "ward" = TRUE)
 	subclass_skills = list(
 		/datum/skill/combat/polearms = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/staves = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/swords = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
@@ -247,14 +254,23 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/reading = SKILL_LEVEL_MASTER,
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/magic/arcane = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/arcyne = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/lord/wizard/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/wizard/pre_equip(mob/living/carbon/human/duke)
 	..()
 	backr = /obj/item/storage/backpack/rogue/satchel
+	backl = /obj/item/rogueweapon/woodstaff/implement/greater/blacksteel
 	l_hand = /obj/item/rogueweapon/lordscepter
-	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/roguegem/amethyst = 1, /obj/item/rogueweapon/spellbook = 1)
+	backpack_contents = list(
+		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
+		/obj/item/roguegem/amethyst = 1,
+		/obj/item/rogueweapon/spellbook = 1,
+		/obj/item/recipe_book/alchemy = 1,
+		/obj/item/recipe_book/magic = 1,
+		/obj/item/chalk = 1,
+	)
 
 /**
 	Inbred Lord subclass. A joke class, evolution of the Inbred Wastrel.
@@ -268,13 +284,13 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	tutorial = "Psydon and Astrata smiles upon you. For despite your inbred and weak body, and your family's conspiracies to remove you from succession, you have somehow become the Lord of the Realm. May your reign lasts a hundred years."
 	outfit = /datum/outfit/job/roguetown/lord/inbred
 	category_tags = list(CTAG_LORD)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_CRITICAL_WEAKNESS, TRAIT_DNR, TRAIT_NORUN, TRAIT_HEAVYARMOR, TRAIT_GOODLOVER)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_CRITICAL_WEAKNESS, TRAIT_DNR, TRAIT_NORUN, TRAIT_HEAVYARMOR, TRAIT_GOODLOVER, TRAIT_TOXIMMUNE, TRAIT_DECEIVING_MEEKNESS, TRAIT_NUTCRACKER)
 	subclass_stats = list(
 		STATKEY_LCK = 10,
 		STATKEY_INT = -2,
 		STATKEY_PER = -2,
 		STATKEY_CON = -2,
-		STATKEY_WIL = -2,
+		STATKEY_WIL = -1,
 		STATKEY_STR = -2,
 	)
 	subclass_skills = list(
@@ -283,20 +299,73 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/cooking = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/sewing = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/lord/inbred/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/inbred/pre_equip(mob/living/carbon/human/duke)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
 	backr = /obj/item/storage/backpack/rogue/satchel
 	beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/quiver/bullet/lead,
-		/obj/item/powderflask,)
-	H.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/firearms, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
+		/obj/item/powderflask,
+		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
+		/obj/item/reagent_containers/glass/bottle/rogue/strongstampoison = 1,
+		/obj/item/reagent_containers/glass/mortar = 1,
+		/obj/item/pestle = 1,)
+	duke.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,1), TRUE)
+	duke.adjust_skillrank(/datum/skill/combat/firearms, pick(0,1), TRUE)
+	duke.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,1), TRUE)
+	duke.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
+
+/**
+	Throne's Shadow subclass. An evolution from the Nettlesome Scamp.
+	A spymaster duke who took the throne through blackmail and quiet disappearances.
+	Keeps a small STR and CON penalty as a nod to the Scamp, but drops the Scamp's stat ceilings.
+	Hushed Seizure is a duke-only take on Apprehension Techniques that needs no Inquisition gear.
+*/
+/datum/advclass/lord/shadow
+	name = "Throne's Shadow"
+	tutorial = "The court remembers you as the brat who crept through the keep's walls and pocketed the servants' trinkets. They never noticed when you started pocketing secrets instead. Every rival who stood between you and the throne met with an accident, a scandal or a sudden pilgrimage. You rule from the shadows of your own hall now, and you have not forgotten how to vanish."
+	outfit = /datum/outfit/job/roguetown/lord/shadow
+	category_tags = list(CTAG_LORD)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_LIGHT_STEP, TRAIT_DODGEEXPERT, TRAIT_KEENEARS, TRAIT_HUSHED_SEIZURE)
+	subclass_stats = list(
+		STATKEY_LCK = 5,
+		STATKEY_SPD = 3,
+		STATKEY_PER = 3,
+		STATKEY_INT = 2,
+		STATKEY_WIL = 1,
+		STATKEY_STR = -1,
+		STATKEY_CON = -1,
+	)
+	subclass_skills = list(
+		/datum/skill/misc/sneaking = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/lockpicking = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/stealing = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/climbing = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/knives = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/crossbows = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/reading = SKILL_LEVEL_EXPERT,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
+	)
+
+/datum/outfit/job/roguetown/lord/shadow/pre_equip(mob/living/carbon/human/duke)
+	..()
+	l_hand = /obj/item/rogueweapon/lordscepter
+	beltr = /obj/item/rogueweapon/scabbard/sheath/noble
+	backr = /obj/item/storage/backpack/rogue/satchel
+	backpack_contents = list(
+		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
+		/obj/item/lockpickring/mundane = 1,
+		/obj/item/clothing/head/roguetown/roguehood/black = 1,
+		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
+	)
 
 /datum/outfit/job/roguetown/lord/visuals/pre_equip(mob/living/carbon/human/H)
 	..()

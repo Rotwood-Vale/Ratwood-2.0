@@ -32,16 +32,17 @@
 		/datum/advclass/heir/scamp
 	)
 
-/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/heir)
 	..()
-	add_verb(H, /mob/living/carbon/human/proc/declarechampion)
+	add_verb(heir, /mob/living/carbon/human/proc/declarechampion)
+	add_verb(heir, /mob/living/carbon/human/proc/rallychampion)
 
 /datum/advclass/heir/daring
 	name = "Daring Twit"
 	tutorial = "You're a somebody, someone important. It only makes sense you want to make a name for yourself, to gain your own glory so people see how great you really are beyond your bloodline. Plus, if you're beloved by the people for your exploits you'll be chosen! Probably. Shame you're as useful and talented as a squire, despite your delusions to the contrary."
 	outfit = /datum/outfit/job/roguetown/heir/daring
 	category_tags = list(CTAG_HEIR)
-	traits_applied = list(TRAIT_MEDIUMARMOR)
+	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_STEELHEARTED)
 	subclass_stats = list(
 		STATKEY_STR = 1,
 		STATKEY_PER = 1,
@@ -54,7 +55,8 @@
 		/datum/skill/combat/maces = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/bows = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/crossbows = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/combat/swords = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/swords = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/shields = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_NOVICE,
@@ -66,12 +68,12 @@
 		/datum/skill/misc/hunting = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/heir/daring/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/daring/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
 	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	pants = /obj/item/clothing/under/roguetown/tights
@@ -82,17 +84,18 @@
 	beltr = /obj/item/storage/keyring/heir
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	backr = /obj/item/storage/backpack/rogue/satchel
+	backl = /obj/item/rogueweapon/shield/buckler
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/zyb
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			shirt = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			pants = /obj/item/clothing/under/roguetown/thong
 			mask = /obj/item/clothing/mask/rogue/exoticsilkmask/red
@@ -103,22 +106,28 @@
 	name = "Introverted Bookworm"
 	tutorial = "Despite your standing, sociability is not your strong suit, and you have kept mostly to yourself and your books. This hardly makes you a favourite among the lords and ladies of the court, and an exit from your room is often met with amusement from nobility and servants alike. At least you're always welcome in the mage's tower."
 	outfit = /datum/outfit/job/roguetown/heir/bookworm
-	traits_applied = list(TRAIT_ARCYNE, TRAIT_GOODWRITER, TRAIT_MAGEDEXTERITY) //As it turns out, Battlemage Princess DID become a prevalent problem.
+	traits_applied = list(TRAIT_ARCYNE, TRAIT_GOODWRITER, TRAIT_MAGEDEXTERITY, TRAIT_INTELLECTUAL) //As it turns out, Battlemage Princess DID become a prevalent problem.
 	category_tags = list(CTAG_HEIR)
 	virtue_restrictions = list(/datum/virtue/combat/tough_hide)
 	subclass_stats = list(
 		STATKEY_STR = -1,
 		STATKEY_INT = 2,
 		STATKEY_SPD = 1,
-		STATKEY_CON = -1,
 		STATKEY_LCK = 2,
 	)
 	pure_heart = TRUE
-	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4)
+	// One major, but only from the support schools or Fulgurmancy.
+	subclass_mage_aspects = list(
+		"mastery" = FALSE,
+		"major" = 1,
+		"minor" = 2,
+		"utilities" = 4,
+		"allowed_majors" = list(/datum/magic_aspect/battlewardry, /datum/magic_aspect/augmentation, /datum/magic_aspect/fulgurmancy),
+	)
 	subclass_skills = list(
 		/datum/skill/combat/staves = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/reading = SKILL_LEVEL_MASTER,
-		/datum/skill/magic/arcane = SKILL_LEVEL_NOVICE,
+		/datum/skill/magic/arcane = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_NOVICE,
@@ -172,7 +181,7 @@
 	name = "Sheltered Aristocrat"
 	tutorial = "Life has been kind to you; you've an entire keep at your disposal, servants to wait on you, and a whole retinue of guards to guard you. You've nothing to prove; just live the good life and you'll be a lord someday, too. A lack of ambition translates into a lacking skillset beyond schooling, though, and your breaks from boredom consist of being a damsel or court gossip."
 	outfit = /datum/outfit/job/roguetown/heir/aristocrat
-	traits_applied = list(TRAIT_SEEPRICES_SHITTY, TRAIT_GOODLOVER, TRAIT_SEWING_EXPERT)
+	traits_applied = list(TRAIT_SEEPRICES, TRAIT_GOODLOVER, TRAIT_SEWING_EXPERT, TRAIT_EMPATH, TRAIT_ROYALSERVANT, TRAIT_BEAUTIFUL)
 	category_tags = list(CTAG_HEIR)
 	subclass_stats = list(
 		STATKEY_PER = 2,
@@ -186,7 +195,7 @@
 		/datum/skill/combat/bows = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/athletics = SKILL_LEVEL_NOVICE,
-		/datum/skill/combat/crossbows = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/crossbows = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
@@ -199,25 +208,27 @@
 		/datum/skill/craft/tanning = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/heir/aristocrat/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/aristocrat/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	wrists = /obj/item/storage/keyring/heir
 	belt = /obj/item/storage/belt/rogue/leather
 	beltl = /obj/item/rogueweapon/huntingknife/scissors/steel
-	beltr = /obj/item/storage/belt/rogue/pouch/coins/rich
+	beltr = /obj/item/quiver/bolts
+	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	backr = /obj/item/storage/backpack/rogue/satchel
+	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow
 	id = /obj/item/clothing/ring/signet
 	backpack_contents = list(
 		/obj/item/needle,
 		/obj/item/natural/bundle/fibers,
 	)
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		pants = /obj/item/clothing/under/roguetown/tights
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		belt = /obj/item/storage/belt/rogue/leather
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		belt = /obj/item/storage/belt/rogue/leather/cloth/lady
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
@@ -226,13 +237,13 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -244,7 +255,7 @@
 	name = "Inbred wastrel"
 	tutorial = "Your bloodline ensures Psydon smiles upon you by divine right, the blessing of nobility... until you were born, anyway. You are a child forsaken, and even though your body boils as you go about your day, your spine creaks, and your drooling form needs to be waited on tirelessly you are still considered more important then the peasant that keeps the town fed and warm. Remind them of that fact when your lungs are particularly pus free."
 	outfit = /datum/outfit/job/roguetown/heir/inbred
-	traits_applied = list(TRAIT_CRITICAL_WEAKNESS, TRAIT_NORUN, TRAIT_GOODLOVER)
+	traits_applied = list(TRAIT_CRITICAL_WEAKNESS, TRAIT_NORUN, TRAIT_GOODLOVER, TRAIT_TOXIMMUNE, TRAIT_DECEIVING_MEEKNESS, TRAIT_NUTCRACKER)
 	category_tags = list(CTAG_HEIR)
 	//They already can't run, no need to do speed and torture their move speed.
 	subclass_stats = list(
@@ -252,7 +263,7 @@
 		STATKEY_PER = -2,
 		STATKEY_INT = -2,
 		STATKEY_CON = -2,
-		STATKEY_WIL = -2,
+		STATKEY_WIL = -1,
 		STATKEY_LCK = -2
 	)
 	pure_heart = TRUE
@@ -263,7 +274,7 @@
 		/datum/skill/craft/cooking = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/sewing = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/tanning = SKILL_LEVEL_NOVICE,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
 	)
 
 /datum/outfit/job/roguetown/heir/inbred/pre_equip(mob/living/carbon/human/H)
@@ -317,7 +328,7 @@
 	name = "Nettlesome Scamp"
 	tutorial = "The stories told to you by your bedside of valiant rogues and thieves with hearts of gold saving the worlds. The misunderstood hero. The clammor of Knights, the dull books of the arcyne and the wise never interested you. So you donned the cloak, and with your plump figure learned the arts of stealth. Surely the populace will be forgiving of your antics."
 	outfit = /datum/outfit/job/roguetown/heir/scamp
-	traits_applied = list(TRAIT_SEEPRICES_SHITTY)
+	traits_applied = list(TRAIT_SEEPRICES_SHITTY, TRAIT_LIGHT_STEP, TRAIT_DODGEEXPERT)
 	category_tags = list(CTAG_HEIR)
 	//Not standard weighted. Not intended to be considering the stat ceilings. -F
 	subclass_stats = list(
@@ -336,7 +347,7 @@
 		/datum/skill/misc/stealing = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/lockpicking = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/slings = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
@@ -344,7 +355,7 @@
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 	)
-	adv_stat_ceiling = list(STAT_STRENGTH = 8, STAT_CONSTITUTION = 8, STAT_SPEED = 15)	//don't get caught
+	adv_stat_ceiling = list(STAT_STRENGTH = 9, STAT_CONSTITUTION = 9, STAT_SPEED = 15)	//don't get caught
 
 /datum/outfit/job/roguetown/heir/scamp/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -449,7 +460,9 @@
 
 
 /datum/status_effect/buff/champion
+	id = "heir_champion"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/champion
+	/// The heir this champion has sworn to protect.
 	var/mob/living/carbon/ward = null
 	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
 	duration = -1
@@ -464,45 +477,164 @@
 	addtimer(CALLBACK(src, PROC_REF(build_examine_text)), 5)
 	return ..()
 
+/// Sets the examine line naming whose champion this is. Delayed because the ward is assigned after creation.
 /datum/status_effect/buff/champion/proc/build_examine_text()
 	examine_text = "<font color='yellow'>SUBJECTPRONOUN is the Champion Of [owner.mind.ward.real_name]!</font>"
 
 /datum/status_effect/buff/champion/tick()
-	for (var/mob/living/carbon/H in view(5, owner))
-		if(H == ward)
-			if (!owner.has_stress_event(/datum/stressevent/champion))
-				owner.add_stress(/datum/stressevent/champion)
+	if(!ward || ward.stat == DEAD || !(ward in view(5, owner)))
+		return
+	owner.apply_status_effect(/datum/status_effect/buff/champion_near)
+	if(!owner.has_stress_event(/datum/stressevent/champion))
+		owner.add_stress(/datum/stressevent/champion)
 
 /datum/status_effect/buff/champion/on_remove()
+	. = ..()
+	owner.remove_status_effect(/datum/status_effect/buff/champion_near)
+	if(owner.mind)
+		owner.mind.ward = null
+	if(!ward)
+		return
 	ward.add_stress(/datum/stressevent/lostchampion)
-	owner.mind.ward = null
-	owner.remove_status_effect(/datum/status_effect/buff/champion)
-	if(ward && ward.mind)
+	if(ward.mind)
 		ward.mind.champion = null
-		ward.remove_status_effect(/datum/status_effect/buff/ward)
+	ward.remove_status_effect(/datum/status_effect/buff/ward)
+
+
+/// Short bonus the champion keeps while their ward is in sight. Refreshed every tick by the champion buff.
+/datum/status_effect/buff/champion_near
+	id = "heir_champion_near"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/champion_near
+	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
+	duration = 3 SECONDS
+
+/atom/movable/screen/alert/status_effect/buff/champion_near
+	name = "Ward at Hand"
+	desc = "My ward is in sight. None shall touch them."
+	icon_state = "buff"
+
+
+/// Granted to a champion who watches their ward die.
+/datum/status_effect/buff/champion_vengeance
+	id = "heir_champion_vengeance"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/champion_vengeance
+	effectedstats = list(STATKEY_STR = 2, STATKEY_WIL = 2)
+	duration = 3 MINUTES
+
+/atom/movable/screen/alert/status_effect/buff/champion_vengeance
+	name = "Vengeance"
+	desc = "I have failed my ward. Their killer will not leave here alive."
+	icon_state = "buff"
 
 
 /datum/status_effect/buff/ward
+	id = "heir_ward"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/ward
+	/// The champion sworn to this heir.
 	var/mob/living/carbon/champion = null
 	effectedstats = list(STATKEY_LCK = 1, STATKEY_WIL = 1)
 	duration = -1
+	/// Stops the champion from being spammed with danger alerts while the ward is being beaten on.
+	COOLDOWN_DECLARE(danger_alert_cooldown)
+	/// Cooldown on the ward's Rally Champion verb.
+	COOLDOWN_DECLARE(rally_cooldown)
 
 /atom/movable/screen/alert/status_effect/buff/ward
 	name = "Ward"
 	desc = "I have declared a champion."
 	icon_state = "buff"
 
+/datum/status_effect/buff/ward/on_apply()
+	. = ..()
+	if(!.)
+		return
+	RegisterSignal(owner, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_ward_damaged))
+	RegisterSignal(owner, COMSIG_LIVING_STATUS_UNCONSCIOUS, PROC_REF(on_ward_unconscious))
+	RegisterSignal(owner, COMSIG_LIVING_DEATH, PROC_REF(on_ward_death))
+
 /datum/status_effect/buff/ward/tick()
-	for (var/mob/living/carbon/H in view(5, owner))
-		if(H == champion)
-			if(!owner.has_stress_event(/datum/stressevent/ward))
-				owner.add_stress(/datum/stressevent/ward)
+	if(!champion || !(champion in view(5, owner)))
+		return
+	if(!owner.has_stress_event(/datum/stressevent/ward))
+		owner.add_stress(/datum/stressevent/ward)
 
 /datum/status_effect/buff/ward/on_remove()
+	. = ..()
+	UnregisterSignal(owner, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_LIVING_STATUS_UNCONSCIOUS, COMSIG_LIVING_DEATH))
+	if(owner.mind)
+		owner.mind.champion = null
+	if(!champion)
+		return
 	champion.add_stress(/datum/stressevent/lostward)
-	owner.mind.champion = null
-	owner.remove_status_effect(/datum/status_effect/buff/ward)
-	if(champion && champion.mind)
+	if(champion.mind)
 		champion.mind.ward = null
-		champion.remove_status_effect(/datum/status_effect/buff/champion)
+	champion.remove_status_effect(/datum/status_effect/buff/champion)
+
+/// Warns the champion once the ward drops to half health or lower.
+/datum/status_effect/buff/ward/proc/on_ward_damaged(datum/source, damage, damagetype, def_zone)
+	SIGNAL_HANDLER
+	if(owner.health > owner.maxHealth * 0.5)
+		return
+	alert_champion("is badly hurt")
+
+/// Warns the champion when the ward is knocked out.
+/datum/status_effect/buff/ward/proc/on_ward_unconscious(datum/source, amount)
+	SIGNAL_HANDLER
+	if(amount <= 0)
+		return
+	alert_champion("has collapsed")
+
+/// Tells the champion their ward has died, and grants Vengeance if they saw it happen.
+/datum/status_effect/buff/ward/proc/on_ward_death(datum/source, gibbed)
+	SIGNAL_HANDLER
+	if(!champion || champion.stat == DEAD)
+		return
+	if(!(owner in view(7, champion)))
+		to_chat(champion, span_userdanger("My golden ribbon goes cold. [owner.real_name] is dead!"))
+		return
+	to_chat(champion, span_userdanger("I watched [owner.real_name] fall! Their killer will pay for this!"))
+	champion.apply_status_effect(/datum/status_effect/buff/champion_vengeance)
+
+/// Sends the champion a rate-limited danger message with the ward's direction.
+/datum/status_effect/buff/ward/proc/alert_champion(reason)
+	if(!champion || champion.stat == DEAD || owner.stat == DEAD)
+		return
+	if(!COOLDOWN_FINISHED(src, danger_alert_cooldown))
+		return
+	COOLDOWN_START(src, danger_alert_cooldown, 30 SECONDS)
+	to_chat(champion, span_userdanger("My golden ribbon pulls tight. [owner.real_name] [reason]! [describe_ward_direction()]"))
+
+/// Answers the Rally Champion verb, telling the champion where the ward is calling from.
+/datum/status_effect/buff/ward/proc/rally_champion()
+	to_chat(owner, span_notice("I tug at my golden ribbon, calling [champion.real_name] to my side."))
+	to_chat(champion, span_boldwarning("My golden ribbon tugs at my wrist. [owner.real_name] calls for me from [get_area_name(owner, TRUE)]! [describe_ward_direction()]"))
+
+/// Returns a sentence describing which way the ward is from the champion.
+/datum/status_effect/buff/ward/proc/describe_ward_direction()
+	if(champion.z != owner.z)
+		return "They are somewhere far from here."
+	var/direction = get_dir(champion, owner)
+	if(!direction)
+		return "They are right beside me."
+	return "They are to the [dir2text(direction)]."
+
+
+/// Lets the heir call their champion to them, on a cooldown.
+/mob/living/carbon/human/proc/rallychampion()
+	set name = "Rally Champion"
+	set category = "RoleUnique.Noble"
+
+	if(stat == DEAD)
+		return
+	var/datum/status_effect/buff/ward/ward_effect = has_status_effect(/datum/status_effect/buff/ward)
+	if(!ward_effect?.champion)
+		to_chat(src, span_warning("I have no champion to call."))
+		return
+	if(ward_effect.champion.stat == DEAD)
+		to_chat(src, span_warning("My champion does not answer."))
+		return
+	if(!COOLDOWN_FINISHED(ward_effect, rally_cooldown))
+		to_chat(src, span_warning("I called for my champion too recently."))
+		return
+	COOLDOWN_START(ward_effect, rally_cooldown, 2 MINUTES)
+	ward_effect.rally_champion()
