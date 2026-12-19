@@ -265,6 +265,7 @@
 #define COMSIG_MOB_EXAMINATE "mob_examinate"					//from base of /mob/verb/examinate(): (atom/target)
 #define COMSIG_MOB_PRE_EXAMINATE "mob_pre_examinate"			//from base of /mob/proc/run_examinate(), before anything is shown: (atom/target)
 	#define COMPONENT_DENY_EXAMINATE (1<<0)						//stops the normal examine, for when the signal handler describes the target itself
+#define COMSIG_MOB_HEARD_SOUND "mob_heard_sound"				//from /proc/playsound(), on each mob the sound reached: (atom/source, turf/source_turf, volume, max_distance, muffled)
 #define COMSIG_MOB_UPDATE_SIGHT "mob_update_sight"				//from base of /mob/update_sight(): ()
 
 #define COMSIG_MOB_KISS "comsig_mob_kiss"				//from base of /datum/emote/living/kiss/adjacentaction(mob/user, mob/target)

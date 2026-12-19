@@ -20,6 +20,28 @@
 #define BLIND_SENSES_STAIRS_UP_CHANCE 20
 /// The time between touches, so feeling things cannot be spammed.
 #define BLIND_SENSES_TOUCH_COOLDOWN (1 SECONDS)
+/// Sounds quieter than this, after distance, leave no trace at all.
+#define BLIND_SENSES_QUIET_THRESHOLD 8
+/// Sounds at least this loud also outline the walls and furniture right around them.
+#define BLIND_SENSES_LOUD_THRESHOLD 60
+/// Sounds at least this loud outline a wider area around them.
+#define BLIND_SENSES_VERY_LOUD_THRESHOLD 85
+/// How blurry a silhouette made by sound is, in pixels.
+#define BLIND_SENSES_SOUND_BLUR 1.5
+/// The loudest a worn or carried item's noise can seem, like heels or a jingling hauberk, so it is no louder than a footstep.
+#define BLIND_SENSES_CARRIED_NOISE_CAP 45
+/// Most echo images a blind mob is shown at once, so a noisy fight cannot flood their screen.
+#define BLIND_SENSES_MAX_ECHOES 60
+/// How loud speech counts as, by how it is spoken.
+#define BLIND_SENSES_WHISPER_VOLUME 25
+#define BLIND_SENSES_SPEECH_VOLUME 55
+#define BLIND_SENSES_YELL_VOLUME 90
+/// How far speech carries, for working out how loud it is when it reaches us.
+#define BLIND_SENSES_SPEECH_RANGE 7
+/// Positions in the hearing args list from /atom/movable/proc/Hear().
+#define BLIND_SENSES_HEARING_RADIO_FREQ 5
+#define BLIND_SENSES_HEARING_SPANS 6
+#define BLIND_SENSES_HEARING_MESSAGE_MODE 7
 
 /**
  * The senses a blind mob uses in place of sight.
@@ -30,6 +52,9 @@
  * Echoes, such as a staff tapping nearby, briefly outline things beyond the oval.
  * Stairs are risky without a guide or a walking stick.
  * Examining is done by touch: things in reach are felt, anything further cannot be made out.
+ * Sounds and speech leave a faint, blurry silhouette of whatever made them. Louder sounds show
+ * more of what surrounds them, quiet ones nothing, and the silent stay unseen. Footsteps on
+ * stone, wood and tile ring off the walls around the walker.
  */
 /datum/component/blind_senses
 	/// The darkness overlay shown to our mob.
@@ -42,6 +67,8 @@
 	var/range_bonus = 0
 	/// Whether a sighted person is leading us right now.
 	var/being_led = FALSE
+	/// Floor types hard enough that a footstep on them rings off the walls nearby.
+	var/static/list/echoing_floors = list(FOOTSTEP_STONE, FOOTSTEP_WOOD, FOOTSTEP_FLOOR)
 	/// Body zones that count as leading when one person grips the other there.
 	var/static/list/guiding_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
 	/// Echo images currently shown to our client, so they can be cleared if we lose this component.
@@ -58,6 +85,8 @@
 	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 	RegisterSignal(owner, COMSIG_LIVING_TRAVELED_STAIRS, PROC_REF(on_traveled_stairs))
 	RegisterSignal(owner, COMSIG_MOB_PRE_EXAMINATE, PROC_REF(on_pre_examinate))
+	RegisterSignal(owner, COMSIG_MOB_HEARD_SOUND, PROC_REF(on_heard_sound))
+	RegisterSignal(owner, COMSIG_MOVABLE_HEAR, PROC_REF(on_hear_speech))
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
 	update_vision(owner.dir)
 	// Grabs send no signal to both sides when they start or end, so leading is checked on a slow tick.
@@ -66,7 +95,7 @@
 /datum/component/blind_senses/UnregisterFromParent()
 	var/mob/living/owner = parent
 	STOP_PROCESSING(SSprocessing, src)
-	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE))
+	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE, COMSIG_MOB_HEARD_SOUND, COMSIG_MOVABLE_HEAR))
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
 	owner.client?.images -= active_echoes
@@ -191,6 +220,102 @@
 	// The outline helps with things the field of vision would otherwise hide, like something behind us.
 	show_echoes(list(build_blind_echo(target)))
 
+/// A sound reached us: work out how loud it was here and picture whatever made it.
+/datum/component/blind_senses/proc/on_heard_sound(datum/source, atom/sound_source, turf/sound_turf, volume, max_distance, muffled)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	if(!sound_turf || sound_turf.z != owner.z || !max_distance)
+		return
+	var/loudness = volume * max(0, 1 - get_dist(owner, sound_turf) / max_distance)
+	// Through a wall we can tell something is there, but not much of it.
+	if(muffled)
+		loudness *= 0.5
+	sense_noise(sound_source, sound_turf, loudness)
+
+/// Someone spoke within earshot: their voice gives away where they stand.
+/datum/component/blind_senses/proc/on_hear_speech(datum/source, list/hearing_args)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	var/atom/movable/speaker = hearing_args[HEARING_SPEAKER]
+	// A voice from a distant scrying or message has no place in the room to point to.
+	if(!speaker || speaker == owner || hearing_args[BLIND_SENSES_HEARING_RADIO_FREQ])
+		return
+	var/turf/speaker_turf = get_turf(speaker)
+	if(!speaker_turf || speaker_turf.z != owner.z)
+		return
+	var/volume = BLIND_SENSES_SPEECH_VOLUME
+	var/list/spans = hearing_args[BLIND_SENSES_HEARING_SPANS]
+	if(hearing_args[BLIND_SENSES_HEARING_MESSAGE_MODE] == MODE_WHISPER)
+		volume = BLIND_SENSES_WHISPER_VOLUME
+	else if(islist(spans) && (SPAN_YELL in spans))
+		volume = BLIND_SENSES_YELL_VOLUME
+	var/loudness = volume * max(0, 1 - get_dist(owner, speaker_turf) / BLIND_SENSES_SPEECH_RANGE)
+	sense_noise(speaker, speaker_turf, loudness)
+
+/**
+ * Pictures a noise of the given loudness, as it reached us.
+ *
+ * Whatever made the noise shows as a blurry silhouette, fainter the quieter it was.
+ * Loud noises also outline the walls and furniture around them, very loud ones further out.
+ */
+/datum/component/blind_senses/proc/sense_noise(atom/noise_source, turf/noise_turf, loudness)
+	var/mob/living/owner = parent
+	if(loudness < BLIND_SENSES_QUIET_THRESHOLD || owner.stat != CONSCIOUS || !owner.client || !owner.can_hear())
+		return
+	if(length(active_echoes) >= BLIND_SENSES_MAX_ECHOES)
+		return
+	var/atom/movable/noise_maker = find_noise_maker(noise_source, noise_turf)
+	// Our own footsteps and voice tell us nothing new.
+	if(noise_maker == owner)
+		return
+	// Footsteps play on the tile, and heels or armour play from what is worn. Both are the noise of someone walking.
+	var/is_carried_noise = ismovable(noise_source) && !isturf(noise_source.loc)
+	var/is_walking_noise = is_carried_noise || (isturf(noise_source) && isliving(noise_maker))
+	// Something worn or carried is never louder to us than a footstep, however loud it was made.
+	if(is_carried_noise)
+		loudness = min(loudness, BLIND_SENSES_CARRIED_NOISE_CAP)
+	var/peak_alpha = clamp(round(loudness * 2.5), 50, 220)
+	var/list/echoes = list()
+	if(noise_maker && !noise_maker.invisibility)
+		echoes += build_blind_echo(noise_maker, peak_alpha, BLIND_SENSES_SOUND_BLUR)
+
+	var/reveal_radius = 0
+	if(loudness >= BLIND_SENSES_VERY_LOUD_THRESHOLD)
+		reveal_radius = 2
+	else if(loudness >= BLIND_SENSES_LOUD_THRESHOLD)
+		reveal_radius = 1
+	else if(is_walking_noise && is_echoing_floor(get_turf(noise_maker)))
+		reveal_radius = 1
+	if(reveal_radius)
+		// The surroundings bounce the noise back more faintly than its source.
+		var/surround_alpha = round(peak_alpha * 0.6)
+		for(var/turf/nearby_turf in range(reveal_radius, noise_turf))
+			if(isclosedturf(nearby_turf) || nearby_turf.density)
+				echoes += build_blind_echo(nearby_turf, surround_alpha, BLIND_SENSES_SOUND_BLUR)
+				continue
+			for(var/obj/structure/nearby_structure in nearby_turf)
+				if(nearby_structure.density && !nearby_structure.invisibility)
+					echoes += build_blind_echo(nearby_structure, surround_alpha, BLIND_SENSES_SOUND_BLUR)
+	show_echoes(echoes)
+
+/// Returns TRUE if the floor is hard enough for footsteps on it to ring off the walls nearby.
+/datum/component/blind_senses/proc/is_echoing_floor(turf/open/floor)
+	if(!istype(floor))
+		return FALSE
+	return (floor.footstep in echoing_floors) || floor.barefootstep == FOOTSTEP_HARD_BAREFOOT
+
+/// Finds what made a noise: the outermost thing holding the source, or for a sound played on a tile, whoever stands there.
+/datum/component/blind_senses/proc/find_noise_maker(atom/noise_source, turf/noise_turf)
+	if(ismovable(noise_source))
+		return get_atom_on_turf(noise_source)
+	// Footsteps and the like play on the tile, not the walker.
+	for(var/mob/living/stander in noise_turf)
+		if(stander != parent)
+			return stander
+	if(locate(parent) in noise_turf)
+		return parent
+	return null
+
 /// Shows echo outlines to our client for a moment, if we are awake to notice them.
 /datum/component/blind_senses/proc/show_echoes(list/echoes)
 	var/mob/living/owner = parent
@@ -210,9 +335,10 @@
  * Builds a faint outline of the target, drawn above the blind darkness.
  *
  * The image copies the target's look, turns it black so only the pale outline
- * shows against the darkness, then fades in and out on its own.
+ * shows against the darkness, then fades in and out on its own. A blur softens
+ * it into a silhouette, for things known only by the noise they make.
  */
-/proc/build_blind_echo(atom/target)
+/proc/build_blind_echo(atom/target, peak_alpha = 200, blur_size = 0)
 	var/image/echo = image(null, target)
 	echo.appearance = target.appearance
 	echo.plane = FULLSCREEN_PLANE
@@ -222,7 +348,9 @@
 	echo.appearance_flags |= KEEP_TOGETHER
 	echo.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	echo.filters = filter(type = "outline", size = 1, color = BLIND_SENSES_ECHO_COLOR)
-	animate(echo, alpha = 200, time = BLIND_SENSES_ECHO_FADE_IN)
+	if(blur_size)
+		echo.filters += filter(type = "blur", size = blur_size)
+	animate(echo, alpha = peak_alpha, time = BLIND_SENSES_ECHO_FADE_IN)
 	animate(alpha = 0, time = BLIND_SENSES_ECHO_TIME - BLIND_SENSES_ECHO_FADE_IN, easing = SINE_EASING | EASE_IN)
 	return echo
 
@@ -333,3 +461,16 @@
 #undef BLIND_SENSES_STAIRS_DOWN_CHANCE
 #undef BLIND_SENSES_STAIRS_UP_CHANCE
 #undef BLIND_SENSES_TOUCH_COOLDOWN
+#undef BLIND_SENSES_QUIET_THRESHOLD
+#undef BLIND_SENSES_LOUD_THRESHOLD
+#undef BLIND_SENSES_VERY_LOUD_THRESHOLD
+#undef BLIND_SENSES_SOUND_BLUR
+#undef BLIND_SENSES_MAX_ECHOES
+#undef BLIND_SENSES_CARRIED_NOISE_CAP
+#undef BLIND_SENSES_WHISPER_VOLUME
+#undef BLIND_SENSES_SPEECH_VOLUME
+#undef BLIND_SENSES_YELL_VOLUME
+#undef BLIND_SENSES_SPEECH_RANGE
+#undef BLIND_SENSES_HEARING_RADIO_FREQ
+#undef BLIND_SENSES_HEARING_SPANS
+#undef BLIND_SENSES_HEARING_MESSAGE_MODE
