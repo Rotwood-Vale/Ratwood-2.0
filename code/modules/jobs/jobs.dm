@@ -192,6 +192,8 @@ GLOBAL_LIST_INIT(villain_positions, list(
 	"Gnoll",
 	"Assassin",
 	"Cultist",
+	"Bog Goblin",
+	"Bog Skeleton",
 ))
 
 GLOBAL_LIST_INIT(tribal_positions, list(
@@ -227,6 +229,8 @@ GLOBAL_LIST_INIT(foreign_positions, list(
 	"Suitor",
 	"Orthodoxist",
 	"Migrant",
+	"Bog Goblin",
+	"Bog Skeleton",
 ))
 
 GLOBAL_LIST_INIT(test_positions, list(
