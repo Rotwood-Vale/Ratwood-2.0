@@ -288,6 +288,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/nudist_approved = FALSE
 	/// This is predominantly for items WITHOUT A RECIPE. Recipes will hold display_category's otherwise
 	var/display_category
+	var/list/runes = list()
 
 /obj/item/Initialize(mapload)
 	if (attack_verb)
@@ -349,6 +350,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 				dismember_blade_int = max_blade_int
 		else
 			blade_int = max_blade_int
+	setup_alchemical_runes()
 
 /obj/item/proc/update_transform()
 	transform = null
@@ -1525,6 +1527,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item/update_icon()
 	. = ..()
 	update_transform()
+	apply_rainbow_visuals()
 	// Update wearer's appearance if item is equipped (for color changes to show on mob sprites)
 	if(isliving(loc))
 		var/mob/living/L = loc
@@ -1860,14 +1863,14 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/proc/update_damaged_state()
 	cut_overlays()
-	if (!obj_broken)
-		return
-	var/icon/damaged_icon = icon(initial(icon), icon_state, , TRUE)
-	damaged_icon.Blend("#fff", ICON_ADD)
-	damaged_icon.Blend(icon(dam_icon, dam_icon_state), ICON_MULTIPLY)
-	var/mutable_appearance/damage = new(damaged_icon)
-	damage.alpha = 150
-	add_overlay(damage)
+	if(obj_broken) // Added rendering for rainbow runes  had to change the check
+		var/icon/damaged_icon = icon(initial(icon), icon_state, , TRUE)
+		damaged_icon.Blend("#fff", ICON_ADD)
+		damaged_icon.Blend(icon(dam_icon, dam_icon_state), ICON_MULTIPLY)
+		var/mutable_appearance/damage = new(damaged_icon)
+		damage.alpha = 150
+		add_overlay(damage)
+	apply_rainbow_visuals()
 
 /obj/item/proc/repair_coverage()
 	body_parts_covered_dynamic = body_parts_covered

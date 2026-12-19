@@ -1,4 +1,30 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aab" = (
+/obj/item/reagent_containers/glass/bucket,
+/obj/item/reagent_containers/glass/bucket,
+/obj/item/reagent_containers/glass/bucket,
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/machinery/light/roguestreet/walllamp{
+	dir = 8;
+	pixel_y = 13
+	},
+/obj/effect/spawner/lootdrop/apothecary_crate,
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/town/physician/desert)
 "aaf" = (
 /obj/structure/fluff/railing/border{
 	dir = 9
@@ -21152,7 +21178,6 @@
 /turf/open/floor/rogue/desert_grass,
 /area/rogue/outdoors/town/grove)
 "fPU" = (
-/obj/structure/table/wood/long_table/mid/alt,
 /obj/item/heart_canister{
 	pixel_x = -10;
 	pixel_y = 10
@@ -21163,10 +21188,6 @@
 	},
 /obj/item/heart_canister{
 	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 11;
 	pixel_y = 10
 	},
 /obj/structure/rack/rogue/shelf,
@@ -21180,6 +21201,23 @@
 /obj/item/heart_blood_canister{
 	pixel_x = 8;
 	pixel_y = 40
+	},
+/obj/structure/table/wood/long_table/right,
+/obj/item/heart_canister{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
+	pixel_y = 10
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
@@ -24195,6 +24233,10 @@
 	},
 /obj/item/heart_canister{
 	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
 	pixel_y = 10
 	},
 /obj/item/heart_canister{
@@ -34040,10 +34082,6 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/underdesert)
-"jFh" = (
-/obj/structure/fluff/alch,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/town/church/basement)
 "jFq" = (
 /obj/machinery/light/rogue/firebowl/standing/green,
 /turf/open/floor/rogue/naturalstone/sandstone,
@@ -41469,31 +41507,6 @@
 /obj/structure/fluff/templedebris/bricks3,
 /turf/open/floor/rogue/AzureSand,
 /area/rogue/under/cave)
-"lIz" = (
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/reagent_containers/glass/bucket,
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/obj/machinery/light/roguestreet/walllamp{
-	dir = 8;
-	pixel_y = 13
-	},
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/town/physician/desert)
 "lIB" = (
 /obj/structure/bars/cemetery,
 /turf/open/floor/rogue/citybrick/citybrick1,
@@ -46769,6 +46782,11 @@
 	icon_state = "longtable"
 	},
 /obj/item/herbseed/manabloom,
+/obj/item/pestle,
+/obj/item/reagent_containers/glass/mortar{
+	pixel_x = 10;
+	pixel_y = 6
+	},
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/physician/desert)
 "niA" = (
@@ -50173,7 +50191,6 @@
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/indoors/town/church/basement)
 "odO" = (
-/obj/structure/table/vtable/v2,
 /obj/structure/rack/rogue/shelf/big{
 	pixel_y = 30
 	},
@@ -60051,18 +60068,13 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/outdoors/mountains/decap/gunduzirak/bossarena)
 "qQb" = (
-/obj/structure/table/vtable,
-/obj/item/reagent_containers/glass/mortar{
-	pixel_x = 10;
-	pixel_y = 6
-	},
-/obj/item/pestle,
 /obj/structure/rack/rogue/shelf{
 	pixel_y = 38
 	},
 /obj/structure/rack/rogue/shelf/big{
 	pixel_y = 30
 	},
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/physician/desert)
 "qQc" = (
@@ -84242,23 +84254,6 @@
 	},
 /area/rogue/under/dungeon/bizbaz)
 "xCz" = (
-/obj/structure/table/wood/long_table/right,
-/obj/item/heart_canister{
-	pixel_x = 11;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -10;
-	pixel_y = 10
-	},
 /obj/structure/rack/rogue/shelf,
 /obj/item/heart_blood_vial{
 	pixel_x = 10;
@@ -84284,6 +84279,7 @@
 	pixel_x = 2;
 	pixel_y = 40
 	},
+/obj/machinery/alch_workbench,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/basement)
 "xCA" = (
@@ -289357,8 +289353,8 @@ kvr
 kvr
 kvr
 pVD
-lEA
-jFh
+sZs
+sUD
 lEA
 pVD
 pVD
@@ -533405,7 +533401,7 @@ dWV
 dWV
 dWV
 lUV
-lIz
+aab
 wBS
 esg
 lUV

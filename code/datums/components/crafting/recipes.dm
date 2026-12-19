@@ -306,8 +306,17 @@
 		"}
 
 	if(structurecraft)
-		var/obj/structure = structurecraft
-		html += "<strong class=class='scroll'>start the process next to a</strong> <br>[icon2html(new structurecraft, user)] <br> [initial(structure.name)]<br>"
+		var/list/structs = islist(structurecraft) ? structurecraft : list(structurecraft)
+		html += "<strong class=class='scroll'>start the process next to a</strong> <br>"
+		var/first = TRUE
+		for(var/path in structs)
+			if(!ispath(path, /obj/))
+				continue
+			var/obj/structure = path
+			if(!first)
+				html += " OR <br>"
+			first = FALSE
+			html += "[icon2html(new structure, user)] <br> [initial(structure.name)]<br>"
 	if(req_table)
 		html += "<strong class=class='scroll'>start the process next to a table</strong> <br>"
 	if(wallcraft)
@@ -354,3 +363,45 @@
 
 /datum/crafting_recipe/proc/show_menu(mob/user)
 	user << browse(generate_html(user),"window=new_recipe;size=500x810")
+
+/// Checks whether the given atom satisfies this recipe's required crafting structure.
+/datum/crafting_recipe/proc/is_valid_structurecraft(atom/A)
+	if(!structurecraft || !A)
+		return FALSE
+	if(islist(structurecraft))
+		for(var/path in structurecraft)
+			if(istype(A, path))
+				return TRUE
+		return FALSE
+	return istype(A, structurecraft)
+
+/// Checks whether a required crafting structure is present on the target turf including multi tile objects overlapping it.
+/datum/crafting_recipe/proc/has_structurecraft_on(turf/T)
+	if(!structurecraft)
+		return TRUE
+	if(!T)
+		return FALSE
+	for(var/obj/O in T)
+		if(is_valid_structurecraft(O))
+			return TRUE
+	// Account for multi tile stations (alch workbench) whose loc is on an adjacent turf.
+	for(var/obj/O in orange(1, T))
+		if((T in O.locs) && is_valid_structurecraft(O))
+			return TRUE
+	return FALSE
+
+/// Returns a formatted display string of the structure names required by this recipe.
+/datum/crafting_recipe/proc/get_structurecraft_names()
+	if(!structurecraft)
+		return ""
+	if(islist(structurecraft))
+		var/list/names = list()
+		for(var/path in structurecraft)
+			if(ispath(path, /obj/))
+				var/obj/O = path
+				names += initial(O.name)
+		return jointext(names, " or ")
+	if(ispath(structurecraft, /obj/))
+		var/obj/O = structurecraft
+		return initial(O.name)
+	return ""
