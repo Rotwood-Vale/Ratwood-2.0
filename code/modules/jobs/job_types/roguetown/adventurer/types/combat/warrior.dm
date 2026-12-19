@@ -978,3 +978,83 @@
 					r_hand = /obj/item/rogueweapon/shield/tower
 					l_hand = /obj/item/rogueweapon/shield/tower
 					ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
+
+/datum/advclass/sfighter/feralist
+	name = "Feralist"
+	tutorial = "You have abandoned the comforts of civilization and learned to survive through instinct, cunning, and raw physical strength. You roam the wilderness with little regard for conventional arms or armor, relying on your fists, teeth, and familiarity with the wild."
+	allowed_sexes = list(MALE, FEMALE)
+	allowed_races = ALL_BUT_BLOODLESS
+	outfit = /datum/outfit/job/roguetown/adventurer/feralist
+	cmode_music = 'sound/music/combat_berserker.ogg'
+	subclass_social_rank = SOCIAL_RANK_PEASANT
+	class_select_category = CLASS_CAT_WARRIOR
+	category_tags = list(CTAG_ADVENTURER)
+
+	traits_applied = list(
+		TRAIT_NUDIST,
+		TRAIT_BLOOD_RESISTANCE,
+		TRAIT_NOPAINSTUN,
+		TRAIT_CRITICAL_RESISTANCE,
+		TRAIT_CIVILIZEDBARBARIAN,
+		TRAIT_STRONGBITE,
+		TRAIT_WOODWALKER,
+		TRAIT_NASTY_EATER,
+		TRAIT_CALTROPIMMUNE,
+		TRAIT_LONGSTRIDER,
+		TRAIT_OUTDOORSMAN,
+		TRAIT_WOODSMAN,
+		TRAIT_WILDERNESSGUIDE,
+		TRAIT_DEATHBYSNUSNU,
+		TRAIT_RAGE,
+	)
+
+	subclass_stats = list(
+		STATKEY_STR = 2,
+		STATKEY_CON = 1,
+		STATKEY_WIL = 1,
+		STATKEY_SPD = 2,
+		STATKEY_INT = -2,
+	)
+
+	subclass_skills = list(
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/tanning = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/farming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/masonry = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/butchering = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/fishing = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/magic/holy = SKILL_LEVEL_APPRENTICE,
+	)
+
+	virtue_restrictions = list(
+		/datum/virtue/combat/tough_hide,
+	)
+
+/datum/outfit/job/roguetown/adventurer/feralist/pre_equip(mob/living/carbon/human/H)
+	..()
+	H.set_blindness(0)
+	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
+
+	if(H.mind)
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
+
+		var/datum/devotion/C = new /datum/devotion(H, H.patron)
+		C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_1)
+
+	ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
+
+	r_hand = /obj/item/rogueweapon/handclaw/hammerhold
+	l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+
+	to_chat(H, span_danger("Civilization has little to offer you. Your strength, instincts, and the wild are all you need."))
+
