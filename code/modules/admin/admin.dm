@@ -1415,6 +1415,10 @@
 /// Clears what outlives a character leaving the round for good: mercenary statue listings, the lord omen and embedded objects.
 /// The mind and ckey may come from the form the player is in rather than this body.
 /mob/living/carbon/human/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
+	// A departing ruler takes their court with them; the next ruler picks their own.
+	if(SSticker.rulermob == src)
+		close_ducal_court(SSjob.GetJob("Consort"), SSjob.GetJob("Suitor"))
+		SSticker.rulermob = null
 	if(departing_mind && departing_ckey)
 		if(departing_mind.assigned_role == "Mercenary")
 			var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue

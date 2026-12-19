@@ -7,7 +7,6 @@
 	spawn_positions = 0
 	advclass_cat_rolls = list(CTAG_CONSORT = 20)
 
-	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_NO_CONSTRUCT
 	tutorial = "Whether through love, politics or guile, you have become the Grand Duke's most trusted confidant--and likely friend--throughout your marriage. Your loyalty and perhaps even your love will be tested this day... for the daggers that threaten your beloved are as equally pointed at your own throat."
 
@@ -21,7 +20,7 @@
 	min_pq = 5
 	max_pq = null
 	round_contrib_points = 3
-	social_rank = SOCIAL_RANK_NOBLE
+	social_rank = SOCIAL_RANK_ROYAL
 	quirk_restrictions = list(/datum/quirk/noble)
 	advjob_examine = TRUE
 	job_subclasses = list(
@@ -29,6 +28,16 @@
 		/datum/advclass/lady/housespouse,
 		/datum/advclass/lady/trophy
 	)
+
+/datum/job/roguetown/lady/special_check_latejoin(client/C)
+	if(!..())
+		return FALSE
+	if(!C?.prefs)
+		return FALSE
+	// Applicants awaiting the Grand Duke's answer hold their slots.
+	if(current_positions + count_pending_ducal_consorts(C.ckey) >= total_positions)
+		return FALSE
+	return ducal_consort_pronoun_allowed(C.prefs.pronouns)
 
 /datum/advclass/lady/heartthrob
 // swords-themed consort. since there's only one of them, it's better than suitor and prince. this will be a running theme.

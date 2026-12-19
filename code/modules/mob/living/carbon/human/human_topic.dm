@@ -11,8 +11,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 	if(href_list["task"] == "open_language_menu")
 		if(!ismob(usr))
 			return
-		var/datum/language_holder/H = get_language_holder()
-		H.open_language_menu(usr)
+		var/datum/language_holder/language_holder = get_language_holder()
+		language_holder.open_language_menu(usr)
 
 	if(href_list["task"] == "view_headshot")
 		if(!ismob(usr))
@@ -46,54 +46,54 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		to_chat(usr, "<span class='info'>[msg.Join("\n")]</span>")
 
 	if(href_list["embedded_object"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
-		var/obj/item/bodypart/L = locate(href_list["embedded_limb"]) in bodyparts
-		if(!L)
+		var/obj/item/bodypart/limb = locate(href_list["embedded_limb"]) in bodyparts
+		if(!limb)
 			return
-		var/obj/item/I = locate(href_list["embedded_object"]) in L.embedded_objects
-		if(!I) //no item, no limb, or item is not in limb or in the person anymore
+		var/obj/item/embedded_item = locate(href_list["embedded_object"]) in limb.embedded_objects
+		if(!embedded_item) //no item, no limb, or item is not in limb or in the person anymore
 			return
-		var/time_taken = I.embedding.embedded_unsafe_removal_time*I.w_class
+		var/time_taken = embedded_item.embedding.embedded_unsafe_removal_time*embedded_item.w_class
 		if(usr == src)
-			usr.visible_message("<span class='warning'>[usr] attempts to remove [I] from [usr.p_their()] [L.name].</span>","<span class='warning'>I attempt to remove [I] from my [L.name]...</span>")
+			usr.visible_message("<span class='warning'>[usr] attempts to remove [embedded_item] from [usr.p_their()] [limb.name].</span>","<span class='warning'>I attempt to remove [embedded_item] from my [limb.name]...</span>")
 		else
-			usr.visible_message("<span class='warning'>[usr] attempts to remove [I] from [src]'s [L.name].</span>","<span class='warning'>I attempt to remove [I] from [src]'s [L.name]...</span>")
+			usr.visible_message("<span class='warning'>[usr] attempts to remove [embedded_item] from [src]'s [limb.name].</span>","<span class='warning'>I attempt to remove [embedded_item] from [src]'s [limb.name]...</span>")
 		if(do_after(usr, time_taken, needhand = TRUE, target = src))
-			if(QDELETED(I) || QDELETED(L) || !L.remove_embedded_object(I))
+			if(QDELETED(embedded_item) || QDELETED(limb) || !limb.remove_embedded_object(embedded_item))
 				return
 			var/hort = FALSE
-			hort = L.receive_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class)//It hurts to rip it out, get surgery you dingus.
-			usr.put_in_hands(I)
-			if (hort && L.is_organic_limb())
+			hort = limb.receive_damage(embedded_item.embedding.embedded_unsafe_removal_pain_multiplier*embedded_item.w_class)//It hurts to rip it out, get surgery you dingus.
+			usr.put_in_hands(embedded_item)
+			if (hort && limb.is_organic_limb())
 				emote("pain", TRUE)
-			playsound(loc, L.is_organic_limb() ? 'sound/foley/flesh_rem.ogg' : 'sound/foley/stone_scrape.ogg', 100, TRUE, -2)
+			playsound(loc, limb.is_organic_limb() ? 'sound/foley/flesh_rem.ogg' : 'sound/foley/stone_scrape.ogg', 100, TRUE, -2)
 			if(usr == src)
-				usr.visible_message("<span class='notice'>[usr] rips [I] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [I] from my [L.name].</span>")
+				usr.visible_message("<span class='notice'>[usr] rips [embedded_item] out of [usr.p_their()] [limb.name]!</span>", "<span class='notice'>I successfully remove [embedded_item] from my [limb.name].</span>")
 			else
-				usr.visible_message("<span class='notice'>[usr] rips [I] out of [src]'s [L.name]!</span>", "<span class='notice'>I successfully remove [I] from [src]'s [L.name].</span>")
+				usr.visible_message("<span class='notice'>[usr] rips [embedded_item] out of [src]'s [limb.name]!</span>", "<span class='notice'>I successfully remove [embedded_item] from [src]'s [limb.name].</span>")
 
 	if(href_list["bandage"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
-		var/obj/item/bodypart/L = locate(href_list["bandaged_limb"]) in bodyparts
-		if(!L)
+		var/obj/item/bodypart/limb = locate(href_list["bandaged_limb"]) in bodyparts
+		if(!limb)
 			return
 
 		if(!usr.Adjacent(src))
 			to_chat(usr, span_warning("I need to be closer to remove that!"))
 			return
 
-		var/obj/item/I = L.bandage
-		if(!I)
+		var/obj/item/bandage_item = limb.bandage
+		if(!bandage_item)
 			return
 		var/time_to_unbandage = 5 SECONDS
 		time_to_unbandage *= (1 - (usr.get_skill_level(/datum/skill/misc/medicine) * 0.15))
 		if(usr == src)
-			usr.visible_message("<span class='warning'>[usr] starts unbandaging [usr.p_their()] [L.name].</span>","<span class='warning'>I start unbandaging [L.name]...</span>")
+			usr.visible_message("<span class='warning'>[usr] starts unbandaging [usr.p_their()] [limb.name].</span>","<span class='warning'>I start unbandaging [limb.name]...</span>")
 		else
-			usr.visible_message("<span class='warning'>[usr] starts unbandaging [src]'s [L.name].</span>","<span class='warning'>I start unbandaging [src]'s [L.name]...</span>")
+			usr.visible_message("<span class='warning'>[usr] starts unbandaging [src]'s [limb.name].</span>","<span class='warning'>I start unbandaging [src]'s [limb.name]...</span>")
 		if(do_after(usr, time_to_unbandage, needhand = TRUE, target = src))
-			if(QDELETED(I) || QDELETED(L) || (L.bandage != I))
+			if(QDELETED(bandage_item) || QDELETED(limb) || (limb.bandage != bandage_item))
 				return
-			L.remove_bandage()
-			usr.put_in_hands(I)
+			limb.remove_bandage()
+			usr.put_in_hands(bandage_item)
 
 	if(href_list["item"]) //canUseTopic check for this is handled by mob/Topic()
 		var/slot = text2num(href_list["item"])
@@ -114,13 +114,13 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		var/is_clergy = FALSE
 		var/is_jester = FALSE
 		var/is_druid = FALSE
-		var/datum/job/J = SSjob.GetJob(job)
-		if(J)
-			if(J.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
+		var/datum/job/examined_job = SSjob.GetJob(job)
+		if(examined_job)
+			if(examined_job.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
 				is_clergy = TRUE
-			if(J.title == "Jester")
+			if(examined_job.title == "Jester")
 				is_jester = TRUE
-			if(J.title == "Druid")
+			if(examined_job.title == "Druid")
 				is_druid = TRUE
 		if(social_rank && !HAS_TRAIT(src, TRAIT_OUTLANDER))
 			var/examiner_rank = usr.social_rank
@@ -139,7 +139,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 				if(SOCIAL_RANK_NOBLE)
 					rank_name = is_clergy ? "clergy" : "a noble"
 				if(SOCIAL_RANK_ROYAL)
-					rank_name = is_clergy ? "head of the clergy" : "royalty"
+					rank_name = is_clergy ? "head of the clergy" : "the ducal family"
 			if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
 				rank_name = "a disgraced noble"
 				social_rank = 3
@@ -148,22 +148,22 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			if(is_druid)
 				rank_name = "a druid"
 			if(social_rank > examiner_rank)
-				to_chat(usr, span_notice("This persons social standing is equivalent to <EM>[rank_name]</EM>, they are my better."))
+				to_chat(usr, span_notice("This person's social standing is equivalent to <EM>[rank_name]</EM>. They are my better."))
 			if(social_rank == examiner_rank)
-				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my equal."))
+				to_chat(usr, span_notice("This person's social standing is equivalent to <EM>[rank_name]</EM>. They are my equal."))
 			if(social_rank < examiner_rank)
-				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my lesser."))
+				to_chat(usr, span_notice("This person's social standing is equivalent to <EM>[rank_name]</EM>. They are my lesser."))
 		if(family_datum && !HAS_TRAIT(src, TRAIT_OUTLANDER))
 			var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
 			to_chat(usr, span_notice("They are a member of house [trim(family_datum.housename)]."))
 			if(FM)
 				var/list/relation_list = list()
-				for(var/datum/family_member/R in family_datum.members)
-					var/relation = FM.GetRelationshipTo(R)
-					if(R.person && relation && relation != "distant relative")
-						if(R.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
+				for(var/datum/family_member/relative in family_datum.members)
+					var/relation = FM.GetRelationshipTo(relative)
+					if(relative.person && relation && relation != "distant relative")
+						if(relative.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
 							relation += ", adopted"
-						relation_list += "[R.person.real_name] ([relation])"
+						relation_list += "[relative.person.real_name] ([relation])"
 				if(relation_list.len)
 					to_chat(usr, span_notice("Relations: [jointext(relation_list, ", ")]."))
 
@@ -187,8 +187,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			chest.remove_bodypart_feature(underwear.undies_feature)
 			underwear.forceMove(get_turf(src))
 			if(iscarbon(usr))
-				var/mob/living/carbon/C = usr
-				C.put_in_hands(underwear)
+				var/mob/living/carbon/carbon_user = usr
+				carbon_user.put_in_hands(underwear)
 			underwear = null
 
 	if(href_list["legwearsthing"]) //canUseTopic check for this is handled by mob/Topic()
@@ -203,8 +203,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			chest.remove_bodypart_feature(legwear_socks.legwears_feature)
 			legwear_socks.forceMove(get_turf(src))
 			if(iscarbon(usr))
-				var/mob/living/carbon/C = usr
-				C.put_in_hands(legwear_socks)
+				var/mob/living/carbon/carbon_user = usr
+				carbon_user.put_in_hands(legwear_socks)
 			legwear_socks = null
 	if(href_list["chastitything"])
 		modular_handle_chastitything(usr)
@@ -256,14 +256,14 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		"Unknown Woman",
 		)
 
-		var/mob/living/carbon/human/H = src
+		var/mob/living/carbon/human/assessed_human = src
 		var/mob/living/carbon/human/user = usr
 		var/intellectual = HAS_TRAIT(user, TRAIT_INTELLECTUAL)
 
-		if(H.get_visible_name() in unknown_names)
+		if(assessed_human.get_visible_name() in unknown_names)
 			obscured_name = TRUE
 
-		if(get_dist(user, H) <= (2 + clamp(floor(((user.STAPER - 10))),-1, 4) + intellectual))
+		if(get_dist(user, assessed_human) <= (2 + clamp(floor(((user.STAPER - 10))),-1, 4) + intellectual))
 			success = TRUE
 		if(!success)
 			to_chat(user, span_info("They've moved too far away!"))
@@ -285,15 +285,15 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			var/list/dat = list()
 			dat += "<div style='display:flex;width:100%'>"
 			dat += "<span style='width:20%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(intellectual && (!obscured_name || H.client?.prefs.masked_examine))
+			if(intellectual && (!obscured_name || assessed_human.client?.prefs.masked_examine))
 				dat += "<b>STATS:</b><br><br>"
 				if(!is_guarded)
-					dat +=("STR: \Roman [H.STASTR]<br>")
-					dat +=("PER: \Roman [H.STAPER]<br>")
-					dat +=("INT: \Roman [H.STAINT]<br>")
-					dat +=("CON: \Roman [H.STACON]<br>")
-					dat +=("END: \Roman [H.STAWIL]<br>")
-					dat +=("SPD: \Roman [H.STASPD]<br>")
+					dat +=("STR: \Roman [assessed_human.STASTR]<br>")
+					dat +=("PER: \Roman [assessed_human.STAPER]<br>")
+					dat +=("INT: \Roman [assessed_human.STAINT]<br>")
+					dat +=("CON: \Roman [assessed_human.STACON]<br>")
+					dat +=("END: \Roman [assessed_human.STAWIL]<br>")
+					dat +=("SPD: \Roman [assessed_human.STASPD]<br>")
 				else
 					dat +=("STR: \Roman [rand(1,20)]<br>")
 					dat +=("PER: \Roman [rand(1,20)]<br>")
@@ -316,32 +316,32 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 				if(!part)
 					continue
 				if(part && istype(part, /obj/item/clothing))
-					var/obj/item/clothing/C = part
+					var/obj/item/clothing/clothing_piece = part
 					var/list/readable_coverage
-					if(C.max_integrity)
-						if(C.obj_integrity <= 0)
+					if(clothing_piece.max_integrity)
+						if(clothing_piece.obj_integrity <= 0)
 							continue
-						if(C.integrity_failure)
-							if(C.obj_broken)
+						if(clothing_piece.integrity_failure)
+							if(clothing_piece.obj_broken)
 								continue
-					if(!C.armor)	//No armor -- no need to care about it
+					if(!clothing_piece.armor)	//No armor -- no need to care about it
 						continue
-					if(C.armor)
-						if(C.armor.slash == 0 && C.armor.stab == 0 && C.armor.blunt == 0 && C.armor.piercing == 0)	//No armor but there's an armor datum. Useless for Assess, so we skip it.
+					if(clothing_piece.armor)
+						if(clothing_piece.armor.slash == 0 && clothing_piece.armor.stab == 0 && clothing_piece.armor.blunt == 0 && clothing_piece.armor.piercing == 0)	//No armor but there's an armor datum. Useless for Assess, so we skip it.
 							continue
-					if(C.body_parts_covered_dynamic)
-						readable_coverage = body_parts_covered2organ_names(C.body_parts_covered_dynamic, verbose = TRUE)
+					if(clothing_piece.body_parts_covered_dynamic)
+						readable_coverage = body_parts_covered2organ_names(clothing_piece.body_parts_covered_dynamic, verbose = TRUE)
 					for(var/coverageflag in readable_coverage)
 						for(var/type in damtypes)
 							switch(type)			//We get the max armor  values for this coverage flag
 								if("blunt")
-									blunt_max[coverageflag] = max(C.armor.getRating(type), blunt_max[coverageflag])
+									blunt_max[coverageflag] = max(clothing_piece.armor.getRating(type), blunt_max[coverageflag])
 								if("slash")
-									slash_max[coverageflag] = max(C.armor.getRating(type), slash_max[coverageflag])
+									slash_max[coverageflag] = max(clothing_piece.armor.getRating(type), slash_max[coverageflag])
 								if("stab")
-									stab_max[coverageflag] = max(C.armor.getRating(type), stab_max[coverageflag])
+									stab_max[coverageflag] = max(clothing_piece.armor.getRating(type), stab_max[coverageflag])
 								if("piercing")
-									piercing_max[coverageflag] = max(C.armor.getRating(type), piercing_max[coverageflag])
+									piercing_max[coverageflag] = max(clothing_piece.armor.getRating(type), piercing_max[coverageflag])
 						coverage[coverageflag] += 1
 						switch(coverageflag)		//This removes covered zones from the _exposed list. The remainder, if any, will be highlighted in red as an "exposed" zone.
 							if(READABLE_ZONE_L_ARM)
@@ -432,9 +432,9 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			dat += "</table></span>"
 
 			dat += "<span style='width:30%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(!is_guarded && !is_stupid && (!obscured_name || H.client?.prefs.masked_examine))	//We don't see Guarded people's skills at all.
+			if(!is_guarded && !is_stupid && (!obscured_name || assessed_human.client?.prefs.masked_examine))	//We don't see Guarded people's skills at all.
 				dat += "<b>SKILLS:</b><br><br>"
-				var/list/wornstuff = list(H.backr, H.backl, H.beltl, H.beltr)
+				var/list/wornstuff = list(assessed_human.backr, assessed_human.backl, assessed_human.beltl, assessed_human.beltr)
 				if(!is_normal && !is_smart)	//At minimum we get to see the skills of the weapons the person is holding, if we have them.
 					for(var/stuff in wornstuff)
 						if(stuff)
@@ -444,33 +444,33 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 									var/datum/skill/SK = wornthing.associated_skill
 									if(user.get_skill_level(SK) > 0)
 										dat += "<font size = 4; font color = '#dddada'><b>[SK.name]</b><br></font>"
-										var/skilldiff = user.get_skill_level(SK) - H.get_skill_level(SK)
+										var/skilldiff = user.get_skill_level(SK) - assessed_human.get_skill_level(SK)
 										dat += "[skilldiff_report(skilldiff)] <br>"
 										dat += "-----------------------<br>"
-					for(var/obj/item/I in held_items)	//Also what's in their hands!
-						if(!(I.item_flags & ABSTRACT))
-							if(I.associated_skill)
-								var/datum/skill/SK = I.associated_skill
+					for(var/obj/item/held_item in held_items)	//Also what's in their hands!
+						if(!(held_item.item_flags & ABSTRACT))
+							if(held_item.associated_skill)
+								var/datum/skill/SK = held_item.associated_skill
 								if(user.get_skill_level(SK) > 0)
 									dat += "<font size = 4; font color = '#dddada'><b>[SK.name]</b><br></font>"
-									var/skilldiff = user.get_skill_level(SK) - H.get_skill_level(SK)
+									var/skilldiff = user.get_skill_level(SK) - assessed_human.get_skill_level(SK)
 									dat += "[skilldiff_report(skilldiff)] <br>"
 									dat += "-----------------------<br>"
 				else	//Otherwise, we get to see all of their combat skills
-					for(var/S in subtypesof(/datum/skill/combat))
-						var/datum/skill/combat/SK = S
-						if(user.get_skill_level(S) > 0)
+					for(var/skill_type in subtypesof(/datum/skill/combat))
+						var/datum/skill/combat/SK = skill_type
+						if(user.get_skill_level(skill_type) > 0)
 							dat += "<font size = 4; font color = '#dddada'><b>[SK.name]</b><br></font>"
-							var/skilldiff = user.get_skill_level(S) - H.get_skill_level(S)
+							var/skilldiff = user.get_skill_level(skill_type) - assessed_human.get_skill_level(skill_type)
 							dat += "[skilldiff_report(skilldiff)] <br>"
 							dat += "-----------------------<br>"
 					if(is_smart)	//And if we're smart enough, /all/ skills.
-						for(var/S in subtypesof(/datum/skill))
-							if(user.get_skill_level(S) > 0)
-								if(!ispath(S, /datum/skill/combat))	//We already did these.
-									var/datum/skill/SL = S
+						for(var/skill_type in subtypesof(/datum/skill))
+							if(user.get_skill_level(skill_type) > 0)
+								if(!ispath(skill_type, /datum/skill/combat))	//We already did these.
+									var/datum/skill/SL = skill_type
 									dat += "<font size = 4; font color = '#dddada'><b>[SL.name]</b><br></font>"
-									var/skilldiff = user.get_skill_level(S) - H.get_skill_level(S)
+									var/skilldiff = user.get_skill_level(skill_type) - assessed_human.get_skill_level(skill_type)
 									dat += "[skilldiff_report(skilldiff)] <br>"
 									dat += "-----------------------<br>"
 								else
