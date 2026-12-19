@@ -27,6 +27,14 @@
 /mob/living/carbon/human/proc/change_name(new_name)
 	real_name = new_name
 
+/// Moves this mob's entry in every player's known people from its current real name to a new one. Call before real_name changes.
+/mob/living/carbon/human/proc/update_known_name(new_name)
+	for(var/mob/living/carbon/human/player in GLOB.player_list)
+		var/datum/mind/player_mind = player.mind
+		if(player_mind && (real_name in player_mind.known_people))
+			player_mind.known_people[new_name] = player_mind.known_people[real_name]
+			player_mind.known_people.Remove(real_name)
+
 /mob/living/carbon/human/restrained(ignore_grab = TRUE)
 	. = ((wear_armor && wear_armor.breakouttime) || ..())
 

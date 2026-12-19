@@ -52,12 +52,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	. = ..()
 	if(L)
 		var/realmname = SSmapping.map_adjustment.realm_name
-		var/list/chopped_name = splittext(L.real_name, " ")
-		if(length(chopped_name) > 1)
-			chopped_name -= chopped_name[1]
-			GLOB.lordsurname = jointext(chopped_name, " ")
-		else
-			GLOB.lordsurname = "of [L.real_name]"
+		GLOB.lordsurname = get_lord_surname(L.real_name)
 		SSticker.set_ruler_mob(L)
 		to_chat(world, "<b><span class='notice'><span class='big'>[L.real_name] is [SSticker.rulertype] of [realmname].</span></span></b>")
 		if(istype(SSticker.regentmob, /mob/living/carbon/human))
@@ -65,7 +60,11 @@ GLOBAL_LIST_EMPTY(lord_titles)
 			to_chat(L, span_notice("Word reached me on the approach that [regentbuddy.real_name], the [regentbuddy.job], served as regent in my absence."))
 		SSticker.regentmob = null //Time for regent to give up the position.
 
-		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, lord_marriage_choice)), 50)
+		// The lineage menu opens once class selection finishes, see queue_ducal_spawn_setup().
+		GLOB.ducal_heir_relationship = null
+		GLOB.ducal_lineage_ruler = null
+		GLOB.ducal_lineage_ruler_mind = null
+		GLOB.ducal_relationship_status = null
 		// if(STATION_TIME_PASSED() <= 10 MINUTES) //Late to the party? Stuck with default colors, sorry!
 		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, lord_color_choice)), 50)
 
@@ -302,17 +301,38 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	..()
 	head = /obj/item/clothing/head/roguetown/crown/fakecrown //Prevents the crown of woe from happening again.
 
-/proc/give_lord_surname(mob/living/carbon/human/family_guy, preserve_original = FALSE)
-	if(!GLOB.lordsurname)
-		return
-	if(preserve_original)
-		family_guy.fully_replace_character_name(family_guy.real_name, family_guy.real_name + " " + GLOB.lordsurname)
-		return family_guy.real_name
-	var/list/chopped_name = splittext(family_guy.real_name, " ")
+/// Returns the surname of a ruler's name: everything after the first word, or "of <name>" for a single-word name.
+/proc/get_lord_surname(lord_name)
+	if(!lord_name)
+		return null
+	var/list/chopped_name = splittext(lord_name, " ")
 	if(length(chopped_name) > 1)
-		family_guy.fully_replace_character_name(family_guy.real_name, chopped_name[1] + " " + GLOB.lordsurname)
-	else
-		family_guy.fully_replace_character_name(family_guy.real_name, family_guy.real_name + " " + GLOB.lordsurname)
+		chopped_name.Cut(1, 2)
+		return jointext(chopped_name, " ")
+	return "of [lord_name]"
+
+/// Returns a name with the given surname, either appended or replacing everything after the first name.
+/proc/royal_name_with_surname(current_name, surname, preserve_original = FALSE)
+	if(preserve_original)
+		return "[current_name] [surname]"
+	var/list/chopped_name = splittext(current_name, " ")
+	return "[chopped_name[1]] [surname]"
+
+/// Gives a mob the ruler's surname, or the one passed in, and carries the rename through to known names, spouses and bank accounts.
+/proc/give_lord_surname(mob/living/carbon/human/family_guy, preserve_original = FALSE, surname)
+	if(isnull(surname))
+		surname = GLOB.lordsurname
+	if(!surname)
+		return
+	var/new_name = royal_name_with_surname(family_guy.real_name, surname, preserve_original)
+	if(new_name != family_guy.real_name)
+		var/old_name = family_guy.real_name
+		family_guy.update_known_name(new_name)
+		for(var/mob/living/carbon/human/spouse as anything in GLOB.human_list)
+			if(family_guy.marriedto == spouse.real_name && spouse.marriedto == old_name)
+				spouse.marriedto = new_name
+		family_guy.fully_replace_character_name(old_name, new_name)
+		SStreasury?.rename_account(family_guy, new_name)
 	return family_guy.real_name
 
 /obj/effect/proc_holder/spell/self/grant_title

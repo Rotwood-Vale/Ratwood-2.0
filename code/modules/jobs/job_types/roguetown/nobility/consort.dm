@@ -7,7 +7,6 @@
 	spawn_positions = 0
 	advclass_cat_rolls = list(CTAG_CONSORT = 20)
 
-	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_NO_CONSTRUCT
 	tutorial = "Whether through love, politics or guile, you have become the Grand Duke's most trusted confidant--and likely friend--throughout your marriage. Your loyalty and perhaps even your love will be tested this day... for the daggers that threaten your beloved are as equally pointed at your own throat."
 
@@ -29,6 +28,13 @@
 		/datum/advclass/lady/housespouse,
 		/datum/advclass/lady/trophy
 	)
+
+/datum/job/roguetown/lady/special_check_latejoin(client/C)
+	if(!..())
+		return FALSE
+	if(!C?.prefs)
+		return FALSE
+	return ducal_consort_pronoun_allowed(C.prefs.pronouns)
 
 /datum/advclass/lady/heartthrob
 // swords-themed consort. since there's only one of them, it's better than suitor and prince. this will be a running theme.

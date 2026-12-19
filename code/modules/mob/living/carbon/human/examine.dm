@@ -1175,7 +1175,12 @@
 
 		if(ishuman(user))
 			var/mob/living/carbon/human/human_user = user
-			if(human_user.marriedto == name)
+			var/family_relation
+			if(human_user != src)
+				family_relation = ducal_family_relationship(ducal_family_role(human_user), ducal_family_role(src), GLOB.ducal_heir_relationship, pronouns)
+				if(family_relation)
+					. += span_love(family_relation)
+			if(human_user.marriedto == name && !(family_relation in list("My husband.", "My wife.", "My spouse.")))
 				. += span_love("It's my spouse.")
 			if((human_user.patron.type == /datum/patron/inhumen/zizo) || (human_user.patron.type == /datum/patron/inhumen/baotha))
 				if(src.purity == TRUE)
