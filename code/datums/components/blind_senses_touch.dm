@@ -15,7 +15,7 @@
 			return "smooth wood"
 		if(/datum/skill/craft/ceramics)
 			return "glazed clay"
-	var/lower_name = lowertext(name)
+	var/lower_name = LOWER_TEXT(name)
 	if(sewrepair)
 		if(findtext(lower_name, "leather") || findtext(lower_name, "hide"))
 			return "supple leather"
@@ -151,9 +151,9 @@
 	var/datum/mob_descriptor/body_descriptor = get_touch_descriptor(MOB_DESCRIPTOR_SLOT_BODY)
 	var/list/build_words = list()
 	if(height_descriptor)
-		build_words += lowertext(height_descriptor.get_description(src))
+		build_words += LOWER_TEXT(height_descriptor.get_description(src))
 	if(body_descriptor)
-		build_words += lowertext(body_descriptor.get_description(src))
+		build_words += LOWER_TEXT(body_descriptor.get_description(src))
 	if(length(build_words))
 		var/build_text = jointext(build_words, ", ")
 		return "\a [build_text] build"
@@ -168,7 +168,7 @@
 	var/datum/mob_descriptor/face_descriptor = get_touch_descriptor(MOB_DESCRIPTOR_SLOT_FACE_SHAPE)
 	if(!face_descriptor)
 		return "a bare face"
-	var/face_shape = lowertext(face_descriptor.get_description(src))
+	var/face_shape = LOWER_TEXT(face_descriptor.get_description(src))
 	return "\a [face_shape][face_descriptor.post_string || " face"]"
 
 /// Describes how our skin, scales, fur or feathers feel, or returns null if only its colour sets it apart.
@@ -183,7 +183,7 @@
 	var/datum/mob_descriptor/skin_descriptor = get_touch_descriptor(MOB_DESCRIPTOR_SLOT_SKIN)
 	if(!skin_descriptor || (skin_descriptor.type in visual_only_skin))
 		return null
-	return lowertext("[skin_descriptor.get_description(src)][skin_descriptor.post_string]")
+	return LOWER_TEXT("[skin_descriptor.get_description(src)][skin_descriptor.post_string]")
 
 /// Returns the outermost thing worn over the given body flag, or null if that part is bare.
 /mob/living/carbon/human/proc/get_touch_covering(body_flag)
