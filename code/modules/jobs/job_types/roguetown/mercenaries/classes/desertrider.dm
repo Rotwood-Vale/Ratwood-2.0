@@ -32,6 +32,11 @@
 	)
 
 
+/datum/advclass/mercenary/desert_rider/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/zybantine))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/desert_rider/pre_equip(mob/living/carbon/human/H)
 	..()
 	to_chat(H, span_warning("The Janissaries are the Empire's elite infantry units, wielding mace and shield. We do not break."))
@@ -107,6 +112,11 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/riding = SKILL_LEVEL_JOURNEYMAN,
 	)
+
+/datum/advclass/mercenary/desert_rider_zeybek/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/zybantine))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/desert_rider_zeybek/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -196,6 +206,11 @@
 	else if(href_list["close"])
 		if(!subclass_selected)
 			subclass_selected = "blade"
+
+/datum/advclass/mercenary/desert_rider_almah/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/zybantine))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/desert_rider_almah/pre_equip(mob/living/carbon/human/H)
 	..()
