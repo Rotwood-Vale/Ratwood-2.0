@@ -106,6 +106,7 @@
 #define GC_FAILURE_HARD_LOOKUP
 //Ensures all early assets can actually load early
 #define DO_NOT_DEFER_ASSETS
+#define VERIFY_BODY_RENDERS
 #endif
 
 // PRESETS

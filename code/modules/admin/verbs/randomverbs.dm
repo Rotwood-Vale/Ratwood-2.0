@@ -341,7 +341,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 
 	if(record_found)//If they have a record we can determine a few things.
 		new_character.real_name = record_found.fields["name"]
-		new_character.gender = record_found.fields["gender"]
+		new_character.set_gender(record_found.fields["gender"])
 		new_character.age = record_found.fields["age"]
 		new_character.hardset_dna(record_found.fields["identity"], record_found.fields["enzymes"], record_found.fields["name"], record_found.fields["blood_type"], new record_found.fields["species"], record_found.fields["features"])
 	else
@@ -844,8 +844,8 @@ Traitors and the like can also be revived with the previous role mostly intact.
 				return
 			var/mob/living/carbon/human/humie = target
 			playsound(humie, 'sound/villain/dreamer_win.ogg', 100, FALSE, -1)
-			humie.gender = MALE
-			humie.skin_tone = "ffe0d1"
+			humie.set_gender(MALE)
+			humie.set_skin_tone("ffe0d1")
 			humie.hair_color = "999999"
 			humie.hairstyle = "Plain Long"
 			humie.facial_hair_color = "999999"

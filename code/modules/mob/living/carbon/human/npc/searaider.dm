@@ -37,7 +37,6 @@ GLOBAL_LIST_INIT(searaider_aggro, world.file2list("strings/rt/searaideraggroline
 
 /mob/living/carbon/human/species/human/northern/searaider/Initialize(mapload)
 	. = ..()
-	set_species(/datum/species/human/northern)
 	addtimer(CALLBACK(src, PROC_REF(after_creation)), 1 SECONDS)
 	is_silent = TRUE
 
@@ -50,8 +49,8 @@ GLOBAL_LIST_INIT(searaider_aggro, world.file2list("strings/rt/searaideraggroline
 	ADD_TRAIT(src, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_LEECHIMMUNE, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
+	set_gender(pick(MALE, FEMALE))
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/human/northern/searaider)
-	gender = pick(MALE, FEMALE)
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
 	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
 	var/hairf = pick(list(/datum/sprite_accessory/hair/head/lowbraid, 
@@ -99,8 +98,7 @@ GLOBAL_LIST_INIT(searaider_aggro, world.file2list("strings/rt/searaideraggroline
 		real_name = pick(world.file2list("strings/rt/names/human/vikingf.txt"))
 	else
 		real_name = pick(world.file2list("strings/rt/names/human/vikingm.txt"))
-	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/human/species/human/northern/searaider/npc_idle()
 	if(m_intent == MOVE_INTENT_SNEAK)

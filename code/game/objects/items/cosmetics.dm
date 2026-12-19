@@ -65,7 +65,7 @@
 			)
 			H.lip_style = "lipstick"
 			H.lip_color = colour
-			H.update_body()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		else
 			user.visible_message(
 				span_warning("[user] begins to do [H]'s lips with \the [src]."),
@@ -78,7 +78,7 @@
 				)
 				H.lip_style = "lipstick"
 				H.lip_color = colour
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	else
 		to_chat(user, span_warning("Where are the lips on that?"))
 
@@ -95,7 +95,7 @@
 			if(H == user)
 				to_chat(user, span_notice("I wipe off the lipstick with [src]."))
 				H.lip_style = null
-				H.update_body()
+				H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			else
 				user.visible_message(
 					span_warning("[user] begins to wipe [H]'s lipstick off with \the [src]."),
@@ -107,7 +107,7 @@
 						span_notice("I wipe off [H]'s lipstick.")
 					)
 					H.lip_style = null
-					H.update_body()
+					H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	else
 		..()
 

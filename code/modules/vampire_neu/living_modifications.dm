@@ -121,7 +121,7 @@
 		SEND_SIGNAL(src, COMSIG_LIVING_BLOODPOOL_CHANGED, bloodpool, old_bloodpool)
 	hud_used?.bloodpool?.name = "Bloodpool: [bloodpool]"
 	hud_used?.bloodpool?.desc = "Bloodpool: [bloodpool]/[maxbloodpool]"
-	hud_used?.bloodpool?.set_value((100 / (maxbloodpool / bloodpool)) / 100, 1 SECONDS)
+	hud_used?.bloodpool?.set_value(bloodpool / maxbloodpool, 1 SECONDS)
 
 /mob/living/proc/adjust_bloodpool(adjust, visible = TRUE)
 	var/old_bloodpool = bloodpool
@@ -328,36 +328,6 @@
 	clan_menu_interface.generate_interface()
 
 
-/mob/living/carbon/human/proc/process_vampire_life()
-	if(!clan)
-		return
-
-	// Handle low bloodpool effects
-	handle_bloodpool_effects()
-	blood_volume = BLOOD_VOLUME_NORMAL
-
-/mob/living/carbon/human/proc/handle_bloodpool_effects()
-	// Apply thirst effects based on bloodpool levels
-	switch(bloodpool)
-		if(VITAE_LEVEL_HUNGRY to VITAE_LEVEL_FED)
-			apply_status_effect(/datum/status_effect/debuff/thirstyt1)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt2)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt3)
-		if(VITAE_LEVEL_STARVING to VITAE_LEVEL_HUNGRY)
-			apply_status_effect(/datum/status_effect/debuff/thirstyt2)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt1)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt3)
-		if(-INFINITY to VITAE_LEVEL_STARVING)
-			apply_status_effect(/datum/status_effect/debuff/thirstyt3)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt1)
-			remove_status_effect(/datum/status_effect/debuff/thirstyt2)
-			if(prob(3))
-				playsound(get_turf(src), pick('sound/vo/hungry1.ogg','sound/vo/hungry2.ogg','sound/vo/hungry3.ogg'), 100, TRUE, -1)
-
-	if(bloodpool < 100 && prob(9))
-		if(last_frenzy_check + 5 MINUTES < world.time)
-			rollfrenzy()
-
 /mob/living/carbon/human/proc/get_clan_hierarchy_examine(mob/living/carbon/human/examiner)
 	if(!clan || !clan_position || !examiner.clan)
 		return ""
@@ -385,6 +355,8 @@
 
 	return examine_text
 
-/mob/living/carbon/human/proc/get_vampire_generation()
-	var/datum/antagonist/vampire/licker_datum = mind?.has_antag_datum(/datum/antagonist/vampire)
-	return licker_datum?.generation
+/// Their vampiric generation, null for those the Curse hasn't touched
+/mob/living/proc/get_vampire_generation()
+	var/list/generation_holder = list()
+	SEND_SIGNAL(src, COMSIG_LIVING_GET_VAMPIRE_GENERATION, generation_holder)
+	return length(generation_holder) ? generation_holder[1] : null

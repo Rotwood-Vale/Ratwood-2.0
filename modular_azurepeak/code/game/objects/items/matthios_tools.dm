@@ -525,7 +525,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(!istype(target))
 		return ..()
 	var/is_vampire = target.mind?.has_antag_datum(/datum/antagonist/vampire)
-	var/is_blood_drinker = is_vampire || HAS_TRAIT(target, TRAIT_HEMOPHAGE) || HAS_TRAIT(target, TRAIT_ORGAN_EATER)
+	var/is_blood_drinker = is_vampire || target.get_vampire_generation() || HAS_TRAIT(target, TRAIT_HEMOPHAGE) || HAS_TRAIT(target, TRAIT_ORGAN_EATER)
 	if(target == user && user.zone_selected == BODY_ZONE_PRECISE_MOUTH && is_blood_drinker)
 		if(is_vampire)
 			target.adjust_bloodpool(100)

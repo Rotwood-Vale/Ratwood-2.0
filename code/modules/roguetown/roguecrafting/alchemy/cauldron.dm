@@ -544,6 +544,7 @@
 	var/waterneed = 90
 	/// Shared brewing controller handling recipes and distillation state.
 	var/datum/alch_brewer/brewer
+	var/datum/weakref/lastuser
 	fueluse = 20 MINUTES
 	crossfire = FALSE
 
