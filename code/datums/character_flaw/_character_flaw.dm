@@ -342,13 +342,13 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	..()
 	if(!ishuman(user))
 		return
-	var/mob/living/carbon/human/H = user
-	var/obj/item/woodstaff = new /obj/item/rogueweapon/woodstaff(get_turf(H))
-	H.put_in_hands(woodstaff, forced = TRUE)
+	var/mob/living/carbon/human/blind_human = user
+	var/obj/item/woodstaff = new /obj/item/rogueweapon/woodstaff(get_turf(blind_human))
+	blind_human.put_in_hands(woodstaff, forced = TRUE)
 
-	if(!H.wear_mask)
-		H.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold(H), SLOT_WEAR_MASK)
-	H.overlay_fullscreen("blind_flaw", /atom/movable/screen/fullscreen/impaired, 2)
+	if(!blind_human.wear_mask)
+		blind_human.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold(blind_human), SLOT_WEAR_MASK)
+	blind_human.AddComponent(/datum/component/blind_senses)
 
 /datum/charflaw/colorblind
 	name = "Colorblind"
