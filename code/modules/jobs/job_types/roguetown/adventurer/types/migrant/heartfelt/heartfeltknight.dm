@@ -7,7 +7,7 @@
 	allowed_races = RACES_NO_CONSTRUCT
 	total_positions = 1
 	spawn_positions = 1
-	job_traits = list(TRAIT_NOBLE, TRAIT_HEAVYARMOR, TRAIT_STEELHEARTED, TRAIT_GOODTRAINER, TRAIT_HEARTFELT)
+	job_traits = list(TRAIT_NOBLE, TRAIT_HEAVYARMOR, TRAIT_STEELHEARTED, TRAIT_GOODTRAINER, TRAIT_HEARTFELT, TRAIT_TRAINED_COMBATANT)
 	advclass_cat_rolls = list(CTAG_HFT_KNIGHT)
 	social_rank = SOCIAL_RANK_NOBLE
 	job_subclasses = list(
@@ -71,7 +71,7 @@
 	/datum/skill/combat/axes = SKILL_LEVEL_EXPERT,
 	/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 	/datum/skill/combat/whipsflails = SKILL_LEVEL_EXPERT,
-	/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+	/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 	/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 	/datum/skill/combat/crossbows = SKILL_LEVEL_JOURNEYMAN,
 	/datum/skill/combat/bows = SKILL_LEVEL_JOURNEYMAN,

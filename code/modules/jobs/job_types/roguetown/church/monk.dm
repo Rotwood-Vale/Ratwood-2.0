@@ -31,6 +31,8 @@
 		return
 
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+	ADD_TRAIT(H, TRAIT_MEDICINE_EXPERT, TRAIT_GENERIC)
+	H.adjust_skillrank_up_to(/datum/skill/misc/medicine, SKILL_LEVEL_EXPERT, TRUE)
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
 	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
@@ -60,11 +62,12 @@
 
 	var/choice = alert(H, {"Choose thy path.
 
-Loyalist -- Devote thyself to a single patron and keep their rites.
+Loyalist -- Devote thyself to a single patron and keep their rites. Thy dedication to a singular path have allowed one to attain mastery and favor within your patron's dogma.
+Loyalist effects: Expert Medicine, up to Legendary.
 
 Radical -- Seek wisdom beyond the teachings of thy patron. Long years of study have sharpened thy mind and left thy body weary.
 
-Radical effects: -1 Constitution, +2 Will, +1 Speed, and Critical Weakness.
+Radical effects: -1 Constitution, +2 Will, +1 Speed, and Critical Weakness. Journeyman Medicine, up to Expert.
 Wrestling and Fistfighting start at level 2."}, "Acolyte Doctrine", "Loyalist", "Radical")
 
 	if(choice == "Radical")
@@ -113,8 +116,8 @@ Wrestling and Fistfighting start at level 2."}, "Acolyte Doctrine", "Loyalist", 
 		STATKEY_SPD = 1
 	)
 	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/staves = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/polearms = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/medicine = SKILL_LEVEL_JOURNEYMAN,

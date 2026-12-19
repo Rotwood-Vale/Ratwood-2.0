@@ -9,7 +9,7 @@
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT)
 	class_select_category = CLASS_CAT_CLERIC
 	subclass_social_rank = SOCIAL_RANK_YEOMAN
-	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_OUTLANDER)
+	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_OUTLANDER, TRAIT_TRAINED_COMBATANT)
 	subclass_stats = list(
 		STATKEY_WIL = 2,
 		STATKEY_CON = 1,

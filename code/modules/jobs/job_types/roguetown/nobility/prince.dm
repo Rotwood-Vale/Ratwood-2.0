@@ -449,6 +449,7 @@
 
 
 /datum/status_effect/buff/champion
+	id = "champion"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/champion
 	var/mob/living/carbon/ward = null
 	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
@@ -483,6 +484,7 @@
 
 
 /datum/status_effect/buff/ward
+	id = "ward"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/ward
 	var/mob/living/carbon/champion = null
 	effectedstats = list(STATKEY_LCK = 1, STATKEY_WIL = 1)

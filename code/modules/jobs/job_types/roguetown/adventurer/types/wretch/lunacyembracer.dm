@@ -27,7 +27,6 @@
 		TRAIT_WOODSMAN,
 		TRAIT_WILDERNESSGUIDE,
 		TRAIT_DEATHBYSNUSNU,
-		TRAIT_RAGE,
 	)
 	subclass_stats = list(
 		STATKEY_STR = 3,
@@ -39,7 +38,7 @@
 	)
 
 	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_MASTER,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT, //No master wrestling. You get enough boons as it is.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_MASTER,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,

@@ -7,7 +7,7 @@
 	outfit = /datum/outfit/job/roguetown/heartfelt/hand
 	total_positions = 1
 	spawn_positions = 0
-	job_traits = list(TRAIT_NOBLE, TRAIT_HEARTFELT)
+	job_traits = list(TRAIT_NOBLE, TRAIT_HEARTFELT, TRAIT_TRAINED_COMBATANT)
 	social_rank = SOCIAL_RANK_NOBLE
 	advclass_cat_rolls = list(CTAG_HFT_HAND)
 

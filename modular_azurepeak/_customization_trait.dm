@@ -108,7 +108,7 @@
 			var/datum/skill/the_skill = skill_block[1]
 			var/increase_by = skill_block[2]
 			var/maximum_skill = skill_block[3]
-			var/our_skill = recipient.get_skill_level(the_skill)
+			var/our_skill = recipient.get_skill_level(the_skill, ignore_squire_bonus = TRUE)
 			if(our_skill < maximum_skill)
 				if((our_skill + increase_by) > maximum_skill) // we'll be pushing it higher than our max with 1 addition, so lower increase_by
 					increase_by = (maximum_skill - our_skill)
