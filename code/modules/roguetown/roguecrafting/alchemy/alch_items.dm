@@ -235,10 +235,8 @@
 	clone.copy_known_languages_from(template_human, TRUE)
 	clone.body_overlay_cache_key = null
 	clone.damage_overlay_cache_key = null
-	clone.icon_render_key = null
 	clone.regenerate_icons()
 	clone.update_body()
-	clone.update_hair()
 	clone.update_body_parts(TRUE)
 
 	to_chat(clone, span_userdanger("You were woven from alchemical mirror clay. You are an imperfect reflection of [template_human.real_name]. Your will is your own, but your creator is [user.real_name]."))
