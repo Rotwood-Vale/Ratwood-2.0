@@ -32,6 +32,8 @@
 #define BLIND_SENSES_STAIRS_UP_CHANCE 20
 /// The time between touches, so feeling things cannot be spammed.
 #define BLIND_SENSES_TOUCH_COOLDOWN (1 SECONDS)
+/// How long it takes to feel the shape of someone's bare face.
+#define BLIND_SENSES_FACE_TOUCH_TIME (3 SECONDS)
 /// Sounds quieter than this, after distance, leave no trace at all.
 #define BLIND_SENSES_QUIET_THRESHOLD 8
 /// Sounds at least this loud also outline the walls and furniture right around them.
@@ -94,6 +96,8 @@
 	var/list/active_echoes = list()
 	/// Stops touching from being spammed.
 	COOLDOWN_DECLARE(touch_cooldown)
+	/// Whether we are partway through feeling someone's face, so a second one cannot start on top of it.
+	var/feeling_face = FALSE
 	/// Lines heard from each stranger, keyed by real name, counting toward learning their voice.
 	var/list/voice_familiarity = list()
 
@@ -272,7 +276,8 @@
 		return COMPONENT_DENY_EXAMINATE
 	if(COOLDOWN_FINISHED(src, touch_cooldown))
 		COOLDOWN_START(src, touch_cooldown, BLIND_SENSES_TOUCH_COOLDOWN)
-		touch(target)
+		// Feeling a face takes a moment, which a signal handler cannot wait out.
+		INVOKE_ASYNC(src, PROC_REF(touch), target)
 	return COMPONENT_DENY_EXAMINATE
 
 /// Returns TRUE if the target is somewhere on our person, however deep in our bags.
@@ -285,12 +290,29 @@
 /// Feels the target by hand, telling our mob what it is like. Anything in reach is already within the circle, so it needs no echo.
 /datum/component/blind_senses/proc/touch(atom/target)
 	var/mob/living/owner = parent
-	var/description = target.get_touch_description(owner)
 	var/mob/living/carbon/human/face_owner
 	if(ishuman(target) && check_zone(owner.zone_selected) == BODY_ZONE_HEAD)
 		var/mob/living/carbon/human/touched_human = target
-		if(!touched_human.wear_mask && !(touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
-			face_owner = touched_human
+		// A mask or a face-hiding hood gives nothing of the face beneath to feel.
+		if(touched_human.wear_mask || (touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
+			to_chat(owner, span_warning("Something covers [touched_human.p_their()] face. I cannot feel it."))
+			return
+		face_owner = touched_human
+	// Tracing a bare face takes a few moments, and the person being felt knows it is happening.
+	if(face_owner)
+		if(feeling_face)
+			return
+		feeling_face = TRUE
+		to_chat(face_owner, span_notice("[owner] is feeling my face."))
+		to_chat(owner, span_notice("I trace the shape of [face_owner.p_their()] face..."))
+		var/finished = do_after(owner, BLIND_SENSES_FACE_TOUCH_TIME, target = face_owner)
+		feeling_face = FALSE
+		if(QDELETED(src))
+			return
+		if(!finished || QDELETED(face_owner))
+			to_chat(owner, span_warning("I lose the shape of the face."))
+			return
+	var/description = target.get_touch_description(owner)
 	// A face we already know is recognised by touch.
 	if(face_owner && knows_person(face_owner))
 		description += " It is [face_owner.real_name]."
@@ -640,6 +662,7 @@
 #undef BLIND_SENSES_STAIRS_DOWN_CHANCE
 #undef BLIND_SENSES_STAIRS_UP_CHANCE
 #undef BLIND_SENSES_TOUCH_COOLDOWN
+#undef BLIND_SENSES_FACE_TOUCH_TIME
 #undef BLIND_SENSES_QUIET_THRESHOLD
 #undef BLIND_SENSES_LOUD_THRESHOLD
 #undef BLIND_SENSES_VERY_LOUD_THRESHOLD
