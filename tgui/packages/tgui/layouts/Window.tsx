@@ -78,10 +78,10 @@ export const Window = (props: Props) => {
     setIsReadyToRender(true);
   }, []);
 
-  const { scale } = config.window;
+  const scale = config.window?.scale;
   const waitForGeometry = waitsForWindowGeometry(config.interface?.name);
   const gallerySession = waitForGeometry ? windowSession : undefined;
-  const galleryKey = waitForGeometry ? config.window.key : undefined;
+  const galleryKey = waitForGeometry ? config.window?.key : undefined;
 
   useEffect(() => {
     if (!suspended && isReadyToRender) {
