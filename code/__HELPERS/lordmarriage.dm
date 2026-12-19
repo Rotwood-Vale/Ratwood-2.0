@@ -48,7 +48,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 /// Set once this royal has finished class selection and may receive lineage messages.
 /mob/living/carbon/human/var/ducal_spawn_ready = FALSE
 
-/// Queues the royal family setup for after class selection, if this mob holds a royal job.
+/// Queues the ducal family setup for after class selection, if this mob holds a royal job.
 /mob/living/carbon/human/proc/queue_ducal_spawn_setup()
 	if(ducal_spawn_setup_role || !(job in list("Grand Duke", "Prince", "Consort")) || mind?.assigned_role != job)
 		return
@@ -363,7 +363,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		suitor.total_positions = 0
 		suitor.spawn_positions = 0
 
-/// Returns "Ruler", "Consort" or "Heir" for a member of the royal family, or null for anyone else.
+/// Returns "Ruler", "Consort" or "Heir" for a member of the ducal family, or null for anyone else.
 /proc/ducal_family_role(mob/living/carbon/human/person)
 	if(!person.mind)
 		return null
@@ -418,7 +418,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 /proc/get_ducal_heir_message(relationship)
 	switch(relationship)
 		if(DUCAL_HEIR_RELATIONSHIP_CHILDREN)
-			return "Whether by birth or merely adopted into the royal family, you are counted among the Grand Duke's children, raised as their own and entrusted with the legacy of the crown."
+			return "Whether by birth or merely adopted into the ducal family, you are counted among the Grand Duke's children, raised as their own and entrusted with the legacy of the crown."
 		if(DUCAL_HEIR_RELATIONSHIP_SIBLINGS)
 			return "You are the Grand Duke's sibling, kin to the reigning house and a member of the royal bloodline. The Grand Duke has yet to produce any children of their own, and in their passing, the crown will fall to you."
 		if(DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS)
