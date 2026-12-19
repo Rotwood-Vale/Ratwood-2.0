@@ -155,8 +155,14 @@
 	give_web_spells(arachnidcarbon)
 
 /datum/species/arachnid/proc/give_web_spells(mob/living/carbon/arachnidcarbon)
-	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
-	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
+	// A Silkweaver changing species already has the first two abilities.
+	if(!(locate(/obj/effect/proc_holder/spell/self/spin_web) in arachnidcarbon.mob_spell_list))
+		arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+	var/obj/effect/proc_holder/spell/self/spin_silk_bed/bed_spell = locate() in arachnidcarbon.mob_spell_list
+	if(!bed_spell)
+		bed_spell = new
+		arachnidcarbon.AddSpell(bed_spell)
+	bed_spell.set_basic_only(FALSE)
 	arachnidcarbon.AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 
 /datum/species/arachnid/on_species_loss(mob/living/carbon/arachnidcarbon) // one of those auto-appends a dot at the end of player speech
@@ -165,8 +171,13 @@
 	remove_web_spells(arachnidcarbon)
 
 /datum/species/arachnid/proc/remove_web_spells(mob/living/carbon/arachnidcarbon)
-	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web)
-	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_silk_bed)
+	// Silkweaver is the virtue that grants Webwalk; its trait source survives species loss.
+	if(HAS_TRAIT_FROM(arachnidcarbon, TRAIT_WEBWALK, TRAIT_VIRTUE))
+		var/obj/effect/proc_holder/spell/self/spin_silk_bed/bed_spell = locate() in arachnidcarbon.mob_spell_list
+		bed_spell?.set_basic_only(TRUE)
+	else
+		arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_web)
+		arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/self/spin_silk_bed)
 	arachnidcarbon.RemoveSpell(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 
 /datum/species/arachnid/get_random_features()

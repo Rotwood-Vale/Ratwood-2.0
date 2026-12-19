@@ -124,6 +124,14 @@
 	recharge_time = 30 SECONDS
 	var/spin_time = 8 SECONDS
 	var/stamina_cost = 60
+	/// Silkweavers may create bedding, but cannot weave its overhead veil.
+	var/basic_only = FALSE
+
+/obj/effect/proc_holder/spell/self/spin_silk_bed/proc/set_basic_only(restricted)
+	basic_only = restricted
+	desc = basic_only ? "Weave bedroll-soft silk bedding on the ground or a stable tree branch. You cannot add an overhead veil." : initial(desc)
+	if(action)
+		action.desc = desc
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/proc/can_place(turf/T)
 	if(!T?.can_support_silk_bed())
@@ -135,7 +143,7 @@
 			continue
 		if(istype(O, /obj/structure/bed/rogue/silk))
 			var/obj/structure/bed/rogue/silk/bed = O
-			if(bed.upgraded)
+			if(basic_only || bed.upgraded)
 				return FALSE
 			beds++
 			if(beds > 1)
@@ -148,8 +156,18 @@
 
 /obj/effect/proc_holder/spell/self/spin_silk_bed/cast(mob/living/user)
 	var/turf/T = get_turf(user)
+	// Reject a forbidden upgrade before announcing or starting the weave.
+	if(basic_only && T && user.loc == T)
+		var/obj/structure/bed/rogue/silk/bed = locate() in T
+		if(bed && !QDELETED(bed) && !bed.upgraded)
+			to_chat(user, span_warning("I lack the ability to weave a sheltering veil over this bedding."))
+			revert_cast(user)
+			return FALSE
 	if(user.loc != T || !can_place(T))
-		to_chat(user, span_warning("I need ground or a stable tree branch without dense webbing or completed silk bedding."))
+		if(basic_only)
+			to_chat(user, span_warning("I need ground or a stable tree branch without dense webbing or existing silk bedding."))
+		else
+			to_chat(user, span_warning("I need ground or a stable tree branch without dense webbing or completed silk bedding."))
 		revert_cast(user)
 		return FALSE
 	if(!HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && user.stamina + stamina_cost > user.max_stamina)

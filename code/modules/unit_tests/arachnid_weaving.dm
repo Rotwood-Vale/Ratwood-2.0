@@ -152,3 +152,55 @@
 		allocated += thin
 		qdel(thin)
 	UnregisterSignal(weaver, COMSIG_DO_AFTER_BEGAN)
+
+/datum/unit_test/silkweaver_virtue/Run()
+	var/turf/center = get_step(get_step(run_loc_floor_bottom_left, NORTH), EAST)
+	var/mob/living/carbon/human/consistent/weaver = allocate(/mob/living/carbon/human/consistent, center)
+	weaver.set_species(/datum/species/human/northern)
+	var/datum/virtue/utility/silkweaver/virtue = allocate(/datum/virtue/utility/silkweaver)
+	TEST_ASSERT(GLOB.virtues[virtue.type], "Silkweaver must be registered for character creation.")
+	TEST_ASSERT(virtue.apply_generic_effects(weaver), "A Humen must be able to receive Silkweaver.")
+	TEST_ASSERT(HAS_TRAIT_FROM(weaver, TRAIT_WEBWALK, TRAIT_VIRTUE), "Silkweaver must grant Webwalk from the virtue source.")
+	TEST_ASSERT(!HAS_TRAIT(weaver, TRAIT_VENOMOUS), "Silkweaver must not grant venom.")
+	TEST_ASSERT(!HAS_TRAIT(weaver, TRAIT_LONGSTRIDER), "Silkweaver must not grant Longstrider.")
+	TEST_ASSERT(!HAS_TRAIT(weaver, TRAIT_CALTROPIMMUNE), "Silkweaver must not grant caltrop immunity.")
+	TEST_ASSERT(!(locate(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon) in weaver.mob_spell_list), "Silkweaver must not grant a cocoon spell.")
+	var/obj/effect/proc_holder/spell/self/spin_web/web_spell = locate() in weaver.mob_spell_list
+	var/obj/effect/proc_holder/spell/self/spin_silk_bed/bed_spell = locate() in weaver.mob_spell_list
+	TEST_ASSERT(web_spell && bed_spell && bed_spell.basic_only, "Both weaving spells must be present, with restricted bedding.")
+	TEST_ASSERT(web_spell.action in weaver.actions, "Web weaving button must be visible.")
+	TEST_ASSERT(bed_spell.action in weaver.actions, "Bed weaving button must be visible.")
+	var/spell_count = length(weaver.mob_spell_list)
+	virtue.apply_generic_effects(weaver)
+	TEST_ASSERT_EQUAL(length(weaver.mob_spell_list), spell_count, "Applying Silkweaver twice must not duplicate spells.")
+	ADD_TRAIT(weaver, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	web_spell.spin_time = 3
+	bed_spell.spin_time = 3
+	TEST_ASSERT(web_spell.cast(weaver), "Silkweaver must be able to weave and reinforce webs.")
+	var/obj/structure/spider/stickyweb/thick/web = locate() in center
+	TEST_ASSERT(web, "An uninterrupted cast must create thick webbing.")
+	allocated += web
+	for(var/i in 1 to 20)
+		TEST_ASSERT(web.CanPass(weaver, center), "Silkweaver must be able to pass through webs.")
+	qdel(web)
+	TEST_ASSERT(bed_spell.cast(weaver), "Silkweaver must be able to create basic bedding.")
+	var/obj/structure/bed/rogue/silk/bed = locate() in center
+	TEST_ASSERT(bed && !bed.upgraded && bed.sleepy == 2, "Silkweaver bedding must have bedroll comfort.")
+	allocated += bed
+	var/start_stamina = weaver.stamina
+	TEST_ASSERT(!bed_spell.can_place(center) && !bed_spell.cast(weaver), "Silkweaver must not be able to upgrade existing bedding.")
+	TEST_ASSERT(!bed.upgraded && bed.sleepy == 2 && weaver.stamina == start_stamina, "A rejected upgrade must not alter the bed or spend stamina.")
+	weaver.set_species(/datum/species/arachnid)
+	TEST_ASSERT(!bed_spell.basic_only && bed_spell.can_place(center), "Arachnid form must retain natural bed upgrades.")
+	TEST_ASSERT(locate(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon) in weaver.mob_spell_list, "Arachnid form must retain its cocoon.")
+	var/weaving_count = 0
+	for(var/obj/effect/proc_holder/spell/option as anything in weaver.mob_spell_list)
+		if(istype(option, /obj/effect/proc_holder/spell/self/spin_web) || istype(option, /obj/effect/proc_holder/spell/self/spin_silk_bed))
+			weaving_count++
+	TEST_ASSERT_EQUAL(weaving_count, 2, "Species gain must not duplicate Silkweaver spells.")
+	TEST_ASSERT(bed_spell.cast(weaver) && bed.upgraded, "Natural Arachnid weaving must upgrade bedding.")
+	weaver.set_species(/datum/species/human/northern)
+	TEST_ASSERT(HAS_TRAIT(weaver, TRAIT_WEBWALK), "Losing Arachnid form must preserve virtue Webwalk.")
+	TEST_ASSERT(web_spell in weaver.mob_spell_list, "Losing Arachnid form must preserve virtue web weaving.")
+	TEST_ASSERT(bed_spell in weaver.mob_spell_list && bed_spell.basic_only, "Losing Arachnid form must restore the basic-only restriction.")
+	TEST_ASSERT(!(locate(/obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon) in weaver.mob_spell_list), "Losing Arachnid form must remove the racial cocoon.")
