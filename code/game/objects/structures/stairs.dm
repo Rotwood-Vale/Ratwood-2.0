@@ -52,9 +52,16 @@
 /obj/structure/stairs/proc/user_walk_into_target_loc(atom/movable/AM, dirmove)
 	var/turf/newtarg = get_target_loc(dirmove)
 	if(newtarg)
-		INVOKE_ASYNC(src, GLOBAL_PROC_REF(movable_travel_z_level), AM, newtarg)
+		INVOKE_ASYNC(src, PROC_REF(climb_stairs), AM, newtarg)
 		return TRUE
 	return FALSE
+
+/// Carries the traveler to the next z level, then tells a living traveler which way it went.
+/obj/structure/stairs/proc/climb_stairs(atom/movable/traveler, turf/destination)
+	var/going_up = traveler.z < destination.z
+	movable_travel_z_level(traveler, destination)
+	if(isliving(traveler) && !QDELETED(traveler))
+		SEND_SIGNAL(traveler, COMSIG_LIVING_TRAVELED_STAIRS, going_up)
 
 /obj/structure/stairs/stone
 	name = "stone stairs"

@@ -39,6 +39,8 @@
 #define COMSIG_LIVING_TRY_PULL "living_try_pull"
 	#define COMSIG_LIVING_CANCEL_PULL (1 << 0)
 #define COMSIG_LIVING_TRYING_TO_PULL "living_tried_pulling"
+/// Called on /living after it walks up or down a flight of stairs to another z level: (going_up)
+#define COMSIG_LIVING_TRAVELED_STAIRS "living_traveled_stairs"
 /// Called from /mob/living/update_pull_movespeed
 #define COMSIG_LIVING_UPDATING_PULL_MOVESPEED "living_updating_pull_movespeed"
 /// Called from /mob/living/PushAM -- Called when this mob is about to push a movable, but before it moves

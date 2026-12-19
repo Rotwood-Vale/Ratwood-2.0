@@ -515,6 +515,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
 
+	if(SEND_SIGNAL(src, COMSIG_MOB_PRE_EXAMINATE, A) & COMPONENT_DENY_EXAMINATE)
+		return
+
 	if(is_blind(src))
 		to_chat(src, span_warning("Something is there but I can't see it!"))
 		return

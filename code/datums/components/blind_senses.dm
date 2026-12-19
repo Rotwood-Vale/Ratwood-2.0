@@ -6,6 +6,20 @@
 #define BLIND_SENSES_EDGE_BLUR 6
 /// Extra tiles of vision while another person leads us by the arm or hand.
 #define BLIND_SENSES_LED_BONUS 1
+/// How long an echo outline stays on screen.
+#define BLIND_SENSES_ECHO_TIME (2.5 SECONDS)
+/// How long an echo takes to fade in.
+#define BLIND_SENSES_ECHO_FADE_IN (0.2 SECONDS)
+/// Echo outlines sit just above the darkness and below the crit and curse overlays.
+#define BLIND_SENSES_ECHO_LAYER (BLIND_LAYER + 0.01)
+/// The colour of an echo's outline.
+#define BLIND_SENSES_ECHO_COLOR "#a8b0c8"
+/// Chance to stumble walking down stairs alone, without a staff.
+#define BLIND_SENSES_STAIRS_DOWN_CHANCE 35
+/// Chance to stumble walking up stairs alone, without a staff.
+#define BLIND_SENSES_STAIRS_UP_CHANCE 20
+/// The time between touches, so feeling things cannot be spammed.
+#define BLIND_SENSES_TOUCH_COOLDOWN (1 SECONDS)
 
 /**
  * The senses a blind mob uses in place of sight.
@@ -13,6 +27,9 @@
  * The screen is black apart from a small oval around the mob. The oval reaches
  * further ahead of and behind the mob than to its sides, and turns as it turns.
  * Being led by a sighted person, hand in hand or by the arm, widens the oval. Combat mode is not considered being "led".
+ * Echoes, such as a staff tapping nearby, briefly outline things beyond the oval.
+ * Stairs are risky without a guide or a walking stick.
+ * Examining is done by touch: things in reach are felt, anything further cannot be made out.
  */
 /datum/component/blind_senses
 	/// The darkness overlay shown to our mob.
@@ -27,6 +44,10 @@
 	var/being_led = FALSE
 	/// Body zones that count as leading when one person grips the other there.
 	var/static/list/guiding_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
+	/// Echo images currently shown to our client, so they can be cleared if we lose this component.
+	var/list/active_echoes = list()
+	/// Stops touching from being spammed.
+	COOLDOWN_DECLARE(touch_cooldown)
 
 /datum/component/blind_senses/Initialize()
 	if(!isliving(parent))
@@ -35,6 +56,8 @@
 /datum/component/blind_senses/RegisterWithParent()
 	var/mob/living/owner = parent
 	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
+	RegisterSignal(owner, COMSIG_LIVING_TRAVELED_STAIRS, PROC_REF(on_traveled_stairs))
+	RegisterSignal(owner, COMSIG_MOB_PRE_EXAMINATE, PROC_REF(on_pre_examinate))
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
 	update_vision(owner.dir)
 	// Grabs send no signal to both sides when they start or end, so leading is checked on a slow tick.
@@ -43,9 +66,11 @@
 /datum/component/blind_senses/UnregisterFromParent()
 	var/mob/living/owner = parent
 	STOP_PROCESSING(SSprocessing, src)
-	UnregisterSignal(owner, COMSIG_ATOM_DIR_CHANGE)
+	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE))
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
+	owner.client?.images -= active_echoes
+	active_echoes.Cut()
 
 /datum/component/blind_senses/Destroy(force, silent)
 	// UnregisterFromParent() is skipped when our parent is deleted, so processing is stopped here as well.
@@ -106,6 +131,110 @@
 	if(QDELETED(darkness))
 		return
 	darkness.set_shape(forward_range + range_bonus, side_range + range_bonus, facing)
+
+/// Returns TRUE if our mob holds a staff or anything else it can feel its way with.
+/datum/component/blind_senses/proc/holds_walking_stick()
+	var/mob/living/owner = parent
+	for(var/obj/item/held in owner.held_items)
+		if(held.walking_stick)
+			return TRUE
+	return FALSE
+
+/// Walking stairs alone and empty-handed risks a stumble, worse going down than up.
+/datum/component/blind_senses/proc/on_traveled_stairs(datum/source, going_up)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	if(owner.stat != CONSCIOUS || being_led || holds_walking_stick())
+		return
+	if(!prob(going_up ? BLIND_SENSES_STAIRS_UP_CHANCE : BLIND_SENSES_STAIRS_DOWN_CHANCE))
+		return
+	if(going_up)
+		owner.visible_message(span_warning("[owner] catches [owner.p_their()] foot on a step."), \
+			span_warning("I catch my foot on a step I did not expect."))
+		owner.stamina_add(15)
+		owner.Immobilize(1 SECONDS)
+		return
+	owner.visible_message(span_warning("[owner] misses a step and stumbles down the stairs!"), \
+		span_warning("I miss a step and stumble down!"))
+	owner.Knockdown(2 SECONDS)
+	owner.apply_damage(5, BRUTE, pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
+
+/// Replaces examining with touch. Our own body and whatever we carry are known by heart and examine as normal.
+/datum/component/blind_senses/proc/on_pre_examinate(datum/source, atom/target)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	if(owner.stat != CONSCIOUS || target == owner || is_carried(target))
+		return NONE
+	if(!owner.Adjacent(target))
+		to_chat(owner, span_warning("I cannot make that out from here. I would have to touch it."))
+		return COMPONENT_DENY_EXAMINATE
+	if(COOLDOWN_FINISHED(src, touch_cooldown))
+		COOLDOWN_START(src, touch_cooldown, BLIND_SENSES_TOUCH_COOLDOWN)
+		touch(target)
+	return COMPONENT_DENY_EXAMINATE
+
+/// Returns TRUE if the target is somewhere on our person, however deep in our bags.
+/datum/component/blind_senses/proc/is_carried(atom/target)
+	for(var/atom/container = target.loc; container && !isturf(container); container = container.loc)
+		if(container == parent)
+			return TRUE
+	return FALSE
+
+/// Feels the target by hand, telling our mob what it is like and briefly outlining it.
+/datum/component/blind_senses/proc/touch(atom/target)
+	var/mob/living/owner = parent
+	var/description = target.get_touch_description(owner)
+	if(isliving(target))
+		owner.visible_message(span_notice("[owner] feels [target]'s [parse_zone(owner.zone_selected)]."), span_notice(description))
+	else
+		owner.visible_message(span_notice("[owner] runs [owner.p_their()] hands over [target]."), span_notice(description))
+	// The outline helps with things the field of vision would otherwise hide, like something behind us.
+	show_echoes(list(build_blind_echo(target)))
+
+/// Shows echo outlines to our client for a moment, if we are awake to notice them.
+/datum/component/blind_senses/proc/show_echoes(list/echoes)
+	var/mob/living/owner = parent
+	if(!owner.client || owner.stat != CONSCIOUS || !length(echoes))
+		return
+	owner.client.images |= echoes
+	active_echoes |= echoes
+	addtimer(CALLBACK(src, PROC_REF(clear_echoes), echoes), BLIND_SENSES_ECHO_TIME)
+
+/// Takes faded echo outlines off our client.
+/datum/component/blind_senses/proc/clear_echoes(list/echoes)
+	var/mob/living/owner = parent
+	owner?.client?.images -= echoes
+	active_echoes -= echoes
+
+/**
+ * Builds a faint outline of the target, drawn above the blind darkness.
+ *
+ * The image copies the target's look, turns it black so only the pale outline
+ * shows against the darkness, then fades in and out on its own.
+ */
+/proc/build_blind_echo(atom/target)
+	var/image/echo = image(null, target)
+	echo.appearance = target.appearance
+	echo.plane = FULLSCREEN_PLANE
+	echo.layer = BLIND_SENSES_ECHO_LAYER
+	echo.color = "#000000"
+	echo.alpha = 0
+	echo.appearance_flags |= KEEP_TOGETHER
+	echo.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	echo.filters = filter(type = "outline", size = 1, color = BLIND_SENSES_ECHO_COLOR)
+	animate(echo, alpha = 200, time = BLIND_SENSES_ECHO_FADE_IN)
+	animate(alpha = 0, time = BLIND_SENSES_ECHO_TIME - BLIND_SENSES_ECHO_FADE_IN, easing = SINE_EASING | EASE_IN)
+	return echo
+
+/// Shows the echoes to every blind mob within hearing range of the source that can still hear.
+/proc/broadcast_blind_echoes(atom/source, list/echoes, hearing_range)
+	if(!length(echoes))
+		return
+	for(var/mob/living/listener in get_hearers_in_view(hearing_range, source))
+		var/datum/component/blind_senses/senses = listener.GetComponent(/datum/component/blind_senses)
+		if(!senses || !listener.can_hear())
+			continue
+		senses.show_echoes(echoes)
 
 /**
  * A black screen with a soft oval cut out of its middle.
@@ -197,3 +326,10 @@
 #undef BLIND_SENSES_DARKNESS_MARGIN
 #undef BLIND_SENSES_EDGE_BLUR
 #undef BLIND_SENSES_LED_BONUS
+#undef BLIND_SENSES_ECHO_TIME
+#undef BLIND_SENSES_ECHO_FADE_IN
+#undef BLIND_SENSES_ECHO_LAYER
+#undef BLIND_SENSES_ECHO_COLOR
+#undef BLIND_SENSES_STAIRS_DOWN_CHANCE
+#undef BLIND_SENSES_STAIRS_UP_CHANCE
+#undef BLIND_SENSES_TOUCH_COOLDOWN
