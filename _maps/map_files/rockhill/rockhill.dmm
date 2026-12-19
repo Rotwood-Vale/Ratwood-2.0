@@ -90688,9 +90688,6 @@
 /obj/structure/fluff/railing/fence{
 	dir = 8
 	},
-/obj/machinery/light/rogue/torchholder/r{
-	roundstart_forbid = 1
-	},
 /turf/open/floor/rogue/rooftop/green{
 	dir = 1
 	},
@@ -121451,9 +121448,6 @@
 /area/rogue/indoors/shelter/woods)
 "xgq" = (
 /obj/structure/table/wood/poor,
-/obj/machinery/light/rogue/campfire/fireplace{
-	roundstart_forbid = 1
-	},
 /obj/item/kitchen/spoon{
 	pixel_x = -8;
 	pixel_y = -3
