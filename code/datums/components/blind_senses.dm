@@ -4,12 +4,15 @@
 #define BLIND_SENSES_DARKNESS_MARGIN 32
 /// How soft the edge of the visible oval is, in pixels.
 #define BLIND_SENSES_EDGE_BLUR 6
+/// Extra tiles of vision while another person leads us by the arm or hand.
+#define BLIND_SENSES_LED_BONUS 1
 
 /**
  * The senses a blind mob uses in place of sight.
  *
  * The screen is black apart from a small oval around the mob. The oval reaches
  * further ahead of and behind the mob than to its sides, and turns as it turns.
+ * Being led by a sighted person, hand in hand or by the arm, widens the oval. Combat mode is not considered being "led".
  */
 /datum/component/blind_senses
 	/// The darkness overlay shown to our mob.
@@ -20,6 +23,10 @@
 	var/side_range = 2
 	/// Extra tiles added to both ranges, such as while being led.
 	var/range_bonus = 0
+	/// Whether a sighted person is leading us right now.
+	var/being_led = FALSE
+	/// Body zones that count as leading when one person grips the other there.
+	var/static/list/guiding_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
 
 /datum/component/blind_senses/Initialize()
 	if(!isliving(parent))
@@ -30,12 +37,64 @@
 	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
 	update_vision(owner.dir)
+	// Grabs send no signal to both sides when they start or end, so leading is checked on a slow tick.
+	START_PROCESSING(SSprocessing, src)
 
 /datum/component/blind_senses/UnregisterFromParent()
 	var/mob/living/owner = parent
+	STOP_PROCESSING(SSprocessing, src)
 	UnregisterSignal(owner, COMSIG_ATOM_DIR_CHANGE)
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
+
+/datum/component/blind_senses/Destroy(force, silent)
+	// UnregisterFromParent() is skipped when our parent is deleted, so processing is stopped here as well.
+	STOP_PROCESSING(SSprocessing, src)
+	return ..()
+
+/datum/component/blind_senses/process()
+	if(QDELETED(parent))
+		return PROCESS_KILL
+	var/now_led = is_being_led()
+	if(now_led == being_led)
+		return
+	set_being_led(now_led)
+
+/// Returns TRUE if a sighted person holds our arm or hand, or we hold theirs.
+/datum/component/blind_senses/proc/is_being_led()
+	var/mob/living/owner = parent
+	for(var/obj/item/grabbing/grip in owner.grabbedby)
+		if(is_guiding_grip(grip, grip.grabbee))
+			return TRUE
+	// Holding a guide's arm ourselves counts too, the way a blind person takes someone's elbow.
+	for(var/obj/item/grabbing/grip in list(owner.r_grab, owner.l_grab))
+		if(is_guiding_grip(grip, grip.grabbed))
+			return TRUE
+	return FALSE
+
+/// Returns TRUE if the grip joins us to a person who can lead us: an arm or hand, held outside of combat mode, by someone who can see.
+/datum/component/blind_senses/proc/is_guiding_grip(obj/item/grabbing/grip, mob/living/other_person)
+	if(QDELETED(grip) || !(grip.sublimb_grabbed in guiding_zones))
+		return FALSE
+	if(!isliving(other_person) || other_person == parent)
+		return FALSE
+	if(other_person.stat != CONSCIOUS || other_person.cmode)
+		return FALSE
+	// The blind cannot lead the blind.
+	if(other_person.GetComponent(/datum/component/blind_senses) || HAS_TRAIT(other_person, TRAIT_BLIND) || other_person.eye_blind)
+		return FALSE
+	return TRUE
+
+/// Starts or stops being led, widening or narrowing vision to match.
+/datum/component/blind_senses/proc/set_being_led(now_led)
+	var/mob/living/owner = parent
+	being_led = now_led
+	range_bonus = being_led ? BLIND_SENSES_LED_BONUS : 0
+	update_vision(owner.dir)
+	if(being_led)
+		to_chat(owner, span_notice("Someone guides me along. The way ahead feels a little clearer."))
+	else
+		to_chat(owner, span_notice("I am on my own again."))
 
 /// Turns the visible oval to match the way our mob now faces.
 /datum/component/blind_senses/proc/on_dir_change(datum/source, old_dir, new_dir)
@@ -137,3 +196,4 @@
 #undef BLIND_SENSES_SCREEN
 #undef BLIND_SENSES_DARKNESS_MARGIN
 #undef BLIND_SENSES_EDGE_BLUR
+#undef BLIND_SENSES_LED_BONUS
