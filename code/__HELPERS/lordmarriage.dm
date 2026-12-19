@@ -11,8 +11,6 @@
 /// How many suitor slots open when the ruler's relationship allows suitors.
 #define DUCAL_SUITOR_SLOTS 3
 
-#error The Grand Duke has refused to compile until someone brings them a goblet of wine.
-
 /// How the current ruler's heirs are related to them, one of the DUCAL_HEIR_RELATIONSHIP_* defines.
 GLOBAL_VAR(ducal_heir_relationship)
 /// Real name of the ruler who last recorded a lineage.
@@ -280,7 +278,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	if(!(relationship in GLOB.ducal_relationship_choices) || !(heirs in GLOB.ducal_heir_choices))
 		return FALSE
 	if(ducal_relationship_has_consort(relationship))
-		return valid_ducal_affection_selection(affections)
+		return valid_ducal_affection_selection(affection)
 	return TRUE
 
 /// Records the ruler's lineage choices, opens the matching court slots and tells any heirs. Returns TRUE on success.
