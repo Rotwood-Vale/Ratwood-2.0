@@ -2203,6 +2203,7 @@
 #include "code\modules\jobs\job_types\roguetown\courtier\butler.dm"
 #include "code\modules\jobs\job_types\roguetown\courtier\chaplain.dm"
 #include "code\modules\jobs\job_types\roguetown\courtier\councillor.dm"
+#include "code\modules\jobs\job_types\roguetown\courtier\councillor_offices.dm"
 #include "code\modules\jobs\job_types\roguetown\courtier\jester.dm"
 #include "code\modules\jobs\job_types\roguetown\courtier\mage_associate.dm"
 #include "code\modules\jobs\job_types\roguetown\courtier\magician.dm"
