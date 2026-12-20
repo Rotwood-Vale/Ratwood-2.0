@@ -117,18 +117,11 @@
 		STATKEY_LCK = 2,
 	)
 	pure_heart = TRUE
-	// One major, but only from the support schools.
-	subclass_mage_aspects = list(
-		"mastery" = FALSE,
-		"major" = 1,
-		"minor" = 2,
-		"utilities" = 4,
-		"allowed_majors" = list(/datum/magic_aspect/battlewardry, /datum/magic_aspect/augmentation),
-	)
+	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4)
 	subclass_skills = list(
 		/datum/skill/combat/staves = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/reading = SKILL_LEVEL_MASTER,
-		/datum/skill/magic/arcane = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/magic/arcane = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/knives = SKILL_LEVEL_NOVICE,
