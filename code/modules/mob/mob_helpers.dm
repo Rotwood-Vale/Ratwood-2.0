@@ -84,10 +84,14 @@
 	if(check_face_subzone(zone_def))
 		return BIND_HEAD
 	switch(zone_def)
-		if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
-			return BIND_HANDS
-		if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
-			return BIND_FEET
+		if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_L_ARM)
+			return BIND_HAND_L
+		if(BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_R_ARM)
+			return BIND_HAND_R
+		if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_L_LEG)
+			return BIND_FOOT_L
+		if(BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_R_LEG)
+			return BIND_FOOT_R
 		if(BODY_ZONE_PRECISE_GROIN, BODY_ZONE_PRECISE_STOMACH, BODY_ZONE_CHEST)
 			return BIND_TORSO
 		if(BODY_ZONE_PRECISE_NECK)
@@ -100,14 +104,18 @@
 	switch(bindzone)
 		if(BIND_HEAD)
 			return check_face_subzone(attzone, check_head = FALSE)
-		if(BIND_HANDS)
-			switch(attzone)
-				if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
-					return TRUE
-		if(BIND_FEET)
-			switch(attzone)
-				if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
-					return TRUE
+		if(BIND_HAND_L)
+			if(attzone == BODY_ZONE_PRECISE_L_HAND)
+				return TRUE
+		if(BIND_HAND_R)
+			if(attzone == BODY_ZONE_PRECISE_R_HAND)
+				return TRUE
+		if(BIND_FOOT_L)
+			if(attzone == BODY_ZONE_PRECISE_L_FOOT)
+				return TRUE
+		if(BIND_FOOT_R)
+			if(attzone == BODY_ZONE_PRECISE_R_FOOT)
+				return TRUE
 		if(BIND_TORSO)
 			switch(attzone)
 				if(BODY_ZONE_PRECISE_STOMACH, BODY_ZONE_PRECISE_GROIN)
@@ -717,6 +725,8 @@
 			cmode = FALSE
 			SSdroning.kill_droning(client)
 			SSdroning.play_area_sound(get_area(src), client)
+			// The area loop as well, which entering the area skipped in combat mode
+			SSdroning.play_loop(get_area(src), client)
 		if(hud_used)
 			if(hud_used.cmode_button)
 				hud_used.cmode_button.update_icon()
@@ -726,6 +736,8 @@
 		cmode = FALSE
 		SSdroning.kill_droning(client)
 		SSdroning.play_area_sound(get_area(src), client)
+		// The area loop as well, which entering the area skipped in combat mode
+		SSdroning.play_loop(get_area(src), client)
 		clear_fullscreen("CMODE")
 		if(client && HAS_TRAIT(src, TRAIT_SCREENSHAKE))
 			animate(client, pixel_y)
@@ -928,7 +940,7 @@
 			orbit_link = " <a href='?src=[REF(O)];follow=[REF(source)]'>(Orbit)</a>"
 		to_chat(O, span_ghostalert("[message][(enter_link) ? " [enter_link]" : ""][orbit_link]"))
 		if(ghost_sound)
-			SEND_SOUND(O, sound(ghost_sound, volume = notify_volume))
+			SEND_SOUND(O, sound(ghost_sound, volume = overall_volume(O, notify_volume)))
 		if(flashwindow)
 			window_flash(O.client)
 		if(source)

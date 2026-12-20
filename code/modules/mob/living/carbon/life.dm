@@ -279,14 +279,14 @@
 		for(var/obj/item/embedded as anything in bodypart.embedded_objects)
 			if(embedded.item_flags & SURGICAL_TOOL)
 				if(prob(2))
-					to_chat(src, span_danger("[embedded] in my [bodypart.name] hurts!"))
+					to_chat(src, span_danger(bodypart.get_embed_ache_message(embedded)))
 				continue // surgical tools embedded as part of an ongoing operation shouldn't tick damage, This makes surgery hellish to do.
 			if(embedded.on_embed_life(src, bodypart))
 				continue
 
 			if(prob(embedded.embedding.embedded_pain_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_pain_multiplier)
-				to_chat(src, span_danger("[embedded] in my [bodypart.name] hurts!"))
+				to_chat(src, span_danger(bodypart.get_embed_ache_message(embedded)))
 
 			if(prob(embedded.embedding.embedded_fall_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_fall_pain_multiplier)
@@ -548,7 +548,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(limb.get_damage() >= limb.max_damage)
 				limb.cremation_progress += rand(2,5)
 				if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
-					blood_volume = max(blood_volume - 10, 0)
+					adjust_blood_volume(-10)
 				if(limb.cremation_progress >= 50)
 					if(limb.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 						limb.skeletonize()
@@ -586,18 +586,18 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(chest.cremation_progress >= 19)
 		//		visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
 		//		dust(TRUE, TRUE)
-				chest.skeletonized = TRUE
+				chest.set_skeletonized(TRUE)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
 					qdel(H.underwear)
 				should_update_body = TRUE
 				if(dna && dna.species)
 					if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
-						blood_volume = 0
+						set_blood_volume(0)
 					dna.species.species_traits |= NOBLOOD
 
 	if(should_update_body)
-		update_body()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /////////////////////////////////////
 //MONKEYS WITH TOO MUCH CHOLOESTROL//
@@ -660,7 +660,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(!(mobility_flags & MOBILITY_STAND))
 			energy_add(5)
-		if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		if(get_vampire_generation())
 			if(!(mobility_flags & MOBILITY_STAND))
 				energy_add(10)
 			energy_add(4)
@@ -700,7 +700,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(sleepy_mod * 15)
 		if(hydration > 0 || doesnt_hunger)
 			if(!bleed_rate)
-				blood_volume = min(blood_volume + (4 * sleepy_mod), BLOOD_VOLUME_NORMAL)
+				set_blood_volume(min(blood_volume + (4 * sleepy_mod), BLOOD_VOLUME_NORMAL))
 			for (var/obj/item/bodypart/affecting in bodyparts)
 				if (!affecting)
 					continue

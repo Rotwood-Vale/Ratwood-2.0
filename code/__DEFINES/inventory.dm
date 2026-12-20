@@ -179,6 +179,7 @@
 #define BLOCKPANTS		(1<<5)
 #define BLOCKCLOAK		(1<<6)
 #define BULKYBLOCKS		(1<<7)
+#define SAMEWEAR		(1<<8)
 
 //bitflags for clothing coverage - also used for limbs
 #define HEAD		(1<<0)
@@ -261,8 +262,3 @@
 
 #define TINT_DARKENED 2			//Threshold of tint level to apply weld mask overlay
 #define TINT_BLIND 3			//Threshold of tint level to obscure vision fully
-
-#define CANT_CADJUST 0
-#define CAN_CADJUST 1
-#define CADJUSTED 2
-#define CADJUSTED_MORE 3

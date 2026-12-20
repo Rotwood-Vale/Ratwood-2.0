@@ -6,6 +6,7 @@
 	GLOB.player_list -= src
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGOUT)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PLAYER_LOGOUT, src)
 	..()
 
 	if(loc)
@@ -16,5 +17,5 @@
 			var/datum/callback/CB = foo
 			CB.Invoke()
 
-	clear_important_client_contents(client)
+	become_uncliented()
 	return TRUE

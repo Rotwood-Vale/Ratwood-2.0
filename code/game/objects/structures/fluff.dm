@@ -39,6 +39,117 @@
 /obj/structure/fluff/pillow/black
 	color = CLOTHING_BLACK
 
+/// Small decorative odds and ends that can be pushed around.
+/obj/structure/fluff/clutter
+	name = "clutter"
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "clutter_books"
+	anchored = FALSE
+
+/obj/structure/fluff/clutter/books
+	name = "stack of books and inkpot"
+	desc = "A few stacks of books with a pot of ink and a quill waiting for inspiration."
+	icon_state = "clutter_books"
+
+/obj/structure/fluff/clutter/teapot
+	name = "teapot and cups"
+	desc = "A teapot and accompanying cups on a mat."
+	icon_state = "clutter_teapot"
+
+/obj/structure/fluff/clutter/sewing
+	name = "sewing kit"
+	desc = "A handful of fiber and cloth."
+	icon_state = "clutter_sewing"
+
+/obj/structure/fluff/clutter/tablecloth
+	name = "moon tablecloth"
+	desc = "A decorative tablecloth depicting the moon."
+	icon_state = "tablecloth_moon"
+
+/obj/structure/fluff/clutter/tablecloth/sun
+	name = "sun tablecloth"
+	desc = "A decorative tablecloth depicting the sun."
+	icon_state = "tablecloth_sun"
+
+/obj/structure/fluff/clutter/shrub
+	name = "potted shrub"
+	desc = "A stone pot with a red autumnal shrub therein."
+	icon_state = "pottedshrub_red"
+	density = TRUE
+
+/obj/structure/fluff/clutter/shrub/tundra
+	desc = "A stone pot with a cold tundra shrub therein."
+	icon_state = "pottedshrub_tundra"
+
+/obj/structure/fluff/clutter/woodbucket_rosa
+	name = "wooden rosa tub"
+	desc = "A wooden pot with a flourishing display of rosa inside."
+	icon = 'icons/roguetown/misc/domotan/plantpots.dmi'
+	icon_state = "woodbucket_rosa"
+	density = TRUE
+
+/obj/structure/fluff/clutter/woodbucket_rosa/blue
+	name = "wooden azurosa tub"
+	desc = "A wooden pot with a flourishing display of azurosa inside, a costly sign of wealth."
+	icon_state = "woodbucket_bluerosa"
+
+/// Festive decorations that hang overhead, drawn above anyone walking beneath them.
+/obj/structure/fluff/celebration
+	name = "flowered twine decorum"
+	desc = "Twine tightly bound with woven flowers and lace of vine and garland. Festive!"
+	icon = 'icons/roguetown/misc/domotan/festival.dmi'
+	icon_state = "garland_flower"
+	layer = ABOVE_MOB_LAYER
+	plane = GAME_PLANE_UPPER
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/celebration/canopy
+	name = "verdant garland arch"
+	desc = "Verdant green, winding tightly in joyous bounds round a pillar of timber. Wreaths of sacred glee!"
+	icon_state = "canopy_garland_l"
+
+/obj/structure/fluff/celebration/canopy/right
+	icon_state = "canopy_garland_r"
+
+/obj/structure/fluff/celebration/canopy/flowers
+	name = "verdant flowered arch"
+	icon_state = "canopy_flowers_l"
+
+/obj/structure/fluff/celebration/canopy/flowers/right
+	icon_state = "canopy_flowers_r"
+
+/// Decorative rugs and mats that lie flat on the floor.
+/obj/structure/fluff/floor_mat
+	name = "round fiber mat"
+	desc = "A rustic mat woven from fiber."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "fibermat_round"
+	plane = FLOOR_PLANE
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/floor_mat/square
+	name = "square fiber mat"
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "fibermat"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/moon
+	name = "moon rug"
+	desc = "A decorative rug depicting the phases of the moon."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "moonrug"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/sun
+	name = "sun rug"
+	desc = "A decorative rug depicting the sun."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "sunrug"
+	pixel_x = -16
+	pixel_y = -16
+
 /obj/structure/fluff/drake_statue //Ash drake status spawn on either side of the necropolis gate in lavaland.
 	name = "drake statue"
 	desc = "Possibly the only time you'll ever see its likeness up close and live to tell the tale."
@@ -376,6 +487,17 @@
 /obj/structure/bars/chainlink
 	icon_state = "chainlink"
 
+/obj/structure/bars/wood
+	name = "wooden barrier"
+	desc = "A decorative wooden barrier made to keep things in or out."
+	icon_state = "wooden_barrier"
+	max_integrity = 300
+	damage_deflection = 0
+	integrity_failure = 0 // No broken sprite, so it is simply destroyed.
+	resistance_flags = FLAMMABLE
+	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
+	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
+
 /obj/structure/bars/steel
 	name = "steel bars"
 	max_integrity = 2000
@@ -435,6 +557,8 @@
 	icon_state = "shutter0"
 	density = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	redstone_structure = TRUE
 
 /obj/structure/bars/passage/shutter/redstone_triggered()
@@ -443,11 +567,11 @@
 	if(density)
 		icon_state = "shutter1"
 		density = FALSE
-		opacity = FALSE
+		set_opacity(FALSE)
 	else
 		icon_state = "shutter0"
 		density = TRUE
-		opacity = TRUE
+		set_opacity(TRUE)
 
 /obj/structure/bars/passage/shutter/open
 	icon_state = "shutter1"
@@ -460,12 +584,12 @@
 	if(density)
 		icon_state = "shutter1"
 		density = FALSE
-		opacity = FALSE
+		set_opacity(FALSE)
 		alpha = 60
 	else
 		icon_state = "shutter0"
 		density = TRUE
-		opacity = TRUE
+		set_opacity(TRUE)
 		alpha = 255
 
 /obj/structure/bars/passage/attackby(obj/item/I, mob/user, params)
@@ -596,28 +720,29 @@
 	break_sound = "glassbreak"
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = 'sound/combat/hits/onglass/glasshit.ogg'
-	var/datum/looping_sound/clockloop/soundloop
 	drag_slowdown = 3
 	metalizer_result = /obj/item/roguegear/bronze
 
 /obj/structure/fluff/clock/Initialize(mapload)
-	soundloop = new(src, FALSE)
-	soundloop.start()
 	. = ..()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/clock)
 	var/static/list/loc_connections = list(COMSIG_ATOM_EXIT = PROC_REF(on_exit))
 	AddElement(/datum/element/connect_loc, loc_connections)
 
 /obj/structure/fluff/clock/Destroy()
-	if(soundloop)
-		QDEL_NULL(soundloop)
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	return ..()
 
 /obj/structure/fluff/clock/obj_break(damage_flag)
 	icon_state = "b[initial(icon_state)]"
-	if(soundloop)
-		soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	..()
+
+/// Updates the clock's indexed position after movement, keeping broken clocks silent
+/obj/structure/fluff/clock/Moved(atom/OldLoc, Dir)
+	. = ..()
+	update_point_ambience_source(/datum/point_ambience_category/clock, !obj_broken)
 
 /obj/structure/fluff/clock/attack_right(mob/user)
 	handle_special_items_retrieval(user, src)
@@ -674,7 +799,6 @@
 	blade_dulling = DULLING_BASHCHOP
 	max_integrity = 100
 	integrity_failure = 0.5
-	var/datum/looping_sound/clockloop/soundloop
 	break_sound = "glassbreak"
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = 'sound/combat/hits/onglass/glasshit.ogg'
@@ -685,8 +809,7 @@
 	handle_special_items_retrieval(user, src)
 
 /obj/structure/fluff/wallclock/Destroy()
-	if(soundloop)
-		QDEL_NULL(soundloop)
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	return ..()
 
 /obj/structure/fluff/wallclock/examine(mob/user)
@@ -716,14 +839,12 @@
 //				. += span_warning("The last boat will leave in [round(SSshuttle.emergency.timeLeft()/600)] minutes.")
 
 /obj/structure/fluff/wallclock/Initialize(mapload)
-	soundloop = new(src, FALSE)
-	soundloop.start()
 	. = ..()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/clock)
 
 /obj/structure/fluff/wallclock/obj_break(damage_flag)
 	icon_state = "b[initial(icon_state)]"
-	if(soundloop)
-		soundloop.stop()
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/clock)
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
 	..()
 
@@ -1003,6 +1124,55 @@
 
 /obj/structure/fluff/statue/gargoyle/moss/candles
 	icon_state = "mgargoyle_candles"
+
+/obj/structure/fluff/statue/topiary
+	name = "saiga topiary"
+	desc = "A shrub carefully trimmed into the shape of a saiga."
+	icon = 'icons/roguetown/misc/domotan/topiary.dmi'
+	icon_state = "topiary_saiga"
+	blade_dulling = DULLING_BASHCHOP
+	max_integrity = 100
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/statue/topiary/sphere
+	name = "sphere topiary"
+	desc = "A shrub carefully trimmed into a neat sphere."
+	icon_state = "topiary_sphere"
+
+/obj/structure/fluff/statue/topiary/spiral
+	name = "spiral topiary"
+	desc = "A shrub carefully trimmed into a winding spiral."
+	icon_state = "topiary_spiral"
+
+/obj/structure/fluff/statue/topiary/stack
+	name = "stacked topiary"
+	desc = "A shrub carefully trimmed into a stack of rounded tiers."
+	icon_state = "topiary_stack"
+
+/obj/structure/fluff/statue/topiary/spear
+	name = "spear topiary"
+	desc = "A shrub carefully trimmed into a tall, pointed spear."
+	icon_state = "topiary_spear"
+
+/obj/structure/fluff/statue/topiary/man
+	name = "man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man."
+	icon_state = "topiary_man"
+
+/obj/structure/fluff/statue/topiary/man/flowers
+	name = "flowered man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man, dotted with flowers."
+	icon_state = "topiary_man_flowers"
+
+/obj/structure/fluff/statue/topiary/bunny
+	name = "bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny."
+	icon_state = "topiary_bunny"
+
+/obj/structure/fluff/statue/topiary/bunny/flowers
+	name = "flowered bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny, dotted with flowers."
+	icon_state = "topiary_bunny_flowers"
 
 /obj/structure/fluff/statue/knight
 	name = "templar statue"
@@ -1615,96 +1785,6 @@
 		var/diff = power - M.confused
 		M.confused += min(power, diff)
 
-// Port of Martyr stuff from AP - IronDragoon
-/obj/structure/fluff/psycross/proc/summon_martyr_weapon_tgui(mob/user)
-	if(!user.mind)
-		return
-
-	var/list/weapon_choices = list(
-		"Sword" = CALLBACK(src, PROC_REF(summon_and_equip_sword), user),
-		"Axe" = CALLBACK(src, PROC_REF(summon_and_equip_axe), user),
-		"Mace" = CALLBACK(src, PROC_REF(summon_and_equip_mace), user),
-		"Trident" = CALLBACK(src, PROC_REF(summon_and_equip_spear), user)
-	)
-
-	var/result = tgui_input_list(user, "Choose a martyr weapon to summon:", "Martyr Weapon", weapon_choices)
-
-	if(result && weapon_choices[result])
-		var/datum/callback/selected_callback = weapon_choices[result]
-		selected_callback.Invoke()
-	else
-		to_chat(user, span_warning("No weapon was chosen."))
-
-/obj/structure/fluff/psycross/proc/summon_and_equip_sword(mob/user)
-	var/obj/item/rogueweapon/sword/long/martyr/I = SSroguemachine.martyrweapon
-
-	if(I)
-		I.anti_stall()
-
-	I = new /obj/item/rogueweapon/sword/long/martyr(src.loc)
-
-	if(user.put_in_hands(I))
-		to_chat(user, span_notice("The martyr sword appears in your hand."))
-	else
-		to_chat(user, span_warning("Your hands are full! The sword falls to the ground."))
-
-	return I
-
-/obj/structure/fluff/psycross/proc/summon_and_equip_axe(mob/user)
-	var/obj/item/rogueweapon/greataxe/steel/doublehead/martyr/I = SSroguemachine.martyrweapon
-
-	if(I)
-		I.anti_stall()
-
-	I = new /obj/item/rogueweapon/greataxe/steel/doublehead/martyr(src.loc)
-
-	if(user.put_in_hands(I))
-		to_chat(user, span_notice("The martyr axe appears in your hand."))
-	else
-		to_chat(user, span_warning("Your hands are full! The axe falls to the ground."))
-
-	return I
-
-/obj/structure/fluff/psycross/proc/summon_and_equip_mace(mob/user)
-	var/obj/item/rogueweapon/mace/goden/martyr/I = SSroguemachine.martyrweapon
-
-	if(I)
-		I.anti_stall()
-
-	I = new /obj/item/rogueweapon/mace/goden/martyr(src.loc)
-
-	if(user.put_in_hands(I))
-		to_chat(user, span_notice("The martyr mace appears in your hand."))
-	else
-		to_chat(user, span_warning("Your hands are full! The mace falls to the ground."))
-
-	return I
-
-/obj/structure/fluff/psycross/proc/summon_and_equip_spear(mob/user)
-	var/obj/item/rogueweapon/spear/partizan/martyr/I = SSroguemachine.martyrweapon
-
-	if(I)
-		I.anti_stall()
-
-	I = new /obj/item/rogueweapon/spear/partizan/martyr(src.loc)
-
-	if(user.put_in_hands(I))
-		to_chat(user, span_notice("The martyr trident appears in your hand."))
-	else
-		to_chat(user, span_warning("Your hands are full! The spear falls to the ground."))
-
-	return I
-
-/obj/structure/fluff/psycross/attack_hand(mob/user)
-	. = ..()
-	if(.)
-		return
-	if(user.job != "Martyr")
-		return
-	if((HAS_TRAIT(user, TRAIT_NOPAIN) && HAS_TRAIT(user, TRAIT_STRENGTH_UNCAPPED) && HAS_TRAIT(user, TRAIT_BLOODLOSS_IMMUNE))) // So that the martyr could not change weapons during his special ability... I do not know how to make it smarter.
-		return
-	summon_martyr_weapon_tgui(user)
-
 /obj/structure/fluff/beach_umbrella/security
 	icon_state = "hos_brella"
 
@@ -1817,6 +1897,18 @@
 	name = "lit noc statue"
 	desc = "In the cold light of the statue's staff you can see a brief glimpse into the truth of this world, the mad and uncontrolled change of the last thousand years, of how little hope remains. And as you look away, you forget."
 	icon_state = "noc_guard"
+
+/obj/structure/fluff/statue/noc/reclining
+	name = "reclining noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/tallandwide.dmi'
+	icon_state = "noc_reclining"
+
+/obj/structure/fluff/statue/noc/standing
+	name = "standing noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/statues/statue_noc_standing.dmi'
+	icon_state = "noc_standing"
 
 /obj/structure/fluff/statue/eora
 	name = "eora statue"

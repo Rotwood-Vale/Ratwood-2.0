@@ -107,7 +107,7 @@
 			ADD_TRAIT(owner.current, trait, "[type]")
 	LAZYINITLIST(owner.learned_recipes)
 	if(length(objectives))
-		SEND_SOUND(owner.current, 'sound/villain/dreamer_warning.ogg')
+		SEND_SOUND(owner.current, sound('sound/villain/dreamer_warning.ogg', volume = overall_volume(owner.current)))
 		to_chat(owner.current, span_danger("[antag_memory]"))
 		owner.announce_objectives()
 	START_PROCESSING(SSobj, src)
@@ -171,7 +171,7 @@
 		if(!connected_player.client)
 			continue
 		SEND_SOUND(connected_player, sound(null))
-		SEND_SOUND(connected_player, 'sound/villain/dreamer_win.ogg')
+		SEND_SOUND(connected_player, sound('sound/villain/dreamer_win.ogg', volume = overall_volume(connected_player)))
 	var/mob/living/carbon/human/trey_liam = spawn_trey_liam()
 	if(trey_liam)
 		owner.transfer_to(trey_liam)
@@ -225,8 +225,8 @@
 	if(spawnturf)
 		var/mob/living/carbon/human/trey_liam = new /mob/living/carbon/human/species/human/northern(spawnturf)
 		trey_liam.fully_replace_character_name(trey_liam.name, "Trey Liam")
-		trey_liam.gender = MALE
-		trey_liam.skin_tone = "ffe0d1"
+		trey_liam.set_gender(MALE)
+		trey_liam.set_skin_tone("ffe0d1")
 		trey_liam.hair_color = "999999"
 		trey_liam.hairstyle = "Plain Long"
 		trey_liam.facial_hair_color = "999999"

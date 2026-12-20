@@ -37,9 +37,7 @@
 	L.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
 	L.update_a_intents()
 
-	L.update_body()
-	L.update_hair()
-	L.update_body_parts(redraw = TRUE)
+	L.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	ADD_TRAIT(L, TRAIT_NOMOOD, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)

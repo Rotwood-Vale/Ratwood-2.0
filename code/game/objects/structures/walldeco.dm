@@ -71,7 +71,7 @@
 	if(!istype(user) || !user.canUseTopic(src, BE_CLOSE))
 		return
 	var/datum/browser/popup = new(user, "wanted_notices", "<center>Wanted</center>", 680, 620, src)
-	popup.set_content(render_wanted_posters(collect_wanted_posters(), "The board is bare. No one is wanted, for now."))
+	popup.set_content(render_wanted_posters(collect_wanted_posters(), "The board is bare. No one is wanted, for now.", user.client, "wanted_notices"))
 	popup.open()
 
 /obj/structure/fluff/walldeco/innsign
@@ -215,6 +215,17 @@
 	icon_state = "sherwoods"
 	pixel_y = 32
 	pixel_x = -16
+
+/obj/structure/fluff/walldeco/bigpainting/rainuponthevalley
+	name = "rain upon the valley"
+	desc = "A painting of rolling rain clouds descending on a valley."
+	icon_state = "rain_upon_the_valley"
+
+/obj/structure/fluff/walldeco/bigpainting/relic
+	name = "shattered relic painting"
+	desc = "A painting of an old blade, said to be of great importance to the Vale, depicted shattered upon red velvet."
+	icon_state = "relicpainting"
+	pixel_y = 0 // Tall enough to stand on the floor against the wall.
 
 /obj/structure/fluff/walldeco/bigpainting/lake
 	name = "crimson lake lighthouse"

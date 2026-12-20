@@ -6,6 +6,8 @@
 	target_sex_part = SEX_PART_BREASTS
 
 /datum/sex_action/holy/masturbate_other_breasts_orison/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!user_knows_required_spell(user))
+		return FALSE
 	if(!check_location_accessible(user, target, BODY_ZONE_CHEST, TRUE))
 		return FALSE
 	return TRUE
@@ -24,7 +26,7 @@
 
 	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective(is_stealth = do_subtle)] cups [target]'s breasts, fondling them with sanctified disembodied fingers [message_suffix]"), vision_distance = (do_subtle ? 1 : DEFAULT_MESSAGE_RANGE))
 	if(data["jingle"])
-		playsound(user, SFX_JINGLE_BELLS, 30, TRUE, -2, ignore_walls = FALSE)
+		playsound_erp(user, SFX_JINGLE_BELLS, 30, TRUE, -2)
 
 	var/skill_level = max(user.get_skill_level(/datum/skill/magic/holy), 1)
 	user.sexcon.perform_sex_action(target, max(1, (data["arousal_mult"] * skill_level * 0.5)), data["pain"], TRUE)

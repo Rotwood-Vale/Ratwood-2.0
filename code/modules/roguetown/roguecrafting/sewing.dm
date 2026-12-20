@@ -189,6 +189,14 @@
 				/obj/item/natural/fibers = 1)
 	craftdiff = 1
 
+/datum/crafting_recipe/roguetown/sewing/clothhosen
+	name = "cloth hosen"
+	category = "Pants"
+	result = list(/obj/item/clothing/under/roguetown/tights/hose)
+	reqs = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/fibers = 2)
+	craftdiff = 1
+
 /datum/crafting_recipe/roguetown/sewing/Reyepatch
 	display_category = ITEM_CAT_CLOTH_MASK
 	name = "right eye patch"
@@ -247,6 +255,16 @@
 	reqs = list(/obj/item/natural/cloth = 2,
 				/obj/item/natural/fibers = 1)
 	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/sewing/larmingjacket
+	name = "light arming jacket" //its a gambeson without leg cover
+	category = "Gambesons"
+	display_category = ITEM_CAT_ARMOR_LIGHT
+	result = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/light
+	reqs = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/fibers = 2)
+	tools = list(/obj/item/needle)
+	craftdiff = 2 //because if it was 3, you'd just make the proper arming jacket
 
 /datum/crafting_recipe/roguetown/sewing/clothblindfold
 	display_category = ITEM_CAT_CLOTH_MASK
@@ -330,6 +348,14 @@
 	craftdiff = 1
 
 /* craftdif of 2+ */
+
+/datum/crafting_recipe/roguetown/sewing/clothpaddedgloves
+	name = "padded gloves"
+	category = "Gloves"
+	result = list(/obj/item/clothing/gloves/roguetown/cloth)
+	reqs = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
 
 /datum/crafting_recipe/roguetown/sewing/wrappings
 	display_category = ITEM_CAT_ARMOR_BRACERS
@@ -681,12 +707,36 @@
 	craftdiff = 3
 	sellprice = 20
 
-/datum/crafting_recipe/roguetown/sewing/armingjacket
+/datum/crafting_recipe/roguetown/sewing/paddedchausses
+	name = "padded chausses"
+	category = "Pants"
 	display_category = ITEM_CAT_ARMOR_LIGHT
-	name = "arming jacket"
-	result = /obj/item/clothing/suit/roguetown/armor/gambeson/lord
+	result = list(/obj/item/clothing/under/roguetown/tights/clothlegs)
 	reqs = list(/obj/item/natural/cloth = 4,
 				/obj/item/natural/fibers = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	sellprice = 20
+
+/datum/crafting_recipe/roguetown/sewing/paddedchaussesalt
+	name = "padded chausses, alternate"
+	category = "Pants"
+	display_category = ITEM_CAT_ARMOR_LIGHT
+	result = list(/obj/item/clothing/under/roguetown/tights/clothlegs)
+	reqs = list(/obj/item/clothing/under/roguetown/tights/hose = 1,
+				/obj/item/clothing/under/roguetown/trou/leather = 1,
+				/obj/item/natural/fibers = 2)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	sellprice = 20
+
+/datum/crafting_recipe/roguetown/sewing/armingjacket
+	name = "arming jacket"
+	category = "Gambesons"
+	display_category = ITEM_CAT_ARMOR_LIGHT
+	result = /obj/item/clothing/suit/roguetown/armor/gambeson/lord
+	reqs = list(/obj/item/natural/cloth = 3,
+				/obj/item/natural/fibers = 3)
 	tools = list(/obj/item/needle)
 	craftdiff = 3
 
@@ -755,6 +805,15 @@
 				/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	sellprice = 14
+
+/datum/crafting_recipe/roguetown/sewing/harmingjacket
+	name = "padded arming jacket"
+	category = "Gambesons"
+	display_category = ITEM_CAT_ARMOR_LIGHT
+	result = list(/obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy)
+	reqs = list(/obj/item/natural/cloth = 5,
+				/obj/item/natural/fibers = 5)
+	craftdiff = 4 //highest possible light-armor integ on a shirt layer, so should take some work
 
 /datum/crafting_recipe/roguetown/sewing/hgambeson
 	display_category = ITEM_CAT_ARMOR_LIGHT
@@ -2754,3 +2813,137 @@
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 2
 	display_category = ITEM_CAT_ARMOR_BELTS
+
+/datum/crafting_recipe/roguetown/sewing/pillow
+	name = "small pillow"
+	result = /obj/item/pillow
+	reqs = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/feather = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_DECORATION
+
+/datum/crafting_recipe/roguetown/sewing/pillow/red
+	name = "small pillow (red)"
+	result = /obj/item/pillow/red
+
+/datum/crafting_recipe/roguetown/sewing/pillow/red/regal
+	name = "small pillow (regal red)"
+	result = /obj/item/pillow/red/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/blue
+	name = "small pillow (blue)"
+	result = /obj/item/pillow/blue
+
+/datum/crafting_recipe/roguetown/sewing/pillow/blue/regal
+	name = "small pillow (regal blue)"
+	result = /obj/item/pillow/blue/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/cyan
+	name = "small pillow (cyan)"
+	result = /obj/item/pillow/cyan
+
+/datum/crafting_recipe/roguetown/sewing/pillow/cyan/regal
+	name = "small pillow (regal cyan)"
+	result = /obj/item/pillow/cyan/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/purple
+	name = "small pillow (purple)"
+	result = /obj/item/pillow/purple
+
+/datum/crafting_recipe/roguetown/sewing/pillow/purple/regal
+	name = "small pillow (regal purple)"
+	result = /obj/item/pillow/purple/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/navy
+	name = "small pillow (navy)"
+	result = /obj/item/pillow/navy
+
+/datum/crafting_recipe/roguetown/sewing/pillow/navy/regal
+	name = "small pillow (regal navy)"
+	result = /obj/item/pillow/navy/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/orange
+	name = "small pillow (orange)"
+	result = /obj/item/pillow/orange
+
+/datum/crafting_recipe/roguetown/sewing/pillow/orange/regal
+	name = "small pillow (regal orange)"
+	result = /obj/item/pillow/orange/regal
+	reqs = list(/obj/item/natural/cloth = 2, /obj/item/natural/feather = 2, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium
+	name = "hefty pillow"
+	result = /obj/item/pillow/medium
+	reqs = list(/obj/item/natural/cloth = 2,
+				/obj/item/natural/feather = 1)
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/red
+	name = "hefty pillow (red)"
+	result = /obj/item/pillow/medium/red
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/red/regal
+	name = "hefty pillow (regal red)"
+	result = /obj/item/pillow/medium/red/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/blue
+	name = "hefty pillow (blue)"
+	result = /obj/item/pillow/medium/blue
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/blue/regal
+	name = "hefty pillow (regal blue)"
+	result = /obj/item/pillow/medium/blue/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/cyan
+	name = "hefty pillow (cyan)"
+	result = /obj/item/pillow/medium/cyan
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/cyan/regal
+	name = "hefty pillow (regal cyan)"
+	result = /obj/item/pillow/medium/cyan/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/purple
+	name = "hefty pillow (purple)"
+	result = /obj/item/pillow/medium/purple
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/purple/regal
+	name = "hefty pillow (regal purple)"
+	result = /obj/item/pillow/medium/purple/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/navy
+	name = "hefty pillow (navy)"
+	result = /obj/item/pillow/medium/navy
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/navy/regal
+	name = "hefty pillow (regal navy)"
+	result = /obj/item/pillow/medium/navy/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/orange
+	name = "hefty pillow (orange)"
+	result = /obj/item/pillow/medium/orange
+
+/datum/crafting_recipe/roguetown/sewing/pillow/medium/orange/regal
+	name = "hefty pillow (regal orange)"
+	result = /obj/item/pillow/medium/orange/regal
+	reqs = list(/obj/item/natural/cloth = 3, /obj/item/natural/feather = 3, /obj/item/alch/golddust = 2)
+	craftdiff = 3

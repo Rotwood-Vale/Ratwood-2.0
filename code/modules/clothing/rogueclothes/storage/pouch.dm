@@ -20,6 +20,14 @@
 	salvage_amount = 1
 	salvage_result = /obj/item/natural/fibers
 
+/obj/item/storage/belt/rogue/pouch/update_icon_state()
+	if(length(contents))
+		icon_state = "pouch"
+		item_state = "pouch"
+	else
+		icon_state = "pouch_e"
+		item_state = "pouch_e"
+
 /obj/item/storage/belt/rogue/pouch/coins/poor/Initialize(mapload)
 	. = ..()
 	var/obj/item/roguecoin/copper/pile/H = new(loc)
@@ -79,6 +87,35 @@
 		if(istype(H))
 			if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, H, null, TRUE, TRUE))
 				qdel(H)
+
+/obj/item/storage/belt/rogue/pouch/coins/ultrarich/Initialize(mapload)
+	. = ..()
+	var/obj/item/roguecoin/gold/pile/max/max_gold_pile = new(loc)
+	if(istype(max_gold_pile))
+		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, max_gold_pile, null, TRUE, TRUE))
+			qdel(max_gold_pile)
+	max_gold_pile = new(loc)
+	if(istype(max_gold_pile))
+		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, max_gold_pile, null, TRUE, TRUE))
+			qdel(max_gold_pile)
+	var/obj/item/roguecoin/gold/pile/random_gold_pile = new(loc)
+	if(istype(random_gold_pile))
+		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, random_gold_pile, null, TRUE, TRUE))
+			qdel(random_gold_pile)
+	if(prob(50))
+		random_gold_pile = new(loc)
+		if(istype(random_gold_pile))
+			if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, random_gold_pile, null, TRUE, TRUE))
+				qdel(random_gold_pile)
+
+/obj/item/storage/belt/rogue/pouch/coins/max/Initialize(mapload)
+	. = ..()
+	for (var/i = 0, i < 4, i++)
+		var/obj/item/roguecoin/gold/pile/max/max_gold_pile = new(loc)
+		if(istype(max_gold_pile))
+			if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, max_gold_pile, null, TRUE, TRUE))
+				qdel(max_gold_pile)
+
 
 /obj/item/storage/belt/rogue/pouch/coins/virtuepouch/Initialize(mapload)
 	. = ..()

@@ -17,14 +17,20 @@ import { UI_DISABLED, UI_INTERACTIVE } from 'tgui-core/constants';
 import { type BooleanLike, classes } from 'tgui-core/react';
 import { decodeHtmlEntities } from 'tgui-core/string';
 
-import { backendSuspendStart, globalStore, useBackend } from '../backend';
-import { useDebug } from '../debug';
+import { useBackend } from '../backend';
 import {
   dragStartHandler,
   recallWindowGeometry,
   resizeStartHandler,
   setWindowKey,
+  watchPopupWorkArea,
 } from '../drag';
+import { suspendStart } from '../events/handlers/suspense';
+import {
+  waitsForWindowGeometry,
+  windowGeometryReady,
+} from '../events/handlers/update';
+import { backendStateAtom, store } from '../events/store';
 import { createLogger } from '../logging';
 import { Layout } from './Layout';
 import { TitleBar } from './TitleBar';
@@ -35,7 +41,11 @@ const DEFAULT_SIZE: [number, number] = [400, 600];
 type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
+  fitWorkArea: boolean;
+  /** With fitWorkArea, the id of a window this one opens beside rather than over */
+  besideWindow: string;
   height: number;
+  onBeforeClose: () => void;
   theme: string;
   title: string;
   width: number;
@@ -45,16 +55,18 @@ type Props = Partial<{
 export const Window = (props: Props) => {
   const {
     canClose = true,
+    fitWorkArea,
+    besideWindow,
     theme,
     title,
     children,
     buttons,
     width,
     height,
+    onBeforeClose,
   } = props;
 
-  const { config, suspended } = useBackend();
-  const { debugLayout = false } = useDebug();
+  const { config, suspended, windowSession, debug } = useBackend();
   const [isReadyToRender, setIsReadyToRender] = useState(false);
 
   // We need to set the window to be invisible before we can set its geometry
@@ -66,42 +78,92 @@ export const Window = (props: Props) => {
     setIsReadyToRender(true);
   }, []);
 
-  const { scale } = config.window;
+  const scale = config.window?.scale;
+  const waitForGeometry = waitsForWindowGeometry(config.interface?.name);
+  const gallerySession = waitForGeometry ? windowSession : undefined;
+  const galleryKey = waitForGeometry ? config.window?.key : undefined;
 
   useEffect(() => {
     if (!suspended && isReadyToRender) {
-      const updateGeometry = () => {
-        const options = {
-          ...config.window,
-          size: DEFAULT_SIZE,
-        };
-
-        if (width && height) {
-          options.size = [width, height];
-        }
-        if (config.window?.key) {
-          setWindowKey(config.window.key);
-        }
-        recallWindowGeometry(options);
-        Byond.winset(Byond.windowId, {
-          'is-visible': true,
-        });
-        logger.log('set to visible');
-      };
-
       Byond.winset(Byond.windowId, {
         'can-close': Boolean(canClose),
       });
       logger.log('mounting');
-      updateGeometry();
+      const options = {
+        ...config.window,
+        size: DEFAULT_SIZE,
+      };
+      if (width && height) {
+        options.size = [width, height];
+      }
+      if (config.window?.key) {
+        setWindowKey(config.window.key);
+      }
+      let active = true;
+      let stopWatchingWorkArea: (() => void) | undefined;
+      let revealTimer: ReturnType<typeof setTimeout> | undefined;
+      const isCurrent = () => {
+        const current = store.get(backendStateAtom);
+        return (
+          active &&
+          !current.suspended &&
+          !current.suspending &&
+          current.windowSession === windowSession &&
+          current.config.window?.key === config.window?.key &&
+          current.config.interface?.name === config.interface?.name
+        );
+      };
+      const geometry = recallWindowGeometry(options, {
+        fitWorkArea,
+        besideWindow,
+        isCurrent,
+        useFallback: waitForGeometry,
+      });
+      if (waitForGeometry) {
+        geometry
+          .catch((error) =>
+            logger.log('Window geometry could not be restored', error),
+          )
+          .then((opening) => {
+            if (isCurrent()) {
+              revealTimer = setTimeout(() => {
+                if (isCurrent()) {
+                  windowGeometryReady();
+                  if (fitWorkArea) {
+                    stopWatchingWorkArea = watchPopupWorkArea(
+                      isCurrent,
+                      opening,
+                    );
+                  }
+                }
+              });
+            }
+          });
+      } else {
+        Byond.winset(Byond.windowId, {
+          'is-visible': true,
+        });
+        logger.log('set to visible');
+      }
 
       return () => {
+        active = false;
+        clearTimeout(revealTimer);
+        stopWatchingWorkArea?.();
         logger.log('unmounting');
       };
     }
-  }, [isReadyToRender, width, height, scale]);
+  }, [
+    isReadyToRender,
+    width,
+    height,
+    scale,
+    waitForGeometry,
+    gallerySession,
+    galleryKey,
+    fitWorkArea,
+  ]);
 
-  const dispatch = globalStore.dispatch;
   const fancy = config.window?.fancy;
 
   // Determine when to show dimmer
@@ -119,13 +181,19 @@ export const Window = (props: Props) => {
         onDragStart={dragStartHandler}
         onClose={() => {
           logger.log('pressed close');
-          dispatch(backendSuspendStart());
+          onBeforeClose?.();
+          suspendStart();
         }}
         canClose={canClose}
       >
         {buttons}
       </TitleBar>
-      <div className={classes(['Window__rest', debugLayout && 'debug-layout'])}>
+      <div
+        className={classes([
+          'Window__rest',
+          debug.debugLayout && 'debug-layout',
+        ])}
+      >
         {!suspended && children}
         {showDimmer && <div className="Window__dimmer" />}
       </div>
@@ -165,7 +233,6 @@ const WindowContent = (props: ContentProps) => {
     <Layout.Content
       className={classes(['Window__content', className])}
       {...rest}
-      
     >
       {(fitted && children) || (
         <div className="Window__contentPadding">{children}</div>

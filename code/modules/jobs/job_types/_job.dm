@@ -222,6 +222,9 @@
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
 
+	var/mob/living/carbon/human/human_mob = H
+	human_mob.check_secret_passphrases(M)
+
 	if(length(job_stats))
 		for(var/stat in job_stats)
 			H.change_stat(stat, job_stats[stat])
@@ -284,8 +287,8 @@
 		H.social_rank = social_rank
 	if(istype(H, /mob/living/carbon/human))
 		var/mob/living/carbon/human/Hu = H
-		if(Hu.familytree_pref != FAMILY_NONE && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H, Hu.familytree_pref), 5 SECONDS)
+		if(Hu.family_id && !Hu.family_datum)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)

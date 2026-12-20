@@ -10,7 +10,7 @@
 
 /mob/living/carbon/human/verb/emote_cry()
 	set name = "Cry"
-	set category = "Noises"
+	set category = "Emotes.Noises"
 
 	emote("cry", intentional = TRUE)
 
@@ -24,6 +24,7 @@
 
 /datum/emote/living/carbon/human/sexmoanlight
 	key = "sexmoanlight"
+	cross_z_audible = FALSE // Read only when typed. emote_erp's classes never cross a floor
 	emote_type = EMOTE_AUDIBLE
 	nomsg = TRUE
 	needs_emotion = TRUE
@@ -37,6 +38,7 @@
 
 /datum/emote/living/carbon/human/sexmoanhvy
 	key = "sexmoanhvy"
+	cross_z_audible = FALSE // Read only when typed. emote_erp's classes never cross a floor
 	emote_type = EMOTE_AUDIBLE
 	nomsg = TRUE
 	needs_emotion = TRUE
@@ -67,7 +69,7 @@
 
 /mob/living/carbon/human/verb/emote_psst()
 	set name = "Psst"
-	set category = "Noises"
+	set category = "Emotes.Noises"
 
 	emote("psst", intentional = TRUE)
 
@@ -80,7 +82,7 @@
 
 /mob/living/carbon/human/verb/emote_grumble()
 	set name = "Grumble"
-	set category = "Noises"
+	set category = "Emotes.Noises"
 
 	emote("grumble", intentional = TRUE)
 
@@ -187,7 +189,7 @@
 	else
 		H.wings_force_open = FALSE
 		message = "folds their wings closed."
-	H.update_body_parts(TRUE)
+	H.getorganslot(ORGAN_SLOT_WINGS)?.set_render_dirty()
 	return ..()
 
 /mob/living/carbon/human/var/tmp/wings_force_open
@@ -196,13 +198,13 @@
 	var/obj/item/organ/wings/W = getorganslot(ORGAN_SLOT_WINGS)
 	if(W && W.can_open && !W.is_open)
 		W.is_open = TRUE
-		update_body_parts(TRUE)
+		W.set_render_dirty()
 
 /mob/living/carbon/human/proc/CloseWings()
 	var/obj/item/organ/wings/W = getorganslot(ORGAN_SLOT_WINGS)
 	if(W && W.can_open && W.is_open)
 		W.is_open = FALSE
-		update_body_parts(TRUE)
+		W.set_render_dirty()
 
 // FEEL EMOTE VERB
 /mob/living/carbon/human/verb/emote_feel()

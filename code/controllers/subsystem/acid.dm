@@ -1,14 +1,14 @@
 SUBSYSTEM_DEF(acid)
 	name = "Acid"
 	priority = FIRE_PRIORITY_ACID
-	flags = SS_NO_INIT|SS_BACKGROUND
+	ss_flags = SS_NO_INIT|SS_BACKGROUND
 	runlevels = RUNLEVEL_GAME | RUNLEVEL_POSTGAME
 
 	var/list/currentrun = list()
 	var/list/processing = list()
 
-/datum/controller/subsystem/acid/stat_entry()
-	..("P:[processing.len]")
+/datum/controller/subsystem/acid/stat_entry(msg)
+	return ..("P:[processing.len]")
 
 
 /datum/controller/subsystem/acid/fire(resumed = 0)

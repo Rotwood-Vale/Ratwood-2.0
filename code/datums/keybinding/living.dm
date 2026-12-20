@@ -104,10 +104,10 @@
 	var/mob/M = user.mob
 	if(!isliving(M))
 		return
-	if(M.m_intent == MOVE_INTENT_RUN)
-		M.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(M.get_controlled_movement_intent() == MOVE_INTENT_RUN)
+		M.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		M.toggle_rogmove_intent(MOVE_INTENT_RUN)
+		M.request_movement_intent(MOVE_INTENT_RUN)
 	return TRUE
 
 /datum/keybinding/living/sneak
@@ -120,10 +120,10 @@
 	var/mob/M = user.mob
 	if(!isliving(M))
 		return
-	if(M.m_intent == MOVE_INTENT_SNEAK)
-		M.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(M.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
+		M.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		M.toggle_rogmove_intent(MOVE_INTENT_SNEAK)
+		M.request_movement_intent(MOVE_INTENT_SNEAK)
 	return TRUE
 
 
@@ -305,14 +305,14 @@
 	var/mob/living/M = user.mob
 	if(!isliving(M))
 		return
-	if(M.mobility_flags & MOBILITY_STAND)
-		return
+	var/base_layer = (M.mobility_flags & MOBILITY_STAND) ? initial(M.layer) : LYING_MOB_LAYER
 	if(M.pixelshift_layer <= 0.04)
 		M.is_shifted = TRUE
 		M.pixelshift_layer = M.pixelshift_layer + 0.01
-		M.layer = LYING_MOB_LAYER + M.pixelshift_layer
+		M.layer = base_layer + M.pixelshift_layer
 		to_chat(user, span_info("Shifted pixel layer up: [M.pixelshift_layer]"))
 		M.update_transform()
+		M.update_vision_cone()
 	return TRUE
 
 /datum/keybinding/living/pixel_shift_layerdown
@@ -326,14 +326,14 @@
 	var/mob/living/M = user.mob
 	if(!isliving(M))
 		return
-	if(M.mobility_flags & MOBILITY_STAND)
-		return
-	if(M.pixelshift_layer >= -0.04)
+	var/base_layer = (M.mobility_flags & MOBILITY_STAND) ? initial(M.layer) : LYING_MOB_LAYER
+	if(M.pixelshift_layer >= BELOW_MOB_LAYER - base_layer)
 		M.is_shifted = TRUE
 		M.pixelshift_layer = M.pixelshift_layer - 0.01
-		M.layer = LYING_MOB_LAYER + M.pixelshift_layer
+		M.layer = base_layer + M.pixelshift_layer
 		to_chat(user, span_info("Shifted pixel layer down: [M.pixelshift_layer]"))
 		M.update_transform()
+		M.update_vision_cone()
 	return TRUE
 
 // ** Action Buttons **

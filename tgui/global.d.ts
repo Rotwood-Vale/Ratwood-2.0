@@ -42,6 +42,11 @@ type ByondType = {
   windowId: string;
 
   /**
+   * The external URL for the IndexedDB IFrame to use as the origin
+   */
+  storageCdn: string;
+
+  /**
    * True if javascript is running in BYOND.
    */
   IS_BYOND: boolean;
@@ -188,8 +193,7 @@ const Byond: ByondType;
 
 interface Window {
   Byond: ByondType;
-  __store__: Store<unknown, AnyAction>;
-  __augmentStack__: (store: Store) => StackAugmentor;
+  __augmentStack__: (stack: string, error?: Error) => string;
 
   // IE IndexedDB stuff.
   msIndexedDB: IDBFactory;
@@ -201,6 +205,6 @@ interface Window {
   serverStorage: Storage;
 
   // TGUI stuff
-  
+
   __chatRenderer__: ChatRenderer;
 }

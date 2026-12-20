@@ -1,6 +1,7 @@
 /obj/effect/proc_holder/spell/invoked/fleshcraft
 	name = "Fleshcraft"
-	desc = "Reshape flesh through divine craft."
+	desc = "Temporarily sculpt the cosmetic features of your chosen target via manipulation of existing flesh - any manifested flesh is sloughed off by the end of the week.\n\
+	Originally a means for fledgeling Pestrans to create homunculi organs for anatomical study, some enterprising Pestrans found applications via temporary prosthesis and cosmetics." //The code here is so messy that I cannot fathomably arrange an actual in-game timer for the fleshcrafting to wear off. 
 	overlay_state = "fleshcraft"
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
 	action_icon = 'icons/mob/actions/pestramiracles.dmi'
@@ -82,7 +83,7 @@
 		caster.visible_message(span_notice("[caster]'s flesh begins to soften and shift."), span_notice("You begin reshaping your flesh..."))
 	else
 		caster.visible_message(span_notice("[caster] begins reshaping [target]'s flesh."), span_notice("You begin reshaping [target]'s flesh..."))
-		to_chat(target, span_notice("Your flesh begins to crawl beneath your skin..."))
+		to_chat(target, span_notice("Your flesh begins to crawl beneath your skin - you know this won't be a permanent arrangement."))
 
 	if(!do_after(caster, 10 SECONDS, target = target))
 		to_chat(caster, span_warning("Your fleshcraft is interrupted."))
@@ -338,9 +339,7 @@
 			should_update = fleshcraft_change_organ_color(H, chooser, ORGAN_SLOT_VAGINA, "Choose vagina color", "Vagina Color", 1)
 
 	if(should_update)
-		H.update_hair()
-		H.update_body()
-		H.update_body_parts()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		return TRUE
 
 	return FALSE
@@ -369,9 +368,7 @@
 		H.mind.name = original_name
 	H.age = original_age
 
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts(TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	to_chat(H, span_notice("Your flesh has been reset to match your character preferences."))
 	if(H != chooser)
@@ -418,7 +415,6 @@
 
 	head.remove_bodypart_feature(current_hair)
 	head.add_bodypart_feature(new_hair)
-	H.update_hair()
 	return TRUE
 
 /proc/fleshcraft_change_head_hair_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
@@ -453,9 +449,7 @@
 	head.add_bodypart_feature(new_hair)
 
 	H.dna.species.handle_body(H)
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_facial_hair(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
@@ -490,7 +484,6 @@
 
 	head.remove_bodypart_feature(current_facial)
 	head.add_bodypart_feature(new_facial)
-	H.update_hair()
 	return TRUE
 
 /proc/fleshcraft_change_facial_hair_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
@@ -540,7 +533,7 @@
 	H.eye_color = new_eye_color
 	H.dna.features["eye_color"] = new_eye_color
 	H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-	H.update_body_parts()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_simple_color_feature(mob/living/carbon/human/H, mob/living/carbon/human/chooser, var_name, prompt, title)
@@ -550,7 +543,7 @@
 		return FALSE
 
 	H.vars[var_name] = new_color
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_dna_color_feature(mob/living/carbon/human/H, mob/living/carbon/human/chooser, feature_key, prompt, title)
@@ -560,7 +553,7 @@
 		return FALSE
 
 	H.dna.features[feature_key] = new_color
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_hair_gradient(mob/living/carbon/human/H, mob/living/carbon/human/chooser, natural = TRUE)
@@ -728,7 +721,7 @@
 		if(O)
 			O.Remove(H)
 			qdel(O)
-			H.update_body()
+			H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			return TRUE
 		return FALSE
 
@@ -746,7 +739,7 @@
 
 	O.accessory_type = new_accessory_type
 	O.build_colors_for_accessory(null)
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_organ_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser, organ_slot, prompt, title, color_index = 1, dna_feature_key = null)
@@ -775,7 +768,7 @@
 	if(dna_feature_key)
 		H.dna.features[dna_feature_key] = current_colors[color_index]
 
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
 
 /proc/fleshcraft_change_size(mob/living/carbon/human/H, mob/living/carbon/human/chooser, organ_slot, prompt, title, var_name, list/size_map)
@@ -789,5 +782,5 @@
 		return FALSE
 
 	O.vars[var_name] = size_map[new_size]
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE

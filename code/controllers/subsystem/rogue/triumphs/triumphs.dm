@@ -36,8 +36,7 @@ GLOBAL_VAR_INIT(triumph_wipe_season, get_triumph_wipe_season())
 // I need some shit early v early, so uhhh enjoy having lists on the define
 SUBSYSTEM_DEF(triumphs)
 	name = "Triumphs"
-	flags = SS_NO_FIRE
-	init_order = INIT_ORDER_TRIUMPHS
+	ss_flags = SS_NO_FIRE
 
 	// List of top ten for display in browser page on button click
 	var/list/triumph_leaderboard = list()
@@ -47,6 +46,9 @@ SUBSYSTEM_DEF(triumphs)
 	// Basically when client first hops in for the session we will cram their ckey in and retrieve from file
 	// When the server session is about to end we will write it all in.
 	var/list/triumph_amount_cache = list()
+
+	// Triumphs spent per sink this wipe season. Assoc list "source" = amount. Saved at round end.
+	var/list/triumph_sinks = list()
 
 /*
 	TRIUMPH BUY MENU THINGS
@@ -87,9 +89,9 @@ SUBSYSTEM_DEF(triumphs)
 	var/list/post_equip_calls = list()
 
 /datum/controller/subsystem/triumphs/Initialize()
-	. = ..()
 
 	prep_the_triumphs_leaderboard()
+	load_triumph_sinks()
 
 
 	for(var/cur_path in subtypesof(/datum/triumph_buy))
@@ -115,6 +117,7 @@ SUBSYSTEM_DEF(triumphs)
 					copy_list -= current_triumph_buy_datum
 				if(central_state_data[catty_key]["[page_numba]"].len == page_display_limit)
 					break
+	return SS_INIT_SUCCESS
 
 /*
 	This occurs when you try to buy a triumph condition and sets it up
@@ -239,6 +242,8 @@ SUBSYSTEM_DEF(triumphs)
 	if(fexists(leaderboard_file))
 		fdel(leaderboard_file)
 	WRITE_FILE(leaderboard_file, json_encode(triumph_leaderboard))
+
+	save_triumph_sinks()
 
 
 

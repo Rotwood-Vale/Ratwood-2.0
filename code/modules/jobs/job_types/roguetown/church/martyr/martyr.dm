@@ -7,10 +7,7 @@
 	title = "Martyr"
 	department_flag = CHURCHMEN
 	faction = "Station"
-	tutorial = "Prayer. Conviction. Intent. \
-	Words they'd drilled into your skull, from the moment of induction, up until your assignment as the Prelate's ward. \
-	A crimson gild upon your soul, a taint that can't be cleared. For you are a weapon of the Holy See. No more. No less. \
-	Defend the Prelate. Give up no hallowed ground. Die for the Ten."
+	tutorial = "Martyrs are hand-picked among the most devout of the Holy See, serving under the Prelate. They are given one of the See's cherished relics to protect the Church, and to inspire hope and lead by example of grace, kindness and vicious intolerance to any who do not share the belief of the Ten. Any who sway from this path to foolhardy ends shall be struck by the very Gods who watch over you. Your position is not to be taken lightly. They have sworn an Oath in the sight of the gods, and will fulfill it to the bitter end. "
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_NO_CONSTRUCT
 	allowed_patrons = ALL_DIVINE_PATRONS
@@ -66,10 +63,10 @@
 	)
 	subclass_skills = list(
 	//No, they don't get any miracles. Their miracle is being able to use their weapon at all.
-		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/axes = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/polearms = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/maces = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/swords = SKILL_LEVEL_MASTER,
+		/datum/skill/combat/axes = SKILL_LEVEL_MASTER,
+		/datum/skill/combat/polearms = SKILL_LEVEL_MASTER,
+		/datum/skill/combat/maces = SKILL_LEVEL_MASTER,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/tracking = SKILL_LEVEL_EXPERT,
@@ -83,6 +80,7 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/sneaking = SKILL_LEVEL_NOVICE,
 	)
+	pure_heart = TRUE
 	subclass_stashed_items = list(
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
 	)
@@ -109,7 +107,7 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail
 	pants = /obj/item/clothing/under/roguetown/platelegs/holysee
 	cloak = /obj/item/clothing/cloak/holysee
-	id = /obj/item/clothing/neck/roguetown/psicross/undivided
+	id = /obj/item/clothing/neck/roguetown/psicross/silver/undivided
 	head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/silver = 1,
@@ -117,7 +115,7 @@
 		)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	if(H.mind)
-		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet")
+		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet", "Holy Silver Barbute")
 		var/helmets_choice = input(H, "Choose your helmet.", "TAKE UP ARMS") as anything in helmets
 		H.set_blindness(0)
 		switch(helmets_choice)
@@ -125,6 +123,18 @@
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee
 			if("Holy Silver Armet")
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee/alt
+			if("Holy Silver Barbute")
+				head = /obj/item/clothing/head/roguetown/helmet/heavy/holyseebarbute
+				
+	if(H.mind)
+		var/obj/effect/proc_holder/spell/targeted/martyr_select_weapon/sel = new
+		var/obj/effect/proc_holder/spell/invoked/martyr_summon_weapon/sum = new
+
+		sel.summon_weapon = sum
+		sum.weapon_select = sel
+
+		H.AddSpell(sel)
+		H.AddSpell(sum)
 
 /datum/outfit/job/roguetown/martyr/basic/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
@@ -138,6 +148,5 @@
 			ADD_TRAIT(H, TRAIT_BREADY, TRAIT_GENERIC)
 		if("Hollow")//Magic isn't real.
 			ADD_TRAIT(H, TRAIT_ANTIMAGIC, TRAIT_GENERIC)//While you're immune to it...
-			ADD_TRAIT(H, TRAIT_SPELLCOCKBLOCK, TRAIT_GENERIC)//... you may NEVER cast magic.
 			ADD_TRAIT(H, TRAIT_COUNTERCOUNTERSPELL, TRAIT_GENERIC)//Because it's funny.
 //Patron boons. LATER.

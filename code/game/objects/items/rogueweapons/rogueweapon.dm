@@ -21,7 +21,7 @@
 	parrysound = list('sound/combat/parry/parrygen.ogg')
 	break_sound = 'sound/foley/breaksound.ogg'
 	anvilrepair = /datum/skill/craft/weaponsmithing
-	obj_flags = CAN_BE_HIT | UNIQUE_RENAME
+	obj_flags = CAN_BE_HIT | UNIQUE_RENAME | CLAMP_BREAK
 	blade_dulling = null
 	max_integrity = 250
 	integrity_failure = 0.2
@@ -42,15 +42,11 @@
 	// whether this is actually a tool, like hoes and hammers, not a weapon proper. used to allow TRAIT_WEAPONLESS users to conduct repairs and such
 	var/is_tool = FALSE
 
-
 	/// the durability damage recieved for every work cycle
 	var/hoe_damage = null
-	/// the time it takes to make new soil or till soil
-	var/work_time = 3 SECONDS 
 
 	/// Special datum holder
 	var/datum/special_intent/special
-
 
 
 /obj/item/rogueweapon/Initialize(mapload)

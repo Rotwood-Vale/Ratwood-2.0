@@ -111,7 +111,7 @@
 
 /obj/item/rogueweapon/surgery/cautery
 	name = "cautery iron"
-	desc = "A tool used to cauterize wounds. Heat it up before use."
+	desc = "A tool used to cauterize wounds. Heat it up before use. A small alchemical heater lets the cautery heat itself up, as long as its supplied with coal dust, sticks, fibers or thorns."
 	icon_state = "cauteryiron"
 	possible_item_intents = list(/datum/intent/use, /datum/intent/mace/strike, /datum/intent/mace/smash)
 	slot_flags = ITEM_SLOT_HIP
@@ -131,10 +131,17 @@
 	var/heated = FALSE
 	// If we mark them as a slave (applies trait, needs pref toggle)
 	var/enslave = FALSE
+	var/firedust = FALSE
+	var/fuel = 10
+	var/maxfuel = 10
 	smeltresult = null
 
 /obj/item/rogueweapon/surgery/cautery/examine(mob/user)
 	. = ..()
+	if(maxfuel)
+		. += span_notice("[name] has [fuel] out of [maxfuel] fuel avaliable.")
+	if(!firedust)
+		. += span_notice("[name] can be made to keep the heat longer with help of some fire dust.")
 	if(heated)
 		. += span_warning("The tip is hot to the touch.")
 
@@ -143,6 +150,35 @@
 	icon_state = initial(icon_state)
 	if(heated)
 		icon_state = "[initial(icon_state)]_hot"
+
+/obj/item/rogueweapon/surgery/cautery/proc/addfuel(ammount)
+	if(ammount + fuel > maxfuel)
+		fuel = maxfuel
+	else
+		fuel = fuel + ammount
+
+/obj/item/rogueweapon/surgery/cautery/attackby(obj/item/W, mob/living/user, params)
+	if(fuel != maxfuel)
+		if(istype(W, /obj/item/natural/fibers) || istype(W, /obj/item/natural/thorn))
+			addfuel(2)
+			qdel(W)
+		if(istype(W, /obj/item/grown/log/tree/stick))
+			addfuel(4)
+			qdel(W)
+		if(istype(W, /obj/item/alch/coaldust))
+			addfuel(10)
+			qdel(W)
+	if(!firedust && istype(W, /obj/item/alch/firedust))
+		firedust = TRUE
+		qdel(W)
+	return ..()
+	
+/obj/item/rogueweapon/surgery/cautery/attack_self(mob/living/user)
+	. = ..()
+	if(fuel >= 1 && !heated)
+		fuel = fuel - 1
+		fire_act(1)
+		to_chat(user, span_notice("I use some of the fuel to heat up the caughtery. Caughtery has [fuel] fuel left."))
 
 /obj/item/rogueweapon/surgery/cautery/pre_attack(atom/A, mob/living/user, params)
 	if(!istype(user.a_intent, /datum/intent/use))
@@ -163,8 +199,10 @@
 	if(!heated)
 		playsound(src, 'sound/items/firelight.ogg', 100, vary = TRUE)
 	update_heated(TRUE)
-	if(added < 20)
-		added = 20
+	if(added < 60)
+		added = 60
+	if(firedust)
+		added = added * 2
 	if(cool_timer)
 		deltimer(cool_timer)
 	cool_timer = addtimer(CALLBACK(src, PROC_REF(update_heated), FALSE), added SECONDS, TIMER_STOPPABLE)
@@ -194,6 +232,8 @@
 	var/branding_damage = 20
 	var/branding_low_quality = FALSE
 	var/branding_count = 0
+	fuel = 0
+	maxfuel = 0
 
 /obj/item/rogueweapon/surgery/cautery/branding/slave
 	name = "slaver branding iron"
@@ -267,44 +307,7 @@
 		return
 	target.update_owned_slave_trait()
 
-// Maps a chosen button label to the backing bodypart/organ and brand text var
-/obj/item/rogueweapon/surgery/cautery/branding/proc/get_brand_target_data(selection, obj/item/bodypart/branding_part, obj/item/organ/penis/penis, obj/item/organ/vagina/vagina, obj/item/organ/testicles/testes, obj/item/organ/breasts/tits)
-	if(!selection)
-		return null
-	switch(selection)
-		if("Head", "Chest", "Left Arm", "Right Arm", "Left Leg", "Right Leg", "Tauric Half")
-			return list("holder" = branding_part, "text_var" = "branded_writing")
-		if("Hind")
-			if(!istype(branding_part, /obj/item/bodypart/chest))
-				return null
-			return list("holder" = branding_part, "text_var" = "branded_writing_on_buttocks")
-		if("Stomach")
-			if(!istype(branding_part, /obj/item/bodypart/chest))
-				return null
-			return list("holder" = branding_part, "text_var" = "branded_writing_on_stomach")
-		if("Neck")
-			if(!istype(branding_part, /obj/item/bodypart/head))
-				return null
-			return list("holder" = branding_part, "text_var" = "branded_writing_on_neck")
-		if("Breasts")
-			if(QDELETED(tits))
-				return null
-			return list("holder" = tits, "text_var" = "branded_writing")
-		if("Dick")
-			if(QDELETED(penis))
-				return null
-			return list("holder" = penis, "text_var" = "branded_writing")
-		if("Vagina")
-			if(QDELETED(vagina))
-				return null
-			return list("holder" = vagina, "text_var" = "branded_writing")
-		if("Testes")
-			if(QDELETED(testes))
-				return null
-			return list("holder" = testes, "text_var" = "branded_writing")
-	return null
-
-// Builds available zone choices and caches any visible organs needed later
+// Builds the zone choices offered for the targeted zone
 /obj/item/rogueweapon/surgery/cautery/branding/proc/build_branding_zone_data(mob/living/carbon/human/target, precise_zone, body_zone, obj/item/bodypart/branding_part)
 	var/list/zone_options = list()
 	var/covered = FALSE
@@ -376,19 +379,15 @@
 	return list(
 		"options" = zone_options,
 		"covered" = covered,
-		"penis" = penis,
-		"vagina" = vagina,
-		"testes" = testes,
-		"tits" = tits,
 	)
 
 // Remove mode cannot act on mouth burns, so keep those out of the prompt
-/obj/item/rogueweapon/surgery/cautery/branding/proc/filter_zone_options_for_brand_removal(list/zone_options, obj/item/bodypart/branding_part, obj/item/organ/penis/penis, obj/item/organ/vagina/vagina, obj/item/organ/testicles/testes, obj/item/organ/breasts/tits)
+/obj/item/rogueweapon/surgery/cautery/branding/proc/filter_zone_options_for_brand_removal(list/zone_options, mob/living/carbon/human/target)
 	var/list/removable_options = list()
 	for(var/zone_option in zone_options)
 		if(zone_option == "Mouth")
 			continue
-		if(has_removable_brand_at_selection(zone_option, branding_part, penis, vagina, testes, tits))
+		if(has_removable_brand_at_selection(zone_option, target))
 			removable_options += zone_option
 	return removable_options
 
@@ -417,7 +416,7 @@
 		bodypart_holder.enslavement_mark = should_enslave
 		if(should_enslave)
 			bodypart_holder.brand_owner_name = user.real_name
-			bodypart_holder.brand_owner = user
+			bodypart_holder.brand_owner = WEAKREF(user)
 		else
 			bodypart_holder.brand_owner_name = ""
 			bodypart_holder.brand_owner = null
@@ -427,13 +426,13 @@
 		organ_holder.enslavement_mark = should_enslave
 		if(should_enslave)
 			organ_holder.brand_owner_name = user.real_name
-			organ_holder.brand_owner = user
+			organ_holder.brand_owner = WEAKREF(user)
 		else
 			organ_holder.brand_owner_name = ""
 			organ_holder.brand_owner = null
 
-/obj/item/rogueweapon/surgery/cautery/branding/proc/has_removable_brand_at_selection(selection, obj/item/bodypart/branding_part, obj/item/organ/penis/penis, obj/item/organ/vagina/vagina, obj/item/organ/testicles/testes, obj/item/organ/breasts/tits)
-	var/list/target_data = get_brand_target_data(selection, branding_part, penis, vagina, testes, tits)
+/obj/item/rogueweapon/surgery/cautery/branding/proc/has_removable_brand_at_selection(selection, mob/living/carbon/human/target)
+	var/list/target_data = target.get_brand_slot_data(selection)
 	if(!length(target_data))
 		return FALSE
 	var/obj/item/holder = target_data["holder"]
@@ -484,23 +483,7 @@
 /obj/item/rogueweapon/surgery/cautery/branding/proc/target_has_any_branding(mob/living/carbon/human/target)
 	if(!istype(target))
 		return FALSE
-	for(var/obj/item/bodypart/bodypart as anything in target.bodyparts)
-		if(length(bodypart.branded_writing) || bodypart.enslavement_mark)
-			return TRUE
-		if(istype(bodypart, /obj/item/bodypart/chest))
-			var/obj/item/bodypart/chest/chest = bodypart
-			if(length(chest.branded_writing_on_buttocks) || length(chest.branded_writing_on_stomach))
-				return TRUE
-		else if(istype(bodypart, /obj/item/bodypart/head))
-			var/obj/item/bodypart/head/head = bodypart
-			if(length(head.branded_writing_on_neck))
-				return TRUE
-	for(var/obj/item/organ/organ as anything in target.internal_organs)
-		if(organ.enslavement_mark)
-			return TRUE
-		if("branded_writing" in organ.vars && length(organ.vars["branded_writing"]))
-			return TRUE
-	return FALSE
+	return target.has_any_branding()
 
 // Keeps the do_after announcement text centralized for both modes
 /obj/item/rogueweapon/surgery/cautery/branding/proc/send_branding_attempt_messages(mob/living/user, mob/living/carbon/human/target, final_answer, branding_self)
@@ -577,10 +560,6 @@
 	var/list/zone_data = build_branding_zone_data(target, precise_zone, body_zone, branding_part)
 	var/list/zone_options = zone_data["options"]
 	var/covered = zone_data["covered"]
-	var/obj/item/organ/penis/penis = zone_data["penis"]
-	var/obj/item/organ/vagina/vagina = zone_data["vagina"]
-	var/obj/item/organ/testicles/testes = zone_data["testes"]
-	var/obj/item/organ/breasts/tits = zone_data["tits"]
 
 	if(length(zone_options))
 		zone_options = zone_options.Copy()
@@ -593,7 +572,7 @@
 		return TRUE
 
 	if(remove_existing_brand)
-		var/list/removable_options = filter_zone_options_for_brand_removal(zone_data["options"], branding_part, penis, vagina, testes, tits)
+		var/list/removable_options = filter_zone_options_for_brand_removal(zone_data["options"], target)
 		if(!length(removable_options))
 			to_chat(user, span_warning("There are no removable brands on any accessible body part."))
 			return TRUE
@@ -671,13 +650,9 @@
 		to_chat(user, span_warning("They no longer have that part."))
 		return TRUE
 	branding_part = live_zone_data["branding_part"]
-	penis = live_zone_data["penis"]
-	vagina = live_zone_data["vagina"]
-	testes = live_zone_data["testes"]
-	tits = live_zone_data["tits"]
 	zone_options = live_zone_data["options"]
 	if(remove_existing_brand)
-		zone_options = filter_zone_options_for_brand_removal(zone_options, branding_part, penis, vagina, testes, tits)
+		zone_options = filter_zone_options_for_brand_removal(zone_options, target)
 	if(!(final_answer in zone_options))
 		to_chat(user, span_warning("That body part is no longer available for [remove_existing_brand ? "brand removal" : "branding"]."))
 		return TRUE
@@ -686,7 +661,7 @@
 	var/description_recoil = target.stat < UNCONSCIOUS ? pick("recoils", "writhes", "thrashes", "suffers") : "lays still"
 	var/apply_knockdown = selection_applies_knockdown(final_answer)
 	var/apply_message = TRUE
-	var/list/selected_target_data = get_brand_target_data(final_answer, branding_part, penis, vagina, testes, tits)
+	var/list/selected_target_data = target.get_brand_slot_data(final_answer)
 	if(remove_existing_brand)
 		if(final_answer == "Mouth")
 			to_chat(user, span_warning("That burn cannot be removed this way."))

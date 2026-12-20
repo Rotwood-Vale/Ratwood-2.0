@@ -226,6 +226,18 @@
 	makes_herb = /obj/structure/flora/roguegrass/herb/rosa
 	seed_identity = "rosa seeds"
 
+/obj/item/herbseed/azurosa
+	makes_herb = /obj/structure/flora/roguegrass/herb/azurosa
+	seed_identity = "azurosa seeds"
+
+/obj/item/herbseed/azalea_blue
+	makes_herb = /obj/structure/flora/roguegrass/herb/azalea_blue
+	seed_identity = "blue azalea seeds"
+
+/obj/item/herbseed/azalea_pink
+	makes_herb = /obj/structure/flora/roguegrass/herb/azalea_pink
+	seed_identity = "pink azalea seeds"
+
 /obj/item/herbseed/manabloom
 	makes_herb = /obj/structure/flora/roguegrass/herb/manabloom
 	seed_identity = "manabloom seeds"

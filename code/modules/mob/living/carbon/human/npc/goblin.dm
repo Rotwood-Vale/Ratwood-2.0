@@ -137,7 +137,7 @@
 	H.update_inv_hands()
 	H.update_inv_handcuffed()
 	H.update_inv_legcuffed()
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	var/mob/living/carbon/human/species/goblin/G = H
 	G.update_wearable()
 	H.update_transform()
@@ -216,7 +216,7 @@
 
 /mob/living/carbon/human/species/goblin/after_creation()
 	..()
-	gender = MALE
+	set_gender(MALE)
 	if(src.dna && src.dna.species)
 		src.dna.species.soundpack_m = new /datum/voicepack/other/goblin()
 		src.dna.species.soundpack_f = new /datum/voicepack/other/goblin()
@@ -235,7 +235,7 @@
 	src.underwear = null
 	if(src.charflaw)
 		QDEL_NULL(src.charflaw)
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	faction = list("orcs")
 	name = "goblin"
 	real_name = "goblin"
@@ -272,12 +272,12 @@
 	if(amount > 20 MINUTES)
 		for(var/obj/item/bodypart/B in C.bodyparts)
 			if(!B.skeletonized)
-				B.skeletonized = TRUE
+				B.set_skeletonized(TRUE)
 				should_update = TRUE
 	else if(amount > 12 MINUTES)
 		for(var/obj/item/bodypart/B in C.bodyparts)
 			if(!B.rotted)
-				B.rotted = TRUE
+				B.set_rotted(TRUE)
 				should_update = TRUE
 			if(B.rotted)
 				var/turf/open/T = C.loc
@@ -285,11 +285,11 @@
 					T.pollute_turf(/datum/pollutant/rot, 1)
 	if(should_update)
 		if(amount > 20 MINUTES)
-			C.update_body()
+			C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			qdel(src)
 			return
 		else if(amount > 12 MINUTES)
-			C.update_body()
+			C.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 
 //////////////////   OUTFITS	//////////////////
@@ -382,16 +382,14 @@
 	layer = BELOW_OBJ_LAYER
 	var/gobs = 0
 	var/maxgobs = 3
-	var/datum/looping_sound/boneloop/soundloop
 	var/spawning = FALSE
 	var/moon_goblins = 0
 	attacked_sound = 'sound/vo/mobs/ghost/skullpile_hit.ogg'
 
 /obj/structure/gob_portal/Initialize(mapload)
 	. = ..()
-	soundloop = new(src, FALSE)
-	soundloop.start()
-	spawn_gob()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/misc)
+	INVOKE_ASYNC(src, PROC_REF(spawn_gob))
 
 /obj/structure/gob_portal/attack_ghost(mob/dead/observer/user)
 	if(QDELETED(user))
@@ -440,7 +438,7 @@
 	addtimer(CALLBACK(src, PROC_REF(creategob)), 2 SECONDS)
 
 /obj/structure/gob_portal/Destroy()
-	QDEL_NULL(soundloop)
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/misc)
 	. = ..()
 GLOBAL_LIST_INIT(large_goblin_aggro, list(
 	"ME BIGGEST GOBLIN!",
