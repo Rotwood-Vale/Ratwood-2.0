@@ -10,7 +10,7 @@ prefs.write_preference(/datum/preference/numeric/volume/music, 40)
 ```
 
 - `read_preference()` returns the live value from `prefs.value_cache`. It never reads the file.
-- `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value, calls `apply_to_client()` and queues a save.
+- `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value, queues a save and starts `apply_to_client()` asynchronously. It never sleeps, so callers such as a tgui `ui_act` return at once; the hook may sleep (the volume hooks wait on `SoundQuery()`).
 - `flush_preferences()` writes queued changes: 3 minutes after the first queued change (later changes don't restart the timer, so steady editing still writes every 3 minutes at most), before any `load_preferences()` or `load_character()` (so a slot switch never saves into the wrong slot), on logout, and for every player on world reboot and shutdown. A server crash loses up to 3 minutes of changes. `save_preferences()` only queues too. `save_preferences_now()` and `save_character()` write at once and clear their queue; use them only where the file must be current straight away (explicit Save buttons that report failure, the first save of a new player). `export_savefile` flushes before sending the file.
 - Never keep a copy of a value in another var. The cache is the only live copy.
 
@@ -34,7 +34,7 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 - `savefile_key` is the key in the file. Changing it loses every stored value unless a migration moves them.
 - `savefile_identifier` is `PREFERENCE_PLAYER` (file root, the default) or `PREFERENCE_CHARACTER` (current slot).
 - `default_value`, or override `create_default_value(prefs)` when the default depends on something. A default may read other entries only if they have a lower `priority`, because those load first. No default may read itself or depend on an entry that depends on it.
-- `apply_to_client(client, value)` runs only when the value changes through `write_preference()`, not on load.
+- `apply_to_client(client, value)` runs only when the value changes through `write_preference()`, not on load. It runs asynchronously, so it may sleep.
 - The unit test in `unit_tests/preferences_datums.dm` checks that every key is unique and every default is valid.
 
 ## Types

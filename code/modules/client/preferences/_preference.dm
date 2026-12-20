@@ -56,7 +56,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 /datum/preference/proc/create_default_value(datum/preferences/prefs)
 	return default_value
 
-/// Applies a changed value to the client. Called by write_preference(), not on load
+/// Applies a changed value to the client. Called asynchronously by write_preference(), not on load, so it may sleep (SoundQuery() does)
 /datum/preference/proc/apply_to_client(client/client, value)
 	return
 
@@ -75,10 +75,12 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 /**
  * Sets a preference entry from a stored value or tgui input.
  *
- * Rejects values that fail is_valid(). Otherwise stores the value, applies it to the client and
- * queues a save, see flush_preferences(). Returns whether the value was accepted.
+ * Rejects values that fail is_valid(). Otherwise stores the value, queues a save (see
+ * flush_preferences()) and starts applying it to the client without waiting for that to finish.
+ * Returns whether the value was accepted.
  */
 /datum/preferences/proc/write_preference(preference_type, input)
+	SHOULD_NOT_SLEEP(TRUE)
 	var/datum/preference/entry = GLOB.preference_entries[preference_type]
 	if(!entry)
 		CRASH("[preference_type] is not a preference entry")
@@ -87,7 +89,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 		return FALSE
 	value_cache[preference_type] = value
 	if(parent)
-		entry.apply_to_client(parent, value)
+		INVOKE_ASYNC(entry, TYPE_PROC_REF(/datum/preference, apply_to_client), parent, value)
 	queue_save(entry.savefile_identifier)
 	return TRUE
 
