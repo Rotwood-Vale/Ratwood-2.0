@@ -107,12 +107,12 @@
 /datum/advclass/hand/spymaster
 	name = "Spymaster"
 	tutorial = " You have played spymaster and confidant to the Noble-Family for so long that you are a vault of intrigue, something you exploit with potent conviction. Let no man ever forget whose ear you whisper into. You've killed more men with those lips than any blademaster could ever claim to."
-	extra_context = "This subclass recieves 'Perfect Tracker' and 'Keen Ears' for free."
+	extra_context = "This subclass recieves 'Perfect Tracker', 'Keen Ears' and 'Hushed Seizure' for free."
 	outfit = /datum/outfit/job/roguetown/hand/spymaster
 
 	category_tags = list(CTAG_HAND)
 	subclass_languages = list(/datum/language/thievescant)
-	traits_applied = list(TRAIT_KEENEARS, TRAIT_DODGEEXPERT, TRAIT_PERFECT_TRACKER)//Spy not a royal champion
+	traits_applied = list(TRAIT_KEENEARS, TRAIT_DODGEEXPERT, TRAIT_PERFECT_TRACKER, TRAIT_HUSHED_SEIZURE)//Spy not a royal champion
 	subclass_stats = list(
 		STATKEY_SPD = 3,
 		STATKEY_PER = 2,

@@ -42,7 +42,7 @@
 	tutorial = "You're a somebody, someone important. It only makes sense you want to make a name for yourself, to gain your own glory so people see how great you really are beyond your bloodline. Plus, if you're beloved by the people for your exploits you'll be chosen! Probably. Shame you're as useful and talented as a squire, despite your delusions to the contrary."
 	outfit = /datum/outfit/job/roguetown/heir/daring
 	category_tags = list(CTAG_HEIR)
-	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_STEELHEARTED)
+	traits_applied = list(TRAIT_MEDIUMARMOR)
 	subclass_stats = list(
 		STATKEY_STR = 1,
 		STATKEY_PER = 1,
@@ -113,6 +113,7 @@
 		STATKEY_STR = -1,
 		STATKEY_INT = 2,
 		STATKEY_SPD = 1,
+		STATKEY_CON = -1,
 		STATKEY_LCK = 2,
 	)
 	pure_heart = TRUE
@@ -324,67 +325,63 @@
 			head = /obj/item/clothing/head/roguetown/circlet
 
 
+/**
+	Nettlesome Scamp subclass. Reworked into the black sheep of the ducal family.
+	The family disgrace: a liar, a cheat and a petty thief with bathhouse friends and thieves' cant,
+	but not a cloak-and-dagger rogue and not a combatant. Standard weighted +5 statline.
+*/
 /datum/advclass/heir/scamp
 	name = "Nettlesome Scamp"
-	tutorial = "The stories told to you by your bedside of valiant rogues and thieves with hearts of gold saving the worlds. The misunderstood hero. The clammor of Knights, the dull books of the arcyne and the wise never interested you. So you donned the cloak, and with your plump figure learned the arts of stealth. Surely the populace will be forgiving of your antics."
+	tutorial = "Every noble house has one, and you are this one's. While your siblings were tutored in letters and the sword, you were learning to palm a coin, load a pair of dice and speak the cant of the town's lowest corners. The bathhouse knows you by name, and its debts and favors are worth more to you than any title. The court whispers that you will ruin the family. You intend to prove them wrong, or at least not get caught."
 	outfit = /datum/outfit/job/roguetown/heir/scamp
-	traits_applied = list(TRAIT_SEEPRICES_SHITTY, TRAIT_LIGHT_STEP, TRAIT_DODGEEXPERT)
+	traits_applied = list(TRAIT_SEEPRICES, TRAIT_DECEIVING_MEEKNESS, TRAIT_GOODLOVER, TRAIT_CICERONE, TRAIT_LOADED_DICE)
+	subclass_languages = list(/datum/language/thievescant)
 	category_tags = list(CTAG_HEIR)
-	//Not standard weighted. Not intended to be considering the stat ceilings. -F
 	subclass_stats = list(
-	STATKEY_STR = -3,
-	STATKEY_CON = -3,
-	STATKEY_SPD = 4,
-	STATKEY_PER = 2,
-	STATKEY_INT = 2,
-	STATKEY_WIL = 1,
-	STATKEY_LCK = 1,
+		STATKEY_SPD = 2,
+		STATKEY_INT = 2,
+		STATKEY_PER = 1,
+		STATKEY_LCK = 1,
+		STATKEY_STR = -1,
 	)
 	pure_heart = TRUE
 	subclass_skills = list(
-		/datum/skill/misc/sneaking = SKILL_LEVEL_MASTER,
-		/datum/skill/misc/climbing = SKILL_LEVEL_EXPERT,
-		/datum/skill/misc/stealing = SKILL_LEVEL_EXPERT,
-		/datum/skill/misc/lockpicking = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/slings = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/stealing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/sneaking = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/lockpicking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/reading = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 	)
-	adv_stat_ceiling = list(STAT_STRENGTH = 9, STAT_CONSTITUTION = 9, STAT_SPEED = 15)	//don't get caught
 
-/datum/outfit/job/roguetown/heir/scamp/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/scamp/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
-	mask = /obj/item/clothing/head/roguetown/roguehood/black
 	neck = /obj/item/storage/keyring/heir
-	wrists = /obj/item/lockpickring/mundane
 	belt = /obj/item/storage/belt/rogue/leather
-	beltl = /obj/item/quiver/sling/iron
-	beltr = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
+	beltl = /obj/item/storage/belt/rogue/pouch/coins/rich
+	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel
 	backr = /obj/item/storage/backpack/rogue/satchel
-	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/shorts
-	if(should_wear_masc_clothes(H))
+	pants = /obj/item/clothing/under/roguetown/tights
+	if(should_wear_masc_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
-	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/short
+	shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
 	armor = /obj/item/clothing/suit/roguetown/armor/longcoat
-	cloak = /obj/item/clothing/cloak/shadowcloak
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -392,9 +389,8 @@
 			belt = /obj/item/storage/belt/rogue/leather/exoticsilkbelt/skirtred
 			head = /obj/item/clothing/head/roguetown/circlet
 	backpack_contents = list(
-		/obj/item/storage/belt/rogue/pouch/coins/rich = 1,
-		/obj/item/rogueweapon/scabbard/sheath/noble = 1,
-		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
+		/obj/item/storage/pill_bottle/dice = 1,
+		/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry = 2,
 	)
 
 

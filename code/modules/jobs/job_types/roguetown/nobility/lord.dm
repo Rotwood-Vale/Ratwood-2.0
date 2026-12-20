@@ -43,7 +43,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/advclass/lord/merchant,
 		/datum/advclass/lord/wizard,
 		/datum/advclass/lord/inbred,
-		/datum/advclass/lord/shadow
+		/datum/advclass/lord/underlord
 	)
 
 /datum/outfit/job/roguetown/lord
@@ -157,7 +157,6 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_NOVICE,
 		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/swimming = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_NOVICE,
@@ -169,9 +168,6 @@ GLOBAL_LIST_EMPTY(lord_titles)
 /datum/outfit/job/roguetown/lord/warrior/pre_equip(mob/living/carbon/human/duke)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
-	r_hand = /obj/item/rogueweapon/sword/long/dec
-	beltr = /obj/item/rogueweapon/scabbard/sword/royal
-	backl = /obj/item/rogueweapon/shield/heater
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/seal/crown = 1)
 	if(duke.age == AGE_OLD)
 		duke.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
@@ -320,17 +316,17 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	duke.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
 
 /**
-	Throne's Shadow subclass. An evolution from the Nettlesome Scamp.
-	A spymaster duke who took the throne through blackmail and quiet disappearances.
-	Keeps a small STR and CON penalty as a nod to the Scamp, but drops the Scamp's stat ceilings.
-	Hushed Seizure is a duke-only take on Apprehension Techniques that needs no Inquisition gear.
+	Underlord subclass. An evolution from the Nettlesome Scamp.
+	The family disgrace who bought the throne with bathhouse debts, bribes and favors owed in the gutter.
+	Keeps a small STR and CON penalty. Hushed Seizure is a take on Apprehension Techniques that needs no Inquisition gear.
 */
-/datum/advclass/lord/shadow
-	name = "Throne's Shadow"
-	tutorial = "The court remembers you as the brat who crept through the keep's walls and pocketed the servants' trinkets. They never noticed when you started pocketing secrets instead. Every rival who stood between you and the throne met with an accident, a scandal or a sudden pilgrimage. You rule from the shadows of your own hall now, and you have not forgotten how to vanish."
-	outfit = /datum/outfit/job/roguetown/lord/shadow
+/datum/advclass/lord/underlord
+	name = "Underlord"
+	tutorial = "You were the family's black sheep, and everyone said you would ruin the house. Instead, you bought it. Every debt in the bathhouse, every bribe in the market and every favor owed in the gutter led back to you, and when the time came, the throne simply followed. The court still curls its lip at your company. It also still pays you."
+	outfit = /datum/outfit/job/roguetown/lord/underlord
 	category_tags = list(CTAG_LORD)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_LIGHT_STEP, TRAIT_DODGEEXPERT, TRAIT_KEENEARS, TRAIT_HUSHED_SEIZURE)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_DNR, TRAIT_LIGHT_STEP, TRAIT_DODGEEXPERT, TRAIT_KEENEARS, TRAIT_HUSHED_SEIZURE, TRAIT_DECEIVING_MEEKNESS, TRAIT_GOODLOVER, TRAIT_LOADED_DICE)
+	subclass_languages = list(/datum/language/thievescant)
 	subclass_stats = list(
 		STATKEY_LCK = 5,
 		STATKEY_SPD = 3,
@@ -355,7 +351,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/lord/shadow/pre_equip(mob/living/carbon/human/duke)
+/datum/outfit/job/roguetown/lord/underlord/pre_equip(mob/living/carbon/human/duke)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
 	beltr = /obj/item/rogueweapon/scabbard/sheath/noble
@@ -363,7 +359,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/lockpickring/mundane = 1,
-		/obj/item/clothing/head/roguetown/roguehood/black = 1,
+		/obj/item/storage/pill_bottle/dice = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 	)
 
