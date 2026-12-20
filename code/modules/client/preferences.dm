@@ -530,7 +530,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	key_bindings = deepCopyList(GLOB.hotkey_keybinding_list_by_key) // give them default keybinds and update their movement keys
 	C?.update_movement_keys()
 	if(!loaded_preferences_successfully)
-		save_preferences()
+		save_preferences_now()
 	save_character()		//let's save this new random character so it doesn't keep generating new ones.
 	menuoptions = list()
 	return
@@ -2754,7 +2754,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				if("save")
 					if(savefile_ready(user, "saving"))
 						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-						save_preferences()
+						save_preferences_now()
 						save_character()
 						to_chat(user, span_notice("CHARACTER SAVED."))
 

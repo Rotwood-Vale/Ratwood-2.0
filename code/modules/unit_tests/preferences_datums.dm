@@ -34,7 +34,7 @@
 	prefs.save_preference_entries(save_data, PREFERENCE_PLAYER)
 	TEST_ASSERT_EQUAL(save_data["musicvol"], 42, "Saving must write the live value under its key.")
 
-/// write_preference() queues the save, and flush_preferences() writes it to the file
+/// write_preference() and save_preferences() queue the save, and flush_preferences() writes it to the file
 /datum/unit_test/preference_entries_flush
 
 /datum/unit_test/preference_entries_flush/Run()
@@ -47,6 +47,10 @@
 	TEST_ASSERT(!fexists(json_path), "write_preference() must not write the file at once.")
 	prefs.flush_preferences()
 	TEST_ASSERT(!length(prefs.pending_saves), "Flushing must clear the queue.")
+	prefs.save_preferences()
+	TEST_ASSERT(PREFERENCE_PLAYER in prefs.pending_saves, "save_preferences() must queue a save.")
+	prefs.save_preferences_now()
+	TEST_ASSERT(!length(prefs.pending_saves), "save_preferences_now() must clear the queue.")
 	var/datum/json_savefile/saved = new(json_path)
 	var/datum/preferences/reloaded = new
 	reloaded.load_preference_entries(saved.get_root(), PREFERENCE_PLAYER)

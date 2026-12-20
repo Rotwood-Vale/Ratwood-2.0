@@ -88,14 +88,18 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	value_cache[preference_type] = value
 	if(parent)
 		entry.apply_to_client(parent, value)
-	pending_saves |= entry.savefile_identifier
-	addtimer(CALLBACK(src, PROC_REF(flush_preferences)), 1 MINUTES, TIMER_UNIQUE|TIMER_OVERRIDE)
+	queue_save(entry.savefile_identifier)
 	return TRUE
 
-/// Writes queued preference changes to disk. Runs a minute after the last change, before any load, on logout, and on world reboot and shutdown
+/// Marks one savefile identifier as changed. The flush timer starts at the first change and later changes do not restart it, so a crash loses at most 3 minutes
+/datum/preferences/proc/queue_save(savefile_identifier)
+	pending_saves |= savefile_identifier
+	addtimer(CALLBACK(src, PROC_REF(flush_preferences)), 3 MINUTES, TIMER_UNIQUE)
+
+/// Writes queued preference changes to disk. Runs 3 minutes after the first queued change, before any load, on logout, and on world reboot and shutdown
 /datum/preferences/proc/flush_preferences()
 	if(PREFERENCE_PLAYER in pending_saves)
-		save_preferences()
+		save_preferences_now()
 	if(PREFERENCE_CHARACTER in pending_saves)
 		save_character()
 

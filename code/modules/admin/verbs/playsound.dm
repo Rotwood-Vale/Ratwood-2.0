@@ -94,8 +94,6 @@ GLOBAL_LIST_INIT(volume_power_settings, list(
 	return ..()
 
 /datum/volume_power_menu/ui_close(mob/user)
-	// Save before closing so disconnecting before the deferred write cannot lose the last change
-	owner?.prefs?.save_preferences()
 	if(effects_changed)
 		effects_changed = FALSE
 		owner?.resend_effect_sounds()

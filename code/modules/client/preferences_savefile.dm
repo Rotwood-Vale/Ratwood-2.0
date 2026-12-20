@@ -434,6 +434,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(alert("Are you sure you want to export your preferences? This will create a file on your computer that contains your preferences.", "Export Preferences", "Yes", "No") == "No")
 		return
 
+	prefs.flush_preferences()
 	if(!fexists(prefs.path))
 		to_chat(src, span_warning("No savefile, what?!"))
 		return
@@ -443,7 +444,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	DIRECT_OUTPUT(src, ftp(exportable_file, file_name))
 
+/// Queues a write of the player preferences, see flush_preferences(). Use save_preferences_now() where the file must be current at once
 /datum/preferences/proc/save_preferences()
+	queue_save(PREFERENCE_PLAYER)
+
+/// Writes the player preferences to disk at once. Returns whether the file was written
+/datum/preferences/proc/save_preferences_now()
 	pending_saves -= PREFERENCE_PLAYER
 	if(!path)
 		return FALSE

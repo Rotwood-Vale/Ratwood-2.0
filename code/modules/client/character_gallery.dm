@@ -325,7 +325,7 @@
 	var/generation = prefs.character_gallery_generation
 	save_feedback = null
 	COOLDOWN_START(prefs, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-	var/preferences_saved = prefs.save_preferences()
+	var/preferences_saved = prefs.save_preferences_now()
 	var/character_saved = prefs.save_character()
 	if(!preferences_saved || !character_saved)
 		save_feedback = list("generation" = generation, "message" = "Couldn't save your character!")

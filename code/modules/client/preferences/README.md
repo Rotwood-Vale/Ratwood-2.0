@@ -11,12 +11,12 @@ prefs.write_preference(/datum/preference/numeric/volume/music, 40)
 
 - `read_preference()` returns the live value from `prefs.value_cache`. It never reads the file.
 - `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value, calls `apply_to_client()` and queues a save.
-- `flush_preferences()` writes queued changes: one minute after the last change, before any `load_preferences()` or `load_character()` (so a slot switch never saves into the wrong slot), on logout, and for every player on world reboot and shutdown. A server crash loses up to a minute of changes. Any direct `save_preferences()` or `save_character()` call also clears its queue.
+- `flush_preferences()` writes queued changes: 3 minutes after the first queued change (later changes don't restart the timer, so steady editing still writes every 3 minutes at most), before any `load_preferences()` or `load_character()` (so a slot switch never saves into the wrong slot), on logout, and for every player on world reboot and shutdown. A server crash loses up to 3 minutes of changes. `save_preferences()` only queues too. `save_preferences_now()` and `save_character()` write at once and clear their queue; use them only where the file must be current straight away (explicit Save buttons that report failure, the first save of a new player). `export_savefile` flushes before sending the file.
 - Never keep a copy of a value in another var. The cache is the only live copy.
 
 ## Load and save
 
-`load_preferences()` and `load_character()` call `load_preference_entries()`. It reads every entry of that savefile identifier from the save data in `priority` order. A missing value gets `create_default_value()`. A stored value that fails `is_valid()` is logged to the game log and replaced by the default. `save_preferences()` and `save_character()` call `save_preference_entries()`, which writes every entry back under its `savefile_key`.
+`load_preferences()` and `load_character()` call `load_preference_entries()`. It reads every entry of that savefile identifier from the save data in `priority` order. A missing value gets `create_default_value()`. A stored value that fails `is_valid()` is logged to the game log and replaced by the default. `save_preferences_now()` and `save_character()` call `save_preference_entries()`, which writes every entry back under its `savefile_key`.
 
 Values are stored through the codec in `preferences_json.dm`, so typepaths stay typepaths.
 
