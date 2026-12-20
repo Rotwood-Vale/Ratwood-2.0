@@ -60287,7 +60287,6 @@
 /obj/structure/bars/passage/preopen{
 	gid = "Pariaseastgates";
 	redstone_id = "Pariaseastgates";
-	name = "East gates winch"
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/under/frontier)
