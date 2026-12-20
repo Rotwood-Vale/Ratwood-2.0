@@ -69,14 +69,52 @@
 		for(var/datum/preference/entry as anything in group.entries)
 			var/list/constant_data = entry.compile_constant_data()
 			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
-			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags"), "[entry.type] has no kind the preferences windows can draw.")
+			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced"), "[entry.type] has no kind the preferences windows can draw.")
 			if(istype(entry, /datum/preference/bitflags))
 				var/datum/preference/bitflags/bitflags = entry
 				for(var/flag_id in bitflags.flags)
 					TEST_ASSERT(istext(bitflags.flag_names[flag_id]), "[entry.type] has no name for its flag [flag_id].")
+			if(entry.overridden_by)
+				TEST_ASSERT(istype(GLOB.preference_entries[entry.overridden_by], /datum/preference/toggle), "[entry.type] is overridden by [entry.overridden_by], which is not a toggle.")
+				TEST_ASSERT(istext(entry.override_note), "[entry.type] is overridden but has no override_note.")
 	for(var/category in GLOB.preference_categories)
 		TEST_ASSERT(length(compile_preference_category(category)["groups"]), "The [category] category compiles no groups.")
 	var/datum/preferences/prefs = new
 	TEST_ASSERT(!prefs.set_preference_from_ui("not_a_setting", 1), "set_preference_from_ui() must refuse unknown keys.")
 	TEST_ASSERT(prefs.set_preference_from_ui("musicvol", "35"), "set_preference_from_ui() must accept a shown setting.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/volume/music), 35, "set_preference_from_ui() must write the setting.")
+
+/// Settings that moved out of the packed toggle fields and the character slot keep their old values, and present keys win
+/datum/unit_test/preference_legacy_migration
+
+/datum/unit_test/preference_legacy_migration/Run()
+	var/json_path = "data/preference_migration_test.json"
+	fdel(json_path)
+	var/datum/json_savefile/savefile = new(json_path)
+	savefile.set_character(2, list("hear_barks" = 0))
+	var/list/save_data = list(
+		"default_slot" = 2,
+		"toggles" = SOUND_LOBBY | SOUND_MUTE_ROUNDEND,
+		"chat_toggles" = 0,
+		"floating_text_toggles" = XP_TEXT,
+		"roleplay_ads" = 1,
+	)
+	var/datum/preferences/prefs = new
+	prefs.migrate_legacy_preferences(save_data, savefile)
+	prefs.load_preference_entries(save_data, PREFERENCE_PLAYER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/lobby_music), TRUE, "A set SOUND_LOBBY bit must turn Lobby Music on.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/roundend_music), FALSE, "A set SOUND_MUTE_ROUNDEND bit must turn Round End Music off.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/fullscreen), FALSE, "A clear TOGGLE_FULLSCREEN bit must turn Fullscreen off.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/deadchat), FALSE, "A clear CHAT_DSAY bit must hide deadchat.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/xp_text), TRUE, "A set XP_TEXT bit must show XP text.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/floating_text), FALSE, "A clear FLOATING_TEXT bit must hide floating text.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/roleplay_ads), TRUE, "A stored key must win over the packed bit.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/hear_barks), FALSE, "Hear Vocal Barks must come from the default slot.")
+	var/datum/preferences/fresh = new
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/lobby_music), !!(TOGGLES_DEFAULT & SOUND_LOBBY), "Lobby Music must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/fullscreen), !!(TOGGLES_DEFAULT & TOGGLE_FULLSCREEN), "Fullscreen must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/roleplay_ads), !!(TOGGLES_DEFAULT & ROLEPLAY_ADS), "Roleplay Ads must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/cmode_stripping), !!(TOGGLES_DEFAULT & CMODE_STRIPPING), "Combat Mode Stripping must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/roundend_music), !(TOGGLES_DEFAULT & SOUND_MUTE_ROUNDEND), "Round End Music must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/deadchat), !!(TOGGLES_DEFAULT_CHAT & CHAT_DSAY), "Deadchat must default as the old bit did.")
+	fdel(json_path)

@@ -45,14 +45,14 @@
 	if(!user.can_do_sex())
 		to_chat(user, "<span class='warning'>I can't do this.</span>")
 		return
-	if(!user.client.prefs.sexable)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/sexable))
 		to_chat(user, "<span class='warning'>I don't want to touch [target]. (Your ERP preference, in the options)</span>")
 		return
 	if(!target.client || !target.client.prefs)
 		to_chat(user, span_warning("[target] is simply not there. I can't do this."))
 		log_combat(user, target, "tried ERP menu against d/ced")
 		return
-	if(!target.client.prefs.sexable) // Don't bang someone that doesn't want it.
+	if(!target.client.prefs.read_preference(/datum/preference/toggle/sexable)) // Don't bang someone that doesn't want it.
 		to_chat(user, "<span class='warning'>[target] doesn't want to be touched. (Their ERP preference, in the options)</span>")
 		to_chat(target, "<span class='warning'>[user] failed to touch you. (Your ERP preference, in the options)</span>")
 		log_combat(user, target, "tried unwanted ERP menu against")

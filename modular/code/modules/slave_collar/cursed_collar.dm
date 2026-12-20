@@ -63,7 +63,7 @@
 	if(!istype(target))
 		return ..()
 
-	if(!target.client?.prefs?.cursed_collarable)
+	if(!target.client?.prefs?.read_preference(/datum/preference/toggle/cursed_collarable))
 		to_chat(user, span_warning("[target] has cursed collars disabled in their prefs!"))
 		return
 

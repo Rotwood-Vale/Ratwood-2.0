@@ -200,7 +200,7 @@
 	if(action == "set_artwork_preview_placement" || action == "open_artwork_preview" || action == "update_artwork_preview" || action == "close_artwork_preview")
 		return handle_artwork_preview(action, params, ui.user)
 	if(action == "preview_scene")
-		if(!url_editor || url_editor["id"] != params["editor_id"] || !is_gallery_art_slot(url_editor["image"]) || !prefs.gallery_backdrop || prefs.gallery_plain)
+		if(!url_editor || url_editor["id"] != params["editor_id"] || !is_gallery_art_slot(url_editor["image"]) || !prefs.read_preference(/datum/preference/toggle/gallery_effect/backdrop) || prefs.read_preference(/datum/preference/toggle/gallery_plain))
 			return FALSE
 		var/datum/asset/scenes = get_asset_datum(/datum/asset/simple/examine_gallery_scenes)
 		if(!(scenes in ui.window.sent_assets) && ui.send_asset(scenes))

@@ -20,12 +20,17 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		group.entries += entry
 	return groups
 
-/// Builds GLOB.preference_categories
+/// Builds GLOB.preference_categories. Categories follow PREFERENCE_CATEGORY_ORDER, then any others in definition order
 /proc/init_preference_categories()
 	var/list/categories = list()
+	for(var/category in PREFERENCE_CATEGORY_ORDER)
+		categories[category] = null
 	for(var/group_type in GLOB.preference_groups)
 		var/datum/preference_group/group = GLOB.preference_groups[group_type]
 		LAZYADD(categories[group.category], group)
+	for(var/category in categories)
+		if(!categories[category])
+			categories -= category
 	return categories
 
 /// A titled block of settings inside one category of the preferences windows
@@ -56,11 +61,18 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 
 /// Returns what the preferences windows need to draw this setting. Subtypes add their "kind" and its fields
 /datum/preference/proc/compile_constant_data()
+	var/datum/preference/override = GLOB.preference_entries[overridden_by]
 	return list(
 		"key" = savefile_key,
 		"name" = name,
 		"desc" = desc,
+		"override_key" = override?.savefile_key,
+		"override_note" = override_note,
 	)
+
+/// Changes this setting from a preferences window. Settings that need the player to confirm override it, and must not sleep. Returns whether the value was accepted
+/datum/preference/proc/change_from_ui(datum/preferences/prefs, value)
+	return prefs.write_preference(type, value)
 
 /// Returns one category and its groups for the preferences windows
 /proc/compile_preference_category(category)
@@ -85,7 +97,12 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	var/datum/preference/entry = GLOB.preference_entries_by_key[key]
 	if(!entry?.group)
 		return FALSE
-	return write_preference(entry.type, value)
+	return entry.change_from_ui(src, value)
+
+/// Flips a toggle and returns its new value, for the verbs that change one setting
+/datum/preferences/proc/flip_preference(preference_type)
+	write_preference(preference_type, !read_preference(preference_type))
+	return read_preference(preference_type)
 
 /// Swaps player-uploaded instrument and music box songs for built-in ones. A client setting outside the datums, shown in the audio windows
 /datum/preferences/proc/toggle_uploaded_songs()
@@ -98,6 +115,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /datum/preferences/proc/update_preference_windows()
 	SStgui.update_uis(preferences_window)
 	SStgui.update_uis(parent?.volume_power_menu)
+	SStgui.update_uis(parent?.toggles_menu)
 
 /// Resends sound tokens and the weather loop if Master or Sound Effects changed while a window was open. Called when one closes
 /client/proc/resend_stale_effect_sounds()

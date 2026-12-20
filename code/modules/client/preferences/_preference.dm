@@ -44,6 +44,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/name
 	/// What the setting does, shown in the detail card of the preferences window and as a tooltip in the small windows
 	var/desc
+	/// A toggle that, while on, stops this setting from having any effect. The windows then show override_note beside it
+	var/datum/preference/overridden_by
+	/// Shown beside the setting while overridden_by is on
+	var/override_note
 
 /// Turns a stored value or tgui input into a value. is_valid() checks the result afterwards
 /datum/preference/proc/deserialize(input)

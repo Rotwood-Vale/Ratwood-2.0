@@ -409,7 +409,7 @@ GLOBAL_VAR_INIT(blood_sight_viewers, 0)
 	color = "#8a0000"
 
 /mob/living/proc/beast_shake(strength = 1.5, shakes = 7)
-	if(isnull(client) || !client.prefs?.shake)
+	if(isnull(client) || !client.prefs?.read_preference(/datum/preference/toggle/shake))
 		return
 	var/client/screen_holder = client
 	var/oldx = screen_holder.pixel_x
@@ -454,7 +454,7 @@ GLOBAL_VAR_INIT(blood_sight_viewers, 0)
 /mob/living/proc/beast_world_shake(scale = 1.12, time = 2)
 	if(isnull(client) || !hud_used)
 		return
-	if(!client.prefs?.shake)
+	if(!client.prefs?.read_preference(/datum/preference/toggle/shake))
 		return
 	for(var/planekey in GLOB.vampire_sight_capture_planes + list("[BLOOD_GLOW_PLANE]"))
 		var/atom/movable/screen/plane_master/PM = hud_used.plane_masters?[planekey]

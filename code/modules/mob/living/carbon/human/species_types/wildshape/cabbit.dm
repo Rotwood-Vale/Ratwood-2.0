@@ -28,7 +28,7 @@
 
 	AddSpell(new /obj/effect/proc_holder/spell/self/cabbitclaws)
 	faction += "cabbits"
-	if(client.prefs?.wildshape_name)
+	if(client.prefs?.read_preference(/datum/preference/toggle/wildshape_name))
 		real_name = "cabbit ([stored_mob.real_name])"
 	else
 		real_name = "cabbit"

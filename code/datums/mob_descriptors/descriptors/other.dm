@@ -340,7 +340,7 @@
 
 /datum/mob_descriptor/pubes/can_user_see(mob/living/described, mob/user)
 	var/datum/preferences/viewer_preferences = user?.client?.prefs
-	return !viewer_preferences || viewer_preferences.pubes
+	return !viewer_preferences || viewer_preferences.read_preference(/datum/preference/toggle/pubes)
 
 /datum/mob_descriptor/pubes/get_description(mob/living/described)
 	return get_description_for_watcher(described, null)
@@ -413,7 +413,7 @@
 
 /datum/mob_descriptor/pits/can_user_see(mob/living/described, mob/user)
 	var/datum/preferences/viewer_preferences = user?.client?.prefs
-	return !viewer_preferences || viewer_preferences.pits
+	return !viewer_preferences || viewer_preferences.read_preference(/datum/preference/toggle/pits)
 
 /datum/mob_descriptor/pits/get_description(mob/living/described)
 	return get_description_for_watcher(described, null)

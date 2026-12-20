@@ -134,7 +134,7 @@
 	for(var/client/C in GLOB.clients)
 		if(C.mob)
 			SSdroning.kill_droning(C)
-			if(!C.prefs || !(C.prefs.toggles & SOUND_MUTE_ROUNDEND))
+			if(!C.prefs || C.prefs.read_preference(/datum/preference/toggle/roundend_music))
 				C.mob.playsound_local(C.mob, roundend_music, 100, FALSE)
 		if(isliving(C.mob) && C.ckey)
 			key_list += C.ckey

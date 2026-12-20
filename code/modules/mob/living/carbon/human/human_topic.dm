@@ -285,7 +285,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			var/list/dat = list()
 			dat += "<div style='display:flex;width:100%'>"
 			dat += "<span style='width:20%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(intellectual && (!obscured_name || H.client?.prefs.masked_examine))
+			if(intellectual && (!obscured_name || H.client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))
 				dat += "<b>STATS:</b><br><br>"
 				if(!is_guarded)
 					dat +=("STR: \Roman [H.STASTR]<br>")
@@ -432,7 +432,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			dat += "</table></span>"
 
 			dat += "<span style='width:30%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(!is_guarded && !is_stupid && (!obscured_name || H.client?.prefs.masked_examine))	//We don't see Guarded people's skills at all.
+			if(!is_guarded && !is_stupid && (!obscured_name || H.client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))	//We don't see Guarded people's skills at all.
 				dat += "<b>SKILLS:</b><br><br>"
 				var/list/wornstuff = list(H.backr, H.backl, H.beltl, H.beltr)
 				if(!is_normal && !is_smart)	//At minimum we get to see the skills of the weapons the person is holding, if we have them.

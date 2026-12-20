@@ -78,7 +78,7 @@
 	grain = new /atom/movable/screen/grain
 	grain.hud = src
 	static_inventory += grain
-	if(owner.client?.prefs?.grain == TRUE)
+	if(owner.client?.prefs?.read_preference(/datum/preference/toggle/grain) == TRUE)
 		grain.alpha = 55
 
 	reads = new /atom/movable/screen/read
@@ -96,7 +96,7 @@
 	scannies = new /atom/movable/screen/scannies
 	scannies.hud = src
 	static_inventory += scannies
-	if(owner.client?.prefs?.crt == TRUE)
+	if(owner.client?.prefs?.read_preference(/datum/preference/toggle/crt) == TRUE)
 		scannies.alpha = 70
 
 	action_intent = new /atom/movable/screen/act_intent/rogintent

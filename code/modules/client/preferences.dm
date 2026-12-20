@@ -38,12 +38,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 										//autocorrected this round, not that you'd need to check that.
 
 	var/UI_style = null
-	var/hud_colorblind_palette = HUD_COLORBLIND_NONE
 	var/buttons_locked = TRUE
 	var/hotkeys = TRUE
 
 	var/chat_on_map = TRUE
-	var/showrolls = TRUE
 	var/max_chat_length = CHAT_MESSAGE_MAX_LENGTH
 	var/see_chat_non_mob = TRUE
 
@@ -115,31 +113,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/randomise = list(RANDOM_UNDERWEAR = TRUE, RANDOM_UNDERWEAR_COLOR = TRUE, RANDOM_UNDERSHIRT = TRUE, RANDOM_SOCKS = TRUE, RANDOM_BACKPACK = TRUE, RANDOM_JUMPSUIT_STYLE = FALSE, RANDOM_SKIN_TONE = TRUE, RANDOM_EYE_COLOR = TRUE)
 	var/list/friendlyGenders = list("male" = "masculine", "female" = "feminine")
 	var/phobia = "spiders"
-	var/shake = TRUE
-	var/no_redflash = FALSE
-	var/sexable = FALSE
-	var/erp_visuals = TRUE
-	var/chastenable = FALSE
-	var/chastity_hardmode = CHASTITY_HARDMODE_DISABLED
-	var/extreme_erp = FALSE
-	var/edging = FALSE
-	var/oviposition = FALSE
-	var/free_use_default = FALSE
-	var/sensitive_brands = FALSE
-	var/facial_brands = FALSE
-	var/pubes = FALSE
-	var/pits = FALSE
-	var/descriptor_color = FALSE
-	/// If a cursed collar can be equipped to them at all
-	var/cursed_collarable = FALSE
-	/// If we are lactating, can others milk us via reagent containers (not for sex actions, but the stuff in milking.dm)
-	var/milkable = FALSE
-	/// If manticore tail flavor messages are on by default
-	var/manticore_tail_messages = FALSE
-	var/voting_popup = TRUE
-	var/compliance_notifs = TRUE
-	var/skillcap_notifs = TRUE
-	var/wildshape_name = TRUE
 	var/list/species_filter = list()
 	var/species_blacklist = TRUE
 
@@ -283,30 +256,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/preferences_window/preferences_window
 
 	var/anonymize = TRUE
-	var/masked_examine = FALSE
 	var/full_examine = TRUE
-	var/top_examine = FALSE
-	var/show_mouseover_role = FALSE
-	var/nsfw_examine_always = FALSE
-	var/gallery_plain = FALSE
-	var/gallery_backdrop = TRUE
-	var/gallery_card_deal = TRUE
-	var/gallery_image_sounds = TRUE
-	var/gallery_image_tilt = TRUE
-	var/gallery_candle_flicker = TRUE
-	var/gallery_easter_eggs = TRUE
 	var/gallery_artwork_preview_layout = "popup"
-	var/mute_anthro_noises = FALSE
-	var/autoconsume = FALSE
-	var/autoblooddrink = FALSE
-	var/autowoodcut = TRUE
-	var/autopicking = TRUE
 	var/runmode = FALSE
-	var/no_examine_blocks = FALSE
-	var/no_autopunctuate = FALSE
-	var/no_language_fonts = FALSE
-	var/no_language_icon = FALSE
-	var/hide_unavailable_emotes = FALSE
 	var/hide_tongue_noise_warnings = FALSE
 	var/ghost_protection = FALSE
 	var/lastclass
@@ -351,8 +303,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/combat_music_helptext_shown = FALSE
 
 
-	var/crt = FALSE
-	var/grain = TRUE
 	var/dnr_pref = FALSE
 
 	var/list/customizer_entries = list()
@@ -371,7 +321,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/card_backgrounds = list()
 	var/list/art_view_settings = list()
 	var/list/artwork_defaults
-	var/chatheadshot = FALSE
 	var/ooc_extra
 	var/ooc_extra_img
 	var/ooc_extra_img_link
@@ -396,7 +345,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	COOLDOWN_DECLARE(savefile_cooldown)
 	/// As savefile_cooldown for Change Character, apart from it so a save can be followed straight away by a change
 	COOLDOWN_DECLARE(slot_choice_cooldown)
-	var/hear_barks = TRUE
 
 	// PATREON
 	// Vrell - I fucking hate how inconsistent the variable style is for this shit. underscores? all lowercase? camelcase?
@@ -538,16 +486,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return
 
 /datum/preferences/proc/get_roguehud_icon()
-	return roguehud_icon_for_palette(hud_colorblind_palette)
+	return roguehud_icon_for_palette(read_preference(/datum/preference/choiced/hud_colorblind_palette))
 
 /datum/preferences/proc/get_rogueheat_icon()
-	return rogueheat_icon_for_palette(hud_colorblind_palette)
-
-/datum/preferences/proc/set_hud_colorblind_palette(new_palette)
-	if(!is_hud_colorblind_palette(new_palette))
-		return FALSE
-	hud_colorblind_palette = new_palette
-	return TRUE
+	return rogueheat_icon_for_palette(read_preference(/datum/preference/choiced/hud_colorblind_palette))
 
 /datum/preferences/proc/set_new_race(datum/species/new_race, user)
 	pref_species = new_race
@@ -699,7 +641,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[p_map]</a><br>"
 */
 
-//			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[(toggles & SOUND_LOBBY) ? "Enabled":"Disabled"]</a><br>"
+//			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[read_preference(/datum/preference/toggle/lobby_music) ? "Enabled":"Disabled"]</a><br>"
 
 			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "Default"]</a><br>"
 			dat += "</td><td width='300px' height='300px' valign='top'>"
@@ -734,7 +676,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<b>Window Flashing:</b> <a href='?_src_=prefs;preference=winflash'>[(windowflashing) ? "Enabled":"Disabled"]</a><br>"
 			dat += "<br>"
 			dat += "<b>Play Admin MIDIs:</b> <a href='?_src_=prefs;preference=hear_midis'>[(toggles & SOUND_MIDI) ? "Enabled":"Disabled"]</a><br>"
-			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[(toggles & SOUND_LOBBY) ? "Enabled":"Disabled"]</a><br>"
+			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[read_preference(/datum/preference/toggle/lobby_music) ? "Enabled":"Disabled"]</a><br>"
 			dat += "<b>See Pull Requests:</b> <a href='?_src_=prefs;preference=pull_requests'>[(chat_toggles & CHAT_PULLR) ? "Enabled":"Disabled"]</a><br>"
 			dat += "<br>"
 
@@ -759,7 +701,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				dat += "<br>"
 				dat += "<b>Combo HUD Lighting:</b> <a href = '?_src_=prefs;preference=combohud_lighting'>[(toggles & COMBOHUD_LIGHTING)?"Full-bright":"No Change"]</a><br>"
 				dat += "<br>"
-				dat += "<b>Hide Dead Chat:</b> <a href = '?_src_=prefs;preference=toggle_dead_chat'>[(chat_toggles & CHAT_DSAY)?"Shown":"Hidden"]</a><br>"
+				dat += "<b>Hide Dead Chat:</b> <a href = '?_src_=prefs;preference=toggle_dead_chat'>[read_preference(/datum/preference/toggle/deadchat)?"Shown":"Hidden"]</a><br>"
 				dat += "<b>Hide Radio Messages:</b> <a href = '?_src_=prefs;preference=toggle_radio_chatter'>[(chat_toggles & CHAT_RADIO)?"Shown":"Hidden"]</a><br>"
 				dat += "<b>Hide Prayers:</b> <a href = '?_src_=prefs;preference=toggle_prayers'>[(chat_toggles & CHAT_PRAYER)?"Shown":"Hidden"]</a><br>"
 				if(CONFIG_GET(flag/allow_admin_asaycolor))
@@ -2610,6 +2552,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					user.client.toggleannouncelogin()
 				if("combohud_lighting")
 					toggles ^= COMBOHUD_LIGHTING
+				if("toggle_dead_chat")
+					flip_preference(/datum/preference/toggle/deadchat)
 				if("toggle_radio_chatter")
 					user.client.toggle_hear_radio()
 				if("toggle_prayers")
@@ -2640,11 +2584,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					toggles ^= SOUND_MIDI
 
 				if("lobby_music")
-					toggles ^= SOUND_LOBBY
-					if((toggles & SOUND_LOBBY) && user.client && isnewplayer(user))
-						user.client.playtitlemusic()
-					else
-						user.stop_sound_channel(CHANNEL_LOBBYMUSIC)
+					flip_preference(/datum/preference/toggle/lobby_music)
 
 /* 				if("ghost_ears")
 					chat_toggles ^= CHAT_GHOSTEARS
@@ -2976,7 +2916,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.highlight_color = highlight_color
 	character.nickname = nickname
 
-	if(character.sexcon && free_use_default)
+	if(character.sexcon && read_preference(/datum/preference/toggle/free_use_default))
 		character.sexcon.freeuse = TRUE
 
 	character.eye_color = eye_color

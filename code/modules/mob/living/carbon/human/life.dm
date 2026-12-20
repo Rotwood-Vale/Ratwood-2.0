@@ -103,7 +103,7 @@
 	handle_gas_mask_sound()
 
 	if(mode == NPC_AI_OFF)
-		if(sexcon && client?.prefs?.sexable)
+		if(sexcon && client?.prefs?.read_preference(/datum/preference/toggle/sexable))
 			sexcon.process_sexcon(1 SECONDS)
 
 	if(stat != DEAD)

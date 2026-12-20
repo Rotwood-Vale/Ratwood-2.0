@@ -33,18 +33,6 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 			return 'icons/mob/rogueheat_tritan.dmi'
 	return 'icons/mob/rogueheat.dmi'
 
-/proc/is_hud_colorblind_palette(palette)
-	switch(palette)
-		if(HUD_COLORBLIND_NONE)
-			return TRUE
-		if(HUD_COLORBLIND_DEUTERANOPIA)
-			return TRUE
-		if(HUD_COLORBLIND_PROTANOPIA)
-			return TRUE
-		if(HUD_COLORBLIND_TRITANOPIA)
-			return TRUE
-	return FALSE
-
 /proc/is_roguehud_palette_icon(hud_icon)
 	return hud_icon == 'icons/mob/roguehud.dmi' \
 		|| hud_icon == 'icons/mob/roguehud_deuten.dmi' \
@@ -56,14 +44,6 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 		|| hud_icon == 'icons/mob/rogueheat_deuten.dmi' \
 		|| hud_icon == 'icons/mob/rogueheat_protan.dmi' \
 		|| hud_icon == 'icons/mob/rogueheat_tritan.dmi'
-
-/proc/hud_colorblind_palette_options()
-	return list(
-		list("value" = HUD_COLORBLIND_NONE, "label" = "Default"),
-		list("value" = HUD_COLORBLIND_DEUTERANOPIA, "label" = "Deuteranopia"),
-		list("value" = HUD_COLORBLIND_PROTANOPIA, "label" = "Protanopia"),
-		list("value" = HUD_COLORBLIND_TRITANOPIA, "label" = "Tritanopia"),
-	)
 
 /datum/hud
 	var/mob/mymob
@@ -166,7 +146,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	scannies = new /atom/movable/screen/scannies
 	scannies.hud = src
 	static_inventory += scannies
-	if(owner.client?.prefs?.crt == TRUE)
+	if(owner.client?.prefs?.read_preference(/datum/preference/toggle/crt) == TRUE)
 		scannies.alpha = 70
 
 /datum/hud/new_player/New(mob/owner)
@@ -174,7 +154,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	grain = new /atom/movable/screen/grain
 	grain.hud = src
 	static_inventory += grain
-	if(owner.client?.prefs?.grain == TRUE)
+	if(owner.client?.prefs?.read_preference(/datum/preference/toggle/grain) == TRUE)
 		grain.alpha = 55
 
 /datum/hud/Destroy()

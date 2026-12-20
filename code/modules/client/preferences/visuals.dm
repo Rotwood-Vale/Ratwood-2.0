@@ -1,0 +1,77 @@
+/// Screen effects, chat display and floating text
+/datum/preference_group/visuals
+	category = "Visuals"
+	name = "Visuals"
+	icon = "eye"
+
+/// Camera shake during impactful events
+/datum/preference/toggle/shake
+	savefile_key = "shake"
+	group = /datum/preference_group/visuals
+	name = "Screen Shake"
+	desc = "Enable camera shake during impactful events."
+
+/// No red and white screen flashes from pain or other events
+/datum/preference/toggle/no_redflash
+	savefile_key = "no_redflash"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Anti-Eyestrain Mode"
+	desc = "Disables red & white overlays flashing on screen from pain or other events."
+
+/datum/preference/toggle/no_redflash/apply_to_client(client/client, value)
+	client.mob?.update_redflash_pref(value)
+
+/// Headshots next to examine text in chat
+/datum/preference/toggle/chatheadshot
+	savefile_key = "chatheadshot"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Headshot in Chat"
+	desc = "Show character headshot images next to chat when available."
+
+/// Role text under player names on mouseover
+/datum/preference/toggle/show_mouseover_role
+	savefile_key = "show_mouseover_role"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Show Mouseover Role"
+	desc = "Show role text under player names on mouseover."
+
+/// Examine text without the surrounding box
+/datum/preference/toggle/no_examine_blocks
+	savefile_key = "no_examine_blocks"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Hide Examine Blocks"
+	desc = "Hide inspect details for items inside containers."
+
+/// Languages in the normal chat font
+/datum/preference/toggle/no_language_fonts
+	savefile_key = "no_language_fonts"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Disable Language Fonts"
+	desc = "Use normal fonts instead of stylized language fonts."
+
+/// No language icon in front of speech
+/datum/preference/toggle/no_language_icon
+	savefile_key = "no_language_icon"
+	default_value = FALSE
+	group = /datum/preference_group/visuals
+	name = "Disable Language Icon"
+	desc = "Hide language icon prefixes in chat."
+
+/// Balloon popups over the map. Was the FLOATING_TEXT bit of floating_text_toggles
+/datum/preference/toggle/floating_text
+	savefile_key = "floating_text"
+	group = /datum/preference_group/visuals
+	name = "Show Floating Text"
+	desc = "Show floating combat/feedback text popups."
+
+/// XP gain popups. Was the XP_TEXT bit of floating_text_toggles
+/datum/preference/toggle/xp_text
+	savefile_key = "xp_text"
+	group = /datum/preference_group/visuals
+	name = "Show XP Text"
+	desc = "Show floating XP gain popups."

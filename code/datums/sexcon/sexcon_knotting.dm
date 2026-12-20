@@ -63,7 +63,7 @@
 		return
 	if(!user.sexcon.knot_penis_type()) // don't have that dog in 'em
 		return
-	if(!btm.client?.prefs?.sexable)
+	if(!btm.client?.prefs?.read_preference(/datum/preference/toggle/sexable))
 		return
 	var/btm_forced = knot_swap_roles && btm_sexcon.do_knot_action_as_bottom && !user_sexcon.do_knot_action
 	if(user_sexcon.considered_limp())
@@ -191,7 +191,7 @@
 	if(!ishuman(btm) || QDELETED(btm) || !ishuman(top) || QDELETED(top) || !top?.sexcon || !btm?.sexcon)
 		knot_exit()
 		return
-	if(isnull(top.client) || !top.client?.prefs.sexable || isnull(btm.client) || !btm.client?.prefs.sexable) // we respect safewords here, let the players untie themselves
+	if(isnull(top.client) || !top.client?.prefs.read_preference(/datum/preference/toggle/sexable) || isnull(btm.client) || !btm.client?.prefs.read_preference(/datum/preference/toggle/sexable)) // we respect safewords here, let the players untie themselves
 		knot_remove()
 		return
 	if(prob(10) && top.m_intent == MOVE_INTENT_WALK && (btm in top.buckled_mobs)) // if the two characters are being held in a fireman carry, let them muturally get pleasure from it
@@ -272,7 +272,7 @@
 	if(!ishuman(btm) || QDELETED(btm) || !ishuman(top) || QDELETED(top) || !top?.sexcon || !btm?.sexcon)
 		knot_exit()
 		return
-	if(isnull(top.client) || !top.client?.prefs.sexable || isnull(btm.client) || !btm.client?.prefs.sexable) // we respect safewords here, let the players untie themselves
+	if(isnull(top.client) || !top.client?.prefs.read_preference(/datum/preference/toggle/sexable) || isnull(btm.client) || !btm.client?.prefs.read_preference(/datum/preference/toggle/sexable)) // we respect safewords here, let the players untie themselves
 		knot_remove()
 		return
 	if(top.stat >= SOFT_CRIT) // only removed if the knot owner is injured/asleep/dead

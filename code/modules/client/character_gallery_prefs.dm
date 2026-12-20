@@ -30,21 +30,8 @@
 		displayed_gallery_headshot = thumbnail
 		send_byjax(user, "preferences_browser", "preferences_gallery_headshot", thumbnail)
 
-/datum/preferences/proc/load_gallery_toggles(list/S)
-	gallery_plain = S["gallery_plain"]
-	gallery_plain = sanitize_integer(gallery_plain, FALSE, TRUE, FALSE)
-	gallery_backdrop = S["gallery_backdrop"]
-	gallery_backdrop = sanitize_gallery_backdrop_toggle(gallery_backdrop)
-	gallery_card_deal = S["gallery_card_deal"]
-	gallery_card_deal = sanitize_integer(gallery_card_deal, FALSE, TRUE, TRUE)
-	gallery_image_sounds = S["gallery_image_sounds"]
-	gallery_image_sounds = sanitize_integer(gallery_image_sounds, FALSE, TRUE, TRUE)
-	gallery_image_tilt = S["gallery_image_tilt"]
-	gallery_image_tilt = sanitize_integer(gallery_image_tilt, FALSE, TRUE, TRUE)
-	gallery_candle_flicker = S["gallery_candle_flicker"]
-	gallery_candle_flicker = sanitize_integer(gallery_candle_flicker, FALSE, TRUE, TRUE)
-	gallery_easter_eggs = S["gallery_easter_eggs"]
-	gallery_easter_eggs = sanitize_integer(gallery_easter_eggs, FALSE, TRUE, TRUE)
+/// Loads which side the gallery artwork preview opens on, converting the old bottom setting
+/datum/preferences/proc/load_gallery_preview_layout(list/S)
 	var/saved_preview_layout
 	saved_preview_layout = S["gallery_artwork_preview_layout"]
 	if(isnull(saved_preview_layout))
@@ -68,16 +55,6 @@
 		character_gallery?.close_artwork_preview()
 	save_preferences()
 	return TRUE
-
-/datum/preferences/proc/save_gallery_toggles(list/S)
-	S["gallery_plain"] = gallery_plain
-	S["gallery_backdrop"] = gallery_backdrop
-	S["gallery_card_deal"] = gallery_card_deal
-	S["gallery_image_sounds"] = gallery_image_sounds
-	S["gallery_image_tilt"] = gallery_image_tilt
-	S["gallery_candle_flicker"] = gallery_candle_flicker
-	S["gallery_easter_eggs"] = gallery_easter_eggs
-	S["gallery_artwork_preview_layout"] = gallery_artwork_preview_layout
 
 /datum/preferences/proc/character_gallery_state()
 	return json_encode(list(headshot_frame_chat, gallery_form_state(src)))

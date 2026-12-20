@@ -1762,7 +1762,7 @@
 	var/obj/item/organ/wings/wings = getorganslot(ORGAN_SLOT_WINGS)
 	var/list/allowed_verbs = list()
 
-	if(!client?.prefs?.hide_unavailable_emotes)
+	if(!client?.prefs?.read_preference(/datum/preference/toggle/hide_unavailable_emotes))
 		remove_verb(src, all_tongue_noise_verbs)
 		add_verb(src, all_tongue_noise_verbs)
 		return

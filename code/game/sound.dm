@@ -140,7 +140,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 				mob_turf = get_turf(dullahan.my_head)
 		if(!mob_turf)
 			continue
-		if(anthro_noise && listening_mob.client?.prefs?.mute_anthro_noises)
+		if(anthro_noise && listening_mob.client?.prefs?.read_preference(/datum/preference/toggle/mute_anthro_noises))
 			continue
 		// get_dist, not euclidean: the gather is a square and a round gate drops its corners
 		if(get_dist(mob_turf, turf_source) > maxdistance)
@@ -528,7 +528,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 	set waitfor = FALSE
 	UNTIL(SSticker.login_music) //wait for SSticker init to set the login music
 
-	if(prefs && (prefs.toggles & SOUND_LOBBY))
+	if(prefs?.read_preference(/datum/preference/toggle/lobby_music))
 		SEND_SOUND(src, sound(SSticker.login_music, repeat = 1, wait = 0, volume = prefs.slider_volume(/datum/preference/numeric/volume/lobby_music), channel = CHANNEL_LOBBYMUSIC)) // MAD JAMS
 
 /// Refreshes instrument tokens for this listener after the Instruments volume changes

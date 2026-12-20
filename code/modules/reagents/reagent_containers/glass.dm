@@ -91,7 +91,7 @@
 		addtimer(CALLBACK(reagents, TYPE_PROC_REF(/datum/reagents, trans_to), M, sneaking ? 1 : amount_per_gulp, TRUE, TRUE, FALSE, user, FALSE, INGEST, TRUE, spiked ? TRUE : FALSE), 5)
 		spiked = FALSE
 		playsound(M.loc,pick(drinksounds), sneaking ? 50 : 100, TRUE)
-		if(user.client?.prefs.autoconsume)
+		if(user.client?.prefs.read_preference(/datum/preference/toggle/autoconsume))
 			if(M == user && do_after(user, CLICK_CD_MELEE))
 				INVOKE_ASYNC(src, PROC_REF(attack), M, user, target)
 				user.changeNext_move(CLICK_CD_MELEE)

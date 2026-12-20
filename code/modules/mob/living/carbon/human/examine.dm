@@ -93,7 +93,7 @@
 	if(observer_privilege)
 		obscure_name = FALSE
 
-	if(user.client?.prefs?.top_examine)
+	if(user.client?.prefs?.read_preference(/datum/preference/toggle/top_examine))
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names)
 
 	if(HAS_TRAIT(src, TRAIT_GNOLL_HUNTED) && ishuman(user) && istype(user, /mob/living/carbon/human))
@@ -915,7 +915,7 @@
 		else
 			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_formatted]</span>"
 
-	if(!user.client?.prefs?.top_examine)
+	if(!user.client?.prefs?.read_preference(/datum/preference/toggle/top_examine))
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names)
 
 	//Keep these at the bottom
@@ -948,7 +948,7 @@
 			showassess = TRUE
 
 	var/list/examine_links = list()
-	if((!obscure_name || client?.prefs.masked_examine) && (flavortext || headshot_link || ooc_notes || nsfwflavortext || erpprefs))
+	if((!obscure_name || client?.prefs.read_preference(/datum/preference/toggle/masked_examine)) && (flavortext || headshot_link || ooc_notes || nsfwflavortext || erpprefs))
 		examine_links += "<a href='?src=[REF(src)];task=view_headshot;'>Examine closer</a>"
 	if(showassess)
 		examine_links += "<a href='?src=[REF(src)];task=assess;'>Assess</a>"
@@ -958,19 +958,19 @@
 
 	/// Rumours & Gossip
 	if(length(rumour) || length(noble_gossip))
-		if(!obscure_name || (obscure_name && client?.prefs.masked_examine) || observer_privilege)
+		if(!obscure_name || (obscure_name && client?.prefs.read_preference(/datum/preference/toggle/masked_examine)) || observer_privilege)
 			. += "<a href='?src=[REF(src)];task=view_rumours_gossip;'>Recall Rumours & Gossip</a>"
 
 	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
 
 /mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, list/unknown_names)
 	. = list()
-	if(!user.client?.prefs?.top_examine)
+	if(!user.client?.prefs?.read_preference(/datum/preference/toggle/top_examine))
 		. += "ø ------------ ø"
-		if ((dna?.species?.id != "gnoll") && (valid_headshot_link(src, headshot_link, TRUE)) && (user.client?.prefs.chatheadshot) && (!obscure_name || client?.prefs.masked_examine))
+		if ((dna?.species?.id != "gnoll") && (valid_headshot_link(src, headshot_link, TRUE)) && (user.client?.prefs.read_preference(/datum/preference/toggle/chatheadshot)) && (!obscure_name || client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))
 			. += "[chat_headshot_markup()]"
 	else
-		if ((dna?.species?.id != "gnoll") && (valid_headshot_link(src, headshot_link, TRUE)) && (user.client?.prefs.chatheadshot) && (!obscure_name || client?.prefs.masked_examine))
+		if ((dna?.species?.id != "gnoll") && (valid_headshot_link(src, headshot_link, TRUE)) && (user.client?.prefs.read_preference(/datum/preference/toggle/chatheadshot)) && (!obscure_name || client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))
 			. += "[chat_headshot_markup()]\nø ------------ ø"
 		else
 			. += "ø ------------ ø"
@@ -1124,7 +1124,7 @@
 						else
 							. += span_aiprivradio("[m1] [is_long ? "leaking a heavy load" : "dripping cum from [m2] nethers"]!")
 		var/obj/item/organ/eggs/belly_eggs = getorganslot(ORGAN_SLOT_EGGS)
-		if(user.client?.prefs?.oviposition && belly_eggs?.quantity >= 10 && get_location_accessible(src, BODY_ZONE_PRECISE_STOMACH))
+		if(user.client?.prefs?.read_preference(/datum/preference/toggle/oviposition) && belly_eggs?.quantity >= 10 && get_location_accessible(src, BODY_ZONE_PRECISE_STOMACH))
 			. += span_aiprivradio("[capitalize(m2)] belly is bloated and bumpy!")
 		var/list/modular_lines = human_modular_examine_lines(user, observer_privilege, m1, m2, m3)
 		if(length(modular_lines))

@@ -6,14 +6,19 @@ import {
   Button,
   Section,
   Stack,
+  Table,
   Tabs,
   Tooltip,
 } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
 
 type EntryBase = {
   key: string;
   name: string;
   desc: string | null;
+  /** A toggle that, while on, stops this setting from having any effect. */
+  override_key: string | null;
+  override_note: string | null;
 };
 
 type NumericEntry = EntryBase & {
@@ -24,17 +29,28 @@ type NumericEntry = EntryBase & {
   unit: string;
 };
 
-type ToggleEntry = EntryBase & {
+export type ToggleEntry = EntryBase & {
   kind: 'toggle';
+  /** TRUE turns the feature off, so FALSE shows as on. */
+  inverted: BooleanLike;
+};
+
+export type ChoicedEntry = EntryBase & {
+  kind: 'choiced';
+  options: { value: string; name: string }[];
 };
 
 type BitflagsEntry = EntryBase & {
   kind: 'bitflags';
-  inverted: boolean;
+  inverted: BooleanLike;
   flags: { id: string; bit: number; name: string; desc: string | null }[];
 };
 
-export type PreferenceEntry = NumericEntry | ToggleEntry | BitflagsEntry;
+export type PreferenceEntry =
+  | NumericEntry
+  | ToggleEntry
+  | BitflagsEntry
+  | ChoicedEntry;
 
 export type PreferenceGroup = {
   name: string;
@@ -48,7 +64,14 @@ export type PreferenceCategory = {
   groups: PreferenceGroup[];
 };
 
-export type PreferenceValues = Record<string, number>;
+export type PreferenceValues = Record<string, number | string>;
+
+/** The note to show beside a setting while the toggle overriding it is on. */
+export const overrideNote = (
+  entry: PreferenceEntry,
+  values: PreferenceValues,
+) =>
+  entry.override_key && values[entry.override_key] ? entry.override_note : null;
 
 type Detail = { name: string; desc: string | null };
 
@@ -56,8 +79,6 @@ type SetDetail = (detail: Detail) => void;
 
 /** Icons of a switch when on and when off. */
 type SwitchIcons = [string, string];
-
-const DEFAULT_SWITCH_ICONS: SwitchIcons = ['toggle-on', 'toggle-off'];
 
 /** Speaker icons for the audio switches. */
 const AUDIO_SWITCH_ICONS: SwitchIcons = ['volume-up', 'volume-mute'];
@@ -79,11 +100,18 @@ const useDescribe = (name: string, desc: string | null) => {
   };
 };
 
-const setPreference = (
+export const setPreference = (
   act: (action: string, params?: object) => void,
   key: string,
-  value: number,
+  value: number | string,
 ) => act('set_preference', { key, value });
+
+const Note = (props: { note: string | null }) =>
+  props.note ? (
+    <Box as="span" color="label" ml={1}>
+      ({props.note})
+    </Box>
+  ) : null;
 
 const NumericRow = (props: { entry: NumericEntry; value: number }) => {
   const { entry, value } = props;
@@ -104,26 +132,41 @@ const NumericRow = (props: { entry: NumericEntry; value: number }) => {
   );
 };
 
+const RowLabel = (props: {
+  name: string;
+  hint: string | undefined;
+  note: string | null;
+}) => {
+  const { name, hint, note } = props;
+  const label = (
+    <>
+      <b>{name}</b>
+      <Note note={note} />
+    </>
+  );
+  return hint ? (
+    <Tooltip content={hint} position="right">
+      {label}
+    </Tooltip>
+  ) : (
+    label
+  );
+};
+
 const SwitchRow = (props: {
   name: string;
   desc: string | null;
+  note?: string | null;
   enabled: boolean;
   icons: SwitchIcons;
   onToggle: () => void;
 }) => {
-  const { name, desc, enabled, icons, onToggle } = props;
+  const { name, desc, note = null, enabled, icons, onToggle } = props;
   const { hint, onMouseEnter } = useDescribe(name, desc);
-  const label = <b>{name}</b>;
   return (
     <Stack align="center" mb={0.75} onMouseEnter={onMouseEnter}>
       <Stack.Item basis="36%" shrink={0}>
-        {hint ? (
-          <Tooltip content={hint} position="right">
-            {label}
-          </Tooltip>
-        ) : (
-          label
-        )}
+        <RowLabel name={name} hint={hint} note={note} />
       </Stack.Item>
       <Stack.Item grow>
         <Button
@@ -140,42 +183,140 @@ const SwitchRow = (props: {
   );
 };
 
-/** One control per setting, chosen by its kind. Bitflags show a switch per flag. */
+const CheckboxRow = (props: {
+  name: string;
+  desc: string | null;
+  note?: string | null;
+  checked: boolean;
+  onToggle: () => void;
+}) => {
+  const { name, desc, note = null, checked, onToggle } = props;
+  const { hint, onMouseEnter } = useDescribe(name, desc);
+  return (
+    <Box onMouseEnter={onMouseEnter}>
+      <Button.Checkbox
+        checked={checked}
+        fluid
+        tooltip={hint}
+        tooltipPosition="bottom"
+        onClick={onToggle}
+      >
+        {name}
+        <Note note={note} />
+      </Button.Checkbox>
+    </Box>
+  );
+};
+
+const ChoicedRow = (props: {
+  entry: ChoicedEntry;
+  value: string;
+  note: string | null;
+}) => {
+  const { entry, value, note } = props;
+  const { act } = useBackend();
+  const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
+  const label = (
+    <Box>
+      {entry.name}
+      <Note note={note} />
+    </Box>
+  );
+  return (
+    <Stack align="center" onMouseEnter={onMouseEnter}>
+      <Stack.Item grow>
+        {hint ? (
+          <Tooltip content={hint} position="bottom">
+            {label}
+          </Tooltip>
+        ) : (
+          label
+        )}
+      </Stack.Item>
+      {entry.options.map((option) => (
+        <Stack.Item key={option.value}>
+          <Button
+            selected={value === option.value}
+            onClick={() => setPreference(act, entry.key, option.value)}
+          >
+            {option.name}
+          </Button>
+        </Stack.Item>
+      ))}
+    </Stack>
+  );
+};
+
+/**
+ * One control per setting, chosen by its kind. On/off settings are checkboxes,
+ * or On/Off switches with the given icons. Bitflags show one per flag.
+ */
 export const PreferenceRow = (props: {
   entry: PreferenceEntry;
-  value: number;
+  values: PreferenceValues;
   switchIcons?: SwitchIcons;
 }) => {
-  const { entry, value, switchIcons = DEFAULT_SWITCH_ICONS } = props;
+  const { entry, values, switchIcons } = props;
   const { act } = useBackend();
+  const value = values[entry.key];
+  const note = overrideNote(entry, values);
   switch (entry.kind) {
     case 'numeric':
-      return <NumericRow entry={entry} value={value} />;
-    case 'toggle':
-      return (
+      return <NumericRow entry={entry} value={Number(value)} />;
+    case 'toggle': {
+      const enabled = !!value !== !!entry.inverted;
+      const onToggle = () => setPreference(act, entry.key, value ? 0 : 1);
+      return switchIcons ? (
         <SwitchRow
           name={entry.name}
           desc={entry.desc}
-          enabled={!!value}
+          note={note}
+          enabled={enabled}
           icons={switchIcons}
-          onToggle={() => setPreference(act, entry.key, value ? 0 : 1)}
+          onToggle={onToggle}
+        />
+      ) : (
+        <CheckboxRow
+          name={entry.name}
+          desc={entry.desc}
+          note={note}
+          checked={enabled}
+          onToggle={onToggle}
         />
       );
-    case 'bitflags':
+    }
+    case 'choiced':
+      return <ChoicedRow entry={entry} value={String(value)} note={note} />;
+    case 'bitflags': {
+      const bits = Number(value);
       return (
         <>
-          {entry.flags.map((flag) => (
-            <SwitchRow
-              key={flag.id}
-              name={flag.name}
-              desc={flag.desc}
-              enabled={!!(value & flag.bit) !== entry.inverted}
-              icons={switchIcons}
-              onToggle={() => setPreference(act, entry.key, value ^ flag.bit)}
-            />
-          ))}
+          {entry.flags.map((flag) => {
+            const enabled = !!(bits & flag.bit) !== !!entry.inverted;
+            const onToggle = () =>
+              setPreference(act, entry.key, bits ^ flag.bit);
+            return switchIcons ? (
+              <SwitchRow
+                key={flag.id}
+                name={flag.name}
+                desc={flag.desc}
+                enabled={enabled}
+                icons={switchIcons}
+                onToggle={onToggle}
+              />
+            ) : (
+              <CheckboxRow
+                key={flag.id}
+                name={flag.name}
+                desc={flag.desc}
+                checked={enabled}
+                onToggle={onToggle}
+              />
+            );
+          })}
         </>
       );
+    }
   }
 };
 
@@ -193,13 +334,32 @@ const GroupRows = (props: {
         <Box key={entry.key}>
           <PreferenceRow
             entry={entry}
-            value={values[entry.key]}
+            values={values}
             switchIcons={switchIcons}
           />
           {after?.[entry.key]}
         </Box>
       ))}
     </>
+  );
+};
+
+/** Settings as striped table rows, the look of the Toggles window. */
+export const PreferenceTable = (props: {
+  entries: PreferenceEntry[];
+  values: PreferenceValues;
+}) => {
+  const { entries, values } = props;
+  return (
+    <Table>
+      {entries.map((entry) => (
+        <Table.Row key={entry.key} className="candystripe">
+          <Table.Cell>
+            <PreferenceRow entry={entry} values={values} />
+          </Table.Cell>
+        </Table.Row>
+      ))}
+    </Table>
   );
 };
 
@@ -214,7 +374,7 @@ export const PreferenceCategoryPanel = (props: {
       {category.groups.map((group) => (
         <Section key={group.name} title={group.name}>
           {group.desc && <Box mb={1}>{group.desc}</Box>}
-          <GroupRows group={group} values={values} />
+          <PreferenceTable entries={group.entries} values={values} />
         </Section>
       ))}
     </>
@@ -222,10 +382,10 @@ export const PreferenceCategoryPanel = (props: {
 };
 
 const audioNotice = (values: PreferenceValues) => {
-  const master = values.overallvol ?? 100;
-  const pointVolume = values.pointambiencevol ?? 100;
+  const master = Number(values.overallvol ?? 100);
+  const pointVolume = Number(values.pointambiencevol ?? 100);
   const independent = !!(values.pointambience_independent ?? 1);
-  const pointOn = !((values.point_ambience_toggles ?? 0) & 1);
+  const pointOn = !(Number(values.point_ambience_toggles ?? 0) & 1);
   if (master === 0) {
     return independent && pointOn && pointVolume > 0
       ? 'Master Volume is muted, but independent Point Ambience remains active. Use Stop Sounds for any other continuing loops.'

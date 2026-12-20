@@ -57,7 +57,7 @@
 	if(handle_spam_prevention(msg, MUTE_DEADCHAT))
 		return
 
-	if(!(prefs.chat_toggles & CHAT_DSAY))
+	if(!(prefs.read_preference(/datum/preference/toggle/deadchat)))
 		to_chat(src, span_danger("You have DSAY muted."))
 		return
 
@@ -81,7 +81,7 @@
 		player_name = "[adjectives] Spectator"
 
 	for(var/mob/M in GLOB.player_list)
-		if(!(M.client.prefs.chat_toggles & CHAT_DSAY))
+		if(!(M.client.prefs.read_preference(/datum/preference/toggle/deadchat)))
 			continue
 
 		var/prefix = "DSAY: "

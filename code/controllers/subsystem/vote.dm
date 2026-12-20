@@ -262,7 +262,7 @@ SUBSYSTEM_DEF(vote)
 			var/vote_volume = new_voter.prefs ? new_voter.prefs.slider_volume(/datum/preference/numeric/volume/admin_music) : 100
 			SEND_SOUND(new_voter, sound(to_vote.vote_sound, volume = vote_volume))
 
-		if(initialized && new_voter.prefs?.voting_popup)
+		if(initialized && new_voter.prefs?.read_preference(/datum/preference/toggle/voting_popup))
 			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/controller/subsystem/vote, ui_interact), new_voter.mob)
 
 	return TRUE

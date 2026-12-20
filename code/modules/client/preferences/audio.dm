@@ -134,6 +134,26 @@
 	if(isnewplayer(client.mob))
 		client.mob.update_music_volume(CHANNEL_LOBBYMUSIC, client.prefs.slider_volume(type))
 
+/// Music on the title screen. Was the SOUND_LOBBY bit of toggles
+/datum/preference/toggle/lobby_music
+	savefile_key = "lobby_music"
+	group = /datum/preference_group/audio/other
+	name = "Play Lobby Music"
+	desc = "Play music while in the lobby."
+
+/datum/preference/toggle/lobby_music/apply_to_client(client/client, value)
+	if(!value)
+		client.mob?.stop_sound_channel(CHANNEL_LOBBYMUSIC)
+	else if(isnewplayer(client.mob))
+		client.playtitlemusic()
+
+/// The round end song. Was the inverted SOUND_MUTE_ROUNDEND bit of toggles
+/datum/preference/toggle/roundend_music
+	savefile_key = "roundend_music"
+	group = /datum/preference_group/audio/other
+	name = "Round End Music"
+	desc = "Play music when the round ends."
+
 /// Point ambience, never scaled by Sound Effects and by Master only while not independent. See point_ambience_volume()
 /datum/preference/numeric/volume/point_ambience
 	savefile_key = "pointambiencevol"

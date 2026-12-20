@@ -1,50 +1,22 @@
-import {
-  Box,
-  Button,
-  Section,
-  Stack,
-  Table,
-  Tooltip,
-} from 'tgui-core/components';
-import { BooleanLike } from 'tgui-core/react';
+import { Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
-
-type ToggleEntry = {
-  id: string;
-  label: string;
-  enabled: BooleanLike;
-  desc: string;
-  override_note?: string;
-};
-
-type SelectOption = {
-  label: string;
-  value: string;
-};
-
-type SelectEntry = {
-  id: string;
-  label: string;
-  value: string;
-  desc: string;
-  options: SelectOption[];
-};
-
-type ToggleCategory = {
-  name: string;
-  entries: ToggleEntry[];
-  selects?: SelectEntry[];
-};
+import {
+  type PreferenceCategory,
+  PreferenceTable,
+  type PreferenceValues,
+} from './common/preferences';
 
 type Data = {
-  categories: ToggleCategory[];
+  categories: PreferenceCategory[];
+  values: PreferenceValues;
 };
 
+/** Every on/off and choice setting, as checkboxes, from the same datums as the preferences window. */
 export const ToggleOptionsMenu = () => {
   const { data } = useBackend<Data>();
-  const { categories = [] } = data;
+  const { categories = [], values = {} } = data;
 
   return (
     <Window width={560} height={840}>
@@ -52,80 +24,21 @@ export const ToggleOptionsMenu = () => {
         <Stack vertical>
           {categories.map((category) => (
             <Stack.Item key={category.name}>
-              <ToggleCategorySection category={category} />
+              <Section title={category.name}>
+                <PreferenceTable
+                  entries={category.groups
+                    .flatMap((group) => group.entries)
+                    .filter(
+                      (entry) =>
+                        entry.kind === 'toggle' || entry.kind === 'choiced',
+                    )}
+                  values={values}
+                />
+              </Section>
             </Stack.Item>
           ))}
         </Stack>
       </Window.Content>
     </Window>
-  );
-};
-
-const ToggleCategorySection = ({ category }: { category: ToggleCategory }) => {
-  return (
-    <Section title={category.name}>
-      <Table>
-        {category.entries.map((entry) => (
-          <ToggleEntryRow key={entry.id} entry={entry} />
-        ))}
-        {(category.selects || []).map((entry) => (
-          <SelectEntryRow key={entry.id} entry={entry} />
-        ))}
-      </Table>
-    </Section>
-  );
-};
-
-const ToggleEntryRow = ({ entry }: { entry: ToggleEntry }) => {
-  const { act } = useBackend<Data>();
-
-  return (
-    <Table.Row className="candystripe">
-      <Table.Cell>
-        <Tooltip content={entry.desc} position="bottom">
-          <Button.Checkbox
-            checked={entry.enabled}
-            fluid
-            onClick={() => act('toggle', { id: entry.id })}
-          >
-            {entry.label}
-            {!!entry.override_note && (
-              <Box as="span" color="label" ml={1}>
-                ({entry.override_note})
-              </Box>
-            )}
-          </Button.Checkbox>
-        </Tooltip>
-      </Table.Cell>
-    </Table.Row>
-  );
-};
-
-const SelectEntryRow = ({ entry }: { entry: SelectEntry }) => {
-  const { act } = useBackend<Data>();
-  const options = Array.isArray(entry.options) ? entry.options : [];
-
-  return (
-    <Table.Row className="candystripe">
-      <Table.Cell>
-        <Tooltip content={entry.desc} position="bottom">
-          <Stack align="center">
-            <Stack.Item grow>{entry.label}</Stack.Item>
-            {options.map((option) => (
-              <Stack.Item key={option.value}>
-                <Button
-                  selected={entry.value === option.value}
-                  onClick={() =>
-                    act('select', { id: entry.id, value: option.value })
-                  }
-                >
-                  {option.label}
-                </Button>
-              </Stack.Item>
-            ))}
-          </Stack>
-        </Tooltip>
-      </Table.Cell>
-    </Table.Row>
   );
 };

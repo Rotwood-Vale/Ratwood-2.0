@@ -180,7 +180,7 @@
 							var/obj/item/C
 							if(prob(prob2spoil) && !already_rolled)
 								user.visible_message("<span class='warning'>[user] burns [S].</span>")
-								if(user.client?.prefs.showrolls)
+								if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 									to_chat(user, "<span class='warning'>Critfail... [prob2spoil]%.</span>")
 								C = S.cooking(1000, 1000, null)
 							else

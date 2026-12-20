@@ -512,13 +512,13 @@
 /// The examine Image Gallery's settings from its viewer's preferences. With none, Plain Gallery is on, every effect off and the volume full
 /proc/gallery_viewer_settings(datum/preferences/viewer_prefs)
 	return list(
-		"plain" = viewer_prefs ? !!viewer_prefs.gallery_plain : TRUE,
-		"backdrop" = !!viewer_prefs?.gallery_backdrop,
-		"card_deal" = !!viewer_prefs?.gallery_card_deal,
-		"image_sounds" = !!viewer_prefs?.gallery_image_sounds,
-		"image_tilt" = !!viewer_prefs?.gallery_image_tilt,
-		"candle_flicker" = !!viewer_prefs?.gallery_candle_flicker,
-		"easter_eggs" = !!viewer_prefs?.gallery_easter_eggs,
+		"plain" = viewer_prefs ? !!viewer_prefs.read_preference(/datum/preference/toggle/gallery_plain) : TRUE,
+		"backdrop" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/backdrop),
+		"card_deal" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/card_deal),
+		"image_sounds" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/image_sounds),
+		"image_tilt" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/image_tilt),
+		"candle_flicker" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/candle_flicker),
+		"easter_eggs" = !!viewer_prefs?.read_preference(/datum/preference/toggle/gallery_effect/easter_eggs),
 		"sound_volume" = viewer_prefs ? viewer_prefs.slider_volume(/datum/preference/numeric/volume/effects) : 100,
 	)
 

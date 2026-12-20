@@ -2,6 +2,8 @@
 /datum/preference/toggle
 	abstract_type = /datum/preference/toggle
 	default_value = TRUE
+	/// Whether TRUE turns the feature off, so the windows show FALSE as on
+	var/inverted = FALSE
 
 /datum/preference/toggle/deserialize(input)
 	return !!input
@@ -12,6 +14,7 @@
 /datum/preference/toggle/compile_constant_data()
 	. = ..()
 	.["kind"] = "toggle"
+	.["inverted"] = inverted
 
 /// A number between minimum and maximum, rounded to step. Out of range is invalid rather than clamped, as sanitize_integer() did
 /datum/preference/numeric
@@ -79,3 +82,20 @@
 			"desc" = flag_descs[flag_id],
 		))
 	.["flags"] = flag_rows
+
+/// One value out of a fixed list
+/datum/preference/choiced
+	abstract_type = /datum/preference/choiced
+	/// Each valid value, mapped to its label in the preferences windows, in display order
+	var/list/choices
+
+/datum/preference/choiced/is_valid(value)
+	return !isnull(value) && (value in choices)
+
+/datum/preference/choiced/compile_constant_data()
+	. = ..()
+	.["kind"] = "choiced"
+	var/list/options = list()
+	for(var/choice in choices)
+		options += list(list("value" = choice, "name" = choices[choice]))
+	.["options"] = options

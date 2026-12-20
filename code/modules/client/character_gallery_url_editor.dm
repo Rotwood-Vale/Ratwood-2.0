@@ -107,7 +107,7 @@
 /datum/artwork_editor_preview/ui_assets(mob/user)
 	. = list(get_asset_datum(/datum/asset/simple/gallery_card_materials))
 	var/datum/preferences/prefs = user.client?.prefs
-	if(prefs?.gallery_backdrop && !prefs.gallery_plain && draft["backdrop"] == GALLERY_BACKDROP_TAVERN)
+	if(prefs?.read_preference(/datum/preference/toggle/gallery_effect/backdrop) && !prefs.read_preference(/datum/preference/toggle/gallery_plain) && draft["backdrop"] == GALLERY_BACKDROP_TAVERN)
 		. += get_asset_datum(/datum/asset/simple/examine_gallery_scenes)
 
 /datum/artwork_editor_preview/ui_close(mob/user)

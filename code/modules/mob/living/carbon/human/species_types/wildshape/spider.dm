@@ -30,7 +30,7 @@
 		AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
 		AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 		faction += "spiders" // It IS a spider
-		if (src.client.prefs?.wildshape_name)
+		if (src.client.prefs?.read_preference(/datum/preference/toggle/wildshape_name))
 			real_name = "beespider ([stored_mob.real_name])"
 		else
 			real_name = "beespider"

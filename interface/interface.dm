@@ -157,7 +157,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 	set name = "IconScaling"
 	set category = "Preferences.Options"
 	if(prefs)
-		if(prefs.crt == TRUE)
+		if(prefs.read_preference(/datum/preference/toggle/crt))
 			to_chat(src, "CRT mode is on.")
 			winset(src, "mapwindow.map", "zoom-mode=blur")
 			return
@@ -171,40 +171,14 @@ Hotkey-Mode: (hotkey-mode must be on)
 /client/verb/crtmode()
 	set name = "ToggleCRT"
 	set hidden = 1
-	if(!prefs)
-		return
-	if(prefs.crt == TRUE)
-		winset(src, "mapwindow.map", "zoom-mode=normal")
-		prefs.crt = FALSE
-		prefs.save_preferences()
-		to_chat(src, "CRT... OFF")
-		for(var/atom/movable/screen/scannies/S in screen)
-			S.alpha = 0
-	else
-		winset(src, "mapwindow.map", "zoom-mode=blur")
-		prefs.crt = TRUE
-		prefs.save_preferences()
-		to_chat(src, "CRT... ON")
-		for(var/atom/movable/screen/scannies/S in screen)
-			S.alpha = 70
+	if(prefs)
+		to_chat(src, "CRT... [prefs.flip_preference(/datum/preference/toggle/crt) ? "ON" : "OFF"]")
 
 /client/verb/grainfilter()
 	set name = "ToggleGrain"
 	set hidden = 1
-	if(!prefs)
-		return
-	if(prefs.grain == TRUE)
-		prefs.grain = FALSE
-		prefs.save_preferences()
-		to_chat(src, "Grain is <font color='gray'>OFF.</font>")
-		for(var/atom/movable/screen/grain/S in screen)
-			S.alpha = 0
-	else
-		prefs.grain = TRUE
-		prefs.save_preferences()
-		to_chat(src, "Grain is <font color='#007fff'>ON.</font>")
-		for(var/atom/movable/screen/grain/S in screen)
-			S.alpha = 55
+	if(prefs)
+		to_chat(src, prefs.flip_preference(/datum/preference/toggle/grain) ? "Grain is <font color='#007fff'>ON.</font>" : "Grain is <font color='gray'>OFF.</font>")
 
 /client/verb/triggercommend()
 	set category = "OOC"
@@ -233,7 +207,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 			to_chat(C, span_info("Roleplay ad set."))
 			log_game("[C] has set their Roleplay Ad to '[msg]'.")
 			for(var/client/advertisee in (GLOB.clients - src))
-				if(!(advertisee.prefs.toggles & ROLEPLAY_ADS))
+				if(!advertisee.prefs.read_preference(/datum/preference/toggle/roleplay_ads))
 					continue
 				to_chat(advertisee, span_info("[C.real_name] has set a roleplay ad."))
 		else if(has_old_ad)
@@ -256,12 +230,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 	set hidden = 1
 
 	if(prefs)
-		prefs.chatheadshot = !prefs.chatheadshot
-		prefs.save_preferences()
-		if(prefs.chatheadshot)
-			to_chat(src, "Headshot in chat Enabled")
-		else
-			to_chat(src, "Headshot in chat Disabled")
+		to_chat(src, "Headshot in chat [prefs.flip_preference(/datum/preference/toggle/chatheadshot) ? "Enabled" : "Disabled"]")
 
 /client/verb/changelog()
 	set name = "Changelog"

@@ -497,7 +497,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		if(!isliving(user))
 			return ..()
 		var/mob/living/living_user = user
-		if(!living_user.client || !living_user.client.prefs?.autopicking)
+		if(!living_user.client || !living_user.client.prefs?.read_preference(/datum/preference/toggle/autopicking))
 			return ..()
 		user.doing = FALSE
 		while(!QDELETED(src) && user.Adjacent(src))

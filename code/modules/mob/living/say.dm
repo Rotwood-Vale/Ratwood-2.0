@@ -610,7 +610,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id)
 		var/list/hears_barks = list()
 		for(var/mob/M in listening)
-			if(M.client?.prefs?.hear_barks)
+			if(M.client?.prefs?.read_preference(/datum/preference/toggle/hear_barks))
 				hears_barks += M
 		var/is_yell = Zs_yell || Zs_all
 		var/barks = min(round((length(message) / vocal_speed)) + 1, BARK_MAX_BARKS)

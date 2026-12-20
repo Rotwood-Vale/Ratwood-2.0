@@ -77,4 +77,4 @@
 
 /datum/mob_descriptor/proc/user_allows_descriptor_color(mob/user)
 	var/datum/preferences/viewer_preferences = user?.client?.prefs
-	return !viewer_preferences || viewer_preferences.descriptor_color
+	return !viewer_preferences || viewer_preferences.read_preference(/datum/preference/toggle/descriptor_color)

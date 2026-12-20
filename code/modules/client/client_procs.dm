@@ -568,10 +568,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
 
-	if(prefs.toggles & TOGGLE_FULLSCREEN)
-		toggle_fullscreeny(TRUE)
-	else
-		toggle_fullscreeny(FALSE)
+	toggle_fullscreeny(prefs.read_preference(/datum/preference/toggle/fullscreen))
 
 	if(prefs.anonymize)
 		GLOB.anonymize |= ckey

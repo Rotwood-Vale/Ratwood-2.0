@@ -3,7 +3,7 @@
 		return
 	if(!get_location_accessible(src, BODY_ZONE_CHEST))
 		return
-	if(user != src && !client?.prefs?.milkable)//user can self milk, but they need the pref toggled to let others milk them
+	if(user != src && !client?.prefs?.read_preference(/datum/preference/toggle/milkable))//user can self milk, but they need the pref toggled to let others milk them
 		return
 
 	// Constructs cannot be milked
@@ -37,7 +37,7 @@
 
 		if(!do_after(user, 20, target = src))
 			return
-		if(user != src && !client?.prefs?.milkable)
+		if(user != src && !client?.prefs?.read_preference(/datum/preference/toggle/milkable))
 			return
 
 		container.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_take)
@@ -53,7 +53,7 @@
 
 // Blood-to-milk conversion for deathless beings (revenants, vampires, etc. with TRAIT_NOHUNGER)
 /mob/living/carbon/human/proc/try_blood_milking(mob/living/user, obj/item/reagent_containers/glass/container)
-	if(user != src && !client?.prefs?.milkable)
+	if(user != src && !client?.prefs?.read_preference(/datum/preference/toggle/milkable))
 		return
 
 	// Check container space first
@@ -69,7 +69,7 @@
 
 	if(!do_after(user, 20, target = src))
 		return
-	if(user != src && !client?.prefs?.milkable)
+	if(user != src && !client?.prefs?.read_preference(/datum/preference/toggle/milkable))
 		return
 
 	if(has_blood)

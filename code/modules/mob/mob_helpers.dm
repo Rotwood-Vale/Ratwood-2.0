@@ -424,7 +424,7 @@
 /proc/shake_camera(mob/M, duration, strength=1)
 	if(!M || !M.client || !M.client.prefs || duration < 1)
 		return
-	if(!M.client.prefs.shake)
+	if(!M.client.prefs.read_preference(/datum/preference/toggle/shake))
 		return
 	var/client/C = M.client
 	var/oldx = C.pixel_x

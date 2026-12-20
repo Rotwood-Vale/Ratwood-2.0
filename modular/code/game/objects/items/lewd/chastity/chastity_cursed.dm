@@ -318,7 +318,7 @@
 		return FALSE
 	// Deploying spikes is extreme content — block if the wearer has opted out.
 	// Retraction is always permitted regardless of the toggle.
-	if(!cursed_spikes_on && (H.client?.prefs && !H.client.prefs.extreme_erp))
+	if(!cursed_spikes_on && (H.client?.prefs && !H.client.prefs.read_preference(/datum/preference/toggle/extreme_erp)))
 		to_chat(H, span_warning("Eora intervenes. The spikes strain in their housing but cannot deploy."))
 		return FALSE
 	cursed_spikes_on = !cursed_spikes_on
@@ -335,7 +335,7 @@
 	var/new_state = !!should_enable
 	// Deploying spikes is extreme content — block if the wearer has opted out.
 	// Retraction (new_state == FALSE) is always permitted.
-	if(new_state && (H.client?.prefs && !H.client.prefs.extreme_erp))
+	if(new_state && (H.client?.prefs && !H.client.prefs.read_preference(/datum/preference/toggle/extreme_erp)))
 		to_chat(H, span_warning("Eora intervenes. The spikes strain in their housing but cannot deploy."))
 		return FALSE
 	if(cursed_spikes_on == new_state)

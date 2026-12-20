@@ -29,7 +29,7 @@
 
 		AddSpell(new /obj/effect/proc_holder/spell/self/bearclaws)
 		faction += "bears" // It IS a bear
-		if (src.client.prefs?.wildshape_name)
+		if (src.client.prefs?.read_preference(/datum/preference/toggle/wildshape_name))
 			real_name = "direbear ([stored_mob.real_name])"
 		else
 			real_name = "direbear"

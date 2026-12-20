@@ -66,14 +66,14 @@
 		if(prob(chance2hit + (user.STAPER - 10)))
 			if(check_zone(zone) == zone)
 				return zone
-			if(user.client?.prefs.showrolls)
+			if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 				to_chat(user, span_warning("Accuracy fail! [chance2hit]%"))
 			if(user.STAPER >= 11)
 				return check_zone(zone)
 			else
 				return BODY_ZONE_CHEST
 		else
-			if(user.client?.prefs.showrolls)
+			if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 				to_chat(user, span_warning("Double accuracy fail! [chance2hit]%"))
 			return BODY_ZONE_CHEST
 
@@ -149,7 +149,7 @@
 	return NO_PENALTY_ZONE // Groin, Stomach and Chest are OK and Center of Mass.
 
 /mob/living/proc/show_ranged_accuracy_fail(mob/living/user, aimed_zone, landed_zone, list/roll_out)
-	if(aimed_zone == landed_zone || !isliving(user) || !user.client?.prefs.showrolls)
+	if(aimed_zone == landed_zone || !isliving(user) || !user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 		return
 	to_chat(user, span_warning("Accuracy fail! [roll_out?["chance"]]% - hit the [hit_zone_name(landed_zone)] instead."))
 

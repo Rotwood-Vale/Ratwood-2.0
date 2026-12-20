@@ -42,18 +42,28 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 
 | Type | Value | Notes |
 |---|---|---|
-| `toggle` | TRUE or FALSE | |
+| `toggle` | TRUE or FALSE | `inverted` means TRUE turns the feature off (`mute_anthro_noises`), so the windows show FALSE as on. |
+| `choiced` | one key of `choices` | `choices` maps each value to its label, in display order. |
 | `numeric` | number in `minimum` to `maximum`, rounded to `step` | Out of range is invalid and falls back to the default; it is not clamped. |
 | `bitflags` | number made of the bits in `flags` | `flags` maps each flag's id to its bit, `flag_names` and `flag_descs` label it. Any other bit makes the value invalid. `inverted` means a set bit turns its feature off. The windows show one switch per flag. |
 
-Choice, colour and text types arrive with the first group that uses them, because the stored formats differ between keys (3 or 6 digit colours, with or without `#`).
+Colour and text types arrive with the first group that uses them, because the stored formats differ between keys (3 or 6 digit colours, with or without `#`).
+
+## Moved settings
+
+`migrate_legacy_preferences()` in `legacy_migration.dm` runs on the player save data before `load_preference_entries()`. It fills the keys of settings that moved out of the packed `toggles`, `chat_toggles` and `floating_text_toggles` fields from their old bits, and Hear Vocal Barks from the default character slot, but only where the key is missing. The old bits stay in the packed fields and nothing reads them. Once no save older than this is left, the proc and its call can go.
 
 ## Windows
 
 Settings with a `group` are drawn from their datums, so adding one needs no UI code.
 
 - A `/datum/preference_group` is a titled block (`name`, `desc`, `icon`) in one `category`, which is a rail entry of the Settings tab. Groups appear in definition order, and so do the settings in a group.
-- `compile_constant_data()` describes a setting for the windows: its key, name, description and `kind`, plus the fields of that kind (range and unit, or the flags). The windows send changes back as `set_preference` with the `savefile_key`, which goes through `set_preference_from_ui()` and refuses settings without a group.
+- `compile_constant_data()` describes a setting for the windows: its key, name, description and `kind`, plus the fields of that kind (range and unit, the flags, or the choices). The windows send changes back as `set_preference` with the `savefile_key`, which goes through `set_preference_from_ui()` and refuses settings without a group.
+- `overridden_by` names a toggle that, while on, stops a setting from having any effect (Plain Gallery over the other gallery settings). The windows show `override_note` beside it then.
+- `change_from_ui()` is how a window changes a setting. A setting the player must confirm overrides it and starts the confirmation asynchronously, because it runs inside `ui_act()` (Permanent Binding).
+- Verbs that flip one toggle use `prefs.flip_preference(type)`, which returns the new value for their chat message.
 - `write_preference()` refreshes every open preferences window of the player (`update_preference_windows()`), so the windows stay in step with each other and with verbs that change a setting.
 - The preferences window (`ui.dm`, `PreferencesWindow.tsx`) is one window with tabs. Each tab is a `/datum/preferences_tab` with its own `tab_static_data()`, `tab_data()` and `tab_act()`. Open it with `prefs.open_preferences_window(user, tab_id, section)`, which opens the window on that tab or switches the open window to it. The Settings verb opens the Settings tab.
+- Categories appear in `PREFERENCE_CATEGORY_ORDER`, then any others in definition order.
+- The Toggles window (`preferences_toggles.dm`, `ToggleOptionsMenu.tsx`) draws the toggle and choiced settings of its categories as checkboxes, from the same data.
 - In the Settings tab, a category is drawn one section per group (`PreferenceCategoryPanel`) unless it has its own layout. Audio has one (`AudioSettingsPanel` in `interfaces/common/preferences.tsx`), shared with the small Audio Settings window that the chat panel opens.

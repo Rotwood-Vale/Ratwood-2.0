@@ -596,7 +596,7 @@
 					to_chat(user, span_warning("[target] can't receive a brand here right now."))
 					log_combat(user, target, "Branding on offline mob blocked: \"[branding_text]\" on [final_answer]")
 					return TRUE
-				if(!target.client.prefs?.sensitive_brands)
+				if(!target.client.prefs?.read_preference(/datum/preference/toggle/sensitive_brands))
 					to_chat(user, span_warning("[target] has sensitive brands disabled."))
 					to_chat(target, span_warning("A branding attempt on my [LOWER_TEXT(final_answer)] was blocked by preferences."))
 					log_combat(user, target, "Branding prefblocked: \"[branding_text]\" on [final_answer]")
@@ -606,7 +606,7 @@
 					to_chat(user, span_warning("[target] can't receive a brand here right now."))
 					log_combat(user, target, "Branding on offline mob blocked: \"[branding_text]\" on [final_answer]")
 					return TRUE
-				if(!target.client.prefs?.facial_brands)
+				if(!target.client.prefs?.read_preference(/datum/preference/toggle/facial_brands))
 					to_chat(user, span_warning("[target] has facial brands disabled."))
 					to_chat(target, span_warning("A branding attempt on my [LOWER_TEXT(final_answer)] was blocked by preferences."))
 					log_combat(user, target, "Branding prefblocked: \"[branding_text]\" on [final_answer]")

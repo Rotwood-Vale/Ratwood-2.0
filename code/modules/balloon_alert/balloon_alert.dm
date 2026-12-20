@@ -45,7 +45,7 @@
 	if (isnull(viewer_client))
 		return
 	
-	if(!(viewer_client.prefs.floating_text_toggles & FLOATING_TEXT))
+	if(!viewer_client.prefs.read_preference(/datum/preference/toggle/floating_text))
 		return
 
 	var/image/balloon_alert = image(loc = isturf(src) ? src : get_atom_on_turf(src), layer = ABOVE_MOB_LAYER)

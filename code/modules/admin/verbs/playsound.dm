@@ -118,12 +118,7 @@
 	set hidden = 1
 
 	if(prefs)
-		prefs.showrolls = !prefs.showrolls
-		prefs.save_preferences()
-		if(prefs.showrolls)
-			to_chat(src, "ShowRolls Enabled")
-		else
-			to_chat(src, "ShowRolls Disabled")
+		to_chat(src, "ShowRolls [prefs.flip_preference(/datum/preference/toggle/showrolls) ? "Enabled" : "Disabled"]")
 
 /client/verb/change_master_vol()
 	set category = "Preferences.Audio"

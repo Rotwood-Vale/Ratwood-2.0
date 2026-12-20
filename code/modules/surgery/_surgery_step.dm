@@ -300,7 +300,7 @@
 		return TRUE
 	else if(failure(user, target, target_zone, tool, intent, success_prob))
 		play_failure_sound(user, target, target_zone, tool)
-		if(user.client?.prefs.showrolls)
+		if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			if(try_to_fail)
 				to_chat(user, span_warning("Intentional surgery fail... [success_prob]%"))
 			else

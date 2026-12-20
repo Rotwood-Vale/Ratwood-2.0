@@ -256,11 +256,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	ooccolor = S["ooccolor"]
 	lastchangelog = S["lastchangelog"]
 	UI_style = S["UI_style"]
-	hud_colorblind_palette = S["hud_colorblind_palette"]
 	hotkeys = S["hotkeys"]
 	chat_on_map = S["chat_on_map"]
-	showrolls = S["showrolls"]
-	chatheadshot = S["chatheadshot"]
 	max_chat_length = S["max_chat_length"]
 	see_chat_non_mob = S["see_chat_non_mob"]
 	tgui_fancy = S["tgui_fancy"]
@@ -270,52 +267,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	buttons_locked = S["buttons_locked"]
 	windowflashing = S["windowflash"]
 	triumphs = S["triumphs"]
+	migrate_legacy_preferences(S, savefile)
 	load_preference_entries(S, PREFERENCE_PLAYER)
+	load_gallery_preview_layout(S)
 	anonymize = S["anonymize"]
 	ghost_protection = S["ghost_protection"]
-	masked_examine = S["masked_examine"]
 	full_examine = S["full_examine"]
-	top_examine = S["top_examine"]
 	feint_hud = S["feint_hud"]
-	show_mouseover_role = S["show_mouseover_role"]
-	nsfw_examine_always = S["nsfw_examine_always"]
-	load_gallery_toggles(S)
-	wildshape_name = S["wildshape_name"]
-	mute_anthro_noises = S["mute_animal_emotes"]
-	autoconsume = S["autoconsume"]
-	autoblooddrink = S["autoblooddrink"]
-	autowoodcut = S["autowoodcut"]
-	autopicking = S["autopicking"]
-	no_examine_blocks = S["no_examine_blocks"]
-	no_autopunctuate = S["no_autopunctuate"]
-	no_language_fonts = S["no_language_fonts"]
-	no_language_icon = S["no_language_icon"]
-	hide_unavailable_emotes = S["hide_unavailable_emotes"]
 	hide_tongue_noise_warnings = S["hide_tongue_noise_warnings"]
-	crt = S["crt"]
-	grain = S["grain"]
-	sexable = S["sexable"]
-	erp_visuals = S["erp_visuals"]
-	chastenable = S["chastenable"]
-	chastity_hardmode = S["chastity_hardmode"]
-	extreme_erp = S["extreme_erp"]
-	edging = S["edging"]
-	oviposition = S["oviposition"]
-	free_use_default = S["free_use_default"]
-	sensitive_brands = S["sensitive_brands"]
-	facial_brands = S["facial_brands"]
-	pubes = S["pubes"]
-	pits = S["pits"]
-	descriptor_color = S["descriptor_color"]
-	cursed_collarable = S["cursed_collarable"]
-	milkable = S["milkable"]
-	manticore_tail_messages = S["manticore_tail_messages"]
-	shake = S["shake"]
-	no_redflash = S["no_redflash"]
 	lastclass = S["lastclass"]
 	runmode = S["runmode"]
-	compliance_notifs = S["compliance_notifs"]
-	skillcap_notifs = S["skillcap_notifs"]
 
 
 	default_slot = S["default_slot"]
@@ -364,14 +325,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	ooccolor		= sanitize_ooccolor(sanitize_hexcolor(ooccolor, 6, 1, initial(ooccolor)))
 	lastchangelog	= sanitize_text(lastchangelog, initial(lastchangelog))
 	UI_style		= sanitize_inlist(UI_style, GLOB.available_ui_styles, GLOB.available_ui_styles[1])
-	if(!is_hud_colorblind_palette(hud_colorblind_palette))
-		hud_colorblind_palette = initial(hud_colorblind_palette)
 	hotkeys			= sanitize_integer(hotkeys, 0, 1, initial(hotkeys))
 	chat_on_map		= sanitize_integer(chat_on_map, 0, 1, initial(chat_on_map))
-	showrolls		= sanitize_integer(showrolls, 0, 1, initial(showrolls))
-	chatheadshot	= sanitize_integer(chatheadshot, 0, 1, initial(chatheadshot))
-	show_mouseover_role = sanitize_integer(show_mouseover_role, 0, 1, initial(show_mouseover_role))
-	chastity_hardmode = sanitize_integer(chastity_hardmode, CHASTITY_HARDMODE_DISABLED, CHASTITY_HARDMODE_ENABLED, initial(chastity_hardmode))
 	max_chat_length = sanitize_integer(max_chat_length, 1, CHAT_MESSAGE_MAX_LENGTH, initial(max_chat_length))
 	see_chat_non_mob	= sanitize_integer(see_chat_non_mob, 0, 1, initial(see_chat_non_mob))
 	tgui_fancy		= sanitize_integer(tgui_fancy, 0, 1, initial(tgui_fancy))
@@ -402,7 +357,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
-	hide_unavailable_emotes = sanitize_integer(hide_unavailable_emotes, 0, 1, initial(hide_unavailable_emotes))
 	full_examine = sanitize_integer(full_examine, 0, 1, initial(full_examine))
 
 	//ROGUETOWN
@@ -466,53 +420,15 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["asaycolor"] = asaycolor
 	S["triumphs"] = triumphs
 	S["anonymize"] = anonymize
-	S["masked_examine"] = masked_examine
 	S["full_examine"] = full_examine
-	S["top_examine"] = top_examine
 	S["feint_hud"] = feint_hud
-	S["show_mouseover_role"] = show_mouseover_role
-	S["nsfw_examine_always"] = nsfw_examine_always
-	save_gallery_toggles(S)
-	S["wildshape_name"] = wildshape_name
-	S["mute_animal_emotes"] = mute_anthro_noises
-	S["autoconsume"] = autoconsume
-	S["autoblooddrink"] = autoblooddrink
-	S["autowoodcut"] = autowoodcut
-	S["autopicking"] = autopicking
-	S["no_examine_blocks"] = no_examine_blocks
-	S["no_autopunctuate"] = no_autopunctuate
-	S["no_language_fonts"] = no_language_fonts
-	S["no_language_icon"] = no_language_icon
-	S["hide_unavailable_emotes"] = hide_unavailable_emotes
 	S["hide_tongue_noise_warnings"] = hide_tongue_noise_warnings
-	S["crt"] = crt
-	S["sexable"] = sexable
-	S["erp_visuals"] = erp_visuals
-	S["chastenable"] = chastenable
-	S["chastity_hardmode"] = chastity_hardmode
-	S["extreme_erp"] = extreme_erp
-	S["edging"] = edging
-	S["oviposition"] = oviposition
-	S["free_use_default"] = free_use_default
-	S["sensitive_brands"] = sensitive_brands
-	S["facial_brands"] = facial_brands
-	S["pubes"] = pubes
-	S["pits"] = pits
-	S["descriptor_color"] = descriptor_color
-	S["cursed_collarable"] = cursed_collarable
-	S["milkable"] = milkable
-	S["manticore_tail_messages"] = manticore_tail_messages
-	S["shake"] = shake
-	S["no_redflash"] = no_redflash
 	S["lastclass"] = lastclass
 	S["ooccolor"] = ooccolor
 	S["lastchangelog"] = lastchangelog
 	S["UI_style"] = UI_style
-	S["hud_colorblind_palette"] = hud_colorblind_palette
 	S["hotkeys"] = hotkeys
 	S["chat_on_map"] = chat_on_map
-	S["showrolls"] = showrolls
-	S["chatheadshot"] = chatheadshot
 	S["max_chat_length"] = max_chat_length
 	S["see_chat_non_mob"] = see_chat_non_mob
 	S["tgui_fancy"] = tgui_fancy
@@ -554,8 +470,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["runmode"] = runmode
 	S["patreon_say_color"] = patreon_say_color
 	S["patreon_say_color_enabled"] = patreon_say_color_enabled
-	S["compliance_notifs"] = compliance_notifs
-	S["skillcap_notifs"] = skillcap_notifs
+	S["gallery_artwork_preview_layout"] = gallery_artwork_preview_layout
 	save_preference_entries(S, PREFERENCE_PLAYER)
 
 	savefile.set_root(S)
@@ -848,7 +763,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bark_pitch = S["bark_pitch"]
 	bark_variance = S["bark_variance"]
 	bark_volume = S["bark_volume"]
-	hear_barks = S["hear_barks"]
 
 	if(!(bark_id in GLOB.bark_list))
 		bark_id = pick(GLOB.bark_random_list)
@@ -1298,7 +1212,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["bark_pitch"] = bark_pitch
 	S["bark_variance"] = bark_variance
 	S["bark_volume"] = bark_volume
-	S["hear_barks"] = hear_barks
 
 	S["dnr"] = dnr_pref
 	S["update_mutant_colors"] = update_mutant_colors

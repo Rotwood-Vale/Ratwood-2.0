@@ -16,7 +16,7 @@
 	else
 		overdose_threshold = initial(overdose_threshold)
 	..()
-	if(!C?.client?.prefs?.sexable)
+	if(!C?.client?.prefs?.read_preference(/datum/preference/toggle/sexable))
 		volume = 0
 		return
 	C.sexcon.aphrodisiac += 1

@@ -39,7 +39,7 @@
 	return T.owner == source
 
 /datum/component/intimate_reaction/manticore_tail/try_handle_wearer_moved(mob/living/carbon/human/source)
-	if(!source.client?.prefs?.manticore_tail_messages)
+	if(!source.client?.prefs?.read_preference(/datum/preference/toggle/manticore_tail_messages))
 		return FALSE
 	if(!is_valid_wearer_source(source))
 		return FALSE
@@ -48,7 +48,7 @@
 	if(max(last_movement_message_time, last_receive_flavor_time) + movement_message_cooldown >= world.time)
 		return FALSE
 	var/datum/sex_controller/sexcon = source.sexcon
-	if(!sexcon || !source.client?.prefs?.sexable)
+	if(!sexcon || !source.client?.prefs?.read_preference(/datum/preference/toggle/sexable))
 		return FALSE
 	movement_move_counter++
 	if(movement_move_counter < CHASTITY_MOVE_SOUND_DELAY)
@@ -73,7 +73,7 @@
 	return TRUE
 
 /datum/component/intimate_reaction/manticore_tail/try_handle_wearer_sex_action_received(mob/living/carbon/human/source, mob/living/carbon/human/acting_mob, datum/sex_controller/acting_sexcon, datum/sex_action/action, receiver_part, giving, arousal_amt, pain_amt, applied_force, applied_speed)
-	if(!source.client?.prefs?.manticore_tail_messages)
+	if(!source.client?.prefs?.read_preference(/datum/preference/toggle/manticore_tail_messages))
 		return FALSE
 	if(!(receiver_part & (SEX_PART_TAIL | SEX_PART_TAIL_MAW)))
 		return FALSE
@@ -84,7 +84,7 @@
 	if(max(last_receive_flavor_time, last_movement_message_time) + receive_flavor_cooldown >= world.time)
 		return FALSE
 	var/datum/sex_controller/sexcon = source.sexcon
-	if(!sexcon || !source.client?.prefs?.sexable)
+	if(!sexcon || !source.client?.prefs?.read_preference(/datum/preference/toggle/sexable))
 		return FALSE
 	if(!prob(10 + (applied_force * 4) + (applied_speed * 4)))
 		return FALSE
