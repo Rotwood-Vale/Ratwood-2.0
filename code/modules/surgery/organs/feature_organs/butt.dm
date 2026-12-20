@@ -8,9 +8,6 @@
 	accessory_type = /datum/sprite_accessory/butt/plainthighs
 	var/butt_size = DEFAULT_BUTT_SIZE
 
-/obj/item/organ/butt/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[butt_size]"
-
 /datum/organ_dna/butt
 	var/butt_size = DEFAULT_BUTT_SIZE
 
