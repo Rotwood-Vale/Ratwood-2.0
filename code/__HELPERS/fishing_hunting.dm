@@ -70,6 +70,7 @@
 		/obj/item/reagent_containers/food/snacks/fish/plaice = 150*rareMod,
 		/obj/item/reagent_containers/food/snacks/fish/sole = 50*commonMod,
 		/obj/item/reagent_containers/food/snacks/fish/angler = 150*rareMod,
+		/obj/item/reagent_containers/food/snacks/fish/swordfish = 60*rareMod,
 		/obj/item/reagent_containers/food/snacks/fish/lobster = 100*rareMod,
 		/obj/item/reagent_containers/food/snacks/fish/bass = 100*commonMod,
 		/obj/item/reagent_containers/food/snacks/fish/clam = 150*rareMod,

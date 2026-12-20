@@ -74,7 +74,7 @@
 				H.change_stat(STATKEY_SPD, 1)//As above, 6 stats total.
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/magic/holy, 3, TRUE)
-				r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
+				r_hand = /obj/item/rogueweapon/spear
 				backl = /obj/item/storage/backpack/rogue/satchel
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 				if(H.patron?.type == /datum/patron/inhumen/zizo)

@@ -104,35 +104,25 @@
 	if(hud_used?.fov)
 		if(hud_used.fov.alpha == 0)
 			return
-	var/image/I = image(src, src)
-	I.override = 1
-	I.plane = GAME_PLANE_UPPER
-	I.layer = layer
-	I.pixel_x = 0
-	I.pixel_y = 0
-	client.images += I
-	client.hidden_images += I
-	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
+	add_cone_override(src, PIXEL_SCALE)
 	if(buckled)
-		var/image/IB = image(buckled, buckled)
-		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
-		IB.layer = IB.layer
-		IB.pixel_x = 0
-		IB.pixel_y = 0
-		IB.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
-		client.hidden_images += IB
-		client.images += IB
+		add_cone_override(buckled)
 	if(pulling)
-		var/image/IB = image(pulling, pulling)
-		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
-		IB.layer = IB.layer
-		IB.pixel_x = 0
-		IB.pixel_y = 0
-		IB.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
-		client.hidden_images += IB
-		client.images += IB
+		add_cone_override(pulling)
+
+/// Shows target to our client whole, where the fov blocker would cut it, while it still sorts by layer against other mobs.
+/mob/living/proc/add_cone_override(atom/movable/target, extra_flags = NONE)
+	for(var/image_plane in list(GAME_PLANE_FOV_HIDDEN, GAME_PLANE_FOV_SELF))
+		var/image/I = image(target, target)
+		I.override = (image_plane == GAME_PLANE_FOV_HIDDEN)
+		I.plane = image_plane
+		I.layer = target.layer
+		I.pixel_x = 0
+		I.pixel_y = 0
+		I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|extra_flags
+		client.images += I
+		client.hidden_images += I
+
 /*	if(hud_used && hud_used.fov_blocker)
 		fov_blocker
 
@@ -260,7 +250,7 @@
 			var/datum/species/dullahan/dullahan = H.dna.species
 			head = dullahan.my_head
 
-		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT) 
+		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT)
 		var/cyclops_right = HAS_TRAIT(src, TRAIT_CYCLOPS_RIGHT)
 
 		if(head)

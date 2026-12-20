@@ -25,7 +25,13 @@
 	job_traits = list(TRAIT_NOBLE, TRAIT_SEEPRICES_SHITTY)
 	job_subclasses = list(
 		/datum/advclass/councillor,
-		/datum/advclass/councillor/huntmaster
+		/datum/advclass/councillor/huntmaster,
+		/datum/advclass/councillor/chamberlain,
+		/datum/advclass/councillor/magistrate,
+		/datum/advclass/councillor/envoy,
+		/datum/advclass/councillor/taster,
+		/datum/advclass/councillor/works,
+		/datum/advclass/councillor/thaumaturge
 	)
 
 /datum/advclass/councillor
@@ -106,7 +112,7 @@
 	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
 		H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, H)
 
-/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/huntmaster)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/mid
 	head = /obj/item/clothing/head/roguetown/roguehood/shalal/heavyhood
@@ -128,6 +134,8 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		head = /obj/item/clothing/head/roguetown/tagelmust
+	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
+		huntmaster.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, huntmaster)
 
 // ===== MINISTRIES =====
 
@@ -309,11 +317,20 @@ GLOBAL_LIST_INIT(ministry_charters, list(
 	)
 	ring_type = /obj/item/clothing/ring/minister/mage
 
-/datum/ministry/mage/archive_bonus(mob/living/carbon/human/H)
-	if(!H.mind)
+/datum/ministry/mage/archive_bonus(mob/living/carbon/human/minister)
+	if(!minister.mind)
 		return
-	H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4))
-	to_chat(H, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
+	var/list/ministry_config = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4)
+	// Councillors who are already mages, like the Thaumaturge, keep whichever value is higher instead of being overwritten.
+	var/list/existing_config = minister.mind.mage_aspect_config
+	if(LAZYLEN(existing_config))
+		var/list/merged_config = existing_config.Copy()
+		for(var/config_key in ministry_config)
+			if(isnum(ministry_config[config_key]) && ministry_config[config_key] > (merged_config[config_key] || 0))
+				merged_config[config_key] = ministry_config[config_key]
+		ministry_config = merged_config
+	minister.mind.setup_mage_aspects(ministry_config)
+	to_chat(minister, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
 
 /datum/ministry/physician
 	name = "Physician Ministry"

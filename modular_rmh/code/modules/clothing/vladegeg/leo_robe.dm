@@ -10,24 +10,13 @@
 	icon_state = "tig"
 	item_state = "tig"
 	nodismemsleeves = TRUE
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
+	adjust_states = /datum/clothing_adjust_state/leo_robe_open
 
-/obj/item/clothing/suit/roguetown/shirt/leo_robe/AdjustClothes(mob/user)
-	if(is_worn_or_stored_by(user))
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			if(toggle_icon_state)
-				icon_state = "tig_open"
-			flags_inv = HIDEBOOB
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_armor()
-		else if(adjustable == CADJUSTED)
-			ResetAdjust(user)
-		if(ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_armor()
+/datum/clothing_adjust_state/leo_robe_open
+	coverage = CHEST|GROIN|VITALS
+	flags_inv = HIDEBOOB
+	icon_state = "tig_open"
 
 /obj/item/clothing/suit/roguetown/shirt/leo_robe/leopard
 	color = "#d88a32ff"

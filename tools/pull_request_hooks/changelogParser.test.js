@@ -70,3 +70,15 @@ const arbitraryTextChangelog = parseChangelog(`
 `);
 
 assert.equal(arbitraryTextChangelog.changes.length, 0);
+
+// Unknown tag
+const unknownTagChangelog = parseChangelog(`
+	My cool PR!
+	:cl:
+	foo: Not a real tag
+	add: Adds new stuff
+	/:cl:
+`);
+
+assert.equal(unknownTagChangelog.changes.length, 1);
+assert.equal(unknownTagChangelog.changes[0].type.changelogKey, "rscadd");
