@@ -38,6 +38,12 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/priority = 1
 	/// The value used when nothing valid is stored, unless create_default_value() is overridden
 	var/default_value
+	/// The /datum/preference_group this setting is shown in. Null keeps it out of every preferences window
+	var/datum/preference_group/group
+	/// Row label in the preferences windows
+	var/name
+	/// What the setting does, shown in the detail card of the preferences window and as a tooltip in the small windows
+	var/desc
 
 /// Turns a stored value or tgui input into a value. is_valid() checks the result afterwards
 /datum/preference/proc/deserialize(input)
@@ -91,6 +97,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	if(parent)
 		INVOKE_ASYNC(entry, TYPE_PROC_REF(/datum/preference, apply_to_client), parent, value)
 	queue_save(entry.savefile_identifier)
+	update_preference_windows()
 	return TRUE
 
 /// Marks one savefile identifier as changed. The flush timer starts at the first change and later changes do not restart it, so a crash loses at most 3 minutes

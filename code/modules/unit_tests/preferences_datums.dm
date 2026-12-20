@@ -57,3 +57,26 @@
 	TEST_ASSERT_EQUAL(reloaded.read_preference(/datum/preference/numeric/volume/music), 37, "A flushed value must load back from the file.")
 	fdel(json_path)
 	fdel("[json_path].bak")
+
+/// Every setting shown in a preferences window has a label and a kind the windows can draw, and tgui input only reaches shown settings
+/datum/unit_test/preference_ui
+
+/datum/unit_test/preference_ui/Run()
+	for(var/group_type in GLOB.preference_groups)
+		var/datum/preference_group/group = GLOB.preference_groups[group_type]
+		TEST_ASSERT(istext(group.category) && istext(group.name), "[group_type] needs a category and a name.")
+		TEST_ASSERT(length(group.entries), "[group_type] holds no settings.")
+		for(var/datum/preference/entry as anything in group.entries)
+			var/list/constant_data = entry.compile_constant_data()
+			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
+			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags"), "[entry.type] has no kind the preferences windows can draw.")
+			if(istype(entry, /datum/preference/bitflags))
+				var/datum/preference/bitflags/bitflags = entry
+				for(var/flag_id in bitflags.flags)
+					TEST_ASSERT(istext(bitflags.flag_names[flag_id]), "[entry.type] has no name for its flag [flag_id].")
+	for(var/category in GLOB.preference_categories)
+		TEST_ASSERT(length(compile_preference_category(category)["groups"]), "The [category] category compiles no groups.")
+	var/datum/preferences/prefs = new
+	TEST_ASSERT(!prefs.set_preference_from_ui("not_a_setting", 1), "set_preference_from_ui() must refuse unknown keys.")
+	TEST_ASSERT(prefs.set_preference_from_ui("musicvol", "35"), "set_preference_from_ui() must accept a shown setting.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/volume/music), 35, "set_preference_from_ui() must write the setting.")

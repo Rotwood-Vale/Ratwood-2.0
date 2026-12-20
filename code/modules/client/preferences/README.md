@@ -35,7 +35,8 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 - `savefile_identifier` is `PREFERENCE_PLAYER` (file root, the default) or `PREFERENCE_CHARACTER` (current slot).
 - `default_value`, or override `create_default_value(prefs)` when the default depends on something. A default may read other entries only if they have a lower `priority`, because those load first. No default may read itself or depend on an entry that depends on it.
 - `apply_to_client(client, value)` runs only when the value changes through `write_preference()`, not on load. It runs asynchronously, so it may sleep.
-- The unit test in `unit_tests/preferences_datums.dm` checks that every key is unique and every default is valid.
+- `group`, `name` and `desc` put the setting in the preferences windows; see below. Without a `group` it stays out of them.
+- The unit tests in `unit_tests/preferences_datums.dm` check that every key is unique, every default is valid, and every shown setting has a name and a kind the windows can draw.
 
 ## Types
 
@@ -43,6 +44,16 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 |---|---|---|
 | `toggle` | TRUE or FALSE | |
 | `numeric` | number in `minimum` to `maximum`, rounded to `step` | Out of range is invalid and falls back to the default; it is not clamped. |
-| `bitflags` | number made of the bits in `flags` | `flags` maps each flag's UI name to its bit. Any other bit makes the value invalid. |
+| `bitflags` | number made of the bits in `flags` | `flags` maps each flag's id to its bit, `flag_names` and `flag_descs` label it. Any other bit makes the value invalid. `inverted` means a set bit turns its feature off. The windows show one switch per flag. |
 
 Choice, colour and text types arrive with the first group that uses them, because the stored formats differ between keys (3 or 6 digit colours, with or without `#`).
+
+## Windows
+
+Settings with a `group` are drawn from their datums, so adding one needs no UI code.
+
+- A `/datum/preference_group` is a titled block (`name`, `desc`, `icon`) in one `category`, which is a rail entry of the Settings tab. Groups appear in definition order, and so do the settings in a group.
+- `compile_constant_data()` describes a setting for the windows: its key, name, description and `kind`, plus the fields of that kind (range and unit, or the flags). The windows send changes back as `set_preference` with the `savefile_key`, which goes through `set_preference_from_ui()` and refuses settings without a group.
+- `write_preference()` refreshes every open preferences window of the player (`update_preference_windows()`), so the windows stay in step with each other and with verbs that change a setting.
+- The preferences window (`ui.dm`, `PreferencesWindow.tsx`) is one window with tabs. Each tab is a `/datum/preferences_tab` with its own `tab_static_data()`, `tab_data()` and `tab_act()`. Open it with `prefs.open_preferences_window(user, tab_id, section)`, which opens the window on that tab or switches the open window to it. The Settings verb opens the Settings tab.
+- In the Settings tab, a category is drawn one section per group (`PreferenceCategoryPanel`) unless it has its own layout. Audio has one (`AudioSettingsPanel` in `interfaces/common/preferences.tsx`), shared with the small Audio Settings window that the chat panel opens.

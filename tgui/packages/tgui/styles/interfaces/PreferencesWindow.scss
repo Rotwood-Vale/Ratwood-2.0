@@ -1,0 +1,14 @@
+.PreferencesWindow__rail {
+  padding: 0.25rem;
+  border: 1px solid var(--section-separator-color);
+  background: var(--color-section, var(--color-base));
+}
+
+.PreferencesWindow__card {
+  border: 1px solid var(--section-separator-color);
+}
+
+.PreferencesWindow__desc {
+  line-height: 1.5;
+  white-space: pre-line;
+}

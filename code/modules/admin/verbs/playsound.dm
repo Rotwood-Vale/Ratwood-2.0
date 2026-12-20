@@ -63,25 +63,9 @@
 
 	volume_power_menu.ui_interact(mob)
 
-/// Audio Settings slider ids, mapped to their volume preferences
-GLOBAL_LIST_INIT(volume_power_settings, list(
-	"master" = /datum/preference/numeric/volume/overall,
-	"effects" = /datum/preference/numeric/volume/effects,
-	"instruments" = /datum/preference/numeric/volume/instruments,
-	"music" = /datum/preference/numeric/volume/music,
-	"adminmusic" = /datum/preference/numeric/volume/admin_music,
-	"streamedmusic" = /datum/preference/numeric/volume/streamed_music,
-	"combat" = /datum/preference/numeric/volume/combat_music,
-	"ambience" = /datum/preference/numeric/volume/ambience,
-	"lobby" = /datum/preference/numeric/volume/lobby_music,
-	"point_ambience_volume" = /datum/preference/numeric/volume/point_ambience,
-))
-
+/// The small Audio Settings window, opened from the chat panel. Shows the same settings as the Audio entry of the preferences window
 /datum/volume_power_menu
 	var/client/owner
-	/// Whether Master or Sound Effects changed, requiring one token and weather refresh when the
-	/// menu closes
-	var/effects_changed = FALSE
 
 /datum/volume_power_menu/New(client/C)
 	. = ..()
@@ -94,9 +78,7 @@ GLOBAL_LIST_INIT(volume_power_settings, list(
 	return ..()
 
 /datum/volume_power_menu/ui_close(mob/user)
-	if(effects_changed)
-		effects_changed = FALSE
-		owner?.resend_effect_sounds()
+	owner?.resend_stale_effect_sounds()
 	return ..()
 
 /datum/volume_power_menu/ui_interact(mob/user, datum/tgui/ui)
@@ -106,60 +88,28 @@ GLOBAL_LIST_INIT(volume_power_settings, list(
 		ui.set_state(GLOB.always_state)
 		ui.open()
 
-/datum/volume_power_menu/ui_data(mob/user)
-	var/list/data = list()
-	if(!owner?.prefs)
-		return data
+/datum/volume_power_menu/ui_static_data(mob/user)
+	return list("category" = compile_preference_category("Audio"))
 
-	for(var/setting_id in GLOB.volume_power_settings)
-		data[setting_id] = owner.prefs.read_preference(GLOB.volume_power_settings[setting_id])
-	data["replace_uploaded_songs"] = !(owner.prefs.toggles & SOUND_UPLOADED_SONGS)
-	data["point_ambience_independent"] = owner.prefs.read_preference(/datum/preference/toggle/point_ambience_independent)
-	// Stored flags disable features. Expose positive enabled values to the UI
-	var/point_ambience_toggles = owner.prefs.read_preference(/datum/preference/bitflags/point_ambience_toggles)
-	data["point_ambience"] = !(point_ambience_toggles & SOUND_DISABLE_POINT_AMBIENCE)
-	data["point_ambience_torch"] = !(point_ambience_toggles & SOUND_DISABLE_TORCH_AMBIENCE)
-	return data
+/datum/volume_power_menu/ui_data(mob/user)
+	if(!owner?.prefs)
+		return list()
+	return list(
+		"values" = owner.prefs.compile_preference_values("Audio"),
+		"replace_uploaded_songs" = !(owner.prefs.toggles & SOUND_UPLOADED_SONGS),
+	)
 
 /datum/volume_power_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return TRUE
-
 	if(!owner?.prefs)
 		return FALSE
-
-	if(action == "set_volume")
-		var/volume_type = GLOB.volume_power_settings[params["id"]]
-		if(!volume_type)
-			return FALSE
-		owner.prefs.write_preference(volume_type, clamp(round(text2num(params["value"])), 0, 100))
-		SStgui.update_uis(src)
-		return TRUE
-
-	if(action == "toggle")
-		if(params["id"] == "replace_uploaded_songs")
-			owner.prefs.toggles ^= SOUND_UPLOADED_SONGS
-			owner.prefs.save_preferences()
-			// Refresh stationary listeners immediately when their selected file changes
-			owner.sync_uploaded_songs()
-			SStgui.update_uis(src)
+	switch(action)
+		if("set_preference")
+			return owner.prefs.set_preference_from_ui(params["key"], params["value"])
+		if("toggle_uploaded_songs")
+			owner.prefs.toggle_uploaded_songs()
 			return TRUE
-		if(params["id"] == "point_ambience_independent")
-			owner.prefs.write_preference(/datum/preference/toggle/point_ambience_independent, !owner.prefs.read_preference(/datum/preference/toggle/point_ambience_independent))
-			SStgui.update_uis(src)
-			return TRUE
-		var/flag
-		switch(params["id"])
-			if("point_ambience")
-				flag = SOUND_DISABLE_POINT_AMBIENCE
-			if("point_ambience_torch")
-				flag = SOUND_DISABLE_TORCH_AMBIENCE
-			else
-				return FALSE
-		owner.prefs.write_preference(/datum/preference/bitflags/point_ambience_toggles, owner.prefs.read_preference(/datum/preference/bitflags/point_ambience_toggles) ^ flag)
-		SStgui.update_uis(src)
-		return TRUE
-
 	return FALSE
 
 

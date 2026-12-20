@@ -279,6 +279,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/value_cache = list()
 	/// Savefile identifiers with changes from write_preference() not yet on disk
 	var/list/pending_saves = list()
+	/// The tabbed preferences window, created when first opened
+	var/datum/preferences_window/preferences_window
 
 	var/anonymize = TRUE
 	var/masked_examine = FALSE

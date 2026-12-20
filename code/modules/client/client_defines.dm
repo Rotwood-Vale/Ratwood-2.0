@@ -49,6 +49,8 @@
 	var/datum/toggle_options_menu/toggles_menu = null
 	/// Single-instance Volume Power TGUI menu
 	var/datum/volume_power_menu/volume_power_menu = null
+	/// Whether Master or Sound Effects changed since sound tokens and the weather loop were last resent, see resend_stale_effect_sounds()
+	var/effect_sounds_stale = FALSE
 	/// Everything point ambience keeps for this player, see /datum/point_ambience_listener
 	var/datum/point_ambience_listener/point_ambience
 	///Move delay of controlled mob, related to input handling

@@ -1,0 +1,261 @@
+/// Every concrete /datum/preference_group by type, in definition order, each holding its entries in definition order
+GLOBAL_LIST_INIT(preference_groups, init_preference_groups())
+/// Category names, mapped to their groups, both in definition order
+GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
+
+/// Builds GLOB.preference_groups and fills each group's entries
+/proc/init_preference_groups()
+	var/list/groups = list()
+	for(var/datum/preference_group/group_type as anything in subtypesof(/datum/preference_group))
+		if(initial(group_type.abstract_type) != group_type)
+			groups[group_type] = new group_type
+	for(var/datum/preference/entry_type as anything in subtypesof(/datum/preference))
+		var/datum/preference/entry = GLOB.preference_entries[entry_type]
+		if(!entry?.group)
+			continue
+		var/datum/preference_group/group = groups[entry.group]
+		if(!group)
+			stack_trace("[entry_type] names [entry.group], which is not a concrete preference group")
+			continue
+		group.entries += entry
+	return groups
+
+/// Builds GLOB.preference_categories
+/proc/init_preference_categories()
+	var/list/categories = list()
+	for(var/group_type in GLOB.preference_groups)
+		var/datum/preference_group/group = GLOB.preference_groups[group_type]
+		LAZYADD(categories[group.category], group)
+	return categories
+
+/// A titled block of settings inside one category of the preferences windows
+/datum/preference_group
+	abstract_type = /datum/preference_group
+	/// The rail entry of the preferences window this group is listed under
+	var/category
+	/// Heading of the group
+	var/name
+	/// Text shown under the heading
+	var/desc
+	/// Font Awesome icon name for the heading or tab
+	var/icon
+	/// The /datum/preference entries in this group, in definition order
+	var/list/entries = list()
+
+/// Returns this group and the constant data of its entries for the preferences windows
+/datum/preference_group/proc/compile_constant_data()
+	var/list/entry_data = list()
+	for(var/datum/preference/entry as anything in entries)
+		entry_data += list(entry.compile_constant_data())
+	return list(
+		"name" = name,
+		"desc" = desc,
+		"icon" = icon,
+		"entries" = entry_data,
+	)
+
+/// Returns what the preferences windows need to draw this setting. Subtypes add their "kind" and its fields
+/datum/preference/proc/compile_constant_data()
+	return list(
+		"key" = savefile_key,
+		"name" = name,
+		"desc" = desc,
+	)
+
+/// Returns one category and its groups for the preferences windows
+/proc/compile_preference_category(category)
+	var/list/group_data = list()
+	for(var/datum/preference_group/group as anything in GLOB.preference_categories[category])
+		group_data += list(group.compile_constant_data())
+	return list(
+		"name" = category,
+		"groups" = group_data,
+	)
+
+/// Returns the stored values of every setting in one category, by savefile key
+/datum/preferences/proc/compile_preference_values(category)
+	var/list/values = list()
+	for(var/datum/preference_group/group as anything in GLOB.preference_categories[category])
+		for(var/datum/preference/entry as anything in group.entries)
+			values[entry.savefile_key] = entry.serialize(read_preference(entry.type))
+	return values
+
+/// Sets a setting shown in a preferences window from its savefile key. Returns whether the value was accepted
+/datum/preferences/proc/set_preference_from_ui(key, value)
+	var/datum/preference/entry = GLOB.preference_entries_by_key[key]
+	if(!entry?.group)
+		return FALSE
+	return write_preference(entry.type, value)
+
+/// Swaps player-uploaded instrument and music box songs for built-in ones. A client setting outside the datums, shown in the audio windows
+/datum/preferences/proc/toggle_uploaded_songs()
+	toggles ^= SOUND_UPLOADED_SONGS
+	save_preferences()
+	parent?.sync_uploaded_songs()
+	update_preference_windows()
+
+/// Refreshes every open preferences window of this player, so a change made in one shows in the others
+/datum/preferences/proc/update_preference_windows()
+	SStgui.update_uis(preferences_window)
+	SStgui.update_uis(parent?.volume_power_menu)
+
+/// Resends sound tokens and the weather loop if Master or Sound Effects changed while a window was open. Called when one closes
+/client/proc/resend_stale_effect_sounds()
+	if(!effect_sounds_stale)
+		return
+	effect_sounds_stale = FALSE
+	resend_effect_sounds()
+
+/client/verb/open_preferences_settings()
+	set category = "Preferences.Options"
+	set name = "Settings"
+
+	prefs?.open_preferences_window(mob, "settings")
+
+/**
+ * Opens the preferences window on a tab, or switches the open window to it.
+ *
+ * section is passed to the tab, such as a category name for the settings tab. Null keeps the tab's current section.
+ */
+/datum/preferences/proc/open_preferences_window(mob/user, tab_id, section)
+	if(!preferences_window)
+		preferences_window = new(src)
+	preferences_window.open_tab(user, tab_id, section)
+
+/// The tabbed preferences window. One per /datum/preferences, kept across reconnects
+/datum/preferences_window
+	/// Whose preferences this window edits
+	var/datum/preferences/prefs
+	/// Tab ids, mapped to their /datum/preferences_tab, in display order
+	var/list/tabs
+	/// Id of the tab shown
+	var/current_tab = "settings"
+
+/datum/preferences_window/New(datum/preferences/prefs)
+	. = ..()
+	src.prefs = prefs
+	tabs = list(
+		"settings" = new /datum/preferences_tab/settings,
+	)
+
+/datum/preferences_window/Destroy(force)
+	QDEL_LIST_ASSOC_VAL(tabs)
+	if(prefs?.preferences_window == src)
+		prefs.preferences_window = null
+	prefs = null
+	return ..()
+
+/// Shows a tab, opening the window if it is closed
+/datum/preferences_window/proc/open_tab(mob/user, tab_id, section)
+	var/datum/preferences_tab/tab = tabs[tab_id]
+	if(!tab)
+		return
+	current_tab = tab_id
+	tab.select_section(section)
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
+	if(ui)
+		ui.send_full_update()
+	else
+		ui_interact(user)
+
+/datum/preferences_window/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PreferencesWindow", "Preferences")
+		ui.set_state(GLOB.always_state)
+		ui.open()
+
+/datum/preferences_window/ui_close(mob/user)
+	prefs?.parent?.resend_stale_effect_sounds()
+	return ..()
+
+/datum/preferences_window/ui_static_data(mob/user)
+	var/list/tab_data = list()
+	for(var/tab_id in tabs)
+		var/datum/preferences_tab/tab = tabs[tab_id]
+		tab_data += list(list("id" = tab_id, "name" = tab.name, "icon" = tab.icon))
+	var/datum/preferences_tab/tab = tabs[current_tab]
+	return list(
+		"tabs" = tab_data,
+		"tab_static" = tab.tab_static_data(prefs),
+	)
+
+/datum/preferences_window/ui_data(mob/user)
+	var/datum/preferences_tab/tab = tabs[current_tab]
+	return list(
+		"current_tab" = current_tab,
+		"tab_data" = tab.tab_data(prefs),
+	)
+
+/datum/preferences_window/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || !prefs)
+		return
+	if(action == "select_tab")
+		open_tab(ui.user, params["tab"])
+		return FALSE
+	var/datum/preferences_tab/tab = tabs[current_tab]
+	return tab.tab_act(action, params, prefs)
+
+/// One tab of the preferences window, with its own data and actions
+/datum/preferences_tab
+	abstract_type = /datum/preferences_tab
+	/// Tab label
+	var/name
+	/// Font Awesome icon name of the tab
+	var/icon
+
+/// Moves the tab to a section given by open_tab(). Null keeps the current one
+/datum/preferences_tab/proc/select_section(section)
+	return
+
+/// Data sent when the tab is opened or switched to
+/datum/preferences_tab/proc/tab_static_data(datum/preferences/prefs)
+	return list()
+
+/// Data sent on every update while the tab is shown
+/datum/preferences_tab/proc/tab_data(datum/preferences/prefs)
+	return list()
+
+/// Handles an action from the tab. Returns TRUE to refresh the window
+/datum/preferences_tab/proc/tab_act(action, list/params, datum/preferences/prefs)
+	return FALSE
+
+/// Player settings, one rail entry per preference category
+/datum/preferences_tab/settings
+	name = "Settings"
+	icon = "cog"
+	/// The category shown
+	var/current_category = "Audio"
+
+/datum/preferences_tab/settings/select_section(section)
+	if(section in GLOB.preference_categories)
+		current_category = section
+
+/datum/preferences_tab/settings/tab_static_data(datum/preferences/prefs)
+	var/list/categories = list()
+	for(var/category in GLOB.preference_categories)
+		categories += list(compile_preference_category(category))
+	return list("categories" = categories)
+
+/datum/preferences_tab/settings/tab_data(datum/preferences/prefs)
+	var/list/values = list()
+	for(var/category in GLOB.preference_categories)
+		values += prefs.compile_preference_values(category)
+	return list(
+		"current_category" = current_category,
+		"values" = values,
+		"replace_uploaded_songs" = !(prefs.toggles & SOUND_UPLOADED_SONGS),
+	)
+
+/datum/preferences_tab/settings/tab_act(action, list/params, datum/preferences/prefs)
+	switch(action)
+		if("select_category")
+			select_section(params["category"])
+			return TRUE
+		if("set_preference")
+			return prefs.set_preference_from_ui(params["key"], params["value"])
+		if("toggle_uploaded_songs")
+			prefs.toggle_uploaded_songs()
+			return TRUE
+	return FALSE

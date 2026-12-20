@@ -1844,6 +1844,7 @@
 #include "code\modules\client\preferences\_preference.dm"
 #include "code\modules\client\preferences\audio.dm"
 #include "code\modules\client\preferences\types.dm"
+#include "code\modules\client\preferences\ui.dm"
 #include "code\modules\client\verbs\etips.dm"
 #include "code\modules\client\verbs\ghost.dm"
 #include "code\modules\client\verbs\ooc.dm"

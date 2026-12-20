@@ -9,6 +9,10 @@
 /datum/preference/toggle/is_valid(value)
 	return value == TRUE || value == FALSE
 
+/datum/preference/toggle/compile_constant_data()
+	. = ..()
+	.["kind"] = "toggle"
+
 /// A number between minimum and maximum, rounded to step. Out of range is invalid rather than clamped, as sanitize_integer() did
 /datum/preference/numeric
 	abstract_type = /datum/preference/numeric
@@ -18,6 +22,8 @@
 	var/maximum = 100
 	/// Values are rounded to a multiple of this
 	var/step = 1
+	/// Shown after the number in the preferences windows
+	var/unit = ""
 
 /datum/preference/numeric/deserialize(input)
 	if(istext(input))
@@ -27,12 +33,26 @@
 /datum/preference/numeric/is_valid(value)
 	return isnum(value) && value >= minimum && value <= maximum
 
+/datum/preference/numeric/compile_constant_data()
+	. = ..()
+	.["kind"] = "numeric"
+	.["minimum"] = minimum
+	.["maximum"] = maximum
+	.["step"] = step
+	.["unit"] = unit
+
 /// Several on/off settings packed into one stored number
 /datum/preference/bitflags
 	abstract_type = /datum/preference/bitflags
 	default_value = 0
-	/// Each flag's name for the UI, mapped to its bit
+	/// Each flag's id, mapped to its bit
 	var/list/flags
+	/// Each flag's id, mapped to its row label in the preferences windows
+	var/list/flag_names
+	/// Each flag's id, mapped to its description in the preferences windows
+	var/list/flag_descs
+	/// Whether a set bit turns its feature off, so the windows show a cleared bit as on
+	var/inverted = FALSE
 
 /datum/preference/bitflags/deserialize(input)
 	if(istext(input))
@@ -45,3 +65,17 @@
 	for(var/flag_name in flags)
 		value &= ~flags[flag_name]
 	return value == 0
+
+/datum/preference/bitflags/compile_constant_data()
+	. = ..()
+	.["kind"] = "bitflags"
+	.["inverted"] = inverted
+	var/list/flag_rows = list()
+	for(var/flag_id in flags)
+		flag_rows += list(list(
+			"id" = flag_id,
+			"bit" = flags[flag_id],
+			"name" = flag_names[flag_id],
+			"desc" = flag_descs[flag_id],
+		))
+	.["flags"] = flag_rows
