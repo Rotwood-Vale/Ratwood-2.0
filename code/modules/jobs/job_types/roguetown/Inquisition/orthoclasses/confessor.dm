@@ -88,6 +88,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 			if("Psydonic Dagger")
 				l_hand = /obj/item/rogueweapon/huntingknife/idagger/silver/psydagger
+				r_hand = /obj/item/rogueweapon/scabbard/sheath
 				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
 		var/quivers = list("Bolts - Steel-Tipped", "Sunderbolts - Silver-Tipped, Halved Damage", "Pyrobolts - Incendiary-Tipped, Minimal Damage")
 		var/bolt_choice = input(H,"CHOOSE YOUR MUNITIONS", "TAKE UP PSYDON'S MISSILES.") as anything in quivers
@@ -124,6 +125,7 @@
 		/obj/item/inqhound = 1,
 		/obj/item/inqscanner = 1,
 		/obj/item/clothing/neck/roguetown/psicross/silver = 1,
+		/obj/item/rogueweapon/huntingknife/idagger/steel/parrying = 1, //Most of their weapon choices give them, admittedly, dogshit parry defense. I think they deserve this.
 		)
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
