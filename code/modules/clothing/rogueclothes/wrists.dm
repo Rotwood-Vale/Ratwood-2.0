@@ -609,6 +609,18 @@
 	. = ..()
 	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
 
+/obj/item/clothing/wrists/roguetown/bracers/sheathed
+	name = "fluted bracers"
+	desc = "A pair of fluted bracers with a carefully-smithed sheath molded along the outer forearm - a lesser replication of what the Arbiters wear beneath their monastic sleeves."
+	color = null
+	armor = ARMOR_MAILLE
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/sheathed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
+
 /obj/item/clothing/wrists/roguetown/artificedbracers
 	name = "bracers"
 	desc = "Steel bracers that protect the arms."
