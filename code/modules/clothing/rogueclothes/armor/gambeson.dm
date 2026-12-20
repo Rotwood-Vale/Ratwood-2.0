@@ -26,16 +26,35 @@
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_MAGEDEXTERITY)
 
-/obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+/obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 	color = "#646464"
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/lord
 	name = "arming jacket"
+	desc = "A collared jacket, purpose-woven for warfare. The flared collar and sleeves keep the wearer's dexterity from being mitigated, while its tighter presentation helps to ward off killing blows from afar."
 	icon_state = "dgamb"
 	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
+	color = null
+	chunkcolor = null
 	allowed_sex = list(MALE, FEMALE)
-	cold_protection = CHEST | GROIN | ARM_RIGHT | ARM_LEFT
-	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER //More integ than a gamberson, at the cost of leg protection
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/lord/vanguard
+	color = "#7c6d5c"
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/lord/light
+	name = "light arming jacket"
+	desc = "A lightweight collared jacket, purpose-woven for skirmishes and battle. The modest weight and streamlined form make it ideal for wearing under a cuirass or elegant halfplate."
+	icon_state = "dgamb"
+	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
+	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM //More integrity and superior protection vs a light gamberson, and cheaper than a proper gamberson with the same integrity.
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
+	name = "padded arming jacket"
+	desc = "A collared jacket, intended to be worn underneath plate armor. The thicker padding ensures that any gaps left within its alloyed shell are thoroughly protected - lest an unforseen bowstrike, landing true, ruptures the vulnerable flesh beneath."
+	icon_state = "dgamb"
+	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
+	max_integrity = ARMOR_INT_CHEST_LIGHT_ELITE //More integ than a padded gamberson, at the cost of leg protection
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/shadowrobe
 	name = "stalker robe"
@@ -92,9 +111,9 @@
 		H.update_inv_shirt()
 		H.update_inv_armor()
 
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal
-	name = "royal gambeson"
-	desc = "A fancy gambeson for royalty. Adorned with extra details and padded for extra protection."
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored
+	name = "house gambeson"
+	desc = "A fancy gambeson for those of, or sworn to, a noble house. Adorned with extra details and padded for extra protection."
 	icon_state = "royalgamb"
 	color = "#FFFFFF"
 	allowed_race = NON_DWARVEN_RACE_TYPES
@@ -107,32 +126,56 @@
 	max_integrity = 250 //Same as grenzelshirt
 	shiftable = FALSE
 
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal/Initialize(mapload)
-	. = ..()
-	if(GLOB.lordprimary)
-		lordcolor(GLOB.lordprimary,GLOB.lordsecondary)
-	GLOB.lordcolor += src
-
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal/Destroy()
-	. = ..()
-	GLOB.lordcolor -= src
-
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal/update_icon()
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
-/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal/lordcolor(primary,secondary)
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/proc/apply_house_colors(primary, secondary)
 	color = primary
 	detail_color = secondary
 	update_icon()
 	if(ismob(loc))
 		var/mob/L = loc
 		L.update_inv_armor()
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
+	name = "royal gambeson"
+	desc = "A fancy gambeson for royalty. Adorned with extra details and padded for extra protection."
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal/lordcolor(primary, secondary)
+	apply_house_colors(primary, secondary)
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal/Initialize(mapload)
+	. = ..()
+	if(GLOB.lordprimary)
+		apply_house_colors(GLOB.lordprimary,GLOB.lordsecondary)
+	GLOB.lordcolor += src
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal/Destroy()
+	GLOB.lordcolor -= src
+	return ..()
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial
+	name = "baronial gambeson"
+	desc = "A fancy gambeson for landed nobility. Adorned with extra details and padded for extra protection."
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial/baronycolor(primary, secondary)
+	apply_house_colors(primary, secondary)
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial/Initialize(mapload)
+	. = ..()
+	if(GLOB.baronprimary)
+		apply_house_colors(GLOB.baronprimary, GLOB.baronsecondary)
+	GLOB.baronycolor += src
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial/Destroy()
+	GLOB.baronycolor -= src
+	return ..()
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan
 	name = "fencing gambeson"
@@ -167,7 +210,7 @@
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -231,14 +274,14 @@
 /obj/item/clothing/suit/roguetown/shirt/freifechter/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
 	if(get_altdetail_tag())
-		var/mutable_appearance/pic2 = mutable_appearance(icon(icon, "[icon_state][altdetail_tag]"))
+		var/mutable_appearance/pic2 = mutable_appearance(icon, "[icon_state][altdetail_tag]")
 		pic2.appearance_flags = RESET_COLOR
 		if(get_altdetail_color())
 			pic2.color = get_altdetail_color()
@@ -294,7 +337,7 @@
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/grenzelhoft/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -357,6 +400,31 @@
 	icon_state = "shadowrobe"
 	armor = ARMOR_PADDED
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM + 30 //280
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/arbiter
+	name = "arbiter vestments"
+	desc = "Sturdy leather, fine silks and ornaments of gold. Opulent and imperial, for anyone who must say <i>\"I am in charge.\"</i> holds no power at all."
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "handgambeson"
+	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/hand.dmi'
+	sleeved = 'icons/roguetown/clothing/special/onmob/hand.dmi'
+	color = null
+	detail_tag = "_detail"
+	detail_color = "#404040"
+	shiftable = FALSE
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/arbiter/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/arbiter/update_icon()
+	cut_overlays()
+	if(get_detail_tag())
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
+		pic.appearance_flags = RESET_COLOR
+		if(get_detail_color())
+			pic.color = get_detail_color()
+		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/bikini
 	name = "padded corslet"

@@ -70,7 +70,7 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 	var/turf/T = prompt_deaths_door_exit(user, dests)
 	if(!T)
 		return
-	target.forceMove(T)
+	target.travel_z_with_riders(T)
 	playsound(get_turf(target), 'sound/misc/portalenter.ogg', 50, TRUE, -2, ignore_walls = TRUE)
 	target.visible_message(span_danger("The air warps and rapidly chills as [user] stumbles out of a deathly calm realm."))
 
@@ -183,7 +183,7 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 	if(!destination)
 		return
 	playsound(get_turf(src), 'sound/misc/portalenter.ogg', 50, TRUE, -2, ignore_walls = TRUE)
-	target.forceMove(destination)
+	target.travel_z_with_riders(destination)
 
 GLOBAL_VAR_INIT(underworld_strands, 0)
 /obj/effect/landmark/underworldstrands

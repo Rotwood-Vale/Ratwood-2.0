@@ -106,6 +106,9 @@
 		if(item)
 			. += span_notice("You get the feeling [m2] most valuable possession is \a [item].")
 
+	if(user != src && (HAS_TRAIT(user, TRAIT_PURITAN) || HAS_TRAIT(user, TRAIT_CHOSEN)) && HAS_TRAIT(src, TRAIT_CLERGYRADICAL) && HAS_TRAIT(src, TRAIT_FORBIDDEN_RESEARCH))
+		. += span_warning("[m1] clearly studying forbidden knowledge.")
+
 	// Try to see if they smell
 	if(get_dist(user, src) <= 3 && !HAS_TRAIT(user, TRAIT_MISSING_NOSE) && !HAS_TRAIT(user, TRAIT_NOSTINK)) // Need to be close enough + able to smell
 		if(user != src) // You can't smell your own scent
@@ -147,7 +150,7 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 
-		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(H, /datum/skill/craft/blacksmithing) >= SKILL_EXP_EXPERT)
+		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(/datum/skill/craft/blacksmithing) >= SKILL_LEVEL_EXPERT)
 			is_smart = TRUE	//Most of this is determining integrity of objects + seeing multiple layers.
 		if(((H?.STAINT - 10) + round((H?.STAPER - 10) / 2) + H.get_skill_level(/datum/skill/misc/reading)) < 0 && !is_smart)
 			is_stupid = TRUE
@@ -713,6 +716,8 @@
 			for(var/obj/item/stuck_thing as anything in part.embedded_objects)
 				if(stuck_thing.w_class >= WEIGHT_CLASS_SMALL)
 					. += span_bloody("<b>[m3] \a [stuck_thing] stuck in [m2] [part.name]!</b>")
+		if(!part.is_organic_limb() && get_location_accessible(src, part.body_zone))
+			. += span_info("[m3] \a [part.name].")
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -972,7 +977,6 @@
 
 	if(HAS_TRAIT(src, TRAIT_MONSTROUS))
 		. += span_userdanger("A MONSTER! INHUMEN!")
-		to_chat(user, span_danger("[uppertext(m1)] IS INHUMEN! THE GODS DESPISE THIS HERESY!"))
 
 	if(name in unknown_names)
 		. += span_info("This is <EM>[name]</EM>.")
@@ -1014,28 +1018,15 @@
 		if(observer_privilege)
 			used_name = real_name
 		if(job)
-			var/datum/job/J = SSjob.GetJob(job)
-			if(!J || J.wanderer_examine)
+			var/datum/job/examined_job = SSjob.GetJob(job)
+			if(!examined_job || examined_job.wanderer_examine)
 				display_as_wanderer = TRUE
-			else if(J.lowlife_examine)
+			else if(examined_job.lowlife_examine)
 				display_as_lowlife = TRUE
-		var/rank_color = "#725D4C"
-		if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4)
-			social_rank = SOCIAL_RANK_MINOR_NOBLE
-		switch(social_rank)
-			if(SOCIAL_RANK_PEASANT)
-				rank_color = "#91733B"
-			if(SOCIAL_RANK_YEOMAN)
-				rank_color = "#B1892A"
-			if(SOCIAL_RANK_MINOR_NOBLE)
-				rank_color = "#D09F19"
-			if(SOCIAL_RANK_NOBLE)
-				rank_color = "#ECB20A"
-			if(SOCIAL_RANK_ROYAL)
-				rank_color = "#FFBF00"
-		var/social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⚜</font></A>"
+		var/rank_color = social_rank_color()
+		var/social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⛭</a>"
 		if(family_datum)
-			social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⛯</font></A>"
+			social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⛯</a>"
 		var/display1
 		var/display2 = "[(!HAS_TRAIT(usr, TRAIT_OUTLANDER) && src.social_rank) ? "[social_strata]" : " "]"
 		if(migrant_type)
@@ -1062,7 +1053,9 @@
 			else
 				. += span_notice("Something about them seems... different.")
 
-		if(GLOB.lord_titles[name])
+		if(SSticker.rulermob == src)
+			. += span_notice("<b>The ruler of this land.</b>")
+		else if(GLOB.lord_titles[name])
 			. += span_notice("[m3] been granted the title of \"[GLOB.lord_titles[name]]\".")
 
 		// Agents of the Bathhouse (granted by a token of the Bathhouse) are a discreet roll:
@@ -1105,8 +1098,8 @@
 		if(any_cum_effect || drip)
 			var/show_detail = (user == src) || observer_privilege
 			if(!show_detail && isliving(user))
-				var/mob/living/L = user
-				show_detail = (L.STAPER >= 8 && L.STAINT >= 5)
+				var/mob/living/living_user = user
+				show_detail = (living_user.STAPER >= 8 && living_user.STAINT >= 5)
 			if(!show_detail)
 				if(any_cum_effect)
 					. += span_warning("[m1] covered in something glossy!")
@@ -1141,15 +1134,23 @@
 			. += span_phobia("A foreigner...")
 
 		if(user != src && ishuman(user))
-			var/mob/living/carbon/human/H = user
+			var/mob/living/carbon/human/human_user = user
 			for(var/type in GLOB.origins)
-				var/datum/origin/O = GLOB.origins[type]
-				if(O.name == origin && O.prejudice_stress && H.origin != origin && !HAS_TRAIT(H, TRAIT_TOLERANT) && (!O.hated_by || (H.origin in O.hated_by)))
-					. += O.prejudice_examine
-					user.add_stress(O.prejudice_stress)
+				var/datum/origin/origin_datum = GLOB.origins[type]
+				if(origin_datum.name == origin && origin_datum.prejudice_stress && human_user.origin != origin && !HAS_TRAIT(human_user, TRAIT_TOLERANT) && (!origin_datum.hated_by || (human_user.origin in origin_datum.hated_by)))
+					. += origin_datum.prejudice_examine
+					user.add_stress(origin_datum.prejudice_stress)
 
 		if(HAS_TRAIT(src, TRAIT_LOOSE_STRAPS))
 			. += span_phobia("[capitalize(m2)] armor hangs on by a thread...")
+
+		// Anyone can see when someone is on the verge of a heart attack
+		if(user != src && stat == CONSCIOUS && near_heart_attack())
+			. += span_danger("[capitalize(m1)] deathly pale, slick with cold sweat and clutching at [m2] chest!")
+
+		// Only a trained physician up close notices a struggling heart
+		if(HAS_TRAIT(src, TRAIT_WEAK_HEART) && user != src && get_dist(user, src) <= 1 && user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_APPRENTICE && stamina >= max_stamina * 0.5)
+			. += span_warning("[capitalize(m2)] breathing is labored and [m2] pulse feels thready.")
 
 		if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
 			if(HAS_TRAIT(user, TRAIT_NOBLE))
@@ -1159,12 +1160,12 @@
 
 		//For tennite schism god-event
 		if(length(GLOB.tennite_schisms))
-			var/datum/tennite_schism/S = GLOB.tennite_schisms[1]
-			var/user_side = (WEAKREF(user) in S.supporters_astrata) ? "astrata" : (WEAKREF(user) in S.supporters_challenger) ? "challenger" : null
-			var/mob_side = (WEAKREF(src) in S.supporters_astrata) ? "astrata" : (WEAKREF(src) in S.supporters_challenger) ? "challenger" : null
+			var/datum/tennite_schism/schism = GLOB.tennite_schisms[1]
+			var/user_side = (WEAKREF(user) in schism.supporters_astrata) ? "astrata" : (WEAKREF(user) in schism.supporters_challenger) ? "challenger" : null
+			var/mob_side = (WEAKREF(src) in schism.supporters_astrata) ? "astrata" : (WEAKREF(src) in schism.supporters_challenger) ? "challenger" : null
 
 			if(user_side && mob_side)
-				var/datum/patron/their_god = (mob_side == "astrata") ? S.astrata_god.resolve() : S.challenger_god.resolve()
+				var/datum/patron/their_god = (mob_side == "astrata") ? schism.astrata_god.resolve() : schism.challenger_god.resolve()
 				if(their_god)
 					. += (user_side == mob_side) ? span_notice("Fellow [their_god.name] supporter!") : span_userdanger("Vile [their_god.name] supporter!")
 
@@ -1173,16 +1174,18 @@
 			. += span_info(span_yellow("[m1] quite chubby."))
 
 		if(ishuman(user))
-			var/mob/living/carbon/human/H = user
-			if(H.marriedto == name)
+			var/mob/living/carbon/human/human_user = user
+			if(human_user.marriedto == name)
 				. += span_love("It's my spouse.")
-			if((H.patron.type == /datum/patron/inhumen/zizo) || (H.patron.type == /datum/patron/inhumen/baotha))
+			if((human_user.patron.type == /datum/patron/inhumen/zizo) || (human_user.patron.type == /datum/patron/inhumen/baotha))
 				if(src.purity == TRUE)
 					. += span_greentext("<b>[capitalize(m2)] lux is pure!</b>")
 				if(HAS_TRAIT(src, TRAIT_LUX_RIPPED))
 					. += span_danger("<b>[capitalize(m2)] lux is torn!</b>")
-				if(src.virginity == TRUE)
+				if(src.virginity == TRUE && human_user.patron.type == /datum/patron/inhumen/baotha)
 					. += span_aiprivradio("VIRGIN!")
+				if(human_user.patron.type == /datum/patron/inhumen/zizo && !is_zizo(src) && (istype(patron, /datum/patron/inhumen/zizo) || (client && (ROLE_ZIZOIDCULTIST in client.prefs.be_special))))
+					. += span_aiprivradio("They shall yield to conversion...")
 
 		var/gang_message = get_gang_text(user)
 		if (gang_message)

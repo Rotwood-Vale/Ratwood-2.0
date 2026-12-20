@@ -22,6 +22,7 @@
 	round_contrib_points = 3
 	social_rank = SOCIAL_RANK_ROYAL
 	cmode_music = 'sound/music/combat_noble.ogg'
+	quirk_restrictions = list(/datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE)
 	job_subclasses = list(
 		/datum/advclass/heir/daring,
@@ -33,7 +34,7 @@
 
 /datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/declarechampion
+	add_verb(H, /mob/living/carbon/human/proc/declarechampion)
 
 /datum/advclass/heir/daring
 	name = "Daring Twit"
@@ -72,7 +73,7 @@
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
 	if(should_wear_femme_clothes(H))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
-	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
+	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	pants = /obj/item/clothing/under/roguetown/tights
 	shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
 	belt = /obj/item/storage/belt/rogue/leather
@@ -389,7 +390,7 @@
 
 /mob/living/carbon/human/proc/declarechampion()
 	set name = "Declare Champion"
-	set category = "Noble"
+	set category = "RoleUnique.Noble"
 
 
 	if(stat)

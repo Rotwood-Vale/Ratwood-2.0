@@ -140,8 +140,10 @@
 	prob2defend -= (attacker.STASPD * 10)
 
 	if(attacking_item)
-		if(attacking_item.wbalance == WBALANCE_SWIFT && attacker.STASPD > STASPD) //nme weapon is quick, so they get a bonus based on spddiff
-			prob2defend = prob2defend - ( attacking_item.wbalance * ((attacker.STASPD - STASPD) * 10) )
+		if(attacking_item.wbalance == WBALANCE_SWIFT)
+			var/swift_stat = max(attacker.STASTR, attacker.STASPD)
+			if(swift_stat > STASPD)
+				prob2defend = prob2defend - ( attacking_item.wbalance * ((swift_stat - STASPD) * 10) )
 		if(attacking_item.wbalance == WBALANCE_HEAVY && STASPD > attacker.STASPD) //nme weapon is slow, so its easier to dodge if we're faster
 			prob2defend = prob2defend + ( attacking_item.wbalance * ((attacker.STASPD - STASPD) * 10) )
 		prob2defend = prob2defend - (attacker.get_skill_level(attacking_item.associated_skill) * 10)

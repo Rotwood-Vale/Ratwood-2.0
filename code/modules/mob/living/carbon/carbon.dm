@@ -9,6 +9,12 @@
 
 	create_reagents(1000)
 	update_body_parts() //to update the carbon's new bodyparts appearance
+	RegisterSignals(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_HUSK),
+		SIGNAL_REMOVETRAIT(TRAIT_HUSK),
+		SIGNAL_ADDTRAIT(TRAIT_ROTMAN),
+		SIGNAL_REMOVETRAIT(TRAIT_ROTMAN),
+	), PROC_REF(on_body_render_trait_changed))
 	GLOB.carbon_list += src
 	if(GLOB.blood_sight_viewers)
 		AddComponent(/datum/component/blood_glow)
@@ -24,6 +30,10 @@
 		SIGNAL_ADDTRAIT(TRAIT_GARGLE_SPEECH),
 		SIGNAL_REMOVETRAIT(TRAIT_GARGLE_SPEECH),
 	), PROC_REF(on_spell_availability_trait_changed))
+
+/mob/living/carbon/proc/on_body_render_trait_changed(datum/source)
+	SIGNAL_HANDLER
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /mob/living/carbon/proc/on_spell_availability_trait_changed(datum/source, trait)
 	SIGNAL_HANDLER
@@ -133,7 +143,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))
@@ -256,10 +266,9 @@
 								return
 						var/turf/start_T = get_turf(loc) //Get the start and target tile for the descriptors
 						var/turf/end_T = get_turf(target)
-						if(throwable_mob.cmode)
-							if(start_T.z != end_T.z && throwable_mob.mobility_flags & MOBILITY_STAND)
-								return
 						if(start_T && end_T)
+							if(throwable_mob.cmode && start_T.z != end_T.z && throwable_mob.mobility_flags & MOBILITY_STAND)
+								return
 							log_combat(src, throwable_mob, "thrown", addition="grab from tile in [AREACOORD(start_T)] towards tile at [AREACOORD(end_T)]")
 				else
 					thrown_thing = pulling
@@ -614,21 +623,16 @@
 			used = 1
 		return used
 
-/mob/living/Stat()
-	..()
-	if(statpanel("Stats"))
-		stat("STR: \Roman [STASTR]")
-		stat("PER: \Roman [STAPER]")
-		stat("INT: \Roman [STAINT]")
-		stat("CON: \Roman [STACON]")
-		stat("WIL: \Roman [STAWIL]")
-		stat("SPD: \Roman [STASPD]")
-		stat("FOR: \Roman [STALUC]")
-		stat("PATRON: [patron]")
-
-/mob/living/carbon/Stat()
-	..()
-	add_abilities_to_panel()
+/mob/living/get_stats_tab_items()
+	. = ..()
+	. += "STR: \Roman [STASTR]"
+	. += "PER: \Roman [STAPER]"
+	. += "INT: \Roman [STAINT]"
+	. += "CON: \Roman [STACON]"
+	. += "WIL: \Roman [STAWIL]"
+	. += "SPD: \Roman [STASPD]"
+	. += "FOR: \Roman [STALUC]"
+	. += "PATRON: [patron]"
 
 /mob/living/carbon/attack_ui(slot)
 	if(!has_hand_for_held_index(active_hand_index))
@@ -678,6 +682,8 @@
 // made gag requirement = to starving
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
+		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
 		return TRUE
 
 	mob_timers["puke"] = world.time
@@ -903,6 +909,13 @@
 	else
 		remove_client_colour(/datum/client_colour/nocshaded)
 		clear_fullscreen("inqvision")
+
+	if(HAS_TRAIT(src, TRAIT_GILDED_SIGHT))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_NOCSHADES)
+		see_in_dark = max(see_in_dark, 12)
+		add_client_colour(/datum/client_colour/gildsight)
+	else
+		remove_client_colour(/datum/client_colour/gildsight)
 
 	if(HAS_TRAIT(src, TRAIT_SANDSTORMED))
 		if(!HAS_TRAIT(src, TRAIT_SANDSTORM_GOGGLES))
@@ -1140,7 +1153,7 @@
 			death()
 			cure_blind(UNCONSCIOUS_BLIND)
 			return
-		if(((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || IsUnconscious() || IsSleeping() || getOxyLoss() > 75 || (HAS_TRAIT(src, TRAIT_DEATHCOMA)) || (health <= HEALTH_THRESHOLD_FULLCRIT && !HAS_TRAIT(src, TRAIT_NOHARDCRIT)))
+		if((!HAS_TRAIT(src, TRAIT_NOHARDCRIT) && (((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || getOxyLoss() > 75 || health <= HEALTH_THRESHOLD_FULLCRIT)) || IsUnconscious() || IsSleeping() || (HAS_TRAIT(src, TRAIT_DEATHCOMA)))
 			if(stat != UNCONSCIOUS) // Transition into hardcrit — announce once
 				if((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 					visible_message(span_danger("<b>[src] collapses, [src.p_their()] skin pale as parchment!</b>"), \
@@ -1232,8 +1245,8 @@
 		CR.amount = 0
 	if(admin_revive) //reset rot on admin revives
 		for(var/obj/item/bodypart/bodypart as anything in bodyparts)
-			bodypart.rotted = FALSE
-			bodypart.skeletonized = FALSE
+			bodypart.set_rotted(FALSE)
+			bodypart.set_skeletonized(FALSE)
 	if(admin_revive)
 		suiciding = FALSE
 		regenerate_limbs()

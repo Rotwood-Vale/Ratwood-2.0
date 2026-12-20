@@ -29,8 +29,9 @@
 		var/obj/item/rogueweapon/huntingknife/K = W
 		if(K.sheathe_icon)
 			for(var/obj/item/rogueweapon/scabbard/sheath/sheath in contents)
-				if(!sheath.sheathed) // if no weapon in there
-					if(sheath.eat_sword(user, K, TRUE))
+				var/datum/component/holster/hol_comp = sheath.hol_comp
+				if(hol_comp && !hol_comp.sheathed) // if no weapon in there
+					if(hol_comp.eat_sword(user, K))
 						user.visible_message(
 							span_notice("[user] slips [W] into [src]'s sheath."),
 							span_notice("I slip [W] into [src]'s sheath.")
@@ -133,7 +134,7 @@
 /obj/item/storage/belt/rogue/leather/battleskirt/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -270,6 +271,13 @@
 	desc = "A made to last leather bag from the Psydonian heart of Otava. It's Otava's finest."
 	icon_state = "osatchel"
 	item_state = "osatchel"
+
+/obj/item/storage/backpack/rogue/satchel/otavan/short
+	name = "otavan short satchel"
+	desc = "A sleek, stylish, and surprisingly sturdy satchel that hails straight from the Sovereignty of Otava. This one is made to clip to a belt or to a pair of pants, freeing the shoulders from any weight."
+	icon_state = "osatchelshort"
+	item_state = "osatchelshort"
+	slot_flags = ITEM_SLOT_BACK|ITEM_SLOT_HIP
 
 /obj/item/storage/backpack/rogue/satchel/mule/PopulateContents()
 	for(var/i in 1 to 3)
@@ -658,7 +666,7 @@
 /obj/item/storage/belt/rogue/leather/battleskirt/loincloth/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

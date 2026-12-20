@@ -3,7 +3,7 @@
 	name = "Monk"
 	tutorial = "You are a wandering acolyte, versed in both miracles and martial arts. You forego the hauberk that paladins wear in favor of humbling your foes through bloodless strikes. Your satchel hangs heavy, too, with ample provisions for the pilgrimage you're upon."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = RACES_ALL_KINDS
+	allowed_races = ALL_BUT_BLOODLESS
 	vampcompat = FALSE
 	outfit = /datum/outfit/job/roguetown/adventurer/cleric
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT)
@@ -196,6 +196,7 @@
 	Where others of the clergy may have spent their free time studying scriptures, you devoted yourself towards fighting Psydonia's evils \
 	- a longsword in one hand, and a clenched psycross in the other."
 	outfit = /datum/outfit/job/roguetown/adventurer/paladin
+	allowed_races = RACES_ALL_KINDS
 	traits_applied = list(TRAIT_MEDIUMARMOR)
 	subclass_stats = list(
 		STATKEY_STR = 2,
@@ -277,7 +278,7 @@
 			wrists = /obj/item/clothing/neck/roguetown/psicross/astrata
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
 			cloak = /obj/item/clothing/cloak/templar/astrata
-			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor // Added for Sublass Prewiew.
+			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric // Added for Sublass Prewiew.
 			if(H.mind)
 				var/helmets = list("Barbute", "Visored Barbute","Buckethelm")
 				var/helmet_choice = input(H, "Choose your HELMET.", "WALK IN HER LIGHT.") as anything in helmets
@@ -285,7 +286,7 @@
 					if("Barbute")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm
 					if("Visored Barbute")
-						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor
+						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric
 					if("Buckethelm")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratan
 		if(/datum/patron/divine/noc)
@@ -440,6 +441,7 @@
 	name = "Cantor"
 	tutorial = "You were a bard once - but you've found a new calling. Your eyes have been opened to the divine, now you wander from city to city singing songs and telling tales of your patron's greatness."
 	outfit = /datum/outfit/job/roguetown/adventurer/cantor
+	allowed_races = RACES_ALL_KINDS
 	traits_applied = list(TRAIT_DODGEEXPERT, TRAIT_EMPATH)
 	subclass_stats = list(
 		STATKEY_STR = 1,
@@ -592,6 +594,7 @@
 	name = "Missionary"
 	tutorial = "You are a devout worshipper of the divine with a strong connection to your patron god. You've spent years studying scriptures and serving your deity - now you wander into foreign lands, spreading the word of your faith. Preachers focus on homesteading while Shepards preach through example and protecting their would-be flock."
 	outfit = /datum/outfit/job/roguetown/adventurer/missionary
+	allowed_races = RACES_ALL_KINDS
 	traits_applied = list(TRAIT_EMPATH)
 	subclass_stats = list(
 		STATKEY_INT = 2,
@@ -671,6 +674,7 @@
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg' // see: druid.dm
 			head = /obj/item/clothing/head/roguetown/dendormask
 			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/dendor
+			H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank(/datum/skill/labor/farming, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/hunting, SKILL_LEVEL_NOVICE, TRUE)
 			ADD_TRAIT(H, TRAIT_EXPERT_HUNTER, TRAIT_GENERIC)
@@ -719,6 +723,8 @@
 		
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, devotion_limit = CLERIC_REQ_3)//Only T4 NOT to start maxed, with a devotion cap.
+	if(istype(H.patron, /datum/patron/inhumen/matthios))
+		H.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/wingsoffreedom) // WE DO NOT WANT ADVENTURERS TURNING INTO DRAGONS DO WE?
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
 	if(H.mind)
 		var/weapons = list("Path of the Preacher", "Path of the Shepard")
@@ -745,7 +751,7 @@
 	name = "Stigmata"
 	tutorial = "PSYDON weeps. You are a devout cleric of the Allfather whom takes the suffering of others upon themselves. You have eschewn violence. You will suffer. You will endure."
 	outfit = /datum/outfit/job/roguetown/adventurer/stigmata
-	allowed_races = RACES_NO_CONSTRUCT
+	allowed_races = ALL_BUT_BLOODLESS //Ooze exploit
 
 	traits_applied = list(
 		TRAIT_PACIFISM,

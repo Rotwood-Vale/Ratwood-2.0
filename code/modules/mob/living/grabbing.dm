@@ -144,6 +144,8 @@
 		grabbee = null
 	for(var/datum/D in dependents)
 		D.grabdropped(src)
+	grabbed = null
+	limb_grabbed = null
 	return ..()
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
@@ -467,7 +469,7 @@
 		if(do_after(user, 60, target = src))
 			C.visible_message(span_notice("[user] twists [limb_grabbed] of [C], popping it out of the socket!"), span_notice("I pop [limb_grabbed] from [src]."))
 			limb_grabbed.drop_limb()
-			return
+		return
 	playsound(C.loc, "genblunt", 100, FALSE, -1)
 	C.next_attack_msg.Cut()
 	if(isdoll(C))

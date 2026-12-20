@@ -1,6 +1,6 @@
 /client/proc/list_severed_heads()
 	set name = "List Severed Heads"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set desc = "Show every loose severed player head, who is inside it and where it is."
 	if(!check_rights(R_ADMIN))
 		return

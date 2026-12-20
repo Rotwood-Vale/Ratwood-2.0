@@ -191,6 +191,11 @@
 				// Reset our sprint counter if we change direction
 				L.sprinted_tiles = 0
 
+	var/glide_delay = add_delay
+	if(NSCOMPONENT(direct) && EWCOMPONENT(direct))
+		glide_delay *= 2
+	mob.set_glide_size(DELAY_TO_GLIDE_SIZE(glide_delay))
+
 	. = ..()
 
 	if((direct & (direct - 1)) && mob.loc == new_loc) //moved diagonally successfully
@@ -875,9 +880,17 @@
 	else
 		fixedeye = 1
 		nodirchange = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-		eyet.update_icon(src)
+	update_eye_intent_hud()
 	playsound_local(src, 'sound/misc/click.ogg', 100)
+
+/mob/proc/update_eye_intent_hud()
+	hud_used?.eye_intent?.update_icon()
+
+/mob/proc/set_tempfixeye(value)
+	if(tempfixeye == value)
+		return
+	tempfixeye = value
+	update_eye_intent_hud()
 ///Moves a mob upwards in z level
 
 /mob/proc/ghost_up()

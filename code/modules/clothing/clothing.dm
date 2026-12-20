@@ -61,6 +61,10 @@
 	var/is_cult = FALSE
 	var/material_category = ARMOR_MAT_LEATHER
 
+	///Adjust states after the default look, in click order: one /datum/clothing_adjust_state type or a list. Setting it adds the adjustable_clothing component.
+	var/adjust_states
+	///Sound played when adjusting, unless the state has its own.
+	var/adjust_sound
 	var/snouting = FALSE //do we have the snout-snug sprite toggled?
 	var/adjusted_inv_mask = NONE
 	var/adjusted_inv_value = NONE
@@ -139,6 +143,15 @@
 ///Runs after the swap, before the wearer is redrawn, so coverage changes land in the same refresh.
 /obj/item/clothing/proc/on_snout_toggled()
 	return
+
+///Called after the item enters an adjust state, with that state's type. Override for side effects.
+/obj/item/clothing/proc/on_adjusted(state_type)
+	return
+
+///Whether the item is out of its default look.
+/obj/item/clothing/proc/is_adjusted()
+	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
+	return adjust && adjust.stage != 1
 
 /obj/item/clothing/proc/is_snoutable()
 	var/base = snout_base_state()
@@ -241,7 +254,7 @@
 	flags_inv &= ~HIDECROTCH
 	hem_coverage_restore = body_parts_covered_dynamic & GROIN
 	body_parts_covered_dynamic &= ~GROIN
-	RegisterSignal(user, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
+	RegisterSignal(user, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
 	update_icon()
 	refresh_hem_visuals(user)
 	return TRUE
@@ -255,7 +268,7 @@
 	wearer.update_inv_pants_real()
 	wearer.update_inv_cloak_real()
 	wearer.update_inv_belt()
-	wearer.update_body_parts(TRUE)
+	wearer.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /obj/item/clothing/proc/lower_hem()
 	if(!hiked)
@@ -274,7 +287,7 @@
 		hem_coverage_restore = null
 	if(hem_holder)
 		if(!QDELETED(hem_holder))
-			UnregisterSignal(hem_holder, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
+			UnregisterSignal(hem_holder, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
 		hem_holder = null
 	var/list/grips = hem_grips
 	hem_grips = null
@@ -440,6 +453,8 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(adjust_states)
+		AddComponent(/datum/component/adjustable_clothing)
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()
@@ -718,8 +733,7 @@ BLIND     // can't see anything
 		to_chat(usr, span_notice("I adjust the suit back to normal."))
 	if(ishuman(usr))
 		var/mob/living/carbon/human/H = usr
-		H.update_inv_w_uniform()
-		H.update_body()
+		H.update_inv_pants()
 
 /obj/item/clothing/under/proc/toggle_jumpsuit_adjust()
 	if(adjusted == DIGITIGRADE_STYLE)

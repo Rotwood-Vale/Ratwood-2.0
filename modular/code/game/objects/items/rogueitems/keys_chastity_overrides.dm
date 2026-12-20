@@ -55,7 +55,7 @@
 	return TRUE
 
 /obj/item/lockpick/proc/chastity_attack(mob/M, mob/user, def_zone)
-	if(!ishuman(M))
+	if(user.used_intent?.type != /datum/intent/use || !ishuman(M))
 		return null
 	if(!ishuman(user))
 		to_chat(user, span_warning("I can't get enough control to pick this lock."))

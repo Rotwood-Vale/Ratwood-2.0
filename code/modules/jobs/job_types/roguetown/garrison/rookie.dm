@@ -77,7 +77,7 @@
 
 /datum/outfit/job/roguetown/rookie/footman/pre_equip(mob/living/carbon/human/H)
 	. = ..()
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
 	pants = /obj/item/clothing/under/roguetown/chainlegs/iron
@@ -150,7 +150,7 @@
 
 /datum/outfit/job/roguetown/rookie/skirmisher/pre_equip(mob/living/carbon/human/H)
 	. = ..()
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
 	backr = /obj/item/storage/backpack/rogue/satchel

@@ -16,3 +16,8 @@
 #define SKIN_MACROSET_CLASSIC_HOTKEYS "oldhotkeys"
 /// Macroset name of classic input mode
 #define SKIN_MACROSET_CLASSIC_INPUT "oldinput"
+
+#define SKIN_MAPWINDOW_MAP "mapwindow.map"
+
+///if the running average click latency is above this amount then clicks will never queue and will execute immediately
+#define MAXIMUM_CLICK_LATENCY 0.5

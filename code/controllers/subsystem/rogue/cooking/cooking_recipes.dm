@@ -1,12 +1,14 @@
 /datum/food_recipe
 	abstract_type = /datum/food_recipe
 	var/name = "Generic Recipe"
-	/// What item is used to start a recipe, e.g a piece of raw steak
+	/// What item is used to start a recipe, e.g a piece of raw steak. Can be a list if several items work
 	var/base_item = null
-	/// Ingredients in order of completion
+	/// Ingredients in order of completion. A nested list means any one of its items works. Give reagents an amount, and tools COOKSTEP_TOOL
 	var/list/ingredients = list()
 	/// Resulting item
 	var/result_type = null
+	/// How many of the resulting item are made. Only used when needs_cooking is FALSE
+	var/result_amount = 1
 	/// Whether or not this needs to be cooked
 	var/needs_cooking = FALSE
 	/// How long it takes to add items
@@ -18,29 +20,59 @@
 	/// Encyclopedia sidebar bucket. One of the FOOD_CAT_* defines.
 	var/book_category = FOOD_CAT_COMBINATION
 
+/// Returns how closely an item fits the given step, or 0 if it does not fit. Higher means a closer type.
+/datum/food_recipe/proc/step_match(step, obj/item/ingredient)
+	if(step > length(ingredients))
+		return 0
+	var/requirement = ingredients[step]
+	if(ispath(requirement, /datum/reagent))
+		return ingredient.reagents?.has_reagent(requirement, ingredients[requirement]) ? 1 : 0
+	var/best_score = 0
+	for(var/option in (islist(requirement) ? requirement : list(requirement)))
+		if(istype(ingredient, option))
+			best_score = max(best_score, length("[option]"))
+	return best_score
+
+/// Returns TRUE if the given step uses a tool, which is not used up.
+/datum/food_recipe/proc/step_is_tool(step)
+	var/requirement = ingredients[step]
+	return ispath(requirement, /obj/item) && ingredients[requirement] == COOKSTEP_TOOL
+
+/// Returns a readable name for what the given step needs.
+/datum/food_recipe/proc/step_label(step)
+	var/requirement = ingredients[step]
+	if(ispath(requirement, /datum/reagent))
+		var/datum/reagent/needed_reagent = requirement
+		var/amount = ingredients[requirement]
+		return "[amount] [UNIT_FORM_STRING(amount)] of [initial(needed_reagent.name)]"
+	var/list/option_names = list()
+	for(var/atom/option as anything in (islist(requirement) ? requirement : list(requirement)))
+		option_names |= initial(option.name)
+	return english_list(option_names, and_text = " or ")
+
 /datum/food_recipe/proc/generate_html(mob/user)
 	var/html = "<h2>[name]</h2>"
 
-	var/atom/base = base_item
-	if(base)
-		html += "<p><b>Start with:</b> [icon2html(new base, user)] [initial(base.name)]</p>"
+	if(base_item)
+		var/list/base_labels = list()
+		for(var/atom/base as anything in (islist(base_item) ? base_item : list(base_item)))
+			base_labels += "[icon2html(new base, user)] [initial(base.name)]"
+		html += "<p><b>Start with:</b> [base_labels.Join(" or ")]</p>"
 
 	if(length(ingredients))
 		html += "<h3>Then add, in order:</h3><ul>"
-		for(var/i in 1 to length(ingredients))
-			var/entry = ingredients[i]
-			if(ispath(entry, /datum/reagent))
-				var/amt = ingredients[entry]
-				var/datum/reagent/R = entry
-				html += "<li>[amt] [UNIT_FORM_STRING(amt)] of [initial(R.name)]</li>"
-			else
-				var/atom/A = entry
-				html += "<li>[icon2html(new A, user)] [initial(A.name)]</li>"
+		for(var/step in 1 to length(ingredients))
+			var/requirement = ingredients[step]
+			if(ispath(requirement, /datum/reagent))
+				html += "<li>[step_label(step)]</li>"
+				continue
+			var/atom/shown_item = islist(requirement) ? requirement[1] : requirement
+			html += "<li>[icon2html(new shown_item, user)] [step_label(step)][step_is_tool(step) ? " (not used up)" : ""]</li>"
 		html += "</ul>"
 
 	var/atom/result = result_type
 	if(result)
-		html += "<p><b>Produces:</b> [icon2html(new result, user)] [initial(result.name)]</p>"
+		html += "<p><b>Produces:</b> [icon2html(new result, user)] [result_amount > 1 ? "[result_amount] x " : ""][initial(result.name)]</p>"
 		var/result_details = describe_food_result(result)
 		if(result_details)
 			html += result_details
@@ -54,8 +86,8 @@
 		var/list/follow_ups = SScooking.recipe_index[result_type]
 		if(length(follow_ups))
 			html += "<h3>Can be further prepared into:</h3><ul>"
-			for(var/datum/food_recipe/F in follow_ups)
-				html += "<li>[F.name]</li>"
+			for(var/datum/food_recipe/follow_up in follow_ups)
+				html += "<li>[follow_up.name]</li>"
 			html += "</ul>"
 
 	return html

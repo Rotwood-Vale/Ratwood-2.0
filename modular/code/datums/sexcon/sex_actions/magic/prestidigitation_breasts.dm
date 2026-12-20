@@ -6,6 +6,8 @@
 	target_sex_part = SEX_PART_BREASTS
 
 /datum/sex_action/magic/masturbate_other_breasts_prestidigitation/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!user_knows_required_spell(user))
+		return FALSE
 	if(!check_location_accessible(user, target, BODY_ZONE_CHEST, TRUE))
 		return FALSE
 	return TRUE
