@@ -117,13 +117,13 @@
 		STATKEY_LCK = 2,
 	)
 	pure_heart = TRUE
-	// One major, but only from the support schools or Fulgurmancy.
+	// One major, but only from the support schools.
 	subclass_mage_aspects = list(
 		"mastery" = FALSE,
 		"major" = 1,
 		"minor" = 2,
 		"utilities" = 4,
-		"allowed_majors" = list(/datum/magic_aspect/battlewardry, /datum/magic_aspect/augmentation, /datum/magic_aspect/fulgurmancy),
+		"allowed_majors" = list(/datum/magic_aspect/battlewardry, /datum/magic_aspect/augmentation),
 	)
 	subclass_skills = list(
 		/datum/skill/combat/staves = SKILL_LEVEL_APPRENTICE,
