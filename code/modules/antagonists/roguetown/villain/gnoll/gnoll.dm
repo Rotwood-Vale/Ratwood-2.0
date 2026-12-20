@@ -237,7 +237,7 @@
 	item_d_type = "slash"
 	swingdelay = 1 SECONDS
 	clickcd = CLICK_CD_CHARGED
-	parriable_intent = FALSE
+	parriable_intent = TRUE
 	swingdelay_type = SWINGDELAY_CANCEL
 
 /datum/intent/mace/strike/gnoll
