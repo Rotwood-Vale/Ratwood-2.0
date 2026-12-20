@@ -713,7 +713,7 @@
 				ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
 				H.change_stat(STATKEY_INT, 1)//true unarmed gets no stat malus
 				H.change_stat(STATKEY_PER, 1)
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 5, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
 				switch(style_choice)
 					if("Atgervi Shaman")
 						gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi

@@ -87,6 +87,7 @@
 						beltr = /obj/item/rogueweapon/katar/punchdagger
 					if("FISTS ONLY, NO WEAPONS EVER")
 						ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
+						H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 						H.change_stat(STATKEY_INT, 2)//no stat malus for pure unarmed
 						H.change_stat(STATKEY_WIL, 2)//nice little bonus for our fist only chuds
 						H.change_stat(STATKEY_SPD, -1) //We are not COMPLETELY breaking the 9 weighted rule for "pure fists".
