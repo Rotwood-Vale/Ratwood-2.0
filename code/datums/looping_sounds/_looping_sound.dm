@@ -209,7 +209,7 @@
 		var/mob/mob_parent = parent
 		var/datum/preferences/listener_prefs = mob_parent.client?.prefs
 		// Match the sliders and volume cap used by the initial playsound_local() send
-		var/sent_volume = min(listener_prefs ? listener_prefs.at_overall(new_volume * listener_prefs.mastervol * 0.01) : new_volume, 100)
+		var/sent_volume = min(listener_prefs ? listener_prefs.slider_volume(/datum/preference/numeric/volume/effects) * new_volume * 0.01 : new_volume, 100)
 		direct_sound.volume = sent_volume
 		direct_sound.status |= SOUND_UPDATE
 		if(sent_volume)

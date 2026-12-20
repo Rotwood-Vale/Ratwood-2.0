@@ -302,7 +302,7 @@ GLOBAL_VAR_INIT(ccg_music_channel, null)
 
 /proc/ccg_soundtrack_volume(mob/user)
 	if(user?.client?.prefs)
-		return user.client.prefs.musicvol
+		return user.client.prefs.read_preference(/datum/preference/numeric/volume/music)
 	return CCG_SOUNDTRACK_VOLUME
 
 /proc/ccg_combat_soundtrack_file(mob/user)

@@ -680,6 +680,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	SSmouse_entered.hovers -= src
 	QDEL_NULL(droning_sound)
 	if(prefs)
+		prefs.flush_preferences()
 		prefs.cached_savefile = null
 	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null

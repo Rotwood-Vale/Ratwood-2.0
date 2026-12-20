@@ -519,7 +519,7 @@
 		"image_tilt" = !!viewer_prefs?.gallery_image_tilt,
 		"candle_flicker" = !!viewer_prefs?.gallery_candle_flicker,
 		"easter_eggs" = !!viewer_prefs?.gallery_easter_eggs,
-		"sound_volume" = viewer_prefs ? viewer_prefs.at_overall(viewer_prefs.mastervol) : 100,
+		"sound_volume" = viewer_prefs ? viewer_prefs.slider_volume(/datum/preference/numeric/volume/effects) : 100,
 	)
 
 /proc/gallery_image_extensions(image)

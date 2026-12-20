@@ -233,6 +233,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	return cached_savefile
 
 /datum/preferences/proc/load_preferences()
+	flush_preferences()
 	if(!path)
 		return FALSE
 	if(!fexists(path))
@@ -269,17 +270,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	buttons_locked = S["buttons_locked"]
 	windowflashing = S["windowflash"]
 	triumphs = S["triumphs"]
-	musicvol = S["musicvol"]
-	adminmusicvol = S["adminmusicvol"]
-	streamedmusicvol = S["streamedmusicvol"]
-	combatmusicvol = S["combatmusicvol"]
-	lobbymusicvol = S["lobbymusicvol"]
-	ambiencevol = S["ambiencevol"]
-	pointambiencevol = S["pointambiencevol"]
-	pointambience_independent = S["pointambience_independent"]
-	point_ambience_toggles = S["point_ambience_toggles"]
-	overallvol = S["overallvol"]
-	instrumentvol = S["instrumentvol"]
+	load_preference_entries(S, PREFERENCE_PLAYER)
 	anonymize = S["anonymize"]
 	ghost_protection = S["ghost_protection"]
 	masked_examine = S["masked_examine"]
@@ -321,7 +312,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	manticore_tail_messages = S["manticore_tail_messages"]
 	shake = S["shake"]
 	no_redflash = S["no_redflash"]
-	mastervol = S["mastervol"]
 	lastclass = S["lastclass"]
 	runmode = S["runmode"]
 	compliance_notifs = S["compliance_notifs"]
@@ -412,24 +402,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
-	musicvol = sanitize_integer(musicvol, 0, 100, initial(musicvol))
-	// Initialize the new admin slider from the saved shared music level to preserve the listener's
-	// volume
-	if(!isnum(adminmusicvol))
-		adminmusicvol = musicvol
-	adminmusicvol = sanitize_integer(adminmusicvol, 0, 100, initial(adminmusicvol))
-	streamedmusicvol = sanitize_integer(streamedmusicvol, 0, 100, initial(streamedmusicvol))
-	if(!isnum(combatmusicvol))
-		combatmusicvol = musicvol
-	combatmusicvol = sanitize_integer(combatmusicvol, 0, 100, initial(combatmusicvol))
-	lobbymusicvol = sanitize_integer(lobbymusicvol, 0, 100, initial(lobbymusicvol))
-	ambiencevol = sanitize_integer(ambiencevol, 0, 100, initial(ambiencevol))
-	pointambiencevol = sanitize_integer(pointambiencevol, 0, 100, initial(pointambiencevol))
-	pointambience_independent = sanitize_integer(pointambience_independent, 0, 1, initial(pointambience_independent))
-	point_ambience_toggles = sanitize_integer(point_ambience_toggles, 0, SOUND_DISABLE_POINT_AMBIENCE | SOUND_DISABLE_TORCH_AMBIENCE, initial(point_ambience_toggles))
-	overallvol = sanitize_integer(overallvol, 0, 100, initial(overallvol))
-	instrumentvol = sanitize_integer(instrumentvol, 0, 100, initial(instrumentvol))
-	mastervol = sanitize_integer(mastervol, 0, 100, initial(mastervol))
 	hide_unavailable_emotes = sanitize_integer(hide_unavailable_emotes, 0, 1, initial(hide_unavailable_emotes))
 	full_examine = sanitize_integer(full_examine, 0, 1, initial(full_examine))
 
@@ -472,6 +444,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	DIRECT_OUTPUT(src, ftp(exportable_file, file_name))
 
 /datum/preferences/proc/save_preferences()
+	pending_saves -= PREFERENCE_PLAYER
 	if(!path)
 		return FALSE
 	var/datum/json_savefile/savefile = get_savefile()
@@ -486,17 +459,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//general preferences
 	S["asaycolor"] = asaycolor
 	S["triumphs"] = triumphs
-	S["musicvol"] = musicvol
-	S["adminmusicvol"] = adminmusicvol
-	S["streamedmusicvol"] = streamedmusicvol
-	S["combatmusicvol"] = combatmusicvol
-	S["lobbymusicvol"] = lobbymusicvol
-	S["ambiencevol"] = ambiencevol
-	S["pointambiencevol"] = pointambiencevol
-	S["pointambience_independent"] = pointambience_independent
-	S["point_ambience_toggles"] = point_ambience_toggles
-	S["overallvol"] = overallvol
-	S["instrumentvol"] = instrumentvol
 	S["anonymize"] = anonymize
 	S["masked_examine"] = masked_examine
 	S["full_examine"] = full_examine
@@ -537,7 +499,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["shake"] = shake
 	S["no_redflash"] = no_redflash
 	S["lastclass"] = lastclass
-	S["mastervol"] = mastervol
 	S["ooccolor"] = ooccolor
 	S["lastchangelog"] = lastchangelog
 	S["UI_style"] = UI_style
@@ -589,6 +550,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["patreon_say_color_enabled"] = patreon_say_color_enabled
 	S["compliance_notifs"] = compliance_notifs
 	S["skillcap_notifs"] = skillcap_notifs
+	save_preference_entries(S, PREFERENCE_PLAYER)
 
 	savefile.set_root(S)
 	return savefile.save()
@@ -944,6 +906,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 /datum/preferences/proc/load_character(slot)
+	flush_preferences()
 	begin_gallery_load()
 	if(!path)
 		return FALSE
@@ -964,6 +927,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
 		return FALSE
+	load_preference_entries(S, PREFERENCE_CHARACTER)
 
 	//Species
 	_load_species(S)
@@ -1226,6 +1190,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	return savefile.save()
 
 /datum/preferences/proc/save_character()
+	pending_saves -= PREFERENCE_CHARACTER
 	if(!path)
 		return FALSE
 	var/datum/json_savefile/savefile = get_savefile()
@@ -1236,6 +1201,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/list/S = savefile.get_character(slot)
 
 	S["version"] = SAVEFILE_VERSION_MAX	//load_character will sanitize any bad data, so assume up-to-date.
+	save_preference_entries(S, PREFERENCE_CHARACTER)
 
 	//Character
 	S["real_name"] = real_name

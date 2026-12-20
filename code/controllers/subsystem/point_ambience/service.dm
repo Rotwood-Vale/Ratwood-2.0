@@ -50,7 +50,7 @@
 	var/ambience_volume = null
 	if(listener_turf)
 		var/datum/preferences/prefs = listener_client.prefs
-		ambience_volume = prefs ? POINT_AMBIENCE_VOLUME(prefs) : null
+		ambience_volume = prefs ? prefs.point_ambience_volume() : null
 		if(POINT_AMBIENCE_STANDING_UNCHANGED(listener_state, listener_turf, ambience_volume))
 			reuse_cached_sources = TRUE
 			listener_state.cache_version = static_version

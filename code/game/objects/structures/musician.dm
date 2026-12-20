@@ -80,7 +80,7 @@
 			continue
 		// max_distance applies attenuation across the same range used to gather listeners
 		var/datum/preferences/prefs = M.client.prefs
-		M.playsound_local(source, null, 100, S = music_played, max_distance = 15, volume_pref = prefs ? prefs.at_overall(prefs.instrumentvol) : null)
+		M.playsound_local(source, null, 100, S = music_played, max_distance = 15, volume_pref = prefs ? prefs.slider_volume(/datum/preference/numeric/volume/instruments) : null)
 
 /datum/song/proc/updateDialog(mob/user)
 	instrumentObj.updateDialog()		// assumes it's an object in world, override if otherwise

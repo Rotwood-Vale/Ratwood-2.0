@@ -1,0 +1,48 @@
+# Preference entries
+
+Each setting stored in `preferences.json` that has been moved off the hand-written load and save code is a `/datum/preference`. The design follows tgstation's `code/modules/client/preferences/_preference.dm`, with fewer hooks.
+
+## Reading and writing
+
+```dm
+var/volume = prefs.read_preference(/datum/preference/numeric/volume/music)
+prefs.write_preference(/datum/preference/numeric/volume/music, 40)
+```
+
+- `read_preference()` returns the live value from `prefs.value_cache`. It never reads the file.
+- `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value, calls `apply_to_client()` and queues a save.
+- `flush_preferences()` writes queued changes: one minute after the last change, before any `load_preferences()` or `load_character()` (so a slot switch never saves into the wrong slot), on logout, and for every player on world reboot and shutdown. A server crash loses up to a minute of changes. Any direct `save_preferences()` or `save_character()` call also clears its queue.
+- Never keep a copy of a value in another var. The cache is the only live copy.
+
+## Load and save
+
+`load_preferences()` and `load_character()` call `load_preference_entries()`. It reads every entry of that savefile identifier from the save data in `priority` order. A missing value gets `create_default_value()`. A stored value that fails `is_valid()` is logged to the game log and replaced by the default. `save_preferences()` and `save_character()` call `save_preference_entries()`, which writes every entry back under its `savefile_key`.
+
+Values are stored through the codec in `preferences_json.dm`, so typepaths stay typepaths.
+
+## Adding a setting
+
+```dm
+/// What it does, in one line
+/datum/preference/numeric/volume/example
+	savefile_key = "examplevol"
+
+/datum/preference/numeric/volume/example/apply_to_client(client/client, value)
+	client.mob?.update_music_volume(CHANNEL_EXAMPLE, client.prefs.slider_volume(type))
+```
+
+- `savefile_key` is the key in the file. Changing it loses every stored value unless a migration moves them.
+- `savefile_identifier` is `PREFERENCE_PLAYER` (file root, the default) or `PREFERENCE_CHARACTER` (current slot).
+- `default_value`, or override `create_default_value(prefs)` when the default depends on something. A default may read other entries only if they have a lower `priority`, because those load first. No default may read itself or depend on an entry that depends on it.
+- `apply_to_client(client, value)` runs only when the value changes through `write_preference()`, not on load.
+- The unit test in `unit_tests/preferences_datums.dm` checks that every key is unique and every default is valid.
+
+## Types
+
+| Type | Value | Notes |
+|---|---|---|
+| `toggle` | TRUE or FALSE | |
+| `numeric` | number in `minimum` to `maximum`, rounded to `step` | Out of range is invalid and falls back to the default; it is not clamped. |
+| `bitflags` | number made of the bits in `flags` | `flags` maps each flag's UI name to its bit. Any other bit makes the value invalid. |
+
+Choice, colour and text types arrive with the first group that uses them, because the stored formats differ between keys (3 or 6 digit colours, with or without `#`).

@@ -359,7 +359,7 @@
 		listener_sound.offset = offset
 
 	var/datum/preferences/prefs = listener_mob.client?.prefs
-	var/volume_pref = (respect_instrument_pref && prefs) ? prefs.at_overall(prefs.instrumentvol) : null
+	var/volume_pref = (respect_instrument_pref && prefs) ? prefs.slider_volume(/datum/preference/numeric/volume/instruments) : null
 	// Apply spatial settings and preferences to updates as well as initial sends
 	var/sent = listener_mob.playsound_local(get_turf(source), vol = effective_volume, falloff_exponent = falloff_exponent, channel = sound_channel, S = listener_sound, max_distance = range, falloff_distance = falloff_distance, use_reverb = TRUE, muffled = muffled, volume_pref = volume_pref)
 	listener_sound.offset = null

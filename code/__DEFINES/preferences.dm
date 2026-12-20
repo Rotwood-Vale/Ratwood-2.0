@@ -3,6 +3,11 @@
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
 
+/// A /datum/preference stored at the root of preferences.json, shared by every character
+#define PREFERENCE_PLAYER "player"
+/// A /datum/preference stored in the current character slot
+#define PREFERENCE_CHARACTER "character"
+
 
 //Preference toggles
 #define SOUND_ADMINHELP			(1<<0)
