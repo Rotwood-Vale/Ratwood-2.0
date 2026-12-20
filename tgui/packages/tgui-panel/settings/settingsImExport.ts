@@ -1,11 +1,10 @@
-import { useDispatch } from 'tgui/backend';
-
 import type { Page } from '../chat/types';
 import { importSettings } from './actions';
 
+/** Saves the settings and chat tabs to a file the player picks */
 export function exportChatSettings(
   settings: Record<string, any>,
-  pages: Record<string, Page>[],
+  pages: Record<string, Page>,
 ) {
   const opts: SaveFilePickerOptions = {
     id: `ss13-chatprefs-${Date.now()}`,
@@ -18,9 +17,7 @@ export function exportChatSettings(
     ],
   };
 
-  const pagesEntry = { chatPages: pages };
-
-  const exportObject = Object.assign(settings, pagesEntry);
+  const exportObject = { ...settings, chatPages: pages };
 
   window
     .showSaveFilePicker(opts)
@@ -38,8 +35,8 @@ export function exportChatSettings(
     });
 }
 
+/** Applies a settings file made by exportChatSettings() */
 export function importChatSettings(settings: string | string[]) {
-  const dispatch = useDispatch();
   if (Array.isArray(settings)) {
     return;
   }
@@ -50,5 +47,5 @@ export function importChatSettings(settings: string | string[]) {
   const pageRecord = ourImport.chatPages;
   delete ourImport.chatPages;
 
-  dispatch(importSettings(ourImport, pageRecord));
+  importSettings(ourImport, pageRecord);
 }
