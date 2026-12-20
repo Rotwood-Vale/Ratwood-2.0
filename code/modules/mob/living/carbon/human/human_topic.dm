@@ -52,7 +52,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		var/obj/item/embedded_item = locate(href_list["embedded_object"]) in limb.embedded_objects
 		if(!embedded_item) //no item, no limb, or item is not in limb or in the person anymore
 			return
-		var/time_taken = embedded_item.embedding.embedded_unsafe_removal_time*embedded_item.w_class
+		var/time_taken = embedded_item.get_embed_removal_time(usr, src)
 		if(usr == src)
 			usr.visible_message("<span class='warning'>[usr] attempts to remove [embedded_item] from [usr.p_their()] [limb.name].</span>","<span class='warning'>I attempt to remove [embedded_item] from my [limb.name]...</span>")
 		else

@@ -298,20 +298,17 @@
 	new /obj/item/roguebin(src)
 	new /obj/item/reagent_containers/glass/bucket(src)
 
-/datum/roguestock/import/houndstonegem
-	name = "Houndstone Gem Crate"
-	desc = "Gems needed for Houndstones."
-	item_type = /obj/structure/closet/crate/chest/steward/houndstonegem
-	export_price = 100
-	importexport_amt = 1
+/datum/crown_import/houndstones
+	name = "Houndstone Crate"
+	desc = "Three houndstones"
+	item_type = /obj/structure/closet/crate/chest/steward/houndstones
+	base_cost = 200
+	import_amt = 1
 
-/obj/structure/closet/crate/chest/steward/houndstonegem/Initialize(mapload)
+/obj/structure/closet/crate/chest/steward/houndstones/Initialize(mapload)
 	. = ..()
-	new /obj/item/roguegem/houndgem(src)
-	new /obj/item/roguegem/houndgem(src)
-	new /obj/item/roguegem/houndgem(src)
-	new /obj/item/roguegem/houndgem(src)
-	new /obj/item/roguegem/houndgem(src)
+	for(var/i = 1 to 3)
+		new /obj/item/scomstone/bad/garrison(src)
 
 /datum/crown_import/craftsman
 	name = "Craftsman Crate"
