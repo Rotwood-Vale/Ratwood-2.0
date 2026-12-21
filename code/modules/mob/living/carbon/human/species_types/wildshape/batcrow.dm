@@ -146,6 +146,7 @@
 	skin_armor = new /obj/item/clothing/suit/roguetown/armor/skin_armor/cat_skin
 	wildshape_icon = 'icons/roguetown/mob/monster/crow.dmi'
 	wildshape_icon_state = "crow_flying"
+	flying = TRUE
 
 /mob/living/carbon/human/species/wildshape/crow/gain_inherent_skills()
 	. = ..()
