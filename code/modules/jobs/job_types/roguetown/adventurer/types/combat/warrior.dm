@@ -1017,18 +1017,18 @@
 	)
 
 	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/tanning = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/labor/farming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/farming = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/masonry = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/masonry = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/labor/butchering = SKILL_LEVEL_APPRENTICE,
@@ -1051,10 +1051,21 @@
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
 		C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_1)
 
-	ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
-
-	r_hand = /obj/item/rogueweapon/handclaw/hammerhold
-	l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+	var/unarmed = list("Clawed - JMAN Unarmed & Dual wielder", "Faithful Fist - EXPERT Unarmed & Faith")
+	var/unarmed_choice = input(H, "Choose the path you will follow into battle.", "HOW DEDICATED ARE YOU?") as anything in unarmed
+	
+	switch(unarmed_choice)
+		if("Clawed - JMAN Unarmed & Dual wielder")
+			ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
+			r_hand = /obj/item/rogueweapon/handclaw/hammerhold
+			l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+	
+		if("Faithful Fist - EXPERT Unarmed & Faith")
+			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+			H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
+			gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
 
 	to_chat(H, span_danger("Civilization has little to offer you. Your strength, instincts, and the wild are all you need."))
-
