@@ -8027,6 +8027,10 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/town/roofs)
+"bxu" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/mountains/decap)
 "bxz" = (
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/grassyel,
@@ -37571,6 +37575,10 @@
 /obj/structure/roguewindow/openclose,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town)
+"gKs" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/mountains/decap)
 "gKt" = (
 /obj/structure/hotspring/border/nine,
 /turf/open/floor/rogue/grass,
@@ -54043,6 +54051,10 @@
 	},
 /turf/open/floor/rogue/tile/masonic/single,
 /area/rogue/indoors/inq)
+"jHA" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/mountains/decap)
 "jHC" = (
 /obj/structure/mineral_door/wood/fancywood{
 	locked = 1;
@@ -62125,6 +62137,10 @@
 /obj/effect/spawner/lootdrop/roguetown/sewers,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/sewer)
+"ldW" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/mountains/decap)
 "ldY" = (
 /obj/structure/fluff/railing/fence{
 	dir = 4
@@ -69467,6 +69483,10 @@
 	dir = 4
 	},
 /area/rogue/indoors/town/grove)
+"mrW" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/outdoors/mountains/decap/stepbelow)
 "mrZ" = (
 /obj/structure/chair/wood/rogue{
 	dir = 8
@@ -89397,6 +89417,10 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/eora)
+"pRD" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/mountains/decap)
 "pRE" = (
 /obj/structure/fluff/railing/wood/west,
 /obj/effect/decal/cobbleedge{
@@ -90788,6 +90812,10 @@
 /obj/structure/fluff/statue/gargoyle,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
+"qeG" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/mountains/decap/stepbelow)
 "qeP" = (
 /obj/structure/mineral_door/wood/donjon{
 	dir = 1;
@@ -104460,6 +104488,10 @@
 /obj/structure/rack/rogue/shelf/biggest,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/town/basement)
+"sAs" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/mountains/decap/stepbelow)
 "sAv" = (
 /turf/closed/wall/mineral/rogue/pipe,
 /area/rogue/indoors/town/cell)
@@ -113982,6 +114014,10 @@
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/transparent/openspace,
 /area/rogue/under/cave/dukecourt)
+"ueU" = (
+/obj/effect/landmark/quest_spawner/generic,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/mountains/decap)
 "ueX" = (
 /obj/effect/decal/cobbleedge{
 	dir = 10
@@ -487764,7 +487800,7 @@ jbJ
 wHp
 wHp
 kNH
-lRZ
+ueU
 lRZ
 lRZ
 eAq
@@ -488685,7 +488721,7 @@ lRZ
 lRZ
 lRZ
 sEo
-lRZ
+ueU
 eAq
 kNH
 kNH
@@ -491389,7 +491425,7 @@ mty
 eAq
 eAq
 eAq
-mty
+pRD
 mty
 mty
 eAq
@@ -491818,7 +491854,7 @@ mjU
 txM
 ulK
 lRZ
-eAq
+gKs
 lRZ
 lRZ
 lRZ
@@ -493163,7 +493199,7 @@ oyf
 sEo
 lRZ
 fRR
-fRR
+bxu
 erP
 fRR
 fRR
@@ -495005,7 +495041,7 @@ mEq
 gJv
 bjC
 lRZ
-lRZ
+ueU
 eAq
 eAq
 fRR
@@ -498154,7 +498190,7 @@ fRR
 lRZ
 fRR
 fRR
-fRR
+bxu
 fRR
 lRZ
 fRR
@@ -500436,7 +500472,7 @@ kNH
 fRR
 fRR
 eAq
-emo
+jHA
 emo
 emo
 emo
@@ -500845,7 +500881,7 @@ eAq
 mty
 eAq
 eAq
-eAq
+gKs
 eAq
 eAq
 eAq
@@ -503120,7 +503156,7 @@ mty
 eAq
 eAq
 eAq
-eAq
+gKs
 eAq
 lRZ
 lRZ
@@ -506749,7 +506785,7 @@ eAq
 eAq
 eAq
 lRZ
-eAq
+gKs
 fRR
 fRR
 fRR
@@ -507218,7 +507254,7 @@ eAq
 eAq
 eAq
 lRZ
-lRZ
+ueU
 lRZ
 lRZ
 wHi
@@ -507645,7 +507681,7 @@ eAq
 eAq
 eAq
 sEo
-lRZ
+ueU
 mty
 mty
 anS
@@ -511694,7 +511730,7 @@ fRR
 jFh
 fRR
 fRR
-fRR
+bxu
 fRR
 nSW
 oyf
@@ -511729,7 +511765,7 @@ eAq
 eAq
 fRR
 fRR
-fRR
+bxu
 fRR
 emo
 eAq
@@ -513977,7 +514013,7 @@ lRZ
 kNH
 eAq
 eAq
-mty
+pRD
 mty
 eAq
 eAq
@@ -516219,7 +516255,7 @@ eAq
 eAq
 eAq
 lRZ
-lRZ
+ueU
 kNH
 gWT
 wHp
@@ -519318,7 +519354,7 @@ oMY
 oMY
 kzG
 oMY
-dEE
+sAs
 oMY
 dEE
 kzG
@@ -519859,7 +519895,7 @@ eAq
 eAq
 wdS
 kNH
-kNH
+ldW
 eAq
 mty
 mty
@@ -520750,7 +520786,7 @@ mty
 mty
 eAq
 eAq
-lRZ
+ueU
 eAq
 eAq
 mty
@@ -521639,7 +521675,7 @@ fRR
 lRZ
 lRZ
 fRR
-emo
+jHA
 eAq
 eAq
 emo
@@ -522933,7 +522969,7 @@ kXI
 oMY
 oMY
 hJo
-hJo
+qeG
 oMY
 dEE
 dEE
@@ -523418,7 +523454,7 @@ cYY
 fAP
 dEE
 dEE
-cYY
+mrW
 cYY
 dEE
 fAP
@@ -526199,7 +526235,7 @@ bVG
 eAq
 eAq
 eAq
-eAq
+gKs
 eAq
 lRZ
 eAq
