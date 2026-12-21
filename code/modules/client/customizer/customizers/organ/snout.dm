@@ -497,3 +497,18 @@
 		/datum/sprite_accessory/snout/stubby,
 		/datum/sprite_accessory/snout/stubbyalt,
 	)
+
+/datum/customizer/organ/snout/arachnid
+	allows_disabling = TRUE
+	default_disabled = TRUE
+	customizer_choices = list(/datum/customizer_choice/organ/snout/arachnid)
+
+/datum/customizer_choice/organ/snout/arachnid
+	name = "Arachnid Snout"
+	organ_type = /obj/item/organ/snout
+	sprite_accessories = list(
+		/datum/sprite_accessory/snout/bug,
+		/datum/sprite_accessory/snout/front/bug,
+		/datum/sprite_accessory/snout/pede,
+		/datum/sprite_accessory/snout/front/pede,
+		)

@@ -524,7 +524,7 @@ There are several things that need to be remembered:
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/gloves_overlay
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
@@ -582,7 +582,7 @@ There are several things that need to be remembered:
 			hide_wrists = hide_check.hide_worn
 		if(dna && dna.species.sexes && !hide_wrists)
 			var/racecustom
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/mutable_appearance/wrists_overlay
@@ -647,7 +647,7 @@ There are several things that need to be remembered:
 			var/footindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
 			var/racecustom
 			var/mutable_appearance/shoes_overlay
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
 				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
@@ -870,13 +870,13 @@ There are several things that need to be remembered:
 			if(dna && dna.species.sexes)
 				var/racecustom
 				var/mutable_appearance/mbeltoverlay
-				if(dna.species.custom_clothes)
+				if(uses_custom_clothing())
 					racecustom = dna.species.clothes_id
 				if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
 					mbeltoverlay = belt.build_worn_icon(default_layer = BELT_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/belts.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay())
 				else
 					mbeltoverlay = belt.build_worn_icon(default_layer = BELT_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/belts.dmi', female = FALSE, customi = racecustom)
-				if(mbeltoverlay && !dna.species.custom_clothes)
+				if(mbeltoverlay && !uses_custom_clothing())
 					if(gender == MALE)
 						if(OFFSET_BELT in dna.species.offset_features)
 							mbeltoverlay.pixel_x += dna.species.offset_features[OFFSET_BELT][1]
@@ -1134,7 +1134,7 @@ There are several things that need to be remembered:
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			if(gender == FEMALE && !dna.species.use_m)
 				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
@@ -1193,7 +1193,7 @@ There are several things that need to be remembered:
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			if(gender == FEMALE && !dna.species.use_m)
 				cloak_overlay = backr.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
@@ -1267,7 +1267,7 @@ There are several things that need to be remembered:
 			var/mutable_appearance/shirt_overlay
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/racecustom
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			if(dna.species.use_f || (gender == FEMALE && !dna.species.use_m))
 				shirt_overlay = wear_shirt.build_worn_icon(default_layer = SHIRT_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
@@ -1358,7 +1358,7 @@ There are several things that need to be remembered:
 			var/racecustom
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/mutable_appearance/armor_overlay
-			if(dna.species.custom_clothes)
+			if(uses_custom_clothing())
 				racecustom = dna.species.clothes_id
 			var/desired_gender_render = gender
 			if(dna.species.use_f)
@@ -1456,7 +1456,7 @@ There are several things that need to be remembered:
 			if(isharpy(src))
 				clip_mask_init = icon(icon = 'icons/roguetown/mob/bodies/f/harpy.dmi', icon_state = "harpy_clipmask")
 				c_mask = clip_mask_init
-			if(dna.species.custom_clothes) // should prolly make it a separate limb or just use clipmask then
+			if(uses_custom_clothing()) // should prolly make it a separate limb or just use clipmask then
 				racecustom = dna.species.clothes_id
 			if(gender == FEMALE && !dna.species.use_m)
 				pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
@@ -1533,7 +1533,7 @@ There are several things that need to be remembered:
 				mouth_overlay.pixel_y += dna.species.offset_features[OFFSET_MOUTH_F][2]
 		overlays_standing[MOUTH_LAYER] = mouth_overlay
 	apply_overlay(MOUTH_LAYER)
-	
+
 	rebuild_obscured_flags()
 	resume_overlay_vision_updates()
 
@@ -1546,7 +1546,7 @@ There are several things that need to be remembered:
 	var/armor_icon_state = skin_armor.icon_state
 	if(!(src.mobility_flags & MOBILITY_STAND))
 		armor_icon_state = "[skin_armor.icon_state]_down"
-	
+
 	var/mutable_appearance/armor_overlay = mutable_appearance(skin_armor.icon, armor_icon_state, layer = ARMOR_LAYER)
 
 	overlays_standing[ARMOR_LAYER] = armor_overlay
@@ -1850,7 +1850,7 @@ generate/load female uniform sprites matching all previously decided variables
 			sleeveindex -= 2
 
 	var/racecustom
-	if(dna.species.custom_clothes)
+	if(uses_custom_clothing())
 		racecustom = dna.species.clothes_id
 	var/index = "[I.icon_state][((gender == FEMALE && !dna.species.use_m)|| dna.species.use_f) ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
 	var/static/list/bloody_r = list()
@@ -1936,7 +1936,7 @@ generate/load female uniform sprites matching all previously decided variables
 			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
 			pic.name = BLOOD_OVERLAY_NAME
 			sleeves += pic
-			
+
 	// cosmetic gloves need their own limb sleeves too, or they vanish on east/west
 	if(istype(I, /obj/item/clothing/gloves/roguetown))
 		var/obj/item/clothing/gloves/roguetown/parent_gloves = I
@@ -2049,5 +2049,11 @@ generate/load female uniform sprites matching all previously decided variables
 	if(!boobs)
 		return FALSE
 	if(boobs.breast_size == 0)
+		return FALSE
+	return TRUE
+/mob/living/carbon/proc/uses_custom_clothing()
+	if(!dna?.species?.custom_clothes)
+		return FALSE
+	if(isarachnid(src) && !get_taur_tail())
 		return FALSE
 	return TRUE
