@@ -141,7 +141,6 @@
 		qdel(preview_item)
 
 /datum/crafting_recipe/proc/show_menu(mob/user)
-	user << browse(generate_html(user),"window=new_recipe;size=500x810")
 
 /// Checks whether the given atom satisfies this recipe's required crafting structure.
 /datum/crafting_recipe/proc/is_valid_structurecraft(atom/A)
