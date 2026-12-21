@@ -1,0 +1,4 @@
+author: "IronDragoon"
+delete-after: True
+changes:
+  - map: "Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed crates to DW and RH"
