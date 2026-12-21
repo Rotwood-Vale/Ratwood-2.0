@@ -1,0 +1,5 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - rscadd: "Added attacks over palisades. Stab, pick or use whip and flails to injure your foe."
+  - rscadd: "Added attacks over palisades from the opposite side with hit penalties, aim higher! Stab, pick or use whip and flails to injure your foe."
