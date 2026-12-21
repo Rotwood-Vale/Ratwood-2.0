@@ -1,0 +1,7 @@
+author: "wikimody"
+delete-after: True
+changes:
+  - rscadd: "Hand now gets magic pearl listeners for his own network"
+  - rscadd: "Hand now gets deceiving meekness by default"
+  - rscadd: "Spymaster gets the see chems trait"
+  - code_imp: "removed unused code for placing listeners directly on people"

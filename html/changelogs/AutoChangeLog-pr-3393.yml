@@ -1,0 +1,6 @@
+author: "ThatReformedEngineer"
+delete-after: True
+changes:
+  - rscadd: "Adds new templar weapon recipes to holy steel"
+  - balance: "Increased holy steel value from 20 to 40"
+  - balance: "Upped new craftable malum flamberge to 777 integrity"
