@@ -1,3 +1,4 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
 /* File for raw pie and pie making recipes
 This account for the "BIG PIE", please do not creep this file or the .dmi for small pie.
 Not datumized yet cuz of how difficult it is to account for various pies.
