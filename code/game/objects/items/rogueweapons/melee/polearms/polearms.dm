@@ -277,8 +277,6 @@
 	associated_skill = /datum/skill/combat/staves
 	anvilrepair = /datum/skill/craft/carpentry
 	resistance_flags = FLAMMABLE
-	/// Stops a staff's tapping from being spammed.
-	COOLDOWN_DECLARE(tap_cooldown)
 
 /// How many tiles ahead a staff tap reaches.
 #define STAFF_TAP_REACH 3
@@ -286,8 +284,6 @@
 #define STAFF_TAP_SWEEP 1
 /// How far away a blind listener can hear a staff tap and picture what it struck.
 #define STAFF_TAP_HEARING 7
-/// The time between taps.
-#define STAFF_TAP_COOLDOWN (1.5 SECONDS)
 /// A tapped tile with nothing that stops the tap.
 #define STAFF_TAP_CLEAR 0
 /// A tapped tile that stops the tap, like a wall or closed door.
@@ -298,13 +294,13 @@
 // Lets the blind feel things out of arm's reach by poking them with a staff, outside of combat mode.
 // Anything within arm's reach is used as normal, so the staff can still be set on tables or put away.
 /obj/item/rogueweapon/woodstaff/pre_attack(atom/target, mob/living/user, params)
-	var/datum/component/blind_senses/senses = user.GetComponent(/datum/component/blind_senses)
-	if(!(senses || HAS_TRAIT(user, TRAIT_BLIND)) || user.cmode || user.Adjacent(target))
+	// Anyone who cannot see can feel their way like this, eyeless or born blind.
+	if(!(HAS_TRAIT(user, TRAIT_BLIND) || HAS_TRAIT(user, TRAIT_BLIND_SENSES)) || user.cmode || user.Adjacent(target))
 		return ..()
 	user.changeNext_move(CLICK_CD_MELEE)
 	var/description = target.get_touch_description(user)
 	user.visible_message(span_notice("[user] pokes [target] with [user.p_their()] [name]."), span_notice(description))
-	senses?.show_echoes(list(build_blind_echo(target)))
+	SEND_SIGNAL(user, COMSIG_MOB_SENSE_ECHOES, list(build_blind_echo(target)))
 	return TRUE
 
 /// Right-clicking a staff in hand taps the ground ahead.
@@ -314,21 +310,18 @@
 	tap_ahead(user)
 
 /**
- * Right-clicking the world with a staff in hand turns toward the spot and taps that way.
+ * Right-clicking the ground with a staff in hand turns toward the spot and taps that way.
  *
- * Returns TRUE if it tapped. Combat mode, things we carry and anything within reach other than
- * plain floor are left to their usual right-click, so giving items, using doors or washing in water still works.
+ * Combat mode, and floors within reach that have their own right-click like water, are left to their usual right-click.
+ * The click delay already spaces out taps.
  */
-/obj/item/rogueweapon/woodstaff/proc/try_tap_toward(atom/target, mob/user)
+/obj/item/rogueweapon/woodstaff/rmb_on_turf(turf/target, mob/user)
 	if(!isliving(user) || user.cmode || has_altgrip_modes())
-		return FALSE
-	var/turf/target_turf = get_turf(target)
-	if(!target_turf || target == src || target.loc == user)
 		return FALSE
 	if(!isfloorturf(target) && user.Adjacent(target))
 		return FALSE
-	if(target_turf != get_turf(user))
-		user.face_atom(target_turf)
+	if(target != get_turf(user))
+		user.face_atom(target)
 	tap_ahead(user)
 	return TRUE
 
@@ -339,12 +332,9 @@
  * doors and furniture the tap struck. A sighted person tapping can guide the blind this way.
  */
 /obj/item/rogueweapon/woodstaff/proc/tap_ahead(mob/living/user)
-	if(!COOLDOWN_FINISHED(src, tap_cooldown))
-		return
 	var/turf/origin = get_turf(user)
 	if(!origin)
 		return
-	COOLDOWN_START(src, tap_cooldown, STAFF_TAP_COOLDOWN)
 	user.changeNext_move(CLICK_CD_MELEE)
 	playsound(origin, 'sound/misc/woodhit.ogg', 35, TRUE, -2)
 	user.visible_message(span_notice("[user] taps [user.p_their()] [name] along the ground ahead."), \
@@ -381,7 +371,7 @@
 				break
 
 	broadcast_blind_echoes(origin, echoes, STAFF_TAP_HEARING)
-	if(!user.GetComponent(/datum/component/blind_senses))
+	if(!(HAS_TRAIT(user, TRAIT_BLIND) || HAS_TRAIT(user, TRAIT_BLIND_SENSES)))
 		return
 	if(found_stairs_down)
 		to_chat(user, span_notice("My [name] finds steps leading down ahead."))
@@ -408,7 +398,6 @@
 #undef STAFF_TAP_REACH
 #undef STAFF_TAP_SWEEP
 #undef STAFF_TAP_HEARING
-#undef STAFF_TAP_COOLDOWN
 #undef STAFF_TAP_CLEAR
 #undef STAFF_TAP_BLOCKED
 #undef STAFF_TAP_DROP

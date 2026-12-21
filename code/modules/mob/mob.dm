@@ -221,22 +221,16 @@ GLOBAL_VAR_INIT(mobids, 1)
 	for(var/mob/viewer in hearers)
 		if(!viewer.client)
 			continue
-		// The blind make out only what happens inside their small circle of sight. Beyond it, they only hear.
-		var/datum/component/blind_senses/viewer_senses = viewer.GetComponent(/datum/component/blind_senses)
-		var/heard_message = blind_message
-		if(viewer_senses)
-			// A stranger is known by their voice when heard, and by their build and bearing when sensed nearby.
-			heard_message = viewer_senses.hide_stranger_name(blind_message, src)
-			if(!viewer_senses.can_see_turf(source_turf))
-				if(heard_message)
-					viewer.show_message(heard_message, MSG_AUDIBLE)
-				continue
-		//This entire if/else chain could be in two lines but isn't for readibilties sake.
 		var/msg = message
+		var/heard_message = blind_message
+		// Lets the viewer reword what they perceive, or only hear it, such as the blind beyond their small circle.
+		if(SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, source_turf, &msg, &heard_message) & COMPONENT_PERCEIVE_HEARD_ONLY)
+			if(heard_message)
+				viewer.show_message(heard_message, MSG_AUDIBLE)
+			continue
+		//This entire if/else chain could be in two lines but isn't for readibilties sake.
 		if(viewer.see_invisible < invisibility)//if src is invisible to viewer
 			msg = heard_message
-		else if(viewer_senses)
-			msg = viewer_senses.hide_stranger_look(msg, src)
 		if(!msg)
 			continue
 		viewer.show_message(msg, MSG_VISUAL, heard_message, MSG_AUDIBLE)
@@ -270,10 +264,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 		hearers -= src
 	for(var/mob/listener in hearers)
 		var/heard_message = message
-		// The blind cannot put a name to a stranger's laugh or cough from outside their small circle of sight.
-		var/datum/component/blind_senses/listener_senses = listener.GetComponent(/datum/component/blind_senses)
-		if(listener_senses)
-			heard_message = listener_senses.hide_stranger_name(heard_message, src)
+		// Lets the listener reword what they hear, such as the blind not knowing a stranger's laugh.
+		SEND_SIGNAL(listener, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message)
 		listener.show_message(heard_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL)
 		if(runechat_message && listener.can_see_runechat(src) && listener.can_hear())
 			listener.create_chat_message(src, raw_message = runechat_message, spans = custom_spans)

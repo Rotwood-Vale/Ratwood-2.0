@@ -266,6 +266,15 @@
 #define COMSIG_MOB_PRE_EXAMINATE "mob_pre_examinate"			//from base of /mob/proc/run_examinate(), before anything is shown: (atom/target)
 	#define COMPONENT_DENY_EXAMINATE (1<<0)						//stops the normal examine, for when the signal handler describes the target itself
 #define COMSIG_MOB_HEARD_SOUND "mob_heard_sound"				//from /proc/playsound(), on each mob the sound reached: (atom/source, turf/source_turf, volume, max_distance, muffled)
+#define COMSIG_MOB_HOVER_NAME_CHECK "mob_hover_name_check"		//from base of /atom/MouseEntered(), on the hovering mob: (atom/hovered)
+	#define COMPONENT_HIDE_HOVER_NAME (1<<0)					//shows no name tooltip for the hovered atom
+#define COMSIG_MOB_PERCEIVE_NAME "mob_perceive_name"				//from /mob/living/carbon/human/get_mouseover_data(), on the viewer: (atom/target, name_pointer)
+	#define COMPONENT_NAME_PERCEIVED (1<<0)						//the viewer knows the target by the name written to name_pointer, with no colour or role to give them away
+#define COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE "mob_perceive_visible_message"	//from base of /atom/proc/visible_message(), on each viewer: (atom/source, turf/source_turf, message_pointer, blind_message_pointer)
+	#define COMPONENT_PERCEIVE_HEARD_ONLY (1<<0)				//the viewer only gets the blind message, as a sound
+#define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer)
+#define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer)
+#define COMSIG_MOB_SENSE_ECHOES "mob_sense_echoes"				//from /proc/broadcast_blind_echoes() and anything that outlines what it touched: (list/echoes)
 #define COMSIG_MOB_UPDATE_SIGHT "mob_update_sight"				//from base of /mob/update_sight(): ()
 
 #define COMSIG_MOB_KISS "comsig_mob_kiss"				//from base of /datum/emote/living/kiss/adjacentaction(mob/user, mob/target)

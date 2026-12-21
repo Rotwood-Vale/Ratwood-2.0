@@ -95,6 +95,14 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/proc/on_bath(mob/user)
 	return
 
+/// Removes our main flaw for good, letting it clean up its lasting effects first, such as Blindness taking its senses back.
+/mob/living/carbon/human/proc/remove_charflaw()
+	if(!charflaw)
+		return
+	charflaw.on_removal(src)
+	vices -= charflaw
+	QDEL_NULL(charflaw)
+
 /mob/proc/has_flaw(flaw)
 	return
 
@@ -338,8 +346,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	<small>I sense only a few paces around me, and hear what I cannot see. I find my way with a staff, a guiding hand, and my fingertips.</small>"
 	point_value = 2
 	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind)
-	/// The mob this flaw blinded, so the blindness can be lifted if the flaw is ever deleted outright.
-	var/datum/weakref/blinded_mob
+	/// The blind senses this flaw gave, so they can be taken away again if the flaw is removed.
+	var/datum/weakref/given_senses
 
 /datum/charflaw/noeyeall/on_mob_creation(mob/user)
 	..()
@@ -347,8 +355,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	if(!ishuman(user) || istype(user, /mob/living/carbon/human/dummy))
 		return
 	var/mob/living/carbon/human/blind_human = user
-	blind_human.AddComponent(/datum/component/blind_senses)
-	blinded_mob = WEAKREF(blind_human)
+	given_senses = WEAKREF(blind_human.AddComponent(/datum/component/blind_senses))
 	// Neither the player nor the mind is attached yet when flaws apply
 	addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
 
@@ -367,21 +374,13 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	blind_human.mind?.special_items["Blindfold"] = /obj/item/clothing/glasses/blindfold
 	to_chat(blind_human, span_info("I am blind. Right-click a staff in hand to tap the way ahead, and there is a wooden one in my stash if I need it. Examining something within reach lets me feel it. Holding someone's hand or arm lets them guide me."))
 
-/datum/charflaw/noeyeall/on_removal(mob/user)
-	lift_blindness(user)
-	return ..()
-
-// Some conversions, like becoming a lich, delete the flaw without calling on_removal().
-/datum/charflaw/noeyeall/Destroy(force)
-	lift_blindness(blinded_mob?.resolve())
-	blinded_mob = null
-	return ..()
-
 /// Takes away the blind senses this flaw gave, so the mob can see again.
-/datum/charflaw/noeyeall/proc/lift_blindness(mob/living/carbon/human/blind_human)
-	if(QDELETED(blind_human))
-		return
-	qdel(blind_human.GetComponent(/datum/component/blind_senses))
+/datum/charflaw/noeyeall/on_removal(mob/user)
+	var/datum/component/blind_senses/senses = given_senses?.resolve()
+	if(senses)
+		qdel(senses)
+	given_senses = null
+	return ..()
 
 /datum/charflaw/colorblind
 	name = "Colorblind"

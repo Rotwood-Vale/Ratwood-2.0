@@ -1,8 +1,7 @@
 /mob/living/carbon/human/proc/become_skeleton()
 	set_species(/datum/species/human/northern)
 
-	if (charflaw)
-		QDEL_NULL(charflaw)
+	remove_charflaw()
 	hairstyle = "Bald"
 	facial_hairstyle = "Shaved"
 	mob_biotypes = MOB_UNDEAD
@@ -12,8 +11,8 @@
 		QDEL_NULL(eyes)
 	eyes = new /obj/item/organ/eyes/night_vision/zombie
 	eyes.Insert(src)
-	for(var/obj/item/bodypart/B in bodyparts)
-		B.skeletonize(FALSE)
+	for(var/obj/item/bodypart/body_part in bodyparts)
+		body_part.skeletonize(FALSE)
 	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
 	update_a_intents()
 

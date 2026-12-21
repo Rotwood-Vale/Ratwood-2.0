@@ -113,6 +113,12 @@
 	RegisterSignal(owner, COMSIG_MOB_HEARD_SOUND, PROC_REF(on_heard_sound))
 	RegisterSignal(owner, COMSIG_MOVABLE_HEAR, PROC_REF(on_hear_speech))
 	RegisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
+	RegisterSignal(owner, COMSIG_MOB_HOVER_NAME_CHECK, PROC_REF(on_hover_name_check))
+	RegisterSignal(owner, COMSIG_MOB_PERCEIVE_NAME, PROC_REF(on_perceive_name))
+	RegisterSignal(owner, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, PROC_REF(on_perceive_visible_message))
+	RegisterSignal(owner, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, PROC_REF(on_perceive_audible_message))
+	RegisterSignal(owner, COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME, PROC_REF(on_perceive_speaker_name))
+	RegisterSignal(owner, COMSIG_MOB_SENSE_ECHOES, PROC_REF(on_sense_echoes))
 	ADD_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
 	ADD_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
 	// A blindfold or hurt eyes would otherwise black out the screen we replace.
@@ -126,7 +132,20 @@
 /datum/component/blind_senses/UnregisterFromParent()
 	var/mob/living/owner = parent
 	STOP_PROCESSING(SSprocessing, src)
-	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_LIVING_TRAVELED_STAIRS, COMSIG_MOB_PRE_EXAMINATE, COMSIG_MOB_HEARD_SOUND, COMSIG_MOVABLE_HEAR, COMSIG_MOB_UPDATE_SIGHT))
+	UnregisterSignal(owner, list(
+		COMSIG_ATOM_DIR_CHANGE,
+		COMSIG_LIVING_TRAVELED_STAIRS,
+		COMSIG_MOB_PRE_EXAMINATE,
+		COMSIG_MOB_HEARD_SOUND,
+		COMSIG_MOVABLE_HEAR,
+		COMSIG_MOB_UPDATE_SIGHT,
+		COMSIG_MOB_HOVER_NAME_CHECK,
+		COMSIG_MOB_PERCEIVE_NAME,
+		COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE,
+		COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE,
+		COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME,
+		COMSIG_MOB_SENSE_ECHOES,
+	))
 	REMOVE_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
 	REMOVE_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
 	owner.update_blindness()
@@ -178,7 +197,7 @@
 	if(other_person.stat != CONSCIOUS || other_person.cmode)
 		return FALSE
 	// The blind cannot lead the blind.
-	if(other_person.GetComponent(/datum/component/blind_senses) || HAS_TRAIT(other_person, TRAIT_BLIND) || other_person.eye_blind)
+	if(HAS_TRAIT(other_person, TRAIT_BLIND_SENSES) || HAS_TRAIT(other_person, TRAIT_BLIND) || other_person.eye_blind)
 		return FALSE
 	return TRUE
 
@@ -401,6 +420,57 @@
 		return message
 	return replacetextEx(message, "[source]", stranger_look)
 
+/// Hides the hover name of anything outside our circle. HUD elements and the things we carry have no place in the dark to hide.
+/datum/component/blind_senses/proc/on_hover_name_check(datum/source, atom/hovered)
+	SIGNAL_HANDLER
+	var/turf/hovered_turf = get_turf(hovered)
+	if(!hovered_turf || is_carried(hovered) || can_see_turf(hovered_turf))
+		return NONE
+	return COMPONENT_HIDE_HOVER_NAME
+
+/// Names a stranger's hover text by their build and bearing.
+/datum/component/blind_senses/proc/on_perceive_name(datum/source, atom/target, name_pointer)
+	SIGNAL_HANDLER
+	var/stranger_look = get_stranger_look(target)
+	if(!stranger_look)
+		return NONE
+	*name_pointer = stranger_look
+	return COMPONENT_NAME_PERCEIVED
+
+/**
+ * Rewords a visible message for us.
+ *
+ * Anything outside our circle is only heard, with strangers named by voice. Inside it, strangers are named by their build and bearing.
+ */
+/datum/component/blind_senses/proc/on_perceive_visible_message(datum/source, atom/message_source, turf/source_turf, message_pointer, blind_message_pointer)
+	SIGNAL_HANDLER
+	*blind_message_pointer = hide_stranger_name(*blind_message_pointer, message_source)
+	if(!can_see_turf(source_turf))
+		return COMPONENT_PERCEIVE_HEARD_ONLY
+	*message_pointer = hide_stranger_look(*message_pointer, message_source)
+	return NONE
+
+/// Names a stranger by their voice in a message we hear, such as a laugh or a cough.
+/datum/component/blind_senses/proc/on_perceive_audible_message(datum/source, atom/message_source, message_pointer)
+	SIGNAL_HANDLER
+	*message_pointer = hide_stranger_name(*message_pointer, message_source)
+
+/// Names a stranger who speaks by their voice type, unless we know whose voice it is.
+/datum/component/blind_senses/proc/on_perceive_speaker_name(datum/source, atom/movable/speaker, radio_freq, name_pointer)
+	SIGNAL_HANDLER
+	// A voice over a distance carries no place in the room, and is named as usual.
+	if(radio_freq || !ishuman(speaker) || speaker == parent)
+		return
+	var/mob/living/carbon/human/stranger = speaker
+	if(recognizes_voice(stranger))
+		return
+	*name_pointer = stranger.get_alt_name(TRUE)
+
+/// Something nearby was tapped, poked or otherwise made to answer: show what it outlined.
+/datum/component/blind_senses/proc/on_sense_echoes(datum/source, list/echoes)
+	SIGNAL_HANDLER
+	show_echoes(echoes)
+
 /// Hearing a stranger speak up close counts toward learning their voice.
 /datum/component/blind_senses/proc/listen_to_voice(mob/living/carbon/human/speaker)
 	var/mob/living/owner = parent
@@ -539,10 +609,9 @@
 	if(!length(echoes))
 		return
 	for(var/mob/living/listener in get_hearers_in_view(hearing_range, source))
-		var/datum/component/blind_senses/senses = listener.GetComponent(/datum/component/blind_senses)
-		if(!senses || !listener.can_hear())
+		if(!HAS_TRAIT(listener, TRAIT_BLIND_SENSES) || !listener.can_hear())
 			continue
-		senses.show_echoes(echoes)
+		SEND_SIGNAL(listener, COMSIG_MOB_SENSE_ECHOES, echoes)
 
 /**
  * A black screen with a soft oval cut out of its middle.

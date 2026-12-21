@@ -22,19 +22,11 @@
 
 /atom/MouseEntered(location,control,params)
 	. = ..()
-	if(!nomouseover && name && ismob(usr) && usr.client && is_hover_visible_to(usr))
+	if(!nomouseover && name && ismob(usr) && usr.client)
+		// The hovering mob may be unable to make this out, such as the blind beyond their small circle.
+		if(SEND_SIGNAL(usr, COMSIG_MOB_HOVER_NAME_CHECK, src) & COMPONENT_HIDE_HOVER_NAME)
+			return
 		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
-
-/// Returns TRUE if the hovering mob can make this out well enough to be shown its name.
-/atom/proc/is_hover_visible_to(mob/hoverer)
-	var/datum/component/blind_senses/senses = hoverer.GetComponent(/datum/component/blind_senses)
-	if(!senses)
-		return TRUE
-	var/turf/atom_turf = get_turf(src)
-	// HUD elements and the things we carry have no place in the dark to hide.
-	if(!atom_turf || senses.is_carried(src))
-		return TRUE
-	return senses.can_see_turf(atom_turf)
 
 /atom/MouseExited(params)
 	. = ..()
@@ -215,12 +207,11 @@
 	)
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer)
-	// The blind see strangers by build and bearing, with no name, colour or role to give them away.
-	var/datum/component/blind_senses/viewer_senses = viewer?.GetComponent(/datum/component/blind_senses)
-	var/stranger_look = viewer_senses?.get_stranger_look(src)
-	if(stranger_look)
+	// The viewer may know us by another name, such as the blind sensing a stranger's build, with no colour or role to give us away.
+	var/perceived_name = name
+	if(viewer && (SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_NAME, src, &perceived_name) & COMPONENT_NAME_PERCEIVED))
 		var/list/stranger_data = ..()
-		stranger_data["text"] = replacetextEx(stranger_data["text"], "[name]", stranger_look)
+		stranger_data["text"] = replacetextEx(stranger_data["text"], "[name]", perceived_name)
 		return stranger_data
 
 	var/mousecolor = "#c1aaaa"
