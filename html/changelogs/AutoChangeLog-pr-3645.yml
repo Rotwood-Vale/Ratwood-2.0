@@ -1,4 +1,0 @@
-author: "IronDragoon"
-delete-after: True
-changes:
-  - bugfix: "fixed magehand erp actions being available when they shouldn't have been"

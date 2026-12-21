@@ -79,6 +79,43 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	MA.color = mix_color_from_reagents(reagents)
 	overlays += MA
 
+/obj/structure/fermentation_keg/onbite(mob/living/user)
+	. = ..()
+	if(.)
+		return
+	if(user.stat != CONSCIOUS)
+		return TRUE
+	if(iscarbon(user))
+		var/mob/living/carbon/C = user
+		if(C.is_mouth_covered())
+			return TRUE
+	if(!reagents?.total_volume)
+		to_chat(user, span_warning("[src] is empty."))
+		return TRUE
+	user.visible_message(span_info("[user] starts drinking from [src]."))
+	for(var/drink in 1 to 40)
+		if(drink_act(user))
+			return TRUE
+	to_chat(user, span_warning("I've had enough."))
+	return TRUE
+
+/obj/structure/fermentation_keg/proc/drink_act(mob/living/user)
+	if(user.stat != CONSCIOUS)
+		return TRUE
+	if(iscarbon(user))
+		var/mob/living/carbon/C = user
+		if(C.is_mouth_covered())
+			return TRUE
+	if(!reagents.total_volume)
+		to_chat(user, span_warning("[src] is empty."))
+		return TRUE
+	if(!do_after(user, 2.5 SECONDS, src))
+		return TRUE
+	reagents.trans_to(user, min(5, reagents.total_volume), transfered_by = user, method = INGEST)
+	update_icon()
+	playsound(user, pick('sound/items/drink_gen (1).ogg', 'sound/items/drink_gen (2).ogg', 'sound/items/drink_gen (3).ogg'), 100, TRUE)
+	return FALSE
+
 /obj/structure/fermentation_keg/attack_right(mob/user)
 	. = ..()
 	if(!ready_to_bottle && selected_recipe && !brewing)
