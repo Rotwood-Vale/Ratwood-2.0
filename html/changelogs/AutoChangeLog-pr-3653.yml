@@ -1,4 +1,0 @@
-author: "WitchLilly"
-delete-after: True
-changes:
-  - bugfix: "The Throne/Throat will now obey commands regardless of what accent you have"
