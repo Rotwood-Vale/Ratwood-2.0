@@ -2,7 +2,6 @@
 /obj/item/clothing/suit/roguetown/armor/plate/baotha
 	name = "baothan cuirass"
 	desc = "A mighty muscled cuirass. Powerful Baothan Magycks protect the exposed flesh that glints tantalising between plates."
-	flags_inv = HIDEBOOB
 	icon = 'icons/roguetown/clothing/special/baotha.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/baotha.dmi'
 	icon_state = "baothachest"
