@@ -11,13 +11,16 @@
 /// Shared zone resolution used by melee and weapon specials
 /proc/resolve_aimed_zone(zone, mob/living/user, mob/living/target, accuracy_bonus = 0)
 	if(!zone)
-		return BODY_ZONE_CHEST
+		zone = BODY_ZONE_CHEST
 	if(user == target)
 		return zone
+	var/palisade_penalty = target.get_palisade_melee_hit_penalty(zone, user)
+	if(palisade_penalty >= 100)
+		return null
 	if(zone == BODY_ZONE_CHEST)
-		return zone
+		return resolve_palisade_zone(zone, user, target)
 	if(target.stat >= UNCONSCIOUS)
-		return zone
+		return resolve_palisade_zone(zone, user, target)
 
 	var/chance2hit = 0
 
@@ -58,10 +61,16 @@
 	chance2hit += target.get_zone_melee_hit_bonus(zone)
 	chance2hit += accuracy_bonus
 
-	chance2hit = CLAMP(chance2hit, ACC_MIN, ACC_MAX)
+	var/unprotected_chance = CLAMP(chance2hit, ACC_MIN, ACC_MAX)
+	chance2hit = CLAMP(unprotected_chance - palisade_penalty, 0, ACC_MAX)
 
-	if(prob(chance2hit))
+	var/hit_roll = rand(1, 100)
+	if(hit_roll <= chance2hit)
 		return zone
+	else if(palisade_penalty && hit_roll <= unprotected_chance)
+		if(user.client?.prefs.showrolls)
+			to_chat(user, span_warning("The palisade deflects the strike!"))
+		return null
 	else
 		if(prob(chance2hit + (user.STAPER - 10)))
 			if(check_zone(zone) == zone)
@@ -71,11 +80,59 @@
 			if(user.STAPER >= 11)
 				return check_zone(zone)
 			else
-				return BODY_ZONE_CHEST
+				return resolve_palisade_zone(BODY_ZONE_CHEST, user, target)
 		else
 			if(user.client?.prefs.showrolls)
 				to_chat(user, span_warning("Double accuracy fail! [chance2hit]%"))
-			return BODY_ZONE_CHEST
+			return resolve_palisade_zone(BODY_ZONE_CHEST, user, target)
+
+/proc/resolve_palisade_zone(zone, mob/living/user, mob/living/target)
+	var/palisade_penalty = target.get_palisade_melee_hit_penalty(zone, user)
+	if(palisade_penalty >= 100)
+		return null
+	if(palisade_penalty && !prob(100 - palisade_penalty))
+		if(user.client?.prefs.showrolls)
+			to_chat(user, span_warning("The palisade deflects the strike!"))
+		return null
+	return zone
+
+/mob/living/proc/get_palisade_melee_hit_penalty(zone, mob/living/attacker)
+	if(!iscarbon(src) || !attacker || attacker == src)
+		return 0
+
+	var/turf/target_turf = get_turf(src)
+	var/turf/attacker_turf = get_turf(attacker)
+	if(!target_turf || !attacker_turf || target_turf.z != attacker_turf.z)
+		return 0
+
+	var/attack_direction = get_dir(target_turf, attacker_turf)
+	var/protected_by_palisade = FALSE
+	for(var/obj/structure/fluff/railing/fence/palisade in target_turf)
+		if(palisade.dir & attack_direction)
+			protected_by_palisade = TRUE
+			break
+	if(!protected_by_palisade)
+		return 0
+
+	switch(zone)
+		if(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL,
+			BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_L_EYE,
+			BODY_ZONE_PRECISE_NOSE, BODY_ZONE_PRECISE_EARS)
+			return 10
+		if(BODY_ZONE_PRECISE_MOUTH)
+			return 25
+		if(BODY_ZONE_PRECISE_NECK)
+			return 40
+		if(BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+			return 60
+		if(BODY_ZONE_PRECISE_STOMACH,
+			BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
+			return 80
+		if(BODY_ZONE_PRECISE_GROIN,
+			BODY_ZONE_L_LEG, BODY_ZONE_R_LEG,
+			BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
+			return 100
+	return 0
 
 /// Melee accuracy check. Computes weapon/intent-specific modifiers and delegates to resolve_aimed_zone().
 /proc/melee_accuracy_check(zone, mob/living/user, mob/living/target, associated_skill, datum/intent/used_intent, obj/item/I)
