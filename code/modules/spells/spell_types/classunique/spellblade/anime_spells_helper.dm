@@ -35,8 +35,8 @@ without going through the click pipeline, so spells can deliver weapon-style str
 	if(!def_zone)
 		def_zone = user.zone_selected || BODY_ZONE_CHEST
 
-	// exact_zone bypasses the roll entirely, striking precisely where the caster aimed.
-	if(!exact_zone && def_zone != BODY_ZONE_CHEST && isliving(target))
+	// exact_zone bypasses accuracy, but palisades still protect the intended body part.
+	if(!exact_zone && def_zone != BODY_ZONE_CHEST)
 		// A bound weapon carries arcyne as its own skill, so Bind Armament transfers accuracy onto it.
 		var/datum/skill/accuracy_skill = weapon?.associated_skill || /datum/skill/combat/arcyne
 		// Bows carry no associated_skill, so Sagittary strikes aim with bow skill instead
@@ -54,6 +54,10 @@ without going through the click pipeline, so spells can deliver weapon-style str
 		if(weapon?.wlength == WLENGTH_SHORT)
 			accuracy_bonus += 10
 		def_zone = resolve_aimed_zone(def_zone, user, target, accuracy_bonus)
+	else
+		def_zone = resolve_palisade_zone(def_zone, user, target)
+	if(isnull(def_zone))
+		return FALSE
 
 	if(iscarbon(target))
 		var/mob/living/carbon/C = target

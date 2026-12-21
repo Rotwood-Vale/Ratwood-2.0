@@ -1,0 +1,4 @@
+author: "ronfino"
+delete-after: True
+changes:
+  - qol: "You can drink from kegs."
