@@ -227,7 +227,7 @@
 
 /datum/outfit/job/roguetown/councillor/office/works/pre_equip(mob/living/carbon/human/councillor)
 	..()
-	beltr = /obj/item/rogueweapon/hammer
+	beltr = /obj/item/rogueweapon/hammer/iron
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
 		/obj/item/rogueweapon/chisel = 1,
