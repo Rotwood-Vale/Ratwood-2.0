@@ -801,6 +801,12 @@ SUBSYSTEM_DEF(job)
 	if(job && H)
 		job.after_spawn(H, M, joined_late) // note: this happens before the mob has a key! M will always have a client, H might not.
 
+//RW EDIT BEGIN
+	//We stick this WAY at the end. So it's not lost easily.
+	//Could I have delayed it? Sure. But that's boring and this is fun. - Carl
+	job.job_help_message(M)
+//RW EDIT END
+
 	return H
 
 /datum/controller/subsystem/job/proc/handle_auto_deadmin_roles(client/C, rank)
