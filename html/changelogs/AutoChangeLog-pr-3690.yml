@@ -1,0 +1,4 @@
+author: "acssination"
+delete-after: True
+changes:
+  - balance: "gnoll chop intent is now parriable"

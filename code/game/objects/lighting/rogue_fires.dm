@@ -1,8 +1,5 @@
 #define MIN_STEW_TEMPERATURE 374 // For cooking
-#define VOLUME_PER_STEW_COOK 29 // Volume to cook per ingredient
-#define VOLUME_PER_STEW_COOK_AFTER 1 // Volume to deduct after the sleep is over
 #define DEEP_FRY_TIME 5 SECONDS // Default deep fry time
-#define OIL_CONSUMED 5 // Amount of oil consumed per deep fry (1 fat = 4 fry)
 
 /obj/machinery/light/rogue/firebowl
 	name = "brazier"
@@ -634,7 +631,7 @@
 						pot.reagents.add_reagent(/datum/reagent/consumable/oil/tallow, snack.fat_yield)
 						return
 				if(pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow) && snack.deep_fried_type)
-					if(!pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED))
+					if(!pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow, TALLOW_PER_DEEP_FRY))
 						to_chat(user, span_notice("Not enough tallow."))
 						return
 					if(pot.reagents.has_reagent(/datum/reagent/water))
@@ -645,7 +642,7 @@
 						add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
 						new snack.deep_fried_type(src.loc)
 						qdel(snack)
-						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED)
+						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, TALLOW_PER_DEEP_FRY)
 						return
 				if(snack.boiled_type)
 					if(!pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
@@ -1045,8 +1042,6 @@
 	fueluse = 180 MINUTES
 
 #undef MIN_STEW_TEMPERATURE
-#undef VOLUME_PER_STEW_COOK
-#undef VOLUME_PER_STEW_COOK_AFTER
 
 //Prestidigitation wisps are fun to decorate with!
 
