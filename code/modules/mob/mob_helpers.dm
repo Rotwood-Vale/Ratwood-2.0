@@ -743,6 +743,7 @@
 			animate(client, pixel_y)
 	else
 		cmode = TRUE
+		L.stamina_add(20)
 		playsound_local(src, 'sound/misc/combon.ogg', 100)
 		if(length(L.cmode_music_override))
 			SSdroning.play_combat_music(L.cmode_music_override, client)
