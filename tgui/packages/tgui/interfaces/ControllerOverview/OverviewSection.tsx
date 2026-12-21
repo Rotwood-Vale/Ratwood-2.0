@@ -1,9 +1,9 @@
 import { Button, LabeledList, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
-import { ControllerData } from './types';
+import type { ControllerData } from './types';
 
-export const OverviewSection = (props) => {
+export function OverviewSection(props) {
   const { act, data } = useBackend<ControllerData>();
   const {
     fast_update,
@@ -37,15 +37,14 @@ export const OverviewSection = (props) => {
             Fast
           </Button>
           <Button.Input
-            currentValue={(rolling_length / 10).toString()}
-            onCommit={(e, value) => {
+            buttonText={`Average: ${(rolling_length / 10).toFixed(2)} Second(s)`}
+            value={(rolling_length / 10).toString()}
+            onCommit={(value) => {
               act('set_rolling_length', {
                 rolling_length: value,
               });
             }}
-          >
-            Average: {rolling_length / 10} Second(s)
-          </Button.Input>
+          />
         </>
       }
     >
@@ -73,4 +72,4 @@ export const OverviewSection = (props) => {
       </Stack>
     </Section>
   );
-};
+}

@@ -51,6 +51,8 @@ type ContractLedgerData = {
   active_max_base: number;
   active_fellowship_bonus: number;
   take_cooldown_remaining: number;
+  townie_gate_remaining: number;
+  townie_contract_gate_exempt_jobs: string[];
   user_fellowship_size: number;
   pool: Contract[];
   active: ActiveContract[];
@@ -120,8 +122,7 @@ export const ContractLedger = () => {
         ? [data.dynamic_role]
         : [];
   const showingDynamic = mode.kind === 'dynamic';
-  const activeDynamicRole =
-    mode.kind === 'dynamic' ? mode.role : null;
+  const activeDynamicRole = mode.kind === 'dynamic' ? mode.role : null;
 
   const matchesRegion = (c: Contract) =>
     activeRegion === ALL_REGIONS || c.region === activeRegion;
@@ -156,7 +157,9 @@ export const ContractLedger = () => {
                 <span
                   className={
                     'ContractLedger__HeaderMode' +
-                    (!showingDynamic ? ' ContractLedger__HeaderMode--active' : '')
+                    (!showingDynamic
+                      ? ' ContractLedger__HeaderMode--active'
+                      : '')
                   }
                   onClick={() => setMode({ kind: 'contracts' })}
                 >
@@ -264,6 +267,7 @@ const ContractCard = (props: { contract: Contract }) => {
   const { act, data } = useBackend<ContractLedgerData>();
   const c = props.contract;
   const noAccount = !data.has_account;
+  const gateRemaining = data.townie_gate_remaining || 0;
   const takeCooldown = data.take_cooldown_remaining || 0;
   const atCap = data.active_count >= data.active_max;
   const cantAfford = data.balance < c.deposit;
@@ -272,24 +276,29 @@ const ContractCard = (props: { contract: Contract }) => {
     (data.user_fellowship_size || 0) < c.required_fellowship_size;
   const disabled =
     noAccount ||
+    gateRemaining > 0 ||
     takeCooldown > 0 ||
     atCap ||
     cantAfford ||
     fellowshipShort;
   const title = noAccount
     ? 'No bank account. Register with a Nervelock first.'
-    : takeCooldown > 0
-      ? `Guild cooldown, wait ${takeCooldown}s before signing another.`
-      : atCap
-        ? `You already hold ${data.active_max} contracts.`
-        : cantAfford
-          ? `Requires ${c.deposit} mammon in your account.`
-          : fellowshipShort
-            ? `Requires a Fellowship of ${c.required_fellowship_size}, you have ${data.user_fellowship_size || 0}.`
-            : undefined;
+    : gateRemaining > 0
+      ? `Reserved for sellswords and the like. Members of the town may sign in ${Math.ceil(gateRemaining / 60)}m.`
+      : takeCooldown > 0
+        ? `Guild cooldown, wait ${takeCooldown}s before signing another.`
+        : atCap
+          ? `You already hold ${data.active_max} contracts.`
+          : cantAfford
+            ? `Requires ${c.deposit} mammon in your account.`
+            : fellowshipShort
+              ? `Requires a Fellowship of ${c.required_fellowship_size}, you have ${data.user_fellowship_size || 0}.`
+              : undefined;
   const stamps: { label: string; modifier: string }[] = [];
   if (c.is_rumor) stamps.push({ label: 'RUMORED!', modifier: 'rumor' });
-  if (c.is_defense) stamps.push({ label: 'COMMISSIONED', modifier: 'commissioned' });
+  if (c.is_defense) {
+    stamps.push({ label: 'COMMISSIONED', modifier: 'commissioned' });
+  }
   if (c.levy_exempt) stamps.push({ label: 'LEVY EXEMPT', modifier: 'exempt' });
   const contentTopPad = stamps.length > 0 ? 8 + stamps.length * 16 : 0;
   return (
@@ -345,7 +354,8 @@ const ContractCard = (props: { contract: Contract }) => {
       </div>
       {(() => {
         const levyRate = c.levy_exempt ? 0 : data.tax_rate;
-        const guildRate = c.is_defense || c.guild_cut_exempt ? 0 : data.guild_cut_rate || 0;
+        const guildRate =
+          c.is_defense || c.guild_cut_exempt ? 0 : data.guild_cut_rate || 0;
         const levy = Math.round(c.reward * levyRate);
         const guild = Math.round(c.reward * guildRate);
         const purse = c.reward - levy - guild;
@@ -356,7 +366,10 @@ const ContractCard = (props: { contract: Contract }) => {
                 <span className="ContractLedger__CardLabel">
                   Crown Levy ({Math.round(data.tax_rate * 100)}%)
                 </span>
-                <span className="ContractLedger__CardValue" style={{ color: '#c44' }}>
+                <span
+                  className="ContractLedger__CardValue"
+                  style={{ color: '#c44' }}
+                >
                   -{levy}
                 </span>
               </div>
@@ -366,7 +379,10 @@ const ContractCard = (props: { contract: Contract }) => {
                 <span className="ContractLedger__CardLabel">
                   Guild Cut ({Math.round(guildRate * 100)}%)
                 </span>
-                <span className="ContractLedger__CardValue" style={{ color: '#c44' }}>
+                <span
+                  className="ContractLedger__CardValue"
+                  style={{ color: '#c44' }}
+                >
                   -{guild}
                 </span>
               </div>
@@ -374,7 +390,10 @@ const ContractCard = (props: { contract: Contract }) => {
             {(levy > 0 || guild > 0) && (
               <div className="ContractLedger__CardRow">
                 <span className="ContractLedger__CardLabel">Purse</span>
-                <span className="ContractLedger__CardValue" style={{ fontWeight: 'bold' }}>
+                <span
+                  className="ContractLedger__CardValue"
+                  style={{ fontWeight: 'bold' }}
+                >
                   {purse}
                 </span>
               </div>
@@ -425,13 +444,16 @@ const ActiveStrip = (props: {
 }) => {
   const { act, data } = useBackend<ContractLedgerData>();
   const [showFellowshipHelp, setShowFellowshipHelp] = useState(false);
+  const [showSigningHelp, setShowSigningHelp] = useState(false);
   const gateRemaining = data.townie_gate_remaining || 0;
   const takeCooldown = data.take_cooldown_remaining || 0;
   const blockReason = !data.has_account
     ? 'You have no bank account. Register with a Nervelock before signing any contract.'
-    : takeCooldown > 0
-      ? `Guild cooldown active, wait ${takeCooldown}s before signing another contract.`
-      : null;
+    : gateRemaining > 0
+      ? `Only certain roles can sign contracts for the next ${Math.ceil(gateRemaining / 60)}m.`
+      : takeCooldown > 0
+        ? `Guild cooldown active, wait ${takeCooldown}s before signing another contract.`
+        : null;
   const fellowshipBonus = data.active_fellowship_bonus || 0;
   const fellowshipNote =
     fellowshipBonus > 0
@@ -498,12 +520,35 @@ const ActiveStrip = (props: {
           </div>
         </Dialog>
       )}
+      {showSigningHelp && gateRemaining > 0 && (
+        <Dialog
+          title="Who can sign contracts"
+          width="420px"
+          onClose={() => setShowSigningHelp(false)}
+        >
+          <div style={{ padding: '10px 14px', fontSize: '0.95em' }}>
+            Only these can sign contracts for now:{' '}
+            {(data.townie_contract_gate_exempt_jobs || []).join(', ')}. Everyone
+            else can sign in {Math.ceil(gateRemaining / 60)}m.
+          </div>
+        </Dialog>
+      )}
       {blockReason && (
         <div
           className="ContractLedger__ActiveRow"
           style={{ color: '#c44', fontWeight: 'bold' }}
         >
           {blockReason}
+          {!!data.has_account && gateRemaining > 0 && (
+            <Button
+              compact
+              ml={0.5}
+              icon="question-circle"
+              selected={showSigningHelp}
+              tooltip="Who can sign contracts"
+              onClick={() => setShowSigningHelp(true)}
+            />
+          )}
         </div>
       )}
       {props.active.length === 0 ? (
