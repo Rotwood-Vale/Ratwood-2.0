@@ -125,7 +125,7 @@
 	for(var/obj/structure/S in target)
 		S.take_damage_from(H, drop_damage * 2, BRUTE, "blunt", cause = "with [name]")
 	for(var/mob/living/L in target)
-		strike_mob(H, L, drop_damage, TRUE)
+		strike_mob(H, L, drop_damage)
 	for(var/turf/T in range(1, target))
 		if(T == target)
 			continue
@@ -146,7 +146,7 @@
 	pillar.caster_ref = WEAKREF(H)
 	QDEL_IN(pillar, pillar_lifetime)
 
-/datum/action/cooldown/spell/menhir/proc/strike_mob(mob/living/carbon/human/H, mob/living/L, dmg, direct = FALSE)
+/datum/action/cooldown/spell/menhir/proc/strike_mob(mob/living/carbon/human/H, mob/living/L, dmg)
 	if(QDELETED(L))
 		return
 	if(L.anti_magic_check())
@@ -159,8 +159,6 @@
 			return
 	else
 		L.adjustBruteLoss(dmg)
-	if(direct)
-		L.Knockdown(1 SECONDS)
 	new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 
 /datum/action/cooldown/spell/menhir/proc/fragment_burst(turf/T, mob/living/carbon/human/H)
@@ -201,9 +199,6 @@
 	. = ..()
 	if(out_of_effective_range())
 		return
-	if(isliving(target) && blocked < 100)
-		var/mob/living/L = target
-		L.Knockdown(0.5 SECONDS)
 	var/turf/impact = get_turf(src)
 	if(!impact)
 		return
