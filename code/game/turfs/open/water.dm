@@ -621,6 +621,25 @@
 /turf/open/water/river/flow/north
 	dir = 1
 
+/turf/open/water/river/ocean
+	water_color = "#3e7459"
+	water_reagent = /datum/reagent/water/salty
+	icon_state = "rockwd"
+	name = "saltwater river"
+	desc = "A river of clear, salty-smelling water flows, eager to return to the ocean."
+
+/turf/open/water/river/ocean/flow
+	icon_state = "rockwd"
+
+/turf/open/water/river/ocean/flow/west
+	dir = 8
+
+/turf/open/water/river/ocean/flow/east
+	dir = 4
+
+/turf/open/water/river/ocean/flow/north
+	dir = 1
+
 /turf/open/water/river/update_icon()
 	if(water_overlay)
 		water_overlay.color = water_color

@@ -118,7 +118,7 @@
 	. = ..()
 	if(M.mind)
 		if(isharpy(M))
-			M.mind.AddSpell(new /obj/effect/proc_holder/spell/self/harpy_flight)
+			M.mind.AddSpell(new /datum/action/cooldown/spell/harpy_flight)
 			src.nullspace_items += new /obj/item/rogueweapon/huntingknife/idagger/harpy_talons
 			M.skin_armor = new /obj/item/clothing/suit/roguetown/armor/skin_armor/harpy_skin
 		else
@@ -127,20 +127,17 @@
 /obj/item/organ/wings/harpy/Remove(mob/living/carbon/human/M, special = FALSE, drop_if_replaced = TRUE)
 	. = ..()
 	if(M.mind)
-		M.mind.RemoveSpell(/obj/effect/proc_holder/spell/self/harpy_flight)
+		M.mind.RemoveSpell(/datum/action/cooldown/spell/harpy_flight)
 
-/obj/effect/proc_holder/spell/self/harpy_flight
+/datum/action/cooldown/spell/harpy_flight
 	name = "Harpy Flight"
-	releasedrain = 10
-	chargedrain = 0
-	chargetime = 0
-	overlay_state = "zad"
-	movement_interrupt = FALSE
+	desc = "Take flight"
+	button_icon_state = "zad"
 	associated_skill = null
-	antimagic_allowed = TRUE
-	ignore_cockblock = TRUE
-	recharge_time = 5
-	miracle = FALSE
+	charge_required = FALSE
+	has_visual_effects = FALSE
+	click_to_activate = FALSE
+	cooldown_time = 0.5 SECONDS // Basically no cooldown if cast naked
 	var/baseline_stamina_cost = 9
 	var/list/swoop_sound = list(
 		'sound/foley/footsteps/flight_sounds/swooping1.ogg',
@@ -148,10 +145,18 @@
 		'sound/foley/footsteps/flight_sounds/swooping3.ogg'
 	)
 
-/obj/effect/proc_holder/spell/self/harpy_flight/cast(mob/living/carbon/human/user)
-	var/harpy_AC = user.highest_ac_worn()
-	if(harpy_AC != ARMOR_CLASS_NONE)
-		to_chat(user, span_bloody("THE ARMOR WEIGHS ME DOWN!!")) // LIGHT ON YO FEET SOULJA
+// PreActivate is overridden to not check is_valid_target on the caster, as it makes less sense.
+/datum/action/cooldown/spell/harpy_flight/PreActivate(atom/target)
+	return Activate(target)
+
+/datum/action/cooldown/spell/harpy_flight/before_cast(atom/cast_on)
+	. = ..()
+	. |= SPELL_NO_IMMEDIATE_COOLDOWN
+
+/datum/action/cooldown/spell/harpy_flight/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/carbon/human/user = owner
+	if(!istype(user))
 		return
 	if(user.buckled)
 		to_chat(user, span_bloody("I CAN'T GET OFF THE GROUND WHILE... STUCK LIKE THIS!!"))
@@ -178,14 +183,21 @@
 		user.Knockdown(10)
 		return
 
+	var/harpy_AC = user.highest_ac_worn()
+	if(harpy_AC > ARMOR_CLASS_NONE)
+		to_chat(user, span_info("I start taking off, but the armor weighs me down.")) // Armored flight, now a feature!
+
 	user.visible_message(span_notice("[user] prepares to take flight."))
 	if(!move_after(user, 3 SECONDS, target = user))
+		StartCooldown()
 		return
 
 	var/athletics_skill = max(user.get_skill_level(/datum/skill/misc/athletics), SKILL_LEVEL_NOVICE)
 	var/stamina_cost_final = round((baseline_stamina_cost - athletics_skill), 1)
-	user.apply_status_effect(/datum/status_effect/debuff/harpy_flight, stamina_cost_final)
+	user.apply_status_effect(/datum/status_effect/debuff/harpy_flight, stamina_cost_final, harpy_AC)
 	playsound(user, pick(swoop_sound), 100)
 	user.emote("wingsfly", forced = TRUE)
 	if(prob(1)) // somebody, call saint jiub!!
 		playsound(user, 'sound/foley/footsteps/flight_sounds/cliffracer.ogg', 100)
+	if(harpy_AC > ARMOR_CLASS_NONE)
+		StartCooldown(60 SECONDS + (30 SECONDS * (harpy_AC - 1))) // 60s in light, 90 in medium, 120 in heavy
