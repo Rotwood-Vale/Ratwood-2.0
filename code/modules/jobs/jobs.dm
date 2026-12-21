@@ -121,6 +121,12 @@ GLOBAL_LIST_INIT(church_positions, list(
 	"Martyr",
 ))
 
+GLOBAL_LIST_INIT(dreamer_positions, list(
+	"Painter",
+	"Inkbearer",
+	"Maris",
+))
+
 GLOBAL_LIST_INIT(inquisition_positions, list(
 	"Inquisitor",
 	"Orthodoxist",
@@ -191,6 +197,7 @@ GLOBAL_LIST_INIT(villain_positions, list(
 	"Wretch",
 	"Gnoll",
 	"Assassin",
+	"Cultist",
 ))
 
 GLOBAL_LIST_INIT(tribal_positions, list(
@@ -240,6 +247,7 @@ GLOBAL_LIST_INIT(job_assignment_order, get_job_assignment_order())
 	sorting_order += GLOB.courtier_positions
 	sorting_order += GLOB.garrison_positions
 	sorting_order += GLOB.church_positions
+	sorting_order += GLOB.dreamer_positions
 	sorting_order += GLOB.inquisition_positions
 	sorting_order += GLOB.yeoman_positions
 	sorting_order += GLOB.peasant_positions
@@ -317,3 +325,20 @@ GLOBAL_PROTECT(exp_specialmap)
 	return job
 
 
+
+/// Retinue jobs. Used by the Rite of Martial Supercession.
+GLOBAL_LIST_INIT(retinue_positions, list( //Manorites
+	"Knight Captain",
+	"Marshal",
+	"Knight",
+	"Squire",
+))
+
+/// Sidefolk jobs. Used by the Rite of Popular Acclaim.
+GLOBAL_LIST_INIT(sidefolk_positions, list( //Weerdoes who hang around the town
+	"Lunatic",
+	"Vagabond",
+	"Pilgrim",
+	"Mercenary",
+	"Veteran",
+))

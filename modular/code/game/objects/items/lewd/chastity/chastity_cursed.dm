@@ -133,8 +133,7 @@
 		chastity_feature.accessory_type = new_sprite_acc
 
 	// Force a visual refresh so genital sprites become visible when an opening is exposed.
-	H.update_body()
-	H.update_body_parts(TRUE)
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	return TRUE
 
@@ -293,7 +292,7 @@
 		return FALSE
 	cursed_anal_open = !cursed_anal_open
 	apply_cursed_state(H)
-	playsound(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE)
+	playsound_erp(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE, travel = SOUND_TRAVEL_LEAKING)
 	to_chat(H, cursed_anal_open ? span_notice(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_open")) : span_warning(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_closed")))
 	log_cursed_chastity_command(H, CHASTITY_LOG_ANAL, "open=[cursed_anal_open]")
 	return TRUE
@@ -308,7 +307,7 @@
 		return TRUE
 	cursed_anal_open = new_state
 	apply_cursed_state(H)
-	playsound(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE)
+	playsound_erp(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE, travel = SOUND_TRAVEL_LEAKING)
 	to_chat(H, cursed_anal_open ? span_notice(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_open")) : span_warning(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_closed")))
 	log_cursed_chastity_command(H, CHASTITY_LOG_ANAL, "open=[cursed_anal_open] changed=TRUE")
 	return TRUE

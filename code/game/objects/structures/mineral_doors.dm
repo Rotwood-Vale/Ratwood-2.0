@@ -6,6 +6,8 @@
 	density = TRUE
 	anchored = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	layer = CLOSED_DOOR_LAYER
 
 	icon = 'icons/roguetown/misc/doors.dmi'
@@ -49,7 +51,7 @@
 	var/obj/item/repair_cost_second = null
 	var/repair_skill = null
 	damage_deflection = 10
-	var/mob/last_bumper = null
+	var/datum/weakref/last_bumper = null
 	var/smashable = FALSE
 	/// Whether to grant a resident_key
 	var/grant_resident_key = FALSE
@@ -365,9 +367,10 @@
 	air_update_turf(1)
 	update_icon()
 	isSwitchingStates = FALSE
-	if(autobump && src.Adjacent(last_bumper))
-		if(istype(last_bumper.get_active_held_item(), /obj/item/roguekey) || istype(last_bumper.get_active_held_item(), /obj/item/storage/keyring))
-			src.attack_right(last_bumper)
+	var/mob/bumper = last_bumper?.resolve()
+	if(autobump && bumper && src.Adjacent(bumper))
+		if(istype(bumper.get_active_held_item(), /obj/item/roguekey) || istype(bumper.get_active_held_item(), /obj/item/storage/keyring))
+			src.attack_right(bumper)
 	last_bumper = null
 
 /obj/structure/mineral_door/update_icon()
@@ -476,7 +479,8 @@
 						playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 						icon_state = "[base_state]"
 						density = TRUE
-						opacity = TRUE
+						// Repair must preserve the transparency of barred and windowed doors
+						set_opacity(!windowed)
 						brokenstate = FALSE
 						obj_broken = FALSE
 						obj_integrity = max_integrity
@@ -585,6 +589,11 @@
 		return
 	if(!keylock)
 		return
+	var/mob/living/L = user
+	if(L?.has_status_effect(/datum/status_effect/debuff/zizo_knock))
+		to_chat(user, span_warning("The door is stuck fast."))
+		door_rattle()
+		return
 	if(lockbroken)
 		to_chat(user, span_warning("The lock to this door is broken."))
 	user.changeNext_move(CLICK_CD_INTENTCAP)
@@ -627,7 +636,7 @@
 					src.Open()
 					add_forensic_action(user, "opened", routine = TRUE)
 					addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-					src.last_bumper = user
+					src.last_bumper = WEAKREF(user)
 				return
 			else
 				if(user.cmode)
@@ -643,7 +652,7 @@
 				src.Open()
 				add_forensic_action(user, "opened", routine = TRUE)
 				addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-				src.last_bumper = user
+				src.last_bumper = WEAKREF(user)
 			return
 		else
 			to_chat(user, span_warning("This is not the correct key that goes to this door."))
@@ -687,6 +696,9 @@
 			picktime = picktime+(10*lockdifficulty)//add a flat 10 per level
 			pickchance = pickchance/(lockdifficulty*0.75)//reduce the chance by .75 per level
 
+		if(HAS_TRAIT(user, TRAIT_GILDED_SIGHT))
+			picktime = 15
+
 		if(lockdifficulty > 2 && P.picklvl < 1) //disallowing lesser knock and poor locks from being used
 			to_chat(user, "<span class='warning'>my lockpick is too poor to handle this lock</span>")
 			playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
@@ -723,7 +735,8 @@
 				else
 					continue
 			else
-				playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
+				if(!HAS_TRAIT(user, TRAIT_SILENT_LOCKPICK))
+					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
 				I.take_damage(1, BRUTE, "blunt")
 				to_chat(user, "<span class='warning'>Clack.</span>")
 				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)
@@ -783,7 +796,7 @@
 	if(!brokenstate)
 		icon_state = "[base_state]br"
 		density = FALSE
-		opacity = FALSE
+		set_opacity(FALSE)
 		brokenstate = TRUE
 		on_forced_break(damage_flag)
 	..()
@@ -1125,12 +1138,10 @@
 	set_opacity(window_closed)
 	playsound(src, 'sound/foley/doors/windowup.ogg', 100, FALSE)
 
+/// Keeps the door transparent while its viewport is open, reporting only the final opacity to the
+/// parent
 /obj/structure/mineral_door/wood/donjon/set_opacity(setter)
-	..()
-	if(!window_closed) //Keeps it non-opaque when the door shuts.
-		opacity = FALSE
-	else
-		opacity = setter
+	return ..(window_closed && setter)
 
 /obj/structure/mineral_door/wood/donjon/stone/broken
 	desc = "A broken stone door from an era bygone. A new one must be constructed in its place."
@@ -1300,4 +1311,3 @@
 	resident_key_type = /obj/item/roguekey/townie// should be every wretch class - ideally we can get resident_role to accept lists but until then this'll do
 	resident_advclass = list(/datum/advclass/witch, /datum/advclass/wretch/licker, /datum/advclass/wretch/deserter, /datum/advclass/wretch/deserter/maa, /datum/advclass/wretch/berserker, /datum/advclass/wretch/roguemage, /datum/advclass/wretch/necromancer, /datum/advclass/wretch/heretic, /datum/advclass/wretch/heretic/spy, /datum/advclass/wretch/outlaw, /datum/advclass/wretch/poacher, /datum/advclass/wretch/plaguebearer, /datum/advclass/wretch/pyromaniac, /datum/advclass/wretch/vigilante, /datum/advclass/wretch/blackoakwyrm, /datum/advclass/wretch/antipope, /datum/advclass/wretch/ancientchampion)
 	lockid = null //Will be randomized
-

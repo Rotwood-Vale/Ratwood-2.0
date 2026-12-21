@@ -122,26 +122,28 @@
 		prob2defend -= (attacker_skill * 20)
 		if(att_swift_capable)
 			if(!has_status_effect(/datum/status_effect/buff/weapon_binded))
-				if((intenty.masteritem.wbalance == WBALANCE_SWIFT) && (attacker.STASPD > src.STASPD)) //enemy weapon is quick, so get a bonus based on spddiff
-					var/spdmod = ((attacker.STASPD - src.STASPD) * 10)
-					var/permod = ((src.STAPER - attacker.STAPER) * 5)
-					var/intmod = ((src.STAINT - attacker.STAINT) * 3)
-					var/finalmod = spdmod
-					if(mind)
-						var/ceilclamp = SWIFTCAP_CHEST
-						if(attacker.zone_selected == BODY_ZONE_CHEST)	// Attacker is targeting chest. Worst boons! INT and PER are subtracted.
-							if(permod > 0)
-								spdmod -= permod
-							if(intmod > 0)
-								spdmod -= intmod
-						else if(attacker.zone_selected != check_zone(attacker.zone_selected))	// They are targeting a precise zone. Best boons! No INT/ PER influence.
-							ceilclamp = SWIFTCAP_PRECISE
-						else if((check_zone(attacker.zone_selected) == attacker.zone_selected) && attacker.zone_selected != BODY_ZONE_CHEST)
-							ceilclamp = SWIFTCAP_LIMBS
-							if(permod > 0)
-								spdmod -= permod
-						finalmod = clamp(spdmod, 0, ceilclamp)
-					prob2defend -= finalmod
+				if(intenty.masteritem.wbalance == WBALANCE_SWIFT)
+					var/swift_stat = max(attacker.STASTR, attacker.STASPD)
+					if(swift_stat > src.STASPD)
+						var/spdmod = ((swift_stat - src.STASPD) * 10)
+						var/permod = ((src.STAPER - attacker.STAPER) * 5)
+						var/intmod = ((src.STAINT - attacker.STAINT) * 3)
+						var/finalmod = spdmod
+						if(mind)
+							var/ceilclamp = SWIFTCAP_CHEST
+							if(attacker.zone_selected == BODY_ZONE_CHEST)	// Attacker is targeting chest. Worst boons! INT and PER are subtracted.
+								if(permod > 0)
+									spdmod -= permod
+								if(intmod > 0)
+									spdmod -= intmod
+							else if(attacker.zone_selected != check_zone(attacker.zone_selected))	// They are targeting a precise zone. Best boons! No INT/ PER influence.
+								ceilclamp = SWIFTCAP_PRECISE
+							else if((check_zone(attacker.zone_selected) == attacker.zone_selected) && attacker.zone_selected != BODY_ZONE_CHEST)
+								ceilclamp = SWIFTCAP_LIMBS
+								if(permod > 0)
+									spdmod -= permod
+							finalmod = clamp(spdmod, 0, ceilclamp)
+						prob2defend -= finalmod
 	else
 		attacker_skill = attacker.get_skill_level(/datum/skill/combat/unarmed)
 		prob2defend -= (attacker_skill * 20)
@@ -325,12 +327,15 @@
 			flash_fullscreen("blackflash2")
 
 		if(AB)
-			var/dam2take = round((get_complex_damage(AB,attacker,used_weapon.blade_dulling)/2),1)
+			var/is_chop = intenty.blade_class == BCLASS_CHOP
+			var/dam2take = round(get_complex_damage(AB, attacker, used_weapon.blade_dulling) / 3, 1)
 			if(dam2take)
 				var/intdam = used_weapon.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
 				var/sharp_loss = SHARPNESS_ONHIT_DECAY
 				if(used_weapon == offhand)
 					intdam = INTEG_PARRY_DECAY_NOSHARP
+				if(is_chop)
+					intdam = dam2take
 
 				if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
 					sharp_loss += STRONG_SHP_BONUS
@@ -389,8 +394,9 @@
 
 			if(istype(used_weapon, /obj/item/rogueweapon/shield) && intenty)
 				intdam *= intenty.intent_intdamage_factor
-			used_weapon.take_damage(intdam, BRUTE, used_weapon.d_type)
-			used_weapon.remove_bintegrity(sharp_loss, attacker)
+			if(used_weapon)
+				used_weapon.take_damage(intdam, BRUTE, used_weapon.d_type)
+				used_weapon.remove_bintegrity(sharp_loss, attacker)
 		flash_fullscreen("blackflash2")
 		if(mind)
 			dodgetime = CLAMP(dodgetime - 2, 0, CLICK_CD_DODGE)

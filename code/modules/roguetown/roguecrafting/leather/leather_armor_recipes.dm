@@ -34,6 +34,16 @@
 	craftdiff = 2
 	display_category = ITEM_CAT_ARMOR_LEGS
 
+/datum/crafting_recipe/roguetown/leather/armor/kneelpads
+	name = "leather poleyns"
+	result = /obj/item/clothing/under/roguetown/trou/leathertights/kneelpads
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/reagent_containers/food/snacks/tallow = 1,
+				/obj/item/natural/fibers = 1)
+	sellprice = 10
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_LEGS
+
 /datum/crafting_recipe/roguetown/leather/armor/volfhelm
 	name = "volf helm"
 	result = list(/obj/item/clothing/head/roguetown/helmet/leather/volfhelm)
@@ -178,3 +188,34 @@
 		/obj/item/natural/fibers = 1)
 	craftdiff = 5
 	display_category = ITEM_CAT_ARMOR_LIGHT
+
+//lewd stuff
+/datum/supply_pack/rogue/bath_clothes/corslet
+	name = "Corslet (Leather)"
+	cost = 25
+	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/bikini)
+
+/datum/supply_pack/rogue/bath_clothes/corslet/studded
+	name = "Corslet, (Leather, studded)"
+	cost = 35
+	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/studded/bikini)
+
+/datum/supply_pack/rogue/bath_clothes/corslet/hide
+	name = "Corslet (Leather, barbarian-fashion)"
+	cost = 25
+	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/hide/bikini)
+
+/datum/supply_pack/rogue/bath_clothes/corslet/chain
+	name = "Corslet (Chain)"
+	cost = 40
+	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/bikini)
+
+/datum/supply_pack/rogue/bath_clothes/corslet/platehalf
+	name = "Corslet (Half Plate)"
+	cost = 60
+	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/bikini)
+
+/datum/supply_pack/rogue/bath_clothes/corslet/plate
+	name = "Corslet (Full Plate)"
+	cost = 80
+	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/bikini)

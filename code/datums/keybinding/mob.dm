@@ -5,6 +5,7 @@
 /datum/keybinding/mob/prevent_movement
 	hotkey_keys = list("Ctrl")
 	classic_keys = list("Ctrl")
+	hold_binding = TRUE
 	name = "block_movement"
 	full_name = "Block movement"
 	description = "Holds you in place so you can turn"
@@ -25,6 +26,7 @@
 /datum/keybinding/mob/block_movement
 	hotkey_keys = list("CtrlShift")
 	classic_keys = list("CtrlShift")
+	hold_binding = TRUE
 	name = "prevent_movement"
 	full_name = "Prevent Movement"
 	description = "Prevents you from moving completely"
@@ -188,6 +190,12 @@
 	if(!flyer.flying)
 		to_chat(flyer, span_red("I'm not flying!"))
 		return
+	if(ishuman(flyer))
+		var/mob/living/carbon/human/human_flyer = flyer
+		// Harpy flight can't move up in armor
+		if(human_flyer.has_status_effect(/datum/status_effect/debuff/harpy_flight) && human_flyer.highest_ac_worn() > ARMOR_CLASS_NONE)
+			to_chat(human_flyer, span_red("I'm too heavy to fly up like this!!"))
+			return
 	if(iscarbon(flyer))
 		var/mob/living/carbon/carbon_flyer = flyer
 		var/turf/open/transparent/openspace/turf_above = get_step_multiz(carbon_flyer, UP)
@@ -289,7 +297,7 @@
 		var/mob/living/simple_animal/hostile/retaliate/bat/mobius = flyer
 		var/turf/open/transparent/openspace/turf_below = get_step_multiz(mobius, DOWN)
 		if(mobius.canZMove(DOWN, turf_below))
-			if(!do_after(mobius, mobius.fly_time))
+			if(!move_after(mobius, mobius.fly_time, FALSE, target = mobius))
 				return
 			mobius.forceMove(turf_below)
 	else if(flyer.flying)

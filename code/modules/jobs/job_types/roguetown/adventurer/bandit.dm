@@ -51,10 +51,11 @@
 		if(!H.mind)
 			return
 		H.ambushable = FALSE
+		SSrole_class_handler.bandits_in_round = TRUE // wanted posters report bandit activity for job-spawned bandits too, not just event ones
 
 /datum/outfit/job/roguetown/bandit/pre_equip(mob/living/carbon/human/H)
 	. = ..()
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 
 /datum/outfit/job/roguetown/bandit/post_equip(mob/living/carbon/human/H)
 	..()
@@ -64,6 +65,8 @@
 		H.grant_language(/datum/language/thievescant)
 		H.choose_name_popup("BANDIT")
 		bandit_select_bounty(H)
+		var/datum/antagonist/bandit/bandit_datum = H.mind.has_antag_datum(/datum/antagonist/bandit)
+		bandit_datum?.show_briefing(H)
 
 // Changed up proc from Wretch to suit bandits bit more
 /proc/bandit_select_bounty(mob/living/carbon/human/H)
@@ -92,7 +95,7 @@
 			bounty_total = rand(200, 300)
 		if("Highwayman")
 			bounty_total = rand(300, 400)
-		if("Vale Boogeyman")
+		if("Realm Boogeyman")
 			bounty_total = rand(500, 600)
 	if(bounty_severity == "Small Game")
 		add_bounty_obscure(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, TRUE, my_crime, bounty_poster)

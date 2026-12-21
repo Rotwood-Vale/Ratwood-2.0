@@ -124,6 +124,8 @@
 
 	var/accuracy = 65 //How likely the project will hit it's intended target area. Decreases over distance moved, increased from perception.
 	var/bonus_accuracy = 0 //bonus accuracy that cannot be affected by range drop off.
+	/// If TRUE, skips the hit accuracy roll and lands exactly where you aim
+	var/true_aim = FALSE
 
 	var/target_z = 0
 	/// If TRUE, Guard-deflecting this projectile exposes its firer (riposte punish). Arcyne/wizard bolts opt in.
@@ -132,6 +134,14 @@
 	var/guard_deflectable = FALSE
 	/// Multiplier for integrity damage dealt to armor. 1 is default. Higher = harder on armor.
 	var/intdamfactor = 1
+	/// Share of damage dealt to piercing armor's integrity when this gets through it (ties or beats the tier). Null uses the passthrough share.
+	var/pen_integrity_factor
+	/// Share of damage dealt to piercing armor's integrity when the armor stops this outright. Null deals full damage.
+	var/blocked_integrity_factor
+	/// If TRUE, this projectile only embeds when its pen beats the struck zone's piercing armor tier (or the zone is unarmored).
+	var/embed_needs_full_pen = FALSE
+	/// Armor tier the last armor check against this projectile used, recorded before the hit damaged that armor.
+	var/struck_armor_tier = 0
 	/// On ricochet, if ricochet_auto_aim_range is nonzero, we'll consider any mobs within this range of the normal angle of incidence to home in on, higher = more auto aim
 	var/ricochet_auto_aim_angle = 30
 	/// On ricochet, if nonzero, we consider all mobs within this range of our projectile at the time of ricochet to home in on like Revolver Ocelot, as governed by ricochet_auto_aim_angle
@@ -255,12 +265,23 @@
 
 	var/mob/living/L = target
 
+	if(isliving(firer) && HAS_TRAIT(L, TRAIT_PACIFISM))
+		var/mob/living/user = firer
+		reduce_intent_cooldown(user, /datum/status_effect/debuff/clashcd, 5 SECONDS)
+
+		if(!HAS_TRAIT(user, TRAIT_NOMOOD))
+			if(user.patron?.type in ALL_INHUMEN_PATRONS)
+				user.add_stress(/datum/stressevent/remorse_evil)
+			else
+				user.add_stress(/datum/stressevent/remorse)
+
 	if(!L.mind)
 		var/datum/component/precious_creature/saddleborn = L.GetComponent(/datum/component/precious_creature)
 		if(!saddleborn)
 			damage *= npc_simple_damage_mult // bonus damage against NPCs.
 	if(blocked != 100) // not completely blocked
-		if(damage && L.get_blood_volume() && damage_type == BRUTE)
+		var/obj/item/bodypart/hit_limb = L.get_bodypart(def_zone)
+		if(damage && L.get_blood_volume() && damage_type == BRUTE && (!hit_limb || hit_limb.is_organic_limb()))
 			var/splatter_dir = dir
 			if(starting)
 				splatter_dir = get_dir(starting, target_loca)
@@ -330,7 +351,7 @@
 				if(!CHECK_BITFIELD(movement_type, UNSTOPPABLE))
 					temporary_unstoppable_movement = TRUE
 					ENABLE_BITFIELD(movement_type, UNSTOPPABLE)
-				M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE)
+				M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE, max_distance = SOUND_RANGE)
 				return process_hit(T, qdel_self=2, hit_something=TRUE)
 		return process_hit(T, select_target(T, A))
 	else
@@ -449,6 +470,15 @@
 		pixel_move(1, FALSE)
 
 /obj/projectile/proc/fire(angle, atom/direct_target)
+	if(QDELETED(src))
+		return
+	var/turf/fire_turf = get_turf(src)
+	if(!fire_turf)
+		stack_trace("WARNING: Projectile [type] fired from nullspace!")
+		qdel(src)
+		return
+	if(!starting)
+		starting = fire_turf
 	if(fired_from)
 		SEND_SIGNAL(fired_from, COMSIG_PROJECTILE_BEFORE_FIRE, src, original)
 	//If no angle needs to resolve it from xo/yo!
@@ -463,13 +493,12 @@
 		setAngle(angle)
 	if(spread)
 		setAngle(Angle + ((rand() - 0.5) * spread))
-	var/turf/starting = get_turf(src)
 	if(isnull(Angle))	//Try to resolve through offsets if there's no angle set.
 		if(isnull(xo) || isnull(yo))
 			stack_trace("WARNING: Projectile [type] deleted due to being unable to resolve a target after angle was null!")
 			qdel(src)
 			return
-		var/turf/target = locate(CLAMP(starting + xo, 1, world.maxx), CLAMP(starting + yo, 1, world.maxy), starting.z)
+		var/turf/target = locate(CLAMP(fire_turf.x + xo, 1, world.maxx), CLAMP(fire_turf.y + yo, 1, world.maxy), fire_turf.z)
 		setAngle(Get_Angle(src, target))
 	original_angle = Angle
 	if(!nondirectional_sprite)
@@ -477,9 +506,9 @@
 		M.Turn(Angle)
 		transform = M
 	trajectory_ignore_forcemove = TRUE
-	forceMove(starting)
+	forceMove(fire_turf)
 	trajectory_ignore_forcemove = FALSE
-	trajectory = new(starting.x, starting.y, starting.z, pixel_x, pixel_y, Angle, SSprojectiles.global_pixel_speed)
+	trajectory = new(fire_turf.x, fire_turf.y, fire_turf.z, pixel_x, pixel_y, Angle, SSprojectiles.global_pixel_speed)
 	last_projectile_move = world.time
 	fired = TRUE
 	if(hitscan)

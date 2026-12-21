@@ -7,12 +7,13 @@
 	base_state = "oven"
 	density = FALSE
 	on = FALSE
+	point_ambience_category = /datum/point_ambience_category/fire
 	var/list/food = list()
 	var/maxfood = 5
 	var/donefoods = FALSE
 	var/lastsmoke = 0
 	var/need_underlay_update = TRUE
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 
 /obj/machinery/light/rogue/oven/OnCrafted(dirin, user)
 	dirin = turn(dirin, 180)
@@ -21,7 +22,7 @@
 	..(dirin, user)
 
 /obj/machinery/light/rogue/oven/attackby(obj/item/W, mob/living/user, params)
-	lastuser = user
+	lastuser = WEAKREF(user)
 	var/_y = text2num(params2list(params)["icon-y"])
 	var/clicked_top
 	if(_y > 14)
@@ -45,7 +46,8 @@
 
 /obj/machinery/light/rogue/oven/process()
 	..()
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	var/mob/living/carbon/human/cook = lastuser?.resolve()
+	var/datum/skill/craft/cooking/cs = cook?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 	if(on)
 		for(var/obj/item/I in food)
@@ -139,7 +141,7 @@
 		underlays += M
 
 /obj/machinery/light/rogue/oven/attack_hand(mob/user, params)
-	lastuser = user
+	lastuser = WEAKREF(user)
 	var/_y = text2num(params2list(params)["icon-y"])
 	var/clicked_top
 	if(_y > 14)

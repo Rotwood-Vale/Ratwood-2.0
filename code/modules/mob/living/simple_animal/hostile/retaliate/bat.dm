@@ -29,6 +29,7 @@
 	ventcrawler = VENTCRAWLER_ALWAYS
 	mob_size = MOB_SIZE_TINY
 	movement_type = FLYING
+	flying = TRUE
 	speak_emote = list("squeaks")
 	base_intents = list(/datum/intent/bite)
 	sight = SEE_SELF
@@ -48,14 +49,12 @@
 
 /mob/living/simple_animal/hostile/retaliate/bat/Initialize(mapload)
 	. = ..()
-	verbs += list(/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up,
-	/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down,
-	/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw,
-	/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance)
+	add_verb(src, list(/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up,
+	/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down))
 
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Change Stance"
 	sitting = !sitting
 	update_icon()
@@ -70,16 +69,16 @@
 
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Caw"
-	emote("caw", intentional = TRUE, animal = TRUE)
+	emote("caw", intentional = TRUE, anthro_noise = TRUE)
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/get_sound(input)
 	if(input == "caw")
 		return pick('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_02.ogg', 'sound/vo/mobs/bird/CROW_03.ogg')
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Up"
 
 	if(src.pulledby != null)
@@ -94,7 +93,7 @@
 			to_chat(src, span_notice("I can't fly away while being grabbed!"))
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Down"
 
 	if(src.pulledby != null)
@@ -124,6 +123,11 @@
 	remains_type = /obj/effect/decal/remains/crow
 	fly_time = 3 SECONDS // slowing down crow for witches
 	var/sitting = FALSE
+
+/mob/living/simple_animal/hostile/retaliate/bat/crow/Initialize(mapload)
+	. = ..()
+	add_verb(src, list(/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw,
+	/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance))
 
 /obj/effect/decal/remains/crow
 	name = "zad remains"

@@ -1,3 +1,4 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
 // Simple cooked meat from any animals.
 // Only includes simple cooked meat instead of the meal.
 // Try to order in the same order as raw meat file ok

@@ -12,9 +12,38 @@
 	var/penis_size = DEFAULT_PENIS_SIZE
 	var/functional = TRUE
 	var/branded_writing = ""
+	/// Bought with triumphs at spawn (see try_buy_massive_pintle). Only valid on a MAX_PENIS_SIZE pintle.
+	var/massive = FALSE
 
 /obj/item/organ/penis/Initialize(mapload)
 	. = ..()
+
+/obj/item/organ/penis/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
+	. = ..()
+	// Organ rebuilds (set_species, copy_to) make a fresh pintle, so re-apply what this body paid for.
+	if(HAS_TRAIT(M, TRAIT_MASSIVE_PINTLE))
+		set_massive(TRUE)
+
+/obj/item/organ/penis/proc/get_sprite_size()
+	return massive ? penis_size : clamp(penis_size, SMALL_PENIS_SIZE, DEFAULT_PENIS_SIZE)
+
+/obj/item/organ/penis/proc/can_be_massive()
+	return penis_size == MAX_PENIS_SIZE
+
+/obj/item/organ/penis/proc/set_massive(new_massive)
+	massive = new_massive && can_be_massive()
+	set_render_dirty()
+
+/// Sets the size, dropping massive if the new size can't carry it.
+/obj/item/organ/penis/proc/set_penis_size(new_size)
+	penis_size = new_size
+	set_massive(massive)
+
+/obj/item/organ/penis/proc/is_massive_and_erect()
+	if(!massive)
+		return FALSE
+	var/mob/living/carbon/human/human = owner
+	return erect_state == ERECT_STATE_HARD || human?.sexcon?.arousal > 20
 
 /obj/item/organ/penis/proc/get_size_arousal_multiplier(mob/living/carbon/human/receiver)
 	if(penis_size != MIN_PENIS_SIZE)
@@ -37,8 +66,8 @@
 			new_state = ERECT_STATE_NONE
 
 	erect_state = new_state
-	if(oldstate != erect_state && owner)
-		owner.update_body_parts(TRUE)
+	if(oldstate != erect_state)
+		set_render_dirty()
 
 /obj/item/organ/penis/knotted
 	name = "knotted penis"
@@ -159,12 +188,26 @@
 		return FALSE
 	if(owner.stat == DEAD)
 		return FALSE
+	if(HAS_TRAIT(owner, TRAIT_OVIPOSITOR))
+		owner.apply_status_effect(/datum/status_effect/egg_gestation)
+		to_chat(owner, span_love("I feel a surge of warmth in my belly, something is growing inside me..."))
+		return FALSE
 	if(pregnant)
 		to_chat(owner, span_love("I feel a surge of warmth in my belly again..."))
 		return FALSE
 	to_chat(owner, span_love("I feel a surge of warmth in my belly, I'm definitely pregnant!"))
 	pregnant = TRUE
 	return TRUE
+
+/obj/item/organ/eggs
+	name = "eggs"
+	desc = "Horrible, slimy eggs."
+	icon = 'icons/obj/surgery.dmi'
+	icon_state = "ovieggs"
+	dropshrink = 0.8
+	zone = BODY_ZONE_PRECISE_GROIN
+	slot = ORGAN_SLOT_EGGS
+	var/quantity = 1
 
 /obj/item/organ/breasts
 	name = "breasts"
@@ -217,9 +260,6 @@
 	stop_jiggle()
 	return ..()
 
-/obj/item/organ/breasts/get_icon_cache_key(obj/item/bodypart/bodypart)
-	return "[..()]-[breast_size]-[is_jiggling]"
-
 /obj/item/organ/breasts/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
 	stop_jiggle()
 	return ..()
@@ -240,7 +280,7 @@
 	RegisterSignal(H, COMSIG_MOB_ITEM_BEING_ATTACKED, PROC_REF(on_jiggle_attacked_with_item))
 	RegisterSignal(H, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(on_jiggle_attacked_by_hand))
 	RegisterSignal(H, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_jiggle_damaged))
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	jiggle_cycle()
 	return TRUE
 
@@ -255,6 +295,11 @@
 	if(QDELETED(H) || !ishuman(H) || H.stat != CONSCIOUS || H.cmode || H.doing || !(H.mobility_flags & MOBILITY_STAND))
 		stop_jiggle()
 		return
+	if(!jiggle_endless)
+		if(jiggle_cycles_left <= 0)
+			stop_jiggle()
+			return
+		jiggle_cycles_left--
 	if(jiggle_costs_stamina && !H.jiggle_stamina_is_free())
 		var/cycle_cost = BREAST_JIGGLE_STAMINA_PER_SECOND * (BREAST_JIGGLE_CYCLE / (1 SECONDS))
 		if(jiggle_endless)
@@ -263,11 +308,6 @@
 			stop_jiggle()
 			return
 	H.do_jiggle_hop()
-	if(!jiggle_endless)
-		jiggle_cycles_left--
-		if(jiggle_cycles_left <= 0)
-			stop_jiggle()
-			return
 	jiggle_timerid = addtimer(CALLBACK(src, PROC_REF(jiggle_cycle)), BREAST_JIGGLE_CYCLE, TIMER_STOPPABLE)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_on()
@@ -279,7 +319,7 @@
 	if(is_jiggling)
 		return
 	is_jiggling = TRUE
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 	refresh_viewers(H)
 
 /obj/item/organ/breasts/proc/thrust_jiggle_off()
@@ -300,7 +340,7 @@
 	if(QDELETED(H) || !ishuman(H))
 		return
 	UnregisterSignal(H, jiggle_interrupt_signals)
-	H.update_body_parts(TRUE)
+	set_render_dirty()
 
 /obj/item/organ/breasts/proc/interrupt_jiggle(mob/living/attacker)
 	if(attacker?.used_intent?.type == INTENT_HELP)
@@ -341,3 +381,13 @@
 	name = "internal testicles"
 	visible_organ = FALSE
 	accessory_type = /datum/sprite_accessory/none
+
+/obj/item/organ/penis/get_render_accessory_type()
+	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
+	var/standard_sprites = owner?.dna?.features?["standard_penis"]
+	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)
+
+/obj/item/organ/testicles/get_render_accessory_type()
+	var/obj/item/bodypart/taur/taur = owner?.get_bodypart(BODY_ZONE_TAUR)
+	var/standard_sprites = owner?.dna?.features?["standard_testicles"]
+	return resolve_taur_genital_accessory(accessory_type, taur?.type, standard_sprites)

@@ -1,4 +1,4 @@
-#define SEARCHTIME 12 // Standard search cooldown = 1.2 seconds
+#define SEARCHTIME 6 // Standard search cooldown = 0.6 seconds
 //newtree
 
 /obj/structure/flora/roguetree
@@ -119,12 +119,10 @@
 /obj/structure/flora/roguetree/evil/Initialize(mapload)
 	. = ..()
 	icon_state = "wv[rand(1,2)]"
-	soundloop = new(src, FALSE)
-	soundloop.start()
+	SSpoint_ambience.register_source(src, /datum/point_ambience_category/misc)
 
 /obj/structure/flora/roguetree/evil/Destroy()
-	soundloop.stop()
-	QDEL_NULL(soundloop)
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/misc)
 	if(controller)
 		controller.endvines()
 		controller.tree = null
@@ -132,7 +130,6 @@
 	. = ..()
 
 /obj/structure/flora/roguetree/evil
-	var/datum/looping_sound/boneloop/soundloop
 	var/datum/vine_controller/controller
 
 /obj/structure/flora/roguetree/evil/reinvigorate_tree(mob/user)
@@ -535,6 +532,7 @@
 		icon_state = "fullgrass_[rand(1, 3)]"
 
 /obj/structure/flora/roguegrass/reedbush
+	brushes_riders = TRUE
 	name = "reed bush"
 	icon = 'icons/obj/flora/ausflora.dmi'
 	icon_state = "reedbush_1"
@@ -552,6 +550,7 @@
 	max_integrity = 5
 
 /obj/structure/flora/roguegrass/water/reeds
+	brushes_riders = TRUE
 	name = "reeds"
 	desc = "This plant thrives in water, and shelters dangers."
 	icon_state = "reeds"
@@ -567,14 +566,20 @@
 /obj/structure/flora/roguegrass/water/reeds/update_icon()
 	dir = pick(GLOB.alldirs)
 
+/obj/structure/flora/roguegrass
+	/// Tall foliage still brushes against passengers above ground level.
+	var/brushes_riders = FALSE
+
 /datum/component/roguegrass/Initialize()
 	RegisterSignal(parent, list(COMSIG_MOVABLE_CROSSED), PROC_REF(Crossed))
 
 /datum/component/roguegrass/proc/Crossed(datum/source, atom/movable/AM)
-	var/atom/A = parent
+	var/obj/structure/flora/roguegrass/A = parent
 
 	if(isliving(AM))
 		var/mob/living/L = AM
+		if(!A.brushes_riders && L.get_mountable_mount())
+			return
 		if(L.m_intent == MOVE_INTENT_SNEAK)
 			return
 		else
@@ -589,6 +594,7 @@
 
 
 /obj/structure/flora/roguegrass/bush
+	brushes_riders = TRUE
 	name = "bush"
 	desc = "A bush. It's crawling with spiders, but maybe there's something useful inside..."
 	icon_state = "bush2"
@@ -703,6 +709,8 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message(span_notice("[user] finds [B] in [src]."))
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message(span_warning("[user] searches through [src]."))
 			if(looty.len)
@@ -897,6 +905,7 @@
 //Thorn bush
 
 /obj/structure/flora/roguegrass/thorn_bush
+	brushes_riders = TRUE
 	name = "thorn bush"
 	desc = "A thorny bush. Watch your step!"
 	icon_state = "thornbush"
@@ -1024,8 +1033,12 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message("<span class='notice'>[user] finds [B] in [src].</span>")
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 			if(!looty.len)
 				to_chat(user, "<span class='warning'>Picked clean... I should try later.</span>")
 
@@ -1076,8 +1089,12 @@
 						var/obj/item/C = new B.type(user.loc)
 						user.put_in_hands(C)
 					user.visible_message("<span class='notice'>[user] finds [HAS_TRAIT(user, TRAIT_WOODWALKER) ? "two of " : ""][B] in [src].</span>")
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 			if(!looty.len)
 				to_chat(user, "<span class='warning'>Picked clean... I should try later.</span>")
 
@@ -1120,8 +1137,12 @@
 					if(!looty.len)
 						to_chat(user, "<span class='warning'>There is nothing else to find.</span>")
 						qdel(src)
+						return
+					attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 
 // cute underdark mushrooms from dreamkeep
 

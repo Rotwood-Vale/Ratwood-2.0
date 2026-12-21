@@ -20,14 +20,15 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define MOAN_COOLDOWN 3 SECONDS
 #define PAIN_COOLDOWN 6 SECONDS
 
-#define SEX_SPEED_LOW 1
-#define SEX_SPEED_MID 2
-#define SEX_SPEED_HIGH 3
-#define SEX_SPEED_EXTREME 4
-#define SEX_SPEED_LUDICROUS 5
+#define SEX_SPEED_SLUGGISH 1
+#define SEX_SPEED_LOW 2
+#define SEX_SPEED_MID 3
+#define SEX_SPEED_HIGH 4
+#define SEX_SPEED_EXTREME 5
+#define SEX_SPEED_LUDICROUS 6
 
 #define SEX_SPEED_MIN 1
-#define SEX_SPEED_MAX 5
+#define SEX_SPEED_MAX 6
 
 #define SEX_FORCE_LOW 1
 #define SEX_FORCE_MID 2
@@ -51,6 +52,10 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define PAIN_HIGH_EFFECT 30
 #define PAIN_MINIMUM_FOR_DAMAGE PAIN_MED_EFFECT
 #define PAIN_DAMAGE_DIVISOR 50
+
+/// Percent chance per strong thrust to fracture the pelvis (extreme ERP only).
+#define PELVIS_CRUSH_CHANCE 10
+#define PELVIS_CRUSH_CHANCE_MASSIVE 20
 
 #define IMPREG_PROB_DEFAULT 25
 #define IMPREG_PROB_INCREMENT 10

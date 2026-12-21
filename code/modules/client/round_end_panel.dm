@@ -694,7 +694,7 @@
 
 				var/current_category
 				var/datum/antagonist/previous_category
-				sortTim(all_antagonists, GLOBAL_PROC_REF(cmp_antag_category))
+				sortTim(all_antagonists, GLOBAL_PROC_REF(cmp_antag_roundend))
 
 				for(var/datum/antagonist/A in all_antagonists)
 					if(A.roundend_category != current_category)
@@ -702,6 +702,9 @@
 							data += "</div></div>"
 						data += "<div style='background: #1a0a0a; border: 1px solid #5a3a3a; padding: 12px; border-radius: 4px; margin-bottom: 15px;'>"
 						data += "<div style='color: #d4b4b4; font-weight: bold; margin-bottom: 8px;'>[capitalize(A.roundend_category)]</div>"
+						var/category_line = A.roundend_panel_category_line()
+						if(category_line)
+							data += "<div style='margin-bottom: 8px;'>[category_line]</div>"
 						data += "<div style='margin-left: 10px;'>"
 						current_category = A.roundend_category
 						previous_category = A
@@ -734,6 +737,9 @@
 							data += "</div>"
 							obj_count++
 						data += "</div>"
+					var/result_line = A.roundend_panel_result_line()
+					if(result_line)
+						data += "<div style='margin-left: 15px; margin-top: 3px; color: #c8b89a;'>[result_line]</div>"
 					data += "</div>"
 
 				if(all_antagonists.len)
@@ -743,122 +749,7 @@
 			data += "<div style='text-align: center; color: #ffd494; font-size: 1.2em; margin-bottom: 15px;'>WANTED OUTLAWS</div>"
 			data += "<div style='border-top: 1.5px solid #aa8a5a; margin: 0 auto 20px auto; width: 65%;'></div>"
 
-			var/list/outlaws = list()
-			for(var/mob/living/carbon/human/outlaw in GLOB.human_list)
-				if(outlaw.real_name in GLOB.outlawed_players)
-					var/icon/credit_icon = SScrediticons.get_credit_icon(outlaw, TRUE)
-					if(credit_icon)
-						outlaws += list(list(
-							"name" = outlaw.real_name,
-							"icon" = credit_icon
-						))
-
-			if(!length(outlaws))
-				data += "<div style='text-align: center; color: #999; font-style: italic;'>The Realm is peaceful, its inhabitants kind</div>"
-			else
-				data += {"
-				<style>
-					.wanted-container {
-						display: flex;
-						flex-wrap: wrap;
-						justify-content: center;
-						gap: 20px;
-						padding: 15px;
-						max-width: calc(200px * 3 + 20px * 2);
-						margin: 0 auto;
-					}
-					.wanted-poster {
-						width: 175px;
-						height: 228px;
-						border: 3px double #5c2c0f;
-						background-color: #f5e7d0;
-						padding: 8px;
-						box-shadow: 3px 3px 5px rgba(0,0,0,0.3);
-						font-family: 'Times New Roman', serif;
-						display: flex;
-						flex-direction: column;
-					}
-					.wanted-header {
-						color: #c70404;
-						font-size: 28px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 5px;
-						text-transform: uppercase;
-					}
-					.wanted-divider {
-						border-bottom: 2px solid #8B0000;
-						margin: 5px 0;
-					}
-					.wanted-footer {
-						color: #8B0000;
-						font-size: 16px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 8px;
-						text-transform: uppercase;
-					}
-					.wanted-icon-container {
-						width: 120px;
-						height: 85px;
-						margin: 0 auto;
-						border: 2px solid #5c2c0f;
-						background-color: #ccac74;
-						padding: 3px;
-					}
-					.wanted-icon {
-						width: 100%;
-						height: 90%;
-						object-fit: cover;
-						image-rendering: pixelated;
-					}
-					.wanted-name-container {
-						flex-grow: 1;
-						display: flex;
-						flex-direction: column;
-						justify-content: center;
-						min-height: 65px;
-						margin-top: 5px;
-					}
-					.wanted-name {
-						color: #000000;
-						font-size: 18px;
-						font-weight: bold;
-						text-align: center;
-						padding: 0 5px;
-						text-transform: uppercase;
-						word-break: break-word;
-						overflow: hidden;
-						display: -webkit-box;
-						-webkit-line-clamp: 3;
-						-webkit-box-orient: vertical;
-					}
-				</style>
-				<div class='wanted-container'>
-				"}
-
-				for(var/list/outlaw_data in outlaws)
-					var/icon_html = ""
-					if(outlaw_data["icon"])
-						icon_html = "<img class='wanted-icon' src='data:image/png;base64,[icon2base64(outlaw_data["icon"])]'>"
-					else
-						icon_html = "<div class='wanted-icon' style='background:#8B4513;'></div>"
-
-					data += {"
-					<div class='wanted-poster'>
-						<div class='wanted-header'>WANTED</div>
-						<div class='wanted-divider'></div>
-						<div class='wanted-footer'>DEAD OR ALIVE</div>
-						<div class='wanted-icon-container'>
-							[icon_html]
-						</div>
-						<div class='wanted-name-container'>
-							<div class='wanted-name'>[outlaw_data["name"]]</div>
-						</div>
-					</div>
-					"}
-
-				data += "</div>"
+			data += render_wanted_posters(collect_wanted_posters(include_hidden = TRUE), "The Realm is peaceful, its inhabitants kind", src, "azure_roundend")
 	data += "</div>"
 
 	src.mob << browse(null, "window=vanderlin_influences")

@@ -161,7 +161,7 @@
 /obj/item/clothing/head/roguetown/chaperon/noble/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[get_detail_state(icon_state)][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[get_detail_state(icon_state)][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -301,7 +301,7 @@
 	item_state = "inqhat"
 	max_integrity = ARMOR_INT_HELMET_HARDLEATHER
 	armor = ARMOR_LEATHER
-	body_parts_covered = HEAD|HAIR|EARS
+	body_parts_covered = HEAD|EARS|HAIR|NOSE|EYES
 	cold_protection = HEAD
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HEAD
@@ -496,6 +496,10 @@
 	icon_state = "physhat"
 	nudist_approved = TRUE
 
+/obj/item/clothing/head/roguetown/physician/plaguebearer
+	body_parts_covered = HEAD|HAIR|EARS
+	armor = ARMOR_LEATHER
+	max_integrity = ARMOR_INT_HELMET_HARDLEATHER
 
 /obj/item/clothing/head/roguetown/helmet/tricorn
 	slot_flags = ITEM_SLOT_HEAD
@@ -552,24 +556,21 @@
 	flags_cover = HEADCOVERSEYES
 	body_parts_covered = HEAD|HAIR|EARS|NECK|MOUTH|NOSE|EYES
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = SOFTHIT
 	max_integrity = 100
 	nudist_approved = TRUE
+	adjust_states = /datum/clothing_adjust_state/veil_lifted
+	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
 /obj/item/clothing/head/roguetown/veiled/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[get_detail_state(icon_state)][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[get_detail_state(icon_state)][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
-
-/obj/item/clothing/head/roguetown/veiled/ComponentInitialize()
-	..()
-	AddComponent(/datum/component/adjustable_clothing, (NECK|HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))
 
 /obj/item/clothing/head/roguetown/veiled/loudmouth
 	name = "loudmouth's headcover"
@@ -714,7 +715,7 @@
 /obj/item/clothing/head/roguetown/courtphysician/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[get_detail_state(icon_state)][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[get_detail_state(icon_state)][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -735,7 +736,7 @@
 /obj/item/clothing/head/roguetown/courtphysician/female/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[get_detail_state(icon_state)][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[get_detail_state(icon_state)][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1077,3 +1078,13 @@
 	detail_color = CLOTHING_WHITE
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
+
+/obj/item/clothing/head/roguetown/headband/fur
+	name = "fur headband"
+	desc = "A rough, thick fur headband, worn by the more rugged folk - ideal for braving harsh weather, and popular in Gronn."
+	icon_state = "fur_headband"
+	item_state = "fur_headband"
+	armor = ARMOR_LEATHER
+	body_parts_covered = HEAD|HAIR|EARS
+	salvage_result = /obj/item/natural/hide/cured
+	max_integrity = ARMOR_INT_HELMET_HARDLEATHER

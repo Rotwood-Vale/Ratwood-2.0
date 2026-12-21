@@ -55,6 +55,9 @@
 #define HEAVY_ARMOR_CD_PENALTY 0.3 // Cooldown multiplier for wearing heavy armor
 #define UNTRAINED_ARMOR_CD_PENALTY 0.8 // Cooldown multiplier for wearing armor you're not trained in
 
+#define MAGEDEX_FREE_PIECES 1
+#define MAGEDEX_PENALTY_PER_PIECE 0.2
+
 // Standardized spell stamina costs
 #define SPELLCOST_CANTRIP			5
 #define SPELLCOST_MINOR_PROJECTILE	10 // Should feels good to spam and not stamcrit you
@@ -99,6 +102,7 @@
 
 // Spellblade specific cost
 #define SPELLCOST_SB_POKE 12 // Roughly 3 attacks worth
+#define SPELLCOST_SB_RANGED 6 // should be a bit smaller.
 #define SPELLCOST_SB_MOBILITY 12 // Dashes / Teleports / Anchor
 #define SPELLCOST_SB_ULT 50 // Their ult
 

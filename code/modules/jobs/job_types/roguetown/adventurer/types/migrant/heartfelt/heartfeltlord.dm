@@ -62,7 +62,11 @@
 	subclass_virtues = list(
 		/datum/virtue/utility/riding
 	)
-	subclass_stashed_items = list("Caparison (Heartfelt)" = /obj/item/caparison/heartfelt)
+	subclass_stashed_items = list(
+		"Heartfelt Caparison (Saiga)" = /obj/item/caparison/heartfelt,
+		"Heartfelt Caparison (Fogbeast)" = /obj/item/caparison/fogbeast/heartfelt,
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
 
 /datum/outfit/job/heartfelt/lord/lord/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -75,12 +79,12 @@
 	neck = /obj/item/clothing/neck/roguetown/gorget/steel
 	beltl =/obj/item/rogueweapon/scabbard/sword/noble
 	r_hand = /obj/item/rogueweapon/sword/long/marlin
-	beltr = /obj/item/rogueweapon/huntingknife
+	beltr = /obj/item/flashlight/flare/torch/lantern
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	backl = /obj/item/storage/backpack/rogue/satchel // Paper and Feather
 	var/turf/TU = get_turf(H)
 	if(TU)
-		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled(TU)
+		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/rogueweapon/scabbard/sheath/noble = 1,
@@ -88,6 +92,7 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpotnew = 2,
 		/obj/item/natural/feather = 1,
 		/obj/item/paper/scroll = 1,
+		/obj/item/storage/keyring/heartfeltlord = 1,
 		)
 	id = /obj/item/scomstone
 	if(H.mind)
@@ -97,7 +102,7 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/heartfelt/charge)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/heartfelt/forheartfelt)
 		H.mind.AddSpell(new/obj/effect/proc_holder/spell/invoked/order/heartfelt/focustarget)
-		H.verbs |= list(/mob/living/carbon/human/mind/proc/setordersheartfelt)
+		add_verb(H, list(/mob/living/carbon/human/mind/proc/setordersheartfelt))
 
 /datum/advclass/heartfelt/lord/archmage
 	name = "Archmagos of Heartfelt"
@@ -109,7 +114,7 @@
 	pickprob = 100
 	class_select_category = CLASS_CAT_HFT_COURT
 	subclass_social_rank = SOCIAL_RANK_NOBLE
-	traits_applied = list(TRAIT_NOBLE, TRAIT_INTELLECTUAL, TRAIT_HEARTFELT, TRAIT_ALCHEMY_EXPERT)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_ARCYNE, TRAIT_INTELLECTUAL, TRAIT_HEARTFELT, TRAIT_ALCHEMY_EXPERT)
 
 	subclass_stats = list(
 		STATKEY_INT = 3,
@@ -120,6 +125,7 @@
 	)
 
 	subclass_skills = list(
+		/datum/skill/combat/staves = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/polearms = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/magic/arcane = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_EXPERT,
@@ -139,7 +145,11 @@
 	subclass_virtues = list(
 		/datum/virtue/utility/riding
 	)
-	subclass_stashed_items = list("Caparison (Heartfelt)" = /obj/item/caparison/heartfelt)
+	subclass_stashed_items = list(
+		"Heartfelt Caparison (Saiga)" = /obj/item/caparison/heartfelt,
+		"Heartfelt Caparison (Fogbeast)" = /obj/item/caparison/fogbeast/heartfelt,
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
 
 
 /datum/outfit/job/heartfelt/lord/archmage/pre_equip(mob/living/carbon/human/H)
@@ -159,7 +169,7 @@
 	backl = /obj/item/storage/backpack/rogue/satchel
 	var/turf/TU = get_turf(H)
 	if(TU)
-		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled(TU)
+		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/recipe_book/alchemy,
 		/obj/item/roguegem/amethyst,
@@ -169,10 +179,12 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/strongmanapot = 1,
 		/obj/item/natural/feather = 1,
 		/obj/item/paper/scroll = 1,
+		/obj/item/storage/keyring/heartfeltlord = 1,
 	)
 	id = /obj/item/scomstone
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/heartfelt)
+		H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 1, "minor" = 1, "utilities" = 4, "ward" = TRUE))
 	if(H.age == AGE_OLD)
 		H.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
 		H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
@@ -224,7 +236,11 @@
 	subclass_virtues = list(
 		/datum/virtue/utility/riding
 	)
-	subclass_stashed_items = list("Caparison (Heartfelt)" = /obj/item/caparison/heartfelt)
+	subclass_stashed_items = list(
+		"Heartfelt Caparison (Saiga)" = /obj/item/caparison/heartfelt,
+		"Heartfelt Caparison (Fogbeast)" = /obj/item/caparison/fogbeast/heartfelt,
+		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
 
 /datum/outfit/job/heartfelt/lord/chief/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -236,12 +252,12 @@
 	cloak = /obj/item/clothing/cloak/darkcloak/minotaur/red
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt
 	neck = /obj/item/clothing/neck/roguetown/leather
-	beltr = /obj/item/rogueweapon/huntingknife
+	beltr = /obj/item/flashlight/flare/torch/lantern
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	backl = /obj/item/storage/backpack/rogue/satchel // Paper and Feather
 	var/turf/TU = get_turf(H)
 	if(TU)
-		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled(TU)
+		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/rogueweapon/scabbard/sheath/noble = 1,
@@ -249,6 +265,7 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpotnew = 2,
 		/obj/item/natural/feather = 1,
 		/obj/item/paper/scroll = 1,
+		/obj/item/storage/keyring/heartfeltlord = 1,
 		)
 	id = /obj/item/scomstone
 	if(H.mind)
@@ -258,7 +275,7 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/heartfelt/charge)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/heartfelt/forheartfelt)
 		H.mind.AddSpell(new/obj/effect/proc_holder/spell/invoked/order/heartfelt/focustarget)
-		H.verbs |= list(/mob/living/carbon/human/mind/proc/setordersheartfelt)
+		add_verb(H, list(/mob/living/carbon/human/mind/proc/setordersheartfelt))
 
 	var/weapons = list("Double-head Greataxe", "Great Mace", "Battle Axe + Shield", , "Warhammer + Shield")
 	var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
@@ -527,7 +544,7 @@
 
 /mob/living/carbon/human/mind/proc/setordersheartfelt()
 	set name = "Rehearse Orders"
-	set category = "Voice of Command"
+	set category = "RoleUnique.Voice of Command"
 
 	#define ORDER_INPUT(varname, prompt) \
 		mind.varname = input("Send a message.", prompt) as text|null; \

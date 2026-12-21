@@ -64,6 +64,7 @@
 	body_parts_covered = NONE
 	w_class = WEIGHT_CLASS_TINY
 	experimental_onhip = FALSE
+	sharpness = IS_SHARP
 	possible_item_intents = list(/datum/intent/use, /datum/intent/stab)
 	force = 10
 	throwforce = 5
@@ -469,6 +470,24 @@
 	desc = "This bronze key should open almost all doors in the church."
 	icon_state = "brownkey"
 	lockid = "church"
+
+/obj/item/roguekey/painter
+	name = "painter's key"
+	desc = "This key is used to open almost all doors in the painter's cove."
+	icon_state = "brownkey"
+	lockid = "painter"
+
+/obj/item/roguekey/paintervault
+	name = "painter's vault key"
+	desc = "This key is used to open the painter's vault."
+	icon_state = "brownkey"
+	lockid = "paintervault"
+
+/obj/item/roguekey/painterleader
+	name = "painter's leader key"
+	desc = "This key is used to open the Painter's room."
+	icon_state = "cheesekey"
+	lockid = "painterleader"
 
 /obj/item/roguekey/priest
 	name = "Bishop's key"

@@ -94,6 +94,7 @@
 	desc = "Holy vestments, worn by those who pursue faith above all else. Hundreds of heavy leather strips have been meticulously sheared-and-stitched onto the cloth, resulting in unparalleled comfort and protection. It's said that those who 'don the cloth' will never tire; a boon of unbreakable faith."
 	icon_state = "monkvestments"
 	item_state = "monkvestments"
+	resistance_flags = FIRE_PROOF
 	icon = 'icons/roguetown/clothing/armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/armor.dmi'
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
@@ -167,7 +168,6 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/suit/roguetown/shirt/robe/physician/plaguebearer
-	name = "reinforced plague coat"
 	desc = "Medicum morbo adhibere."
 	icon_state = "physcoat"
 	slot_flags = ITEM_SLOT_ARMOR
@@ -242,7 +242,7 @@
 /obj/item/clothing/suit/roguetown/shirt/robe/hierophant/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -275,7 +275,7 @@
 /obj/item/clothing/suit/roguetown/shirt/robe/pointfex/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

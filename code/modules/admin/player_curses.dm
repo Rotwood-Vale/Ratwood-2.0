@@ -161,7 +161,7 @@
 				var/bmax = FALSE
 				if(penis)
 					if(penis.penis_size > MIN_PENIS_SIZE)
-						penis.penis_size--
+						penis.set_penis_size(penis.penis_size - 1)
 					else
 						pmax = TRUE
 				if(testicles)
@@ -178,7 +178,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("enlarge sex organs")
 			spawn(0)
@@ -190,7 +192,7 @@
 				var/bmax = FALSE
 				if(penis)
 					if(penis.penis_size < MAX_PENIS_SIZE)
-						penis.penis_size++
+						penis.set_penis_size(penis.penis_size + 1)
 					else
 						pmax = TRUE
 				if(testicles)
@@ -207,7 +209,9 @@
 					arg = FALSE
 				if(!pmax && !tmax && !bmax) //nothing was able to change
 					arg = FALSE
-				L.update_body()
+				penis?.set_render_dirty()
+				testicles?.set_render_dirty()
+				breasts?.set_render_dirty()
 				notify_player_of_effect(arg)
 		if("add nausea")
 			var/mob/living/carbon/M = L
@@ -258,7 +262,7 @@
 					if(vampholder)
 						L.mind.add_antag_datum(vampholder)
 					else
-						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_THINBLOOD)
+						var/datum/antagonist/vampire/newvamp = new /datum/antagonist/vampire(generation = GENERATION_FLEDGLING)
 						L.mind.add_antag_datum(newvamp)
 						vampholder = newvamp
 						if(newvamp)

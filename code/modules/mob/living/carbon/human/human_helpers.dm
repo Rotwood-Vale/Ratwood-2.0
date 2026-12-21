@@ -123,10 +123,12 @@
 		else
 			owner_display_name = ""
 
-	neck_bodypart.branded_writing_on_neck = branding_text
+	// Empty text only adds the mark, so a neck brand already there (e.g. from prefs) reads "<brand>, a mark of ownership"
+	if(length(branding_text))
+		neck_bodypart.branded_writing_on_neck = branding_text
 	neck_bodypart.enslavement_mark = TRUE
 	neck_bodypart.brand_owner_name = owner_display_name
-	neck_bodypart.brand_owner = owner_to_use
+	neck_bodypart.brand_owner = WEAKREF(owner_to_use)
 
 	branded = TRUE
 	update_owned_slave_trait()
@@ -139,15 +141,94 @@
 		if(slave == owner_to_use)
 			continue
 		for(var/obj/item/bodypart/bodypart as anything in slave.bodyparts)
-			if(bodypart.enslavement_mark && (!bodypart.brand_owner || is_slaver_owner(bodypart.brand_owner) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
+			if(bodypart.enslavement_mark && (!bodypart.brand_owner?.resolve() || is_slaver_owner(bodypart.brand_owner.resolve()) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
 				bodypart.brand_owner_name = owner_display_name
-				bodypart.brand_owner = owner_to_use
+				bodypart.brand_owner = WEAKREF(owner_to_use)
 		for(var/obj/item/organ/organ as anything in slave.internal_organs)
-			if(organ.enslavement_mark && (!organ.brand_owner || is_slaver_owner(organ.brand_owner) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
+			if(organ.enslavement_mark && (!organ.brand_owner?.resolve() || is_slaver_owner(organ.brand_owner.resolve()) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
 				organ.brand_owner_name = owner_display_name
-				organ.brand_owner = owner_to_use
+				organ.brand_owner = WEAKREF(owner_to_use)
 
 	return TRUE
+
+/// Maps a brand slot label to list("holder", "text_var") on this mob, or null if the part or organ is missing. Shared by pref brands and the branding iron.
+/mob/living/carbon/human/proc/get_brand_slot_data(slot)
+	var/obj/item/holder
+	var/text_var = "branded_writing"
+	switch(slot)
+		if("Head")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+		if("Neck")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+			if(!istype(holder, /obj/item/bodypart/head))
+				return null
+			text_var = "branded_writing_on_neck"
+		if("Chest")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+		if("Stomach")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_stomach"
+		if("Hind")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_buttocks"
+		if("Left Arm")
+			holder = get_bodypart(BODY_ZONE_L_ARM)
+		if("Right Arm")
+			holder = get_bodypart(BODY_ZONE_R_ARM)
+		if("Left Leg")
+			holder = get_bodypart(BODY_ZONE_L_LEG)
+		if("Right Leg")
+			holder = get_bodypart(BODY_ZONE_R_LEG)
+		if("Tauric Half")
+			holder = get_bodypart(BODY_ZONE_TAUR)
+		if("Breasts")
+			holder = getorganslot(ORGAN_SLOT_BREASTS)
+		if("Dick")
+			holder = getorganslot(ORGAN_SLOT_PENIS)
+		if("Vagina")
+			holder = getorganslot(ORGAN_SLOT_VAGINA)
+		if("Testes")
+			holder = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(QDELETED(holder) || !(text_var in holder.vars))
+		return null
+	return list("holder" = holder, "text_var" = text_var)
+
+/// Writes saved pref brands as old healed brands. Missing parts are skipped and existing brands are never overwritten.
+/mob/living/carbon/human/proc/apply_pref_brands(list/brands)
+	for(var/slot in brands)
+		var/list/slot_data = get_brand_slot_data(slot)
+		if(!slot_data)
+			continue
+		var/obj/item/holder = slot_data["holder"]
+		var/text_var = slot_data["text_var"]
+		if(length(holder.vars[text_var]))
+			continue
+		holder.vars[text_var] = brands[slot]
+	branded = has_any_branding()
+
+/// Recomputes whether any brand or ownership mark exists, for the cheap `branded` examine flag
+/mob/living/carbon/human/proc/has_any_branding()
+	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
+		if(length(bodypart.branded_writing) || bodypart.enslavement_mark)
+			return TRUE
+		if(istype(bodypart, /obj/item/bodypart/chest))
+			var/obj/item/bodypart/chest/chest = bodypart
+			if(length(chest.branded_writing_on_buttocks) || length(chest.branded_writing_on_stomach))
+				return TRUE
+		else if(istype(bodypart, /obj/item/bodypart/head))
+			var/obj/item/bodypart/head/head = bodypart
+			if(length(head.branded_writing_on_neck))
+				return TRUE
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		if(organ.enslavement_mark)
+			return TRUE
+		if(("branded_writing" in organ.vars) && length(organ.vars["branded_writing"]))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/proc/get_active_ownership_brand_info()
 	var/list/info = list("name" = "", "owner" = null)
@@ -155,9 +236,9 @@
 		if(bodypart.enslavement_mark)
 			if(length(bodypart.brand_owner_name))
 				info["name"] = bodypart.brand_owner_name
-				info["owner"] = bodypart.brand_owner
+				info["owner"] = bodypart.brand_owner?.resolve()
 				return info
-			if(!bodypart.brand_owner)
+			if(!bodypart.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info
@@ -165,9 +246,9 @@
 		if(organ.enslavement_mark)
 			if(length(organ.brand_owner_name))
 				info["name"] = organ.brand_owner_name
-				info["owner"] = organ.brand_owner
+				info["owner"] = organ.brand_owner?.resolve()
 				return info
-			if(!organ.brand_owner)
+			if(!organ.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info
@@ -282,13 +363,15 @@
 		return TRUE
 
 
-/mob/living/carbon/human/proc/MarryTo(mob/living/carbon/human/spouse)
+// this does more than marriage Technically
+/mob/living/carbon/human/proc/MarryTo(mob/living/carbon/human/spouse, relation = "spouse")
 	if(!ishuman(spouse))
 		return null
 
 	// Set basic spouse relationship
-	spouse_mob = spouse
-	spouse.spouse_mob = src
+	if(relation == "spouse")
+		spouse_mob = spouse
+		spouse.spouse_mob = src
 
 	// Handle family integration
 	var/datum/heritage/primary_family = null
@@ -317,20 +400,55 @@
 
 	else
 		// Neither has family - create new one
-		primary_family = new /datum/heritage(src)
+		primary_family = new /datum/heritage(src, null, null, spouse)
+		SSfamilytree.families += primary_family
 		primary_member = primary_family.founder
 		secondary_member = primary_family.CreateFamilyMember(spouse)
 
+	for(var/datum/family_member/member in list(primary_member, secondary_member))
+		if(primary_family.housename && member?.person && member.person.take_house_name && (relation == "spouse" || relation == "sibling" || relation == "parent") && member.family == primary_family && (member != primary_member || member == primary_family.founder) && !findtext(member.person.real_name, trim(primary_family.housename)))
+			member.person.TakeHouseName(primary_family.housename)
+
 	// Add spouse relationship in family system
 	if(primary_member && secondary_member && primary_family)
-		primary_family.MarryMembers(primary_member, secondary_member)
+		switch(relation)
+			if("spouse")
+				primary_family.MarryMembers(primary_member, secondary_member)
+			if("sibling")
+				family_member_datum.AddSibling(spouse.family_member_datum)
+				if(!length(dna.species.race_groups & spouse.dna.species.race_groups))
+					secondary_member.adoption_status = TRUE
+				to_chat(src, span_love("[spouse.real_name] is now my sibling."))
+				to_chat(spouse, span_love("[real_name] is now my sibling."))
+			if("parent")
+				family_member_datum.AddChild(spouse.family_member_datum)
+				if(!length(dna.species.race_groups & spouse.dna.species.race_groups))
+					spouse.family_member_datum.adoption_status = TRUE
+				to_chat(src, span_love("[spouse.real_name] is now my offspring."))
+				to_chat(spouse, span_love("[real_name] is now my parent."))
+			if("lover", "friend", "cousin")
+				family_member_datum.other_relations[spouse.family_member_datum] = relation
+				spouse.family_member_datum.other_relations[family_member_datum] = relation
+				if(relation == "lover")
+					family_member_datum.lover = spouse.family_member_datum
+					spouse.family_member_datum.lover = family_member_datum
+				mind?.i_know_person(spouse)
+				spouse.mind?.i_know_person(src)
+				to_chat(src, span_love("[spouse.real_name] is now my [relation]."))
+				to_chat(spouse, span_love("[real_name] is now my [relation]."))
 
 	return primary_family
+
+/mob/living/carbon/human/proc/undo_invisibility()
+	animate(src, alpha = initial(alpha), time = 1 SECONDS, easing = EASE_IN)
+	addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 1)
+	sneak_faded = FALSE
+	rogue_sneaking = FALSE
 
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
 	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
 	src.mob_timers[MT_INVISIBILITY] = world.time + timeinvis
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), timeinvis)
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, undo_invisibility)), timeinvis)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[src] fades back into view."), span_notice("You become visible again.")), timeinvis)
 
 /mob/living/carbon/human/proc/create_walk_to(duration, mob/living/walk_to)
@@ -390,3 +508,34 @@
 
 /mob/living/carbon/human/proc/ReturnRelation(mob/living/carbon/human/stranger)
 	return family_datum.ReturnRelation(src, stranger)
+
+
+/mob/living/carbon/human/proc/social_rank_color()
+	if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4)
+		social_rank = SOCIAL_RANK_MINOR_NOBLE
+	switch(social_rank)
+		if(SOCIAL_RANK_PEASANT)
+			return "#91733B"
+		if(SOCIAL_RANK_YEOMAN)
+			return "#B1892A"
+		if(SOCIAL_RANK_MINOR_NOBLE)
+			return "#D09F19"
+		if(SOCIAL_RANK_NOBLE)
+			return "#ECB20A"
+		if(SOCIAL_RANK_ROYAL)
+			return "#FFBF00"
+	return "#725D4C"
+
+/mob/living/carbon/human/proc/TakeHouseName(housename)
+	var/old_name = real_name
+	var/first_name = real_name
+	var/space = findlasttext(real_name, " ")
+	if(space && !(copytext(real_name, 1, space) in GLOB.name_titles))
+		first_name = copytext(real_name, 1, space)
+	real_name = "[first_name] [trim(housename)]"
+	name = real_name
+	to_chat(src, span_notice("I am now known as [real_name]."))
+	for(var/mob/living/carbon/human/M in GLOB.human_list)
+		if(M.mind?.known_people?[old_name])
+			M.mind.known_people -= old_name
+			mind?.person_knows_me(M.mind)

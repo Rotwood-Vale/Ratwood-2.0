@@ -31,7 +31,7 @@
 		return
 	if(HAS_TRAIT(user, TRAIT_PURITAN))
 		inquisitor = TRUE
-	if(HAS_TRAIT(user, TRAIT_PACIFISM) && HAS_TRAIT(user, TRAIT_INQUISITION) && HAS_TRAIT(user, TRAIT_SILVER_BLESSED))
+	if(HAS_TRAIT(user, TRAIT_LUX_FREAK) && HAS_TRAIT(user, TRAIT_INQUISITION))
 		inquisitor = TRUE
 
 	if(!M.mind) //Stopping null lookup runtimes
@@ -132,7 +132,7 @@
 			return
 
 	else if(Vamp)
-		if(Vamp.generation >= GENERATION_METHUSELAH || HAS_TRAIT(M, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
+		if(M.get_vampire_generation() >= GENERATION_METHUSELAH || HAS_TRAIT(M, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
 			to_chat(M, span_userdanger("This wretched silver weighs heavy on my brow. An insult I shall never forget, for as long as I die."))
 			user.visible_message(span_danger("The quicksilver poultice effortlessly boils away from [M]'s brow, viscerally rejecting the divine anointment."))
 			M.Stun(30)

@@ -388,8 +388,17 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	stop_automated_movement_when_pulled = TRUE
 	if(user)
 		owner = user
+		watch_target(user)
 		SEND_SIGNAL(user, COMSIG_ANIMAL_TAMED, src)
 	return
+
+/mob/living/simple_animal/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(source == owner)
+		owner = null
+
+/mob/living/simple_animal/is_watched_target(datum/thing)
+	return thing == owner || ..()
 
 //mob/living/simple_animal/examine(mob/user)
 //	. = ..()
@@ -739,10 +748,6 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		remove_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE)
 	add_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE, 100, multiplicative_slowdown = speed, override = TRUE)
 
-/mob/living/simple_animal/Stat()
-	..()
-	return //RTCHANGE
-
 /mob/living/simple_animal/proc/drop_loot()
 	for(var/i in loot) // If someone puts a turf in this list I'm going to kill you.
 		new i(loc)
@@ -783,7 +788,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			return FALSE
 	if (isliving(the_target))
 		var/mob/living/L = the_target
-		if(L.stat == DEAD)
+		if(L.looks_dead())
 			return FALSE
 	return TRUE
 
@@ -941,7 +946,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode()
+		execute_mode()
 
 /mob/living/simple_animal/swap_hand(hand_index)
 	if(!dextrous)

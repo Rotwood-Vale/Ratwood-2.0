@@ -84,14 +84,14 @@
 	var/datum/component/rot/rot = target.GetComponent(/datum/component/rot)
 	if (rot)
 		rot.amount = 0
-		rot.soundloop.stop()
+		rot.set_flies(FALSE)
 
 ///Cure bodyparts
 /proc/clean_body_parts(mob/living/carbon/target)
 	for (var/obj/item/bodypart/bodypart in target.bodyparts)
-		bodypart.rotted = FALSE
-		bodypart.skeletonized = FALSE
+		bodypart.set_rotted(FALSE)
+		bodypart.set_skeletonized(FALSE)
 		bodypart.update_limb()
 		bodypart.update_disabled()
 
-	target.update_body()
+	target.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

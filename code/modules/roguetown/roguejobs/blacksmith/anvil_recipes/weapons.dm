@@ -431,6 +431,14 @@
 	created_item = /obj/item/rogueweapon/sword/short/iron
 	display_category = ITEM_CAT_WEAPONS_SWORDS
 
+/datum/anvil_recipe/weapons/iron/swordbanded
+	name = "Sword, Banded Iron (+1 Scrap Metal Kit)"
+	category = "Iron"
+	req_bar = /obj/item/ingot/iron
+	additional_items = list(/obj/item/repair_kit/metal/bad)
+	created_item = /obj/item/rogueweapon/sword/short/iron/banded
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
 /datum/anvil_recipe/weapons/iron/messer
 	name = "Messer, Iron"
 	req_blade = /obj/item/blade/iron_sword
@@ -449,6 +457,13 @@
 	req_blade = /obj/item/blade/iron_sword
 	additional_items = list(/obj/item/ingot/iron, /obj/item/grown/log/tree/small)
 	created_item = /obj/item/rogueweapon/sword/long/broadsword
+
+/datum/anvil_recipe/weapons/iron/nodachi
+	name = "Western Nodachi, Iron (+2 Iron)"
+	req_blade = /obj/item/blade/iron_sword
+	additional_items = list(/obj/item/ingot/iron, /obj/item/ingot/iron)
+	created_item = /obj/item/rogueweapon/greatsword/nodachi/iron
+	display_category = ITEM_CAT_WEAPONS_SWORDS
 
 /datum/anvil_recipe/weapons/iron/shotel
 	name = "Shotel, Iron (+1 Iron)"
@@ -867,6 +882,14 @@
 	created_item = /obj/item/rogueweapon/stoneaxe/woodcut/pick
 	display_category = ITEM_CAT_WEAPONS_AXES
 
+/datum/anvil_recipe/weapons/steel/greataxe/poleaxe
+	name = "Poleaxe, Steel (+1 Steel, +1 Small Log, +1 Cloth)"
+	category = "Steel"
+	req_bar = /obj/item/ingot/steel
+	additional_items = list(/obj/item/ingot/steel, /obj/item/grown/log/tree/small, /obj/item/natural/cloth)
+	created_item = /obj/item/rogueweapon/greataxe/poleaxe
+	display_category = ITEM_CAT_WEAPONS_AXES
+
 /datum/anvil_recipe/weapons/steel/greataxe
 	name = "Greataxe, Steel (+1 Steel, +1 Small Log)"
 	req_blade = /obj/item/blade/steel_axe
@@ -977,6 +1000,14 @@
 	created_item = /obj/item/rogueweapon/mace/maul/grand
 	craftdiff = 5
 	display_category = ITEM_CAT_WEAPONS_MACES
+
+/datum/anvil_recipe/weapons/steel/sawtooth
+	name = "Sawtoothed Slab-sword (+1 Aavnic Shishka, +1 Kriegsmesser, +2 Steel Tossblades, +2 Steel)"
+	req_blade = /obj/item/blade/steel_sword
+	additional_items = list(/obj/item/rogueweapon/sword/sabre/steppesman, /obj/item/rogueweapon/sword/long/kriegmesser, /obj/item/rogueweapon/huntingknife/throwingknife/steel, /obj/item/rogueweapon/huntingknife/throwingknife/steel, /obj/item/ingot/steel, /obj/item/ingot/steel)
+	created_item = /obj/item/rogueweapon/sword/long/exe/sawtooth
+	craftdiff = 5
+	display_category = ITEM_CAT_WEAPONS_SWORDS
 
 /// UPGRADED WEAPONS
 
@@ -1126,7 +1157,7 @@
 /datum/anvil_recipe/weapons/silver/poleaxe
 	name = "Poleaxe, Silver (+2 Silver, +2 Small Logs)"
 	additional_items = list(/obj/item/ingot/silver, /obj/item/ingot/silver, /obj/item/grown/log/tree/small, /obj/item/grown/log/tree/small)
-	created_item = /obj/item/rogueweapon/greataxe/silver
+	created_item = /obj/item/rogueweapon/greataxe/poleaxe/silver
 	display_category = ITEM_CAT_WEAPONS_AXES
 
 /datum/anvil_recipe/weapons/silver/mace
@@ -1686,6 +1717,100 @@
 
 // HOLY STEEL
 
+/datum/anvil_recipe/weapons/holysteel/astrata_greatsword
+	name = "Executioner Sword, Astrata (+2 Holy Steel, +1 Gold)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/ingot/gold)
+	created_item = /obj/item/rogueweapon/sword/long/exe/astrata
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/astrata_sword
+	name = "Longsword, Astrata (+1 Holy Steel)"
+	additional_items = list(/obj/item/ingot/steelholy)
+	created_item = /obj/item/rogueweapon/sword/long/holysee_lesser
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/ravox_claymore
+	name = "Claymore, Ravox (+2 Holy Steel)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy)
+	created_item = /obj/item/rogueweapon/greatsword/grenz/flamberge/ravox
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/noc_saber
+	name = "Sabre, Noc (+1 Mana Crystal)"
+	additional_items = list(/obj/item/magic/manacrystal)
+	created_item = /obj/item/rogueweapon/sword/sabre/nockhopesh
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/necra_greataxe
+	name = "Greataxe, Necra (+2 Holy Steel, +1 Toll)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/thetoll)
+	created_item = /obj/item/rogueweapon/greataxe/steel/necran
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/holysteel/necra_flail
+	name = "Flail, Necra (+1 Holy Steel, +3 Bones)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/natural/bone, /obj/item/natural/bone, /obj/item/natural/bone)
+	created_item = /obj/item/rogueweapon/flail/sflail/necraflail
+	display_category = ITEM_CAT_WEAPONS_FLAILS
+
+/datum/anvil_recipe/weapons/holysteel/malum_maul
+	name = "Grand Maul, Malum (+2 Holy Steel, +1 Boulder)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/natural/rock)
+	created_item = /obj/item/rogueweapon/mace/maul/grand/malum
+	display_category = ITEM_CAT_WEAPONS_MACES
+
+/datum/anvil_recipe/weapons/holysteel/malum_claymore
+	name = "Forgefiend Claymore, Malum (+3 Holy Steel, +1 Riddle of Steel)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/riddleofsteel)
+	created_item = /obj/item/rogueweapon/greatsword/grenz/flamberge/malum
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/dendor_scythe
+	name = "Scythe, Dendor (+1 Holy Steel, +1 Essence of Dendor)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/grown/log/tree/small/essence)
+	created_item = /obj/item/rogueweapon/halberd/bardiche/scythe
+	display_category = ITEM_CAT_WEAPONS_POLEARMS
+
+/datum/anvil_recipe/weapons/holysteel/abyssor_axe
+	name = "Axe, Abyssor (+1 Holy Steel, +1 Angler Fish)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/reagent_containers/food/snacks/fish/angler)
+	created_item = /obj/item/rogueweapon/stoneaxe/battle/abyssoraxe
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/holysteel/abyssor_katar
+	name = "Katar, Abyssor (+1 Crab)"
+	additional_items = list(/obj/item/reagent_containers/food/snacks/fish/crab)
+	created_item = /obj/item/rogueweapon/katar/abyssor
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/xylix_whip
+	name = "Whip, Xylix (+3 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	created_item = /obj/item/rogueweapon/whip/xylix
+	display_category = ITEM_CAT_WEAPONS_FLAILS
+
+/datum/anvil_recipe/weapons/holysteel/eora_rapier
+	name = "Rapier, Eora (+1 Holy Steel, +1 Eoran Bud)"
+	additional_items = list(/obj/item/ingot/steelholy, /obj/item/clothing/head/peaceflower)
+	created_item = /obj/item/rogueweapon/sword/rapier/eora
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/holysteel/eora_knuckles
+	name = "Knuckles, Eora (+1 Eoran Bud)"
+	additional_items = list(/obj/item/clothing/head/peaceflower)
+	created_item = /obj/item/clothing/gloves/roguetown/knuckles/eora
+	display_category = ITEM_CAT_WEAPONS_MACES
+
+/datum/anvil_recipe/weapons/holysteel/eora_longbow
+	name = "Longbow, Eora (+1 Bowstring, +1 Eoran Bud)"
+	additional_items = list(/obj/item/natural/bowstring, /obj/item/clothing/head/peaceflower)
+	created_item = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/eora
+
+/datum/anvil_recipe/weapons/holysteel/eora_recurvebow
+	name = "Recurve Bow, Eora (+1 Bowstring, +1 Eoran Bud)"
+	additional_items = list(/obj/item/natural/bowstring, /obj/item/clothing/head/peaceflower)
+	created_item = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/eora
+
 /datum/anvil_recipe/weapons/holysteel/church_longsword
 	name = "Longsword, Templaric"
 	created_item = /obj/item/rogueweapon/sword/long/church
@@ -1720,7 +1845,7 @@
 /datum/anvil_recipe/weapons/psy/poleaxe
 	name = "Psydonic Poleaxe (+2 Blessed Silver, +1 Small Log)"
 	additional_items = list(/obj/item/ingot/silverblessed, /obj/item/ingot/silverblessed, /obj/item/grown/log/tree/small)
-	created_item = /obj/item/rogueweapon/greataxe/psy
+	created_item = /obj/item/rogueweapon/greataxe/poleaxe/psy
 	display_category = ITEM_CAT_WEAPONS_AXES
 
 /datum/anvil_recipe/weapons/psy/mace
@@ -1789,11 +1914,68 @@
 	additional_items = list(/obj/item/natural/hide/cured, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	display_category = ITEM_CAT_WEAPONS_FLAILS
 
+/datum/anvil_recipe/weapons/psy/armingsword
+	name = "Psydonic Arming Sword"
+	req_bar = /obj/item/ingot/silverblessed
+	created_item = /obj/item/rogueweapon/sword/psy
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/weapons/psy/tomahawk
+	name = "Psydonic Tomahawk (+1 Small Log)"
+	req_bar = /obj/item/ingot/silverblessed
+	created_item = /obj/item/rogueweapon/stoneaxe/handaxe/psy
+	additional_items = list(/obj/item/grown/log/tree/small)
+	display_category = ITEM_CAT_WEAPONS_AXES
+
 /datum/anvil_recipe/weapons/psy/urumi
 	name = "Psydonic Urumi (+2 Blessed Silver)"
 	created_item = /obj/item/rogueweapon/whip/urumi/silver/psydonic
 	additional_items = list(/obj/item/ingot/silverblessed, /obj/item/ingot/silverblessed)//3 blades so 1 more buillion over non-psydonite silver urumi
 	display_category = ITEM_CAT_WEAPONS_FLAILS
+
+// DOLABRAS, SMITHED VERSIONS, ENGINEERED ONES ARE CHEAPER TO PRODUCE
+
+/datum/anvil_recipe/weapons/copper/dolabra
+	name = "Copper Dolabra (+3 Copper)(+1 Quarterstaff)(Smithed)"
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/copper
+	additional_items = list(/obj/item/ingot/copper, /obj/item/ingot/copper, /obj/item/ingot/copper, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	craftdiff = 2
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/iron/dolabra
+	name = "Iron Dolabra (+3 Iron)(+1 Quarterstaff)(Smithed)"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/ingot/iron, /obj/item/ingot/iron, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/iron
+	craftdiff = 3
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/steel/dolabra
+	name = "Steel Dolabra (+3 Steel)(+1 Silk)(+1 Quarterstaff)(Smithed)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/silk, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/steel
+	craftdiff = 4
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/silver/dolabra
+	name = "Silver Dolabra (+3 Silver)(+1 Silk)(+1 Quarterstaff)(Smithed)"
+	additional_items = list(/obj/item/ingot/silver, /obj/item/ingot/silver, /obj/item/ingot/silver, /obj/item/natural/silk, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/silver
+	craftdiff = 5
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/gold/dolabra
+	name = "Gold Dolabra (+3 Gold, +1 Silk, +2 Silver, +1 Dorpel, +1 Quarterstaff)(Smithed)"
+	additional_items = list(/obj/item/ingot/gold, /obj/item/ingot/gold, /obj/item/ingot/gold, /obj/item/natural/silk, /obj/item/ingot/silver, /obj/item/ingot/silver, /obj/item/roguegem/diamond, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/gold
+	craftdiff = 6
+	display_category = ITEM_CAT_WEAPONS_AXES
+
+/datum/anvil_recipe/weapons/blacksteel/dolabra
+	name = "Blacksteel Dolabra (+2 Blacksteel, +1 Silk, +1 Dorpel, +1 Quarterstaff)(Smithed)"
+	additional_items = list(/obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel, /obj/item/natural/silk, /obj/item/roguegem/diamond, /obj/item/rogueweapon/woodstaff/quarterstaff)
+	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/blacksteel
+	craftdiff = 5
+	display_category = ITEM_CAT_WEAPONS_AXES
 
 /// BLESSED SILVER, BULLION VARIANTS - FALLBACK
 //cutting out the duplicate variables so it's more clear what these subtypes actually do
@@ -1837,6 +2019,12 @@
 	req_bar = /obj/item/ingot/silverblessed/bullion
 
 /datum/anvil_recipe/weapons/psy/whip/inq
+	req_bar = /obj/item/ingot/silverblessed/bullion
+
+/datum/anvil_recipe/weapons/psy/tomahawk/inq
+	req_bar = /obj/item/ingot/silverblessed/bullion
+
+/datum/anvil_recipe/weapons/psy/armingsword/inq
 	req_bar = /obj/item/ingot/silverblessed/bullion
 
 /datum/anvil_recipe/weapons/psy/urumi/inq

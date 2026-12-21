@@ -8,12 +8,10 @@
 		return
 
 	var/list/choices = list()
-	var/savefile/S = new /savefile(client.prefs.path)
-	if(S)
+	var/datum/json_savefile/savefile = client.prefs.get_savefile()
+	if(!savefile.broken)
 		for(var/i=1, i<=client.prefs.max_save_slots, i++)
-			var/name
-			S.cd = "/character[i]"
-			S["real_name"] >> name
+			var/name = savefile.get_character_name(i)
 			if(!name)
 				name = "Slot[i]"
 			choices[name] = i

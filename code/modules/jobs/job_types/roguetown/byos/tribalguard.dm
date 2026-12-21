@@ -168,7 +168,7 @@
 		/obj/item/roguekey/tribal = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.faction += list("orcs", "tribe")
 	H.set_blindness(0)
 	if(H.mind)
@@ -257,7 +257,7 @@
 		/obj/item/roguekey/tribal = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.faction += list("orcs", "tribe")
 	H.set_blindness(0)
 	if(H.mind)

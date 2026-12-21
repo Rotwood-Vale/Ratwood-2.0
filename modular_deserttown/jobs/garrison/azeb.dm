@@ -123,7 +123,7 @@
 		/obj/item/signal_horn = 1,
 		/obj/item/clothing/mask/rogue/spectacles/goggles = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 /datum/advclass/azeb/footman
@@ -191,5 +191,5 @@
 		/obj/item/signal_horn = 1,
 		/obj/item/clothing/mask/rogue/spectacles/goggles = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)

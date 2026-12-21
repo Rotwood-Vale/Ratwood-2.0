@@ -294,6 +294,12 @@
 /obj/item/storage/keyring/churchie
 	keys = list(/obj/item/roguekey/church, /obj/item/roguekey/graveyard, /obj/item/roguekey/keeper)
 
+/obj/item/storage/keyring/painter
+	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault)
+
+/obj/item/storage/keyring/painterleader
+	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault, /obj/item/roguekey/painterleader)
+
 /obj/item/storage/keyring/keeper
 	keys = list(/obj/item/roguekey/keeper)
 
@@ -416,3 +422,21 @@
 
 /obj/item/storage/keyring/rockhillslaves
 	keys = list(/obj/item/roguekey/slaverhouse)
+
+/obj/item/storage/keyring/heartfeltlord
+	keys = list(/obj/item/seal/heartfelt_lord, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/heartfelthand
+	keys = list(/obj/item/seal/heartfelt_hand, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/grenzelhoftenvoy
+	keys = list(/obj/item/seal/grenzelhoft_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/zybantineenvoy
+	keys = list(/obj/item/seal/zybantine_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/otavanenvoy
+	keys = list(/obj/item/seal/otavan_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/czwartekilord
+	keys = list(/obj/item/seal/czwarteki_lord, /obj/item/inqarticles/tallowpot)
