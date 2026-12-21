@@ -43,7 +43,7 @@
 		)
 	H.set_blindness(0)
 	if(H.mind)
-		var/weapons = list("Naginata","Quarterstaff","Hwando","Nodachi")
+		var/weapons = list("Naginata","Quarterstaff","Hwando","Nodachi","Ssangsudo","Kanabo")
 		var/weapon_choice = input(H, "Choose your weapon", "TAKE UP ARMS") as anything in weapons
 		switch(weapon_choice)
 			if("Naginata")
@@ -65,6 +65,16 @@
 				r_hand = /obj/item/rogueweapon/greatsword/nodachi
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+			if("Ssangsudo")
+				beltl = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
+				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+			if("Kanabo")
+				r_hand = /obj/item/rogueweapon/mace/goden/kanabo
+				backr = /obj/item/rogueweapon/scabbard/gwstrap
+				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
 /datum/advclass/foreigner/yoruku
 	name = "Eastern Assassin"

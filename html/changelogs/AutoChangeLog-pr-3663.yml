@@ -1,0 +1,6 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - bugfix: "Fixes mirespiders attacking you despite having the spider speak buff or being a spider faction shapeshift form."
+  - bugfix: "Fixed tame beast not letting you click anything when the spell scroll was open."
+  - rscadd: "Added the large rous, direbears, and spiders to tameable mobs for tame beast miracle."
