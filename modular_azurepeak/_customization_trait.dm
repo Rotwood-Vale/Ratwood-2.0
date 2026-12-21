@@ -28,6 +28,7 @@
 	var/list/incompatible_traits = list()
 	/// Prosthetic limb types that replace the recipient's own limbs when this is applied.
 	var/list/fitted_prosthetics = list()
+	var/stashed_instrument
 
 /datum/customization_trait/New()
 	. = ..()
@@ -135,21 +136,58 @@
 		var/value = added_stats[stat]
 		recipient.change_stat(stat, value)
 
-/datum/customization_trait/proc/pick_stashed_instrument(mob/living/carbon/human/recipient)
+/datum/customization_trait/proc/get_stashed_instrument_choices()
 	var/list/instruments = list()
 	for(var/instrument_type in subtypesof(/obj/item/rogue/instrument))
-		if(instrument_type == /obj/item/rogue/instrument/harp/handcarved)
-			continue //Skip the donator personal item harp.
-		else if(instrument_type == /obj/item/rogue/instrument/ztratocaster)
-			continue // there can only be one.
-		var/obj/item/rogue/instrument/instr = new instrument_type()
-		instruments[instr.name] = instrument_type
-		qdel(instr)  // Clean up the temporary instance
+		if(instrument_type == /obj/item/rogue/instrument/ztratocaster)
+			continue
+		var/obj/item/rogue/instrument/instrument = new instrument_type()
+		instruments[instrument.name] = instrument_type
+		qdel(instrument)
+	return instruments
 
-	var/chosen_name = input(recipient, "What instrument did I stash?", "STASH") as null|anything in instruments
+/datum/customization_trait/proc/configure_stashed_instrument(mob/user)
+	var/list/instruments = get_stashed_instrument_choices()
+	var/chosen_name = tgui_input_list(user, "Choose an instrument:", name, instruments)
 	if(chosen_name)
-		var/instrument_type = instruments[chosen_name]
-		recipient.mind?.special_items[chosen_name] = instrument_type
+		stashed_instrument = instruments[chosen_name]
+
+/datum/customization_trait/proc/stashed_instrument_config_summary()
+	if(!stashed_instrument)
+		return "<b>Instrument</b>: Choose after spawning"
+	var/list/instruments = get_stashed_instrument_choices()
+	for(var/instrument_name in instruments)
+		if(instruments[instrument_name] == stashed_instrument)
+			return "<b>Instrument</b>: [instrument_name]"
+	return "<b>Instrument</b>: Choose after spawning"
+
+/datum/customization_trait/proc/save_stashed_instrument_config()
+	return list("instrument" = stashed_instrument)
+
+/datum/customization_trait/proc/load_stashed_instrument_config(list/data)
+	stashed_instrument = null
+	if(!islist(data))
+		return
+	var/instrument_type = string_to_typepath(data["instrument"])
+	if(!ispath(instrument_type, /obj/item/rogue/instrument))
+		return
+	var/list/instruments = get_stashed_instrument_choices()
+	for(var/instrument_name in instruments)
+		if(instruments[instrument_name] == instrument_type)
+			stashed_instrument = instrument_type
+			return
+
+/datum/customization_trait/proc/pick_stashed_instrument(mob/living/carbon/human/recipient)
+	var/list/instruments = get_stashed_instrument_choices()
+	var/chosen_name
+	for(var/instrument_name in instruments)
+		if(instruments[instrument_name] == stashed_instrument)
+			chosen_name = instrument_name
+			break
+	if(!chosen_name)
+		chosen_name = input(recipient, "What instrument did I stash?", "STASH") as null|anything in instruments
+	if(chosen_name)
+		recipient.mind?.special_items[chosen_name] = instruments[chosen_name]
 
 /datum/customization_trait/proc/check_triumphs(mob/living/carbon/human/recipient)
 	if(!triumph_cost)
