@@ -9,6 +9,9 @@
 			turfs += T
 	return turfs
 
+/proc/kinesis_caster_holds_target(mob/living/caster, mob/living/target)
+	return isliving(caster) && (caster.pulling == target || caster.l_grab?.grabbed == target || caster.r_grab?.grabbed == target)
+
 /proc/kinesis_shove(mob/living/caster, mob/living/target, push_dir, push_dist)
 	if(!isliving(target) || !push_dir || push_dist <= 0)
 		return
@@ -27,7 +30,10 @@
 		if(blocked)
 			kinesis_wall_slam(caster, target)
 		return
-	var/datum/callback/on_land = blocked ? CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(kinesis_shove_land), caster, target, current) : null
+	// Throwing can break the grab before the target lands.
+	var/datum/callback/on_land
+	if(blocked && !kinesis_caster_holds_target(caster, target))
+		on_land = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(kinesis_shove_land), caster, target, current)
 	target.safe_throw_at(current, get_dist(start, current), 4, caster, callback = on_land, force = MOVE_FORCE_STRONG)
 
 /proc/kinesis_shove_land(mob/living/caster, mob/living/target, turf/dest)
@@ -36,7 +42,7 @@
 	kinesis_wall_slam(caster, target)
 
 /proc/kinesis_wall_slam(mob/living/caster, mob/living/target)
-	if(QDELETED(target))
+	if(QDELETED(target) || kinesis_caster_holds_target(caster, target))
 		return
 	if(ishuman(target) && ishuman(caster) && !QDELETED(caster))
 		if(arcyne_strike(caster, target, null, 30, BODY_ZONE_CHEST, BCLASS_BLUNT, \
