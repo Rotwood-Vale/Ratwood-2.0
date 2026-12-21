@@ -1,0 +1,4 @@
+author: "Useroth"
+delete-after: True
+changes:
+  - rscadd: "Added a houndstone import to the nervemaster"

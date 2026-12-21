@@ -3,6 +3,7 @@
 	var/desc
 	var/cost = 1
 	var/weight = 10
+	/// Never announced to players
 	var/hidden = FALSE
 	var/list/incompatible
 	var/list/trigger_events

@@ -17,7 +17,6 @@
 	// Slots never exceed the garrison-scaled budget from the gamemode preset.
 	var/opened = SSgamemode.open_soft_antag_slots("Bandit", 5)
 	if(opened)
-		SSmapping.retainer.bandit_goal += opened * rand(200, 400)
 		SSrole_class_handler.bandits_in_round = TRUE
 		for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
 			if(!player.client)

@@ -4,19 +4,22 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
+import { useAtomValue } from 'jotai';
 import { Section, Stack, Tabs } from 'tgui-core/components';
 
-import { ChatPageSettings } from '../chat';
-import { changeSettingsTab } from './actions';
+import { ChatPageSettings } from '../chat/ChatPageSettings';
+import { changeSettingsTab, updateSettings } from './actions';
+import { settingsAtom } from './atoms';
 import { SETTINGS_TABS } from './constants';
-import { selectActiveTab } from './selectors';
 import { SettingsGeneral } from './SettingsGeneral';
+import { SettingsStatPanel } from './SettingsStatPanel';
 import { TextHighlightSettings } from './TextHighlight';
 
 export function SettingsPanel(props) {
-  const activeTab = useSelector(selectActiveTab);
-  const dispatch = useDispatch();
+  const {
+    statTabSeen,
+    view: { activeTab },
+  } = useAtomValue(settingsAtom);
 
   return (
     <Stack fill>
@@ -26,14 +29,18 @@ export function SettingsPanel(props) {
             {SETTINGS_TABS.map((tab) => (
               <Tabs.Tab
                 key={tab.id}
-                selected={tab.id === activeTab}
-                onClick={() =>
-                  dispatch(
-                    changeSettingsTab({
-                      tabId: tab.id,
-                    }),
-                  )
+                className={
+                  tab.id === 'statPanel' && !statTabSeen
+                    ? 'pulse-hint'
+                    : undefined
                 }
+                selected={tab.id === activeTab}
+                onClick={() => {
+                  if (tab.id === 'statPanel' && !statTabSeen) {
+                    updateSettings({ statTabSeen: true });
+                  }
+                  changeSettingsTab(tab.id);
+                }}
               >
                 {tab.name}
               </Tabs.Tab>
@@ -45,7 +52,7 @@ export function SettingsPanel(props) {
         {activeTab === 'general' && <SettingsGeneral />}
         {activeTab === 'chatPage' && <ChatPageSettings />}
         {activeTab === 'textHighlight' && <TextHighlightSettings />}
-        {/* {activeTab === 'statPanel' && <SettingsStatPanel />} */}
+        {activeTab === 'statPanel' && <SettingsStatPanel />}
       </Stack.Item>
     </Stack>
   );

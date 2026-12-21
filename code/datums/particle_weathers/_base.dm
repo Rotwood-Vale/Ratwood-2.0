@@ -282,6 +282,9 @@
 /datum/particle_weather/proc/try_weather_act(mob/living/L)
 	if(!L.mind)
 		return
+	if(isnull(messagedMobs[L]))
+		messagedMobs[L] = 0
+		RegisterSignal(L, COMSIG_QDELETING, PROC_REF(forget_mob), override = TRUE)
 	if(!can_weather(L))
 		weather_sound_effect(L, FALSE)
 		messagedMobs[L] = 0 //resend a message next time they go outside
@@ -342,6 +345,11 @@
 		currentSounds -= L // Remove the key as well as deleting the loop, so the map retains no dead listener entry
 		qdel(currentSound)
 
+/datum/particle_weather/proc/forget_mob(mob/living/source)
+	SIGNAL_HANDLER
+	stop_weather_sound_effect(source)
+	messagedMobs -= source
+
 /datum/particle_weather/proc/weather_message(mob/living/L)
 	messagedMobs[L] = world.time + 30 SECONDS //Chunky delay - this spams otherwise - Severity changes and going indoors resets this timer
 	last_message = scale_range_pick(minSeverity, maxSeverity, severity, weather_messages)
@@ -359,7 +367,7 @@
 	return TRUE
 
 /client/proc/run_particle_weather()
-	set category = "-GameMaster-"
+	set category = "Game Master.Events"
 	set name = "Weather - Particle"
 	set desc = "Triggers a particle weather"
 
@@ -378,7 +386,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Run Particle Weather")
 
 /client/proc/run_custom_particle_weather()
-	set category = "-GameMaster-"
+	set category = "Game Master.Events"
 	set name = "Weather - Color Particle"
 	set desc = "Triggers a particle weather"
 

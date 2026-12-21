@@ -142,4 +142,4 @@
 			/obj/item/rogueweapon/scabbard/sheath = 1,
 			)
 
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)

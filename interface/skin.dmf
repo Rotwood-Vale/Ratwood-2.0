@@ -8,7 +8,7 @@ window "mainwindow"
 		size = 640x480
 		anchor1 = -1,-1
 		anchor2 = -1,-1
-		background-color = #000000
+		background-color = #080808
 		is-default = true
 		saved-params = "pos;size;is-maximized;titlebar;can-resize;menu"
 		statusbar = false
@@ -22,7 +22,7 @@ window "mainwindow"
 		size = 640x480
 		anchor1 = 0,0
 		anchor2 = 100,100
-		background-color = #000000
+		background-color = #080808
 		saved-params = "splitter"
 		left = "mapwindow"
 		right = "infowindow"
@@ -83,7 +83,7 @@ window "infowindow"
 		size = 640x480
 		anchor1 = -1,-1
 		anchor2 = -1,-1
-		background-color = #000000
+		background-color = #080808
 		saved-params = "pos;size"
 		is-pane = true
 		outer-size = 656x538
@@ -94,7 +94,7 @@ window "infowindow"
 		size = 640x480
 		anchor1 = 0,0
 		anchor2 = 100,100
-		background-color = #000000
+		background-color = #080808
 		saved-params = "splitter"
 		left = "statwindow"
 		right = "outputwindow"
@@ -108,7 +108,7 @@ window "outputwindow"
 		size = 640x480
 		anchor1 = -1,-1
 		anchor2 = -1,-1
-		background-color = #000000
+		background-color = #080808
 		saved-params = "pos;size;is-minimized;is-maximized"
 		is-pane = true
 	elem "legacy_output_selector"
@@ -128,7 +128,7 @@ window "outputwindow"
 		anchor2 = 100,100
 		font-size = 12
 		text-color = #ad9eb4
-		background-color = #000000
+		background-color = #080808
 		is-default = true
 		border = sunken
 		saved-params = "command"
@@ -141,7 +141,7 @@ window "output_legacy"
 		size = 640x480
 		anchor1 = -1,-1
 		anchor2 = -1,-1
-		background-color = #000000
+		background-color = #080808
 		saved-params = "pos;size;is-minimized;is-maximized"
 		is-pane = true
 	elem "output"
@@ -152,7 +152,7 @@ window "output_legacy"
 		anchor2 = 100,100
 		is-default = true
 		saved-params = "max-lines"
-		background-color = #000000
+		background-color = #080808
 		style = ".system {color:#FF0000;}"
 		enable-http-images = true
 
@@ -163,7 +163,7 @@ window "output_browser"
 		size = 640x480
 		anchor1 = -1,-1
 		anchor2 = -1,-1
-		background-color = #000000
+		background-color = #080808
 		saved-params = "pos;size;is-minimized;is-maximized"
 		is-pane = true
 	elem "browseroutput"
@@ -172,7 +172,7 @@ window "output_browser"
 		size = 640x480
 		anchor1 = 0,0
 		anchor2 = 100,100
-		background-color = #000000
+		background-color = #080808
 		saved-params = ""
 
 window "statwindow"
@@ -183,29 +183,18 @@ window "statwindow"
 		anchor1 = -1,-1
 		anchor2 = -1,-1
 		text-color = #d6dbd5
-		background-color = #000000
+		background-color = #080808
 		saved-params = "pos;size"
 		is-pane = true
-	elem "stat"
-		type = INFO
+	elem "statbrowser"
+		type = BROWSER
 		pos = 0,0
 		size = 640x480
 		anchor1 = 0,0
 		anchor2 = 100,100
-		font-family = "Pterra"
-		font-size = 12
-		font-style = "6"
-		text-color = #d6dbd5
-		background-color = #000000
-		is-default = true
+		background-color = #080808
+		is-visible = false
 		saved-params = ""
-		highlight-color = #f9bb00
-		tab-text-color = #d6dbd5
-		tab-background-color = #000000
-		tab-font-family = "Blackmoor LET"
-		tab-font-size = 20
-		prefix-color = #f9bb00
-		suffix-color = #d6dbd5
 
 window "popupwindow"
 	elem "popupwindow"

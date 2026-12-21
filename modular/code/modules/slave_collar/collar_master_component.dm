@@ -211,6 +211,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	// Register all signals including attack signals
 	RegisterSignal(pet, COMSIG_MOB_SAY, PROC_REF(on_pet_say))
 	RegisterSignal(pet, COMSIG_MOB_DEATH, PROC_REF(on_pet_death))
+	RegisterSignal(pet, COMSIG_QDELETING, PROC_REF(on_pet_deleted))
 
 	register_pet(pet)
 	send_pet_gain_signal(pet, control_item)
@@ -289,6 +290,10 @@ GLOBAL_LIST_EMPTY(collar_masters)
 		return
 	addtimer(CALLBACK(src, PROC_REF(cleanup_pet), pet), 0.1 SECONDS)
 
+/datum/component/collar_master/proc/on_pet_deleted(datum/source)
+	SIGNAL_HANDLER
+	cleanup_pet(source)
+
 // Unregisters the base signal hooks used by the explicit remove path.
 /datum/component/collar_master/proc/unregister_pet_base_signals(mob/living/carbon/human/pet)
 	if(!pet)
@@ -297,6 +302,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	UnregisterSignal(pet, list(
 		COMSIG_MOB_SAY,
 		COMSIG_MOB_DEATH,
+		COMSIG_QDELETING,
 		COMSIG_HUMAN_MELEE_UNARMED_ATTACK,
 		COMSIG_MOB_ATTACK_HAND,
 		COMSIG_ITEM_ATTACK,
@@ -739,6 +745,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	UnregisterSignal(pet, list(
 		COMSIG_MOB_SAY,
 		COMSIG_MOB_DEATH,
+		COMSIG_QDELETING,
 		COMSIG_HUMAN_MELEE_UNARMED_ATTACK,
 		COMSIG_MOB_ATTACK_HAND,
 		COMSIG_ITEM_ATTACK,
@@ -852,20 +859,20 @@ GLOBAL_LIST_EMPTY(collar_masters)
 /datum/component/collar_master/_JoinParent()
 	. = ..()
 	if(mindparent?.current)
-		mindparent.current.verbs += list(
+		add_verb(mindparent.current, list(
 			/mob/proc/collar_master_control_ui,
 			/mob/proc/collar_master_help,
 			/mob/proc/collar_master_releaseall
-		)
+		))
 
 // Removes master control verbs when component is detached.
 /datum/component/collar_master/_RemoveFromParent()
 	if(mindparent?.current)
-		mindparent.current.verbs -= list(
+		remove_verb(mindparent.current, list(
 			/mob/proc/collar_master_control_ui,
 			/mob/proc/collar_master_help,
 			/mob/proc/collar_master_releaseall
-		)
+		))
 	. = ..()
 
 // Transfers a broad portion of master's suffering state to pet as punishment/support mechanic.

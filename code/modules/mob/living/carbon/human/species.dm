@@ -485,22 +485,20 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.hair_color = hairs[pick(hairs)]
 	H.facial_hair_color = H.hair_color
 	var/list/skins = get_skin_list()
-	H.skin_tone = skins[pick(skins)]
+	H.set_skin_tone(skins[pick(skins)])
 	H.eye_color = random_eye_color()
 	H.accessory = "Nothing"
 	if(H.dna)
 		H.dna.real_name = H.real_name
 		H.dna.features = get_random_features()
 		H.dna.body_markings = get_random_body_markings(H.dna.features)
-	H.update_body()
-	H.update_hair()
-	H.update_body_parts()
+	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear
 	if((AGENDER in species_traits))
-		C.gender = PLURAL
+		C.set_gender(PLURAL)
 	for(var/slot_id in no_equip)
 		var/obj/item/thing = C.get_item_by_slot(slot_id)
 		if(thing && (!thing.species_exception || !is_type_in_list(src,thing.species_exception)))
@@ -1224,7 +1222,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(H.gender == FEMALE)
 		H.facial_hairstyle = "Nothing"
 	H.hairstyle = "Bald"
-	H.update_hair()
 
 //////////////////
 // ATTACK PROCS //
@@ -1374,6 +1371,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 */
 		var/selzone = melee_accuracy_check(user.zone_selected, user, target, /datum/skill/combat/unarmed, user.used_intent)
+		if(isnull(selzone))
+			return FALSE
 
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 
@@ -1903,8 +1902,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	SEND_SIGNAL(H, COMSIG_SPECIES_ATTACKED_BY)
 
 	var/hit_area
-
 	selzone = melee_accuracy_check(user.zone_selected, user, H, I.associated_skill, user.used_intent, I)
+	if(isnull(selzone))
+		return FALSE
 	affecting = H.get_bodypart(check_zone(selzone))
 
 	if(!affecting)
@@ -2100,7 +2100,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						H.update_inv_head()
 					if(H.glasses && prob(33))
 						H.glasses.add_mob_blood(H)
-						H.update_inv_glasses()
 
 			if(BODY_ZONE_CHEST)
 //				if(H.stat == CONSCIOUS && !I.get_sharpness() && armor_block < 50)
@@ -2531,7 +2530,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T)
 		return FALSE
 	T.wagging = TRUE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 /datum/species/proc/stop_wagging_tail(mob/living/carbon/human/H)
 	if(!H) //Somewhere in the core code we're getting those procs with H being null
@@ -2542,7 +2541,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!T.wagging)
 		return
 	T.wagging = FALSE
-	H.update_body_parts(TRUE)
+	T.set_render_dirty()
 
 ///////////////
 //FLIGHT SHIT//
@@ -2579,7 +2578,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(W.is_open)
 		return
 	W.is_open = TRUE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/close_wings(mob/living/carbon/human/H)
 	if(!H)
@@ -2590,7 +2589,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!W.is_open)
 		return
 	W.is_open = FALSE
-	H.update_body_parts(TRUE)
+	W.set_render_dirty()
 
 /datum/species/proc/toggle_wings(mob/living/carbon/human/H)
 	if(!can_toggle_wings(H))

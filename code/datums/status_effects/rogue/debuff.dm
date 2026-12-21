@@ -555,7 +555,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/dazed/longsword
 	name = "CAN'T FUCKING BREATHE"
-	desc = "How HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
+	desc = "HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
 	icon_state = "mstrike"
 
 /datum/status_effect/debuff/dazed/longsword2h
@@ -594,6 +594,17 @@
 	desc = "Urgh! My face! My grip is weakened!"
 	icon_state = "swiped"
 
+/datum/status_effect/debuff/dazed/saigasplitter
+	id = "saigasplitter"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	effectedstats = list(STATKEY_LCK = -3, STATKEY_INT = -3)
+	duration = 15 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	name = "THROAT-CHECKED"
+	desc = "THAT PIECE OF SHIT BARBARIAN! MY LUNGS ARE ON FIRE - I CAN'T THINK STRAIGHT."
+	icon_state = "mstrike"
 
 /datum/status_effect/debuff/staggered
 	id = "staggered"
@@ -929,23 +940,33 @@
 /datum/status_effect/debuff/harpy_flight
 	id = "harpy_flight"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/harpy_flight
-	tick_interval = 10
+	/// The shadow that shows up on the turf the harpy is over
 	var/obj/effect/flyer_shadow/shadow
+	/// Stores a ref to the owner, basically just a lazy way to type cast
 	var/mob/living/carbon/human/harpy
+	/// The poor victim that a harpy decides to grab with their talons
 	var/mob/living/carbon/human/passenger
+	/// How much stamina is drained per tick. Baseline number, affected by new_stamcost and if you are grabbing with talons
 	var/stamcost = 9
-	var/obj/item/organ/wings/harpy/harpy_wings
 	/// Buckled mob if someone decides to mount the flying harpy
 	var/datum/weakref/buckled_mob
+	/// How much armor the harpy is wearing when they began flight. Anything above ARMOR_CLASS_NONE is only temporary flight
+	var/armor_class
 
-/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost)
+/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost, armor_class)
 	stamcost = new_stamcost
-	harpy_wings = new_owner.getorganslot(ORGAN_SLOT_WINGS)
+	src.armor_class = armor_class
+	if(armor_class > ARMOR_CLASS_NONE)
+		duration = 30 SECONDS - (10 SECONDS * (armor_class - 1)) // 30s in light, 20s in med, 10s in heavy
 	return ..()
 
 /datum/status_effect/debuff/harpy_flight/on_apply()
 	. = ..()
 	harpy = owner
+	var/obj/item/organ/wings/harpy/harpy_wings = harpy.getorganslot(ORGAN_SLOT_WINGS)
+	if(!harpy_wings)
+		return FALSE // How the fuck are you flying with no wings
+
 	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
 	animate(pixel_y = harpy.pixel_y - 3, time = 6) // thank you oog
 	harpy.drop_all_held_items()
@@ -1410,7 +1431,7 @@
 		egg_belly.Remove(H)
 		qdel(egg_belly)
 		egg_belly = null
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(!eggs)
 		qdel(src)
 		return
@@ -1422,7 +1443,7 @@
 		egg_belly = new()
 		egg_belly.Insert(H)
 		egg_belly.build_colors_for_accessory(null)
-		H.update_body()
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(eggs.quantity >= 10 && H.wear_shirt)
 		var/obj/item/clothing/shirt = H.wear_shirt
 		if(H.dropItemToGround(shirt))
@@ -1483,3 +1504,42 @@
 	if(eggs.quantity <= 0)
 		eggs.Remove(H)
 		qdel(eggs)
+
+// Swallowed glass. Shards stack, and the only way out is coughing them up in blood.
+/datum/status_effect/debuff/glass_gut
+	id = "glass_gut"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/glass_gut
+	duration = 3 MINUTES
+	tick_interval = 10 SECONDS
+	var/shards = 1
+
+/atom/movable/screen/alert/status_effect/debuff/glass_gut
+	name = "Glass Gut"
+	desc = "I ate glass. It is still in there, cutting its way through."
+	icon_state = "bleed1"
+
+/datum/status_effect/debuff/glass_gut/refresh()
+	. = ..()
+	shards = min(shards + 1, 5)
+	to_chat(owner, span_userdanger("Another shard joins the others. My gut screams."))
+
+/datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
+	if(!iscarbon(owner) || owner.stat == DEAD)
+		return
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
+	if(prob(35))
+		victim.vomit(0, TRUE)
+		// Sometimes a shard comes up with the blood
+		if(prob(30))
+			shards--
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
+			if(shards <= 0)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+		return
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
+		"I feel every shard as it moves.", \
+		"My stomach is full of knives.", \
+		"Each breath sends glass deeper into me.")))
+	victim.emote(pick("painmoan", "groan", "cough"))

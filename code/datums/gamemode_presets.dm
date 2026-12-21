@@ -2,7 +2,8 @@
 // Low antagonists (wretch, gnoll, bandit) share one budget that scales with the town's fighters:
 //   budget = soft_base + fighter power * GAMEMODE_FIGHTER_EFFECTIVENESS * soft_per_combatant, clamped to soft_total_cap.
 //   Fighter power weighs each combat job (see gamemode_fighter_weights).
-// The budget is split between the jobs in soft_caps proportionally to each job's cap, and is
+// Jobs in soft_minimums get those slots first, even if the budget has to grow to fit them.
+// The rest of the budget is split between the jobs in soft_caps proportionally to each job's cap, and is
 // recalculated from the living garrison every GAMEMODE_SOFT_ANTAG_UPDATE_INTERVAL during the round.
 /datum/gamemode_preset
 	/// Name shown in the vote. Must be unique.
@@ -22,6 +23,8 @@
 	var/soft_total_cap = 0
 	/// Job title -> most slots that job may get from the budget. Jobs not listed get 0.
 	var/list/soft_caps = list()
+	/// Job title -> slots that job always gets, however thin the garrison is. Must not exceed its soft_caps entry.
+	var/list/soft_minimums = list()
 
 	/// Whether one hard antagonist is guaranteed at roundstart (needs GAMEMODE_HARD_ANTAG_MIN_POP).
 	var/guaranteed_hard = FALSE
@@ -77,6 +80,7 @@
 	soft_per_combatant = 1.5
 	soft_total_cap = 17
 	soft_caps = list("Wretch" = 10, "Gnoll" = 3, "Bandit" = 4)
+	soft_minimums = list("Bandit" = 2)
 	bonus_events = list(/datum/round_event_control/antagonist/solo/assassins = 25)
 	// We lack good antag spread so I am throwing VL in as allowed. These numbers need to be tweaked likely.
 	greater_bonus_events = list(/datum/round_event_control/antagonist/solo/vampires = 20)
@@ -92,6 +96,7 @@
 	soft_per_combatant = 1.7
 	soft_total_cap = 19
 	soft_caps = list("Wretch" = 8, "Gnoll" = 4, "Bandit" = 7)
+	soft_minimums = list("Bandit" = 3)
 	guaranteed_hard = TRUE
 	hard_events = list(
 	// Aka what major antags can spawn
@@ -113,6 +118,7 @@
 	soft_per_combatant = 1.7
 	soft_total_cap = 20
 	soft_caps = list("Wretch" = 6, "Gnoll" = 5, "Bandit" = 9)
+	soft_minimums = list("Bandit" = 4)
 	guaranteed_hard = TRUE
 	hard_events = list(
 		/datum/round_event_control/antagonist/solo/masquerade = 10,
@@ -133,6 +139,7 @@
 	soft_per_combatant = 1
 	soft_total_cap = 22
 	soft_caps = list("Wretch" = 10, "Gnoll" = 5, "Bandit" = 10)
+	soft_minimums = list("Bandit" = 2)
 	guaranteed_hard = TRUE
 	extra_hard_chance = 35
 	hard_events = list(
@@ -152,8 +159,6 @@
 	soft_caps = list(
 		"Wretch" = rand(0, 10),
 		"Gnoll" = rand(0, 5),
-		"Bandit" = rand(0, 10),
+		"Bandit" = rand(soft_minimums["Bandit"], 10),
 	)
-	if(!soft_caps["Wretch"] && !soft_caps["Gnoll"] && !soft_caps["Bandit"])
-		soft_caps[pick("Wretch", "Gnoll", "Bandit")] = 4
 	return "Pure Random rolled [soft_base] + [soft_per_combatant] per fighter, total cap [soft_total_cap], caps Wretch [soft_caps["Wretch"]], Gnoll [soft_caps["Gnoll"]], Bandit [soft_caps["Bandit"]]."

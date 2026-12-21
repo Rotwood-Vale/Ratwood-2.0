@@ -116,7 +116,7 @@ GLOBAL_LIST_INIT(hedgeknight_aggro, world.file2list("strings/rt/hedgeknightaggro
 				equipOutfit(new /datum/outfit/job/roguetown/quest_miniboss/blacksteel)
 			// No special trait for hedgeknight, he's just a generic tough guy.
 
-	gender = pick(MALE,FEMALE)
+	set_gender(pick(MALE,FEMALE))
 	regenerate_icons()
 
 	var/obj/item/organ/eyes/organ_eyes = getorgan(/obj/item/organ/eyes)
@@ -155,12 +155,11 @@ GLOBAL_LIST_INIT(hedgeknight_aggro, world.file2list("strings/rt/hedgeknightaggro
 	if(organ_ears)
 		organ_ears.accessory_colors = "#5f5f70"
 
-	skin_tone = "5f5f70"
+	set_skin_tone("5f5f70")
 
 	if(prob(1))
 		real_name = "Taras Mura"
-	update_hair()
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	var/list/possible_turfs = list()
 	for(var/turf/open/T in oview(2, src))

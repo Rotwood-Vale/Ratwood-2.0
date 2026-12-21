@@ -66,6 +66,10 @@ SUBSYSTEM_DEF(ticker)
 
 	/// Realm name, the location name of the current map
 	var/realm_name = "Rotwood Vale"
+	/// Formal realm type (e.g. "Grand Duchy", "Most Serene Republic"). Changed by usurpation rites.
+	var/realm_type = "Grand Duchy"
+	/// Short form for casual references (e.g. "Duchy", "Republic"). Changed by usurpation rites.
+	var/realm_type_short = "Duchy"
 	/// Reports the current ruler's display name
 	var/rulertype = "Grand Duke"
 	/// The current ruling mob
@@ -74,6 +78,12 @@ SUBSYSTEM_DEF(ticker)
 	var/regentmob = null
 	/// Prevent regent shuffling
 	var/regentday = -1
+	/// One rite per day: the in-game day a rite of succession was last invoked, whether it succeeded or not
+	var/rite_day = -1
+	/// Optional epilogue text displayed at round end after a usurpation. Set by rites in on_complete().
+	var/roundend_epilogue
+	/// TRUE once a ruler has been assigned at least once (distinguishes "never had a ruler" from "ruler got qdeleted")
+	var/had_ruler = FALSE
 	var/failedstarts = 0
 	var/list/manualmodes = list()
 
@@ -764,6 +774,7 @@ SUBSYSTEM_DEF(ticker)
 /// Wrapper for setting rulermob and rulertype
 /datum/controller/subsystem/ticker/proc/set_ruler_mob(mob/newruler)
 	rulermob = newruler
+	had_ruler = TRUE
 	var/datum/job/lord_job = SSjob.GetJob("Grand Duke")
 	if(should_wear_femme_clothes(rulermob))
 		SSticker.rulertype = lord_job?.f_title || lord_job.title
@@ -774,8 +785,12 @@ SUBSYSTEM_DEF(ticker)
 /// Wrapper for sunsteal proc
 /datum/controller/subsystem/ticker/proc/sunsteal(mob/living/sunstealer)
 	ASSERT(sunstealer)
+	if(sunstolen)
+		return FALSE
+	sunstolen = TRUE
 	RegisterSignal(sunstealer, list(COMSIG_QDELETING, COMSIG_MOB_DEATH), PROC_REF(on_sunstealer_death))
 	INVOKE_ASYNC(src, PROC_REF(on_sunsteal)) // Invoke async since on_sunsteal() sleeps in CHECK_TICK
+	return TRUE
 
 /// Proc called when the sunstealer successfully steals the sun, causing world-wide effects
 /datum/controller/subsystem/ticker/proc/on_sunsteal()
@@ -828,7 +843,8 @@ SUBSYSTEM_DEF(ticker)
 				new /mob/living/carbon/human/species/skeleton/npc(_T)
 
 /// Returns universe state to normal after the sunstealer has been slain
-/datum/controller/subsystem/ticker/proc/on_sunstealer_death()
+/datum/controller/subsystem/ticker/proc/on_sunstealer_death(datum/source)
+	UnregisterSignal(source, list(COMSIG_QDELETING, COMSIG_MOB_DEATH))
 	GLOB.todoverride = null
 	sunstolen = FALSE
 	settod()

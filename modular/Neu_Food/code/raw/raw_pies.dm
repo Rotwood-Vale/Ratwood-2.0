@@ -1,3 +1,4 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
 /* File for raw pie and pie making recipes
 This account for the "BIG PIE", please do not creep this file or the .dmi for small pie.
 Not datumized yet cuz of how difficult it is to account for various pies.
@@ -13,6 +14,7 @@ And I don't wanna copypaste what Vanderlin has
 	w_class = WEIGHT_CLASS_NORMAL
 	eat_effect = /datum/status_effect/debuff/uncookedfood
 	process_step = 1
+	cooked_type = /obj/item/reagent_containers/food/snacks/rogue/foodbase/tartcrust
 	var/applepie
 	var/fishy
 	var/meaty
@@ -27,6 +29,9 @@ And I don't wanna copypaste what Vanderlin has
 
 /obj/item/reagent_containers/food/snacks/rogue/foodbase/piebottom/update_icon()
 	. = ..()
+	// Only an empty pie bottom bakes into a tart crust
+	if(process_step > 1 && cooked_type == /obj/item/reagent_containers/food/snacks/rogue/foodbase/tartcrust)
+		cooked_type = null
 	var/mutable_appearance/piebottom = mutable_appearance(icon, "pieuncooked")
 	var/mutable_appearance/roofeat = mutable_appearance(icon, "meatpie_raw")
 	var/mutable_appearance/roofish = mutable_appearance(icon, "fishpie_raw")

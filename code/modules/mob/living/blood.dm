@@ -119,7 +119,7 @@
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 // Takes care blood loss and regeneration
@@ -257,7 +257,7 @@
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 /mob/living/proc/get_bleed_rate()
@@ -529,6 +529,13 @@
 		return
 	if(!T)
 		T = get_turf(src)
+
+	if(HAS_TRAIT(src, TRAIT_BLEED_PAINT))
+		var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in T
+		if(existing_trail)
+			existing_trail.refresh_lifetime()
+		else
+			new /obj/effect/ink_trail(T, src)
 
 	if(amt > 3)
 		if(istype(T, /turf/open/water))

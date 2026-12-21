@@ -12,9 +12,11 @@
 #define BLOOD_PREFERENCE_FANCY (1<<5)
 #define BLOOD_PREFERENCE_RATS (1<<6)
 
-#define GENERATION_METHUSELAH 4
-#define GENERATION_ANCILLAE 3
-#define GENERATION_NEONATE 2
+#define GENERATION_METHUSELAH 5
+#define GENERATION_ANCILLAE 4
+#define GENERATION_NEONATE 3
+#define GENERATION_FLEDGLING 2
+/// Virtue only
 #define GENERATION_THINBLOOD 1
 
 #define GENERATION_MODIFIER 1
@@ -40,15 +42,71 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 ))
 
 /// Mandatory mofe_after() before a vampire can batform. (SHAPESHIFT_MOVEAFTER - vampire.generation) SECONDS
-#define SHAPESHIFT_MOVEAFTER 5
+#define SHAPESHIFT_MOVEAFTER 6
 
 /// Vitae drained from mobs **with client** is multiplied by this define
 #define CLIENT_VITAE_MULTIPLIER 3
 /// Given to the vampire in case their victim refuses to be converted. Given only once per unique vamp victim.
 #define VITAE_PER_UNIQUE_CONVERSION_REJECT 500
 
+/// Trait source for everything /datum/component/vampirism hands out
+#define VAMPIRISM_TRAIT "vampirism"
+/// Traits every vampire gets whatever their clan
+#define VAMPIRISM_TRAITS list(\
+	TRAIT_STRONGBITE,\
+	TRAIT_VAMPBITE,\
+	TRAIT_NOHUNGER,\
+	TRAIT_NOBREATH,\
+	TRAIT_NOPAIN,\
+	TRAIT_TOXIMMUNE,\
+	TRAIT_STEELHEARTED,\
+	TRAIT_NOSLEEP,\
+	TRAIT_VAMP_DREAMS,\
+	TRAIT_DARKVISION,\
+	TRAIT_LIMBATTACHMENT,\
+	TRAIT_SILVER_WEAK,\
+	TRAIT_VAMPMANSION,\
+	TRAIT_BITENORECOIL,\
+)
+/// Traits of the thinblooded
+#define THINBLOOD_TRAITS list(\
+	TRAIT_THINBLOOD,\
+	TRAIT_STRONGBITE,\
+	TRAIT_VAMPBITE,\
+	TRAIT_NOHUNGER,\
+	TRAIT_NOBREATH,\
+	TRAIT_NOSLEEP,\
+	TRAIT_VAMP_DREAMS,\
+	TRAIT_SILVER_WEAK,\
+	TRAIT_ZOMBIE_IMMUNE,\
+	TRAIT_NOWW,\
+)
+/// What becoming a vampire adds to the vitae cap
+#define VAMPIRISM_VITAE_CAP_BONUS 2000
+/// Vitae lost when mortal food is forced down
+#define VAMPIRISM_FOOD_VITAE_LOSS 50
+
+/// Vitae cap of the thinblooded
+#define THINBLOOD_MAX_VITAE 1000
+#define THINBLOOD_START_VITAE 500
+/// Vitae lost every life tick
+#define THINBLOOD_VITAE_DRAIN 0.1
+/// Vitae per sip from the living, multiplied by CLIENT_VITAE_MULTIPLIER for anyone with a mind
+#define THINBLOOD_VITAE_PER_SIP 30
+/// Extra blood a sip takes from the victim
+#define THINBLOOD_BLOOD_PER_SIP 20
+/// Vitae a point of their own lost blood costs them
+#define THINBLOOD_VITAE_PER_BLOOD_LOST 1
+/// Vitae per metabolism tick of drinking blood out of a container
+#define THINBLOOD_VITAE_PER_BLOOD_TICK 2
+/// The mortal guise fails below this, and the sun burns through it below twice this
+#define THINBLOOD_DISGUISE_VITAE 50
+#define THINBLOOD_SUN_DAMAGE 5
+#define THINBLOOD_SUN_DRAIN 1
+
 GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 	"Thin Blood",
+	"Fledgling",
 	"Neonate",
 	"Ancillae",
 	"Methuselah",
@@ -56,6 +114,54 @@ GLOBAL_LIST_INIT(vamp_generation_to_text, list(
 
 //Coven Defines
 #define POTENCE_PUNCH_DAMAGE_PER_LEVEL 5
+#define BLOODHEAL_HEAL_MULTIPLIER 3.8
+#define OBFUSCATE_COMBAT_COOLDOWN_LENGTH (45 SECONDS)
+#define OBFUSCATE_REVEAL_COOLDOWN_LENGTH (15 SECONDS)
+#define OBFUSCATE_ALPHA 10
+#define OBFUSCATE_FADE_TIME (0.5 SECONDS)
+
+#define VAMPIRE_INITIAL_BLOODPOOL_PERCENTAGE 40
+
+#define VAMPCOST_ONE 8000
+#define VAMPCOST_TWO 10000
+#define VAMPCOST_THREE 12000
+#define VAMPCOST_FOUR 14000
+#define VAMPCOST_ARMOR 5000
+#define VAMPCOST_SUNSTEAL 10000
+#define VAMPCOST_SERVANT_T1 800
+#define VAMPCOST_SERVANT_T2 2500
+#define VAMPCOST_SERVANT_T3 4000
+#define VAMPCOST_GATE_AMULET 2000
+
+#define VAMPIRE_PROJECT_INITIATE_LORDE 1
+#define VAMPIRE_PROJECT_INITIATE_ANYONE 2
+
+#define CRUCIBLE_CATEGORY_SUMMONING "summoning"
+#define CRUCIBLE_CATEGORY_ASCENSION "ascension"
+#define CRUCIBLE_CATEGORY_SUN "sun"
+#define CRUCIBLE_BASE_CAPACITY 10000
+#define CRUCIBLE_CAPACITY_PER_ASCENSION 5000
+#define CRUCIBLE_VITAE_RESERVE 300
+#define CRUCIBLE_MIN_DONATION 500
+#define CRUCIBLE_MIN_DONOR_BLOOD BLOOD_VOLUME_BAD
+#define CRUCIBLE_DONATION_VITAE 3000
+#define CRUCIBLE_DONATION_BLOOD 400
+
+#define RIFT_GATE_VITAE_COST 1000
+#define RIFT_GATE_PLACEMENT_RANGE 3
+#define RIFT_GATE_SIGHT_DURATION (1 MINUTES)
+#define RIFT_GATE_PORTAL_DURATION (2 MINUTES)
+#define RIFT_GATE_PASSAGE_TIME (0.5 SECONDS)
+#define GATE_AMULET_CHARGES 3
+
+#define CLAN_LAYOUT_FORMAT "vampire_clan_hierarchy"
+#define CLAN_LAYOUT_VERSION 1
+#define CLAN_LAYOUT_PERSONAL_SLOTS 3
+#define CLAN_LAYOUT_PUBLIC_SLOT "public"
+#define CLAN_LAYOUT_MAX_NODES 80
+#define CLAN_LAYOUT_NAME_MAX_LENGTH 32
+#define CLAN_LAYOUT_SAVE_FILE "vampire_clan_layouts.json"
+#define CLAN_LAYOUT_SAVE_COOLDOWN (2 SECONDS)
 
 /// Voluntary torpor, enter by lying down with your eyes closed
 #define TORPOR_VOLUNTARY "voluntary"

@@ -71,6 +71,7 @@
 		/datum/customizer_choice/organ/horns/anthro,
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
+		/datum/customizer/organ/butt/humanoid,
 		/datum/customizer/organ/vagina/anthro,
 		/datum/customizer/bodypart_feature/pubes/fuzzy,
 		/datum/customizer/bodypart_feature/pits/fuzzy,
@@ -121,6 +122,7 @@
 		/datum/body_marking/bun,
 	)
 	descriptor_choices = list(
+		/datum/descriptor_choice/trait,
 		/datum/descriptor_choice/height,
 		/datum/descriptor_choice/body,
 		/datum/descriptor_choice/stature,

@@ -94,3 +94,15 @@
 	name = "statue (grand, Abyssor (dolomite))"
 	result = /obj/structure/fluff/statue/abyssor/dolomite
 
+/datum/crafting_recipe/roguetown/structure/statue/noc_reclining
+	name = "statue (reclining Noc)"
+	result = /obj/structure/fluff/statue/noc/reclining
+	reqs = list(/obj/item/natural/stone = 2, /obj/item/ingot/silver = 1)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/structure/statue/noc_standing
+	name = "statue (standing Noc)"
+	result = /obj/structure/fluff/statue/noc/standing
+	reqs = list(/obj/item/natural/stone = 2, /obj/item/ingot/silver = 1)
+	craftdiff = 3
+

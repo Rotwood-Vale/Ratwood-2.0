@@ -59,6 +59,7 @@
 		/datum/customizer/organ/testicles/anthro,
 		/datum/customizer/organ/penis/anthro,
 		/datum/customizer/organ/breasts/human,
+		/datum/customizer/organ/butt/humanoid,
 		/datum/customizer/organ/vagina/human_anthro,
 		/datum/customizer/bodypart_feature/pubes,
 		/datum/customizer/bodypart_feature/pits,
@@ -146,4 +147,4 @@
 			if(B)
 				B.drop_limb()
 				qdel(B)
-	update_body()
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

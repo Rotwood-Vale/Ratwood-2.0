@@ -48,6 +48,10 @@
 	var/list/granted_spells
 	///suppress granting miracles updating from devotion level up
 	var/suppress_grants = FALSE
+	/// Whether or not we can progress devotion spells
+	var/able_to_progress = TRUE
+	/// Whether the prompt is active
+	var/path_choice_prompt = FALSE
 
 /datum/devotion/New(mob/living/carbon/human/holder, datum/patron/patron)
 	. = ..()
@@ -95,6 +99,8 @@
 	if((devotion >= max_devotion) && !silent)
 		to_chat(holder, span_warning("I have reached the limit of my devotion..."))
 	if(!prog_amt) // no point in the rest if it's just an expenditure
+		return TRUE
+	if(!able_to_progress)
 		return TRUE
 	progression = clamp(progression + prog_amt, 0, max_progression)
 	switch(level)
@@ -157,29 +163,84 @@
 		return FALSE
 	if(suppress_grants)
 		return FALSE
-	if(patron)
-		if(length(patron.miracles))
-			for(var/spell_type in patron.miracles)
-				var/required_tier = patron.miracles[spell_type]
-				if(required_tier <= level)
-					if(holder.mind.has_spell(spell_type))
-						continue
+	if(istype(patron, /datum/patron/divine/abyssor) && level >= CLERIC_T1)
+		if(HAS_TRAIT(holder, TRAIT_INK_AFFINITY))
+			grant_paint_miracles(patron, silent)
+			able_to_progress = FALSE
+		else if(!path_choice_prompt)
+			path_choice_prompt = TRUE
+			handle_abyssor_paths(silent)
+	else
+		allocate_standard_miracles(silent)
 
-					var/obj/effect/proc_holder/spell/newspell = new spell_type
-					if(istype(patron, /datum/patron/divine/xylix) && istype(newspell, /obj/effect/proc_holder/spell) && newspell.miracle)
-						newspell.mute_allowed = TRUE
-					if(!silent)
-						to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
-					holder.mind.AddSpell(newspell, holder)
-					LAZYADD(granted_spells, newspell)
+	if(length(patron.traits_tier))
+		for(var/trait in patron.traits_tier)
+			var/required_tier = patron.traits_tier[trait]
+			if(required_tier <= level)
+				if(!silent)
+					to_chat(holder, span_boldnotice("I have unlocked a new trait: [trait]"))
+				ADD_TRAIT(holder, trait, TRAIT_MIRACLE)
 
-		if(length(patron.traits_tier))
-			for(var/trait in patron.traits_tier)
-				var/required_tier = patron.traits_tier[trait]
-				if(required_tier <= level)
-					if(!silent)
-						to_chat(holder, span_boldnotice("I have unlocked a new trait: [trait]"))
-					ADD_TRAIT(holder, trait, TRAIT_MIRACLE)
+/datum/devotion/proc/allocate_standard_miracles(silent = FALSE)
+	if(!patron || !holder?.mind)
+		return
+	for(var/spell_type in patron.miracles)
+		var/required_tier = patron.miracles[spell_type]
+		if(required_tier > level || holder.mind.has_spell(spell_type))
+			continue
+
+		var/datum/newspell = new spell_type
+		if(!newspell)
+			continue
+		if(istype(patron, /datum/patron/divine/xylix) && istype(newspell, /obj/effect/proc_holder/spell))
+			var/obj/effect/proc_holder/spell/old_spell = newspell
+			if(old_spell.miracle)
+				old_spell.mute_allowed = TRUE
+		if(!silent)
+			to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
+		holder.mind.AddSpell(newspell, holder)
+		LAZYADD(granted_spells, newspell)
+
+/datum/devotion/proc/handle_abyssor_paths(silent = FALSE)
+	if(!holder || !holder.mind || !patron)
+		return
+
+	var/choice
+	if(HAS_TRAIT(holder, TRAIT_INK_AFFINITY))
+		choice = "Path of the Painter (support)"
+		if(!silent)
+			to_chat(holder, span_boldnotice("Your innate ink affinity draws you onto the Path of the Painter."))
+	else
+		choice = input(holder, "Choose your studies under the Deepfather:", "Call Of The Deep") as null|anything in list("Path of the Dreamer (offense)", "Path of the Painter (support)")
+		if(!choice)
+			choice = "Path of the Dreamer (offense)"
+
+	switch(choice)
+		if("Path of the Painter (support)")
+			grant_paint_miracles(patron, silent)
+			able_to_progress = FALSE
+			ADD_TRAIT(holder, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
+		if("Path of the Dreamer (offense)")
+			if(!silent)
+				to_chat(holder, span_boldnotice("You have chosen the Path of the Dreamer. Your mind sinks under the waves."))
+			if(!HAS_TRAIT(holder, TRAIT_HERESIARCH))
+				ADD_TRAIT(holder, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
+			allocate_standard_miracles(silent)
+			able_to_progress = FALSE
+
+/datum/devotion/proc/grant_paint_miracles(datum/patron/divine/abyssor/abyssor, silent = FALSE)
+	if(!abyssor || !holder?.mind)
+		return
+	for(var/spell_type in abyssor.paint_miracles)
+		var/required_tier = abyssor.paint_miracles[spell_type]
+		if(required_tier > level || holder.mind.has_spell(spell_type))
+			continue
+
+		var/datum/new_spell = new spell_type
+		if(!silent)
+			to_chat(holder, span_boldnotice("You have unlocked a paint miracle: [new_spell]"))
+		holder.mind.AddSpell(new_spell, holder)
+		LAZYADD(granted_spells, new_spell)
 
 
 //The main proc that distributes all the needed devotion tweaks to the given class.
@@ -205,7 +266,7 @@
 		update_devotion(max_devotion, CLERIC_REQ_4, silent = TRUE)
 	else
 		update_devotion(50, 50, silent = TRUE)
-	H.verbs += list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray)
+	add_verb(H, list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray))
 
 	if(_is_learnmiracle_eligible(H))
 		var/miracle_menu_path = text2path("/obj/effect/proc_holder/spell/self/learnmiracle")
@@ -218,7 +279,7 @@
 // Debug verb
 /mob/living/carbon/human/proc/devotionchange()
 	set name = "(DEBUG)Change Devotion"
-	set category = "-Special Verbs-"
+	set category = "Admin.Special"
 
 	if(!devotion)
 		return FALSE
@@ -231,7 +292,7 @@
 
 /mob/living/carbon/human/proc/devotionreport()
 	set name = "Check Devotion"
-	set category = "Cleric"
+	set category = "RoleUnique.Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -241,7 +302,7 @@
 
 /mob/living/carbon/human/proc/clericpray()
 	set name = "Give Prayer"
-	set category = "Cleric"
+	set category = "RoleUnique.Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -288,6 +349,8 @@
 		D.passive_progression_gain = 0
 		D.granted_spells = null
 		D.suppress_grants = FALSE
+		D.able_to_progress = TRUE
+		D.path_choice_prompt = FALSE
 	else
 		D = new /datum/devotion(src, patron)
 	D.grant_miracles(src, cleric_tier = cleric_tier, passive_gain = passive_gain, devotion_limit = devotion_limit, start_maxed = start_maxed)
@@ -300,7 +363,7 @@
 	var/newcolor = input(src, "Choose your character's SECOND voice color:", "VIRTUE","#a0a0a0") as color|null
 	if(newcolor)
 		second_voice = sanitize_hexcolor(newcolor)
-		src.verbs -= /mob/living/carbon/human/proc/changevoice
+		remove_verb(src, /mob/living/carbon/human/proc/changevoice)
 		return TRUE
 	else
 		return FALSE
@@ -332,7 +395,7 @@
 
 /mob/living/carbon/human/proc/togglecombatawareness()
 	set name = "Toggle Combat Awareness"
-	set category = "IC"
+	set category = "RoleUnique.Virtue"
 
 	if(HAS_TRAIT(src, TRAIT_COMBAT_AWARE))
 		REMOVE_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_VIRTUE)
@@ -342,7 +405,7 @@
 
 /mob/living/carbon/human/proc/toggle_descriptors()
 	set name = "Toggle Anonymity"
-	set category = "Virtue"
+	set category = "RoleUnique.Virtue"
 
 	if(HAS_TRAIT_FROM(src, TRAIT_ANONYMOUS, GUARDED_TRAIT))
 		REMOVE_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
@@ -355,7 +418,7 @@
 
 /mob/living/carbon/human/proc/toggle_guarded()
 	set name = "Toggle Guarded"
-	set category = "Virtue"
+	set category = "RoleUnique.Virtue"
 
 	if(HAS_TRAIT_FROM(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT))
 		REMOVE_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
@@ -367,15 +430,15 @@
 /mob/living/carbon/human/proc/on_guarded_gained(datum/source)
 	SIGNAL_HANDLER
 	ADD_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
-	verbs |= list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors, /mob/living/carbon/human/proc/emote_ffsalute)
+	add_verb(src, list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors, /mob/living/carbon/human/proc/emote_ffsalute))
 
 /mob/living/carbon/human/proc/on_guarded_lost(datum/source)
 	SIGNAL_HANDLER
 	REMOVE_TRAIT(src, TRAIT_GUARD_RAISED, GUARDED_TRAIT)
 	REMOVE_TRAIT(src, TRAIT_ANONYMOUS, GUARDED_TRAIT)
-	verbs -= list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors)
+	remove_verb(src, list(/mob/living/carbon/human/proc/toggle_guarded, /mob/living/carbon/human/proc/toggle_descriptors))
 	if(!HAS_TRAIT(src, TRAIT_XYLIX))
-		verbs -= /mob/living/carbon/human/proc/emote_ffsalute
+		remove_verb(src, /mob/living/carbon/human/proc/emote_ffsalute)
 
 /proc/guarded_roll(chance, mob/living/subject)
 	if(!HAS_TRAIT(subject, TRAIT_GUARD_RAISED))

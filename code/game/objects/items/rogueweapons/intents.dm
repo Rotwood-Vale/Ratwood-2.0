@@ -26,6 +26,8 @@
 	var/chargetime = 0
 	/// Amount of fatigue removed per tick of full charge.
 	var/chargedrain = 0
+	/// If running out of stamina while holding a full charge would exhaust us, cancel the charge instead.
+	var/ease_off_on_exhaust = FALSE
 	/// Fatigue removed on release.
 	var/releasedrain = 1
 	/// Extra fatigue removed on missing the target, or if the enemy dodges.
@@ -63,6 +65,10 @@
 	/// Whether the intent itself has integrity damage modifier. Used for rend.
 	var/intent_intdamage_factor = 1
 	/// Intent's demolition mod. Applied to structures / objects and shields.
+	/// Minimum damage from the intent.
+	var/min_intent_damage = 0
+	/// Maximum damage from the intent.
+	var/max_intent_damage = 99999 ///We're just gonna set it to this.
 	var/demolition_mod = 1
 	/// Changes the item's attack type ("blunt" - area-pressure attack, "slash" - line-pressure attack, "stab" - point-pressure attack)
 	var/item_d_type = "blunt"

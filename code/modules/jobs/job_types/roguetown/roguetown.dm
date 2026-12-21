@@ -89,7 +89,7 @@
 					H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
 				if(H.dna.species.name in list("Metal Construct"))
 					H.adjust_skillrank(/datum/skill/craft/engineering, 2, TRUE)
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY)
 
 /datum/outfit/job/roguetown/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()

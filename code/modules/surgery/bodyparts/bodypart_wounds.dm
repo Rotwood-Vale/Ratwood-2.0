@@ -313,7 +313,7 @@
 		if(prob(used))
 			attempted_wounds += /datum/wound/scarring
 	if((bclass in GLOB.sunder_bclasses))
-		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 			used = round(damage_dividend * 20 + (dam / 2))
 			if(prob(used))
 				attempted_wounds += /datum/wound/sunder
@@ -413,7 +413,7 @@
 			else
 				attempted_wounds += /datum/wound/scarring
 	if(bclass in GLOB.sunder_bclasses)
-		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 			used = round(damage_dividend * 20 + (dam / 2))
 			if(prob(used) && !owner.mind) //mindless always die to one critical sunder
 				attempted_wounds += /datum/wound/sunder/chest
@@ -544,7 +544,7 @@
 				else if(zone_precise in knockout_zones)
 					attempted_wounds += /datum/wound/fracture/head/brain
 	if(bclass in GLOB.sunder_bclasses)
-		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 			used = round(damage_dividend * 20 + (dam / 2), 1)
 			if(prob(used) && !owner.mind) //mindless always die in one critical sunder
 				attempted_wounds += /datum/wound/sunder/head
@@ -597,11 +597,12 @@
 	return FALSE
 
 /// Embeds an object in this bodypart
-/obj/item/bodypart/proc/add_embedded_object(obj/item/embedder, silent = FALSE, crit_message = FALSE)
+/obj/item/bodypart/proc/add_embedded_object(obj/item/embedder, silent = FALSE, crit_message = FALSE, entry_side = EMBED_ENTRY_FRONT)
 	if(!embedder || !can_embed(embedder))
 		return FALSE
 	if(owner && ((owner.status_flags & GODMODE) || HAS_TRAIT(owner, TRAIT_PIERCEIMMUNE)))
 		return FALSE
+	embedder.embedded_entry_side = entry_side
 	if(istype(embedder, /obj/item/natural/worms/leech))
 		if(!is_organic_limb()) // no blood in a prosthetic to latch onto
 			return FALSE
@@ -626,7 +627,7 @@
 		if(crit_message)
 			owner.next_attack_msg += " <span class='userdanger'>[embedder] runs through [owner]'s [src]!</span>"
 		update_disabled()
-		if(embedder.is_silver && HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
+		if(embedder.is_silver && HAS_TRAIT(owner, TRAIT_SILVER_WEAK))
 			var/datum/component/silverbless/psyblessed = embedder.GetComponent(/datum/component/silverbless)
 			owner.adjust_fire_stacks(1, psyblessed?.is_blessed ? /datum/status_effect/fire_handler/fire_stacks/sunder/blessed : /datum/status_effect/fire_handler/fire_stacks/sunder)
 			if(is_organic_limb())
@@ -634,6 +635,8 @@
 			else
 				to_chat(owner, span_danger("the [embedder] in your [name] jostles, and its silver sears the flesh at the fitting!"))
 		owner.mark_zone_selector_hud_dirty()
+		owner.update_embedded_leg_slowdown()
+		owner.update_embedded_arrow_overlays()
 	return TRUE
 
 /// Returns the message shown when something embedded in this bodypart acts up
@@ -652,6 +655,7 @@
 		return FALSE
 	LAZYREMOVE(embedded_objects, embedder)
 	embedder.is_embedded = FALSE
+	embedder.embedded_entry_side = null
 	var/drop_location = owner?.drop_location() || drop_location()
 	if(!QDELETED(embedder))
 		if(drop_location)
@@ -663,6 +667,8 @@
 			owner.clear_alert("embeddedobject")
 		update_disabled()
 		owner.mark_zone_selector_hud_dirty()
+		owner.update_embedded_leg_slowdown()
+		owner.update_embedded_arrow_overlays()
 	return TRUE
 
 /obj/item/bodypart/proc/try_bandage(obj/item/new_bandage)

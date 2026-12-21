@@ -295,13 +295,18 @@ GLOBAL_LIST_INIT(gamemode_fighter_weights, list(
 	// Fighters are spread over four factions that rarely cooperate, so each counts for less (see define).
 	var/combatants = fighter_power * GAMEMODE_FIGHTER_EFFECTIVENESS
 	var/budget = FLOOR(preset.soft_base + (combatants * preset.soft_per_combatant) + 0.0001, 1)
-	return clamp(budget, 0, preset.soft_total_cap)
+	var/guaranteed_slots = 0
+	for(var/title in preset.soft_minimums)
+		guaranteed_slots += preset.soft_minimums[title]
+	return max(clamp(budget, 0, preset.soft_total_cap), guaranteed_slots)
 
-/// Splits the budget between soft antag jobs. Each slot goes to the job furthest below its share of its cap.
+/// Splits the budget between soft antag jobs. Guaranteed slots are filled first, then each slot goes to the job furthest below its share of its cap.
 /datum/controller/subsystem/gamemode/proc/allocate_soft_antag_budget(datum/gamemode_preset/preset, budget)
 	var/list/allocation = list()
 	for(var/title in GAMEMODE_SOFT_ANTAG_JOBS)
-		allocation[title] = 0
+		var/minimum = preset.soft_minimums[title] || 0
+		allocation[title] = minimum
+		budget -= minimum
 	while(budget > 0)
 		var/best_title
 		var/best_fill = INFINITY

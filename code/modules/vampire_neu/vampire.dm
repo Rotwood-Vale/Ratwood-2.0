@@ -1,5 +1,4 @@
 GLOBAL_LIST_EMPTY(vampire_objects)
-#define INITIAL_BLOODPOOL_PERCENTAGE 40
 /datum/antagonist/vampire
 	name = "Vampire"
 	roundend_category = "Vampires"
@@ -44,7 +43,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			research_points = 17
 		if(GENERATION_NEONATE)
 			research_points = 9
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			research_points = 0
 
 /datum/antagonist/vampire/get_antag_cap_weight()
@@ -55,7 +54,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 			return 2
 		if(GENERATION_NEONATE)
 			return 0.75 // Licker Wretch
-		if(GENERATION_THINBLOOD)
+		if(GENERATION_FLEDGLING)
 			return 0.25 // You are not even an antagonist
 		else
 			return 1 // Default weight if generation not set
@@ -80,6 +79,8 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	owner.current.adjust_bloodpool()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
+		vampdude.shed_thin_blood()
+		vampdude.AddComponent(/datum/component/vampirism, generation)
 		vampdude.hud_used?.shutdown_bloodpool()
 		vampdude.hud_used?.initialize_bloodpool()
 		vampdude.hud_used?.bloodpool.set_fill_color("#510000")
@@ -101,48 +102,43 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	equip()
 
 /datum/antagonist/vampire/proc/show_clan_selection(mob/living/carbon/human/vampdude)
-	var/list/clan_options = list()
-	var/list/available_clans = list()
-
-	if(vampdude.job == "Wretch")
+	if(vampdude.job == "Wretch" && vampdude.get_vampire_generation() <= GENERATION_NEONATE)
 		create_custom_clan(vampdude)
 		return
 
-	for(var/clan_type in subtypesof(/datum/clan))
-		var/datum/clan/temp_clan = new clan_type
-		if(temp_clan.selectable_by_vampires)
-			available_clans += clan_type
-			clan_options[temp_clan.name] = clan_type
-		qdel(temp_clan)
+	var/fallback_clan = /datum/clan/nosferatu
+	var/choice
+	var/custom_name
+	if(vampdude.client)
+		var/datum/vampire_clan_selection_menu/menu = new(vampdude, fallback_clan)
+		menu.ui_interact(vampdude)
+		if(SStgui.get_open_ui(vampdude, menu))
+			menu.wait()
+		if(!QDELETED(menu))
+			choice = menu.choice
+			custom_name = menu.custom_name
+			qdel(menu)
 
-	clan_options["Create Custom Clan"] = "custom"
-
-	var/choice = input(vampdude, "Choose your vampire clan:", "Clan Selection") as null|anything in clan_options
-
-	if(!choice)
-		// Default to nosferatu if no choice made
-		default_clan = /datum/clan/nosferatu
-		vampdude.set_clan(default_clan)
-		clan_selected = TRUE
+	if(choice == "custom")
+		create_custom_clan(vampdude, custom_name)
 		return
 
-	if(clan_options[choice] == "custom")
-		create_custom_clan(vampdude)
-	else
-		default_clan = clan_options[choice]
-		vampdude.set_clan(default_clan)
-		clan_selected = TRUE
+	default_clan = choice || fallback_clan
+	vampdude.set_clan(default_clan)
+	clan_selected = TRUE
 
-/datum/antagonist/vampire/proc/create_custom_clan(mob/living/carbon/human/vampdude)
+/datum/antagonist/vampire/proc/create_custom_clan(mob/living/carbon/human/vampdude, custom_name)
 	// Get custom clan name
-	custom_clan_name = sanitize(input(vampdude, "Enter your custom clan name:", "Custom Clan", "Custom Clan") as text|null)
+	if(isnull(custom_name))
+		custom_name = tgui_input_text(vampdude, "Enter your custom clan name:", "Custom Clan", "Custom Clan", MAX_NAME_LEN, encode = FALSE)
+	custom_clan_name = sanitize(custom_name)
 	if(!custom_clan_name)
 		custom_clan_name = "Custom Clan"
 
 	var/datum/clan/custom/new_clan = new /datum/clan/custom()
 	new_clan.name = custom_clan_name
-	switch(vampdude.get_vampire_generation())
-		if(GENERATION_NEONATE, GENERATION_THINBLOOD)
+	switch(generation)
+		if(GENERATION_NEONATE, GENERATION_FLEDGLING)
 			new_clan.covens_to_select = COVENS_PER_WRETCH_CLAN
 
 	// Apply the custom clan
@@ -152,7 +148,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	to_chat(vampdude, span_notice("You are now a member of the [custom_clan_name] clan with [length(selected_covens)] coven(s)."))
 
 /datum/antagonist/vampire/proc/after_gain()
-	owner.current.set_bloodpool(owner.current.get_maxbloodpool() / 100 * INITIAL_BLOODPOOL_PERCENTAGE)
+	owner.current.set_bloodpool(owner.current.get_maxbloodpool() / 100 * VAMPIRE_INITIAL_BLOODPOOL_PERCENTAGE)
 	antag_hud_name = get_hud_icon()
 	add_antag_hud(antag_hud_type, antag_hud_name, owner.current)
 
@@ -174,6 +170,7 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 		var/mob/living/carbon/human/vampdude = owner.current
 		// Remove the clan when losing antagonist status
 		vampdude.set_clan(null)
+		qdel(vampdude.GetComponent(/datum/component/vampirism))
 	owner.current?.hud_used?.shutdown_bloodpool()
 	if(!silent && owner.current)
 		to_chat(owner.current, span_danger("I am no longer a [job_rank]!"))
@@ -187,6 +184,11 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 /datum/clan/custom
 	name = "Custom Clan"
 	selectable_by_vampires = FALSE
+
+/datum/clan/custom/proc/set_covens_for_generation(generation)
+	switch(generation)
+		if(GENERATION_NEONATE, GENERATION_THINBLOOD)
+			covens_to_select = COVENS_PER_WRETCH_CLAN
 
 /obj/structure/vampire
 	icon = 'icons/roguetown/topadd/death/vamp-lord.dmi'
@@ -233,21 +235,12 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	name = "Teleport Sending"
 	icon_state = "x2"
 
-/obj/effect/landmark/vteleportdestination
-	name = "Return Destination"
-	icon_state = "x2"
-	var/amuletname
-
-/obj/effect/landmark/vteleportsenddest
-	name = "Sending Destination"
-	icon_state = "x2"
-
 // Prefabs for admin
-/datum/antagonist/vampire/thinblood
-	name = "Thinblood"
+/datum/antagonist/vampire/fledgling
+	name = "Fledgling"
 	show_in_antagpanel = TRUE
 
-/datum/antagonist/vampire/thinblood/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_THINBLOOD)
+/datum/antagonist/vampire/fledgling/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_FLEDGLING)
 	. = ..(incoming_clan, forced_clan, generation)
 
 /// Similarly as before, just a prefab for admins to give them via Traitor Panel
@@ -265,5 +258,3 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 
 /datum/antagonist/vampire/ancillae/New(incoming_clan = /datum/clan/nosferatu, forced_clan = FALSE, generation = GENERATION_ANCILLAE)
 	. = ..()
-
-

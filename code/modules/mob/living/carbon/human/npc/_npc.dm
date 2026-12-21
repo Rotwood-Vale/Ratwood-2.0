@@ -116,7 +116,7 @@
 		resisting = TRUE
 		walk_to(src,0)
 		NPC_THINK("Starting to resist!")
-		resist()
+		execute_resist()
 		resisting = FALSE
 		return // Resisting passes your turn, you can't attack.
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
@@ -604,7 +604,7 @@
 		NPC_THINK("Failed juke roll ([base_juke_chance + juke_spd_bonus]%)!")
 		return FALSE
 	NPC_THINK("Succeeded juke roll ([base_juke_chance + juke_spd_bonus]%)!")
-	tempfixeye = TRUE //Change icon to 'target' red eye
+	set_tempfixeye(TRUE) //Change icon to 'target' red eye
 	if(!fixedeye) //If fixedeye isn't already enabled, we need to set this var
 		nodirchange = TRUE
 	var/list/newPath = list()
@@ -626,7 +626,7 @@
 	pathfinding_target = myPath[1]
 	steps_moved_this_turn += move_along_path()
 	pathfinding_target = old_pathfinding_target
-	tempfixeye = FALSE
+	set_tempfixeye(FALSE)
 	if(!fixedeye)
 		nodirchange = FALSE
 	return TRUE // juke succeeded

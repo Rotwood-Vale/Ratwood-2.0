@@ -1,7 +1,7 @@
 GLOBAL_DATUM_INIT(disconnected_players_panel, /datum/disconnected_players_panel, new)
 
 /client/proc/disconnected_players_panel()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Disconnected Players"
 	set desc = "List players in a deep slumber and fartravel them."
 
