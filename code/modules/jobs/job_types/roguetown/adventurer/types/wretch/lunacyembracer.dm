@@ -68,7 +68,6 @@
 	// Establish the base before applying choice and patron bonuses.
 	H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	H.set_blindness(0)
-	H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
 	var/unarmed = list("I still use weapons", "I forgo weapons")
 	var/unarmed_choice = input(H,"Have you given up weapons?", "HOW DEDICATED ARE YOU?") as anything in unarmed
 	switch(unarmed_choice)
