@@ -17,6 +17,7 @@
 		"path_keys" = list(/datum/virtue/none = 1),
 		"nested" = list(list("a" = list(1, 2))),
 		"entries" = list(entry),
+		"virtue" = new /datum/virtue/none,
 	)
 
 	var/savefile/source = new(sav_path)
@@ -46,6 +47,7 @@
 	var/datum/descriptor_entry/loaded_entry = character["entries"][1]
 	TEST_ASSERT(istype(loaded_entry), "Entry datums must be rebuilt.")
 	TEST_ASSERT_EQUAL(loaded_entry.descriptor_choice_type, /datum/descriptor_entry, "Entry vars must survive.")
+	TEST_ASSERT_EQUAL(character["virtue"], /datum/virtue/none, "Other stored datums must load as their typepath.")
 
 	rustg_file_write("{ not json", json_path)
 	var/datum/json_savefile/broken = new(json_path)
