@@ -334,6 +334,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	round_wins[joiner] = 0
 	round_active[joiner] = TRUE
 	hands[joiner] = list()
@@ -349,12 +350,17 @@
 	if(players.len == max_players)
 		start_game()
 
+/datum/dice_poker_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
+
 /datum/dice_poker_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
 		to_chat(leaver, span_warning("You are not in this Dice Poker game."))
 		return
 
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	round_active -= leaver
 	round_wins -= leaver
 	hands -= leaver
