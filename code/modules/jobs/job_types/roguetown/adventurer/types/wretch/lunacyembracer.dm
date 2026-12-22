@@ -14,7 +14,6 @@
 	traits_applied = list(
 		TRAIT_NUDIST,
 		TRAIT_CRITICAL_RESISTANCE,
-		TRAIT_BLOOD_RESISTANCE,//they need both, with no armor one bronze arrow is a death sentence
 		TRAIT_NOPAINSTUN,
 		TRAIT_DODGEEXPERT,
 		TRAIT_CIVILIZEDBARBARIAN,
