@@ -8,45 +8,33 @@
 import './styles/main.scss';
 
 import { perf } from 'common/perf';
-import { combineReducers } from 'common/redux';
-import { setGlobalStore } from 'tgui/backend';
+import { storage } from 'common/storage';
+import { Provider } from 'jotai';
+import { setDebugHotKeys } from 'tgui/debug/use-debug';
+import { store } from 'tgui/events/store';
 import { captureExternalLinks } from 'tgui/links';
 import { render } from 'tgui/renderer';
-import { configureStore } from 'tgui/store';
+import { createStackAugmentor } from 'tgui/stack';
 import { setupGlobalEvents } from 'tgui-core/events';
 import { setupHotReloading } from 'tgui-dev-server/link/client';
 
-import { audioMiddleware, audioReducer } from './audio';
-import { chatMiddleware, chatReducer } from './chat';
-import { gameMiddleware, gameReducer } from './game';
+import { loadChatFromStorage } from './chat/actions';
+import { bus } from './events/listeners';
 import { Panel } from './Panel';
 import { setupPanelFocusHacks } from './panelFocus';
-import { pingMiddleware, pingReducer } from './ping';
-import { settingsMiddleware, settingsReducer } from './settings';
-import { telemetryMiddleware } from './telemetry';
+import { loadSettings } from './settings/actions';
+import { setDisplayScaling } from './settings/scaling';
 
 perf.mark('inception', window.performance?.timeOrigin);
 perf.mark('init');
 
-const store = configureStore({
-  reducer: combineReducers({
-    audio: audioReducer,
-    chat: chatReducer,
-    game: gameReducer,
-    ping: pingReducer,
-    settings: settingsReducer,
-  }),
-  middleware: {
-    pre: [
-      chatMiddleware,
-      pingMiddleware,
-      telemetryMiddleware,
-      settingsMiddleware,
-      audioMiddleware,
-      gameMiddleware,
-    ],
-  },
-});
+function App() {
+  return (
+    <Provider store={store}>
+      <Panel />
+    </Provider>
+  );
+}
 
 function setupApp() {
   // Delay setup
@@ -54,8 +42,7 @@ function setupApp() {
     document.addEventListener('DOMContentLoaded', setupApp);
     return;
   }
-
-  setGlobalStore(store);
+  window.__augmentStack__ = createStackAugmentor();
 
   setupGlobalEvents({
     ignoreWindowFocus: true,
@@ -63,12 +50,16 @@ function setupApp() {
 
   setupPanelFocusHacks();
   captureExternalLinks();
+  if (process.env.NODE_ENV !== 'production') {
+    setDebugHotKeys();
+  }
 
-  // Re-render UI on store updates
-  store.subscribe(() => render(<Panel />));
+  setDisplayScaling();
+  storage.get('panel-settings').then(loadSettings).then(loadChatFromStorage);
 
-  // Dispatch incoming messages as store actions
-  Byond.subscribe((type, payload) => store.dispatch({ type, payload }));
+  Byond.subscribe((type, payload) => bus.dispatch({ type, payload }));
+
+  render(<App />);
 
   // Unhide the panel
   Byond.winset('outputwindow.legacy_output_selector', {
@@ -86,21 +77,9 @@ function setupApp() {
   if (import.meta.webpackHot) {
     setupHotReloading();
 
-    import.meta.webpackHot.accept(
-      [
-        './audio',
-        './chat',
-        './game',
-        './Notifications',
-        './Panel',
-        './ping',
-        './settings',
-        './telemetry',
-      ],
-      () => {
-        render(<Panel />);
-      },
-    );
+    import.meta.webpackHot.accept(['./Panel'], () => {
+      render(<App />);
+    });
   }
 }
 

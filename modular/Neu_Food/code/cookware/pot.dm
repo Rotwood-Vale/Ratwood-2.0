@@ -1,3 +1,5 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
+
 /obj/item/reagent_containers/glass/bucket/pot
 	force = 10
 	name = "pot"
