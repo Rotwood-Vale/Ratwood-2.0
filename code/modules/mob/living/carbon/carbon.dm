@@ -283,6 +283,8 @@
 			if(HAS_TRAIT(src, TRAIT_PACIFISM) && I.throwforce)
 				to_chat(src, "<span class='notice'>I set [I] down gently on the ground.</span>")
 				return
+		else if(HAS_TRAIT(I, TRAIT_NODROP))
+			I.on_blocked_unequip(src)
 
 
 	if(thrown_thing)

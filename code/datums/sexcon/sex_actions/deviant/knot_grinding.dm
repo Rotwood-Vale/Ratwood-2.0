@@ -9,6 +9,8 @@
 	// no reason not to check this here, it's cheap as dirt
 	if(!(user.sexcon.knotted_part_partner & ALL_KNOTTABLE_SEX_PARTS))
 		return FALSE
+	if(user.sexcon.knot_portal_light) // the knot is through a portal light, not between their bodies
+		return FALSE
 	switch(user.sexcon.knotted_status)
 		if(KNOTTED_AS_TOP)
 			return target == user.sexcon.knotted_recipient
@@ -30,6 +32,8 @@
 		else
 			return FALSE
 	if(!(user.sexcon.knotted_part_partner & ALL_KNOTTABLE_SEX_PARTS)) // if we're not knotted inside, abort
+		return FALSE
+	if(user.sexcon.knot_portal_light) // the knot is through a portal light, not between their bodies
 		return FALSE
 	return TRUE
 
