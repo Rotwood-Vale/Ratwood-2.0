@@ -5,6 +5,8 @@
 	desc = "A pestran invader of Abyssor's divine sea. These are well known to latch onto the corpses of underwater leviathans. More than a pest, leechticks suck the soul out of those that disturb them, digesting the lux of assailants."
 	// Don't lower the size, they'll make effective throwing weapons otherwise.
 	w_class = WEIGHT_CLASS_NORMAL
+	grid_width = 32
+	grid_height = 32
 
 /obj/item/leechtick_bloated
 	icon_state = "leechthick"
@@ -13,6 +15,8 @@
 	desc = "This leechtick has feasted on lux and digested it. A crazy person might use this for revival..."
 	sellprice = 40
 	w_class = WEIGHT_CLASS_TINY
+	grid_width = 32
+	grid_height = 64
 	dropshrink = 0.85
 
 /obj/item/leechtick/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
