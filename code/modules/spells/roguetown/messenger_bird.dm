@@ -7,7 +7,7 @@
 GLOBAL_LIST_INIT(messenger_bird_destinations, list(
 	"My family" = "their family",
 	"The Crown of Ferentia" = "Queen Alexia's court at Kingsfield",
-	"The Archbishop of the Holy See" = "the Archbishop of the Holy See in Otava",
+	"The Archbishop of the Holy See" = "the Archbishop of the Holy See in Grenzelhoft",
 	"The Grand Inquisitor" = "the Grand Inquisitor in Otava",
 	"The Merchant Guild" = "the Merchant Guild",
 	"The Court of Grenzelhoft" = "the court of Grenzelhoft",
