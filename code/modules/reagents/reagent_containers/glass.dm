@@ -291,12 +291,14 @@
 		if(T.wet >= 10)
 			to_chat(user, span_warning("[T] is already soaked!"))
 			return
-		var/removereg = /datum/reagent/water
-		if(!reagents.has_reagent(/datum/reagent/water, 5))
-			removereg = /datum/reagent/water/gross
-			if(!reagents.has_reagent(/datum/reagent/water/gross, 5))
-				to_chat(user, span_warning("There's not enough water to soak [T] in."))
-				return
+		var/removereg
+		for(var/water_type in list(/datum/reagent/water, /datum/reagent/water/gross, /datum/reagent/water/salty, /datum/reagent/water/blessed, /datum/reagent/water/cursed, /datum/reagent/water/bathwater))
+			if(reagents.has_reagent(water_type, 5))
+				removereg = water_type
+				break
+		if(!removereg)
+			to_chat(user, span_warning("There's not enough water to soak [T] in."))
+			return
 		wash_atom(T)
 		playsound(src, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 100, FALSE)
 		reagents.remove_reagent(removereg, 5)
