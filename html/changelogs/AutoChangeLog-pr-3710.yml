@@ -1,0 +1,5 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - qol: "Bathwater can now be boiled like any other water type."
+  - qol: "Cloth now supports bathwater, salt water and orison waters as something to dip in for cleaning."

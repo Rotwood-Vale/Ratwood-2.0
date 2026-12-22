@@ -600,3 +600,17 @@
   - code_imp: removed unused code for placing listeners directly on people
   zVineatic:
   - rscadd: Added kanabo and ssangsudo to eastern warrior
+2026-12-22:
+  AlucardHellsingChapel:
+  - bugfix: fixed the description of Shieldmaiden's Mead
+  - bugfix: adds dreamer/abyssor cultist roles to the stewardry so they can be fined
+  IronDragoon:
+  - map: Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed
+      crates to DW and RH
+  SirSwagmeyer:
+  - rscadd: Added a lesser version of the Arbiter's sheathed bracers to Confessor
+      and Inquisitor Inspector loadouts.
+  - balance: Gave Confessors knife-fighting skills by default, and now spawn with
+      a parrying dagger.
+  - balance: Gave Confessors the option to pick expert knife-fighting and a psydonic
+      dagger as their main weapon choice.
