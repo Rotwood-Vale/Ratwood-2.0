@@ -21060,10 +21060,6 @@
 	},
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/dungeon/inferno)
-"edn" = (
-/obj/structure/closet/crate/chest/old_crate/apothseed,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/manor/rockhill)
 "edq" = (
 /obj/structure/table/wood{
 	icon_state = "tablewood3"
@@ -70844,13 +70840,7 @@
 /area/rogue/indoors)
 "nWL" = (
 /obj/machinery/light/roguestreet/walllamp,
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/rogueweapon/shovel,
-/obj/item/rogueweapon/thresher,
-/obj/item/rogueweapon/hoe,
-/obj/item/rogueweapon/sickle,
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/ruinedwood/turned,
+/turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
 "nWQ" = (
 /obj/structure/closet/crate/roguecloset{
@@ -73128,6 +73118,16 @@
 /obj/machinery/light/roguestreet/walllamp,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/town/basement/tavern)
+"otI" = (
+/obj/structure/rack/rogue{
+	pixel_y = 3
+	},
+/obj/item/rogueweapon/hoe,
+/obj/item/rogueweapon/sickle,
+/obj/item/rogueweapon/thresher,
+/obj/item/rogueweapon/shovel,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
 "otN" = (
 /obj/structure/mannequin/male,
 /obj/item/clothing/gloves/roguetown/plate/zizo,
@@ -94287,6 +94287,13 @@
 "sId" = (
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/mountains)
+"sIg" = (
+/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
 "sIj" = (
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/cobblerock,
@@ -99652,6 +99659,9 @@
 	},
 /obj/structure/fluff/railing/border{
 	dir = 8
+	},
+/obj/structure/fluff/railing/border{
+	dir = 1
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/manor/rockhill)
@@ -105831,10 +105841,6 @@
 /obj/effect/decal/cleanable/vomit/old,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/town/sewer)
-"van" = (
-/obj/structure/closet/crate/chest/wicker,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/manor/rockhill)
 "vat" = (
 /obj/structure/fluff/railing/border{
 	dir = 4;
@@ -114176,6 +114182,9 @@
 "wIU" = (
 /obj/structure/fluff/railing/border{
 	dir = 6
+	},
+/obj/structure/fluff/railing/border{
+	dir = 1
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/manor/rockhill)
@@ -637370,7 +637379,7 @@ iNJ
 ems
 iuL
 wtF
-bVL
+cud
 bVL
 aDH
 bVL
@@ -637802,7 +637811,7 @@ iNJ
 ocu
 bkJ
 wtF
-edn
+cud
 wIU
 aJM
 cBS
@@ -638235,7 +638244,7 @@ iNJ
 nAd
 wtF
 nWL
-nkJ
+sIg
 cud
 efN
 vPw
@@ -638666,8 +638675,8 @@ xHp
 iNJ
 lWI
 wtF
-van
-nkJ
+bVL
+sIg
 cud
 efN
 hKi
@@ -639962,8 +639971,8 @@ wjP
 bhr
 uBP
 wtF
-vDG
-vDG
+otI
+dxv
 tMl
 vDG
 ela
