@@ -28,6 +28,7 @@
 		"General Labour",
 		"Health and Hygiene",
 		"Self Defense",
+		"Outlaw Goods",
 	)
 	categories_gamer = list()
 	bypass_tax = TRUE
