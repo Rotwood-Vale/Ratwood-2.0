@@ -321,7 +321,7 @@
 
 /obj/item/ingot/component/glutcrystal/Initialize(mapload)
 	. = ..()
-	add_filter("shadow_the_hedgehog", 2, list("type" = "outline", "color" = "#8B0000", "alpha" = 188, "size" = 1))
+	add_filter("red_glow", 2, list("type" = "outline", "color" = "#8B0000", "alpha" = 188, "size" = 1))
 
 /obj/item/ingot/component/heapofrawiron
 	name = "heap of raw iron"

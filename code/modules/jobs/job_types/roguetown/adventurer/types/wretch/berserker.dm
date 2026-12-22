@@ -114,7 +114,7 @@
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("HUNK OF IRON") //Actually not a meme anymore
 						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
-						r_hand = /obj/item/rogueweapon/sword/long/exe/berserk //not as strong as people think
+						r_hand = /obj/item/rogueweapon/sword/long/exe/berserk/gnoll //to prevent wretches from having to kill another antag to 'upgrade' their weapon
 					if("Battle Axe")
 						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
 						beltr = /obj/item/rogueweapon/stoneaxe/battle
