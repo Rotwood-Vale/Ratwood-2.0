@@ -184,3 +184,9 @@
 	max_integrity = 200
 	unarmed_bonus = 12
 	smeltresult = /obj/item/ingot/blacksteel
+
+/obj/item/clothing/gloves/roguetown/knuckles/dendor
+	name = "Mad Vine"
+	desc = "The coiled vines intertwine with the holy steel, created Dendor's most frenzied manifestation."
+	icon_state = "dendorknuckle"
+	smeltresult = /obj/item/ingot/steelholy

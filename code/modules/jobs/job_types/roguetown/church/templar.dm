@@ -122,7 +122,8 @@
 			var/datum/inspiration/I = new /datum/inspiration(H)
 			I.grant_inspiration(H, bard_tier = BARD_T1)
 		if(/datum/patron/divine/dendor)
-			wrists = /obj/item/clothing/neck/roguetown/psicross/dendor
+			wrists = null // Dendor templars carry the amulet on the ring slot instead of the wrists, like the Druid's, so the wrists stay free for bracers.
+			id = /obj/item/clothing/neck/roguetown/psicross/dendor
 			head = /obj/item/clothing/head/roguetown/helmet/heavy/dendorhelm
 			cloak = /obj/item/clothing/cloak/tabard/crusader/dendor
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg'
@@ -185,7 +186,7 @@
 			weapons += "Kargrund Maul"
 			weapons -= "Mace"//Kargrund Maul takes priority.
 		if(/datum/patron/divine/dendor)
-			weapons += "Summer Scythe"
+			weapons += list("Summer Scythe", "Mad Vine")
 			weapons -= "Spear"//Scythe takes priority.
 		if(/datum/patron/divine/xylix)
 			weapons += "Cackle Lash"
@@ -311,6 +312,27 @@
 			H.adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
 			ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 			H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/plate/silver, SLOT_ARMOR, TRUE)
+		if("Mad Vine")
+			if(H.gloves)
+				H.dropItemToGround(H.gloves, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/clothing/gloves/roguetown/knuckles/dendor(H), SLOT_GLOVES, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/clothing/wrists/roguetown/bracers/dendor_bracer(H), SLOT_WRISTS, TRUE)
+			if(H.wear_shirt)
+				H.dropItemToGround(H.wear_shirt, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/manual/meditation/body/dendor_templar(H), SLOT_SHIRT, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/dendor_templar(H), SLOT_ARMOR, TRUE)
+			H.change_stat(STATKEY_STR, 1)
+			H.change_stat(STATKEY_CON, 1)
+			H.change_stat(STATKEY_INT, -1) // silly wildman
+			H.change_stat(STATKEY_SPD, -1) // vines slow you down
+			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE) // I think expert level is enough for them,since they already got a bunch of T2 miracles
+			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
+			ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
+			//Compensation for skin armor,without No pain stun,and not allowed to use other weapons
+			ADD_TRAIT(H, TRAIT_BLOOD_RESISTANCE, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_STRONGBITE, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
 //Unusual loadouts, such as a crossbow.
 		if("Crossbow + Shortsword")
 			H.equip_to_slot_or_del(new /obj/item/quiver/bolts, SLOT_BELT_R, TRUE)
