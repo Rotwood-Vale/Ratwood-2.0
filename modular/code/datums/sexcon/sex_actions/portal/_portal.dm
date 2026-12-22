@@ -5,8 +5,10 @@
 #define PORTAL_TWITCH_COOLDOWN (20 SECONDS)
 #define PORTAL_TWITCH_RANGE 3
 
-/// TRUE while this person is either end of a portal action, so their climax lines stay private.
+/// TRUE while this person is either end of a portal action or a portal knot, so lines bystanders would see stay private.
 /datum/sex_controller/proc/in_portal_action()
+	if(knot_portal_light) // still set while the knot comes out, after the holder may have stopped acting
+		return TRUE
 	var/datum/sex_action/action = current_action ? SEX_ACTION(current_action) : null
 	if(action?.remote_action)
 		return TRUE

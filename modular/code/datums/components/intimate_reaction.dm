@@ -492,6 +492,8 @@
 	// Routing in get_pain_key() already assigns the correct bank, so we just need to pick the right span.
 	var/devout_spiked = is_devout_chastity_wearer(source)
 	var/masochist_spiked = !devout_spiked && wearer_sexcon.is_masochist_in_spiked_chastity()
+	// Through a portal, people near the wearer must see only the twitch line, never the wearer's reaction.
+	var/bystanders_see = !wearer_sexcon.in_portal_action()
 	if(devout_spiked)
 		to_chat(source, span_notice(message))
 	else if(masochist_spiked)
@@ -501,7 +503,7 @@
 
 	if(pain_amt >= PAIN_HIGH_EFFECT)
 		source.fullscreen_redflash("redflash3")
-		if(prob(70))
+		if(bystanders_see && prob(70))
 			if(devout_spiked)
 				source.visible_message(span_notice("[source] goes very still, jaw set, as the chastity spikes bite deep — enduring it with deliberate composure."))
 			else if(masochist_spiked)
@@ -512,7 +514,7 @@
 
 	if(pain_amt >= PAIN_MED_EFFECT)
 		source.fullscreen_redflash("redflash2")
-		if(prob(50))
+		if(bystanders_see && prob(50))
 			if(devout_spiked)
 				source.visible_message(span_notice("[source] breathes carefully through the bite of the chastity spikes, expression drawn but steady."))
 			else if(masochist_spiked)
@@ -522,7 +524,7 @@
 		return TRUE
 
 	source.fullscreen_redflash("redflash1")
-	if(prob(30))
+	if(bystanders_see && prob(30))
 		if(devout_spiked)
 			source.visible_message(span_notice("[source] shifts slightly as the chastity spikes catch, then stills themselves with quiet deliberateness."))
 		else if(masochist_spiked)
