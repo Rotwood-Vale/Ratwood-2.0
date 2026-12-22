@@ -500,3 +500,117 @@
       pot
   - bugfix: Split tomatoes no longer show a broken sprite (For real this time)
   - bugfix: Porcelain teapots are no longer invisible
+2026-12-17:
+  AlucardHellsingChapel:
+  - bugfix: ' properly spawns all the clothing options.'
+2026-12-18:
+  Xander3359:
+  - bugfix: fixed stalker falx being invisible
+2026-12-21:
+  IronDragoon:
+  - balance: Bows hit through armor again. Gambesons and leather no longer stop arrows
+      outright, longbows pierce one tier deeper on a full draw, and holding a draw
+      is kinder on stamina.
+  - rscadd: Arrows that pierce armor now lodge in the body until pulled out. They
+      bleed, slow you if they're in a leg, and show on the character. Someone else
+      can pull one out instantly; pulling it out of yourself takes a moment.
+  - rscadd: Ported and adapted AP's Encyclopedia to provide easier access to recipes
+      for all sorts of crafting and cooking. Accessible through the OOC 'Encyclopedia'
+      verb.
+  - rscadd: Adds new goal system and briefing panel for Bandits, offering triumphs
+      depending on performance
+  - balance: Bandits can now ONLY OFFER COIN, they will have to fence their goods
+  - bugfix: Fixed some stuff around brigands including the hoardmaster changing menu
+      whenever someone buys stuff
+  - map: New brigand abandoned fortress map, courtesy of Kyogon
+  SirSwagmeyer:
+  - balance: 'Unarmed bracer parries: 8 wdef ---> 10 wdef'
+  - balance: 'Bleed resistance: 50% reduction ---> 80% reduction
+
+      /:cl'
+  - bugfix: fixed a bug that caused the psydonite heretic spies to not receive their
+      unique nocshaded masks when picking the Orthodoxist loadout.
+  - bugfix: fixed a bug that caused iron barbutes to not appear on the character's
+      mob sprite.
+  ThatReformedEngineer:
+  - rscadd: Adds new templar weapon recipes to holy steel
+  - balance: Increased holy steel value from 20 to 40
+  - balance: Upped new craftable malum flamberge to 777 integrity
+  Useroth:
+  - rscadd: Added a houndstone import to the nervemaster
+  WitchLilly:
+  - rscadd: 'New Consort subclasses: the Laureate, a mage, and the Gutter Darling,
+      a former bathhouse favorite with underworld ties.'
+  - rscadd: 'New Councillor subclasses: Chamberlain, Magistrate, Envoy, Royal Taster,
+      Master of Works and Thaumaturge.'
+  - rscadd: New Discerning Palate trait for the Royal Taster and Seneschal. Tasting
+      poisoned food or drink gives a warning. It is not poison immunity however
+  - rscadd: The Huntmaster can now petition a ministry.
+  - balance: The Heartthrob gains Steelhearted and a steel dagger.
+  - balance: The Trophy is now a social subclass. Its sneaking and stealing are lowered,
+      and it gains Beautiful, Empath and Household Insight.
+  - balance: The Homemaker gains Household Insight and Journeyman medicine.
+  - bugfix: Joining the Arcane Ministry no longer lowers the mage aspects of a councillor
+      who already has aspect points
+  - bugfix: Fixes every "Envoy" class description from bugging out, they all display
+      properly
+  - bugfix: the keep craft master Councillor now spawns with a correct hammer
+  Xander3359:
+  - bugfix: Fixed Necra staff sprite being placeholder
+  - bugfix: Fixed fly-up / fly-down keybinds now work in bat/zad form
+  - qol: Bats/Zads can still move while going down a z level
+  - balance: Harpies can now fly while wearing armor. It is temporary flight with
+      a cooldown but you cannot fly up a z level
+  acssination:
+  - balance: gnoll chop intent is now parriable
+  ariaworld:
+  - rscadd: Added Butts. (GYATT!!)
+  ophaq:
+  - bugfix: Fixes mirespiders attacking you despite having the spider speak buff or
+      being a spider faction shapeshift form.
+  - bugfix: Fixed tame beast not letting you click anything when the spell scroll
+      was open.
+  - rscadd: Added the large rous, direbears, and spiders to tameable mobs for tame
+      beast miracle.
+  ronfino:
+  - rscadd: Crafting Recipe - Mailled Grenzelhoftian Hip-shirt/Paumpers
+  - rscadd: Added attacks over palisades. Stab, pick or use whip and flails to injure
+      your foe.
+  - rscadd: Added attacks over palisades from the opposite side with hit penalties,
+      aim higher! Stab, pick or use whip and flails to injure your foe.
+  - qol: You can drink from kegs.
+  string-thing:
+  - rscadd: Added vicious mockery to bards
+  trueroguan:
+  - rscadd: Clan selection, Crimson Crucible and Rift Gate now use TGUI windows.
+  - rscadd: Crucible cup that stores vitae. Mortals can donate blood to it.
+  - rscadd: World Anchor crucible ritual, makes a Gate Amulet.
+  - rscadd: 'Clan Library: save and load clan hierarchy layouts.'
+  - balance: Rifts go both ways for 2 minutes. Coming back needs a worn Gate Amulet
+      (3 charges), and you can carry one person with you.
+  - balance: Only vampires can use the Rift Gate.
+  - bugfix: Steal the Sun can only be triggered once.
+  - bugfix: Servant summons no longer overlap.
+  - bugfix: Clan selection opens for vampires made through the admin panel.
+  - code_imp: Vampire defines moved to code/__DEFINES/vampires.dm.
+  wikimody:
+  - rscadd: Hand now gets magic pearl listeners for his own network
+  - rscadd: Hand now gets deceiving meekness by default
+  - rscadd: Spymaster gets the see chems trait
+  - code_imp: removed unused code for placing listeners directly on people
+  zVineatic:
+  - rscadd: Added kanabo and ssangsudo to eastern warrior
+2026-12-22:
+  AlucardHellsingChapel:
+  - bugfix: fixed the description of Shieldmaiden's Mead
+  - bugfix: adds dreamer/abyssor cultist roles to the stewardry so they can be fined
+  IronDragoon:
+  - map: Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed
+      crates to DW and RH
+  SirSwagmeyer:
+  - rscadd: Added a lesser version of the Arbiter's sheathed bracers to Confessor
+      and Inquisitor Inspector loadouts.
+  - balance: Gave Confessors knife-fighting skills by default, and now spawn with
+      a parrying dagger.
+  - balance: Gave Confessors the option to pick expert knife-fighting and a psydonic
+      dagger as their main weapon choice.

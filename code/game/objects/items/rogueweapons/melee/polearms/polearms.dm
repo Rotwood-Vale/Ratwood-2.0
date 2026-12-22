@@ -1342,7 +1342,7 @@
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff"
 	associated_skill = /datum/skill/combat/staves
-	max_integrity = 150
+	max_integrity = 250
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 	name = "iron quarterstaff"
@@ -1351,7 +1351,8 @@
 	force_wielded = 22
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_iron"
-	max_integrity = 200
+	wdefense = 6
+	max_integrity = 350
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/steel
 	name = "steel quarterstaff"
@@ -1360,7 +1361,8 @@
 	force_wielded = 25
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_steel"
-	max_integrity = 200
+	wdefense = 6
+	max_integrity = 450
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/blacksteel
 	name = "blacksteel quarterstaff"
@@ -1370,9 +1372,10 @@
 	force_wielded = 30
 	icon_state = "quarterstaff_blacksteel"
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
-	max_integrity = 350
+	max_integrity = 500
 	smeltresult = /obj/item/ingot/blacksteel
-	wdefense_wbonus = 7	//12 when wielded.
+	wdefense = 7
+	wdefense_wbonus = 7	//14 when wielded.
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/silver
 	name = "silver quarterstaff"
@@ -1381,7 +1384,7 @@
 	force_wielded = 27
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_silver"
-	max_integrity = 250
+	max_integrity = 350
 	is_silver = TRUE
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/silver/ComponentInitialize()
@@ -1402,7 +1405,7 @@
 	force_wielded = 27
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_silver"
-	max_integrity = 250
+	max_integrity = 350
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 
