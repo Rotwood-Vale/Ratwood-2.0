@@ -155,7 +155,7 @@
 	if(inqcoins)
 		to_chat(user, span_warning("The machine doesn't respond."))
 		return
-	var/raw_address = input(user, "Where to? (Person or #number)", "ROGUETOWN", null)
+	var/raw_address = input(user, "Where to? (Person, #number, or Kingsfield)", "ROGUETOWN", null)
 	var/send2place = parse_hermes_address(raw_address)
 	if(!send2place)
 		if(raw_address)
@@ -593,7 +593,7 @@
 			to_chat(user, span_warning("The machine doesn't respond."))
 			return
 		if(alert(user, "Send Mail?",,"YES","NO") == "YES")
-			var/raw_address = input(user, "Where to? (Person or #number)", "ROGUETOWN", null)
+			var/raw_address = input(user, "Where to? (Person, #number, or Kingsfield)", "ROGUETOWN", null)
 			var/send2place = parse_hermes_address(raw_address)
 			if(!send2place)
 				if(raw_address)

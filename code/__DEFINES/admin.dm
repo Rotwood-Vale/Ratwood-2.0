@@ -105,3 +105,8 @@
 
 //How many things you can spawn at once with spawn verb/create panel
 #define ADMIN_SPAWN_CAP 100
+
+/// Letter Archive courier: mail sent through a HERMES or the Master of Mails.
+#define LETTER_COURIER_HERMES "hermes"
+/// Letter Archive courier: mail carried by a messenger bird.
+#define LETTER_COURIER_BIRD "bird"

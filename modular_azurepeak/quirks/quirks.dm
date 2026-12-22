@@ -107,6 +107,16 @@
 /datum/quirk/hobbyistmusician/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
 
+/datum/quirk/messenger_bird
+	name = "Messenger Bird"
+	desc = "I keep a clever bird that carries my letters to family, faith and far-off courts beyond the Vale."
+	custom_text = "Grants Call Messenger Bird. Give the bird a written letter outdoors to send it anywhere in the world."
+	warning_text = "Nobles already have this. Taking it on a noble role wastes the points!"
+	point_cost = 2
+
+/datum/quirk/messenger_bird/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/call_messenger_bird)
+
 /datum/quirk/ovipositor
 	name = "Oviposition"
 	desc = "My species reproduces via egg-laying. Getting pregnant will fill me with eggs. If I have a penis, I shall deposit eggs inside my partner during climax."

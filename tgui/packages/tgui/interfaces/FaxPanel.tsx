@@ -35,9 +35,13 @@ type LetterEntry = {
   body: string;
   contents: string[] | null;
   item_path: string | null;
+  // Older entries may lack this; treat a missing courier as HERMES.
+  courier?: 'hermes' | 'bird';
 };
 
 type ArchiveFilter = 'all' | 'player' | 'admin';
+
+type SendMode = 'player' | 'hermes' | 'bird';
 
 type Data = {
   hermes_list: HermesEntry[];
@@ -57,7 +61,30 @@ const STAMPS = [
   { key: 'kf_army', label: '⚔ Kingsfield Army' },
   { key: 'kf_tax', label: '⚖ Taxation Office' },
   { key: 'kf_council', label: '★ High Council' },
+  { key: 'ferentia_crown', label: '♛ Crown of Ferentia' },
+  { key: 'holy_see', label: '✝ Holy See of Otava' },
+  { key: 'grenzelhoft', label: '⚔ Grenzelhoft' },
+  { key: 'otava', label: '⚜ Court of Otava' },
+  { key: 'zybantine', label: '☾ Zybantine Empire' },
+  { key: 'czwarteki', label: '⚔ Czwarteki Commonwealth' },
+  { key: 'hammerhold', label: '⚒ Hammerhold' },
+  { key: 'gronn', label: '♞ Gronn' },
+  { key: 'kazengun', label: '✿ Kazengun' },
+  { key: 'naledi', label: '☀ Naledi' },
+  { key: 'etruscan', label: '⚓ Etruscan Isles' },
 ];
+
+// Matches fax_round_stamp() in fax_panel.dm, scaled down for the preview.
+const roundStamp = (
+  border: string,
+  background: string,
+  color: string,
+  fontSize = 7,
+): React.CSSProperties => ({
+  display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+  width: '64px', height: '64px', borderRadius: '50%',
+  border, background, fontSize: `${fontSize}px`, fontWeight: 'bold', color, textAlign: 'center',
+});
 
 const RIMS = [
   { key: 'none', label: 'None' },
@@ -120,6 +147,17 @@ const STAMP_PREVIEW_STYLE: Record<string, React.CSSProperties> = {
     fontSize: '9px', fontWeight: 'bold', color: '#7a5500', textAlign: 'center',
     boxShadow: 'inset 0 0 12px #e0b840, 0 0 6px #c9a84c',
   },
+  ferentia_crown: roundStamp('4px double #7a5500', '#fff8e0', '#5a3a00'),
+  holy_see: roundStamp('3px double #b8962e', '#fffdf5', '#7a5a10'),
+  grenzelhoft: roundStamp('3px solid #1c1c1c', '#f4f0e0', '#1c1c1c', 6),
+  otava: roundStamp('3px solid #2a4a8a', '#f0f4ff', '#2a4a8a'),
+  zybantine: roundStamp('3px solid #8a2a6a', '#fff0fa', '#8a2a6a'),
+  czwarteki: roundStamp('3px solid #8b1a1a', '#fff4f0', '#8b1a1a', 5),
+  hammerhold: roundStamp('3px solid #4a4a4a', '#ececec', '#3a3a3a', 6),
+  gronn: roundStamp('3px solid #6b4a1a', '#fbf3e4', '#6b4a1a', 8),
+  kazengun: roundStamp('3px solid #a01818', '#fff5f0', '#a01818'),
+  naledi: roundStamp('3px solid #a06a00', '#fffaea', '#a06a00'),
+  etruscan: roundStamp('3px solid #1a6a6a', '#eefcfc', '#1a6a6a'),
 };
 
 const STAMP_LABELS: Record<string, React.ReactNode> = {
@@ -132,6 +170,17 @@ const STAMP_LABELS: Record<string, React.ReactNode> = {
   kf_army: <><span>KINGSFIELD</span><span>ARMY</span></>,
   kf_tax: <><span>KINGSFIELD</span><span>TAXATION</span><span>OFFICE</span></>,
   kf_council: <><span>HIGH</span><span>COUNCIL</span></>,
+  ferentia_crown: <><span>CROWN OF</span><span>FERENTIA</span></>,
+  holy_see: <><span>HOLY SEE</span><span>OF OTAVA</span></>,
+  grenzelhoft: <span>GRENZELHOFT</span>,
+  otava: <><span>COURT OF</span><span>OTAVA</span></>,
+  zybantine: <><span>ZYBANTINE</span><span>EMPIRE</span></>,
+  czwarteki: <><span>CZWARTEKI</span><span>COMMONWEALTH</span></>,
+  hammerhold: <span>HAMMERHOLD</span>,
+  gronn: <span>GRONN</span>,
+  kazengun: <span>KAZENGUN</span>,
+  naledi: <span>NALEDI</span>,
+  etruscan: <><span>ETRUSCAN</span><span>ISLES</span></>,
 };
 
 const RIM_PREVIEW_STYLE: Record<string, React.CSSProperties> = {
@@ -148,7 +197,7 @@ export const FaxPanel = (props) => {
   const [activePage, setActivePage] = useState<'send' | 'archive'>('send');
   const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('all');
   const [previewId, setPreviewId] = useState<number | null>(null);
-  const [sendMode, setSendMode] = useState<'player' | 'hermes'>('player');
+  const [sendMode, setSendMode] = useState<SendMode>('player');
   const [sender, setSender] = useState('');
   const [body, setBody] = useState('');
   const [previewBody, setPreviewBody] = useState('');
@@ -199,7 +248,9 @@ export const FaxPanel = (props) => {
       && trimmedSender.length > 0
       && (sendMode === 'hermes'
         ? hermes_list?.length > 0
-        : master_exists && !!playerRecipient),
+        : sendMode === 'bird'
+          ? !!playerRecipient
+          : master_exists && !!playerRecipient),
     [trimmedBody, stamp, trimmedItemPath, trimmedSender, sendMode, hermes_list, master_exists, playerRecipient],
   );
 
@@ -224,6 +275,27 @@ export const FaxPanel = (props) => {
   };
 
   const previewHtml = useMemo(() => previewBody.replace(/\n/g, '<br>'), [previewBody]);
+
+  // Shared by the by-name and messenger bird modes.
+  const playerSelect = player_list?.length > 0 ? (
+    <select
+      style={{ width: '100%', padding: '2px' }}
+      value={playerRecipient}
+      onChange={(e) =>
+        setPlayerRecipient(
+          (e.target as HTMLSelectElement).value,
+        )
+      }
+    >
+      {player_list.map((player) => (
+        <option key={player.ckey} value={player.ckey}>
+          {player.name} ({player.ckey})
+        </option>
+      ))}
+    </select>
+  ) : (
+    <Box color="average">No players online.</Box>
+  );
 
   return (
     <Window width={900} height={760} title="Admin Fax Panel">
@@ -306,6 +378,11 @@ export const FaxPanel = (props) => {
                           >
                             [{entry.kind === 'admin' ? 'Admin' : 'Player'}]
                           </Box>
+                          {entry.courier === 'bird' && (
+                            <Box inline mr={1} px={0.5} color="teal">
+                              [Messenger Bird]
+                            </Box>
+                          )}
                           From: {entry.sender || 'Anonymous'}
                         </Box>
                         <Box color="label" fontSize="0.85em">
@@ -417,33 +494,30 @@ export const FaxPanel = (props) => {
                       </Button>
                     </Stack.Item>
                     <Stack.Item>
+                      <Button
+                        selected={sendMode === 'bird'}
+                        onClick={() => setSendMode('bird')}
+                      >
+                        By Messenger Bird
+                      </Button>
+                    </Stack.Item>
+                    <Stack.Item>
                       <Button icon="sync" onClick={() => act('refresh')}>
                         Refresh
                       </Button>
                     </Stack.Item>
                   </Stack>
                   <Box mt={1}>
-                    {sendMode === 'player' ? (
+                    {sendMode === 'bird' ? (
+                      <>
+                        {playerSelect}
+                        <Box mt={0.5} color="label">
+                          A messenger bird drops it straight into their hands, wherever they are.
+                        </Box>
+                      </>
+                    ) : sendMode === 'player' ? (
                       master_exists ? (
-                        player_list?.length > 0 ? (
-                          <select
-                            style={{ width: '100%', padding: '2px' }}
-                            value={playerRecipient}
-                            onChange={(e) =>
-                              setPlayerRecipient(
-                                (e.target as HTMLSelectElement).value,
-                              )
-                            }
-                          >
-                            {player_list.map((player) => (
-                              <option key={player.ckey} value={player.ckey}>
-                                {player.name} ({player.ckey})
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <Box color="average">No players online.</Box>
-                        )
+                        playerSelect
                       ) : (
                         <Box color="bad">Master mailer is offline — cannot send by name.</Box>
                       )

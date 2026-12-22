@@ -85,7 +85,7 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		GLOB.player_letter_history.Cut(LETTER_ARCHIVE_MAX + 1)
 	SStgui.update_uis(src)
 
-/datum/fax_panel/proc/register_player_letter(sender, recipient, body, sender_ckey = null, recipient_ckey = null, obj/item/smallDelivery/package = null)
+/datum/fax_panel/proc/register_player_letter(sender, recipient, body, sender_ckey = null, recipient_ckey = null, obj/item/smallDelivery/package = null, courier = LETTER_COURIER_HERMES)
 	var/clean_sender = sanitize(copytext(sender || "Anonymous", 1, MAX_NAME_LEN))
 	if(!clean_sender)
 		clean_sender = "Anonymous"
@@ -112,9 +112,10 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		"body" = letter_plain_text(body),
 		"contents" = package ? package_item_names(package) : null,
 		"item_path" = null,
+		"courier" = courier,
 	))
 
-/datum/fax_panel/proc/register_admin_letter(mob/user, sender, recipient, recipient_ckey, body, list/contents = null, item_path = null)
+/datum/fax_panel/proc/register_admin_letter(mob/user, sender, recipient, recipient_ckey, body, list/contents = null, item_path = null, courier = LETTER_COURIER_HERMES)
 	add_archive_entry(list(
 		"kind" = "admin",
 		"is_html" = TRUE,
@@ -125,27 +126,29 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		"body" = body || "",
 		"contents" = contents,
 		"item_path" = item_path ? "[item_path]" : null,
+		"courier" = courier,
 	))
 
-/// Called when mail lands at the Kingsfield HERMES. Saves a copy, posts to admin chat and prompts online admins.
-/datum/fax_panel/proc/notify_kingsfield_mail(obj/item/mail, mob/sender)
+/// Called when mail leaves the Vale, by the Kingsfield HERMES or by messenger bird. Saves a copy, posts to admin chat and prompts online admins.
+/datum/fax_panel/proc/notify_kingsfield_mail(obj/item/mail, mob/sender, destination = "Kingsfield", courier = LETTER_COURIER_HERMES)
 	var/kind = istype(mail, /obj/item/smallDelivery) ? "package" : "letter"
 	var/id = "[++kingsfield_mail_count]"
-	kingsfield_mail[id] = list("kind" = kind, "sender" = mail.mailer, "content" = kingsfield_mail_copy(mail))
+	kingsfield_mail[id] = list("kind" = kind, "sender" = mail.mailer, "destination" = destination, "content" = kingsfield_mail_copy(mail))
 	if(kingsfield_mail.len > 200)
 		kingsfield_mail.Cut(1, 2)
 
-	message_admins("New [kind] delivered to Kingsfield from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_kingsfield=[id]'>(OPEN)</a>")
-	log_admin("[key_name(sender)] sent a [kind] to Kingsfield from '[mail.mailer]'.")
+	var/route = courier == LETTER_COURIER_BIRD ? "sent by messenger bird to" : "delivered to"
+	message_admins("New [kind] [route] [destination] from '[mail.mailer]', sent by [key_name_admin(sender)] [ADMIN_FLW(sender)]. <a href='?src=[REF(src)];open_kingsfield=[id]'>(OPEN)</a>")
+	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]'[courier == LETTER_COURIER_BIRD ? " by messenger bird" : ""].")
 
 	var/sender_ckey = sender.ckey || "unknown"
 	if(world.time < kingsfield_popup_times[sender_ckey])
 		return
 	kingsfield_popup_times[sender_ckey] = world.time + 1 MINUTES
-	var/message = "[capitalize(kind)] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])"
+	var/message = "[capitalize(kind)] to [destination] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])[courier == LETTER_COURIER_BIRD ? "<br>Answer it by messenger bird from the Letter Panel." : ""]"
 	for(var/client/C in GLOB.admins)
 		if(check_rights_for(C, R_ADMIN))
-			show_kingsfield_popup(C.mob, id, message)
+			show_kingsfield_popup(C.mob, id, message, destination)
 
 /datum/fax_panel/proc/kingsfield_mail_copy(obj/item/mail)
 	if(istype(mail, /obj/item/paper))
@@ -158,11 +161,11 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		item_names += html_encode(item_name)
 	return "[note_text]<hr><b>Package contents:</b> [item_names.len ? jointext(item_names, ", ") : "nothing"]"
 
-/datum/fax_panel/proc/show_kingsfield_popup(mob/admin, id, message)
+/datum/fax_panel/proc/show_kingsfield_popup(mob/admin, id, message, destination = "Kingsfield")
 	set waitfor = FALSE
 	SEND_SOUND(admin, 'sound/misc/mail.ogg')
 	window_flash(admin.client)
-	if(askuser(admin, message, "Message received at Kingsfield", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
+	if(askuser(admin, message, "Letter sent to [destination]", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
 		open_kingsfield_mail(admin, id)
 
 /// Shows an admin the saved copy, leaving the real letter sealed, and opens the Letter Panel.
@@ -173,8 +176,9 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	if(!mail)
 		to_chat(user, span_warning("That Kingsfield mail is no longer on record."))
 		return
-	message_admins("[key_name_admin(user)] has opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
-	log_admin("[key_name(user)] opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
+	var/destination = mail["destination"] || "Kingsfield"
+	message_admins("[key_name_admin(user)] has opened the [mail["kind"]] sent to [destination] from '[mail["sender"]]'.")
+	log_admin("[key_name(user)] opened the [mail["kind"]] sent to [destination] from '[mail["sender"]]'.")
 	user << browse_rsc('html/book.png')
 	user << browse("<html><head><meta charset='utf-8'><style type='text/css'>body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>[mail["content"]]</body></html>", "window=kingsfield_mail;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
 	ui_interact(user)
@@ -219,7 +223,7 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 			if(stamp == "none")
 				stamp = null
 			var/rim=params["rim"]
-			var/send_mode=params["send_mode"]    // "player" or "hermes"
+			var/send_mode=params["send_mode"]    // "player", "hermes" or "bird"
 			var/hermes_num=text2num(params["hermes_num"])
 			var/item_path_str=trim(params["item_path"] || "")
 			var/item_name_override=sanitize(params["item_name"] || "")
@@ -234,11 +238,13 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 			// By-name sends pick a player by ckey, so the name is whatever they're called right now.
 			var/recipient
 			var/recipient_ckey
+			var/mob/living/carbon/human/recipient_mob
 			if(send_mode != "hermes")
 				recipient_ckey = params["recipient_ckey"]
 				for(var/mob/living/carbon/human/H in GLOB.human_list)
 					if(H.client && H.ckey == recipient_ckey)
 						recipient = H.real_name
+						recipient_mob = H
 						break
 				if(!recipient)
 					to_chat(user, span_warning("That player is no longer available. The recipient list has been refreshed."))
@@ -255,12 +261,26 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 					return TRUE
 				if(send_mode == "hermes")
 					fax_send_parcel_to_hermes(user, note_content, rim_css, sender, body, parcel_type, hermes_num, item_name_override, item_desc_override, package_size)
+				else if(send_mode == "bird")
+					var/obj/item/smallDelivery/bird_parcel = build_parcel(user, get_turf(recipient_mob), note_content, rim_css, parcel_type, item_name_override, item_desc_override, package_size)
+					if(bird_parcel)
+						bird_parcel.mailer = sender
+						bird_parcel.mailedto = recipient
+						fax_send_by_bird(user, bird_parcel, recipient_mob, sender, body, recipient_ckey, package_item_names(bird_parcel), parcel_type)
 				else
 					fax_send_parcel_to_player(user, note_content, rim_css, sender, body, parcel_type, recipient, recipient_ckey, item_name_override, item_desc_override, package_size)
 				return TRUE
 
 			if(send_mode == "hermes")
 				fax_send_to_hermes(user, note_content, rim_css, sender, body, hermes_num)
+			else if(send_mode == "bird")
+				var/obj/item/paper/bird_letter = new(get_turf(recipient_mob))
+				bird_letter.info = note_content
+				bird_letter.window_rim_style = rim_css
+				bird_letter.mailer = sender
+				bird_letter.mailedto = recipient
+				bird_letter.update_icon()
+				fax_send_by_bird(user, bird_letter, recipient_mob, sender, body, recipient_ckey)
 			else
 				fax_send_to_player(user, note_content, rim_css, sender, body, recipient, recipient_ckey)
 			return TRUE
@@ -318,6 +338,28 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-flex;width:72px;height:72px;border-radius:50%;border:2px solid #6b4400;background:#fffae8;flex-direction:column;align-items:center;justify-content:center;font-size:6px;font-weight:bold;color:#6b4400;line-height:1.5;'><span>KINGSFIELD</span><span>TAXATION</span><span>OFFICE</span></div></div>"
 		if("kf_council")
 			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-flex;width:88px;height:88px;border-radius:50%;border:4px double #8b6914;background:#fffdf0;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#7a5500;box-shadow:inset 0 0 12px #e0b840,0 0 6px #c9a84c;'><span>HIGH</span><span>COUNCIL</span></div></div>"
+		if("ferentia_crown")
+			return fax_round_stamp(list("CROWN OF", "FERENTIA"), "4px double #7a5500", "#fff8e0", "#5a3a00")
+		if("holy_see")
+			return fax_round_stamp(list("HOLY SEE", "OF OTAVA"), "3px double #b8962e", "#fffdf5", "#7a5a10")
+		if("grenzelhoft")
+			return fax_round_stamp(list("GRENZELHOFT"), "3px solid #1c1c1c", "#f4f0e0", "#1c1c1c", 6)
+		if("otava")
+			return fax_round_stamp(list("COURT OF", "OTAVA"), "3px solid #2a4a8a", "#f0f4ff", "#2a4a8a")
+		if("zybantine")
+			return fax_round_stamp(list("ZYBANTINE", "EMPIRE"), "3px solid #8a2a6a", "#fff0fa", "#8a2a6a")
+		if("czwarteki")
+			return fax_round_stamp(list("CZWARTEKI", "COMMONWEALTH"), "3px solid #8b1a1a", "#fff4f0", "#8b1a1a", 5)
+		if("hammerhold")
+			return fax_round_stamp(list("HAMMERHOLD"), "3px solid #4a4a4a", "#ececec", "#3a3a3a", 6)
+		if("gronn")
+			return fax_round_stamp(list("GRONN"), "3px solid #6b4a1a", "#fbf3e4", "#6b4a1a", 8)
+		if("kazengun")
+			return fax_round_stamp(list("KAZENGUN"), "3px solid #a01818", "#fff5f0", "#a01818")
+		if("naledi")
+			return fax_round_stamp(list("NALEDI"), "3px solid #a06a00", "#fffaea", "#a06a00")
+		if("etruscan")
+			return fax_round_stamp(list("ETRUSCAN", "ISLES"), "3px solid #1a6a6a", "#eefcfc", "#1a6a6a")
 	return ""
 
 /datum/fax_panel/proc/hermes_label(obj/structure/roguemachine/mail/X)
@@ -425,6 +467,31 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	log_admin("[key_name(user)] sent admin letter to '[recipient]' ([recipient_ckey]) from '[sender]'.")
 	message_admins("[key_name_admin(user)] sent an admin letter to '[recipient]' ([recipient_ckey]) from '[sender]'. It is waiting at the Master of Mails.")
 	return TRUE
+
+/// Has a messenger bird drop a letter or parcel straight into the recipient's hands, or at their feet if their hands are full.
+/datum/fax_panel/proc/fax_send_by_bird(mob/user, obj/item/mail, mob/living/carbon/human/recipient_mob, sender, body, recipient_ckey, list/contents = null, item_type = null)
+	if(QDELETED(recipient_mob))
+		qdel(mail)
+		to_chat(user, span_warning("That player is no longer available. Nothing was sent."))
+		return FALSE
+	var/kind = istype(mail, /obj/item/smallDelivery) ? "parcel" : "letter"
+	if(recipient_mob.put_in_hands(mail))
+		to_chat(recipient_mob, span_notice("A messenger bird swoops down and drops a [kind] into my hands!"))
+	else
+		mail.forceMove(get_turf(recipient_mob))
+		to_chat(recipient_mob, span_notice("A messenger bird swoops down and drops a [kind] at my feet!"))
+	playsound(recipient_mob, 'sound/vo/mobs/bird/birdfly.ogg', 100, FALSE, -1)
+	register_admin_letter(user, sender, recipient_mob.real_name, recipient_ckey, body, contents, item_type, LETTER_COURIER_BIRD)
+	log_admin("[key_name(user)] sent an admin [kind] by messenger bird to '[recipient_mob.real_name]' ([recipient_ckey]) from '[sender]'.")
+	message_admins("[key_name_admin(user)] sent an admin [kind] by messenger bird to '[recipient_mob.real_name]' ([recipient_ckey]) from '[sender]'.")
+	return TRUE
+
+/// Builds a round wax stamp with one line of text per entry in lines.
+/datum/fax_panel/proc/fax_round_stamp(list/lines, border_style, background, text_color, font_size = 7)
+	var/list/spans = list()
+	for(var/line in lines)
+		spans += "<span>[line]</span>"
+	return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-flex;width:72px;height:72px;border-radius:50%;border:[border_style];background:[background];flex-direction:column;align-items:center;justify-content:center;font-size:[font_size]px;font-weight:bold;color:[text_color];'>[spans.Join()]</div></div>"
 
 /datum/fax_panel/ui_state(mob/user)
 	return GLOB.fax_panel_state

@@ -3146,6 +3146,7 @@
 #include "code\modules\spells\roguetown\evilkatar.dm"
 #include "code\modules\spells\roguetown\helper.dm"
 #include "code\modules\spells\roguetown\jester.dm"
+#include "code\modules\spells\roguetown\messenger_bird.dm"
 #include "code\modules\spells\roguetown\necromancer.dm"
 #include "code\modules\spells\roguetown\oldgod.dm"
 #include "code\modules\spells\roguetown\oldgod_martial.dm"

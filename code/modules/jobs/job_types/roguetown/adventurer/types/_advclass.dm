@@ -141,6 +141,9 @@
 
 	if(subclass_social_rank)
 		H.social_rank = subclass_social_rank
+		// Nobility can write beyond the Vale.
+		if(subclass_social_rank >= SOCIAL_RANK_NOBLE)
+			H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/call_messenger_bird)
 
 	if(pure_heart)
 		H.purity = TRUE
