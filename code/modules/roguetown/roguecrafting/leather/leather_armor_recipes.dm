@@ -190,32 +190,45 @@
 	display_category = ITEM_CAT_ARMOR_LIGHT
 
 //lewd stuff
-/datum/supply_pack/rogue/bath_clothes/corslet
-	name = "Corslet (Leather)"
-	cost = 25
-	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey
+	abstract_type = /datum/crafting_recipe/roguetown/leather/armor/horsey
 
-/datum/supply_pack/rogue/bath_clothes/corslet/studded
-	name = "Corslet, (Leather, studded)"
-	cost = 35
-	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/studded/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey/corset
+	name = "harness corset"
+	result = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_LIGHT
 
-/datum/supply_pack/rogue/bath_clothes/corslet/hide
-	name = "Corslet (Leather, barbarian-fashion)"
-	cost = 25
-	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/hide/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey/armharness
+	name = "arm harness"
+	result = /obj/item/clothing/gloves/roguetown/leather/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_TAILOR_MISC
 
-/datum/supply_pack/rogue/bath_clothes/corslet/chain
-	name = "Corslet (Chain)"
-	cost = 40
-	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey/legharness
+	name = "leg harness"
+	result = /obj/item/clothing/shoes/roguetown/boots/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_TAILOR_MISC
 
-/datum/supply_pack/rogue/bath_clothes/corslet/platehalf
-	name = "Corslet (Half Plate)"
-	cost = 60
-	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey/headbit
+	name = "head bit"
+	result = /obj/item/clothing/head/roguetown/horsey
+	reqs = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_TAILOR_MISC
 
-/datum/supply_pack/rogue/bath_clothes/corslet/plate
-	name = "Corslet (Full Plate)"
-	cost = 80
-	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/bikini)
+/datum/crafting_recipe/roguetown/leather/armor/horsey/blinders
+	name = "head blinders"
+	result = /obj/item/clothing/mask/rogue/horsey
+	reqs = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_TAILOR_MISC
