@@ -66,7 +66,7 @@
 			shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/inq
 			gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves
 			shoes = /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots
-			wrists = /obj/item/clothing/wrists/roguetown/sheathebracers
+			wrists = /obj/item/clothing/wrists/roguetown/bracers/sheathed
 
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather/magical_pistols
