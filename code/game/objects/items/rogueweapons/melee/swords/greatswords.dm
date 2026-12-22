@@ -555,7 +555,7 @@
 	wdefense = 15
 	var/coverage = 65//greatsword ds3 has 65 physical def. This is completely arbitrary but should be funny
 	max_integrity = 600
-	max_blade_int = 600
+	max_blade_int = 666
 	alt_grips = null
 	is_silver = TRUE
 	smeltresult = /obj/item/rogueweapon/sword/long/exe/berserk//Too thick to completely melt.
