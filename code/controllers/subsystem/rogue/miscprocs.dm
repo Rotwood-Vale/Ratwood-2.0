@@ -274,6 +274,8 @@
 			/obj/effect/proc_holder/spell/invoked/lesser_heal,
 			/obj/effect/proc_holder/spell/invoked/blood_heal,
 		))
+			if(_is_churchling(H) && spell_type != /obj/effect/proc_holder/spell/targeted/touch/orison)
+				continue
 			if(H.mind.has_spell(spell_type))
 				continue
 			var/obj/effect/proc_holder/spell/new_spell = new spell_type
