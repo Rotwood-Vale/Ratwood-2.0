@@ -31,6 +31,16 @@
 #define ROLEPLAY_ADS			(1<<22)
 #define CMODE_STRIPPING			(1<<23)
 
+// Smithing modes, stored in /datum/preferences/var/smithing_mode
+/// The rhythm minigame with every note type
+#define SMITHING_MODE_FULL "full"
+/// The rhythm minigame without middle-click notes, for trackpads
+#define SMITHING_MODE_NO_MIDDLE "no_middle"
+/// The rhythm minigame capped at difficulty 3, with a wider hit window and slower notes
+#define SMITHING_MODE_RELAXED "relaxed"
+/// The old automatic hammer loop, no minigame
+#define SMITHING_MODE_PASSIVE "passive"
+
 #define FLOATING_TEXT			(1<<0)
 #define XP_TEXT					(1<<1)
 #define HITZONE_TEXT			(1<<2)

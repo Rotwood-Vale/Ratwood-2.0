@@ -1004,6 +1004,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		ip_intel = res.intel
 
 /client/Click(atom/object, atom/location, control, params)
+	// Sent before the click limiter and the lag queue, for things that need exact click timing
+	if(SEND_SIGNAL(src, COMSIG_CLIENT_CLICK_DIRTY, object, location, control, params, usr) & COMPONENT_CLIENT_CLICK_HANDLED)
+		return
 	if(isatom(object) && HAS_TRAIT(mob, TRAIT_IN_FRENZY))
 		return
 
