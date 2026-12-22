@@ -10021,7 +10021,7 @@
 /area/rogue/outdoors/woods/southeast)
 "bOZ" = (
 /obj/structure/roguemachine/atm{
-	location_tag = "Mercenary House"
+	location_tag = "Town North West"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town)
