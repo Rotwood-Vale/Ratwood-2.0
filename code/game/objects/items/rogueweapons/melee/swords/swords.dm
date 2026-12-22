@@ -2824,7 +2824,7 @@
 /obj/item/rogueweapon/sword/falx/stalker
 	name = "stalker falx"
 	desc = "A jagged blade with an inward edge. A popular choice for drow warriors, the falx is adept at slicing through the armor of men and the flesh of lessers."
-	icon_state = "spiderfalx"
+	icon_state = "spidersaber"
 	sheathe_icon = "spidersaber"
 	wbalance = WBALANCE_SWIFT
 	possible_item_intents = list(/datum/intent/sword/cut/falx,  /datum/intent/sword/chop/falx, /datum/intent/dagger/sucker_punch)
