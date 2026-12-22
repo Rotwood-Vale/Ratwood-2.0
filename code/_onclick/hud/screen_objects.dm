@@ -2145,6 +2145,7 @@
 /mob/living/proc/swap_rmb_intent(type, num)
 	if(!possible_rmb_intents?.len)
 		return
+	var/old_type = rmb_intent?.type
 	if(type)
 		if(type in possible_rmb_intents)
 			rmb_intent = new type()
@@ -2160,6 +2161,13 @@
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
 				hud_used.rmb_intent.collapse_intents()
+	if(old_type && rmb_intent.type != old_type)
+		previous_rmb_intent = old_type
+
+/// Swaps back to the RMB stance used before the current one, so repeated calls flip between the last two.
+/mob/living/proc/swap_to_previous_rmb_intent()
+	if(previous_rmb_intent)
+		swap_rmb_intent(previous_rmb_intent)
 
 /mob/living/proc/cycle_rmb_intent()
 	if(!possible_rmb_intents?.len)
