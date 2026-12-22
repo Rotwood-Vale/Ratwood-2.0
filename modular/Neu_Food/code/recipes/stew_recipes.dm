@@ -12,25 +12,6 @@
 	if(!name && output)
 		name = initial(output.name)
 
-/datum/stew_recipe/proc/generate_html(mob/user)
-	var/html = "<h2>[name]</h2>"
-
-	var/datum/reagent/R = output
-	if(R)
-		html += "<p>Boil a hot pot of water, then add any of the following ingredients. Each yields <b>[initial(R.name)]</b>:</p>"
-		if(initial(R.description))
-			html += "<p class='recipe-desc'>[initial(R.description)]</p>"
-
-	if(length(inputs))
-		html += "<ul>"
-		for(var/path in inputs)
-			var/atom/A = path
-			html += "<li>[icon2html(new A, user)] [initial(A.name)]</li>"
-		html += "</ul>"
-
-	html += "<p>Stews simmer for about [cooktime / 10] seconds per ingredient. A pot consumes 30dr of water per ingredient converted.</p>"
-	return html
-
 // DO NOT SORT the list unless you know what you're doing (refactor it) - I ordered specific recipe before generic one for a reason!!
 
 /datum/stew_recipe/porridge
@@ -374,19 +355,19 @@
 
 /datum/stew_recipe/lemon
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/lemon, /obj/item/reagent_containers/food/snacks/rogue/lemoncoppiette)
-	output = /datum/reagent/consumable/soup/lemon
+	output = /datum/reagent/consumable/juice/lemon
 
 /datum/stew_recipe/lime
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/lime)
-	output = /datum/reagent/consumable/soup/lime
+	output = /datum/reagent/consumable/juice/lime
 
 /datum/stew_recipe/pear
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/pear)
-	output = /datum/reagent/consumable/soup/pear
+	output = /datum/reagent/consumable/juice/pear
 
 /datum/stew_recipe/apple
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/apple, /obj/item/reagent_containers/food/snacks/rogue/fruit/apple_sliced)
-	output = /datum/reagent/consumable/soup/apple
+	output = /datum/reagent/consumable/juice/apple
 
 /datum/stew_recipe/parmesan
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/cheddarwedge/aged, /obj/item/reagent_containers/food/snacks/rogue/cheddarslice/aged)
@@ -472,7 +453,7 @@
 
 /datum/stew_recipe/tangerine_marmalade
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/fruit/tangerine)
-	output = /datum/reagent/consumable/soup/tangerine_marmalade
+	output = /datum/reagent/consumable/juice/orange
 
 /datum/stew_recipe/squash_soup
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fruit/pumpkin_sliced)

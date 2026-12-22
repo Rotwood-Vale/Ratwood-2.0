@@ -30,26 +30,26 @@
 		displayed_gallery_headshot = thumbnail
 		send_byjax(user, "preferences_browser", "preferences_gallery_headshot", thumbnail)
 
-/datum/preferences/proc/load_gallery_toggles(savefile/S)
-	S["gallery_plain"]	>> gallery_plain
+/datum/preferences/proc/load_gallery_toggles(list/S)
+	gallery_plain = S["gallery_plain"]
 	gallery_plain = sanitize_integer(gallery_plain, FALSE, TRUE, FALSE)
-	S["gallery_backdrop"]	>> gallery_backdrop
+	gallery_backdrop = S["gallery_backdrop"]
 	gallery_backdrop = sanitize_gallery_backdrop_toggle(gallery_backdrop)
-	S["gallery_card_deal"]	>> gallery_card_deal
+	gallery_card_deal = S["gallery_card_deal"]
 	gallery_card_deal = sanitize_integer(gallery_card_deal, FALSE, TRUE, TRUE)
-	S["gallery_image_sounds"]	>> gallery_image_sounds
+	gallery_image_sounds = S["gallery_image_sounds"]
 	gallery_image_sounds = sanitize_integer(gallery_image_sounds, FALSE, TRUE, TRUE)
-	S["gallery_image_tilt"]	>> gallery_image_tilt
+	gallery_image_tilt = S["gallery_image_tilt"]
 	gallery_image_tilt = sanitize_integer(gallery_image_tilt, FALSE, TRUE, TRUE)
-	S["gallery_candle_flicker"]	>> gallery_candle_flicker
+	gallery_candle_flicker = S["gallery_candle_flicker"]
 	gallery_candle_flicker = sanitize_integer(gallery_candle_flicker, FALSE, TRUE, TRUE)
-	S["gallery_easter_eggs"]	>> gallery_easter_eggs
+	gallery_easter_eggs = S["gallery_easter_eggs"]
 	gallery_easter_eggs = sanitize_integer(gallery_easter_eggs, FALSE, TRUE, TRUE)
 	var/saved_preview_layout
-	S["gallery_artwork_preview_layout"] >> saved_preview_layout
+	saved_preview_layout = S["gallery_artwork_preview_layout"]
 	if(isnull(saved_preview_layout))
 		var/legacy_preview_bottom
-		S["gallery_artwork_preview_bottom"] >> legacy_preview_bottom
+		legacy_preview_bottom = S["gallery_artwork_preview_bottom"]
 		if(legacy_preview_bottom == FALSE)
 			saved_preview_layout = "side"
 	if(!set_gallery_artwork_preview_layout(saved_preview_layout))
@@ -69,15 +69,15 @@
 	save_preferences()
 	return TRUE
 
-/datum/preferences/proc/save_gallery_toggles(savefile/S)
-	WRITE_FILE(S["gallery_plain"], gallery_plain)
-	WRITE_FILE(S["gallery_backdrop"], gallery_backdrop)
-	WRITE_FILE(S["gallery_card_deal"], gallery_card_deal)
-	WRITE_FILE(S["gallery_image_sounds"], gallery_image_sounds)
-	WRITE_FILE(S["gallery_image_tilt"], gallery_image_tilt)
-	WRITE_FILE(S["gallery_candle_flicker"], gallery_candle_flicker)
-	WRITE_FILE(S["gallery_easter_eggs"], gallery_easter_eggs)
-	WRITE_FILE(S["gallery_artwork_preview_layout"], gallery_artwork_preview_layout)
+/datum/preferences/proc/save_gallery_toggles(list/S)
+	S["gallery_plain"] = gallery_plain
+	S["gallery_backdrop"] = gallery_backdrop
+	S["gallery_card_deal"] = gallery_card_deal
+	S["gallery_image_sounds"] = gallery_image_sounds
+	S["gallery_image_tilt"] = gallery_image_tilt
+	S["gallery_candle_flicker"] = gallery_candle_flicker
+	S["gallery_easter_eggs"] = gallery_easter_eggs
+	S["gallery_artwork_preview_layout"] = gallery_artwork_preview_layout
 
 /datum/preferences/proc/character_gallery_state()
 	return json_encode(list(headshot_frame_chat, gallery_form_state(src)))
