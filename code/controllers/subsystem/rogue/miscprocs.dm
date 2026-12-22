@@ -269,6 +269,17 @@
 	add_verb(H, list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray))
 
 	if(_is_learnmiracle_eligible(H))
+		for(var/spell_type in list(
+			/obj/effect/proc_holder/spell/targeted/touch/orison,
+			/obj/effect/proc_holder/spell/invoked/lesser_heal,
+			/obj/effect/proc_holder/spell/invoked/blood_heal,
+		))
+			if(H.mind.has_spell(spell_type))
+				continue
+			var/obj/effect/proc_holder/spell/new_spell = new spell_type
+			if(new_spell)
+				H.mind.AddSpell(new_spell, H)
+
 		var/miracle_menu_path = text2path("/obj/effect/proc_holder/spell/self/learnmiracle")
 		if(miracle_menu_path)
 			if(!H.mind.has_spell(miracle_menu_path))
