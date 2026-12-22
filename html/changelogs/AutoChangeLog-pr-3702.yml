@@ -1,0 +1,4 @@
+author: "AlucardHellsingChapel"
+delete-after: True
+changes:
+  - bugfix: "adds dreamer/abyssor cultist roles to the stewardry so they can be fined"
