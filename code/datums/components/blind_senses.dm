@@ -1,16 +1,16 @@
 /// The fullscreen category used for the blind darkness overlay.
 #define BLIND_SENSES_SCREEN "blind_senses"
-/// How wide the faded edge of the visible oval is, in pixels.
+/// How wide the faded edge of the visible circle is, in pixels.
 #define BLIND_SENSES_EDGE_BLUR 10
-/// The colour of the darkness, a near black with a cold cast that shows faintly inside the oval.
+/// The colour of the darkness, a near black with a cold cast that shows faintly inside the circle.
 #define BLIND_SENSES_DARKNESS_COLOR "#070a12"
-/// How much of the darkness still lies over the oval, from 0 for none to 1 for all, so it reads as sensed rather than seen.
-#define BLIND_SENSES_OVAL_TINT 0.5
+/// How much of the darkness still lies over the circle, from 0 for none to 1 for all, so it reads as sensed rather than seen.
+#define BLIND_SENSES_CIRCLE_TINT 0.5
 /// Extra tiles of vision while another person leads us by the arm or hand.
 #define BLIND_SENSES_LED_BONUS 1
 /// The source of the traits this component grants.
 #define BLIND_SENSES_TRAIT "blind_senses"
-/// How much of the dark still shows inside the oval. Shapes stay clear at night, but night still looks like night.
+/// How much of the dark still shows inside the circle. Shapes stay clear at night, but night still looks like night.
 #define BLIND_SENSES_LIGHTING_ALPHA LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
 /// How long an echo outline stays on screen.
 #define BLIND_SENSES_ECHO_TIME (2.5 SECONDS)
@@ -65,26 +65,23 @@
  * The senses a blind mob uses in place of sight.
  *
  * The screen is black apart from a small circle around the mob, reaching one tile out.
- * The shape can be stretched ahead of the mob instead, and then turns as it turns.
- * Being led by a sighted person, hand in hand or by the arm, widens the oval. Combat mode is not considered being "led".
- * Echoes, such as a staff tapping nearby, briefly outline things beyond the oval.
+ * Being led by a sighted person, hand in hand or by the arm, widens the circle. Combat mode is not considered being "led".
+ * Echoes, such as a staff tapping nearby, briefly outline things beyond the circle.
  * Stairs are risky without a guide or a walking stick.
  * Examining is done by touch: things in reach are felt, anything further cannot be made out.
  * Sounds and speech leave a faint, blurry silhouette of whatever made them. Louder sounds show
  * more of what surrounds them, quiet ones nothing, and the silent stay unseen. Footsteps on
  * stone, wood and tile ring off the walls around the walker.
- * Strangers are heard as their voice type alone, and sensed within the oval by build and bearing, as if hooded. People we know at the start of the round, or have
+ * Strangers are heard as their voice type alone, and sensed within the circle by build and bearing, as if hooded. People we know at the start of the round, or have
  * since come to know by talking with them or feeling their face, are named when they speak.
- * The oval is a sense of space, not sight: light and darkness barely matter in it, and flashes do nothing.
+ * The circle is a sense of space, not sight: light and darkness barely matter in it, and flashes do nothing.
  */
 /datum/component/blind_senses
 	/// The darkness overlay shown to our mob.
 	var/atom/movable/screen/fullscreen/blind_senses/darkness
-	/// How many tiles ahead of and behind us we can make out.
-	var/forward_range = 1
-	/// How many tiles to our left and right we can make out.
-	var/side_range = 1
-	/// Extra tiles added to both ranges, such as while being led.
+	/// How many tiles out from us we can make out, in every direction.
+	var/sense_range = 1
+	/// Extra tiles added to the range, such as while being led.
 	var/range_bonus = 0
 	/// Whether a sighted person is leading us right now.
 	var/being_led = FALSE
@@ -109,7 +106,6 @@
 
 /datum/component/blind_senses/RegisterWithParent()
 	var/mob/living/owner = parent
-	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 	RegisterSignal(owner, COMSIG_LIVING_TRAVELED_STAIRS, PROC_REF(on_traveled_stairs))
 	RegisterSignal(owner, COMSIG_MOB_PRE_EXAMINATE, PROC_REF(on_pre_examinate))
 	RegisterSignal(owner, COMSIG_MOB_HEARD_SOUND, PROC_REF(on_heard_sound))
@@ -127,7 +123,7 @@
 	owner.update_blindness()
 	owner.update_sight()
 	darkness = owner.overlay_fullscreen(BLIND_SENSES_SCREEN, /atom/movable/screen/fullscreen/blind_senses)
-	update_vision(owner.dir)
+	update_vision()
 	// Grabs send no signal to both sides when they start or end, so leading is checked on a slow tick.
 	START_PROCESSING(SSprocessing, src)
 
@@ -135,7 +131,6 @@
 	var/mob/living/owner = parent
 	STOP_PROCESSING(SSprocessing, src)
 	UnregisterSignal(owner, list(
-		COMSIG_ATOM_DIR_CHANGE,
 		COMSIG_LIVING_TRAVELED_STAIRS,
 		COMSIG_MOB_PRE_EXAMINATE,
 		COMSIG_MOB_HEARD_SOUND,
@@ -208,31 +203,26 @@
 	var/mob/living/owner = parent
 	being_led = now_led
 	range_bonus = being_led ? BLIND_SENSES_LED_BONUS : 0
-	update_vision(owner.dir)
+	update_vision()
 	if(being_led)
 		to_chat(owner, span_notice("Someone guides me along. The way ahead feels a little clearer."))
 	else
 		to_chat(owner, span_notice("I am on my own again."))
 
-/// Lets us make out shapes in the dark. Everything outside the oval is black anyway, so this only reaches inside it.
+/// Lets us make out shapes in the dark. Everything outside the circle is black anyway, so this only reaches inside it.
 /datum/component/blind_senses/proc/on_update_sight(datum/source)
 	SIGNAL_HANDLER
 	var/mob/living/owner = parent
 	owner.lighting_alpha = min(owner.lighting_alpha, BLIND_SENSES_LIGHTING_ALPHA)
 	owner.see_in_dark = max(owner.see_in_dark, 8)
 
-/// Turns the visible oval to match the way our mob now faces.
-/datum/component/blind_senses/proc/on_dir_change(datum/source, old_dir, new_dir)
-	SIGNAL_HANDLER
-	update_vision(new_dir)
-
-/// Reshapes the visible oval from our current ranges and the given facing.
-/datum/component/blind_senses/proc/update_vision(facing)
+/// Resizes the visible circle to our current range.
+/datum/component/blind_senses/proc/update_vision()
 	if(QDELETED(darkness))
 		return
-	darkness.set_shape(forward_range + range_bonus, side_range + range_bonus, facing)
+	darkness.set_radius(sense_range + range_bonus)
 
-/// Returns TRUE if the turf lies inside the oval we can make out, the same shape the darkness overlay cuts.
+/// Returns TRUE if the turf lies inside the circle we can make out, the same shape the darkness overlay cuts.
 /datum/component/blind_senses/proc/can_see_turf(turf/target_turf)
 	var/mob/living/owner = parent
 	var/turf/owner_turf = get_turf(owner)
@@ -240,13 +230,9 @@
 		return FALSE
 	var/x_offset = target_turf.x - owner_turf.x
 	var/y_offset = target_turf.y - owner_turf.y
-	var/facing_sideways = owner.dir & (EAST|WEST)
-	var/along_offset = facing_sideways ? x_offset : y_offset
-	var/across_offset = facing_sideways ? y_offset : x_offset
-	// The extra half tile matches the overlay, which keeps the outermost tiles inside the oval.
-	var/forward_reach = forward_range + range_bonus + 0.5
-	var/side_reach = side_range + range_bonus + 0.5
-	return ((along_offset / forward_reach) ** 2 + (across_offset / side_reach) ** 2) <= 1
+	// The extra half tile matches the overlay, which keeps the outermost tiles inside the circle.
+	var/reach = sense_range + range_bonus + 0.5
+	return (x_offset ** 2 + y_offset ** 2) <= reach ** 2
 
 /// Returns TRUE if our mob holds a staff or anything else it can feel its way with.
 /datum/component/blind_senses/proc/holds_walking_stick()
@@ -435,7 +421,7 @@
 	return replacetextEx(message, "[stranger]", stranger.get_alt_name(TRUE))
 
 /**
- * Returns the name a stranger shows as within our oval: their build and bearing, as with someone hooded.
+ * Returns the name a stranger shows as within our circle: their build and bearing, as with someone hooded.
  *
  * Returns null for anyone we know, who keeps their usual name.
  */
@@ -447,7 +433,7 @@
 		return null
 	return stranger.get_descriptor_name()
 
-/// Swaps a stranger's name in a message we sense within our oval, such as a visible emote, for their build and bearing.
+/// Swaps a stranger's name in a message we sense within our circle, such as a visible emote, for their build and bearing.
 /datum/component/blind_senses/proc/hide_stranger_look(message, atom/source)
 	var/stranger_look = get_stranger_look(source)
 	if(!stranger_look || !message)
@@ -648,9 +634,9 @@
 		SEND_SIGNAL(listener, COMSIG_MOB_SENSE_ECHOES, echoes)
 
 /**
- * A black screen with a soft oval cut out of its middle.
+ * A black screen with a soft circle cut out of its middle.
  *
- * The oval is an inverted alpha mask, so changing its size or facing only swaps
+ * The circle is an inverted alpha mask, so changing its size only swaps
  * the mask icon. Mask icons are built once per size and shared by every blind mob.
  * The soft edge is drawn into the mask itself. A blur filter would also fade the
  * darkness at the screen's borders, and drawing the darkness past them instead
@@ -663,17 +649,13 @@
 	layer = BLIND_LAYER
 	plane = FULLSCREEN_PLANE
 	color = BLIND_SENSES_DARKNESS_COLOR
-	/// Tiles visible ahead of and behind the mob.
-	var/forward_tiles = 0
-	/// Tiles visible to the left and right of the mob.
-	var/side_tiles = 0
-	/// The direction the mob faces, which decides which way the oval is long.
-	var/facing = SOUTH
+	/// Tiles visible out from the mob in every direction.
+	var/radius_tiles = 0
 	/// The plain square that gets darkened and masked, shared by every instance.
 	var/static/icon/darkness_icon
 	/// The icon state name of darkness_icon.
 	var/static/darkness_state
-	/// Oval mask icons, keyed by "[half_width]x[half_height]" in pixels.
+	/// Circle mask icons, keyed by "[half_width]x[half_height]" in pixels.
 	var/static/list/mask_cache = list()
 
 /atom/movable/screen/fullscreen/blind_senses/Initialize(mapload)
@@ -693,42 +675,38 @@
 	// The mask is drawn before the transform, so it has to be rebuilt to keep its size on screen.
 	apply_mask()
 
-/// Sets how far the mob can see and which way it faces, then recuts the oval.
-/atom/movable/screen/fullscreen/blind_senses/proc/set_shape(new_forward_tiles, new_side_tiles, new_facing)
-	forward_tiles = new_forward_tiles
-	side_tiles = new_side_tiles
-	facing = new_facing
+/// Sets how far the mob can see, then recuts the circle.
+/atom/movable/screen/fullscreen/blind_senses/proc/set_radius(new_radius_tiles)
+	radius_tiles = new_radius_tiles
 	// overlay_fullscreen() resets icon_state after creation, so it is restored here.
 	icon_state = darkness_state
 	apply_mask()
 
-/// Cuts the oval for the current shape, facing and view size.
+/// Cuts the circle for the current radius and view size.
 /atom/movable/screen/fullscreen/blind_senses/proc/apply_mask()
 	var/list/actual_view = getviewsize(view)
 	var/scale_x = actual_view[1] / FULLSCREEN_OVERLAY_RESOLUTION_X
 	var/scale_y = actual_view[2] / FULLSCREEN_OVERLAY_RESOLUTION_Y
-	var/facing_sideways = facing & (EAST|WEST)
-	var/horizontal_tiles = facing_sideways ? forward_tiles : side_tiles
-	var/vertical_tiles = facing_sideways ? side_tiles : forward_tiles
-	// The extra half tile keeps the outermost visible tiles fully inside the oval, and half the soft edge sits outside it.
-	var/half_width = round((horizontal_tiles + 0.5) * world.icon_size / scale_x + BLIND_SENSES_EDGE_BLUR / 2)
-	var/half_height = round((vertical_tiles + 0.5) * world.icon_size / scale_y + BLIND_SENSES_EDGE_BLUR / 2)
-	add_filter("vision_oval", 1, alpha_mask_filter(icon = get_oval_mask(half_width, half_height), flags = MASK_INVERSE))
+	// The overlay is stretched to fit the view, which may not be square, so the mask is drawn squashed to come out round on screen.
+	// The extra half tile keeps the outermost visible tiles fully inside the circle, and half the soft edge sits outside it.
+	var/half_width = round((radius_tiles + 0.5) * world.icon_size / scale_x + BLIND_SENSES_EDGE_BLUR / 2)
+	var/half_height = round((radius_tiles + 0.5) * world.icon_size / scale_y + BLIND_SENSES_EDGE_BLUR / 2)
+	add_filter("vision_circle", 1, alpha_mask_filter(icon = get_circle_mask(half_width, half_height), flags = MASK_INVERSE))
 
 /**
- * Returns an oval mask icon of the given half sizes in pixels, building and caching it if needed.
+ * Returns a circle mask icon of the given half sizes in pixels, building and caching it if needed.
  *
- * The oval is drawn as rings from the outside in, each a little more solid than the last,
+ * The circle is drawn as rings from the outside in, each a little more solid than the last,
  * which fades its edge. Even the middle stops short of solid, leaving a haze of the darkness over it.
  */
-/atom/movable/screen/fullscreen/blind_senses/proc/get_oval_mask(half_width, half_height)
+/atom/movable/screen/fullscreen/blind_senses/proc/get_circle_mask(half_width, half_height)
 	var/cache_key = "[half_width]x[half_height]"
 	if(mask_cache[cache_key])
 		return mask_cache[cache_key]
 	var/icon/mask = icon('icons/mob/screen_gen.dmi', "flash", SOUTH, 1)
 	mask.Scale(half_width * 2, half_height * 2)
 	mask.DrawBox(null, 1, 1, half_width * 2, half_height * 2)
-	var/full_alpha = round(255 * (1 - BLIND_SENSES_OVAL_TINT))
+	var/full_alpha = round(255 * (1 - BLIND_SENSES_CIRCLE_TINT))
 	for(var/ring in 1 to BLIND_SENSES_EDGE_BLUR)
 		var/inset = ring - 1
 		var/ring_half_width = half_width - inset
@@ -751,7 +729,7 @@
 #undef BLIND_SENSES_SCREEN
 #undef BLIND_SENSES_EDGE_BLUR
 #undef BLIND_SENSES_DARKNESS_COLOR
-#undef BLIND_SENSES_OVAL_TINT
+#undef BLIND_SENSES_CIRCLE_TINT
 #undef BLIND_SENSES_LED_BONUS
 #undef BLIND_SENSES_TRAIT
 #undef BLIND_SENSES_LIGHTING_ALPHA
