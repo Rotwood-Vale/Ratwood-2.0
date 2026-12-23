@@ -92,8 +92,8 @@
 		"[owner] falls to the floor under the weight of [owner.p_their()] distended middle!",
 		"I fall to the floor under the weight of my distended middle!"
 	)
-	// Suppress the generic resting message; the fall flavor text above is the only message needed.
-	owner.set_resting(TRUE, TRUE)
+	playsound(owner.loc, 'sound/foley/zfall.ogg', 100, FALSE)
+	owner.Knockdown(20)
 
 /datum/status_effect/debuff/cumflated/proc/announce_intense_message()
 	var/message
@@ -269,9 +269,9 @@
 	var/message
 	var/self_message
 	var/list/stuffed_liquid_sounds = list("Slish", "Slosh")
-	// Stuffed and Bulging have a 10% chance to leak 3 extra drams when moving.
-	// Overfilled has a 20% chance to leak 4 extra drams instead.
-	var/extra_leak_chance = stage == 6 ? 20 : 10
+	// Lying characters have a 30% chance to leak extra fluid when moving.
+	// Otherwise, Stuffed and Bulging use 10%, while Overfilled uses 20%.
+	var/extra_leak_chance = lying ? 30 : (stage == 6 ? 20 : 10)
 	var/extra_leak_amount = stage == 6 ? 4 : 3
 	if(stage >= 4 && cumflation_can_leak && prob(extra_leak_chance))
 		var/turf/leak_turf = get_turf(src)
