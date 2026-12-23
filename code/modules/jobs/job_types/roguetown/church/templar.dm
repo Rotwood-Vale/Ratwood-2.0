@@ -334,7 +334,7 @@
 			ADD_TRAIT(H, TRAIT_STRONGBITE, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
 			//They shouldn't wear heavy armor,but their dendor helmet is Medium AC.so they get this (can't wear any chest/shirt armor anyway)
-			REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT) // Added by /datum/advclass/templar/crusader via traits_applied.
+			REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, null)
 			ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
 //Unusual loadouts, such as a crossbow.
 		if("Crossbow + Shortsword")
