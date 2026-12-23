@@ -280,9 +280,9 @@
 	swingsound = BLADEWOOSH_HUGE
 	max_blade_int = 230 //Less of an edge than the longsword..
 	max_integrity = 180 //..but tougher.
-	wdefense_wbonus = 3 // Same defense when one-handed, but slightly reduced wielded defense compared to the longsword.
+	wlength = WLENGTH_NORMAL
 	possible_item_intents = list(/datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/cut/light, /datum/intent/sword/strike)
-	gripped_intents = list(/datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/cut/light, /datum/intent/sword/strike)
+	gripped_intents = null // One-handed, like an arming sword.
 	alt_grips = list(/datum/alt_grip/mordhau/broadsword)
 	smeltresult = /obj/item/ingot/iron //Sidegrade of the longswords and battle axes - non-blunt attacks hit harder, but are always telegraphed and swing-delayed.
 	special = /datum/special_intent/axe_swing//seemed appropriate
@@ -293,7 +293,6 @@
 	icon_state = "spatha"
 	sheathe_icon = "gladius"
 	wdefense = 3 //On par with the Gladius, as the Spatha is.. essentially.. a longer Gladius. Lowest WDEF of all longswords.
-	wdefense_wbonus = 3
 	max_blade_int = 295 //Inverse. Sharper..
 	max_integrity = 125 //..but weaker.
 	smeltresult = /obj/item/ingot/bronze //Like before, it falls under the unofficial 'broadsword' category with one-handed chops. Best to pack a shield!
@@ -306,8 +305,7 @@
 	icon_state = "sbroadsword"
 	sheathe_icon = "sbroadsword"
 	max_blade_int = 330 //Sharper than a longsword, but with reduced defense. The use of steel balances its integrity out with a slight +10 bonus.
-	max_integrity = 160 
-	wdefense_wbonus = 3
+	max_integrity = 160
 	smeltresult = /obj/item/ingot/steel
 
 /obj/item/rogueweapon/sword/long/training
@@ -1050,16 +1048,16 @@
 
 /obj/item/rogueweapon/sword/long/kriegmesser/silver
 	name = "silver broadsword"
-	desc = "A two-handed broadsword, fitted with a blade of pure silver. Each swing commands more effort than the last, but not without purpose. One blow to crack the deadite's leg in twain; and a heartbeat later, another to splatter the soil with bile and teeth."
+	desc = "A broadsword, fitted with a blade of pure silver. Each swing commands more effort than the last, but not without purpose. One blow to crack the deadite's leg in twain; and a heartbeat later, another to splatter the soil with bile and teeth."
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "silverbroadsword"
 	sheathe_icon = "psysword"
 	force = 20
-	force_wielded = 25
 	minstr = 11
 	wdefense = 6
+	wlength = WLENGTH_NORMAL
 	possible_item_intents = list(/datum/intent/sword/cut/rend, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/strike)
-	gripped_intents = list(/datum/intent/sword/cut/rend, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/strike)
+	gripped_intents = null // One-handed, like an arming sword.
 	alt_grips = null // Can't mordhau this
 	smeltresult = /obj/item/ingot/silver
 	is_silver = TRUE
@@ -1082,11 +1080,11 @@
 	icon_state = "silverbroadsword"
 	sheathe_icon = "psysword"
 	force = 25
-	force_wielded = 30
 	minstr = 11
 	wdefense = 6
+	wlength = WLENGTH_NORMAL
 	possible_item_intents = list(/datum/intent/sword/cut/rend, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/strike)
-	gripped_intents = list(/datum/intent/sword/cut/rend, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/strike)
+	gripped_intents = null // One-handed, like an arming sword.
 	alt_grips = null // Can't mordhau this
 	smeltresult = /obj/item/ingot/silverblessed
 	is_silver = TRUE
@@ -2372,6 +2370,8 @@
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "silverssangsudo"
 	sheathe_icon = "silver_ssangsudo"
+	force_wielded = 25
+	wlength = WLENGTH_LONG // Our silver broadsword parent is one-handed, but the ssangsudo stays a two-handed long blade.
 	gripped_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/thrust/long/deep, /datum/intent/sword/strike, /datum/intent/rend/krieg)
 
 /obj/item/rogueweapon/sword/long/dec
