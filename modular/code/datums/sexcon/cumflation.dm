@@ -118,19 +118,6 @@
 		to_chat(human_owner, span_love(self_message))
 	return
 
-/datum/status_effect/debuff/cumflated/proc/announce_excessive_spurt(mob/living/carbon/human/source, announce_body_message = TRUE)
-	var/list/phonetics = list("Spurt...", "Splurt...", "Squelch...", "Splosh...", "Glop...", "Squirk...")
-	var/mob/living/carbon/human/human_owner = owner
-	if(!human_owner || !source || stage < 4)
-		return
-	if(announce_body_message)
-		human_owner.visible_message(
-				span_love("[owner.p_their()] stuffed belly shifts as a fresh spurt settles inside [owner.p_them()]."),
-			span_love("My stuffed belly shifts as a fresh spurt settles inside me.")
-		)
-	to_chat(human_owner, span_love("<i>[pick(phonetics)]</i>"))
-	return
-
 /datum/status_effect/debuff/cumflated/on_apply()
 	. = ..()
 	if(.)
@@ -190,7 +177,7 @@
 		if(message)
 			to_chat(viewer, span_smallred(message))
 
-/mob/living/carbon/human/proc/add_cumflation(amount, mob/living/carbon/human/source = null, announce_load_message = TRUE, announce_spurt_body = TRUE, can_leak = TRUE)
+/mob/living/carbon/human/proc/add_cumflation(amount, mob/living/carbon/human/source = null, announce_load_message = TRUE, can_leak = TRUE)
 	var/datum/status_effect/debuff/cumflated/effect
 	if(amount <= 0 || !cumflation_enabled() || (source && !source.cumflation_enabled()))
 		return
