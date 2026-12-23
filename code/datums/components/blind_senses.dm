@@ -100,6 +100,8 @@
 	var/feeling_face = FALSE
 	/// Lines heard from each stranger, keyed by real name, counting toward learning their voice.
 	var/list/voice_familiarity = list()
+	/// Real names of everyone whose face we have traced in full, who we can picture in our mind from then on.
+	var/list/traced_faces = list()
 
 /datum/component/blind_senses/Initialize()
 	if(!isliving(parent))
@@ -290,6 +292,12 @@
 	var/mob/living/owner = parent
 	if(owner.stat != CONSCIOUS || target == owner || !get_turf(target) || is_carried(target))
 		return NONE
+	// A face we have traced is remembered, so whoever wears it can be pictured from anywhere in our circle.
+	if(!owner.Adjacent(target) && remembers_face(target) && can_see_turf(get_turf(target)))
+		var/mob/living/carbon/human/remembered = target
+		to_chat(owner, span_notice("I know [remembered.real_name] by the shape of [remembered.p_their()] face."))
+		offer_examine_panel(remembered)
+		return COMPONENT_DENY_EXAMINATE
 	if(!owner.Adjacent(target))
 		to_chat(owner, span_warning("I cannot make that out from here. I would have to touch it."))
 		return COMPONENT_DENY_EXAMINATE
@@ -312,8 +320,7 @@
 	var/mob/living/carbon/human/face_owner
 	if(ishuman(target) && check_zone(owner.zone_selected) == BODY_ZONE_HEAD)
 		var/mob/living/carbon/human/touched_human = target
-		// Only a mask or hood that hides the face gets in the way. Glasses and the like leave it bare enough to feel.
-		if((touched_human.wear_mask && (touched_human.wear_mask.flags_inv & HIDEFACE)) || (touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
+		if(face_is_covered(touched_human))
 			to_chat(owner, span_warning("Something covers [touched_human.p_their()] face. I cannot feel it."))
 			return
 		face_owner = touched_human
@@ -345,6 +352,29 @@
 		owner.visible_message(span_notice("[owner] runs [owner.p_their()] hands over [target]."), span_notice(description))
 	if(face_owner && owner.mind && !knows_person(face_owner))
 		learn_person(face_owner, "I commit the shape of [face_owner.real_name]'s face to memory.")
+	// A face felt in full is remembered from then on.
+	if(face_owner)
+		traced_faces |= face_owner.real_name
+	// Touching someone whose face we remember lets us picture them, which is how the blind reach the examine panel. I can picture them in my mind palace...where all the mind goblins are...
+	if(remembers_face(target))
+		offer_examine_panel(target)
+
+/// Returns TRUE if the target is a person whose face we have traced in full, and whose face is bare enough now to know them by.
+/datum/component/blind_senses/proc/remembers_face(atom/target)
+	if(!ishuman(target))
+		return FALSE
+	var/mob/living/carbon/human/person = target
+	return (person.real_name in traced_faces) && !face_is_covered(person)
+
+/// Returns TRUE if a mask or hood hides the person's face.
+/datum/component/blind_senses/proc/face_is_covered(mob/living/carbon/human/person)
+	return (person.wear_mask && (person.wear_mask.flags_inv & HIDEFACE)) || (person.head && (person.head.flags_inv & HIDEFACE))
+
+/// Gives us a link to picture the person in our mind, opening their examine panel, if they have anything to show in it.
+/datum/component/blind_senses/proc/offer_examine_panel(mob/living/carbon/human/person)
+	if(!(person.flavortext || person.headshot_link || person.ooc_notes || person.nsfwflavortext || person.erpprefs))
+		return
+	to_chat(parent, span_notice("<a href='?src=[REF(person)];task=view_headshot;'>Picture [person.p_them()] in my mind</a>"))
 
 /// A sound reached us: work out how loud it was here and picture whatever made it.
 /datum/component/blind_senses/proc/on_heard_sound(datum/source, atom/sound_source, turf/sound_turf, volume, max_distance, muffled)
