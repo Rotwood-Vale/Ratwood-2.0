@@ -153,7 +153,7 @@
 	desc = "Do you forsake protection for enlightenment, or in repentance for past transgressions? I must meditate upon these thoughts, to mend the wounds inflicted upon me."
 
 /obj/item/clothing/suit/roguetown/armor/manual/meditation/body/dendor_templar
-	name = "Feral Chest"
+	name = "Feral Skin"
 	desc = "As hard as direbear's fur, His Madness is awakening the most primordial part of me, even if it means I am moving farther and farther from civilization."
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 
