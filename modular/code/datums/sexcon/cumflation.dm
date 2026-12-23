@@ -166,7 +166,7 @@
 	)
 	if(!do_after(human_owner, 30, target = human_owner, needhand = TRUE))
 		return
-	if(human_owner.wash_cumflation_stage())
+	if(human_owner.squeeze_cumflation_stage())
 		var/turf/squeeze_turf = get_turf(human_owner)
 		for(var/drip_number in 1 to rand(4, 5))
 			if(squeeze_turf)
@@ -249,12 +249,12 @@
 	if(!cumflation_volume && previous_stage >= 5)
 		to_chat(src, span_love("The pressure in my belly has finally subsided."))
 
-/mob/living/carbon/human/proc/wash_cumflation_stage()
+/mob/living/carbon/human/proc/squeeze_cumflation_stage()
 	var/stage
 	var/wash_amount
 	if(!cumflation_volume)
 		return FALSE
-	// Normal water washing removes one stage band at a time.
+	// Manual squeezing removes one stage band at a time.
 	stage = get_cumflation_stage()
 	wash_amount = stage == 1 ? cumflation_volume : cumflation_volume - ((stage - 1) * CUMFLATION_STAGE_VOLUME)
 	remove_cumflation(wash_amount)
