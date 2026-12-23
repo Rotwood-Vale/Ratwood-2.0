@@ -614,3 +614,19 @@
       a parrying dagger.
   - balance: Gave Confessors the option to pick expert knife-fighting and a psydonic
       dagger as their main weapon choice.
+2026-12-23:
+  IronDragoon:
+  - map: fixed on dunworld atm tag I forgot as I suck
+  - map: Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed
+      crates to DW and RH
+  Plaguewalker:
+  - rscadd: Adds Volf-Face helmet to sarge and knight
+  Xander3359:
+  - rscadd: Added Many Voiced quirk, allowing you to change your voice whenever you
+      desire
+  ophaq:
+  - balance: Buffed iron, steel, and blacksteel quarterstaff defense and durability.
+      Silver ones got a bit extra durability as well.
+  - qol: Bathwater can now be boiled like any other water type.
+  - qol: Cloth now supports bathwater, salt water and orison waters as something to
+      dip in for cleaning.
