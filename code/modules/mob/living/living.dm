@@ -2354,6 +2354,13 @@
 	I.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	flick_overlay(I, list(C), 30)
 
+/// Returns TRUE and scolds the mob if it is blind and trying to look somewhere it cannot sense, which would let it peek past the darkness.
+/mob/living/proc/blind_cannot_look()
+	if(!HAS_TRAIT(src, TRAIT_BLIND_SENSES))
+		return FALSE
+	to_chat(src, span_warning("Why would I try? That's silly, I'm blind!"))
+	return TRUE
+
 /mob/proc/look_up()
 	return
 
@@ -2370,10 +2377,10 @@
 	if(m_intent != MOVE_INTENT_SNEAK)
 		visible_message(span_info("[src] looks up."))
 	var/turf/ceiling = get_step_multiz(src, UP)
-	var/turf/T = get_turf(src)
+	var/turf/own_turf = get_turf(src)
 	var/datum/controller/subsystem/ParticleWeather/PW = SSParticleWeather //used so we can see what's the weather outside
 	if(!ceiling) //We are at the highest z-level.
-		if(T.can_see_sky())
+		if(own_turf.can_see_sky())
 			if(PW.runningWeather)
 				to_chat(src, span_warning("[PW.runningWeather.warning_message]"))
 				return
@@ -2384,10 +2391,13 @@
 		to_chat(src, span_warning("A ceiling above my head."))
 		return
 
-	if(T.can_see_sky())
+	if(own_turf.can_see_sky())
 		if(PW.runningWeather)
 			to_chat(src, span_warning("[PW.runningWeather.warning_message]"))
 		do_time_change()
+
+	if(blind_cannot_look())
+		return
 
 	var/ttime = 10
 	if(STAPER > 5)
@@ -2401,7 +2411,7 @@
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
-/mob/living/proc/look_further(turf/T)
+/mob/living/proc/look_further(turf/target_turf)
 
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
@@ -2411,13 +2421,15 @@
 		return
 	if(!can_look_up())
 		return
-	if(!istype(T))
+	if(!istype(target_turf))
+		return
+	if(blind_cannot_look())
 		return
 	changeNext_move(CLICK_CD_MELEE)
 
-	var/_x = T.x-loc.x
-	var/_y = T.y-loc.y
-	var/dist = get_dist(src, T)
+	var/_x = target_turf.x-loc.x
+	var/_y = target_turf.y-loc.y
+	var/dist = get_dist(src, target_turf)
 	var/message = span_info("[src] looks into the distance.")
 	if(dist > 7 || dist  <= 2)
 		return
@@ -2467,10 +2479,10 @@
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 	update_cone_show()
 
-/mob/proc/look_down(turf/T)
+/mob/proc/look_down(turf/target_turf)
 	return
 
-/mob/living/look_down(turf/T)
+/mob/living/look_down(turf/target_turf)
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
@@ -2479,13 +2491,15 @@
 		return
 	if(!can_look_up())
 		return
-	if(!istype(T))
+	if(!istype(target_turf))
 		return
 
 
-	var/turf/OS = get_step_multiz(T, DOWN)
+	var/turf/OS = get_step_multiz(target_turf, DOWN)
 
 	if(!OS)
+		return
+	if(blind_cannot_look())
 		return
 	var/ttime = 10
 	if(STAPER > 5)

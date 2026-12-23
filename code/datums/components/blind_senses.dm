@@ -33,7 +33,7 @@
 /// The time between touches, so feeling things cannot be spammed.
 #define BLIND_SENSES_TOUCH_COOLDOWN (1 SECONDS)
 /// How long it takes to feel the shape of someone's bare face.
-#define BLIND_SENSES_FACE_TOUCH_TIME (3 SECONDS)
+#define BLIND_SENSES_FACE_TOUCH_TIME (5 SECONDS)
 /// Sounds quieter than this, after distance, leave no trace at all.
 #define BLIND_SENSES_QUIET_THRESHOLD 8
 /// Sounds at least this loud also outline the walls and furniture right around them.
@@ -312,8 +312,8 @@
 	var/mob/living/carbon/human/face_owner
 	if(ishuman(target) && check_zone(owner.zone_selected) == BODY_ZONE_HEAD)
 		var/mob/living/carbon/human/touched_human = target
-		// A mask or a face-hiding hood gives nothing of the face beneath to feel.
-		if(touched_human.wear_mask || (touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
+		// Only a mask or hood that hides the face gets in the way. Glasses and the like leave it bare enough to feel.
+		if((touched_human.wear_mask && (touched_human.wear_mask.flags_inv & HIDEFACE)) || (touched_human.head && (touched_human.head.flags_inv & HIDEFACE)))
 			to_chat(owner, span_warning("Something covers [touched_human.p_their()] face. I cannot feel it."))
 			return
 		face_owner = touched_human
@@ -322,7 +322,11 @@
 		if(feeling_face)
 			return
 		feeling_face = TRUE
-		to_chat(face_owner, span_notice("[owner] is feeling my face."))
+		// A fabled lover cannot help but linger a little.
+		if(HAS_TRAIT(owner, TRAIT_GOODLOVER))
+			to_chat(face_owner, span_love("[owner]'s fingertips wander slowly along my jaw and brush across my lips, lingering far longer than they need to..."))
+		else
+			to_chat(face_owner, span_warning("[owner]'s fingers press and trace across my face."))
 		to_chat(owner, span_notice("I trace the shape of [face_owner.p_their()] face..."))
 		var/finished = do_after(owner, BLIND_SENSES_FACE_TOUCH_TIME, target = face_owner)
 		feeling_face = FALSE
