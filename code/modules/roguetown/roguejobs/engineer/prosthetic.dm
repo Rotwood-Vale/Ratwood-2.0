@@ -602,20 +602,20 @@
 
 /////     FITTING     /////
 
-// Constructs, dolls and oozes take no prosthetics at all.
+// Constructs other than dolls, and oozes, take no prosthetics at all.
 // Harpy talons and taur or lamia lower bodies don't take prosthetic legs.
 
-/// Whether this body can be fitted with prosthetics. Pass legs = TRUE when the prosthetic is a leg.
-/mob/living/carbon/human/proc/can_fit_prosthetics(legs = FALSE)
-	if(construct || isooze(src))
+/// Whether this body can be fitted with a prosthetic of the given limb type.
+/mob/living/carbon/human/proc/can_fit_prosthetics(obj/item/bodypart/limb_type)
+	if((construct && !isdoll(src)) || isooze(src))
 		return FALSE
-	return !legs || (!get_taur_tail() && !isharpy(src))
+	return !is_leg_bodypart(limb_type) || (!get_taur_tail() && !isharpy(src))
 
-/// Whether the body set in these preferences can be fitted with prosthetics. Pass legs = TRUE when the prosthetic is a leg.
-/datum/preferences/proc/can_fit_prosthetics(legs = FALSE)
-	if(pref_species.construct || istype(pref_species, /datum/species/ooze))
+/// Whether the body set in these preferences can be fitted with a prosthetic of the given limb type.
+/datum/preferences/proc/can_fit_prosthetics(obj/item/bodypart/limb_type)
+	if((pref_species.construct && !istype(pref_species, /datum/species/construct/metal/porcelain)) || istype(pref_species, /datum/species/ooze))
 		return FALSE
-	return !legs || (!istype(pref_species, /datum/species/harpy) && !taur_type)
+	return !is_leg_bodypart(limb_type) || (!istype(pref_species, /datum/species/harpy) && !taur_type)
 
 /// Whether this limb type is a leg.
 /proc/is_leg_bodypart(obj/item/bodypart/limb_type)
