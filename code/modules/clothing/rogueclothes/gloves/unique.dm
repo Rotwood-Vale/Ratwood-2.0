@@ -189,4 +189,5 @@
 	name = "Mad Vine"
 	desc = "The coiled vines intertwine with the holy steel, created Dendor's most frenzied manifestation."
 	icon_state = "dendorknuckle"
+	max_integrity = 150 // Same Intergrity as Close Caress
 	smeltresult = /obj/item/ingot/steelholy
