@@ -525,7 +525,6 @@
 
 /datum/anvil_recipe/armor/iron/scalemail
 	name = "Lamellar, Iron (+1 Iron)"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/scale/iron
@@ -533,7 +532,6 @@
 
 /datum/anvil_recipe/armor/iron/coatofplates
 	name = "Coat of Plates, Iron (+1 Iron)"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/iron
@@ -708,7 +706,6 @@
 
 /datum/anvil_recipe/armor/iron/knightarmetgreatplume
 	name = "Helmet, Greatplumed Armet, Knight, Iron (+1 Iron)"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/iron/greatplume
@@ -1483,7 +1480,6 @@
 
 /datum/anvil_recipe/armor/blessedsilver/greatplumearmetpsy
 	name = "Psydonic Greatplumed Armet"
-	category = "Blessed Silver"
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/psy/greatplume
 
 /datum/anvil_recipe/armor/blessedsilver/helmsallpsy
@@ -1498,7 +1494,6 @@
 
 /datum/anvil_recipe/armor/blessedsilver/helmvolfpsy
 	name = "Psydonic Volfskulle Bascinet"
-	category = "Blessed Silver"
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/psydonic
 
 /datum/anvil_recipe/armor/blessedsilver/helmetabso

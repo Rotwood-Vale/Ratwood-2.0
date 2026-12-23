@@ -483,7 +483,6 @@
 	name = "catbell"
 	result = /obj/item/catbell
 	reqs = list(/obj/item/ingot/iron = 1)
-	category = "Smithing"
 	req_table = TRUE
 	always_availible = TRUE
 
@@ -491,6 +490,5 @@
 	name = "cowbell"
 	result = /obj/item/catbell/cow
 	reqs = list(/obj/item/ingot/iron = 1)
-	category = "Smithing"
 	req_table = TRUE
 	always_availible = TRUE

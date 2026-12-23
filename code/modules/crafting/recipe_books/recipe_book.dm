@@ -5,7 +5,7 @@
 	grid_height = 32
 	firefuel = 5 MINUTES
 	resistance_flags = FLAMMABLE
-	/// Recipe and book entry types this book lists. Abstract types are expanded into their subtypes.
+	/// Recipe and book entry types this book lists. Each type brings its subtypes with it; abstract ones are left out.
 	var/list/types = list()
 	var/open
 	var/base_icon_state

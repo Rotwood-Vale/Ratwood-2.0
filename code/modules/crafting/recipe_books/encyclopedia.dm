@@ -123,14 +123,11 @@ GLOBAL_DATUM(encyclopedia, /datum/encyclopedia)
 			return kind
 	return kind_of_path(text2path(key))
 
-/// Returns the concrete types a book's type list stands for: abstract types become their concrete subtypes.
+/// Returns the concrete types a book's type list stands for: each listed type and its subtypes, leaving out abstract ones.
 /proc/expand_book_types(list/types)
 	var/list/expanded = list()
 	for(var/path in types)
-		if(!is_abstract(path))
-			expanded |= path
-			continue
-		for(var/sub_path in subtypesof(path))
+		for(var/sub_path in typesof(path))
 			if(!is_abstract(sub_path))
 				expanded |= sub_path
 	return expanded
@@ -156,7 +153,7 @@ GLOBAL_DATUM(encyclopedia, /datum/encyclopedia)
 		entries += list(list(
 			"name" = name,
 			"key" = key,
-			"category" = kind.category(path) || ENCYCLOPEDIA_CAT_OTHER,
+			"category" = kind.category(path, entry_io(key)) || ENCYCLOPEDIA_CAT_OTHER,
 			"terms" = entry_search_terms(key),
 		))
 	// Generated entries come with Step Recipes.
