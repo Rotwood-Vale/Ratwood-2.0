@@ -37,7 +37,7 @@
 
 //All skills/traits are on the loadouts. All are identical. Welcome to the stupid way we have to make sub-classes...
 /datum/outfit/job/roguetown/sergeant
-	pants = /obj/item/clothing/under/roguetown/chainlegs
+	pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
 	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	belt = /obj/item/storage/belt/rogue/leather
@@ -86,6 +86,7 @@
 	var/visages = list(
 		"Standard"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored,
 		"Snouted"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored/snouted,
+		"Volf-Face" = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate,
 	)
 	var/visage_choice = input(H, "Choose your helm's visage.", "TAKE UP HELMS") as anything in visages
 	head = visages[visage_choice]

@@ -38,7 +38,7 @@
 	/// This is mostly used for either active penetration OR for things that can't be done through chastity.
 	var/target_needs_functional = FALSE
 	/// Set what spell the user needs to know, ie orison or presdigitation
-	var/obj/effect/proc_holder/spell/user_required_spell_type
+	var/user_required_spell_type
 	/// If solo is TRUE, user must equal target.
 	var/solo = FALSE
 	/// TRUE for acts that use both cocks of a double pintle. Only used for wording.

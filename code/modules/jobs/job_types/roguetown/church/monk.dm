@@ -36,6 +36,14 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	to_chat(H, span_notice("I remain on the old path of devotion."))
 
+	// Painters get healing brush
+	var/datum/patron/divine/abyssor/abyssor = H.patron
+	if(istype(abyssor))
+		for(var/spell_type in abyssor.paint_miracles - abyssor.miracles)
+			if(H.mind.has_spell(spell_type))
+				H.put_in_hands(new /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal(get_turf(H)))
+				break
+
 /datum/job/roguetown/monk/proc/grant_radical_path(mob/living/carbon/human/H)
 	if(!H || !H.mind || !H.patron)
 		return
@@ -240,6 +248,8 @@ Wrestling and Fistfighting start at level 2."}, "Acolyte Doctrine", "Loyalist", 
 		H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
 	// -- Start of section for god specific bonuses --
 		ADD_TRAIT(H, TRAIT_STEELHEARTED, TRAIT_GENERIC)
+	if(H.patron?.type == /datum/patron/divine/dendor)
+		H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	if(H.patron?.type == /datum/patron/divine/astrata) // Light and Guidance - Like ravox, they probably can endure seeing some shit.
 		H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
 		ADD_TRAIT(H, TRAIT_STEELHEARTED, TRAIT_GENERIC)

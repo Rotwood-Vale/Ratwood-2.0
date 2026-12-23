@@ -123,10 +123,12 @@
 		else
 			owner_display_name = ""
 
-	neck_bodypart.branded_writing_on_neck = branding_text
+	// Empty text only adds the mark, so a neck brand already there (e.g. from prefs) reads "<brand>, a mark of ownership"
+	if(length(branding_text))
+		neck_bodypart.branded_writing_on_neck = branding_text
 	neck_bodypart.enslavement_mark = TRUE
 	neck_bodypart.brand_owner_name = owner_display_name
-	neck_bodypart.brand_owner = owner_to_use
+	neck_bodypart.brand_owner = WEAKREF(owner_to_use)
 
 	branded = TRUE
 	update_owned_slave_trait()
@@ -139,15 +141,94 @@
 		if(slave == owner_to_use)
 			continue
 		for(var/obj/item/bodypart/bodypart as anything in slave.bodyparts)
-			if(bodypart.enslavement_mark && (!bodypart.brand_owner || is_slaver_owner(bodypart.brand_owner) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
+			if(bodypart.enslavement_mark && (!bodypart.brand_owner?.resolve() || is_slaver_owner(bodypart.brand_owner.resolve()) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
 				bodypart.brand_owner_name = owner_display_name
-				bodypart.brand_owner = owner_to_use
+				bodypart.brand_owner = WEAKREF(owner_to_use)
 		for(var/obj/item/organ/organ as anything in slave.internal_organs)
-			if(organ.enslavement_mark && (!organ.brand_owner || is_slaver_owner(organ.brand_owner) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
+			if(organ.enslavement_mark && (!organ.brand_owner?.resolve() || is_slaver_owner(organ.brand_owner.resolve()) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
 				organ.brand_owner_name = owner_display_name
-				organ.brand_owner = owner_to_use
+				organ.brand_owner = WEAKREF(owner_to_use)
 
 	return TRUE
+
+/// Maps a brand slot label to list("holder", "text_var") on this mob, or null if the part or organ is missing. Shared by pref brands and the branding iron.
+/mob/living/carbon/human/proc/get_brand_slot_data(slot)
+	var/obj/item/holder
+	var/text_var = "branded_writing"
+	switch(slot)
+		if("Head")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+		if("Neck")
+			holder = get_bodypart(BODY_ZONE_HEAD)
+			if(!istype(holder, /obj/item/bodypart/head))
+				return null
+			text_var = "branded_writing_on_neck"
+		if("Chest")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+		if("Stomach")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_stomach"
+		if("Hind")
+			holder = get_bodypart(BODY_ZONE_CHEST)
+			if(!istype(holder, /obj/item/bodypart/chest))
+				return null
+			text_var = "branded_writing_on_buttocks"
+		if("Left Arm")
+			holder = get_bodypart(BODY_ZONE_L_ARM)
+		if("Right Arm")
+			holder = get_bodypart(BODY_ZONE_R_ARM)
+		if("Left Leg")
+			holder = get_bodypart(BODY_ZONE_L_LEG)
+		if("Right Leg")
+			holder = get_bodypart(BODY_ZONE_R_LEG)
+		if("Tauric Half")
+			holder = get_bodypart(BODY_ZONE_TAUR)
+		if("Breasts")
+			holder = getorganslot(ORGAN_SLOT_BREASTS)
+		if("Dick")
+			holder = getorganslot(ORGAN_SLOT_PENIS)
+		if("Vagina")
+			holder = getorganslot(ORGAN_SLOT_VAGINA)
+		if("Testes")
+			holder = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(QDELETED(holder) || !(text_var in holder.vars))
+		return null
+	return list("holder" = holder, "text_var" = text_var)
+
+/// Writes saved pref brands as old healed brands. Missing parts are skipped and existing brands are never overwritten.
+/mob/living/carbon/human/proc/apply_pref_brands(list/brands)
+	for(var/slot in brands)
+		var/list/slot_data = get_brand_slot_data(slot)
+		if(!slot_data)
+			continue
+		var/obj/item/holder = slot_data["holder"]
+		var/text_var = slot_data["text_var"]
+		if(length(holder.vars[text_var]))
+			continue
+		holder.vars[text_var] = brands[slot]
+	branded = has_any_branding()
+
+/// Recomputes whether any brand or ownership mark exists, for the cheap `branded` examine flag
+/mob/living/carbon/human/proc/has_any_branding()
+	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
+		if(length(bodypart.branded_writing) || bodypart.enslavement_mark)
+			return TRUE
+		if(istype(bodypart, /obj/item/bodypart/chest))
+			var/obj/item/bodypart/chest/chest = bodypart
+			if(length(chest.branded_writing_on_buttocks) || length(chest.branded_writing_on_stomach))
+				return TRUE
+		else if(istype(bodypart, /obj/item/bodypart/head))
+			var/obj/item/bodypart/head/head = bodypart
+			if(length(head.branded_writing_on_neck))
+				return TRUE
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		if(organ.enslavement_mark)
+			return TRUE
+		if(("branded_writing" in organ.vars) && length(organ.vars["branded_writing"]))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/proc/get_active_ownership_brand_info()
 	var/list/info = list("name" = "", "owner" = null)
@@ -155,9 +236,9 @@
 		if(bodypart.enslavement_mark)
 			if(length(bodypart.brand_owner_name))
 				info["name"] = bodypart.brand_owner_name
-				info["owner"] = bodypart.brand_owner
+				info["owner"] = bodypart.brand_owner?.resolve()
 				return info
-			if(!bodypart.brand_owner)
+			if(!bodypart.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info
@@ -165,9 +246,9 @@
 		if(organ.enslavement_mark)
 			if(length(organ.brand_owner_name))
 				info["name"] = organ.brand_owner_name
-				info["owner"] = organ.brand_owner
+				info["owner"] = organ.brand_owner?.resolve()
 				return info
-			if(!organ.brand_owner)
+			if(!organ.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info

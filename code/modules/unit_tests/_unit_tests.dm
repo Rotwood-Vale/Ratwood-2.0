@@ -85,6 +85,7 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "adjustable_clothing.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
 #include "arachnid_cocoon.dm"
@@ -95,6 +96,7 @@
 #include "create_and_destroy.dm"
 #include "credits_capture.dm"
 #include "customizer_availability.dm"
+#include "encyclopedia_pages.dm"
 #include "focus_only_tests.dm"
 #include "harddels.dm"
 #include "mountable_climb_clicks.dm"
@@ -107,6 +109,7 @@
 #include "point_ambience_speed.dm"
 #include "point_ambience_tile_cache.dm"
 #include "prayer_healing.dm"
+#include "preferences_json.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
 #include "scabbard_sprites.dm"

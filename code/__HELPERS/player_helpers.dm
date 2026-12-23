@@ -4,6 +4,7 @@
 	valid_positions += GLOB.noble_positions
 	valid_positions += GLOB.courtier_positions
 	valid_positions += GLOB.church_positions
+	valid_positions += GLOB.dreamer_positions
 	valid_positions += GLOB.inquisition_positions
 	valid_positions += GLOB.garrison_positions
 	valid_positions += GLOB.peasant_positions

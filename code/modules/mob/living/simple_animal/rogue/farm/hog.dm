@@ -20,6 +20,7 @@
 						/obj/item/alch/viscera = 1
 						)
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty = 4,
+						/obj/item/reagent_containers/food/snacks/rogue/ribs_raw = 1,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/pork_belly = 1,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/ham/boar = 2,
 						/obj/item/reagent_containers/food/snacks/fat = 2,
@@ -29,6 +30,7 @@
 						/obj/item/alch/viscera = 2
 						)
 	perfect_butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty = 6,
+						/obj/item/reagent_containers/food/snacks/rogue/ribs_raw = 2,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/pork_belly = 2,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/ham/boar = 2,
 						/obj/item/reagent_containers/food/snacks/fat = 4,
@@ -153,6 +155,7 @@
 						/obj/item/alch/viscera = 1
 						)
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty = 4,
+						/obj/item/reagent_containers/food/snacks/rogue/ribs_raw = 1,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/pork_belly = 1,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/ham/boar = 2,
 						/obj/item/reagent_containers/food/snacks/fat = 2,
@@ -162,6 +165,7 @@
 						/obj/item/alch/viscera = 2
 						)
 	perfect_butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty = 6,
+						/obj/item/reagent_containers/food/snacks/rogue/ribs_raw = 2,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/pork_belly = 2,
 						/obj/item/reagent_containers/food/snacks/rogue/meat/ham/boar = 2,
 						/obj/item/reagent_containers/food/snacks/fat = 4,

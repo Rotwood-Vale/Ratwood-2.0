@@ -22,6 +22,8 @@
 #define TRAIT_ASSASSIN_TARGET "Marked for Death"
 #define TRAIT_GNOLL_HUNTED "Marked by Gnolls"
 #define TRAIT_EMPATH "Empath"
+/// Royal Taster councillor and Seneschal. Tasting anything that holds a poison gives a warning.
+#define TRAIT_DISCERNING_PALATE "Discerning Palate"
 #define TRAIT_EXPLOSIVE_SUPPLY "Explosive Supply"
 #define TRAIT_DRUG_SUPPLY "Drug Supply"
 #define TRAIT_BOMBER_EXPERT "Explosive Specialist"
@@ -205,6 +207,11 @@
 #define TRAIT_CIVILIZEDBARBARIAN "Expert Pugilist"
 #define TRAIT_COMICSANS "Annoying Face"
 #define TRAIT_WATERBREATHING "Water Breathing"
+#define TRAIT_INK_AFFINITY "Paint Affinity"
+#define TRAIT_BLEED_PAINT "Paint Blood"
+#define TRAIT_DREAM_FRAGMENTS "Dream Fragments"
+#define TRAIT_INFUSION "Pylon Infusion"
+#define TRAIT_POSSESSED "Possessed"
 //Undivided
 #define TRAIT_UNDIVIDED "The Ten Undivided"
 
@@ -299,6 +306,7 @@
 #define TRAIT_LEPROSY "Leprosy"
 #define TRAIT_NUDE_SLEEPER "Nude Sleeper"
 #define TRAIT_LOOSE_STRAPS "Loose Straps"
+#define TRAIT_WEAK_HEART "Weak Heart"
 #define TRAIT_SILVER_BLESSED "Silverblessed"
 #define TRAIT_UNLYCKERABLE "Lycker Immunity"
 #define TRAIT_OUTLANDER "Outlander"
@@ -507,6 +515,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_ASSASSIN_TARGET = span_warning("Something in my past has made me a target. I'm always looking over my shoulder."),
 	TRAIT_GNOLL_HUNTED = span_cultsmall("Graggar's champions hunger for me. I hear their cackles anywhere I go."),
 	TRAIT_EMPATH = span_info("I can notice when people are in pain."),
+	TRAIT_DISCERNING_PALATE = span_info("My tongue was trained in service of the Duke's table. I can taste when something has been poisoned."),
 	TRAIT_BREADY = span_info("Defensive stance does not passively fatigue me. I regain energy slowly over time."),
 	TRAIT_ARMOUR_LIKED = span_greentext("I'm wearing something more suited to my style."),
 	TRAIT_ARMOUR_DISLIKED = span_warning("I'm wearing something that burdens me."),
@@ -577,9 +586,15 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_COMICSANS = span_sans("I am cursed with a odd voice."),
 	TRAIT_SQUIRE_REPAIR = span_info("Trained at my Master's side, I can restore any kind of gears with time and polish them until they gleam like new."),
 	TRAIT_WATERBREATHING = span_info("I do not drown in bodies of water."),
+	TRAIT_INK_AFFINITY = span_info("I can thread sacred Abyssorite paint splotches safely, and benefit from them."),
+	TRAIT_BLEED_PAINT = span_info("I bleed sacred Abyssorite paint when I'm injured, as long as I can bleed."),
+	TRAIT_DREAM_FRAGMENTS = span_info("I can receive dream fragments from Abyssor."),
+	TRAIT_INFUSION = span_info("I am sustained by an Abyssorite dream pylon."),
+	TRAIT_POSSESSED = span_warning("I am possessed by an outside spirit."),
 	TRAIT_NUDE_SLEEPER = span_warning("I can't fall asleep unless I'm nude and in bed."),
 	TRAIT_MONSTROUS = span_warning("My body is fundamentally inhumen. Nothing can hide this."),
 	TRAIT_LOOSE_STRAPS = span_warning("My armor's straps are delicate, and may break easily. It's liable to be flung off if it takes too much damage."),
+	TRAIT_WEAK_HEART = span_warning("My heart can't keep pace. Exertion and stress make it falter, and I only truly recover while resting."),
 	TRAIT_ABYSSOR_SWIM = span_info("I get far less tired when swimming than my peers."),
 	TRAIT_LONGSTRIDER = span_info("Each of my steps finds it's footing no matter how treacherous the terrain is."),
 	TRAIT_TRAINED_SMITH = span_info("I've spent long training, and with some more, I will be able to smith legendary items."),
