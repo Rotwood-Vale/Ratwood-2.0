@@ -542,7 +542,7 @@
 //RAISE GREATER DEADITE BASED ON THE CULT GATE VERSION
 /obj/effect/proc_holder/spell/invoked/raise_greater_deadite
 	name = "Raise Greater Deadite"
-	desc = "Drags a fresh corpse back from the grave as a Greater Deadite. Greater deadites are intelligent and capable of using items and weaponry, but suffer all the other drawbacks of being a deadite. They are not guaranteed to be loyal."
+	desc = "Drags a fresh corpse back from the grave as a Greater Deadite. Greater deadites are intelligent and capable of using items and weaponry, but suffer all the other drawbacks of being a deadite. They are guaranteed to be loyal."
 	clothes_req = FALSE
 	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
 	action_icon = 'icons/mob/actions/zizomiracles.dmi'
@@ -599,6 +599,6 @@
 	REMOVE_TRAIT(corpse, TRAIT_CHUNKYFINGERS, "/datum/antagonist/zombie")
 	REMOVE_TRAIT(corpse, TRAIT_ZOMBIE_SPEECH, "/datum/antagonist/zombie")
 	corpse.emote("scream")
-	to_chat(corpse, span_userdanger("I FEEL MORE COMPETENT THAN THE AVERAGE DEADITE."))
+	to_chat(corpse, span_userdanger("I FEEL MORE COMPETENT THAN THE AVERAGE DEADITE. I AM LOYAL TO MY MASTER."))
 	corpse.visible_message(span_danger("[corpse] jerks upright, the dark magic forcing life back into [corpse.p_their()] limbs!"))
 	return TRUE
