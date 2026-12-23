@@ -167,6 +167,10 @@
 	if(!do_after(human_owner, 30, target = human_owner, needhand = TRUE))
 		return
 	if(human_owner.wash_cumflation_stage())
+		var/turf/squeeze_turf = get_turf(human_owner)
+		for(var/drip_number in 1 to rand(4, 5))
+			if(squeeze_turf)
+				add_cum_floor(squeeze_turf)
 		playsound_erp(human_owner, 'sound/misc/mat/saliva (2).ogg', 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		human_owner.cumflation_message(
 			"[human_owner] squeezes some of the fullness from [human_owner.p_their()] body.",
