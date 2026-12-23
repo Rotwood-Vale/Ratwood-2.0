@@ -791,8 +791,13 @@
 /mob/living/proc/stand_up()
 	set name = "Stand up"
 	set hidden = 1
+	var/datum/status_effect/debuff/cumflated/cumflation = has_status_effect(/datum/status_effect/debuff/cumflated)
 	if(stat)
 		return
+	// Overfilled uses both stand-up entry points, so check before the normal stand-up delay.
+	if(cumflation?.stage >= 6)
+		to_chat(src, span_warning("I try to heave myself off the ground, but I'm unable to rise against the weight of my overfilled body!"))
+		return FALSE
 	if(pulledby)
 		to_chat(src, span_warning("I'm grabbed!"))
 		return
@@ -809,12 +814,17 @@
 /mob/living/proc/toggle_rest()
 	set name = "Rest/Stand"
 	set hidden = 1
+	var/datum/status_effect/debuff/cumflated/cumflation = has_status_effect(/datum/status_effect/debuff/cumflated)
 	if(stat)
 		return
 	if(pulledby)
 		to_chat(src, span_warning("I'm grabbed!"))
 		return
 	if(resting)
+		// Keep the alternate Rest/Stand key from bypassing the Overfilled restriction.
+		if(cumflation?.stage >= 6)
+			to_chat(src, span_warning("I try to heave myself off the ground, but I'm unable to rise against the weight of my overfilled body!"))
+			return FALSE
 		if(!IsKnockdown() && !IsStun() && !IsParalyzed())
 			src.visible_message(span_info("[src] begins to stand up."))
 			if(move_after(src, 20, target = src))
@@ -1148,6 +1158,9 @@
 	//Hearthstone port - track creation hook.
 	if(. && isturf(newloc))
 		check_track_creation(newloc)
+		if(ishuman(src))
+			var/mob/living/carbon/human/H = src
+			H.cumflation_movement_message()
 	//Hearthstone end.
 
 

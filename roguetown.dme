@@ -3579,6 +3579,7 @@
 #include "modular\code\datums\sexcon\chastity_helpers.dm"
 #include "modular\code\datums\sexcon\sex_action_overrides.dm"
 #include "modular\code\datums\sexcon\sex_actions\chastityplay\cage_cunnilingus.dm"
+#include "modular\code\datums\sexcon\cumflation.dm"
 #include "modular\code\datums\sexcon\sex_actions\chastityplay\cage_dildo_vagina.dm"
 #include "modular\code\datums\sexcon\sex_actions\chastityplay\cage_grind_pussy_other.dm"
 #include "modular\code\datums\sexcon\sex_actions\chastityplay\cage_grind_slit_other.dm"

@@ -304,6 +304,11 @@
 				if(wash_in)
 					wash_atom(user, CLEAN_STRONG)
 					user.remove_stress(/datum/stressevent/sewertouched)
+					if(ishuman(user) && !istype(src, /turf/open/water/sewer) \
+						&& !istype(src, /turf/open/water/swamp) \
+						&& !istype(src, /turf/open/water/bloody))
+						var/mob/living/carbon/human/human_bather = user
+						human_bather.wash_cumflation_stage()
 				playsound(user, pick(wash), 100, FALSE)
 				L.adjust_fire_stacks(-100)
 				if(temperature < 250 && L.bodytemperature > BODYTEMP_COLD_LEVEL_ONE_MAX + 75)	//washing yourself helps to cool you off.

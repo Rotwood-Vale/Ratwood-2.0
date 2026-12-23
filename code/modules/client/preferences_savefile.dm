@@ -308,6 +308,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	chastenable = S["chastenable"]
 	chastity_hardmode = S["chastity_hardmode"]
 	extreme_erp = S["extreme_erp"]
+	excessive_cum_cumflation = S["excessive_cum_cumflation"]
 	edging = S["edging"]
 	oviposition = S["oviposition"]
 	free_use_default = S["free_use_default"]
@@ -523,6 +524,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["chastenable"] = chastenable
 	S["chastity_hardmode"] = chastity_hardmode
 	S["extreme_erp"] = extreme_erp
+	S["excessive_cum_cumflation"] = excessive_cum_cumflation
 	S["edging"] = edging
 	S["oviposition"] = oviposition
 	S["free_use_default"] = free_use_default
