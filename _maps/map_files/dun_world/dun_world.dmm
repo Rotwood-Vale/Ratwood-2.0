@@ -82377,7 +82377,7 @@
 /obj/structure/table/wood/poor,
 /obj/machinery/light/rogue/torchholder/r,
 /turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/town/bath)
+/area/rogue/under/town/basement)
 "oEZ" = (
 /obj/structure/table/wood{
 	icon_state = "tablewood3"
@@ -85228,7 +85228,7 @@
 	pixel_y = -9
 	},
 /turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/town/grove)
+/area/rogue/outdoors/town)
 "peF" = (
 /obj/structure/stairs/ccwdown{
 	dir = 4
@@ -132653,6 +132653,11 @@
 /obj/effect/decal/cleanable/blood/gibs/body,
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors/shelter)
+"xyK" = (
+/turf/closed/wall/mineral/rogue/stonebrick{
+	desc = "Rows of overlapping bricks form this wall, it seems to have been smoothed to make it harder to climb up"
+	},
+/area/rogue/outdoors/rtfield)
 "xyL" = (
 /obj/structure/chair/bench/church/smallbench{
 	dir = 1
@@ -300744,7 +300749,7 @@ mDy
 oyw
 ibp
 ibp
-cgK
+xyK
 wRh
 asY
 asY
