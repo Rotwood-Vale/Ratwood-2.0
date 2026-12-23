@@ -10,25 +10,25 @@
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/cumflated
 	tick_interval = 10 SECONDS
 	var/stage = 0
-	var/last_cumflation_leak = 0
+	var/last_cumflation_stage_loss = 0
 	var/last_cumflation_intense_message = 0
 
 /datum/status_effect/debuff/cumflated/tick()
 	var/mob/living/carbon/human/human_owner = owner
-	var/turf/leak_turf = get_turf(human_owner)
 	// Overfilled characters cannot remain standing, even if another system stood them up.
 	if(stage >= 6 && (human_owner.mobility_flags & MOBILITY_STAND))
 		force_overfilled_rest()
 	if(stage >= 5 && world.time >= last_cumflation_intense_message + 10 SECONDS)
 		announce_intense_message()
 		last_cumflation_intense_message = world.time
-	// Throat-only intake contributes to fullness but is not an outward leak source.
-	if(!human_owner?.cumflation_volume || !human_owner.cumflation_can_leak || !leak_turf || !isturf(leak_turf))
+	// The normal creampie leak status handles dripping, sounds, and exposure checks.
+	// Cumflation loses one 20-dram stage every 60 seconds while that leak is active.
+	var/datum/status_effect/creampie_leak/drip = human_owner.has_status_effect(/datum/status_effect/creampie_leak/long) || human_owner.has_status_effect(/datum/status_effect/creampie_leak)
+	if(!drip || !human_owner?.cumflation_volume || !human_owner.sexcon?.bottom_exposed)
 		return
-	if(world.time >= last_cumflation_leak + 12 SECONDS)
-		add_cum_floor(leak_turf)
-		human_owner.remove_cumflation(1)
-		last_cumflation_leak = world.time
+	if(world.time >= last_cumflation_stage_loss + 60 SECONDS)
+		human_owner.remove_cumflation(CUMFLATION_STAGE_VOLUME)
+		last_cumflation_stage_loss = world.time
 
 /mob/living/carbon/human/proc/get_cumflation_stage()
 	// Keep the sixth stage at the requested 120-dram threshold; 121-160 remains Overfilled.
@@ -149,7 +149,6 @@
 
 /mob/living/carbon/human
 	var/cumflation_volume = 0
-	var/cumflation_can_leak = FALSE
 	var/last_cumflation_movement_message = 0
 	var/last_cumflation_movement_stage = 0
 	var/cumflation_movement_message_index = 0
@@ -177,13 +176,11 @@
 		if(message)
 			to_chat(viewer, span_smallred(message))
 
-/mob/living/carbon/human/proc/add_cumflation(amount, mob/living/carbon/human/source = null, announce_load_message = TRUE, can_leak = TRUE)
+/mob/living/carbon/human/proc/add_cumflation(amount, mob/living/carbon/human/source = null, announce_load_message = TRUE)
 	var/datum/status_effect/debuff/cumflated/effect
 	if(amount <= 0 || !cumflation_enabled() || (source && !source.cumflation_enabled()))
 		return
 	cumflation_volume = min(cumflation_volume + amount, CUMFLATION_MAX_VOLUME)
-	if(can_leak)
-		cumflation_can_leak = TRUE
 	update_cumflation_status()
 	effect = has_status_effect(/datum/status_effect/debuff/cumflated)
 	if(announce_load_message)
@@ -192,7 +189,6 @@
 /mob/living/carbon/human/proc/update_cumflation_status()
 	if(!cumflation_enabled())
 		cumflation_volume = 0
-		cumflation_can_leak = FALSE
 		remove_status_effect(/datum/status_effect/debuff/cumflated)
 		return
 	if(!cumflation_volume)
@@ -210,8 +206,6 @@
 		return
 	previous_stage = get_cumflation_stage()
 	cumflation_volume = max(cumflation_volume - amount, 0)
-	if(!cumflation_volume)
-		cumflation_can_leak = FALSE
 	update_cumflation_status()
 	if(!cumflation_volume && previous_stage >= 5)
 		to_chat(src, span_love("The pressure in my belly has finally subsided."))
@@ -236,13 +230,6 @@
 	var/message
 	var/self_message
 	var/list/stuffed_liquid_sounds = list("Slish", "Slosh")
-	var/turf/leak_turf
-	if(cumflation_volume && cumflation_can_leak && prob(15))
-		leak_turf = get_turf(src)
-		if(leak_turf)
-			add_cum_floor(leak_turf)
-		remove_cumflation(1)
-	stage = get_cumflation_stage()
 	if(stage >= 4 && world.time >= last_cumflation_liquid_sound + 10 SECONDS && prob(30))
 		cumflation_message("<i>*[pick(stuffed_liquid_sounds)]*</i>")
 		last_cumflation_liquid_sound = world.time

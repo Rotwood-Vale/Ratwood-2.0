@@ -519,7 +519,7 @@
 		return
 	// Internal ejaculation is the authoritative cumflation trigger.
 	if(istype(effective_target) && consume_charge && ((orifice & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH)) || (oral && !(orifice & SEX_PART_TAIL_MAW))))
-		effective_target.add_cumflation(get_cumflation_volume(), user, announce_load_message = TRUE, can_leak = !oral)
+		effective_target.add_cumflation(get_cumflation_volume(), user, announce_load_message = TRUE)
 	log_combat(user, effective_target, "Came inside the target")
 	werewolf_sex_infect_attempt(user, effective_target)
 	deadite_sex_infect_attempt(user, effective_target)
