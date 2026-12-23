@@ -519,7 +519,7 @@
 		return
 	// Internal ejaculation is the authoritative cumflation trigger.
 	if(istype(effective_target) && consume_charge && ((orifice & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH)) || (oral && !(orifice & SEX_PART_TAIL_MAW))))
-		effective_target.add_cumflation(get_cumflation_volume(), user, announce_load_message = TRUE)
+		effective_target.add_cumflation(get_cumflation_volume(), user, announce_load_message = TRUE, can_leak = !oral, leak_orifice = orifice, digestive = oral)
 	log_combat(user, effective_target, "Came inside the target")
 	werewolf_sex_infect_attempt(user, effective_target)
 	deadite_sex_infect_attempt(user, effective_target)
@@ -725,9 +725,8 @@
 	add_cum_floor(cur_loc)
 	playsound_erp(owner, pick('sound/misc/bleed (1).ogg', 'sound/misc/bleed (2).ogg', 'sound/misc/bleed (3).ogg'), 20, TRUE, -2)
 	var/obj/item/reagent_containers/glass/cum_chalice = locate() in cur_loc
-	if(!cum_chalice?.spillable) // leak contents underneath the first found open container
-		return
-	cum_chalice.reagents.add_reagent(contents_to_drip,1)
+	if(cum_chalice?.spillable)
+		cum_chalice.reagents.add_reagent(contents_to_drip,1)
 
 /datum/sex_controller/proc/ejaculate(climax_part = SEX_PART_NULL)
 	var/from_tailmaw = get_manticore_tail(user) && ((climax_part & SEX_PART_TAIL_MAW) || (!user.getorganslot(ORGAN_SLOT_TESTICLES) && !user.getorganslot(ORGAN_SLOT_VAGINA)))
