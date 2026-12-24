@@ -27,13 +27,14 @@
 	tick_interval = 12 SECONDS
 	duration = -1
 	var/digestive = FALSE
+	suppress_leak_message = TRUE
 
 /datum/status_effect/creampie_leak/cumflation/tick()
 	var/mob/living/carbon/human/human_owner = owner
 	var/datum/status_effect/debuff/cumflated/cumflation = human_owner?.has_status_effect(/datum/status_effect/debuff/cumflated)
 	var/turf/leak_turf = get_turf(human_owner)
 	var/cumflation_exposed = human_owner?.sexcon?.bottom_exposed || get_location_accessible(human_owner, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE)
-	if(!cumflation || !human_owner?.cumflation_volume)
+	if(!human_owner?.cumflation_enabled() || !cumflation || !human_owner?.cumflation_volume)
 		human_owner?.remove_status_effect(src)
 		return
 	if(digestive)
@@ -226,6 +227,7 @@
 	if(!cumflation_enabled())
 		cumflation_volume = 0
 		cumflation_can_leak = FALSE
+		remove_status_effect(/datum/status_effect/creampie_leak/cumflation)
 		remove_status_effect(/datum/status_effect/debuff/cumflated)
 		return
 	if(!cumflation_volume)

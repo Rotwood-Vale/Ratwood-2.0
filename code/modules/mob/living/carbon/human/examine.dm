@@ -1092,6 +1092,8 @@
 		if(observer_privilege || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 			creampie = has_status_effect(/datum/status_effect/facial/internal)
 			drip = has_status_effect(/datum/status_effect/creampie_leak/cumflation)
+			if(istype(drip, /datum/status_effect/creampie_leak/cumflation) && user?.client && !user.client.prefs?.excessive_cum_cumflation)
+				drip = null
 			if(!drip)
 				drip = has_status_effect(/datum/status_effect/creampie_leak/long)
 			if(!drip)
