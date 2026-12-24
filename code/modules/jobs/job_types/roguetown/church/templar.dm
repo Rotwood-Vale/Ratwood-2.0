@@ -186,7 +186,7 @@
 			weapons += "Kargrund Maul"
 			weapons -= "Mace"//Kargrund Maul takes priority.
 		if(/datum/patron/divine/dendor)
-			weapons += list("Summer Scythe", "Mad Vine")
+			weapons += list("Summer Scythe", "Beast Path - \"Mad Vine\" (+1 STR,+1 CON,-1 INT,-1 SPD)")
 			weapons -= "Spear"//Scythe takes priority.
 		if(/datum/patron/divine/xylix)
 			weapons += "Cackle Lash"
@@ -312,7 +312,7 @@
 			H.adjust_skillrank(/datum/skill/combat/unarmed, 1, TRUE)
 			ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 			H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/plate/silver, SLOT_ARMOR, TRUE)
-		if("Mad Vine")
+		if("Beast Path - \"Mad Vine\" (+1 STR,+1 CON,-1 INT,-1 SPD)")
 			if(H.gloves)
 				H.dropItemToGround(H.gloves, TRUE)
 			H.equip_to_slot_or_del(new /obj/item/clothing/gloves/roguetown/knuckles/dendor(H), SLOT_GLOVES, TRUE)
