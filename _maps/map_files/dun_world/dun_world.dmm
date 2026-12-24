@@ -26831,11 +26831,6 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains)
-"eOv" = (
-/obj/machinery/light/rogue/torchholder/c,
-/obj/structure/ladder,
-/turf/open/floor/rogue/cobble,
-/area/rogue/outdoors/town/roofs/keep)
 "eOx" = (
 /obj/structure/chair/wood/rogue,
 /turf/open/floor/rogue/herringbone,
@@ -38748,9 +38743,6 @@
 /obj/effect/spawner/lootdrop/general_loot_low/x3,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/goblindungeon)
-"gTk" = (
-/turf/closed/wall/mineral/rogue/stone/window,
-/area/rogue/outdoors/town/roofs/keep)
 "gTm" = (
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/woods/southwest)
@@ -82441,6 +82433,15 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement/keep)
+"oxX" = (
+/obj/structure/mineral_door/wood/donjon{
+	dir = 1;
+	locked = 1;
+	lockid = "garrison";
+	name = "Secure section"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/garrison)
 "oyc" = (
 /obj/structure/roguewindow/stained/yellow,
 /turf/open/floor/rogue/grass,
@@ -591187,9 +591188,9 @@ bwb
 vmi
 vmi
 vmi
-whI
-gTk
-whI
+jWw
+gnr
+jWw
 kcT
 kWZ
 wkI
@@ -591638,11 +591639,11 @@ bwb
 bwb
 vmi
 vmi
-whI
-whI
-fkm
-whI
-whI
+jWw
+jWw
+iWa
+jWw
+jWw
 hXB
 lMc
 lMc
@@ -592090,11 +592091,11 @@ bzD
 ueQ
 vmi
 vmi
-whI
-fkm
-fkm
-fkm
-sGb
+jWw
+iWa
+iWa
+iWa
+oxX
 lMc
 lMc
 lMc
@@ -592542,11 +592543,11 @@ lkR
 bwb
 whI
 whI
-whI
-whI
-eOv
-whI
-whI
+jWw
+jWw
+wux
+jWw
+jWw
 cRm
 cRm
 cRm
@@ -592995,9 +592996,9 @@ bwb
 aBB
 aBB
 aBB
-whI
-gTk
-whI
+jWw
+gnr
+jWw
 vmi
 vmi
 vmi
