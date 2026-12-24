@@ -674,6 +674,7 @@
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg' // see: druid.dm
 			head = /obj/item/clothing/head/roguetown/dendormask
 			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/dendor
+			H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank(/datum/skill/labor/farming, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/hunting, SKILL_LEVEL_NOVICE, TRUE)
 			ADD_TRAIT(H, TRAIT_EXPERT_HUNTER, TRAIT_GENERIC)
@@ -725,6 +726,13 @@
 	if(istype(H.patron, /datum/patron/inhumen/matthios))
 		H.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/wingsoffreedom) // WE DO NOT WANT ADVENTURERS TURNING INTO DRAGONS DO WE?
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
+	// Painters get healing brush
+	var/datum/patron/divine/abyssor/abyssor = H.patron
+	if(istype(abyssor))
+		for(var/spell_type in abyssor.paint_miracles - abyssor.miracles)
+			if(H.mind?.has_spell(spell_type))
+				backr = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
+				break
 	if(H.mind)
 		var/weapons = list("Path of the Preacher", "Path of the Shepard")
 		var/weapon_choice = input(H, "Choose your path.", "CHOOSE YOUR DISCIPLINE.") as anything in weapons

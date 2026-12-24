@@ -39,6 +39,117 @@
 /obj/structure/fluff/pillow/black
 	color = CLOTHING_BLACK
 
+/// Small decorative odds and ends that can be pushed around.
+/obj/structure/fluff/clutter
+	name = "clutter"
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "clutter_books"
+	anchored = FALSE
+
+/obj/structure/fluff/clutter/books
+	name = "stack of books and inkpot"
+	desc = "A few stacks of books with a pot of ink and a quill waiting for inspiration."
+	icon_state = "clutter_books"
+
+/obj/structure/fluff/clutter/teapot
+	name = "teapot and cups"
+	desc = "A teapot and accompanying cups on a mat."
+	icon_state = "clutter_teapot"
+
+/obj/structure/fluff/clutter/sewing
+	name = "sewing kit"
+	desc = "A handful of fiber and cloth."
+	icon_state = "clutter_sewing"
+
+/obj/structure/fluff/clutter/tablecloth
+	name = "moon tablecloth"
+	desc = "A decorative tablecloth depicting the moon."
+	icon_state = "tablecloth_moon"
+
+/obj/structure/fluff/clutter/tablecloth/sun
+	name = "sun tablecloth"
+	desc = "A decorative tablecloth depicting the sun."
+	icon_state = "tablecloth_sun"
+
+/obj/structure/fluff/clutter/shrub
+	name = "potted shrub"
+	desc = "A stone pot with a red autumnal shrub therein."
+	icon_state = "pottedshrub_red"
+	density = TRUE
+
+/obj/structure/fluff/clutter/shrub/tundra
+	desc = "A stone pot with a cold tundra shrub therein."
+	icon_state = "pottedshrub_tundra"
+
+/obj/structure/fluff/clutter/woodbucket_rosa
+	name = "wooden rosa tub"
+	desc = "A wooden pot with a flourishing display of rosa inside."
+	icon = 'icons/roguetown/misc/domotan/plantpots.dmi'
+	icon_state = "woodbucket_rosa"
+	density = TRUE
+
+/obj/structure/fluff/clutter/woodbucket_rosa/blue
+	name = "wooden azurosa tub"
+	desc = "A wooden pot with a flourishing display of azurosa inside, a costly sign of wealth."
+	icon_state = "woodbucket_bluerosa"
+
+/// Festive decorations that hang overhead, drawn above anyone walking beneath them.
+/obj/structure/fluff/celebration
+	name = "flowered twine decorum"
+	desc = "Twine tightly bound with woven flowers and lace of vine and garland. Festive!"
+	icon = 'icons/roguetown/misc/domotan/festival.dmi'
+	icon_state = "garland_flower"
+	layer = ABOVE_MOB_LAYER
+	plane = GAME_PLANE_UPPER
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/celebration/canopy
+	name = "verdant garland arch"
+	desc = "Verdant green, winding tightly in joyous bounds round a pillar of timber. Wreaths of sacred glee!"
+	icon_state = "canopy_garland_l"
+
+/obj/structure/fluff/celebration/canopy/right
+	icon_state = "canopy_garland_r"
+
+/obj/structure/fluff/celebration/canopy/flowers
+	name = "verdant flowered arch"
+	icon_state = "canopy_flowers_l"
+
+/obj/structure/fluff/celebration/canopy/flowers/right
+	icon_state = "canopy_flowers_r"
+
+/// Decorative rugs and mats that lie flat on the floor.
+/obj/structure/fluff/floor_mat
+	name = "round fiber mat"
+	desc = "A rustic mat woven from fiber."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "fibermat_round"
+	plane = FLOOR_PLANE
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/floor_mat/square
+	name = "square fiber mat"
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "fibermat"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/moon
+	name = "moon rug"
+	desc = "A decorative rug depicting the phases of the moon."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "moonrug"
+	pixel_x = -16
+	pixel_y = -16
+
+/obj/structure/fluff/floor_mat/sun
+	name = "sun rug"
+	desc = "A decorative rug depicting the sun."
+	icon = 'icons/roguetown/misc/64x64.dmi'
+	icon_state = "sunrug"
+	pixel_x = -16
+	pixel_y = -16
+
 /obj/structure/fluff/drake_statue //Ash drake status spawn on either side of the necropolis gate in lavaland.
 	name = "drake statue"
 	desc = "Possibly the only time you'll ever see its likeness up close and live to tell the tale."
@@ -375,6 +486,17 @@
 
 /obj/structure/bars/chainlink
 	icon_state = "chainlink"
+
+/obj/structure/bars/wood
+	name = "wooden barrier"
+	desc = "A decorative wooden barrier made to keep things in or out."
+	icon_state = "wooden_barrier"
+	max_integrity = 300
+	damage_deflection = 0
+	integrity_failure = 0 // No broken sprite, so it is simply destroyed.
+	resistance_flags = FLAMMABLE
+	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
+	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 
 /obj/structure/bars/steel
 	name = "steel bars"
@@ -1003,6 +1125,55 @@
 /obj/structure/fluff/statue/gargoyle/moss/candles
 	icon_state = "mgargoyle_candles"
 
+/obj/structure/fluff/statue/topiary
+	name = "saiga topiary"
+	desc = "A shrub carefully trimmed into the shape of a saiga."
+	icon = 'icons/roguetown/misc/domotan/topiary.dmi'
+	icon_state = "topiary_saiga"
+	blade_dulling = DULLING_BASHCHOP
+	max_integrity = 100
+	resistance_flags = FLAMMABLE
+
+/obj/structure/fluff/statue/topiary/sphere
+	name = "sphere topiary"
+	desc = "A shrub carefully trimmed into a neat sphere."
+	icon_state = "topiary_sphere"
+
+/obj/structure/fluff/statue/topiary/spiral
+	name = "spiral topiary"
+	desc = "A shrub carefully trimmed into a winding spiral."
+	icon_state = "topiary_spiral"
+
+/obj/structure/fluff/statue/topiary/stack
+	name = "stacked topiary"
+	desc = "A shrub carefully trimmed into a stack of rounded tiers."
+	icon_state = "topiary_stack"
+
+/obj/structure/fluff/statue/topiary/spear
+	name = "spear topiary"
+	desc = "A shrub carefully trimmed into a tall, pointed spear."
+	icon_state = "topiary_spear"
+
+/obj/structure/fluff/statue/topiary/man
+	name = "man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man."
+	icon_state = "topiary_man"
+
+/obj/structure/fluff/statue/topiary/man/flowers
+	name = "flowered man topiary"
+	desc = "A shrub carefully trimmed into the shape of a man, dotted with flowers."
+	icon_state = "topiary_man_flowers"
+
+/obj/structure/fluff/statue/topiary/bunny
+	name = "bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny."
+	icon_state = "topiary_bunny"
+
+/obj/structure/fluff/statue/topiary/bunny/flowers
+	name = "flowered bunny topiary"
+	desc = "A shrub carefully trimmed into the shape of a bunny, dotted with flowers."
+	icon_state = "topiary_bunny_flowers"
+
 /obj/structure/fluff/statue/knight
 	name = "templar statue"
 	desc = "This man stands staunch amongst the sands of time, a testament to his unending faith towards his divine masters. He will stand even when we are all dust."
@@ -1237,64 +1408,18 @@
 	icon_state = "evilidol"
 	icon = 'icons/roguetown/misc/structure.dmi'
 	damage_deflection = INFINITY//We don't want this smashed normally. Prevents items from doing it damage, by mistake, too.
-// What items the idol will accept
+// What the idol will accept: mammons, and nothing else
 	var/treasuretypes = list(
-		/obj/item/roguecoin,
-		/obj/item/roguegem,
-		/obj/item/clothing/ring,
-		/obj/item/ingot/gold,
-		/obj/item/ingot/silver,
-		/obj/item/ingot/blacksteel,
-		/obj/item/clothing/neck/roguetown/psicross,
-		/obj/item/reagent_containers/glass/cup,
-		/obj/item/candle/gold,
-		/obj/item/candle/silver,
-		/obj/item/candle/candlestick/silver,
-		/obj/item/candle/candlestick/gold,
-		/obj/item/kitchen/fork/silver,
-		/obj/item/kitchen/fork/gold,
-		/obj/item/kitchen/spoon/silver,
-		/obj/item/kitchen/spoon/gold,
-		/obj/item/roguestatue,
-		/obj/item/riddleofsteel,
-		/obj/item/listenstone,
-		/obj/item/clothing/neck/roguetown/shalal,
-		/obj/item/clothing/neck/roguetown/horus,
-		/obj/item/rogue/painting,
-		/obj/item/clothing/head/roguetown/crown/serpcrown,
-		/obj/item/clothing/head/roguetown/vampire,
-		/obj/item/scomstone,
-		/obj/item/reagent_containers/lux,
-		/obj/item/cooking/platter/silver,
-		/obj/item/cooking/platter/gold,
-		/obj/item/reagent_containers/glass/bowl/silver,
-		/obj/item/reagent_containers/glass/bowl/gold,
-		/obj/item/kitchen/spoon/gold,
-		/obj/item/kitchen/spoon/silver,
-		/obj/item/candle/candlestick/gold,
-		/obj/item/candle/candlestick/silver,
-		/obj/item/rogueweapon/sword/long/judgement, // various unique weapons around from a few roles follows. Don't lose your fancy toys....
-		/obj/item/rogueweapon/sword/long/oathkeeper,
-		/obj/item/rogueweapon/woodstaff/implement/grand/magos, //bit dumb for a bandit mage to toss this toy away but whatever
-		/obj/item/clothing/head/roguetown/circlet,
-		/obj/item/carvedgem,  //Some of these aren't particularly worth much, but it'd be REALLY unintuitive for "valuables" to not actually be offerings
-		/obj/item/rogueweapon/huntingknife/stoneknife/kukri,
-		/obj/item/rogueweapon/huntingknife/stoneknife/opalknife,
-		/obj/item/rogueweapon/mace/cudgel/shellrungu,
-		/obj/item/clothing/mask/rogue/facemask/carved,
-		/obj/item/clothing/neck/roguetown/carved,
-		/obj/item/kitchen/fork/carved,
-		/obj/item/kitchen/spoon/carved,
-		/obj/item/clothing/wrists/roguetown/gem,
-		/obj/item/reagent_containers/glass/bowl/carved,
-		/obj/item/reagent_containers/glass/bucket/pot/carved,
-		/obj/item/clothing/mask/rogue/facemask/carved,
-		/obj/item/cooking/platter/carved,
-		/obj/item/detroyt_toll
+		/obj/item/roguecoin/copper,
+		/obj/item/roguecoin/silver,
+		/obj/item/roguecoin/gold
 	)
 
 /obj/structure/fluff/statue/evil/attackby(obj/item/W, mob/user, params)
 	if(!HAS_TRAIT(user, TRAIT_COMMIE))
+		return
+	if(!user.mind?.has_antag_datum(/datum/antagonist/bandit)) // Matthios's other faithful share the trait; the hoard is the band's alone
+		to_chat(user, span_warning("The idol does not stir. It takes offerings only from the Freefolk."))
 		return
 	var/donatedamnt = W.get_real_price()
 	if(user.mind)
@@ -1311,21 +1436,73 @@
 					proceed_with_offer = TRUE
 					break
 			if(proceed_with_offer)
+				if(SSticker.current_state >= GAME_STATE_FINISHED) // The hoard is paid out and reported; keep it as it was
+					to_chat(user, span_warning("The idol is still. Matthios has already counted his due."))
+					return
 				playsound(loc,'sound/items/carvty.ogg', 50, TRUE)
-				qdel(W)
-				for(var/mob/player in GLOB.player_list)
-					if(player.mind)
-						if(player.mind.has_antag_datum(/datum/antagonist/bandit))
-							var/datum/antagonist/bandit/bandit_players = player.mind.has_antag_datum(/datum/antagonist/bandit)
-							record_round_statistic(STATS_SHRINE_VALUE, W.get_real_price())
-							bandit_players.favor += donatedamnt
-							bandit_players.totaldonated += donatedamnt
-							to_chat(player, ("<font color='yellow'>[user.name] donates [donatedamnt] to the shrine! You now have [bandit_players.favor] favor.</font>"))
+				send_to_hoard(W, user)
+				record_round_statistic(STATS_SHRINE_VALUE, donatedamnt)
+				SSmapping.retainer.add_bandit_offering(user, donatedamnt)
+				return TRUE // The coins live on in the hoard; don't also hit the idol with them
 
 			else
-				to_chat(user, span_warning("This item isn't a good offering."))
+				to_chat(user, span_warning("Matthios wants coin, not trinkets. Sell it and bring him mammons."))
 				return
 	..()
+
+/**
+ * Takes an accepted coin offering from user's hand into the Bandit Hoard. It first tops up the hoard's stacks of the same metal;
+ * whatever is left lands as a new anchored stack on a random floor, preferring floors with no coins yet.
+ * If there is no hoard mapped, the coins still count, they just don't go anywhere.
+ */
+/obj/structure/fluff/statue/evil/proc/send_to_hoard(obj/item/roguecoin/offering, mob/user)
+	to_chat(user, span_notice("The idol swallows [offering]."))
+	var/area/hoard = GLOB.areas_by_type[/area/rogue/indoors/banditcamp/hoard]
+	var/list/floors = list()
+	var/list/bare_floors = list() // floors with no hoard coins on them yet
+	var/list/same_metal = list() // hoard stacks the offering can top up
+	if(hoard)
+		for(var/turf/open/floor/floor in hoard)
+			floors += floor
+			var/bare = TRUE
+			for(var/obj/item/roguecoin/stack in floor)
+				if(!stack.hoarded)
+					continue
+				bare = FALSE
+				if(stack.base_type == offering.base_type)
+					same_metal += stack
+			if(bare)
+				bare_floors += floor
+	if(!length(floors))
+		qdel(offering)
+		return
+
+	var/list/landed_on = list()
+	for(var/obj/item/roguecoin/stack as anything in same_metal)
+		if(stack.hoard_top_up(offering))
+			landed_on |= stack.loc
+		if(offering.quantity <= 0)
+			break
+
+	if(offering.quantity <= 0)
+		qdel(offering)
+	else
+		var/turf/destination = pick(length(bare_floors) ? bare_floors : floors)
+		offering.hoarded = TRUE // before the move, so it can't merge with anything on landing
+		if(user.transferItemToLoc(offering, destination))
+			offering.anchored = TRUE
+			offering.pixel_x = rand(-8, 8)
+			offering.pixel_y = rand(-8, 8)
+			landed_on |= destination
+		else
+			qdel(offering)
+
+	var/list/witnesses = list()
+	for(var/turf/landing as anything in landed_on)
+		for(var/mob/hearer in hearers(7, landing))
+			witnesses |= hearer
+	for(var/mob/hearer as anything in witnesses)
+		to_chat(hearer, span_notice("Coins rain from a glint of gold onto the hoard."))
 
 /obj/structure/fluff/psycross
 	name = "pantheon cross"
@@ -1726,6 +1903,18 @@
 	name = "lit noc statue"
 	desc = "In the cold light of the statue's staff you can see a brief glimpse into the truth of this world, the mad and uncontrolled change of the last thousand years, of how little hope remains. And as you look away, you forget."
 	icon_state = "noc_guard"
+
+/obj/structure/fluff/statue/noc/reclining
+	name = "reclining noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/tallandwide.dmi'
+	icon_state = "noc_reclining"
+
+/obj/structure/fluff/statue/noc/standing
+	name = "standing noc statue"
+	desc = "Noc, the Moon Prince, reigns over magic. Scholars bow to their command of the weave."
+	icon = 'icons/roguetown/misc/statues/statue_noc_standing.dmi'
+	icon_state = "noc_standing"
 
 /obj/structure/fluff/statue/eora
 	name = "eora statue"

@@ -8,6 +8,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/client/parent
 	//doohickeys for savefiles
 	var/path
+	var/tmp/datum/json_savefile/cached_savefile
 	var/default_slot = 1				//Holder so it doesn't default to slot 1, rather the last one used
 	var/max_save_slots = 60
 
@@ -499,6 +500,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Assoc list of culinary preferences, where the key is the type of the culinary preference, and value is food/drink typepath
 	var/list/culinary_preferences = list()
 
+	/// Assoc list of brand slot label to html-encoded brand text, applied as healed brands on spawn
+	var/list/pref_brands = list()
+
 	var/datum/advclass/preview_subclass
 
 	var/preview_erect_state = ERECT_STATE_NONE//toggle pintle floppy, half-chubbed, or full mast on preview dummy.
@@ -522,7 +526,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	UI_style = GLOB.available_ui_styles[1]
 	if(istype(C))
 		if(!IsGuestKey(C.key))
-			load_path(C.ckey)
+			try_savefile_type_migration(C.ckey)
 			unlock_content = C.IsByondMember()
 			if(unlock_content)
 				max_save_slots = 100
@@ -1506,6 +1510,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	else if(href_list["preference"] == "culinary")
 		show_culinary_ui(user)
 		return
+	else if(href_list["preference"] == "branding")
+		show_branding_ui(user)
+		return
 	else if(href_list["preference"] == "markings")
 		ShowMarkings(user)
 		return
@@ -1627,6 +1634,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			handle_culinary_topic(user, href_list)
 			show_culinary_ui(user)
 			return
+		if("change_branding")
+			handle_branding_topic(user, href_list)
+			show_branding_ui(user)
+			return
 		if("random")
 			switch(href_list["preference"])
 				if("name")
@@ -1712,8 +1723,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						to_chat(user, "<b>I don't have a Class set to High!</b>")
 					if(length(highest_pref.job_subclasses))
 						for(var/adv in highest_pref.job_subclasses)
-							var/datum/advclass/advpath = adv
-							var/datum/advclass/advref = SSrole_class_handler.get_advclass_by_name(initial(advpath.name))
+							var/datum/advclass/advref = SSrole_class_handler.classes_by_type[adv]
 							choices[advref.name] = advref
 					if(length(choices))
 						var/new_choice = input(user, "Choose an outfit preview:", "Outfit Preview")  as anything in choices|null
@@ -2780,12 +2790,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					COOLDOWN_START(src, slot_choice_cooldown, SAVEFILE_COOLDOWN_TIME)
 					var/list/choices = list()
 					if(path)
-						var/savefile/S = new /savefile(path)
-						if(S)
+						var/datum/json_savefile/savefile = get_savefile()
+						if(!savefile.broken)
 							for(var/i=1, i<=max_save_slots, i++)
-								var/name
-								S.cd = "/character[i]"
-								S["real_name"] >> name
+								var/name = savefile.get_character_name(i)
 								if(!name)
 									name = "Slot[i]"
 								choices[name] = i
@@ -3127,6 +3135,11 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	if(culinary_preferences)
 		apply_culinary_preferences(character)
+
+	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs),
+	// nor on pooled dummies (get_flat_human_icon passes character_setup FALSE, and fill-empty would carry brands to the next user)
+	if(!character_setup && !skip_normal_prefs && !istype(character, /mob/living/carbon/human/dummy))
+		apply_pref_brands(character)
 
 /datum/preferences/proc/get_default_name(name_id)
 	switch(name_id)
