@@ -328,7 +328,7 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE) // I think expert level is enough for them,since they already got a bunch of T2 miracles
 			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_EXPERT, TRUE)
 			ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
-			//Compensation for skin armor,without No pain stun,and not allowed to use other weapons
+			ADD_TRAIT(H, TRAIT_NOPAINSTUN, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_BLOOD_RESISTANCE, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_STRONGBITE, TRAIT_GENERIC)
