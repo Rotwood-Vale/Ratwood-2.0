@@ -90,7 +90,7 @@
 	tutorial = "You were once an individual of some note. A Noble, an envoy, a suitor. Now, either for politics, metrics or just to save your - or your beloved's, skin, you're nothing but the Grand Duke's armpiece. Smile for the people, wave for the crowds, scheme from the shadows."
 	outfit = /datum/outfit/job/roguetown/lady/trophy
 	category_tags = list(CTAG_CONSORT)
-	traits_applied = list(TRAIT_MEDICINE_EXPERT, TRAIT_ALCHEMY_EXPERT, TRAIT_CICERONE, TRAIT_SEEPRICES, TRAIT_KEENEARS, TRAIT_NOBLE, TRAIT_BEAUTIFUL, TRAIT_EMPATH, TRAIT_ROYALSERVANT)
+	traits_applied = list(TRAIT_MEDICINE_EXPERT, TRAIT_ALCHEMY_EXPERT, TRAIT_CICERONE, TRAIT_DISCERNING_PALATE, TRAIT_SEEPRICES, TRAIT_KEENEARS, TRAIT_NOBLE, TRAIT_BEAUTIFUL, TRAIT_ROYALSERVANT)
 	subclass_stats = list( // 10 stats total, 7 without the carrot. based on consort's current stat block.
 		STATKEY_INT = 2,
 		STATKEY_PER = 2,
@@ -255,7 +255,7 @@
 	tutorial = "Before the crown, you were the bathhouse's favorite. The one who knew every debt, every dealer and every back door in the city. The Duke came to you for a favor and left with a spouse. The court whispers that you married above your station. The underworld knows better, and it still comes to you when it needs something done."
 	outfit = /datum/outfit/job/roguetown/lady/gutterdarling
 	category_tags = list(CTAG_CONSORT)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_LIGHT_STEP, TRAIT_KEENEARS, TRAIT_NUTCRACKER, TRAIT_GOODLOVER, TRAIT_HOMESTEAD_EXPERT, TRAIT_BATHHOUSE_DANCER)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_LIGHT_STEP, TRAIT_KEENEARS, TRAIT_NUTCRACKER, TRAIT_GOODLOVER, TRAIT_EMPATH, TRAIT_HOMESTEAD_EXPERT, TRAIT_BATHHOUSE_DANCER)
 	subclass_languages = list(/datum/language/thievescant)
 	subclass_stats = list(
 		STATKEY_SPD = 3,
