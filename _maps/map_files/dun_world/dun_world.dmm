@@ -4153,6 +4153,7 @@
 /obj/machinery/light/rogue/campfire/fireplace/blue{
 	pixel_x = 32
 	},
+/obj/effect/landmark/start/wapprentice,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/magician/rockhill)
 "aMv" = (
@@ -51420,6 +51421,7 @@
 /obj/machinery/light/rogue/campfire/fireplace/blue{
 	pixel_y = 32
 	},
+/obj/effect/landmark/start/wapprentice,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/magician/rockhill)
 "jen" = (
@@ -89047,6 +89049,7 @@
 	pixel_x = -18;
 	pixel_y = -16
 	},
+/obj/effect/landmark/start/magician,
 /turf/open/floor/rogue/tile/masonic/moondark,
 /area/rogue/indoors/town/magician/rockhill)
 "pGc" = (
@@ -93925,6 +93928,7 @@
 /obj/machinery/light/rogue/campfire/fireplace/blue{
 	pixel_x = -32
 	},
+/obj/effect/landmark/start/wapprentice,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/magician/rockhill)
 "qxJ" = (
