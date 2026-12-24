@@ -11,6 +11,8 @@
 		playsound(src, pick(attacked_sound), 100, FALSE)
 	if(turf_integrity <= 0)
 		return
+	if(breaks_open && has_breach_blocker())
+		return 0
 	damage_amount = damage_amount
 	. = damage_amount
 	turf_integrity = max(turf_integrity - damage_amount, 0)

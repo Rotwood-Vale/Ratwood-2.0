@@ -29,7 +29,7 @@
 		log_admin("Build Mode: [key_name(c)] deleted [object] at [AREACOORD(object)]")
 		if(isturf(object))
 			var/turf/T = object
-			T.ScrapeAway(flags = CHANGETURF_INHERIT_AIR)
+			T.ScrapeAway(flags = CHANGETURF_INHERIT_AIR | CHANGETURF_FORCE_BREACH)
 		else if(isobj(object))
 			qdel(object)
 		return
