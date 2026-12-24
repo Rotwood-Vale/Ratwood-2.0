@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from 'tgui/backend';
+import { useAtomValue } from 'jotai';
 import {
   Button,
   LabeledList,
@@ -11,7 +11,7 @@ import { toFixed } from 'tgui-core/math';
 import { capitalize } from 'tgui-core/string';
 
 import { updateSettings } from './actions';
-import { selectSettings } from './selectors';
+import { settingsAtom } from './atoms';
 
 const TabsViews = ['default', 'classic', 'scrollable'];
 const LinkedToChat = () => (
@@ -25,8 +25,7 @@ export function SettingsStatPanel(props) {
     statTabFontSize,
     statVerbFontSize,
     statTabsStyle,
-  } = useSelector(selectSettings);
-  const dispatch = useDispatch();
+  } = useAtomValue(settingsAtom);
 
   return (
     <Section fill>
@@ -39,9 +38,7 @@ export function SettingsStatPanel(props) {
                   key={view}
                   color="transparent"
                   selected={statTabsStyle === view}
-                  onClick={() =>
-                    dispatch(updateSettings({ statTabsStyle: view }))
-                  }
+                  onClick={() => updateSettings({ statTabsStyle: view })}
                 >
                   {capitalize(view)}
                 </Button>
@@ -62,7 +59,7 @@ export function SettingsStatPanel(props) {
                     unit="px"
                     format={(value) => toFixed(value)}
                     onChange={(e, value) =>
-                      dispatch(updateSettings({ statFontSize: value }))
+                      updateSettings({ statFontSize: value })
                     }
                   />
                 )}
@@ -79,7 +76,7 @@ export function SettingsStatPanel(props) {
                 unit="px"
                 format={(value) => toFixed(value)}
                 onChange={(e, value) =>
-                  dispatch(updateSettings({ statTabFontSize: value }))
+                  updateSettings({ statTabFontSize: value })
                 }
               />
             </LabeledList.Item>
@@ -94,7 +91,7 @@ export function SettingsStatPanel(props) {
                 unit="px"
                 format={(value) => toFixed(value)}
                 onChange={(e, value) =>
-                  dispatch(updateSettings({ statVerbFontSize: value }))
+                  updateSettings({ statVerbFontSize: value })
                 }
               />
             </LabeledList.Item>
@@ -106,9 +103,7 @@ export function SettingsStatPanel(props) {
             fluid
             icon={statLinked ? 'unlink' : 'link'}
             color={statLinked ? 'bad' : 'good'}
-            onClick={() =>
-              dispatch(updateSettings({ statLinked: !statLinked }))
-            }
+            onClick={() => updateSettings({ statLinked: !statLinked })}
           >
             {statLinked ? 'Unlink from chat' : 'Link to chat'}
           </Button>

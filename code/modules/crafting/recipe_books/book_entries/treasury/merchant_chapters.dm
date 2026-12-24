@@ -2,9 +2,8 @@
 // (apsrc/main, code/modules/crafting/recipe_books/book_entries/treasury/merchant_chapters.dm)
 // with content pared back to what Emerald Summit actually implements.
 //
-// AP's open_economy_guidebook() proc (which used AP's /datum/recipe_wiki multi-pane wiki UI)
-// is intentionally NOT ported here - that system doesn't exist in ES. The ES-native
-// replacement lives in economy_guidebook.dm in this same folder.
+// open_economy_guidebook(), in economy_guidebook.dm in this same folder, opens these
+// guides in the Encyclopedia's Economy Chapter.
 //
 // Cut/rewritten vs AP:
 //  - The Navigator: AP describes three variants (Public/Private/Smuggler) with per-machine
