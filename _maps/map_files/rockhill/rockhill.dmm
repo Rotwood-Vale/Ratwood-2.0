@@ -4220,11 +4220,22 @@
 /turf/open/water/bath,
 /area/rogue/indoors/town/bath)
 "aQm" = (
-/obj/structure/fluff/walldeco/artificerflag{
-	name = "Engineering Guild";
-	desc = "Golden tools gleam against the blue of the oceans these craftsmen cross in their trade and works. The proud flag of the engineering guild, a collection of artisans and craftsmen who work together for shared profit and protection. In some cities their legal rights rival that of the petty nobility."
+/obj/item/storage/backpack/rogue/artibackpack/engineer{
+	pixel_y = -3;
+	pixel_x = 6;
+	layer = 2
 	},
-/turf/closed/wall/mineral/rogue/wooddark,
+/obj/item/contraption/lock_imprinter{
+	pixel_y = -5;
+	pixel_x = -17
+	},
+/obj/structure/table/wood/cloth/beige,
+/obj/item/roguegear/bronze{
+	pixel_y = 13;
+	pixel_x = -11;
+	layer = 2
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
 "aQp" = (
 /turf/open/water/swamp,
@@ -6227,16 +6238,21 @@
 /obj/structure/mineral_door/wood,
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/bograt/sunken)
+"blA" = (
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/turf/closed/wall/mineral/rogue/pipe{
+	dir = 4;
+	icon_state = "iron_line"
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "blC" = (
 /obj/effect/decal/shadow_floor{
 	dir = 4
 	},
 /obj/effect/decal/shadow_floor,
 /obj/effect/decal/shadow_floor,
-/obj/structure/fluff/railing/border{
-	dir = 1;
-	pixel_y = 7
-	},
 /obj/structure/chair/wood{
 	dir = 4
 	},
@@ -9729,7 +9745,8 @@
 /area/rogue/indoors/town/church/chapel)
 "bUp" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Engineer's Workshop"
 	},
 /turf/closed/wall/mineral/rogue/pipe{
 	dir = 4;
@@ -10090,6 +10107,16 @@
 "bXC" = (
 /turf/open/water/swamp,
 /area/rogue/under/dungeon/sunkenchurch)
+"bXH" = (
+/obj/structure/fluff/floor_mat/sun{
+	name = "cog rug";
+	desc = "A decorative rug depicting a cog.";
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/concrete{
+	dir = 8
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "bXI" = (
 /obj/structure/flora/roguegrass/herb/random,
 /turf/open/floor/rogue/dirt,
@@ -11009,11 +11036,18 @@
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/outdoors/beach/harbor)
 "chk" = (
-/obj/structure/fluff/walldeco/artificerflag{
-	name = "Engineering Guild";
-	desc = "Golden tools gleam against the blue of the oceans these craftsmen cross in their trade and works. The proud flag of the engineering guild, a collection of artisans and craftsmen who work together for shared profit and protection. In some cities their legal rights rival that of the petty nobility."
+/obj/structure/table/wood/cloth/beige,
+/obj/item/grapplinghook{
+	pixel_y = 2;
+	pixel_x = -2;
+	layer = 2.0
 	},
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/obj/item/clothing/suit/roguetown/armor/plate/ancient/artificer{
+	pixel_y = 9;
+	pixel_x = -2;
+	layer = 2.1
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
 "chs" = (
 /obj/structure/table/wood,
@@ -12109,6 +12143,14 @@
 "csO" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/town/tavern)
+"csP" = (
+/obj/structure/roguewindow{
+	max_integrity = 10000;
+	name = "reinforced window";
+	layer = 2
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/dwarfin/rockhill)
 "csQ" = (
 /obj/structure/chair/wood/rogue{
 	dir = 8;
@@ -13633,7 +13675,8 @@
 /area/rogue/indoors/shelter/bog)
 "cHo" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Tailor's Closet Escape"
 	},
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/indoors/town/tailor)
@@ -14011,7 +14054,8 @@
 /area/rogue/outdoors/bograt/west)
 "cLG" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Guild Vault"
 	},
 /turf/closed/wall/mineral/rogue/pipe{
 	dir = 4;
@@ -16106,12 +16150,16 @@
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/manor/rockhill)
 "dfH" = (
-/obj/structure/flora/roguegrass/bush/jungle,
-/obj/structure/flora/roguegrass/bush/jungle{
-	pixel_y = 0;
-	pixel_x = 12
+/obj/structure/roguewindow{
+	max_integrity = 300000;
+	name = "display case";
+	integrity_failure = 1
 	},
-/turf/open/floor/rogue/grass,
+/obj/structure/bars{
+	color = "#b0a497";
+	layer = 2
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
 "dfL" = (
 /obj/structure/table/wood,
@@ -17736,6 +17784,9 @@
 	icon_state = "plating2"
 	},
 /area/rogue/outdoors/town/rockhill)
+"dwD" = (
+/turf/closed/wall/mineral/rogue/pipe/joint/eight,
+/area/rogue/indoors/town/engineerworkshop)
 "dwE" = (
 /obj/structure/chair/bench/church/smallbench,
 /turf/open/floor/rogue/cobble/mossy,
@@ -17989,8 +18040,10 @@
 /area/rogue/outdoors/town/rockhill)
 "dzG" = (
 /obj/effect/decal/shadow_floor,
-/obj/machinery/light/roguestreet/orange/walllamp,
 /obj/effect/decal/shadow_floor,
+/obj/structure/fluff/walldeco/painting/dawn{
+	pixel_y = 32
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
 "dzH" = (
@@ -23701,22 +23754,9 @@
 	lockid = "crafterguild";
 	name = "Wood and Planks"
 	},
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
 /obj/item/grown/log/tree,
 /obj/item/grown/log/tree,
 /obj/item/grown/log/tree,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
 /obj/item/grown/log/tree/small,
 /obj/item/grown/log/tree/small,
 /obj/item/grown/log/tree/small,
@@ -23725,6 +23765,9 @@
 /obj/item/grown/log/tree/small,
 /obj/item/grown/log/tree/small,
 /obj/item/grown/log/tree/small,
+/obj/item/natural/bundle/plank{
+	amount = 20
+	},
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/town/engineerworkshop)
 "eFG" = (
@@ -25010,10 +25053,10 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/wizarddungeon)
 "eSr" = (
-/obj/structure/flora/roguegrass/bush{
-	icon_state = "bush1";
-	pixel_y = 6;
-	pixel_x = 4
+/obj/structure/flora/roguegrass/bush/jungle{
+	layer = 2;
+	pixel_y = 3;
+	pixel_x = 2
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/engineerworkshop)
@@ -27233,6 +27276,17 @@
 	icon_state = "vertw"
 	},
 /area/rogue/indoors/town)
+"fqw" = (
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/obj/structure/fluff/floor_mat/sun{
+	name = "cog rug";
+	desc = "A decorative rug depicting a cog.";
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/engineerworkshop)
 "fqx" = (
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/floor/rogue/tile/bfloorz,
@@ -28299,6 +28353,17 @@
 /obj/item/rogueweapon/pick/militia,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"fCe" = (
+/obj/effect/decal/cobbleedge{
+	dir = 10;
+	icon_state = "cobbleedge-w";
+	pixel_y = 0;
+	pixel_x = -7
+	},
+/turf/open/floor/rogue/concrete{
+	dir = 1
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "fCf" = (
 /obj/machinery/light/rogue/campfire/densefire,
 /turf/open/floor/rogue/naturalstone,
@@ -28325,6 +28390,17 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/town/basement)
+"fCI" = (
+/obj/structure/stairs{
+	dir = 1;
+	max_integrity = 1500
+	},
+/obj/machinery/light/roguestreet/orange/walllamp{
+	pixel_y = 0;
+	pixel_x = 16
+	},
+/turf/open/floor/rogue/metal,
+/area/rogue/indoors/town/engineerworkshop)
 "fCM" = (
 /obj/structure/spider/stickyweb{
 	color = "#aba6a2"
@@ -28572,10 +28648,18 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/cell/warden)
 "fEl" = (
-/obj/effect/decal/shadow_floor{
-	dir = 1
+/obj/machinery/light/roguestreet/orange/walllamp,
+/obj/item/clothing/gloves/roguetown/chain/contraption/voltic{
+	pixel_y = -2;
+	pixel_x = -10;
+	layer = 2.1
 	},
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/obj/item/reagent_containers/glass/bottle/waterskin/purifier{
+	pixel_y = 10;
+	pixel_x = -4
+	},
+/obj/structure/table/wood/cloth/beige,
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
 "fEp" = (
 /obj/item/reagent_containers/powder/salt,
@@ -31473,7 +31557,8 @@
 /area/rogue/indoors)
 "ggT" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Engineer's Workshop"
 	},
 /turf/closed/wall/mineral/rogue/pipe{
 	icon_state = "iron_line"
@@ -37990,6 +38075,13 @@
 	icon_state = "wooden_floor2"
 	},
 /area/rogue/indoors/town/shop)
+"hwg" = (
+/obj/effect/decal/cobbleedge{
+	dir = 10;
+	icon_state = "cobbleedge-e"
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/town/dwarfin/rockhill)
 "hwk" = (
 /obj/structure/fluff/railing/border{
 	dir = 5
@@ -44056,8 +44148,9 @@
 /area/rogue/indoors/town/church/basement)
 "iIU" = (
 /obj/structure/roguewindow{
-	max_integrity = 10000;
-	name = "reinforced window"
+	max_integrity = 300000;
+	name = "display case";
+	integrity_failure = 1
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -44660,11 +44753,6 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/manor/rockhill)
-"iPx" = (
-/turf/closed/wall/mineral/rogue/wooddark/end{
-	dir = 8
-	},
-/area/rogue/indoors/town/engineerworkshop)
 "iPC" = (
 /obj/effect/decal/cleanable/blood/gibs,
 /mob/living/simple_animal/hostile/rogue/haunt,
@@ -44995,6 +45083,31 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/bograt/above)
+"iTL" = (
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/obj/effect/decal/edge/desert_gray,
+/obj/effect/decal/edge/desert_gray{
+	dir = 1
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/obj/effect/decal/shadow_floor,
+/obj/effect/decal/shadow_floor,
+/obj/structure/fluff/littlebanners/greenwhite{
+	pixel_y = -6
+	},
+/obj/structure/closet/crate/chest/shippingcrate{
+	pixel_y = -3;
+	pixel_x = -1
+	},
+/turf/open/floor/rogue/metal,
+/area/rogue/indoors/town/dwarfin/rockhill)
 "iTR" = (
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/underdark/rockhill/west)
@@ -45854,10 +45967,6 @@
 	},
 /obj/effect/decal/shadow_floor,
 /obj/effect/decal/shadow_floor,
-/obj/structure/fluff/railing/border{
-	dir = 1;
-	pixel_y = 7
-	},
 /obj/structure/chair/wood{
 	dir = 8
 	},
@@ -49245,7 +49354,8 @@
 /area/rogue/under/town/basement/keep)
 "jKf" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Harbor Floor"
 	},
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -49826,10 +49936,6 @@
 /obj/structure/flora/roguegrass/bush/wall/tall,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
-"jQF" = (
-/obj/structure/fluff/floor_mat/sun,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/town/engineerworkshop)
 "jQP" = (
 /obj/structure/table/wood,
 /obj/item/millstone,
@@ -51893,8 +51999,8 @@
 /obj/effect/decal/shadow_floor,
 /obj/effect/decal/shadow_floor,
 /obj/structure/closet/crate/chest/shippingcrate{
-	pixel_y = -1;
-	pixel_x = -6
+	pixel_y = -3;
+	pixel_x = -1
 	},
 /obj/structure/fluff/littlebanners/greenwhite{
 	pixel_y = -6
@@ -66892,10 +66998,18 @@
 /area/rogue/outdoors/bograt/sunken)
 "nhJ" = (
 /obj/structure/rack/rogue/shelf/biggest,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
-/obj/item/natural/bundle/plank,
+/obj/item/natural/bundle/plank{
+	amount = 20
+	},
+/obj/item/natural/bundle/plank{
+	amount = 20
+	},
+/obj/item/natural/bundle/plank{
+	amount = 20
+	},
+/obj/item/natural/bundle/plank{
+	amount = 20
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "nhO" = (
@@ -70137,6 +70251,7 @@
 /area/rogue/under/cave/goblinfort)
 "nPA" = (
 /obj/structure/fluff/clock,
+/obj/effect/decal/wood/herringbone2,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "nPH" = (
@@ -72198,6 +72313,13 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/underdark/rockhill/west)
+"olM" = (
+/obj/effect/mapping_helpers/secret_door_creator{
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Guildmaster's Quarters"
+	},
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors/town/dwarfin/rockhill)
 "olQ" = (
 /obj/item/cushion/desert1{
 	pixel_x = -4;
@@ -72882,7 +73004,8 @@
 /area/rogue/outdoors/town/rockhill)
 "osw" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Second Floor Escape"
 	},
 /turf/closed/wall/mineral/rogue/roofwall/middle{
 	dir = 4
@@ -75220,14 +75343,6 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town)
-"oSb" = (
-/obj/structure/flora/roguegrass/bush/jungle,
-/obj/structure/flora/roguegrass/bush/jungle{
-	pixel_y = 0;
-	pixel_x = -12
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/indoors/town/engineerworkshop)
 "oSc" = (
 /obj/structure/stairs/stone{
 	dir = 1
@@ -88218,14 +88333,19 @@
 	pixel_y = 6;
 	pixel_x = 16
 	},
-/obj/structure/flora/roguegrass/bush{
-	icon_state = "bush1";
-	pixel_y = 6;
-	pixel_x = -4
-	},
 /obj/machinery/light/roguestreet/orange/walllamp{
 	pixel_y = 0;
 	pixel_x = 16
+	},
+/obj/structure/flora/roguegrass/bush/jungle{
+	layer = 2;
+	pixel_y = 3;
+	pixel_x = -1
+	},
+/obj/structure/flora/roguegrass/bush/jungle{
+	layer = 2;
+	pixel_y = 4;
+	pixel_x = 17
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors/town/engineerworkshop)
@@ -100825,10 +100945,6 @@
 "tXI" = (
 /obj/effect/decal/shadow_floor,
 /obj/effect/decal/shadow_floor,
-/obj/structure/fluff/railing/border{
-	dir = 1;
-	pixel_y = 7
-	},
 /obj/structure/table/wood/crafted,
 /obj/structure/fluff/clutter/books,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -106046,7 +106162,8 @@
 /area/rogue/under/cave/goblinfort)
 "vcf" = (
 /obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor)
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Top Floor Escape"
 	},
 /turf/closed/wall/mineral/rogue/roofwall/middle{
 	dir = 4;
@@ -108849,6 +108966,9 @@
 /obj/structure/fluff/railing/border{
 	dir = 9
 	},
+/obj/effect/decal/wood/herringbone{
+	dir = 4
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "vDX" = (
@@ -110758,12 +110878,6 @@
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/dreamer)
-"wam" = (
-/obj/structure/fluff/floor_mat/sun{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/engineerworkshop)
 "wan" = (
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/grass,
@@ -111161,6 +111275,8 @@
 	lockid = "crafterguild";
 	name = "Ingots and Cogs"
 	},
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/town/engineerworkshop)
 "wdK" = (
@@ -111287,6 +111403,20 @@
 "weS" = (
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors/woodsrat/safe)
+"wfc" = (
+/obj/effect/decal/cobbleedge{
+	icon_state = "cobbleedge-sread";
+	pixel_y = -9
+	},
+/obj/effect/decal/cobbleedge{
+	dir = 9;
+	pixel_x = 1;
+	pixel_y = -16
+	},
+/turf/open/floor/rogue/concrete{
+	dir = 8
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "wfd" = (
 /obj/structure/flora/roguegrass,
 /obj/effect/decal/mossy{
@@ -115152,6 +115282,8 @@
 /obj/effect/decal/shadow_floor{
 	dir = 4
 	},
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/town/engineerworkshop)
 "wQV" = (
@@ -116051,6 +116183,17 @@
 "wZF" = (
 /turf/closed/mineral/random/rogue,
 /area/rogue/outdoors/rtfield/rockhill)
+"wZO" = (
+/obj/effect/decal/cobbleedge{
+	dir = 10;
+	icon_state = "cobbleedge-w";
+	pixel_y = 0;
+	pixel_x = -7
+	},
+/turf/open/floor/rogue/concrete{
+	dir = 8
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "wZP" = (
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/blocks,
@@ -118761,10 +118904,6 @@
 "xAr" = (
 /turf/closed/mineral/rogue,
 /area/rogue/outdoors/bograt/west)
-"xAs" = (
-/obj/structure/mineral_door/wood/deadbolt,
-/turf/open/floor/rogue/concrete,
-/area/rogue/under/town/basement/tavern)
 "xAt" = (
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/town/rockhill)
@@ -119502,8 +119641,9 @@
 "xHL" = (
 /obj/structure/fluff/walldeco/vinez,
 /obj/structure/roguewindow{
-	max_integrity = 10000;
-	name = "reinforced window"
+	max_integrity = 300000;
+	name = "display case";
+	integrity_failure = 1
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -120489,13 +120629,6 @@
 /obj/structure/curtain/blue,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/manor/rockhill)
-"xRh" = (
-/obj/machinery/light/roguestreet/orange/walllamp,
-/obj/structure/fluff/statue{
-	pixel_y = 6
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/indoors/town/engineerworkshop)
 "xRi" = (
 /obj/structure/mineral_door/bars{
 	locked = 1;
@@ -200090,12 +200223,12 @@ pWD
 nSa
 nze
 wvJ
-qHr
+fCe
 aze
 pWD
 eXw
 dtQ
-imn
+wZO
 imn
 dtQ
 dtQ
@@ -201393,7 +201526,7 @@ gWR
 dtQ
 kgb
 imn
-imn
+bXH
 qHr
 dtQ
 fGP
@@ -202260,7 +202393,7 @@ imn
 imn
 dtQ
 dtQ
-imn
+wfc
 bUp
 gBA
 whb
@@ -203111,7 +203244,7 @@ whb
 whb
 whb
 rjK
-nOp
+wmF
 nOp
 bIa
 bIa
@@ -203984,7 +204117,7 @@ wjy
 bIa
 wjy
 wjy
-jQF
+wjy
 wjy
 wjy
 lJy
@@ -204408,7 +204541,7 @@ gRs
 gRs
 rqt
 rjK
-lzK
+wmF
 mPl
 pRz
 wjy
@@ -204840,8 +204973,8 @@ rqt
 gRs
 gRs
 gRs
-rqt
-rjK
+dwD
+oHC
 lzK
 uyN
 jSn
@@ -205270,9 +205403,9 @@ beZ
 gUT
 boa
 boa
-boa
 gTF
 boa
+lIx
 chk
 dfH
 blC
@@ -205702,14 +205835,14 @@ asU
 fyR
 boa
 cyj
-xAs
-pYc
-boa
+bSW
+szr
+blA
 fEl
-xRh
+dfH
 tXI
-wam
-hbQ
+wHo
+fqw
 pXb
 fIb
 wjy
@@ -206134,11 +206267,11 @@ asU
 seK
 boa
 boa
+bsr
 boa
-pYc
-szr
+lIx
 aQm
-oSb
+dfH
 jbw
 wHo
 hbQ
@@ -206566,12 +206699,12 @@ vkD
 boa
 boa
 bnG
+pYc
 boa
-bsr
-boa
-iPx
+rjK
+nOp
 bYq
-ucv
+fCI
 wme
 inW
 hjA
@@ -207002,7 +207135,7 @@ bTH
 pYc
 tCN
 btm
-btm
+bYq
 ucv
 tLB
 qih
@@ -311988,7 +312121,7 @@ rSC
 gLf
 dAf
 gRj
-jKf
+sco
 sco
 sco
 sco
@@ -315444,7 +315577,7 @@ ygp
 aWw
 aWw
 cLG
-qqj
+aWw
 qqj
 oik
 rSM
@@ -318038,7 +318171,7 @@ qqj
 suU
 qqj
 qqj
-qqj
+hwg
 dEO
 sco
 kdN
@@ -424298,7 +424431,7 @@ pYS
 pYS
 xez
 wbg
-mUG
+iTL
 cxR
 tof
 tHq
@@ -530158,7 +530291,7 @@ bWt
 dMk
 cPn
 nPA
-jKf
+olM
 jax
 jax
 jax
@@ -531454,7 +531587,7 @@ xUj
 sRP
 dMk
 cpL
-jKf
+olM
 dMk
 kYy
 sco
@@ -647215,7 +647348,7 @@ iIU
 tCv
 bLQ
 bLQ
-iIU
+csP
 wXx
 tdr
 xxD
