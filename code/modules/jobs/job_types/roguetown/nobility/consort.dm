@@ -135,6 +135,7 @@
 	backpack_contents = list(
 		/obj/item/storage/belt/rogue/pouch/medicine,
 		/obj/item/lockpick/goldpin,
+		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 	)
 //		SSticker.rulermob = H
 
@@ -300,7 +301,6 @@
 	backpack_contents = list(
 		/obj/item/lockpickring/mundane = 1,
 		/obj/item/storage/pill_bottle/dice = 1,
-		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 	)
 
 /datum/job/roguetown/exlady
