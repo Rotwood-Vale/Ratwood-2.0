@@ -11209,6 +11209,10 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/manor)
+"bZO" = (
+/obj/machinery/light/rogue/candle/l,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/town/magician/rockhill)
 "bZS" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
@@ -21749,6 +21753,7 @@
 /area/rogue/outdoors/mountains)
 "dSM" = (
 /obj/structure/roguemachine/camera/left,
+/obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/magician/rockhill)
 "dSQ" = (
@@ -27694,6 +27699,10 @@
 /obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/town)
+"eVr" = (
+/obj/machinery/light/rogue/firebowl/standing,
+/turf/open/floor/rogue/churchrough,
+/area/rogue/indoors/town/magician/rockhill)
 "eVx" = (
 /obj/effect/decal/cobbleedge{
 	dir = 10;
@@ -64097,6 +64106,10 @@
 	},
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors/cave)
+"lpT" = (
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/churchrough,
+/area/rogue/indoors/town/magician/rockhill)
 "lqc" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_y = 32
@@ -70924,6 +70937,7 @@
 	pixel_y = 0;
 	pixel_x = 32
 	},
+/obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/magician/rockhill)
 "mxK" = (
@@ -94382,8 +94396,8 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/dreamer)
 "qAG" = (
-/obj/machinery/light/rogue/candle/blue/l,
 /obj/structure/chair/stool/rogue,
+/obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/magician/rockhill)
 "qAH" = (
@@ -95815,6 +95829,11 @@
 /obj/item/recipe_book/leatherworking,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town)
+"qNi" = (
+/obj/structure/fluff/walldeco/church/line,
+/obj/machinery/light/rogue/candle,
+/turf/open/floor/rogue/churchrough,
+/area/rogue/indoors/town/magician/rockhill)
 "qNj" = (
 /obj/structure/fluff/railing/border/west,
 /obj/structure/closet/crate/chest/wicker,
@@ -242268,7 +242287,7 @@ oYK
 oYK
 gzH
 qSZ
-rrd
+bZO
 pQk
 qSZ
 vxe
@@ -244967,13 +244986,13 @@ neE
 rvI
 bwb
 nTm
-kQb
+eVr
 xiE
 xiE
 xiE
 xiE
 xiE
-kQb
+eVr
 kQb
 dQy
 bwb
@@ -245435,7 +245454,7 @@ qSZ
 mWK
 qSZ
 qSZ
-rRR
+qNi
 oYK
 oYK
 oYK
@@ -247679,13 +247698,13 @@ rvI
 suy
 bwb
 jKQ
-kQb
+eVr
 lBZ
 lBZ
 lBZ
 lBZ
 lBZ
-kQb
+eVr
 kQb
 bwb
 bwb
@@ -248151,7 +248170,7 @@ bhJ
 bhJ
 qSZ
 fyE
-cwd
+lpT
 joA
 qSZ
 bhJ
