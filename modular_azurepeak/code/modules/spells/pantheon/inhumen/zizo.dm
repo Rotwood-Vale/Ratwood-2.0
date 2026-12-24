@@ -246,7 +246,7 @@
 	else
 		qdel(target)
 		qdel(src)
-		user.put_in_hands(new /obj/item/reagent_containers/lux_impure, forced = TRUE)
+		user.put_in_hands(new /obj/item/necro_relics/necro_crystal, forced = TRUE) //cult changed it to be these now
 
 /obj/effect/proc_holder/spell/self/zizo_snuff
 	name = "Snuff Lights"
