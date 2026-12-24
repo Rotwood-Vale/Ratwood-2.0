@@ -53499,6 +53499,10 @@
 /obj/structure/stairs/ccwdown{
 	dir = 4
 	},
+/obj/structure/stairs{
+	dir = 1;
+	layer = 1
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/magician/rockhill)
 "jwR" = (
@@ -62110,6 +62114,10 @@
 "kXC" = (
 /obj/structure/stairs/cwdown{
 	dir = 1
+	},
+/obj/structure/stairs{
+	dir = 4;
+	layer = 1
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/magician/rockhill)
@@ -126014,6 +126022,10 @@
 "weo" = (
 /obj/structure/stairs/ccwdown{
 	dir = 1
+	},
+/obj/structure/stairs{
+	dir = 1;
+	layer = 1
 	},
 /obj/structure/stairs{
 	dir = 1;
