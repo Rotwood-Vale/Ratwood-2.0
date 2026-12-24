@@ -18041,8 +18041,8 @@
 "dzG" = (
 /obj/effect/decal/shadow_floor,
 /obj/effect/decal/shadow_floor,
-/obj/structure/fluff/walldeco/painting/dawn{
-	pixel_y = 32
+/obj/structure/fluff/clock{
+	pixel_y = 22
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
