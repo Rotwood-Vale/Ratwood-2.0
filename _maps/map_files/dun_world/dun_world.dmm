@@ -67425,7 +67425,7 @@
 /area/rogue/indoors/inq)
 "lTB" = (
 /obj/structure/stairs/ccw,
-/turf/open/transparent/openspace,
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/magician/rockhill)
 "lTC" = (
 /obj/structure/stairs/stone/d{
@@ -101352,7 +101352,7 @@
 /obj/structure/stairs/ccw{
 	dir = 1
 	},
-/turf/open/transparent/openspace,
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/magician/rockhill)
 "rON" = (
 /turf/open/floor/rogue/dirt,
