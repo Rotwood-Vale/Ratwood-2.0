@@ -3884,6 +3884,11 @@
 /obj/structure/ladder,
 /turf/open/floor/rogue/woodturned,
 /area/rogue/outdoors/beach)
+"aKP" = (
+/obj/structure/roguewindow/openclose/reinforced,
+/obj/structure/curtain/directional/fancy/noc,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/academy)
 "aKQ" = (
 /obj/effect/decal/cleanable/debris/stony,
 /obj/item/ammo_casing/caseless/rogue/sling_bullet/stone{
@@ -17013,7 +17018,7 @@
 "ddG" = (
 /obj/structure/roguewindow/openclose/reinforced,
 /obj/structure/curtain/directional/fancy/noc,
-/turf/closed/wall/mineral/rogue/stonebrick,
+/turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/academy)
 "ddI" = (
 /obj/structure/fluff/railing/border{
@@ -18355,7 +18360,7 @@
 "dpv" = (
 /obj/structure/roguewindow,
 /obj/structure/curtain/fancy,
-/turf/closed/wall/mineral/rogue/stonebrick,
+/turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/academy)
 "dpx" = (
 /obj/structure/roguewindow/openclose{
@@ -20163,6 +20168,15 @@
 /obj/structure/fluff/railing/border,
 /turf/closed/mineral/random/rogue,
 /area/rogue/under/cave)
+"dEj" = (
+/obj/structure/roguewindow/openclose/reinforced{
+	dir = 1
+	},
+/obj/structure/curtain/directional/fancy/noc{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/academy)
 "dEl" = (
 /obj/structure/roguemachine/noticeboard/wall{
 	pixel_y = 0
@@ -54076,7 +54090,7 @@
 /obj/structure/curtain/directional/fancy/noc{
 	dir = 1
 	},
-/turf/closed/wall/mineral/rogue/stonebrick,
+/turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/academy)
 "jCx" = (
 /obj/item/natural/rock/salt,
@@ -575490,7 +575504,7 @@ vmi
 tRE
 pXl
 uOX
-jCw
+dEj
 fUo
 fUo
 fUo
@@ -575948,7 +575962,7 @@ fUo
 fUo
 fUo
 yfI
-ddG
+aKP
 arw
 arw
 arw
