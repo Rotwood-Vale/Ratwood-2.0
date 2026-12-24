@@ -233,3 +233,8 @@ INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/no_lava)
 /// Whether a mapper has marked this turf as unable to open into the level below
 /turf/proc/has_breach_blocker()
 	return !!(locate(/obj/effect/abstract/floor_breach_blocker) in src)
+
+/// Whether scraping away this turf would open it, rather than uncover another floor
+/turf/proc/scrapes_to_openspace()
+	var/next_turf = islist(baseturfs) ? baseturfs[length(baseturfs)] : baseturfs
+	return ispath(next_turf, /turf/baseturf_openspace) || ispath(next_turf, /turf/open/transparent/openspace)
