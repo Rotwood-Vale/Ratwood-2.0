@@ -491,7 +491,7 @@ There are several things that need to be remembered:
 				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE)
 			else
 				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE)
-		if(gender in dna.species.wide_ring_genders)
+		if((gender in dna.species.wide_ring_genders) && icon_exists(id_overlay.icon, id_overlay.icon_state))
 			id_overlay.icon = get_wide_ring_icon(id_overlay.icon, id_overlay.icon_state)
 			id_overlay.icon_state = ""
 		if(gender == MALE)
