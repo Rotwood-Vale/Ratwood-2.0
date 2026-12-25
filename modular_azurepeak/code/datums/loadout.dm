@@ -3311,3 +3311,7 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 /datum/loadout_item/belt_rogue_leather_sash_maid
 	name = "Cloth sash (maid)"
 	path = /obj/item/storage/belt/rogue/leather/sash/maid
+
+/datum/loadout_item/windyscarf
+	name = "Windy scarf"
+	path = /obj/item/clothing/head/roguetown/scarf/windy
