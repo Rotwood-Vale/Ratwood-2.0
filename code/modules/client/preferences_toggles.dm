@@ -152,12 +152,12 @@
 		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
-		list("id" = "bellyriding", "label" = "Enable Bellyriding Content", "enabled" = !!owner.prefs.bellyriding_content, "desc" = "Take part in and see bellyriding."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allow extreme ERP content categories."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "oviposition", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition, "desc" = "Others can lay eggs inside you! Also allows you to see egg-bellies."),
+		list("id" = "bellyriding", "label" = "Enable Bellyriding Content", "enabled" = !!owner.prefs.bellyriding_content, "desc" = "Allow being strapped to a bellyriding harness or strapping others, and see its messages."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
 		list("id" = "sensitive_branding", "label" = "Enable Sensitive Branding", "enabled" = !!owner.prefs.sensitive_brands, "desc" = "Allow others to brand your genital & breast organs (if present)."),
@@ -277,8 +277,6 @@
 				owner.toggle_ERP()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
-			if("bellyriding")
-				owner.toggle_bellyriding()
 			if("chastity")
 				owner.toggle_Chastity()
 			if("permanent_binding")
@@ -289,6 +287,8 @@
 				owner.toggle_edging()
 			if("oviposition")
 				owner.toggle_oviposition()
+			if("bellyriding")
+				owner.toggle_bellyriding()
 			if("free_use_default")
 				owner.toggle_free_use_default()
 			if("facial_branding")
@@ -582,14 +582,6 @@
 				call(src, "modular_handle_chastity_toggle_disable")()
 			to_chat(src, "Chastity content disabled.")
 
-/client/verb/toggle_bellyriding()
-	set name = "Toggle Bellyriding Content"
-	set hidden = 1
-	if(prefs)
-		prefs.bellyriding_content = !prefs.bellyriding_content
-		prefs.save_preferences()
-		to_chat(src, "Bellyriding content [prefs.bellyriding_content ? "enabled" : "disabled"].")
-
 /client/verb/toggle_Chastity_Hardmode()
 	set name = "Toggle Permanent Binding"
 	set hidden = 1
@@ -747,6 +739,24 @@
 			to_chat(src, "You ENDVRE through orgasms.")
 		else
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
+
+/client/verb/toggle_bellyriding()
+	set name = "Toggle Bellyriding Content"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.bellyriding_content = !prefs.bellyriding_content
+	prefs.save_preferences()
+	to_chat(src, "Bellyriding content [prefs.bellyriding_content ? "enabled" : "disabled"].")
+	if(prefs.bellyriding_content || !ishuman(mob))
+		return
+	// Opting out releases you, or your passenger, at once.
+	var/mob/living/carbon/human/H = mob
+	var/datum/component/bellyriding/harness = H.GetComponent(/datum/component/bellyriding)
+	harness?.unbuckle_victim()
+	var/datum/component/bellyriding/mount_harness = H.buckled?.GetComponent(/datum/component/bellyriding)
+	if(mount_harness?.current_victim == H)
+		mount_harness.unbuckle_victim()
 
 /client/verb/toggle_free_use_default()
 	set name = "Toggle Free Use Default"
