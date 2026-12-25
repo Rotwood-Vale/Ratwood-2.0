@@ -152,6 +152,7 @@
 		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
+		list("id" = "bellyriding", "label" = "Enable Bellyriding Content", "enabled" = !!owner.prefs.bellyriding_content, "desc" = "Take part in and see bellyriding."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allow extreme ERP content categories."),
@@ -276,6 +277,8 @@
 				owner.toggle_ERP()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
+			if("bellyriding")
+				owner.toggle_bellyriding()
 			if("chastity")
 				owner.toggle_Chastity()
 			if("permanent_binding")
@@ -578,6 +581,14 @@
 			if(hascall(src, "modular_handle_chastity_toggle_disable"))
 				call(src, "modular_handle_chastity_toggle_disable")()
 			to_chat(src, "Chastity content disabled.")
+
+/client/verb/toggle_bellyriding()
+	set name = "Toggle Bellyriding Content"
+	set hidden = 1
+	if(prefs)
+		prefs.bellyriding_content = !prefs.bellyriding_content
+		prefs.save_preferences()
+		to_chat(src, "Bellyriding content [prefs.bellyriding_content ? "enabled" : "disabled"].")
 
 /client/verb/toggle_Chastity_Hardmode()
 	set name = "Toggle Permanent Binding"

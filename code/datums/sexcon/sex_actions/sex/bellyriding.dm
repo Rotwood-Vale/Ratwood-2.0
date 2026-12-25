@@ -19,7 +19,7 @@
 	name = "Bellyriding Grind"
 
 /datum/sex_action/bellyriding/groin_rub/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] grinds [user.p_their()] cock along [target]'s belly."))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] grinds [user.p_their()] cock along [target]'s belly."), ignored_mobs = bellyride_hidden_from(user))
 	user.sexcon.outercourse_noise(target, TRUE)
 	user.sexcon.do_thrust_animate(target)
 
@@ -32,7 +32,7 @@
 	target_sex_part = SEX_PART_COCK
 
 /datum/sex_action/bellyriding/frot/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] frots [user.p_their()] cock against [target]'s while they hang from the harness."))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] frots [user.p_their()] cock against [target]'s while they hang from the harness."), ignored_mobs = bellyride_hidden_from(user))
 	user.sexcon.outercourse_noise(target, TRUE)
 	user.sexcon.do_thrust_animate(target)
 
@@ -47,13 +47,13 @@
 	user_needs_functional = TRUE
 
 /datum/sex_action/bellyriding/anal/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] thrusts into [target]'s ass while they dangle from the harness."))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] thrusts into [target]'s ass while they dangle from the harness."), ignored_mobs = bellyride_hidden_from(user))
 	user.sexcon.intercourse_noise(target)
 	user.sexcon.do_thrust_animate(target)
 
 	user.sexcon.perform_sex_action(user, 2, 0, TRUE)
 	if(user.sexcon.check_active_ejaculation())
-		user.visible_message(span_love("[user] cums into [target]'s ass while the harness holds them still!"))
+		user.visible_message(span_love("[user] cums into [target]'s ass while the harness holds them still!"), ignored_mobs = bellyride_hidden_from(user))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
 			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_ANUS, skip_knot_try = TRUE, consume_charge = i == 1 ? TRUE : FALSE)
 			if(HAS_TRAIT(target, TRAIT_BAOTHA_FERTILITY_BOON) && !target.getorganslot(ORGAN_SLOT_VAGINA))
@@ -71,13 +71,13 @@
 	user_needs_functional = TRUE
 
 /datum/sex_action/bellyriding/vaginal/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] pistons into [target]'s pussy, held tight by the harness."))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] pistons into [target]'s pussy, held tight by the harness."), ignored_mobs = bellyride_hidden_from(user))
 	user.sexcon.intercourse_noise(target, TRUE)
 	user.sexcon.do_thrust_animate(target)
 
 	user.sexcon.perform_sex_action(user, 2, 0, TRUE)
 	if(user.sexcon.check_active_ejaculation())
-		user.visible_message(span_love("[user] cums into [target]'s pussy while the harness holds them tight!"))
+		user.visible_message(span_love("[user] cums into [target]'s pussy while the harness holds them tight!"), ignored_mobs = bellyride_hidden_from(user))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
 			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_CUNT, skip_knot_try = TRUE, consume_charge = i == 1 ? TRUE : FALSE)
 			user.try_impregnate(target)

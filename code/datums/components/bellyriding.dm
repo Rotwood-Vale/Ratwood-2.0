@@ -10,6 +10,9 @@
 	var/selected_action_type
 	/// Is our ability to do interactions enabled?
 	var/enable_interactions = TRUE
+	/// The action last announced, and when it may be announced again.
+	var/announced_action_type
+	COOLDOWN_DECLARE(message_cooldown)
 	/// Action used to toggle automatic bellyriding interactions.
 	var/datum/action/innate/toggle_bellyriding_interactions/stored_action = new
 
@@ -29,6 +32,15 @@
 #define BELLYRIDING_FRONT_ARC 50
 /// Degrees either side of a taur's flank that the victim covers; adjacent diagonals do not count.
 #define BELLYRIDING_FLANK_ARC 40
+/// How long an unchanged action stays quiet.
+#define BELLYRIDING_MESSAGE_DELAY (10 SECONDS)
+
+/// Nearby players who have bellyriding content off, to leave out of its messages.
+/proc/bellyride_hidden_from(atom/source)
+	. = list()
+	for(var/mob/viewer in hearers(DEFAULT_MESSAGE_RANGE, source))
+		if(viewer.client?.prefs && !viewer.client.prefs.bellyriding_content)
+			. += viewer
 
 /datum/component/bellyriding/Initialize(atom/movable/buckle_relay)
 	if(!ishuman(parent) || !istype(buckle_relay))
@@ -80,7 +92,7 @@
 	var/victim_message = span_warning("[wearer] starts fastening you to [wearer.p_their()] harness!")
 	var/observer_message = span_warning("[wearer] starts fastening [victim] to [wearer.p_their()] harness!")
 
-	user.visible_message(observer_message, torturer_message, ignored_mobs = list(victim))
+	user.visible_message(observer_message, torturer_message, ignored_mobs = bellyride_hidden_from(user) + victim)
 	to_chat(victim, victim_message)
 
 	if(!do_after(user, 3 SECONDS, target = victim) || !can_buckle(victim, user))
@@ -147,7 +159,7 @@
 	var/victim_message = span_warning("[wearer] starts unfastening you from [wearer.p_their()] harness.")
 	var/observer_message = span_warning("[wearer] starts unfastening [current_victim] from [wearer.p_their()] harness.")
 
-	user.visible_message(observer_message, torturer_message, ignored_mobs = list(current_victim))
+	user.visible_message(observer_message, torturer_message, ignored_mobs = bellyride_hidden_from(user) + current_victim)
 	to_chat(current_victim, victim_message)
 
 	if(!do_after(user, 3 SECONDS, target = current_victim))
@@ -164,6 +176,7 @@
 	current_victim = null
 	last_action_type = null
 	selected_action_type = null
+	announced_action_type = null
 
 	if(!skip_unbuckle && victim && victim.buckled == wearer)
 		wearer.unbuckle_mob(victim, TRUE)
@@ -187,7 +200,8 @@
 	wearer.max_buckled_mobs = max(wearer.max_buckled_mobs + 1, 1)
 	if(victim)
 		old_victim_layer = victim.layer
-		old_victim_transform = victim.transform ? matrix(victim.transform) : null
+		old_victim_transform = matrix(victim.transform)
+		old_victim_transform.Turn(-victim.lying_prev) // save them upright
 
 /datum/component/bellyriding/proc/restore_old_state(mob/living/carbon/human/victim)
 	if(victim)
@@ -214,6 +228,10 @@
 	var/mob/living/carbon/human/wearer = parent
 	if(!istype(victim) || victim == wearer)
 		return FALSE
+	for(var/mob/living/carbon/human/participant as anything in list(wearer, victim, user))
+		if(participant.client?.prefs && !participant.client.prefs.bellyriding_content)
+			to_chat(user, span_warning("[participant == user ? "You have" : "[participant] has"] bellyriding content disabled."))
+			return FALSE
 
 	if(current_victim)
 		to_chat(user, span_warning("There's already someone strapped to the harness."))
@@ -232,12 +250,13 @@
 		return
 	INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living, resist_buckle))
 
-/// Ratwood's existing ERP toggle, required of both sides for any sexual act or message.
 /datum/component/bellyriding/proc/erp_allowed()
 	var/mob/living/carbon/human/wearer = parent
 	if(!current_victim || !wearer.can_do_sex())
 		return FALSE
-	return wearer.client?.prefs?.sexable && current_victim.client?.prefs?.sexable
+	if(!wearer.client?.prefs?.bellyriding_content || !current_victim.client?.prefs?.bellyriding_content)
+		return FALSE
+	return wearer.client.prefs.sexable && current_victim.client.prefs.sexable
 
 /datum/component/bellyriding/proc/set_selected_action(action_type, mob/user)
 	if(action_type && !ispath(action_type, /datum/sex_action/bellyriding))
@@ -267,14 +286,14 @@
 	var/obj/item/bodypart/taur/taur_body = wearer.get_taur_tail()
 	var/taur_mount = taur_body?.bellyride_quadruped
 
-	current_victim.setDir(taur_mount ? REVERSE_DIR(wearer.dir) : wearer.dir)
+	current_victim.setDir(wearer.dir)
 	restore_victim_transform(current_victim)
 
 	var/x_offset = 0
 	var/y_offset = 0
 	if(taur_mount)
-		var/taur_x_offset = 4
-		var/taur_y_offset = 12
+		var/taur_x_offset = 10
+		var/taur_y_offset = 18
 		y_offset = taur_body.bellyride_victim_y_offset
 
 		var/matrix/taur_transform = current_victim.transform ? matrix(current_victim.transform) : matrix()
@@ -289,9 +308,11 @@
 				x_offset = taur_x_offset
 				y_offset -= taur_y_offset
 				taur_transform.Turn(-80)
+			if(NORTH, SOUTH)
+				y_offset -= taur_y_offset
 
 		current_victim.transform = taur_transform
-		current_victim.layer = wearer.layer - 0.01
+		current_victim.layer = wearer.layer + 0.01 // over the taur sprite, so they stay visible
 	else
 		switch(wearer.dir)
 			if(EAST)
@@ -367,7 +388,7 @@
 		wearer.visible_message(
 			span_love("[wearer]'s [penis_name] slips out of [current_victim]'s orifice!"),
 			span_love("Your [penis_name] slips out of [current_victim]'s hole!"),
-			ignored_mobs = list(current_victim)
+			ignored_mobs = bellyride_hidden_from(wearer) + current_victim
 		)
 		to_chat(current_victim, span_love("[wearer]'s [penis_name] slips out of your hole!"))
 		playsound(current_victim, pick('sound/vo/kiss (1).ogg', 'sound/vo/kiss (2).ogg'), 50, TRUE, -6)
@@ -377,7 +398,15 @@
 	perform_chosen_action:
 	var/datum/sex_action/chosen_action = SEX_ACTION(last_action_type)
 	if(chosen_action && chosen_action.can_perform(wearer, current_victim) && wearer.stamina_add(chosen_action.stamina_cost))
+		var/announce = last_action_type != announced_action_type || COOLDOWN_FINISHED(src, message_cooldown)
+		if(announce)
+			announced_action_type = last_action_type
+			COOLDOWN_START(src, message_cooldown, BELLYRIDING_MESSAGE_DELAY)
+		var/was_suppressed = wearer.sexcon.suppress_action_messages
+		wearer.sexcon.suppress_action_messages = !announce
+		// The message is sent before the action first sleeps, so the flag can be restored right away.
 		INVOKE_ASYNC(chosen_action, TYPE_PROC_REF(/datum/sex_action, on_perform), wearer, current_victim)
+		wearer.sexcon.suppress_action_messages = was_suppressed
 
 /datum/component/bellyriding/proc/on_any_unbuckle(datum/source, atom/movable/M, force)
 	if(M == current_victim)
@@ -438,3 +467,4 @@
 
 #undef BELLYRIDING_FRONT_ARC
 #undef BELLYRIDING_FLANK_ARC
+#undef BELLYRIDING_MESSAGE_DELAY
