@@ -5,7 +5,7 @@
 	allowed_races = RACES_ALL_KINDS
 	subclass_social_rank = SOCIAL_RANK_PEASANT
 	cmode_music = 'sound/music/cmode/adventurer/combat_outlander2.ogg'
-	traits_applied = list(TRAIT_HOMESTEAD_EXPERT, TRAIT_PACIFISM, TRAIT_SQUIRE_REPAIR)
+	traits_applied = list(TRAIT_HOMESTEAD_EXPERT,TRAIT_SQUIRE_REPAIR)
 	maximum_possible_slots = 20
 	category_tags = list(CTAG_PILGRIM)
 
