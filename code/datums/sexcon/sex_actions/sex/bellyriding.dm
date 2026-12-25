@@ -1,4 +1,4 @@
-// Ported from Rivermist Hollow. Driven by the harness component, never by the action list.
+// Ported from Rivermist Hollow.
 /datum/sex_action/bellyriding
 	abstract_type = /datum/sex_action/bellyriding
 	name = "Bellyriding"
