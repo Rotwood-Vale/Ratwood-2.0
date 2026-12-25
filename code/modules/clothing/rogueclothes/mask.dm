@@ -1065,11 +1065,13 @@
 /obj/item/clothing/mask/rogue/spectacles/fancy/dark
 	name = "fancy tinted spectacles"
 	desc = "Delicate, thin-lensed spectacles of foreign make, their craft finer than most local wares. This variant has a darker tint to its lenses."
-	icon_state = "glassesb_dark"
+	icon_state = "glasses_dark"
 
 /obj/item/clothing/mask/rogue/spectacles/monocle
 	name = "silver monocle"
 	icon_state = "monocle"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 	max_integrity = 35
 
 /obj/item/clothing/mask/rogue/lordmask/naledi/lesser
