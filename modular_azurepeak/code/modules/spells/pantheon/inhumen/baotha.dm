@@ -318,7 +318,7 @@
 	taste_description = "sin"
 
 /datum/reagent/medicine/loversruin/on_mob_life(mob/living/carbon/affected_mob)
-	if(HAS_TRAIT(affected_mob, TRAIT_CRACKHEAD))
+	if(HAS_TRAIT(affected_mob, TRAIT_CRACKHEAD) || HAS_TRAIT(affected_mob, TRAIT_GODHAND))
 		if(volume >= 60)
 			affected_mob.reagents.remove_reagent(/datum/reagent/medicine/loversruin, 2)
 		if(affected_mob.get_blood_volume() < BLOOD_VOLUME_NORMAL)

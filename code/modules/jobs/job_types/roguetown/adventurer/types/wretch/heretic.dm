@@ -863,6 +863,11 @@
 		revert_cast()
 		return FALSE
 
+	if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+		to_chat(user, span_warning("[target] cannot be swayed."))
+		revert_cast()
+		return
+
 	//This SHOULD stop most heretics from being convertible and self-curing should they somehow get cursed in the future.
 	if(HAS_TRAIT(target, TRAIT_HERESIARCH))
 		to_chat(user, span_warning("[target] is already serving the greater good."))

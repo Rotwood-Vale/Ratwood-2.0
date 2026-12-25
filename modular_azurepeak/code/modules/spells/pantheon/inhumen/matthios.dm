@@ -388,7 +388,7 @@
 	if(!banner_turf)
 		return
 	for(var/mob/living/carbon/human/H in range(7, banner_turf))
-		if(istype(H.patron, /datum/patron/inhumen/matthios))
+		if(istype(H.patron, /datum/patron/inhumen/matthios) || HAS_TRAIT (H, TRAIT_GODHAND))
 			H.apply_status_effect(/datum/status_effect/buff/twilight_peoplesbanner)
 		else
 			H.apply_status_effect(/datum/status_effect/debuff/twilight_peoplesbanner)

@@ -1373,6 +1373,10 @@
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
 				return
+			if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+				to_chat(user, span_warning("Your voice stops still in your throat. [target] will not be swayed."))
+				user.Stun(50)
+				return
 			if(!do_after(user, 5 SECONDS))
 				return
 			user.say("ZIZO! ZIZO! DAME OF AMBITION!!")
@@ -1582,6 +1586,10 @@
 				return
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
+				return
+			if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+				to_chat(user, span_warning("Your voice stops still in your throat. [target] will not be swayed."))
+				user.Stun(50)
 				return
 			if(!do_after(user, 5 SECONDS))
 				return
@@ -1817,6 +1825,10 @@
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
 				return
+			if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+				to_chat(user, span_warning("Your voice stops still in your throat. [target] will not be swayed."))
+				user.Stun(50)
+				return
 			if(!do_after(user, 5 SECONDS))
 				return
 			user.say("GLORIOUS SLAUGHTER!!")
@@ -2001,6 +2013,10 @@
 				return
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
+				return
+			if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+				to_chat(user, span_warning("Your voice stops still in your throat. [target] will not be swayed."))
+				user.Stun(50)
 				return
 			if(do_after(user, 50))
 				user.say("#Lady pleasure, comfort and please us...")
@@ -2290,6 +2306,10 @@
 				return
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
+				return
+			if(HAS_TRAIT(target, TRAIT_INCONVERTIBLE))
+				to_chat(user, span_warning("[target]'s lux slips out of your grasp. A deathly chill runs down your spine."))
+				user.Stun(50)
 				return
 			if(do_after(user, 5 SECONDS))
 				user.say("Your silence, a test.")

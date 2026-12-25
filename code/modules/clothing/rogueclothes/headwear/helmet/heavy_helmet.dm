@@ -1478,6 +1478,29 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "HELMET")
 
+/obj/item/clothing/head/roguetown/helmet/heavy/heresiarch
+	name = "God Hand's visage"
+	desc = "A headdress woven out of profane cloth, accompanied by a steel mask and a crown of flowers that never wilt. Quiet, unintelligible whispers emanate from it."
+	icon_state = "heresiarchhelm"
+	item_state = "heresiarchhelm"
+	emote_environment = 3
+	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDESNOUT
+	block2add = FOV_BEHIND
+	max_integrity = ARMOR_INT_HELMET_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+	armor_class = ARMOR_CLASS_LIGHT //sic!
+	smeltresult = /obj/item/ingot/steel
+	smelt_bar_num = 2
+	detail_tag = "_detail"
+	altdetail_tag = "_detailalt"
+	color = "#FFFFFF"
+	detail_color = "#FFFFFF"
+	altdetail_color = "#FFFFFF"
+
+/obj/item/clothing/head/roguetown/helmet/heavy/heresiarch/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_GODHAND, "VISAGE")
+
 /obj/item/clothing/head/roguetown/helmet/heavy/bucket/iron
 	name = "iron bucket helm"
 	desc = "A helmet that covers your entire head, offering good protection while making breathing a difficult ordeal."
