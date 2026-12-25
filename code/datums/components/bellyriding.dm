@@ -292,8 +292,8 @@
 	var/x_offset = 0
 	var/y_offset = 0
 	if(taur_mount)
-		var/taur_x_offset = 10
-		var/taur_y_offset = 18
+		var/taur_x_offset = 4
+		var/taur_y_offset = 16
 		y_offset = taur_body.bellyride_victim_y_offset
 
 		var/matrix/taur_transform = current_victim.transform ? matrix(current_victim.transform) : matrix()
