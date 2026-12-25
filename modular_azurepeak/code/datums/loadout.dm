@@ -934,6 +934,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	triumph_cost = 3
 	requires_nobility = TRUE
 
+/datum/loadout_item/monocle
+	name = "Silver Monocle"
+	path = /obj/item/clothing/mask/rogue/spectacles/monocle
+
 /datum/loadout_item/gloves
 	name = "Leather Gloves"
 	path = /obj/item/clothing/gloves/roguetown/leather

@@ -521,6 +521,12 @@
 	created_item = /obj/item/clothing/mask/rogue/chainveil/silver
 	display_category = ITEM_CAT_VALUABLES_JEWELLERY
 
+/datum/anvil_recipe/valuables/silverwork/monocle
+	name = "Monocles, Silver (x2)"
+	created_item = /obj/item/clothing/mask/rogue/spectacles/monocle
+	createditem_num = 2
+	display_category = ITEM_CAT_VALUABLES_JEWELLERY
+
 /datum/anvil_recipe/valuables/silverwork/bracelets
 	name = "Bracelets, Silver (x2)"
 	created_item = /obj/item/clothing/wrists/roguetown/metalbracelet/silver

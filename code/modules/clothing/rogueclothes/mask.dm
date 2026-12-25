@@ -1101,10 +1101,13 @@
 
 /obj/item/clothing/mask/rogue/spectacles/monocle
 	name = "silver monocle"
+	desc = "A single lens in a silver rim, on a fine chain. Favoured by appraisers, and by those who wish to look like one."
 	icon_state = "monocle"
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 	max_integrity = 35
+	sellprice = 3
+	is_silver = TRUE
 
 /obj/item/clothing/mask/rogue/lordmask/naledi/lesser
 	name = "naledian runed mask"
