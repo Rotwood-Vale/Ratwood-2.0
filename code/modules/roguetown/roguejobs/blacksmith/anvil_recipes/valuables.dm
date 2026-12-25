@@ -669,6 +669,12 @@
 	createditem_num = 2
 	display_category = ITEM_CAT_VALUABLES_RINGS
 
+/datum/anvil_recipe/valuables/tin_mask
+	name = "Mask, Tin (Decorative)"
+	req_bar = /obj/item/ingot/tin
+	created_item = /obj/item/clothing/mask/rogue/facemask/silver/decorative
+	display_category = ITEM_CAT_VALUABLES_JEWELLERY
+
 /datum/anvil_recipe/valuables/weddingband_ancient
 	name = "Weddingbands, Ancient (x2)"
 	req_bar = /obj/item/ingot/gilbranze
