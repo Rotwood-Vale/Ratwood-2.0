@@ -545,7 +545,7 @@ There are several things that need to be remembered:
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			if(gloves.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(GLOVESLEEVE_LAYER))
-				sleeves = get_sleeves_layer(gloves,armsindex,GLOVESLEEVE_LAYER)
+				sleeves = get_sleeves_layer(gloves, armsindex, GLOVESLEEVE_LAYER, dna.species.offset_features[gender == MALE ? OFFSET_GLOVES : OFFSET_GLOVES_F]?[2])
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -605,7 +605,7 @@ There are several things that need to be remembered:
 			var/list/sleeves = list()
 			var/wristsleevelayer = (wear_wrists.alternate_worn_layer == OVER_ARMOR_LAYER) ? OVER_GLOVES_LAYER : WRISTSLEEVE_LAYER
 			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(wristsleevelayer))
-				sleeves = get_sleeves_layer(wear_wrists,armsindex,wristsleevelayer)
+				sleeves = get_sleeves_layer(wear_wrists, armsindex, wristsleevelayer, dna.species.offset_features[gender == MALE ? OFFSET_WRISTS : OFFSET_WRISTS_F]?[2])
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -1836,7 +1836,16 @@ generate/load female uniform sprites matching all previously decided variables
 				return TRUE
 	return FALSE
 
-/mob/living/carbon/proc/get_sleeves_layer(obj/item/I,sleeveindex,layer2use)
+/**
+ * Builds the sleeve overlays of a worn item.
+ *
+ * Arguments:
+ * * I - The worn item
+ * * sleeveindex - Which arms or legs are present, from get_limbloss_index()
+ * * layer2use - Layer of the overlays
+ * * shifted - TRUE if the caller moves the normal female sprites to fit the body, so the race's own sprites must not be used
+ */
+/mob/living/carbon/proc/get_sleeves_layer(obj/item/I, sleeveindex, layer2use, shifted = FALSE)
 	if(!I)
 		return
 	var/list/sleeves = list()
@@ -1849,10 +1858,11 @@ generate/load female uniform sprites matching all previously decided variables
 		if(sleeveindex == 4 || sleeveindex == 3)
 			sleeveindex -= 2
 
+	var/female = (gender == FEMALE && !dna.species.use_m) || dna.species.use_f
 	var/racecustom
-	if(dna.species.custom_clothes)
+	if(dna.species.custom_clothes && !(female && shifted))
 		racecustom = dna.species.clothes_id
-	var/index = "[I.icon_state][((gender == FEMALE && !dna.species.use_m)|| dna.species.use_f) ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
+	var/index = "[I.icon_state][female ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
 	var/static/list/bloody_r = list()
 	var/static/list/bloody_l = list()
 	if(I.nodismemsleeves && sleeveindex) //armor pauldrons that show up above arms but don't get dismembered
@@ -1946,7 +1956,7 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01, shifted)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/under/roguetown))
