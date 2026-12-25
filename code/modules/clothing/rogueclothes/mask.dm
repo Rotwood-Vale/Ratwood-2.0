@@ -1204,3 +1204,66 @@
 	max_integrity = 200
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
+
+/obj/item/clothing/mask/rogue/nosechain
+	name = "nosechain"
+	desc = "A fashionable nose chain with two rings."
+	toggle_icon_state = FALSE
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	resistance_flags = FIRE_PROOF
+	nudist_approved = TRUE
+	grid_width = 32
+	grid_height = 32
+
+/obj/item/clothing/mask/rogue/nosechain/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to wear it on the other side.")
+
+/// Swaps the side of the face the chain hangs on
+/obj/item/clothing/mask/rogue/nosechain/attack_right(mob/user)
+	..()
+	icon_state = icon_state == initial(icon_state) ? "[icon_state]_rev" : initial(icon_state)
+	update_icon()
+	update_slot_icon()
+
+/obj/item/clothing/mask/rogue/nosechain/gold
+	name = "gold nosechain"
+	icon_state = "nosechain_g"
+	item_state = "nosechain_g"
+	sellprice = 60
+	is_gold = TRUE
+
+/obj/item/clothing/mask/rogue/nosechain/silver
+	name = "silver nosechain"
+	icon_state = "nosechain_s"
+	item_state = "nosechain_s"
+	sellprice = 45
+	is_silver = TRUE
+
+/obj/item/clothing/mask/rogue/chainveil
+	name = "chain face veil"
+	flags_inv = HIDEFACE
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	resistance_flags = FIRE_PROOF
+	grid_width = 32
+	grid_height = 32
+
+/obj/item/clothing/mask/rogue/chainveil/gold
+	name = "gold face veil"
+	desc = "A veil made out of gold chains."
+	icon_state = "veil_g"
+	item_state = "veil_g"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+	is_gold = TRUE
+
+/obj/item/clothing/mask/rogue/chainveil/silver
+	name = "silver face veil"
+	desc = "A veil made out of silver chains."
+	icon_state = "veil_s"
+	item_state = "veil_s"
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_silver = TRUE
