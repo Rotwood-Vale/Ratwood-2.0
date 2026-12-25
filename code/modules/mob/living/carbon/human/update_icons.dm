@@ -457,6 +457,21 @@ There are several things that need to be remembered:
 
 	apply_overlay(NECK_LAYER)
 
+/// Returns a worn ring sprite with its front and back views moved 1 pixel away from the body
+/proc/get_wide_ring_icon(ring_icon, ring_state)
+	var/static/list/wide_icons = list()
+	var/key = "[ring_icon]-[ring_state]"
+	if(!wide_icons[key])
+		var/icon/wide = icon(ring_icon, ring_state)
+		var/icon/front = icon(ring_icon, ring_state, SOUTH)
+		front.Shift(WEST, 1)
+		wide.Insert(front, "", SOUTH)
+		var/icon/back = icon(ring_icon, ring_state, NORTH)
+		back.Shift(EAST, 1)
+		wide.Insert(back, "", NORTH)
+		wide_icons[key] = fcopy_rsc(wide)
+	return wide_icons[key]
+
 /mob/living/carbon/human/update_inv_wear_id()
 	remove_overlay(RING_LAYER)
 
@@ -476,6 +491,9 @@ There are several things that need to be remembered:
 				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE)
 			else
 				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE)
+		if(gender in dna.species.wide_ring_genders)
+			id_overlay.icon = get_wide_ring_icon(id_overlay.icon, id_overlay.icon_state)
+			id_overlay.icon_state = ""
 		if(gender == MALE)
 			if(OFFSET_ID in dna.species.offset_features)
 				id_overlay.pixel_x += dna.species.offset_features[OFFSET_ID][1]
