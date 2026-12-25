@@ -555,6 +555,34 @@
 
 ///
 
+/obj/item/clothing/ring/chameleon_ring
+	name = "ring of chameleon"
+	icon_state = "chameleonring"
+	desc = "Divine and Profane was this tool, coiling with silver and avantyne linings, intelligible inscriptions stain its inner and outer make. \
+	Whatever magicks bound silver and avantyne together in unison are beyond ruin or redemption. It can turn its wearer unseen to the mortal world. \
+	</br><font color='#A50021'>Should a metal scream like this one does in its quiet moments?</font>"
+	smeltresult = /obj/item/ash
+	sellprice = 0 // So that Renegade doesn't sell it for roundstart money.
+	var/active_item
+
+/obj/item/clothing/ring/chameleon_ring/equipped(mob/living/user, slot)
+	. = ..()
+	if(active_item)
+		return
+	else if(slot == SLOT_RING)
+		active_item = TRUE
+		to_chat(user, span_blue("My own finger begins to look a bit blurry to me."))
+		user.mind?.AddSpell(new /obj/effect/proc_holder/spell/invoked/invisibility/chameleon)
+	return
+
+/obj/item/clothing/ring/chameleon_ring/dropped(mob/living/user)
+	..()
+	if(active_item)
+		to_chat(user, span_blue("My finger looks normal again."))
+		user.mind?.RemoveSpell(/obj/effect/proc_holder/spell/invoked/invisibility/chameleon)
+		active_item = FALSE
+	return
+
 /obj/item/clothing/ring/dragon_ring
 	name = "dragonstone ring"
 	icon_state = "dragonring"

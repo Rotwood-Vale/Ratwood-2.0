@@ -111,6 +111,12 @@
 		H.update_inv_shirt()
 		H.update_inv_armor()
 
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
+	color = "#404040"
+
+/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/royal
+	name = "royal gambeson"
+	desc = "A fancy gambeson for royalty. Adorned with extra details and padded for extra protection."
 /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored
 	name = "house gambeson"
 	desc = "A fancy gambeson for those of, or sworn to, a noble house. Adorned with extra details and padded for extra protection."

@@ -55,6 +55,7 @@
 		/datum/advclass/wretch/ancientchampion,
 		/datum/advclass/wretch/heretic_spellblade,
 		/datum/advclass/wretch/heretic_spellfist,
+		/datum/advclass/wretch/renegade,
 	)
 
 /datum/job/roguetown/wretch/after_spawn(mob/living/L, mob/M, latejoin = TRUE)
