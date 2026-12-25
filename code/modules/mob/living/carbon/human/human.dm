@@ -866,6 +866,13 @@
 			set_species(newtype)
 
 /mob/living/carbon/human/MouseDrop_T(atom/dragged, mob/living/user)
+	// A cuffed and legcuffed person dragged onto a harness wearer gets strapped, ahead of carrying.
+	var/datum/component/bellyriding/harness = GetComponent(/datum/component/bellyriding)
+	if(harness && ishuman(dragged) && dragged != src)
+		var/mob/living/carbon/human/captive = dragged
+		if(captive.handcuffed && captive.legcuffed)
+			harness.try_buckle_victim(captive, user)
+			return TRUE
 	if(istype(dragged, /mob/living))
 		var/mob/living/target = dragged
 		if(pulling == target && stat == CONSCIOUS)

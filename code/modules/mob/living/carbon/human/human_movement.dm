@@ -20,6 +20,11 @@
 	return ..()
 
 /mob/living/carbon/human/Move(NewLoc, direct)
+	if(buckled && buckled.loc != NewLoc && HAS_TRAIT(src, TRAIT_BELLYRIDER))
+		var/datum/component/bellyriding/harness = buckled.GetComponent(/datum/component/bellyriding)
+		if(harness?.current_victim == src)
+			harness.start_victim_escape(src)
+			return FALSE
 /*	if(fixedeye || tempfixeye)
 		switch(dir)
 			if(NORTH)
@@ -115,6 +120,8 @@
 		return FALSE
 
 	if(..()) // call parent buckle
+		if(HAS_TRAIT(M, TRAIT_BELLYRIDER)) // the harness positions them, not the riding component
+			return TRUE
 		var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
 		riding_datum.vehicle_move_delay = 2
 		if(!HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && M.mind)
@@ -136,6 +143,10 @@
 	return FALSE
 
 /mob/living/carbon/human/relaymove(mob/user, direction)
+	var/datum/component/bellyriding/harness = GetComponent(/datum/component/bellyriding)
+	if(harness?.current_victim == user)
+		harness.start_victim_escape(user)
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
 		var/datum/component/riding/riding_datum = GetComponent(/datum/component/riding)
 		if(riding_datum)
@@ -192,29 +203,26 @@
 		to_chat(src, span_warning("[rider] tumbles off you as you fall!"))
 
 /mob/living/carbon/human/attackby(obj/item/I, mob/living/user, params)
-	if(buckled && istype(buckled, /mob/living/carbon/human))
-		var/mob/living/carbon/human/mount = buckled
-		if(HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))
-			visible_message(span_warning("[user]'s attack is redirected to [mount]'s chest!"))
-			user.zone_selected = BODY_ZONE_CHEST
-			return mount.attackby(I, user, params)
+	var/mob/living/carbon/human/mount = get_pony_mount()
+	if(mount)
+		visible_message(span_warning("[user]'s attack is redirected to [mount]'s chest!"))
+		user.zone_selected = BODY_ZONE_CHEST
+		return mount.attackby(I, user, params)
 	return ..()
 
 /mob/living/carbon/human/attack_animal(mob/living/simple_animal/M)
-	if(buckled && istype(buckled, /mob/living/carbon/human))
-		var/mob/living/carbon/human/mount = buckled
-		if(HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))
-			visible_message(span_warning("[M]'s attack is redirected to [mount]!"))
-			mount.attack_animal(M)
-			return TRUE
+	var/mob/living/carbon/human/mount = get_pony_mount()
+	if(mount)
+		visible_message(span_warning("[M]'s attack is redirected to [mount]!"))
+		mount.attack_animal(M)
+		return TRUE
 	return ..()
 
 /mob/living/carbon/human/bullet_act(obj/projectile/P)
-	if(buckled && istype(buckled, /mob/living/carbon/human))
-		var/mob/living/carbon/human/mount = buckled
-		if(HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE))
-			visible_message(span_warning("The [P] is redirected to [mount]!"))
-			return mount.bullet_act(P)
+	var/mob/living/carbon/human/mount = get_pony_mount()
+	if(mount)
+		visible_message(span_warning("The [P] is redirected to [mount]!"))
+		return mount.bullet_act(P)
 	return ..()
 
 /// Invoke the mount client's ordinary movement path and its shared cooldown.

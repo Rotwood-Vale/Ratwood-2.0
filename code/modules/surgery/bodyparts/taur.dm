@@ -20,6 +20,10 @@
 	// Taur stuff!
 	// offset_x forces the limb_icon to be shifted on x relative to the human (since these are >32x32)
 	var/offset_x = -16
+	/// Shifts a strapped bellyrider without moving the wearer's body.
+	var/bellyride_victim_y_offset = 0
+	/// Paw/hoof taur bodies carry a bellyrider under the lower body.
+	var/bellyride_quadruped = FALSE
 	// taur_icon_state sets which icon to use from icons/mob/taurs.dmi to render
 	// (we don't use icon_state to avoid duplicate rendering on dropped organs)
 	var/taur_icon_state = "naga_s"
@@ -202,6 +206,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/otie
+	bellyride_quadruped = TRUE
 	name = "Otie Body"
 	offset_x = -16
 	taur_icon_state = "otie_s"
@@ -211,6 +216,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/canine
+	bellyride_quadruped = TRUE
 	name = "Canine Body"
 
 	offset_x = -16
@@ -222,6 +228,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/venard
+	bellyride_quadruped = TRUE
 	name = "Venard Body"
 
 	offset_x = -16
@@ -233,6 +240,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/drake
+	bellyride_quadruped = TRUE
 	name = "Drake Body"
 
 	offset_x = -16
@@ -243,6 +251,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/dragon
+	bellyride_quadruped = TRUE
 	name = "Dragon Body"
 
 	offset_x = -16
@@ -253,6 +262,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/noodle
+	bellyride_quadruped = TRUE
 	name = "Noodle Dragon Body"
 
 	offset_x = -16
@@ -264,6 +274,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/horse
+	bellyride_quadruped = TRUE
 	name = "Saiga Body"
 	offset_x = -16
 	taur_icon_state = "saiga_s"
@@ -274,6 +285,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/deer
+	bellyride_quadruped = TRUE
 	name = "Deer Body"
 
 	offset_x = -16
@@ -295,6 +307,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/redpanda
+	bellyride_quadruped = TRUE
 	name = "Red Panda Body"
 	offset_x = -16
 	taur_icon_state = "redpanda_s"
@@ -303,6 +316,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/rat
+	bellyride_quadruped = TRUE
 	name = "Rat Body"
 	offset_x = -16
 	taur_icon_state = "rat_s"
@@ -311,6 +325,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/skunk
+	bellyride_quadruped = TRUE
 	name = "Skunk Body"
 
 	offset_x = -16
@@ -321,6 +336,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/kitsune
+	bellyride_quadruped = TRUE
 	name = "Kitsune Body"
 
 	offset_x = -16
@@ -332,6 +348,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/feline
+	bellyride_quadruped = TRUE
 	name = "Feline Body"
 
 	offset_x = -16
@@ -343,6 +360,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/snep
+	bellyride_quadruped = TRUE
 	name = "Tempest Body"
 
 	offset_x = -16
@@ -354,6 +372,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/tiger
+	bellyride_quadruped = TRUE
 	name = "Tiger Body"
 	offset_x = -16
 	taur_icon_state = "feline_s"
@@ -400,6 +419,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		. += shell
 
 /obj/item/bodypart/taur/centipede
+	bellyride_quadruped = TRUE
 	name = "Centipede Body"
 
 	offset_x = -16
