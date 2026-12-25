@@ -16423,7 +16423,8 @@
 /obj/structure/roguewindow{
 	max_integrity = 300000;
 	name = "display case";
-	integrity_failure = 0
+	integrity_failure = 0;
+	desc = "A glass window, it looks nearly indestructible"
 	},
 /obj/structure/bars{
 	color = "#b0a497";
@@ -44831,7 +44832,8 @@
 /obj/structure/roguewindow{
 	max_integrity = 300000;
 	name = "display case";
-	integrity_failure = 0
+	integrity_failure = 0;
+	desc = "A glass window, it looks nearly indestructible"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -121480,7 +121482,8 @@
 /obj/structure/roguewindow{
 	max_integrity = 300000;
 	name = "display case";
-	integrity_failure = 0
+	integrity_failure = 0;
+	desc = "A glass window, it looks nearly indestructible"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -206433,8 +206436,8 @@ rjK
 wmF
 mPl
 pRz
-wjy
 ixb
+wjy
 nOp
 wAd
 wjy
@@ -206865,8 +206868,8 @@ gRs
 dwD
 oHC
 lzK
-uyN
 jSn
+uyN
 oHC
 nOp
 bIa
