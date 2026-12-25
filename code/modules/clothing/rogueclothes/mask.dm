@@ -34,6 +34,12 @@
 	if(is_snoutable())
 		. += span_notice("Alt+RMB makes room for a snout.")
 
+/// Swaps the side of the face the item is worn on. Needs mirrored "_rev" sprites
+/obj/item/clothing/mask/rogue/proc/swap_side()
+	icon_state = icon_state == initial(icon_state) ? "[icon_state]_rev" : initial(icon_state)
+	update_icon()
+	update_slot_icon()
+
 /obj/item/clothing/mask/rogue/spectacles
 	name = "spectacles"
 	icon_state = "glasses"
@@ -1108,6 +1114,15 @@
 	max_integrity = 35
 	sellprice = 3
 	is_silver = TRUE
+	toggle_icon_state = FALSE
+
+/obj/item/clothing/mask/rogue/spectacles/monocle/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to wear it on the other eye.")
+
+/obj/item/clothing/mask/rogue/spectacles/monocle/attack_right(mob/user)
+	..()
+	swap_side()
 
 /obj/item/clothing/mask/rogue/lordmask/naledi/lesser
 	name = "naledian runed mask"
@@ -1255,12 +1270,9 @@
 	. = ..()
 	. += span_notice("Right-click to wear it on the other side.")
 
-/// Swaps the side of the face the chain hangs on
 /obj/item/clothing/mask/rogue/nosechain/attack_right(mob/user)
 	..()
-	icon_state = icon_state == initial(icon_state) ? "[icon_state]_rev" : initial(icon_state)
-	update_icon()
-	update_slot_icon()
+	swap_side()
 
 /obj/item/clothing/mask/rogue/nosechain/gold
 	name = "gold nosechain"
