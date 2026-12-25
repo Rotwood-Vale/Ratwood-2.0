@@ -11,7 +11,7 @@
 
 /// Dresses a dummy of the given race and gender, and checks the ending of its glove and wrist sleeve states
 /datum/unit_test/worn_sleeves/proc/check_sleeves(species_type, body_gender, suffix)
-	var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human/consistent)
 	dummy.gender = body_gender
 	dummy.set_species(species_type)
 	dummy.equip_to_slot_if_possible(allocate(/obj/item/clothing/gloves/roguetown/plate), SLOT_GLOVES, disable_warning = TRUE, bypass_equip_delay_self = TRUE)
