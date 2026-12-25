@@ -119,14 +119,18 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 
 /obj/item/clothing/gloves/roguetown/leather/horsey
-	name = "arm harness"
-	desc = "Reinforced leather bindings for the arms."
+	name = "hoof gloves"
+	desc = "Reinforced leather gloves. The ends are iron hooves, clearly not intended for practical wear..."
 	icon_state = "harms"
 	item_state = "harms"
 	slot_flags = ITEM_SLOT_GLOVES|ITEM_SLOT_HANDS
 	body_parts_covered = HANDS|ARMS
 	// sleeved = FALSE
 	color = null
+	equip_delay_self = 5 SECONDS
+	unequip_delay_self = 5 SECONDS
+	equip_delay_other = 2 SECONDS
+	strip_delay = 2 SECONDS
 
 /obj/item/clothing/gloves/roguetown/fingerless/shadowgloves/spymaster
 	name = "hand's gloves"

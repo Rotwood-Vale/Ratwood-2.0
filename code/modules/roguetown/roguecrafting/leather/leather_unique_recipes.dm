@@ -155,3 +155,43 @@
 	tools = list(/obj/item/needle)
 	craftdiff = 5
 	display_category = ITEM_CAT_ARMOR_LIGHT
+
+/datum/crafting_recipe/roguetown/leather/unique/horsey_gloves
+	name = "hoof gloves"
+	result = list(/obj/item/clothing/gloves/roguetown/leather/horsey)
+	reqs = list(/obj/item/natural/hide/cured = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_GLOVES
+
+/datum/crafting_recipe/roguetown/leather/unique/horsey_bit
+	name = "head bit"
+	result = list(/obj/item/clothing/head/roguetown/horsey)
+	reqs = list(/obj/item/natural/hide/cured = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/crafting_recipe/roguetown/leather/unique/horsey_legs
+	name = "hoof boots"
+	result = list(/obj/item/clothing/shoes/roguetown/boots/horsey)
+	reqs = list(/obj/item/natural/hide/cured = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_BOOTS
+
+/datum/crafting_recipe/roguetown/leather/unique/horsey_blinders
+	name = "head blinders"
+	result = list(/obj/item/clothing/mask/rogue/horsey)
+	reqs = list(/obj/item/natural/hide/cured = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/crafting_recipe/roguetown/leather/unique/horsey_corset
+	name = "harness corset"
+	result = list(/obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey)
+	reqs = list(/obj/item/natural/hide/cured = 1)
+	tools = list(/obj/item/needle)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES

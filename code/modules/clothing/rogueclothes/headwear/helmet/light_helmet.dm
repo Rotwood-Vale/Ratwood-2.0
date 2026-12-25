@@ -224,11 +224,16 @@
 
 /obj/item/clothing/head/roguetown/horsey
 	name = "head bit"
-	desc = "A restraining head piece made of reinforced leather."
+	desc = "A head harness made of reinforced leather, with a bit intended to go into the mouth. Clearly not intended for practical wear..."
 	icon_state = "hbit"
 	item_state = "hbit"
 	body_parts_covered = HEAD|FACE
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_MOUTH
+	spitoutmouth = FALSE
+	equip_delay_self = 5 SECONDS
+	unequip_delay_self = 5 SECONDS
+	equip_delay_other = 2 SECONDS
+	strip_delay = 2 SECONDS
 
 //Leather padded hood, ported from Scarlet Reach by RoachwithaRoach, from vide noir
 /obj/item/clothing/head/roguetown/helmet/leather/armorhood

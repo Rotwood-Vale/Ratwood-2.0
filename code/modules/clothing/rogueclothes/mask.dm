@@ -749,11 +749,16 @@
 
 /obj/item/clothing/mask/rogue/horsey
 	name = "head blinders"
-	desc = "Keeps the wearer focused ahead. Made of reinforced leather."
+	desc = "Keeps the wearer focused ahead. Made of reinforced leather. Clearly not intended for practical wear..."
 	icon_state = "hblinders"
 	item_state = "hblinders"
 	body_parts_covered = HEAD
 	sewrepair = TRUE
+	block2add = FOV_RIGHT|FOV_LEFT
+	equip_delay_self = 5 SECONDS
+	unequip_delay_self = 5 SECONDS
+	equip_delay_other = 2 SECONDS
+	strip_delay = 2 SECONDS
 
 //gemcarved masks from Vanderlin
 

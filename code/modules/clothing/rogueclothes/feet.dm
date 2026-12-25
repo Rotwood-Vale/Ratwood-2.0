@@ -728,12 +728,17 @@
 	nudist_approved = TRUE
 
 /obj/item/clothing/shoes/roguetown/boots/horsey
-	name = "leg harness"
-	desc = "A set of reinforced leather straps and bindings for the legs."
+	name = "hoof boots"
+	desc = "A set of reinforced leather boots. The ends are iron hooves, clearly not intended for practical wear..."
 	icon_state = "hlegs"
 	item_state = "hlegs"
 	body_parts_covered = LEGS|FEET
 	color = null
+	equip_delay_self = 5 SECONDS
+	unequip_delay_self = 5 SECONDS
+	equip_delay_other = 2 SECONDS
+	strip_delay = 2 SECONDS
+//I'd add a clopping noise for when you walk but there's no sound already in the code that fits and I'd rather fucking die than look for one, so no clopping noises for you.
 
 //Wraps
 

@@ -3311,3 +3311,25 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 /datum/loadout_item/belt_rogue_leather_sash_maid
 	name = "Cloth sash (maid)"
 	path = /obj/item/storage/belt/rogue/leather/sash/maid
+
+// horsey gear
+
+/datum/loadout_item/horsey_gloves
+	name = "Hoof Gloves"
+	path = /obj/item/clothing/gloves/roguetown/leather/horsey
+	
+/datum/loadout_item/horsey_bit
+	name = "Head Bit"
+	path = /obj/item/clothing/head/roguetown/horsey
+
+/datum/loadout_item/horsey_legs
+	name = "Hoof Boots"
+	path = /obj/item/clothing/shoes/roguetown/boots/horsey
+
+/datum/loadout_item/horsey_blinders
+	name = "Head Blinders"
+	path = /obj/item/clothing/mask/rogue/horsey
+
+/datum/loadout_item/horsey_corset
+	name = "Harness Corset"
+	path = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey
