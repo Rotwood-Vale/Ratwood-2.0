@@ -630,3 +630,6 @@
   - qol: Bathwater can now be boiled like any other water type.
   - qol: Cloth now supports bathwater, salt water and orison waters as something to
       dip in for cleaning.
+2026-12-25:
+  AlucardHellsingChapel:
+  - bugfix: fixes horsey recipes
