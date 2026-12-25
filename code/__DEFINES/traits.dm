@@ -1062,3 +1062,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// Mobs that have this trait cannot be extinguished
 #define TRAIT_NO_EXTINGUISH "no_extinguish"
 #define TRAIT_EMPOWERED_UNARMED "Empowered Unarmed" // Temporary trait — next unarmed attack bypasses defense
+
+/// Strapped into a bellyriding harness.
+#define TRAIT_BELLYRIDER "bellyrider"

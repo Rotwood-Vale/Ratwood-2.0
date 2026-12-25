@@ -120,6 +120,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/sexable = FALSE
 	var/erp_visuals = TRUE
 	var/chastenable = FALSE
+	/// Opt-in to take part in and see bellyriding.
+	var/bellyriding_content = FALSE
 	var/chastity_hardmode = CHASTITY_HARDMODE_DISABLED
 	var/extreme_erp = FALSE
 	var/edging = FALSE

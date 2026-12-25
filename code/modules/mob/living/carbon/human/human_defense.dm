@@ -225,6 +225,10 @@
 			P.handle_drop()
 			return BULLET_ACT_HIT
 
+	var/mob/living/carbon/human/shield = bellyride_shield_for(P.starting, def_zone)
+	if(shield)
+		return shield.bullet_act(P, def_zone)
+
 	retaliate(P.firer)
 	return ..(P, def_zone)
 
@@ -304,6 +308,11 @@
 				return TRUE
 
 	if(I && !blocked)
+		var/mob/living/carbon/human/shield = bellyride_shield_for(throwingdatum?.get_thrower() || I.get_thrownby(), throwingdatum?.target_zone || BODY_ZONE_CHEST)
+		if(shield)
+			return shield.hitby(AM, TRUE, hitpush, blocked, throwingdatum, damage_flag)
+
+	if(I && !blocked)
 		if(((throwingdatum ? throwingdatum.speed : I.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || I.embedding.embedded_ignore_throwspeed_threshold)
 			if(can_embed(I) && prob(I.embedding.embed_chance) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
@@ -329,6 +338,9 @@
 /mob/living/carbon/human/attacked_by(obj/item/I, mob/living/user)
 	if(!I || !user)
 		return 0
+	var/mob/living/carbon/human/shield = bellyride_shield_for(user, user.tempatarget || user.zone_selected)
+	if(shield)
+		return shield.attacked_by(I, user)
 	var/obj/item/bodypart/affecting
 	var/useder = user.zone_selected
 	if(!lying_attack_check(user,I))
@@ -355,6 +367,13 @@
 	return dna.species.spec_attacked_by(I, user, affecting, used_intent, src, useder)
 
 /mob/living/carbon/human/attack_hand(mob/user)
+	// Clicking the wearer outside combat unfastens whoever is strapped to the harness.
+	var/datum/component/bellyriding/harness = GetComponent(/datum/component/bellyriding)
+	if(harness?.current_victim && ishuman(user) && user != harness.current_victim)
+		var/mob/living/carbon/human/helper = user
+		if(!helper.cmode)
+			harness.try_unbuckle_victim(helper)
+			return TRUE
 	// Check if this person is offering an item to the user
 	if(ishuman(user) && offered_item_ref)
 		var/mob/living/carbon/human/H = user
@@ -374,6 +393,9 @@
 
 
 /mob/living/carbon/human/attack_animal(mob/living/simple_animal/M)
+	var/mob/living/carbon/human/shield = bellyride_shield_for(M, M.ckey ? M.zone_selected : pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
+	if(shield)
+		return shield.attack_animal(M)
 	. = ..()
 	if(.)
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)

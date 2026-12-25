@@ -306,6 +306,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	sexable = S["sexable"]
 	erp_visuals = S["erp_visuals"]
 	chastenable = S["chastenable"]
+	bellyriding_content = S["bellyriding_content"]
 	chastity_hardmode = S["chastity_hardmode"]
 	extreme_erp = S["extreme_erp"]
 	edging = S["edging"]
@@ -521,6 +522,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["sexable"] = sexable
 	S["erp_visuals"] = erp_visuals
 	S["chastenable"] = chastenable
+	S["bellyriding_content"] = bellyriding_content
 	S["chastity_hardmode"] = chastity_hardmode
 	S["extreme_erp"] = extreme_erp
 	S["edging"] = edging

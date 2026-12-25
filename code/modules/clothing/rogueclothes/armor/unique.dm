@@ -147,3 +147,32 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sewrepair = TRUE
 	armor_class = ARMOR_CLASS_LIGHT
+
+/obj/item/clothing/suit/roguetown/armor/bellyriding_harness
+	name = "bellyriding harness"
+	desc = "A reinforced strap harness built to secure a restrained partner against your torso."
+	icon = 'icons/roguetown/clothing/armor.dmi'
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/armor.dmi'
+	icon_state = "bellyriding_harness"
+	item_state = "bellyriding_harness"
+	slot_flags = ITEM_SLOT_ARMOR
+	body_parts_covered = CHEST|VITALS
+	armor = ARMOR_CLOTHING
+	armor_class = ARMOR_CLASS_LIGHT
+	salvage_result = /obj/item/natural/hide/cured
+	strip_delay = 7 SECONDS
+
+/obj/item/clothing/suit/roguetown/armor/bellyriding_harness/equipped(mob/user, slot, initial = FALSE)
+	. = ..()
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/wearer = user
+	if(slot == SLOT_ARMOR)
+		wearer.AddComponent(/datum/component/bellyriding, src)
+	else
+		qdel(wearer.GetComponent(/datum/component/bellyriding))
+
+/obj/item/clothing/suit/roguetown/armor/bellyriding_harness/dropped(mob/user)
+	. = ..()
+	if(ishuman(user))
+		qdel(user.GetComponent(/datum/component/bellyriding))

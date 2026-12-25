@@ -232,3 +232,11 @@
 				/obj/item/natural/fibers = 1)
 	craftdiff = 2
 	display_category = ITEM_CAT_TAILOR_MISC
+
+/datum/crafting_recipe/roguetown/leather/armor/bellyriding_harness
+	name = "bellyriding harness"
+	result = /obj/item/clothing/suit/roguetown/armor/bellyriding_harness
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/rope = 1,
+				/obj/item/ingot/iron = 1)
+	craftdiff = 3
