@@ -530,6 +530,38 @@
 	sellprice = 100
 	smeltresult = /obj/item/ingot/gold
 
+/obj/item/clothing/mask/rogue/facemask/silver
+	name = "silver mask"
+	desc = "A stern silver face, crowned with three prongs that fold away. Penitents wear such masks to hide their shame, and hunters to ward off things that dread the metal."
+	icon_state = "silvermask"
+	toggle_icon_state = FALSE
+	max_integrity = ARMOR_INT_MASK_STEEL
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_silver = TRUE
+
+/obj/item/clothing/mask/rogue/facemask/silver/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to fold the prongs in or out.")
+
+/// Folds the prongs in or out. Looks only, protection stays the same
+/obj/item/clothing/mask/rogue/facemask/silver/attack_right(mob/user)
+	..()
+	var/folding = icon_state == initial(icon_state)
+	icon_state = folding ? "silvermask_rimless" : initial(icon_state)
+	playsound(src, folding ? 'sound/items/indexer_shut.ogg' : 'sound/items/indexer_open.ogg', 65, TRUE)
+	update_icon()
+	update_slot_icon()
+
+/obj/item/clothing/mask/rogue/facemask/silver/decorative
+	name = "tin mask"
+	desc = "A stern face of thin tin, polished to pass for silver and crowned with three prongs that fold away. It hides its wearer well enough, but won't stop a blade or trouble a vampyre."
+	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 0, "acid" = 0)
+	block2add = null
+	sellprice = 3
+	smeltresult = null
+	is_silver = FALSE
+
 /obj/item/clothing/mask/rogue/facemask/yoruku_oni
 	name = "oni mask"
 	desc = "A wood mask carved in the visage of demons said to stalk the mountains of Kazengun."

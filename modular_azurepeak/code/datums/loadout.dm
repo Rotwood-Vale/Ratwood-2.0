@@ -1333,6 +1333,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Old Oni Mask"
 	path = /obj/item/clothing/mask/rogue/facemask/yoruku_oni
 
+/datum/loadout_item/decorative_silver_mask
+	name = "Tin Mask (Decorative)"
+	path = /obj/item/clothing/mask/rogue/facemask/silver/decorative
+
 /datum/loadout_item/naledi_lordmask
 	name = "Old Naledi Mask"
 	path = /obj/item/clothing/mask/rogue/lordmask/naledi
