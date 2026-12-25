@@ -48,6 +48,24 @@
 	icon_state = "ring_bs"
 	sellprice = 70
 
+/obj/item/clothing/ring/porcelain
+	name = "porcelain ring"
+	desc = "A ring of shining porcelain."
+	icon_state = "ring_porcelain"
+	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
+	pottery_fragile = TRUE
+	sellprice = 30
+
+/obj/item/clothing/ring/porcelain/throw_impact(atom/hit_atom, datum/thrownthing/thrownthing)
+	if(pottery_throw_shatter(hit_atom, thrownthing))
+		return
+	return ..()
+
+/obj/item/clothing/ring/porcelain/attackby(obj/item/I, mob/living/carbon/human/user)
+	if(porcelain_glaze(I, user))
+		return
+	return ..()
+
 /obj/item/clothing/ring/jade
 	name = "jade ring"
 	icon_state = "ring_jade"

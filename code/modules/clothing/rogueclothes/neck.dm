@@ -1353,6 +1353,25 @@
 	slot_flags = ITEM_SLOT_NECK
 	sellprice = 25
 
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet
+	name = "porcelain amulet"
+	desc = "A dainty amulet made out of fine porcelain."
+	icon_state = "amulet_porcelain"
+	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
+	pottery_fragile = TRUE
+	worn_sprite_sex = MALE
+	sellprice = 40
+
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet/throw_impact(atom/hit_atom, datum/thrownthing/thrownthing)
+	if(pottery_throw_shatter(hit_atom, thrownthing))
+		return
+	return ..()
+
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet/attackby(obj/item/I, mob/living/carbon/human/user)
+	if(porcelain_glaze(I, user))
+		return
+	return ..()
+
 /obj/item/clothing/neck/roguetown/carved/chitinamulet
 	name = "chitin amulet"
 	desc = "An amulet carved from beetle chitin."

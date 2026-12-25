@@ -1255,6 +1255,14 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "ancient wedding band"
 	path = /obj/item/clothing/ring/band/ancient
 
+/datum/loadout_item/porcelain_ring
+	name = "Porcelain Ring"
+	path = /obj/item/clothing/ring/porcelain
+
+/datum/loadout_item/porcelain_amulet
+	name = "Porcelain Amulet"
+	path = /obj/item/clothing/neck/roguetown/carved/porcelainamulet
+
 /datum/loadout_item/chaperon
 	name = "Chaperon (Normal)"
 	path = /obj/item/clothing/head/roguetown/chaperon

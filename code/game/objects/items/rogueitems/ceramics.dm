@@ -13,6 +13,18 @@
 	qdel(src)
 	return TRUE
 
+/// Recolours the item with a loaded dye brush. Returns TRUE if the tool was a dye brush
+/obj/item/proc/porcelain_glaze(obj/item/dye_brush/brush, mob/living/user)
+	if(!istype(brush))
+		return FALSE
+	if(!brush.dye)
+		to_chat(user, span_warning("The dye brush has no dye loaded."))
+		return TRUE
+	if(do_after(user, 2 SECONDS, target = src))
+		to_chat(user, span_notice("I glaze [src] with the dye brush."))
+		add_atom_colour(brush.dye, FIXED_COLOUR_PRIORITY)
+	return TRUE
+
 // Uncooked items -- Still need to be brought to a kiln
 // Those are all children of natural/clay so that they can inherit the Glaze method.
 
@@ -651,6 +663,16 @@
 	name = "raw porcelain bauble"
 	icon_state = "clayporcelainbaubleraw"
 	cooked_type = /obj/item/carvedgem/porcelain/bauble
+
+/obj/item/natural/clay/porcelain/ring
+	name = "raw porcelain ring"
+	icon_state = "clayporeclainringraw"
+	cooked_type = /obj/item/clothing/ring/porcelain
+
+/obj/item/natural/clay/porcelain/amulet
+	name = "raw porcelain amulet"
+	icon_state = "clayporcelainamuletraw"
+	cooked_type = /obj/item/clothing/neck/roguetown/carved/porcelainamulet
 
 /obj/item/natural/clay/porcelain/fork
 	name = "raw porcelain fork"
