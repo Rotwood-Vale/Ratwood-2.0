@@ -607,6 +607,12 @@
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
+/obj/item/clothing/head/roguetown/scarf/windy
+	name = "windy scarf"
+	desc = "It doesn't seem to be windy here, but the scarf continues to squirm like a snake."
+	icon_state = "windyscarf"
+	item_state = "windyscarf"
+
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()
 	if(. || loc != user)

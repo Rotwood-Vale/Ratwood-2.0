@@ -3315,3 +3315,7 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 /datum/loadout_item/bellyriding_harness
 	name = "Bellyriding Harness"
 	path = /obj/item/clothing/suit/roguetown/armor/bellyriding_harness
+	
+/datum/loadout_item/windyscarf
+	name = "Windy scarf"
+	path = /obj/item/clothing/head/roguetown/scarf/windy
