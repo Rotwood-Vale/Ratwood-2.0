@@ -32,8 +32,8 @@
 #define BELLYRIDING_FRONT_ARC 50
 /// Degrees either side of a taur's flank that the victim covers; adjacent diagonals do not count.
 #define BELLYRIDING_FLANK_ARC 40
-/// How long an unchanged action stays quiet.
-#define BELLYRIDING_MESSAGE_DELAY (10 SECONDS)
+/// To prevent chat spam
+#define BELLYRIDING_MESSAGE_DELAY (20 SECONDS)
 
 /// Nearby players who have bellyriding content off, to leave out of its messages.
 /proc/bellyride_hidden_from(atom/source)
