@@ -344,6 +344,17 @@ export const AdminTicketPanel = (props) => {
                             </Button>
                             <Button
                               compact
+                              tooltip="Notes - Open this player's admin notes and messages."
+                              onClick={() =>
+                                act('ticket_notes', {
+                                  ticket_id: selected_ticket.ticket_id,
+                                })
+                              }
+                            >
+                              Notes
+                            </Button>
+                            <Button
+                              compact
                               tooltip="GM (Get Mob) - Teleport this mob to you."
                               onClick={() =>
                                 act('ticket_gm', {

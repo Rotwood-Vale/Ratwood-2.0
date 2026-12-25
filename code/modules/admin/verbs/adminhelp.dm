@@ -441,6 +441,16 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			check_pq_menu(ticket.initiator_ckey)
 			return TRUE
 
+		if("ticket_notes")
+			var/ticket_id = params["ticket_id"]
+			var/datum/admin_help/ticket = TicketByID(ticket_id)
+			if(!ticket || !ticket.initiator_ckey)
+				return FALSE
+			if(!check_rights(R_BAN))
+				return FALSE
+			browse_messages(target_ckey = ticket.initiator_ckey, agegate = TRUE)
+			return TRUE
+
 		if("ticket_gm")
 			var/ticket_id = params["ticket_id"]
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
@@ -544,7 +554,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/initiator_key_name
 	var/heard_by_no_admins = FALSE
 
-	var/list/_interactions	//use AddInteraction() or, preferably, admin_ticket_log()
+	var/list/_interactions	//use AddInteraction()
 
 	var/obj/effect/statclick/ahelp/statclick
 
@@ -563,7 +573,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	id = ++ticket_counter
 	opened_at = world.time
 
-	name = copytext_char(msg, 1, 100)
+	name = copytext_char(replacetext(msg, "<br>", " "), 1, 100)
 
 	initiator = C
 	initiator_mob = WEAKREF(C.mob)
@@ -581,7 +591,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	_interactions = list()
 
 	if(is_bwoink)
-		AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [msg]</font>")
+		add_pm(usr?.client, msg)
 		message_admins("<font color='blue'>Ticket [TicketHref("#[id]")] created</font>")
 	else
 		// Add a clean initial message for the player's view
@@ -617,6 +627,14 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	_interactions += "[time_stamp()]: [formatted_message]"
 	// Update any open TGUI windows
 	SStgui.update_uis(src)
+
+/// Adds a private message from sender to the ticket conversation, as a player reply if they opened the ticket and as an admin message otherwise.
+/datum/admin_help/proc/add_pm(client/sender, msg)
+	msg = sanitize_preserve_newlines(html_decode(replacetext(msg, "<br>", "\n")))
+	if(sender == initiator)
+		AddInteraction("<font color='red'>[LinkedReplyName()]: [msg]</font>")
+	else
+		AddInteraction("<font color='blue'>PM from [key_name_ahelp(sender)]: [msg]</font>")
 
 //Removes the ahelp verb and returns it after 2 minutes
 /datum/admin_help/proc/TimeoutVerb()
@@ -968,11 +986,11 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		// Detect embedded media — EMBED_IMAGE: and EMBED_VIDEO: are 12 chars each,
 		// so the URL starts at position 13.
 		var/raw_msg = msg_data["message"]
-		if(raw_msg && findtext(raw_msg, "EMBED_IMAGE:") == 1)
+		if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_IMAGE:") == 1)
 			msg_data["embed_type"] = "image"
 			msg_data["embed_url"] = copytext(raw_msg, 13)
 			msg_data["message"] = "(image embed)"
-		else if(raw_msg && findtext(raw_msg, "EMBED_VIDEO:") == 1)
+		else if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_VIDEO:") == 1)
 			msg_data["embed_type"] = "video"
 			msg_data["embed_url"] = copytext(raw_msg, 13)
 			msg_data["message"] = "(video embed)"
