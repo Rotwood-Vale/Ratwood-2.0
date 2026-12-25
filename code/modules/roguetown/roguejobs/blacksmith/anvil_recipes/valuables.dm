@@ -249,6 +249,216 @@
 	display_category = ITEM_CAT_VALUABLES_HOLY
 	craftdiff = 1
 
+//Ornaments, teapots and jewellery
+
+/datum/anvil_recipe/valuables/goldwork
+	abstract_type = /datum/anvil_recipe/valuables/goldwork
+	req_bar = /obj/item/ingot/gold
+	display_category = ITEM_CAT_DECORATION
+	craftdiff = SKILL_LEVEL_EXPERT
+
+/datum/anvil_recipe/valuables/goldwork/volf
+	name = "Volf Bust, Gold (+1 Gold)"
+	additional_items = list(/obj/item/ingot/gold)
+	created_item = /obj/item/roguestatue/ornament/gold/volf
+
+/datum/anvil_recipe/valuables/goldwork/urn
+	name = "Urn, Gold (+1 Gold)"
+	additional_items = list(/obj/item/ingot/gold)
+	created_item = /obj/item/roguestatue/ornament/gold/urn
+
+/datum/anvil_recipe/valuables/goldwork/vasefancy
+	name = "Fancy Vase, Gold (+1 Gold)"
+	additional_items = list(/obj/item/ingot/gold)
+	created_item = /obj/item/roguestatue/ornament/gold/vasefancy
+
+/datum/anvil_recipe/valuables/goldwork/vase
+	name = "Vase, Gold"
+	created_item = /obj/item/roguestatue/ornament/gold/vase
+
+/datum/anvil_recipe/valuables/goldwork/bust
+	name = "Bust, Gold"
+	created_item = /obj/item/roguestatue/ornament/gold/bust
+
+/datum/anvil_recipe/valuables/goldwork/obelisk
+	name = "Obelisk, Gold"
+	created_item = /obj/item/roguestatue/ornament/gold/obelisk
+
+/datum/anvil_recipe/valuables/goldwork/totem
+	name = "Totem, Gold"
+	created_item = /obj/item/roguestatue/ornament/gold/totem
+
+/datum/anvil_recipe/valuables/goldwork/tablet
+	name = "Tablet, Gold"
+	created_item = /obj/item/roguestatue/ornament/gold/tablet
+
+/datum/anvil_recipe/valuables/goldwork/finger
+	name = "Middle Finger, Gold (+2 Gold)"
+	additional_items = list(/obj/item/ingot/gold, /obj/item/ingot/gold)
+	created_item = /obj/item/roguestatue/ornament/gold/finger
+
+/datum/anvil_recipe/valuables/goldwork/comb
+	name = "Combs, Gold (x2)"
+	created_item = /obj/item/roguestatue/ornament/gold/comb
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/goldwork/figurine
+	name = "Figurines, Gold (x2)"
+	created_item = /obj/item/roguestatue/ornament/gold/figurine
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/goldwork/cameo
+	name = "Cameos, Gold (x2)"
+	created_item = /obj/item/roguestatue/ornament/gold/cameo
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/goldwork/fish
+	name = "Fish Figurines, Gold (x2)"
+	created_item = /obj/item/roguestatue/ornament/gold/fish
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/goldwork/teapot
+	name = "Teapot, Gold"
+	created_item = /obj/item/reagent_containers/glass/bucket/pot/teapot/gold
+
+/datum/anvil_recipe/valuables/silverwork
+	abstract_type = /datum/anvil_recipe/valuables/silverwork
+	req_bar = /obj/item/ingot/silver
+	display_category = ITEM_CAT_DECORATION
+	craftdiff = SKILL_LEVEL_EXPERT
+
+/datum/anvil_recipe/valuables/silverwork/volf
+	name = "Volf Bust, Silver (+1 Silver)"
+	additional_items = list(/obj/item/ingot/silver)
+	created_item = /obj/item/roguestatue/ornament/silver/volf
+
+/datum/anvil_recipe/valuables/silverwork/urn
+	name = "Urn, Silver (+1 Silver)"
+	additional_items = list(/obj/item/ingot/silver)
+	created_item = /obj/item/roguestatue/ornament/silver/urn
+
+/datum/anvil_recipe/valuables/silverwork/vasefancy
+	name = "Fancy Vase, Silver (+1 Silver)"
+	additional_items = list(/obj/item/ingot/silver)
+	created_item = /obj/item/roguestatue/ornament/silver/vasefancy
+
+/datum/anvil_recipe/valuables/silverwork/vase
+	name = "Vase, Silver"
+	created_item = /obj/item/roguestatue/ornament/silver/vase
+
+/datum/anvil_recipe/valuables/silverwork/bust
+	name = "Bust, Silver"
+	created_item = /obj/item/roguestatue/ornament/silver/bust
+
+/datum/anvil_recipe/valuables/silverwork/obelisk
+	name = "Obelisk, Silver"
+	created_item = /obj/item/roguestatue/ornament/silver/obelisk
+
+/datum/anvil_recipe/valuables/silverwork/totem
+	name = "Totem, Silver"
+	created_item = /obj/item/roguestatue/ornament/silver/totem
+
+/datum/anvil_recipe/valuables/silverwork/tablet
+	name = "Tablet, Silver"
+	created_item = /obj/item/roguestatue/ornament/silver/tablet
+
+/datum/anvil_recipe/valuables/silverwork/finger
+	name = "Middle Finger, Silver (+2 Silver)"
+	additional_items = list(/obj/item/ingot/silver, /obj/item/ingot/silver)
+	created_item = /obj/item/roguestatue/ornament/silver/finger
+
+/datum/anvil_recipe/valuables/silverwork/comb
+	name = "Combs, Silver (x2)"
+	created_item = /obj/item/roguestatue/ornament/silver/comb
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/silverwork/figurine
+	name = "Figurines, Silver (x2)"
+	created_item = /obj/item/roguestatue/ornament/silver/figurine
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/silverwork/cameo
+	name = "Cameos, Silver (x2)"
+	created_item = /obj/item/roguestatue/ornament/silver/cameo
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/silverwork/fish
+	name = "Fish Figurines, Silver (x2)"
+	created_item = /obj/item/roguestatue/ornament/silver/fish
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/silverwork/teapot
+	name = "Teapot, Silver"
+	created_item = /obj/item/reagent_containers/glass/bucket/pot/teapot/silver
+
+/datum/anvil_recipe/valuables/bronzework
+	abstract_type = /datum/anvil_recipe/valuables/bronzework
+	req_bar = /obj/item/ingot/bronze
+	display_category = ITEM_CAT_DECORATION
+
+/datum/anvil_recipe/valuables/bronzework/statue
+	name = "Statue, Bronze"
+	created_item = /obj/item/roguestatue/bronze
+
+/datum/anvil_recipe/valuables/bronzework/volf
+	name = "Volf Bust, Bronze (+1 Bronze)"
+	additional_items = list(/obj/item/ingot/bronze)
+	created_item = /obj/item/roguestatue/ornament/bronze/volf
+
+/datum/anvil_recipe/valuables/bronzework/urn
+	name = "Urn, Bronze (+1 Bronze)"
+	additional_items = list(/obj/item/ingot/bronze)
+	created_item = /obj/item/roguestatue/ornament/bronze/urn
+
+/datum/anvil_recipe/valuables/bronzework/vasefancy
+	name = "Fancy Vase, Bronze (+1 Bronze)"
+	additional_items = list(/obj/item/ingot/bronze)
+	created_item = /obj/item/roguestatue/ornament/bronze/vasefancy
+
+/datum/anvil_recipe/valuables/bronzework/vase
+	name = "Vase, Bronze"
+	created_item = /obj/item/roguestatue/ornament/bronze/vase
+
+/datum/anvil_recipe/valuables/bronzework/bust
+	name = "Bust, Bronze"
+	created_item = /obj/item/roguestatue/ornament/bronze/bust
+
+/datum/anvil_recipe/valuables/bronzework/obelisk
+	name = "Obelisk, Bronze"
+	created_item = /obj/item/roguestatue/ornament/bronze/obelisk
+
+/datum/anvil_recipe/valuables/bronzework/totem
+	name = "Totem, Bronze"
+	created_item = /obj/item/roguestatue/ornament/bronze/totem
+
+/datum/anvil_recipe/valuables/bronzework/tablet
+	name = "Tablet, Bronze"
+	created_item = /obj/item/roguestatue/ornament/bronze/tablet
+
+/datum/anvil_recipe/valuables/bronzework/comb
+	name = "Combs, Bronze (x2)"
+	created_item = /obj/item/roguestatue/ornament/bronze/comb
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/bronzework/figurine
+	name = "Figurines, Bronze (x2)"
+	created_item = /obj/item/roguestatue/ornament/bronze/figurine
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/bronzework/cameo
+	name = "Cameos, Bronze (x2)"
+	created_item = /obj/item/roguestatue/ornament/bronze/cameo
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/bronzework/fish
+	name = "Fish Figurines, Bronze (x2)"
+	created_item = /obj/item/roguestatue/ornament/bronze/fish
+	createditem_num = 2
+
+/datum/anvil_recipe/valuables/bronzework/teapot
+	name = "Teapot, Bronze"
+	created_item = /obj/item/reagent_containers/glass/bucket/pot/teapot/bronze
+
 //blacksteel Rings
 /datum/anvil_recipe/valuables/emeringbs
 	name = "Gemerald Ring, Blacksteel (+1 Gemerald)"
