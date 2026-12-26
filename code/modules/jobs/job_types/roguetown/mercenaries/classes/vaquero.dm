@@ -39,6 +39,11 @@
 		/datum/virtue/utility/riding
 	)
 
+/datum/advclass/mercenary/vaquero/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/etrusca))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/vaquero/pre_equip(mob/living/carbon/human/H)
 	..()
 	head = /obj/item/clothing/head/roguetown/bardhat
