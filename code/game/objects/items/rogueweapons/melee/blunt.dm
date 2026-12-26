@@ -252,6 +252,7 @@
 	gripped_intents = list(/datum/intent/mace/strike/wood, /datum/intent/mace/smash/wood)
 	smeltresult = /obj/item/ash
 	anvilrepair = /datum/skill/craft/carpentry
+	metalizer_result = /obj/item/rogueweapon/mace
 	minstr = 7
 	resistance_flags = FLAMMABLE
 
@@ -465,6 +466,7 @@
 	associated_skill = /datum/skill/combat/swords
 	anvilrepair = /datum/skill/craft/carpentry
 	resistance_flags = FLAMMABLE
+	metalizer_result = /obj/item/rogueweapon/sword/iron
 
 
 /obj/item/rogueweapon/mace/wsword/getonmobprop(tag)

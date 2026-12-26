@@ -1342,6 +1342,7 @@
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff"
 	associated_skill = /datum/skill/combat/staves
+	metalizer_result = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 	max_integrity = 250
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/iron

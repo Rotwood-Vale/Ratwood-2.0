@@ -6,6 +6,7 @@
 	max_integrity = 600
 	anchored = FALSE
 	climbable = TRUE
+	metalizer_result = /obj/structure/handcart/bronze
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 
