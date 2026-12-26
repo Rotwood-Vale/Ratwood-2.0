@@ -8,6 +8,10 @@
 /mob/living
 	var/datum/weakref/retainer_provoked_by
 	var/retainer_provoked_until = 0
+	var/datum/weakref/retainer_recent_opponent
+	var/retainer_recent_fight_until = 0
+	var/datum/weakref/retainer_help_target
+	var/retainer_help_until = 0
 
 /datum/controller/subsystem/housing/proc/retainer_report_attack(mob/living/carbon/human/victim, mob/living/attacker)
 	if(!istype(victim) || !istype(attacker) || victim == attacker || QDELETED(victim) || QDELETED(attacker) || !isturf(victim.loc) || !isturf(attacker.loc) || !attacker.alpha)
@@ -21,15 +25,20 @@
 	var/mob/living/carbon/human/species/human/northern/household_guard/attacking_guard = attacker
 	if(istype(attacking_guard) && attacking_guard.retainer_property_id == property_id)
 		return
-	if(attacker.client?.ckey == property.holder_id)
-		if(is_property_turf(property_id, get_turf(attacker)))
-			victim.retainer_provoked_by = WEAKREF(attacker)
-			victim.retainer_provoked_until = world.time + 15 SECONDS
-		return
 	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
+	if(attacker.client?.ckey == property.holder_id)
+		if(is_property_turf(property_id, get_turf(attacker)) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
+			attacker.retainer_recent_opponent = WEAKREF(victim)
+			attacker.retainer_recent_fight_until = world.time + 30 SECONDS
+			if(world.time >= attacker.retainer_help_until || attacker.retainer_help_target?.resolve() != victim)
+				victim.retainer_provoked_by = WEAKREF(attacker)
+				victim.retainer_provoked_until = world.time + 15 SECONDS
+		return
 	if(!istype(struck_guard) || struck_guard.retainer_property_id != property_id)
 		if(victim.client?.ckey != property.holder_id)
 			return
+		victim.retainer_recent_opponent = WEAKREF(attacker)
+		victim.retainer_recent_fight_until = world.time + 30 SECONDS
 		if(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim)
 			return
 	// Only check nearby guards after an attack on a member of the household.
@@ -543,10 +552,30 @@
 	// Parse what was actually heard, not the pre-treatment message (slurring, unintelligible speech, etc).
 	var/command = retainer_addressed(raw_message)
 	if(isnull(command))
-		return
+		var/cry = retainer_normalize(raw_message)
+		if(!(cry in list("help", "help me")) || !retainer_is_holder(H))
+			return
+		command = cry
 	// Only recognized commands consume a cooldown, and greetings don't delay an owner's orders.
 	// Let the original say finish reaching listeners before we reply.
 	addtimer(CALLBACK(src, PROC_REF(retainer_handle_speech), H, command), 3)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_call_for_help(mob/living/carbon/human/H)
+	if(!retainer_property_id || !retainer_contains(get_turf(H)) || world.time >= H.retainer_recent_fight_until)
+		return
+	var/mob/living/L = H.retainer_recent_opponent?.resolve()
+	if(!istype(L) || !retainer_valid_target(L) || !retainer_target_visible(L) || !retainer_target_visible(H) || retainer_is_holder(L))
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = L
+	if(istype(G) && G.retainer_property_id == retainer_property_id)
+		return
+	// An explicit call for aid overrides the provocation rule for this fight.
+	H.retainer_help_target = WEAKREF(L)
+	H.retainer_help_until = world.time + 30 SECONDS
+	if(L.retainer_provoked_by?.resolve() == H)
+		L.retainer_provoked_by = null
+		L.retainer_provoked_until = 0
+	retainer_protect_household(H, L, retainer_property_id)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_answer(category, subject = null)
 	var/list/lines = SShousing.get_retainer_dialogue(retainer_dialogue_file, category)
@@ -570,6 +599,10 @@
 	var/static/regex/polite_start = regex(@"^(?:(?:can|could|would|will) you(?: please)? |please )", "i")
 	var/static/regex/polite_end = regex(@"(?: please| for me| if you please)$", "i")
 	command = retainer_normalize(replacetext(replacetext(command, polite_start, ""), polite_end, ""))
+	if(command in list("help", "help me"))
+		if(retainer_owned_by(H))
+			retainer_call_for_help(H)
+		return
 	var/category = length(command) ? SShousing.get_retainer_command_category(command) : "greeting"
 	var/guest_name
 	if(!category)
