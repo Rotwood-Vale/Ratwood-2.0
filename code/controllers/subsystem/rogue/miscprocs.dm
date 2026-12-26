@@ -356,34 +356,6 @@
 	D.grant_miracles(src, cleric_tier = cleric_tier, passive_gain = passive_gain, devotion_limit = devotion_limit, start_maxed = start_maxed)
 	return TRUE
 
-/mob/living/carbon/human/proc/changevoice()
-	set name = "Change Second Voice (Can only use Once!)"
-	set category = "IC"
-
-	var/newcolor = input(src, "Choose your character's SECOND voice color:", "VIRTUE","#a0a0a0") as color|null
-	if(newcolor)
-		second_voice = sanitize_hexcolor(newcolor)
-		remove_verb(src, /mob/living/carbon/human/proc/changevoice)
-		return TRUE
-	else
-		return FALSE
-
-/mob/living/carbon/human/proc/swapvoice()
-	set name = "Swap Voice"
-	set category = "IC"
-
-	if(!second_voice)
-		to_chat(src, span_info("I haven't decided on my second voice yet."))
-		return FALSE
-	if(voice_color != second_voice)
-		original_voice = voice_color
-		voice_color = second_voice
-		to_chat(src, span_info("I've changed my voice to the second one."))
-	else
-		voice_color = original_voice
-		to_chat(src, span_info("I've returned to my natural voice."))
-	return TRUE
-
 /mob/living/carbon/human/proc/toggleblindness()
 	set name = "Toggle Colorblindness"
 	set category = "IC"
