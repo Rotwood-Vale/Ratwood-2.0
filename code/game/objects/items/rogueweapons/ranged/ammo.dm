@@ -1,9 +1,5 @@
-#define ARROW_DAMAGE		50
-#define BOLT_DAMAGE			70
-#define BULLET_DAMAGE		80
-#define ARROW_PENETRATION	40
-#define BOLT_PENETRATION	50
-#define BULLET_PENETRATION	100
+/// Embedding for a lodged arrow: it stays until pulled out, which takes time and hurts. Heads differ in bleed and tearing.
+#define ARROW_EMBEDDING(bloodloss, removal_pain) list("embedded_fall_chance" = 0, "embedded_unsafe_removal_time" = 15, "embedded_bloodloss" = bloodloss, "embedded_unsafe_removal_pain_multiplier" = removal_pain)
 
 //parent of all bolts and arrows ฅ^•ﻌ•^ฅ
 /obj/item/ammo_casing/caseless/rogue
@@ -167,6 +163,18 @@
 	dropshrink = 0.6
 	possible_item_intents = list(/datum/intent/dagger/cut, /datum/intent/dagger/thrust)
 	max_integrity = 10
+	embedding = ARROW_EMBEDDING(1, 10)
+
+/// Working an arrow out of yourself takes a moment. Someone else can pull it straight out.
+/obj/item/ammo_casing/caseless/rogue/arrow/get_embed_removal_time(mob/user, mob/living/target)
+	if(user != target)
+		return 0
+	return ..()
+
+/// Lodged arrows are drawn from their projectile's sprite.
+/obj/item/ammo_casing/caseless/rogue/arrow/get_embedded_overlay_state()
+	var/obj/projectile/arrow_type = projectile_type
+	return arrow_type ? initial(arrow_type.icon_state) : null
 
 /obj/item/ammo_casing/caseless/rogue/arrow/blunt
 	name = "blunt arrow"
@@ -198,6 +206,8 @@
 	to iron-heads on another. With flight feathers lashed it will fly true to its \
 	shooters will."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/iron
+	// Barbed: bleeds more and tears coming out.
+	embedding = ARROW_EMBEDDING(1.5, 15)
 
 /obj/item/ammo_casing/caseless/rogue/arrow/iron/decrepit
 	name = "decrepit broadhead arrow"
@@ -212,6 +222,8 @@
 	desc = "Bundles of steam straightened dowels are notched at one end and fastened \
 	to steel-heads on another. Crafted for more well-prepared targets."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/steel
+	// Narrow point: a cleaner wound.
+	embedding = ARROW_EMBEDDING(0.75, 8)
 
 /obj/item/ammo_casing/caseless/rogue/arrow/steel/ancient
 	name = "ancient bodkin arrow"
@@ -234,6 +246,11 @@
 	woundclass = BCLASS_PIERCE
 	flag = "piercing"
 	speed = 0.4
+	// Bow damage scales hard with PER, so arrows wear armor at a fraction of it: roughly a sword cut when they glance off,
+	// between a sword and a mace when they get through.
+	pen_integrity_factor = 0.5
+	blocked_integrity_factor = 0.25
+	embed_needs_full_pen = TRUE
 
 /obj/projectile/bullet/reusable/arrow/on_hit(atom/target)
 	..()
@@ -271,8 +288,107 @@
 
 	damage = 40
 	armor_penetration = PEN_LIGHT
-	embedchance = 30
+	embedchance = 60
 	npc_simple_damage_mult = 2
+
+/obj/projectile/bullet/reusable/arrow/iron/paint
+	name = "painted arrow"
+	ammo_type = null
+	icon_state = "paint_arrow"
+	damage = 10
+	armor_penetration = PEN_LIGHT
+	flag = "piercing"
+	/// Track if this projectile was primed by the paint bow when shot
+	var/primed = FALSE
+	embedchance = 0
+
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint
+	name = "dream shard"
+	icon_state = "paint_arrow"
+	desc = "A painted arrow, it almost doesn't seem real, if not for the fact it reflects with iridescent light."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/shard
+	item_flags = DROPDEL
+
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/coat
+	name = "shielding paint"
+	desc = "A glob of paint held together by an unseen force, it clings to flesh."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/coat
+
+/obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/grasp
+	name = "abyssal tendril"
+	desc = "A grasping appendage from the depths, its form shimmers and wavers in the light."
+	projectile_type = /obj/projectile/bullet/reusable/arrow/iron/paint/grasp
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/shard/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	// If not primed, or if it didn't hit a living mob, act like a standard arrow
+	if(!primed || !isliving(target))
+		return ..()
+
+	var/mob/living/living_target = target
+	var/mob/living/caster = firer
+
+	living_target.adjustBruteLoss(10)
+	living_target.apply_status_effect(/datum/status_effect/debuff/ink_leak, caster)
+	return ..()
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/coat
+	name = "shielding paint"
+	nodamage = TRUE
+	embedchance = 0
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/coat/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	var/mob/living/carbon/human/H = target
+	// If not primed, or if it didn't hit a living mob, or they have skin armor/ward already, act like a standard arrow
+	if(!primed || !ishuman(target) || H.skin_armor)
+		return ..()
+
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint/ward = new /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint(H)
+	H.skin_armor = ward
+	ward.setup_ward(H)
+	ward.set_duration(15 SECONDS) // shouldn't be impossible to wait out but mostly you just want to whack them
+
+	H.visible_message(span_notice("[H] is coated in protective - but fragile - ink!"))
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint
+	name = "painted ward"
+	desc = "A thick coating of shielding paint. Looks protective, but fragile."
+	break_sound = 'sound/magic/slimesquish.ogg'	// it's paint
+	armor = ARMOR_INDESTRUCTIBLE				// nearly total protection from everything...
+	max_integrity = 1							// but only blocks 1 attack
+	ward_color = "#5c0099"
+
+/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/bestowed/paint/obj_break(damage_flag)
+	if(obj_broken)
+		return
+	obj_broken = TRUE
+	if(ward_owner)
+		ward_owner.visible_message(span_yellow("<i>[ward_owner]'s painted coating fades away!</i>"))
+	if(break_sound)
+		playsound(get_turf(src), break_sound, 120, TRUE)
+	addtimer(CALLBACK(src, PROC_REF(shatter_delete)), 0)
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/grasp
+	name = "abyssal tendril"
+	nodamage = TRUE
+	embedchance = 0
+
+/obj/projectile/bullet/reusable/arrow/iron/paint/grasp/on_hit(atom/target, blocked = 0, piercing_hit = FALSE)
+	// If not primed, or if it didn't hit a living mob, or they don't have paint affinity, act like a standard arrow
+	if(!primed || !isliving(target) || !HAS_TRAIT(target, TRAIT_INK_AFFINITY))
+		return ..()
+
+	var/mob/living/living_target = target
+	var/mob/living/caster = firer
+
+	var/target_turf = get_step(caster, get_dir(caster, target))
+	if(!istype(target_turf, /turf/open) || living_target.can_zFall(target_turf))
+		target_turf = get_turf(caster) // fallback: don't put people in walls, or throw them off cliffs
+		living_target.set_resting(TRUE, TRUE)
+	playsound(get_turf(living_target), 'sound/foley/footsteps/FTWAT_1.ogg', 100)
+	playsound(target_turf, 'sound/foley/footsteps/FTWAT_1.ogg', 100)
+	living_target.visible_message(span_warning("[living_target] is pulled to [caster] by a shimmering tendril!"), span_warning("I'm grabbed by a shimmering tendril!")) // do this before move so the yanking isn't silent for those near the original location. also out the caster in case they're trying to be sneaky about this
+	living_target.forceMove(target_turf)
+	return ..()
 
 /obj/projectile/bullet/reusable/arrow/iron/decrepit
 	name = "decrepit broadhead arrow"
@@ -287,9 +403,11 @@
 	accuracy = 75
 	damage = 25
 	armor_penetration = PEN_HEAVY
-	embedchance = 80
+	embedchance = 50
 	speed = 0.6
 	npc_simple_damage_mult = 3
+	// Bodkins beat most armor, so they wear it less per hit than blunt weapons do.
+	pen_integrity_factor = 0.35
 
 /obj/projectile/bullet/reusable/arrow/steel/ancient
 	name = "ancient bodkin arrow"
@@ -311,14 +429,15 @@
 	desc = "A magnificent arrow of blacksteel. It shreds flesh, pierces armor, and \
 	always lands where one aims; perfect, yet marred by a prohibitively high cost."
 	projectile_type = /obj/projectile/bullet/reusable/arrow/blacksteel
+	embedding = ARROW_EMBEDDING(0.75, 8)
 
 /obj/projectile/bullet/reusable/arrow/blacksteel
 	name = "blacksteel arrow"
 	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/blacksteel
 	damage = 50
-	armor_penetration = PEN_HEAVY
+	armor_penetration = PEN_BSTEEL
 	icon_state = "blacksteelarrow_proj"
-	embedchance = 80
+	embedchance = 50
 	npc_simple_damage_mult = 7 //..or 350 damage against a mindless mob.
 	accuracy = 100
 
@@ -1202,9 +1321,4 @@
 	poisontype = /datum/reagent/water/blessed
 	poisonamount = 4 //Deals 70 BRUTE and 40 BURN, on top of some mild afterburn.
 
-#undef ARROW_DAMAGE
-#undef BOLT_DAMAGE
-#undef BULLET_DAMAGE
-#undef ARROW_PENETRATION
-#undef BOLT_PENETRATION
-#undef BULLET_PENETRATION
+#undef ARROW_EMBEDDING

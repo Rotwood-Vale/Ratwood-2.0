@@ -36,6 +36,14 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	to_chat(H, span_notice("I remain on the old path of devotion."))
 
+	// Painters get healing brush
+	var/datum/patron/divine/abyssor/abyssor = H.patron
+	if(istype(abyssor))
+		for(var/spell_type in abyssor.paint_miracles - abyssor.miracles)
+			if(H.mind.has_spell(spell_type))
+				H.put_in_hands(new /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal(get_turf(H)))
+				break
+
 /datum/job/roguetown/monk/proc/grant_radical_path(mob/living/carbon/human/H)
 	if(!H || !H.mind || !H.patron)
 		return

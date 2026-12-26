@@ -310,6 +310,17 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define EMBEDDED_UNSAFE_REMOVAL_PAIN_MULTIPLIER 8	//Coefficient of multiplication for the damage the item does when removed without a surgery (this*item.w_class)
 #define EMBEDDED_UNSAFE_REMOVAL_TIME			0	//A Time in ticks, total removal time = (this*item.w_class)
 
+// Which side of a body an embedded object went in, relative to the way the mob was facing when hit.
+#define EMBED_ENTRY_FRONT	1
+#define EMBED_ENTRY_BACK	2
+#define EMBED_ENTRY_LEFT	3
+#define EMBED_ENTRY_RIGHT	4
+
+// Indices into a limb bounds list from embedded_arrow_limb_bounds(): where a limb sits on a body sprite.
+#define LIMB_BOUNDS_LEFT	1	// First opaque column.
+#define LIMB_BOUNDS_RIGHT	2	// First clear column past the limb.
+#define LIMB_BOUNDS_Y		3	// Row to draw at, counting down from the top.
+
 //Gun weapon weight
 #define WEAPON_LIGHT 1
 #define WEAPON_MEDIUM 2
@@ -415,7 +426,7 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define UNARMED_DAMAGE_CIVILBARB	5
 //Base weapon-defense for an unarmed parry. Multiplied by PARRY_PER_WDEF_POINT to become a parry percentage.
 #define UNARMED_BASE_WDEF_BARE 2		// Bare fists — still bad, but not hopeless
-#define UNARMED_BASE_WDEF_EQUIPPED 8	// Bracers / knuckles / bandages — 80 base parry for expert pugilists
+#define UNARMED_BASE_WDEF_EQUIPPED 10	// Bracers / knuckles / bandages — 80 base parry for expert pugilists
 
 /// Damage multiplier of silver weapons against mobs with TRAIT_SIMPLE_WOUNDS
 #define SILVER_SIMPLEMOB_DAM_MULT 3
@@ -446,7 +457,7 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define IN_COMBAT_DELAY 10 SECONDS
 
 // Critical Resistance Defines //
-#define BLOOD_RESISTANCE_EFFECTIVE_BLEEDRATE 0.5
+#define BLOOD_RESISTANCE_EFFECTIVE_BLEEDRATE 0.2
 /// Alternate attack defines. Return these at the end of procs like afterattack_secondary.
 /// Calls the normal attack proc. For example, if returned in afterattack_secondary, will call afterattack.
 /// Will continue the chain depending on the return value of the non-alternate proc, like with normal attacks.

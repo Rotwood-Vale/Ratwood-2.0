@@ -221,6 +221,12 @@
 #define GUILDSMAN  	(1<<2)
 #define TAILOR		(1<<3)
 
+#define DREAMERS	(1<<12)
+
+#define PAINTER		(1<<0)
+#define DREAMHERALD	(1<<1)
+#define DREAMMARIS	(1<<2)
+
 #define JCOLOR_NOBLE "#aa83b9"
 #define JCOLOR_COURTIER "#81adc8"
 #define JCOLOR_CHURCH "#c0ba8d"
@@ -231,6 +237,7 @@
 #define JCOLOR_WANDERER  "#c86e3a"
 #define JCOLOR_INQUISITION "#FF0000"
 #define JCOLOR_TRIBAL "#0bac2e"
+#define JCOLOR_DREAMER "#5f8fa8"
 
 /// Key value for taking the department's string and getting a color back
 #define JCOLOR_BY_DEPARTMENT list(\
@@ -238,6 +245,7 @@
 	"Courtiers" = JCOLOR_COURTIER,\
 	"Garrison" = JCOLOR_SOLDIER,\
 	"Church" = JCOLOR_CHURCH,\
+	"Dreamers" = JCOLOR_DREAMER,\
 	"Inquisition" = JCOLOR_INQUISITION,\
 	"Yeomen" = JCOLOR_YEOMAN,\
 	"Guildsmen" = JCOLOR_GUILD,\
@@ -290,6 +298,9 @@
 #define JDO_TEMPLAR 12
 #define JDO_MONK 13
 #define JDO_DRUID 13.1
+#define JDO_PAINTER 13.2
+#define JDO_DREAMHERALD 13.3
+#define JDO_DREAMMARIS 13.4
 #define JDO_CHURCHLING 14
 #define JDO_KEEPER 14.1
 #define JDO_GRAVEMAN 15
@@ -391,6 +402,7 @@
 	/datum/job/roguetown/druid,\
 	/datum/job/roguetown/monk,\
 	/datum/job/roguetown/priest,\
+	/datum/job/roguetown/painter,\
 	/datum/job/roguetown/templar
 
 #define PEASANT_ROLES \

@@ -39,6 +39,7 @@
 	verbage = "renders"
 
 /datum/crafting_recipe/roguetown/cooking
+	abstract_type = /datum/crafting_recipe/roguetown/cooking
 	skillcraft = /datum/skill/craft/cooking
 
 /datum/crafting_recipe/roguetown/cooking/mobilestove_tallow
