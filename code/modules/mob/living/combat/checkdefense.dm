@@ -30,6 +30,10 @@
 		if(client.charging && used_intent.tranged && !used_intent.tshield)
 			return FALSE
 
+	var/turf/open/water/water = get_defense_water()
+	if(water?.swim_skill && (d_intent == INTENT_PARRY || d_intent == INTENT_DODGE))
+		return FALSE
+
 	if(has_status_effect(/datum/status_effect/debuff/vulnerable))
 		if(!has_status_effect(/datum/status_effect/buff/weapon_binded) && !has_status_effect(/datum/status_effect/debuff/weapon_binded))
 			if(ishuman(src) && mind && attacker?.mind)
