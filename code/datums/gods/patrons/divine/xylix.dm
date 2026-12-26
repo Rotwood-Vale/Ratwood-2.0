@@ -1,5 +1,6 @@
 /datum/patron/divine/xylix
 	name = "Xylix"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/devilsknife
 	domain = "Trickery, Freedom, Inspiration, Fate, Fluvians"
 	desc = "The Trickster is an unknown amongst the Pantheon. They created the Fluvian race with the gift of Fate, and serve the sole purpose of pulling pranks on Gods and Mortals alike. Their followers see freedom as an absolute, and despise slavery."
 	worshippers = "Gamblers, Bards, Artists, The Silver-Tongued, Fluvians"

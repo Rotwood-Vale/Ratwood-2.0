@@ -1,5 +1,6 @@
 /datum/patron/divine/abyssor
 	name = "Abyssor"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/abyssor
 	domain = "The Seas, Dreams, Purity, Cleansing"
 	desc = "The Pure Tide disappeared into a slumber, without considering that His dreams would inspire followers of His Divine Absence. The twisted minds and bodies of the Dreamers have corrupted His realm, though through His waters may we be cleansed. If He awakens, the world will be cleansed in full."
 	worshippers = "Fishermen, Axians, Lamia, Dreamers, Madmen"

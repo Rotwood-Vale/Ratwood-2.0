@@ -1,5 +1,6 @@
 /datum/patron/divine/necra
 	name = "Necra"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/necra_osteotome
 	domain = "Death, The Afterlife, Rebirth"
 	desc = "The Undermaiden is the custodian of the Afterlife, where all souls must eventually go. She tasks the lost with the Trials of the Forgotten, where they must ruminate on their lyfe to be reborn. Her followers find resurrection to be abhorrent, choosing to isolate themselves to their graveyards."
 	worshippers = "Gravediggers, Morticians, Disgraced Physicians, Loners"
