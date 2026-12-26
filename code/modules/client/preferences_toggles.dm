@@ -155,6 +155,7 @@
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allow extreme ERP content categories."),
+		list("id" = "excessive_cum_cumflation", "label" = "Excessive Cum/Cumflation Mechanics", "enabled" = !!owner.prefs.excessive_cum_cumflation, "desc" = "Enable excessive cum presentation and cumflation mechanics."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "oviposition", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition, "desc" = "Others can lay eggs inside you! Also allows you to see egg-bellies."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
@@ -282,6 +283,8 @@
 				owner.toggle_Chastity_Hardmode()
 			if("extreme_erp")
 				owner.toggle_extreme_ERP()
+			if("excessive_cum_cumflation")
+				owner.toggle_excessive_cum_cumflation()
 			if("edging")
 				owner.toggle_edging()
 			if("oviposition")
@@ -670,6 +673,20 @@
 			to_chat(src, "Your head area can now be branded by others.")
 		else
 			to_chat(src, "Your head area can no longer be branded by others.")
+
+/client/verb/toggle_excessive_cum_cumflation()
+	set name = "Toggle Excessive Cum/Cumflation Mechanics"
+	set hidden = 1
+	if(prefs)
+		prefs.excessive_cum_cumflation = !prefs.excessive_cum_cumflation
+		prefs.save_preferences()
+		if(mob && ishuman(mob))
+			var/mob/living/carbon/human/human_mob = mob
+			human_mob.update_cumflation_status()
+		if(prefs.excessive_cum_cumflation)
+			to_chat(src, "Excessive cum and cumflation mechanics enabled.")
+		else
+			to_chat(src, "Excessive cum and cumflation mechanics disabled.")
 
 /client/verb/toggle_sensitive_brands()
 	set name = "Toggle Sensitive Branding"

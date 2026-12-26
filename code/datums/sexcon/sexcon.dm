@@ -517,6 +517,9 @@
 		return
 	if((source_part & SEX_PART_TAIL_MAW) && !get_manticore_tail(user))
 		return
+	// Internal ejaculation is the authoritative cumflation trigger.
+	if(istype(effective_target) && consume_charge && ((orifice & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH)) || (oral && !(orifice & SEX_PART_TAIL_MAW))))
+		effective_target.add_cumflation(get_cumflation_volume(), user, announce_load_message = TRUE, can_leak = !oral, leak_orifice = orifice, digestive = oral)
 	log_combat(user, effective_target, "Came inside the target")
 	werewolf_sex_infect_attempt(user, effective_target)
 	deadite_sex_infect_attempt(user, effective_target)
@@ -663,6 +666,7 @@
 	duration = 60 SECONDS
 	var/contents_to_drip = /datum/reagent/erpjuice/cum
 	var/orifice = SEX_PART_NULL
+	var/suppress_leak_message = FALSE
 
 /datum/status_effect/creampie_leak/on_creation(mob/living/new_owner, orifice_in = SEX_PART_NULL)
 	orifice = orifice_in
@@ -700,7 +704,8 @@
 
 /datum/status_effect/creampie_leak/on_apply()
 	RegisterSignal(owner, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_up))
-	to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
+	if(!suppress_leak_message)
+		to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
 	return ..()
 
 /datum/status_effect/creampie_leak/on_remove()
@@ -807,6 +812,29 @@
 	var/obj/item/organ/penis/shaft = user.getorganslot(ORGAN_SLOT_PENIS)
 	if(shaft?.penis_type in list(PENIS_TYPE_KNOTTED, PENIS_TYPE_EQUINE, PENIS_TYPE_EQUINE_KNOTTED, PENIS_TYPE_TAPERED_KNOTTED, PENIS_TYPE_TAPERED_DOUBLE_KNOTTED, PENIS_TYPE_BARBED_KNOTTED))
 		volume += 1
+
+	if(HAS_TRAIT(user, TRAIT_GOODLOVER))
+		volume *= 1.5
+	if(HAS_TRAIT(user, TRAIT_BIGGUY))
+		volume *= 1.5
+	if(is_species(user, /datum/species/gnoll))
+		volume *= 1.5
+	return floor(volume)
+
+/datum/sex_controller/proc/get_cumflation_volume()
+	var/obj/item/organ/penis/shaft = user.getorganslot(ORGAN_SLOT_PENIS)
+	var/volume
+	var/pintle_size = isnull(shaft?.penis_size) ? DEFAULT_PENIS_SIZE : shaft.penis_size
+	var/is_massive = shaft?.massive
+	switch(pintle_size)
+		if(MIN_PENIS_SIZE)
+			volume = 6
+		if(SMALL_PENIS_SIZE)
+			volume = 10
+		if(DEFAULT_PENIS_SIZE)
+			volume = 16
+		if(MAX_PENIS_SIZE)
+			volume = is_massive ? 40 : 20
 
 	if(HAS_TRAIT(user, TRAIT_GOODLOVER))
 		volume *= 1.5
