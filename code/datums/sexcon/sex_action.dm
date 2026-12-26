@@ -119,8 +119,11 @@
 	if(parts_to_check & SEX_PART_FOOT) // this was added JUST to support single-foot foot licking actions. ugh
 		if(self && !is_part_self_accessible(actor, SEX_PART_FOOT))
 			return FALSE
-	if((parts_to_check & SEX_PART_BREASTS) && !actor.getorganslot(ORGAN_SLOT_BREASTS))
-		return FALSE
+	if((parts_to_check & SEX_PART_BREASTS))
+		if(ORGAN_SLOT_BREASTS in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!actor.getorganslot(ORGAN_SLOT_BREASTS))
+			return FALSE
 	if(parts_to_check & SEX_PART_JAWS)
 		if(self && !is_part_self_accessible(actor, SEX_PART_JAWS))
 			return FALSE
