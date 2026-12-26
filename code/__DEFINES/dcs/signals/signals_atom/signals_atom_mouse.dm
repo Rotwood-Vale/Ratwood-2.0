@@ -4,6 +4,10 @@
 
 ///from base of client/Click(): (atom/target, atom/location, control, params, mob/user)
 #define COMSIG_CLIENT_CLICK "atom_client_click"
+///from the very top of client/Click(), before click limits and the input queue: (atom/target, atom/location, control, params, mob/user)
+#define COMSIG_CLIENT_CLICK_DIRTY "client_click_dirty"
+	///Swallows the click so nothing else handles it
+	#define COMPONENT_CLIENT_CLICK_HANDLED (1<<0)
 ///from base of atom/Click(): (atom/location, control, params, mob/user)
 #define COMSIG_CLICK "atom_click"
 ///from base of atom/ShiftClick(): (/mob)

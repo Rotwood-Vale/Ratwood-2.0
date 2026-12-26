@@ -318,6 +318,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/autoblooddrink = FALSE
 	var/autowoodcut = TRUE
 	var/autopicking = TRUE
+	/// How the smith works the anvil, one of the SMITHING_MODE_* defines
+	var/smithing_mode = SMITHING_MODE_FULL
 	var/runmode = FALSE
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
