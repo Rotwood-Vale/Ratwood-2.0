@@ -21,36 +21,36 @@
 	if(isdwarf(owner.current)) // I am terribly sorry, fellow dwarfs. Remove this after death knight's armor works with dwarves.
 		owner.current.set_species(/datum/species/human/northern)
 
-	var/mob/living/carbon/human/L = owner.current
-	QDEL_NULL(L.charflaw)
-	L.hairstyle = "Bald"
-	L.facial_hairstyle = "Shaved"
-	L.mob_biotypes = MOB_UNDEAD
-	var/obj/item/organ/eyes/eyes = L.getorganslot(ORGAN_SLOT_EYES)
+	var/mob/living/carbon/human/knight_body = owner.current
+	knight_body.remove_charflaw()
+	knight_body.hairstyle = "Bald"
+	knight_body.facial_hairstyle = "Shaved"
+	knight_body.mob_biotypes = MOB_UNDEAD
+	var/obj/item/organ/eyes/eyes = knight_body.getorganslot(ORGAN_SLOT_EYES)
 	if (eyes)
-		eyes.Remove(L, TRUE)
+		eyes.Remove(knight_body, TRUE)
 		QDEL_NULL(eyes)
 	eyes = new /obj/item/organ/eyes/night_vision/zombie
-	eyes.Insert(L)
-	for(var/obj/item/bodypart/B in L.bodyparts)
-		B.skeletonize(FALSE)
-	L.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
-	L.update_a_intents()
+	eyes.Insert(knight_body)
+	for(var/obj/item/bodypart/body_part in knight_body.bodyparts)
+		body_part.skeletonize(FALSE)
+	knight_body.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, /datum/intent/simple/claw)
+	knight_body.update_a_intents()
 
-	L.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+	knight_body.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-	ADD_TRAIT(L, TRAIT_NOMOOD, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_NOLIMBDISABLE, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_NOHUNGER, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_NOBREATH, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_NOPAIN, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_TOXIMMUNE, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_NOSLEEP, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_SHOCKIMMUNE, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_SELF_SUSTENANCE, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOMOOD, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOLIMBDISABLE, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOHUNGER, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOBREATH, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOPAIN, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_TOXIMMUNE, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_NOSLEEP, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_SHOCKIMMUNE, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_SELF_SUSTENANCE, TRAIT_GENERIC)
+	ADD_TRAIT(knight_body, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
 /datum/antagonist/unbound_death_knight/proc/equip_knight()
 	owner.unknow_all_people()

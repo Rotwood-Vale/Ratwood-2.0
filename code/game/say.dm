@@ -154,6 +154,9 @@ GLOBAL_LIST_INIT(freqtospan, list(
 					namepart = "Unknown"
 			spanpart1 = "<span class='smallyell'>"
 
+	// Lets the listener put their own name to the voice, such as the blind hearing a stranger.
+	SEND_SIGNAL(src, COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME, speaker, radio_freq, &namepart)
+
 	var/languageicon = ""
 	if(message_language && show_language_icon())
 		var/datum/language/D = GLOB.language_datum_instances[message_language]
