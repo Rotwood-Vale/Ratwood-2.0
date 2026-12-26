@@ -67,7 +67,11 @@
 	for (var/trait in traits_dreamwalker)
 		ADD_TRAIT(body, trait, "[type]")
 	if(body.mind)
-		body.mind.RemoveAllSpells()
+		// Songs and rhythms are neither arcyne nor divine, and a bard has no way to pick them again.
+		var/static/list/kept_spells = typecacheof(list(/obj/effect/proc_holder/spell/invoked/song, /obj/effect/proc_holder/spell/self/rhythm, /obj/effect/proc_holder/spell/self/crescendo))
+		for(var/datum/known_spell as anything in body.mind.spell_list.Copy())
+			if(!is_type_in_typecache(known_spell, kept_spells))
+				body.mind.RemoveSpell(known_spell)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/mark_target)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/jaunt)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dream_bind)
