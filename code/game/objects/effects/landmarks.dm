@@ -511,6 +511,17 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	jobspawn_override = list("Baron")
 	delete_after_roundstart = FALSE
 
+/obj/effect/landmark/start/bog_goblin
+    name = "Bog Goblin"
+    icon_state = "arrow"
+    jobspawn_override = list("Bog Goblin", "Bog Skeleton")
+
+/obj/effect/landmark/start/bog_goblinlate
+    name = "Bog Goblin"
+    icon_state = "arrow"
+    delete_after_roundstart = FALSE
+    jobspawn_override = list("Bog Goblin", "Bog Skeleton")
+
 /obj/effect/landmark/start/retainer
 	name = "Retainer"
 	icon_state = "arrow"
