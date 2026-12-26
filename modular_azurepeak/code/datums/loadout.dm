@@ -928,6 +928,16 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Spectacles"
 	path = /obj/item/clothing/mask/rogue/spectacles
 
+/datum/loadout_item/tiara
+	name = "Ornate Golden Tiara"
+	path = /obj/item/clothing/head/roguetown/circlet/tiara
+	triumph_cost = 3
+	requires_nobility = TRUE
+
+/datum/loadout_item/monocle
+	name = "Silver Monocle"
+	path = /obj/item/clothing/mask/rogue/spectacles/monocle
+
 /datum/loadout_item/gloves
 	name = "Leather Gloves"
 	path = /obj/item/clothing/gloves/roguetown/leather
@@ -1241,6 +1251,22 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "bronze wedding band"
 	path = /obj/item/clothing/ring/band/bronze
 
+/datum/loadout_item/gold_wedding_band
+	name = "gold wedding band"
+	path = /obj/item/clothing/ring/band/gold
+
+/datum/loadout_item/ancient_wedding_band
+	name = "ancient wedding band"
+	path = /obj/item/clothing/ring/band/ancient
+
+/datum/loadout_item/porcelain_ring
+	name = "Porcelain Ring"
+	path = /obj/item/clothing/ring/porcelain
+
+/datum/loadout_item/porcelain_amulet
+	name = "Porcelain Amulet"
+	path = /obj/item/clothing/neck/roguetown/carved/porcelainamulet
+
 /datum/loadout_item/chaperon
 	name = "Chaperon (Normal)"
 	path = /obj/item/clothing/head/roguetown/chaperon
@@ -1310,6 +1336,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 /datum/loadout_item/oni_mask
 	name = "Old Oni Mask"
 	path = /obj/item/clothing/mask/rogue/facemask/yoruku_oni
+
+/datum/loadout_item/decorative_silver_mask
+	name = "Tin Mask (Decorative)"
+	path = /obj/item/clothing/mask/rogue/facemask/silver/decorative
 
 /datum/loadout_item/naledi_lordmask
 	name = "Old Naledi Mask"
@@ -1736,6 +1766,18 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	triumph_cost = 3
 	requires_nobility = TRUE
 
+/datum/loadout_item/tri_gold_diadem
+	name = "Gold Diadem"
+	path = /obj/item/clothing/head/roguetown/circlet/diadem_gold
+	triumph_cost = 3
+	requires_nobility = TRUE
+
+/datum/loadout_item/tri_silver_diadem
+	name = "Silver Diadem"
+	path = /obj/item/clothing/head/roguetown/circlet/diadem_silver
+	triumph_cost = 3
+	requires_nobility = TRUE
+
 /datum/loadout_item/tri_volfhelm
 	name = "Volf Helm"
 	path = /obj/item/clothing/head/roguetown/helmet/leather/volfhelm
@@ -1761,6 +1803,46 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "oyster shell necklace"
 	path = /obj/item/clothing/neck/roguetown/psicross/shell
 	triumph_cost = 2
+
+/datum/loadout_item/tri_gold_amulet
+	name = "Gold Amulet"
+	path = /obj/item/clothing/neck/roguetown/metalamulet/gold
+	triumph_cost = 2
+
+/datum/loadout_item/tri_gold_bracelets
+	name = "Gold Bracelets"
+	path = /obj/item/clothing/wrists/roguetown/metalbracelet/gold
+	triumph_cost = 2
+
+/datum/loadout_item/tri_gold_nosechain
+	name = "Gold Nosechain"
+	path = /obj/item/clothing/mask/rogue/nosechain/gold
+	triumph_cost = 2
+
+/datum/loadout_item/tri_gold_face_veil
+	name = "Gold Face Veil"
+	path = /obj/item/clothing/mask/rogue/chainveil/gold
+	triumph_cost = 3
+
+/datum/loadout_item/tri_silver_amulet
+	name = "Silver Amulet"
+	path = /obj/item/clothing/neck/roguetown/metalamulet/silver
+	triumph_cost = 2
+
+/datum/loadout_item/tri_silver_bracelets
+	name = "Silver Bracelets"
+	path = /obj/item/clothing/wrists/roguetown/metalbracelet/silver
+	triumph_cost = 2
+
+/datum/loadout_item/tri_silver_nosechain
+	name = "Silver Nosechain"
+	path = /obj/item/clothing/mask/rogue/nosechain/silver
+	triumph_cost = 2
+
+/datum/loadout_item/tri_silver_face_veil
+	name = "Silver Face Veil"
+	path = /obj/item/clothing/mask/rogue/chainveil/silver
+	triumph_cost = 3
 
 // CLOTHING - ARMOR (Alphabetically Ordered)
 /datum/loadout_item/tri_desert_coat

@@ -27,6 +27,7 @@
 
 #define ITEM_CAT_VALUABLES_RINGS "Valuables (Rings)"
 #define ITEM_CAT_VALUABLES_HOLY "Valuables (Holy & Amulets)"
+#define ITEM_CAT_VALUABLES_JEWELLERY "Valuables (Jewellery)"
 
 #define ITEM_CAT_DECORATION "Decoration"
 #define ITEM_CAT_POTTERY "Pottery & Ceramics"

@@ -67,6 +67,50 @@
 	resistance_flags = FIRE_PROOF
 	sellprice = 50
 
+/obj/item/clothing/head/roguetown/circlet/diadem_gold
+	name = "gold diadem"
+	desc = "A luxurious diadem forged out of gold. Often associated with the nobility of the early Grenzelhoftian Empire."
+	icon_state = "diadem_g"
+	item_state = "diadem_g"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/head/roguetown/circlet/diadem_silver
+	name = "silver diadem"
+	desc = "A luxurious diadem forged out of silver. Often associated with the nobility of the early Grenzelhoftian Empire."
+	icon_state = "diadem_s"
+	item_state = "diadem_s"
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_gold = FALSE
+	is_silver = TRUE
+
+/obj/item/clothing/head/roguetown/circlet/tiara
+	name = "ornate golden tiara"
+	desc = "A delicate tiara, made of gold. It seems to be a symbol of nobility, but also of beauty. It is said that the one who wears it will be blessed by Astrata's light."
+	icon_state = "tiara"
+	item_state = "tiara"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/head/roguetown/circlet/headdress_gold
+	name = "zenarii headdress"
+	desc = "A fancy headdress made out of zenarii. Light and fashionable, it's worn by the noble ladies of Zybantium."
+	icon_state = "headdress_g"
+	item_state = "headdress_g"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/head/roguetown/circlet/headdress_silver
+	name = "ziliquae headdress"
+	desc = "A fancy headdress made out of ziliquae. Light and fashionable, it's worn by the noble ladies of Zybantium."
+	icon_state = "headdress_s"
+	item_state = "headdress_s"
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_gold = FALSE
+	is_silver = TRUE
+
 /obj/item/clothing/head/roguetown/circlet/carvedgem
 	name = "generic carved gem circlet"
 	desc = "You shouldn't see this."

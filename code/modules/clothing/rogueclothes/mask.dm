@@ -34,6 +34,12 @@
 	if(is_snoutable())
 		. += span_notice("Alt+RMB makes room for a snout.")
 
+/// Swaps the side of the face the item is worn on. Needs mirrored "_rev" sprites
+/obj/item/clothing/mask/rogue/proc/swap_side()
+	icon_state = icon_state == initial(icon_state) ? "[icon_state]_rev" : initial(icon_state)
+	update_icon()
+	update_slot_icon()
+
 /obj/item/clothing/mask/rogue/spectacles
 	name = "spectacles"
 	icon_state = "glasses"
@@ -529,6 +535,38 @@
 	max_integrity = ARMOR_INT_MASK_GOLD
 	sellprice = 100
 	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/mask/rogue/facemask/silver
+	name = "silver mask"
+	desc = "A stern silver face, crowned with three prongs that fold away. Penitents wear such masks to hide their shame, and hunters to ward off things that dread the metal."
+	icon_state = "silvermask"
+	toggle_icon_state = FALSE
+	max_integrity = ARMOR_INT_MASK_STEEL
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_silver = TRUE
+
+/obj/item/clothing/mask/rogue/facemask/silver/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to fold the prongs in or out.")
+
+/// Folds the prongs in or out. Looks only, protection stays the same
+/obj/item/clothing/mask/rogue/facemask/silver/attack_right(mob/user)
+	..()
+	var/folding = icon_state == initial(icon_state)
+	icon_state = folding ? "silvermask_rimless" : initial(icon_state)
+	playsound(src, folding ? 'sound/items/indexer_shut.ogg' : 'sound/items/indexer_open.ogg', 65, TRUE)
+	update_icon()
+	update_slot_icon()
+
+/obj/item/clothing/mask/rogue/facemask/silver/decorative
+	name = "tin mask"
+	desc = "A stern face of thin tin, polished to pass for silver and crowned with three prongs that fold away. It hides its wearer well enough, but won't stop a blade or trouble a vampyre."
+	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 0, "acid" = 0)
+	block2add = null
+	sellprice = 3
+	smeltresult = null
+	is_silver = FALSE
 
 /obj/item/clothing/mask/rogue/facemask/yoruku_oni
 	name = "oni mask"
@@ -1065,12 +1103,26 @@
 /obj/item/clothing/mask/rogue/spectacles/fancy/dark
 	name = "fancy tinted spectacles"
 	desc = "Delicate, thin-lensed spectacles of foreign make, their craft finer than most local wares. This variant has a darker tint to its lenses."
-	icon_state = "glassesb_dark"
+	icon_state = "glasses_dark"
 
 /obj/item/clothing/mask/rogue/spectacles/monocle
 	name = "silver monocle"
+	desc = "A single lens in a silver rim, on a fine chain. Favoured by appraisers, and by those who wish to look like one."
 	icon_state = "monocle"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 	max_integrity = 35
+	sellprice = 3
+	is_silver = TRUE
+	toggle_icon_state = FALSE
+
+/obj/item/clothing/mask/rogue/spectacles/monocle/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to wear it on the other eye.")
+
+/obj/item/clothing/mask/rogue/spectacles/monocle/attack_right(mob/user)
+	..()
+	swap_side()
 
 /obj/item/clothing/mask/rogue/lordmask/naledi/lesser
 	name = "naledian runed mask"
@@ -1202,3 +1254,63 @@
 	max_integrity = 200
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
+
+/obj/item/clothing/mask/rogue/nosechain
+	name = "nosechain"
+	desc = "A fashionable nose chain with two rings."
+	toggle_icon_state = FALSE
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	resistance_flags = FIRE_PROOF
+	nudist_approved = TRUE
+	grid_width = 32
+	grid_height = 32
+
+/obj/item/clothing/mask/rogue/nosechain/examine(mob/user)
+	. = ..()
+	. += span_notice("Right-click to wear it on the other side.")
+
+/obj/item/clothing/mask/rogue/nosechain/attack_right(mob/user)
+	..()
+	swap_side()
+
+/obj/item/clothing/mask/rogue/nosechain/gold
+	name = "gold nosechain"
+	icon_state = "nosechain_g"
+	item_state = "nosechain_g"
+	sellprice = 60
+	is_gold = TRUE
+
+/obj/item/clothing/mask/rogue/nosechain/silver
+	name = "silver nosechain"
+	icon_state = "nosechain_s"
+	item_state = "nosechain_s"
+	sellprice = 45
+	is_silver = TRUE
+
+/obj/item/clothing/mask/rogue/chainveil
+	name = "chain face veil"
+	flags_inv = HIDEFACE
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	resistance_flags = FIRE_PROOF
+	grid_width = 32
+	grid_height = 32
+
+/obj/item/clothing/mask/rogue/chainveil/gold
+	name = "gold face veil"
+	desc = "A veil made out of gold chains."
+	icon_state = "veil_g"
+	item_state = "veil_g"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+	is_gold = TRUE
+
+/obj/item/clothing/mask/rogue/chainveil/silver
+	name = "silver face veil"
+	desc = "A veil made out of silver chains."
+	icon_state = "veil_s"
+	item_state = "veil_s"
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	is_silver = TRUE
