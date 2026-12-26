@@ -73,6 +73,9 @@
 	if(mind?.has_antag_datum(/datum/antagonist/zombie))
 		return FALSE
 
+	if(HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE))
+		return FALSE
+
 	// Apply status effect with timer
 	apply_status_effect(
 		/datum/status_effect/zombie_infection, 

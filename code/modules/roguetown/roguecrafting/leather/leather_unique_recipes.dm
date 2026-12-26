@@ -143,15 +143,3 @@
 	tools = list(/obj/item/needle)
 	craftdiff = 6 //Can be a bit strong, reduce to 5 if too high.
 	display_category = ITEM_CAT_ARMOR_LIGHT
-
-/datum/crafting_recipe/roguetown/leather/unique/crafteast
-	name = "decorated dopo robe"
-	result = list(/obj/item/clothing/suit/roguetown/armor/basiceast/crafteast)
-	reqs = list(
-		/obj/item/natural/hide/cured = 2,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
-		/obj/item/natural/fibers = 2,
-		/obj/item/clothing/suit/roguetown/armor/basiceast = 1)
-	tools = list(/obj/item/needle)
-	craftdiff = 5
-	display_category = ITEM_CAT_ARMOR_LIGHT

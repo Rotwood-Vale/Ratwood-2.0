@@ -49,8 +49,11 @@
 	playsound(src, 'modular/Neu_Food/sound/kneading_alt.ogg', 90, TRUE, -1)
 	if(do_after(user, short_cooktime, target = src))
 		add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
-		new /obj/item/reagent_containers/food/snacks/rogue/corndough_base(loc)
+		var/was_held = user.is_holding(src)
+		var/obj/item/new_dough = new /obj/item/reagent_containers/food/snacks/rogue/corndough_base(drop_location())
 		qdel(src)
+		if(was_held)
+			user.put_in_hands(new_dough)
 
 /// Works 10 units of water from a container into this item. Returns TRUE once the water is in.
 /obj/item/reagent_containers/proc/wet_for_kneading(obj/item/reagent_containers/water_source, mob/living/user)

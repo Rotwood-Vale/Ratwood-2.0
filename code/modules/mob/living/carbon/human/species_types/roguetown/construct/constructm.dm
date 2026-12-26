@@ -189,26 +189,26 @@
 	if(in_use)
 		. += span_warning("It's spinning and whirring.")
 
-/obj/item/construct_skill_core/attack(mob/living/T, mob/U)
-	if(!ishuman(U))
+/obj/item/construct_skill_core/attack(mob/living/target, mob/attacker)
+	if(!ishuman(attacker))
 		return
-	var/mob/living/user = U
-	if(!ishuman(T))
-		to_chat(user, span_warning("[T] is not a Construct. It will have no effect."))
+	var/mob/living/user = attacker
+	if(!ishuman(target))
+		to_chat(user, span_warning("[target] is not a Construct. It will have no effect."))
 		return
 
-	var/mob/living/carbon/human/M = T
-	if(!M.construct)
-		if(user == M)
+	var/mob/living/carbon/human/golem = target
+	if(!golem.construct)
+		if(user == golem)
 			to_chat(user, span_warning("I am not a Construct. It will have no effect."))//Golems can't upgrade themselves anyway, but I think it's at least somewhat useful to say something when an organic tries to use it on themselves
 		else
-			to_chat(user, span_warning("[M] is not a Construct. It will have no effect."))
+			to_chat(user, span_warning("[golem] is not a Construct. It will have no effect."))
 		return
 	if(user.construct && !self_usable)
 		to_chat(user, span_warning("I am unable to modify Constructs. I must ask another."))//Golems NEED to ask organics to modify them.
 		return
 	if(user.get_skill_level(/datum/skill/craft/engineering) < 3 && !self_usable) //need to be at least level 3 skill level in engineering to use this
-		to_chat(user, span_warning("I fiddle around trying to properly insert [src] into [M], but I'm not skilled enough."))
+		to_chat(user, span_warning("I fiddle around trying to properly insert [src] into [golem], but I'm not skilled enough."))
 		return
 	if(in_use)
 		to_chat(user, span_warning("I can't- [src] is still working."))
@@ -216,17 +216,17 @@
 
 	var/list/learnable_skills = list()
 	var/list/skill_datums = list()
-	if(!M.mind)
+	if(!golem.mind)
 		return
 	for(var/skill_type in SSskills.all_skills)
 		var/datum/skill/skill = GetSkillRef(skill_type)
-		if(skill in M.skills?.known_skills)
-			if(M?.mind?.sleep_adv.enough_sleep_xp_to_advance(skill_type, 1))
+		if(skill in golem.skills?.known_skills)
+			if(golem?.mind?.sleep_adv.enough_sleep_xp_to_advance(skill_type, 1))
 				LAZYADD(learnable_skills, skill)//we need the actual names of the skill_types so the dialog boxes say "Skill" rather than the type path
 				LAZYADD(skill_datums,skill_type)//hold the skill datums so we can reference them later to use in our leveling up procs
 
 	if(!length(learnable_skills))//don't waste the core if we can't use it
-		to_chat(user, span_warning("[M] has no new skills to develop."))
+		to_chat(user, span_warning("[golem] has no new skills to develop."))
 		return
 
 	in_use = TRUE
@@ -234,33 +234,31 @@
 	var/time_to_upgrade = 130
 	time_to_upgrade -= (user.get_skill_level(/datum/skill/craft/engineering) * 10)//starts at 10 seconds normally, reduced by 1 second per each engineering skill level above 3
 
-	user.visible_message(span_notice("[user] presses [src] against [M]'s head."), span_notice("I begin to insert [src] into [M]'s head."))
-	if(!do_mob(user, M, time_to_upgrade))
+	user.visible_message(span_notice("[user] presses [src] against [golem]'s head."), span_notice("I begin to insert [src] into [golem]'s head."))
+	if(!do_mob(user, golem, time_to_upgrade))
 		disable()
 		return
 
-	var/skill_choice = input(M, "Improve yourself.","Skills") as null|anything in learnable_skills
-	if(!skill_choice)
+	var/skill_choice = input(golem, "Improve yourself.","Skills") as null|anything in learnable_skills
+	if(!skill_choice) //if you click "cancel" in the dialog
+		user.visible_message(span_notice("[src] deactivates in [user]'s hand."), span_notice("[src] turns off. Perhaps [golem] does not yet wish to improve?"))
+		disable()
 		return
 	for(var/real_skill in skill_datums)//really ugly but I can't think of a way to implement this to show the skill names properly in the dialog box. real_skill is the actual datum for the skill rather than the "Skill" string
 		if(skill_choice == GetSkillRef(real_skill))
-			if(!M?.mind?.sleep_adv.enough_sleep_xp_to_advance(real_skill, 1))//this should only ever happen if you try and install two knowledge cores at the same time for the same skill, which we don't want to happen
+			if(!golem?.mind?.sleep_adv.enough_sleep_xp_to_advance(real_skill, 1))//this should only ever happen if you try and install two knowledge cores at the same time for the same skill, which we don't want to happen
 				user.visible_message(span_notice("[src] fizzles in [user]'s hand."), span_notice("[src] fizzles and returns to a resting state."))
 				disable()
 				return
-			M.mind.sleep_adv.adjust_sleep_xp(real_skill, -M.mind.sleep_adv.get_requried_sleep_xp_for_skill(real_skill, 1))
-			M.adjust_skillrank(real_skill, 1, FALSE)
+			golem.mind.sleep_adv.adjust_sleep_xp(real_skill, -golem.mind.sleep_adv.get_requried_sleep_xp_for_skill(real_skill, 1))
+			golem.adjust_skillrank(real_skill, 1, FALSE)
 			//GLOB.scarlet_round_stats[STATS_SKILLS_DREAMED]++ //up for debate whether golems gaining skills like this should count
-			M.visible_message(span_notice("[M] absorbs [src]."), span_notice("I absorb [src] into myself, becoming more skilled."))
-			if(M.get_skill_level(real_skill) >= 4)//if our skill is now expert or more, gain a triumph
-				to_chat(M, span_boldgreen("Gaining such exquisite expertise in [LOWER_TEXT(skill_choice)] is a true TRIUMPH."))
-				M.adjust_triumphs(1)
-			M.allmig_reward++//we also need to do this for RCP and endround triumphs- it's the closest thing Golems have to sleeping.
+			golem.visible_message(span_notice("[golem] absorbs [src]."), span_notice("I absorb [src] into myself, becoming more skilled."))
+			if(golem.get_skill_level(real_skill) >= 4)//if our skill is now expert or more, gain a triumph
+				to_chat(golem, span_boldgreen("Gaining such exquisite expertise in [LOWER_TEXT(skill_choice)] is a true TRIUMPH."))
+				golem.adjust_triumphs(1)
+			golem.allmig_reward++//we also need to do this for RCP and endround triumphs- it's the closest thing Golems have to sleeping.
 			qdel(src)
-			return
-		else //if you click "cancel" in the dialog
-			user.visible_message(span_notice("[src] deactivates in [user]'s hand."), span_notice("[src] turns off. Perhaps [M] does not yet wish to improve?"))
-			disable()
 			return
 
 /obj/item/construct_skill_core/proc/disable() //reset it to inactive mode to be paired later on
