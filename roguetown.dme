@@ -1596,6 +1596,7 @@
 #include "code\modules\admin\verbs\point_ambience_server.dm"
 #include "code\modules\admin\verbs\possess.dm"
 #include "code\modules\admin\verbs\pray.dm"
+#include "code\modules\admin\verbs\queen_decree.dm"
 #include "code\modules\admin\verbs\randomverbs.dm"
 #include "code\modules\admin\verbs\reestablish_db_connection.dm"
 #include "code\modules\admin\verbs\schizohelp.dm"

@@ -1,5 +1,3 @@
-
-
 /obj/structure/roguemachine/scomm
 	name = "SCOM"
 	desc = "The Supernatural Communication Optical Machine is a wonder of magic and technology, able to transmit and receive messages across long distance. There's a button in the MIDDLE for making private jabberline connections."
@@ -71,6 +69,13 @@
 	if(scom_number)
 		. += span_smallnotice("Its designation is #[scom_number][scom_tag ? ", labeled as [scom_tag]" : ""].")
 	. += "<a href='?src=[REF(src)];directory=1'>Directory</a>"
+	if(length(GLOB.queen_decrees))
+		. += "<b><span style='color:#d4af37'>THE QUEEN'S DECREES:</span></b>"
+		if(!user.is_literate())
+			. += span_warning("Uhhh... I can't read them...")
+		else
+			for(var/i in 1 to length(GLOB.queen_decrees))
+				. += span_small("[i]. [GLOB.queen_decrees[i]]")
 	. += "<b>THE LAWS OF THE LAND:</b>"
 	if(!length(GLOB.laws_of_the_land))
 		. += span_danger("The land has no laws! <b>We are doomed!</b>")
@@ -164,6 +169,11 @@
 	contents += "-----------<BR><BR></center>"
 	for(var/i = GLOB.lord_decrees.len to 1 step -1)
 		contents += "[i]. <span class='info'>[GLOB.lord_decrees[i]]</span><BR>"
+	if(length(GLOB.queen_decrees))
+		contents += "<BR><center>THE QUEEN'S DECREES<BR>"
+		contents += "-----------<BR><BR></center>"
+		for(var/i in 1 to length(GLOB.queen_decrees))
+			contents += "[i]. <span class='info'>[GLOB.queen_decrees[i]]</span><BR>"
 	if(!canread)
 		contents = stars(contents)
 	var/datum/browser/popup = new(user, "VENDORTHING", "", 370, 220)
@@ -393,11 +403,15 @@
 	if(!length(GLOB.laws_of_the_land))
 		sleep(2)
 		repeat_message("THE LAND HAS NO LAWS!", tcolor = COLOR_RED)
-		dictating = FALSE
-		return
 	for(var/i in 1 to length(GLOB.laws_of_the_land))
 		sleep(2)
 		repeat_message("[i]. [GLOB.laws_of_the_land[i]]", tcolor = COLOR_RED)
+	if(length(GLOB.queen_decrees))
+		sleep(2)
+		repeat_message("THE QUEEN'S DECREES ARE...", tcolor = "#d4af37")
+		for(var/i = 1, i <= length(GLOB.queen_decrees), i++)
+			sleep(2)
+			repeat_message("[i]. [GLOB.queen_decrees[i]]", tcolor = "#d4af37")
 	dictating = FALSE
 
 /proc/scom_announce(message)
