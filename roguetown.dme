@@ -3561,6 +3561,7 @@
 #include "interface\interface.dm"
 #include "interface\menu.dm"
 #include "interface\stylesheet.dm"
+#include "interface\skin.dmf"
 #include "modular\ambush\ambush_config\antlion_ambush.dm"
 #include "modular\ambush\ambush_config\bog_deserters_ambush.dm"
 #include "modular\ambush\ambush_config\dunewell_raiders_ambush.dm"
@@ -3936,5 +3937,4 @@
 #include "modular_twilight_axis\code\game\objects\items\scabbard.dm"
 #include "modular_twilight_axis\code\modules\bildings\blueprint_planner.dm"
 #include "modular_twilight_axis\code\modules\structures\cannon.dm"
-#include "interface\skin.dmf"
 // END_INCLUDE

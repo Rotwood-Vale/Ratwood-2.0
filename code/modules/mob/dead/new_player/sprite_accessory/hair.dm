@@ -610,6 +610,51 @@
 	name = "Ponytail (Spiky)"
 	icon_state = "spikyponytail"
 
+/datum/sprite_accessory/hair/head/spiky_better
+	name = "Ponytail (Spiky) v2"
+	icon_state = "spiky_better"
+
+/datum/sprite_accessory/hair/head/spiky_better2
+	name = "Ponytail (Spiky) v3"
+	icon_state = "spiky_better2"
+
+/datum/sprite_accessory/hair/head/karsten
+	name = "Ponytail Karsten"
+	icon_state = "karsten"
+
+/datum/sprite_accessory/hair/head/karsten_1
+	name = "Ponytail Karsten 1"
+	icon_state = "karsten_1"
+
+/datum/sprite_accessory/hair/head/karsten_2
+	name = "Ponytail Karsten 2"
+	icon_state = "karsten_2"
+
+/datum/sprite_accessory/hair/head/karsten_messy
+	name = "Ponytail Karsten Messy"
+	icon_state = "karsten_messy"
+
+/datum/sprite_accessory/hair/head/msta_1
+	name = "Msta"
+	icon_state = "msta_1"
+
+/datum/sprite_accessory/hair/head/msta_2
+	name = "Msta-U"
+	icon_state = "msta_2"
+
+/datum/sprite_accessory/hair/head/msta_short
+	name = "Msta-Short"
+	icon_state = "msta_short"
+
+/datum/sprite_accessory/hair/head/wolfcut_uncut
+	name = "Wolfcut Uncut"
+	icon_state = "wolfcut_uncut"
+
+/datum/sprite_accessory/hair/head/wolfcut_short
+	name = "Wolfcut Short"
+	icon_state = "wolfcut_short"
+
+
 /datum/sprite_accessory/hair/head/poofy
 	name = "Poofy"
 	icon_state = "poofy"
