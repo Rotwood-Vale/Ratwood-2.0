@@ -1236,23 +1236,30 @@
 		vars[slot] = (slot in slots) ? kit[slot] : null
 	var/veteran = istype(G) && G.retainer_profile == "veteran"
 	var/huntsman = istype(G) && G.retainer_profile == "huntsman"
+	var/knight = istype(G) && G.retainer_profile == "knight"
 	if(huntsman && ("beltl" in slots) && !("belt" in slots))
 		belt = /obj/item/storage/belt/rogue/leather
 	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type))
 		beltl = G.retainer_saved_quiver_type
-	H.STASTR = veteran ? 13 : 11
-	H.STASPD = huntsman ? 12 : (veteran ? 11 : 10)
-	H.STACON = veteran ? 13 : 11
-	H.STAWIL = veteran ? 12 : 11
-	H.STAPER = huntsman ? 14 : (veteran ? 11 : 10)
-	H.STAINT = 10
+	H.STASTR = knight ? 15 : (veteran ? 13 : 11)
+	H.STASPD = huntsman ? 12 : ((knight || veteran) ? 11 : 10)
+	H.STACON = knight ? 14 : (veteran ? 13 : 11)
+	H.STAWIL = knight ? 13 : (veteran ? 12 : 11)
+	H.STAPER = huntsman ? 14 : (knight ? 12 : (veteran ? 11 : 10))
+	H.STAINT = knight ? 12 : 10
 	if(huntsman)
 		H.adjust_skillrank(/datum/skill/combat/bows, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/swords, veteran ? 4 : 3, TRUE)
+	if(knight)
+		H.adjust_skillrank(/datum/skill/combat/axes, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/maces, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/polearms, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
+	H.adjust_skillrank(/datum/skill/combat/swords, knight ? 5 : (veteran ? 4 : 3), TRUE)
 	H.adjust_skillrank(/datum/skill/combat/shields, huntsman ? 1 : (veteran ? 4 : 3), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/unarmed, veteran ? 3 : 2, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/wrestling, veteran ? 3 : 2, TRUE)
+	H.adjust_skillrank(/datum/skill/combat/unarmed, (knight || veteran) ? 3 : 2, TRUE)
+	H.adjust_skillrank(/datum/skill/combat/wrestling, knight ? 4 : (veteran ? 3 : 2), TRUE)
 	H.adjust_skillrank(/datum/skill/misc/swimming, 1, TRUE)
 	H.adjust_skillrank(/datum/skill/misc/climbing, 1, TRUE)
 
@@ -1322,7 +1329,7 @@
 		return 1
 	return 0
 
-/proc/experimental_retainer_equipment_value(obj/item/I)
+/proc/experimental_retainer_equipment_value(obj/item/I, two_handed = FALSE)
 	if(!I || QDELETED(I) || I.obj_broken || I.obj_destroyed)
 		return 0
 	if(istype(I, /obj/item/clothing/ring))
@@ -1342,7 +1349,7 @@
 		var/obj/item/rogueweapon/shield/S = I
 		protection = S.coverage + S.wdefense * 2
 	else if(istype(I, /obj/item/rogueweapon))
-		protection = I.force + I.wdefense * 2
+		protection = (two_handed ? max(I.force, I.force_wielded) : I.force) + I.wdefense * 2
 	if(protection <= 0)
 		return 0
 	// Metal first, then workmanship, useful protection/damage and finally condition.
@@ -1391,7 +1398,9 @@
 			return "gear_training"
 	else
 		var/obj/item/rogueweapon/W = I
-		if(!istype(W) || W.is_tool || W.twohands_required || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
+		if(retainer_profile == "knight" && istype(W, /obj/item/rogueweapon/shield))
+			return "gear_training"
+		if(!istype(W) || W.is_tool || (W.twohands_required && retainer_profile != "knight") || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
 			return "gear_training"
 	return null
 
@@ -1472,7 +1481,7 @@
 	if(rejection)
 		retainer_answer(rejection)
 		return FALSE
-	var/value = experimental_retainer_equipment_value(I)
+	var/value = experimental_retainer_equipment_value(I, retainer_profile == "knight")
 	if(value <= 0)
 		retainer_answer("gear_unfit")
 		return FALSE
@@ -1481,7 +1490,7 @@
 	var/accepted = FALSE
 	var/upgrade = FALSE
 	for(var/slot in slots)
-		if(!experimental_retainer_equipment_matches(I, slot) || (retainer_profile == "huntsman" && slot == "l_hand"))
+		if(!experimental_retainer_equipment_matches(I, slot) || ((retainer_profile == "huntsman" || retainer_profile == "knight") && slot == "l_hand"))
 			continue
 		if(!experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
 			continue
@@ -1491,7 +1500,7 @@
 			if(old)
 				continue
 			old = holstered
-		if(old && value <= experimental_retainer_equipment_value(old))
+		if(old && value <= experimental_retainer_equipment_value(old, retainer_profile == "knight"))
 			continue
 		upgrade = TRUE
 		if(retainer_swap_equipment(H, I, old, slot))
@@ -2261,3 +2270,136 @@
 			retainer_answer("practice_done")
 		else
 			retainer_answer("practice_no_bow")
+
+// The knight uses the Frost Challenger's intent scoring and windup defense, without
+// its boss resource pool, hidden opponent data, arena logic or special attacks.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three
+	retainer_tier = 3
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight
+	retainer_profile = "knight"
+	retainer_job_title = "Household Knight"
+	retainer_dialogue_file = "strings/rt/retainers/knight.json"
+	dodgetime = 2 SECONDS
+	possible_rmb_intents = list(/datum/rmb_intent/feint, /datum/rmb_intent/riposte, /datum/rmb_intent/aimed)
+	var/next_knight_defense = 0
+	var/knight_recover_until = 0
+	var/next_knight_recovery = 0
+	var/knight_last_intent
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/Initialize(mapload)
+	. = ..()
+	RegisterSignal(src, COMSIG_MOB_ITEM_ATTACK_POST_SWINGDELAY, PROC_REF(knight_validate_swing))
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/proc/knight_validate_swing(datum/source, mob/living/victim, mob/living/attacker, obj/item/W)
+	SIGNAL_HANDLER
+	if(client || attacker != src)
+		return
+	// A lengthy swing may finish after a trespasser leaves or the master calls us off.
+	if(mode != NPC_AI_HUNT || !should_target(victim) || (!retainer_defending_self && !retainer_is_intruder(victim)) || !Adjacent(victim) || !retainer_target_visible(victim) || IsDeadOrIncap() || get_active_held_item() != W)
+		return COMPONENT_ITEM_NO_ATTACK
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/back_to_idle()
+	. = ..()
+	knight_recover_until = 0
+	knight_last_intent = null
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/retainer_draw_weapons()
+	. = ..()
+	if(retainer_gear_busy || IsDeadOrIncap() || !(mobility_flags & MOBILITY_PICKUP) || is_swinging())
+		return
+	var/obj/item/W = retainer_tracked_weapon("r_hand")
+	if(!W || !get_held_index_of_item(W))
+		return
+	if(get_active_held_item() != W)
+		swap_hand()
+	if(get_active_held_item() == W && !get_inactive_held_item() && get_num_arms() >= 2 && !W.obj_broken && W.gripped_intents && !W.wielded)
+		W.wield(src, FALSE)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/retainer_holster_weapons()
+	if(is_swinging())
+		return
+	if(!retainer_gear_busy && !IsDeadOrIncap() && (mobility_flags & MOBILITY_PICKUP))
+		var/obj/item/W = retainer_tracked_weapon("r_hand")
+		if(W && get_held_index_of_item(W) && (W.wielded || W.altgripped))
+			W.ungrip(src, FALSE)
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/handle_combat()
+	// Keep the household guard's authorization, visibility and pursuit rules.
+	if(mode != NPC_AI_HUNT || !should_target(target) || (!retainer_defending_self && !retainer_is_intruder(target)))
+		return ..()
+	if(!retainer_target_visible(target) || IsDeadOrIncap() || is_swinging())
+		return ..()
+	var/obj/item/W = get_active_held_item()
+	if(!istype(W, /obj/item/rogueweapon) || !W.can_parry || W.obj_broken)
+		return ..()
+	var/fatigue = max_stamina ? stamina / max_stamina : 0
+	if(fatigue >= 0.65 && world.time >= next_knight_recovery)
+		knight_recover_until = world.time + 4 SECONDS
+		next_knight_recovery = world.time + 8 SECONDS
+	if(fatigue <= 0.35)
+		knight_recover_until = 0
+	// Like the challenger's ordinary profile, only react to a visible windup.
+	// Native guard still consumes stamina, has its own cooldown and can be feinted.
+	if(Adjacent(target) && target.is_swinging() && fatigue < 0.65 && world.time >= next_knight_defense && !has_status_effect(/datum/status_effect/debuff/clashcd) && !has_status_effect(/datum/status_effect/buff/clash))
+		next_knight_defense = world.time + 2 SECONDS
+		if(prob(70))
+			face_atom(target)
+			swap_rmb_intent(/datum/rmb_intent/riposte)
+			try_special_attack(target)
+			return TRUE
+	if(world.time < knight_recover_until)
+		clear_path()
+		face_atom(target)
+		return TRUE
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/do_best_melee_attack(mob/living/victim)
+	if(!should_target(victim) || (!retainer_defending_self && !retainer_is_intruder(victim)) || !Adjacent(victim) || !retainer_target_visible(victim) || is_swinging() || IsDeadOrIncap() || has_status_effect(/datum/status_effect/debuff/clickcd))
+		return FALSE
+	retainer_draw_weapons()
+	var/obj/item/rogueweapon/W = get_active_held_item()
+	if(!istype(W))
+		return ..()
+	if(W.obj_broken || (W.twohands_required && !W.wielded))
+		return FALSE
+	var/fatigue = max_stamina ? stamina / max_stamina : 0
+	if(fatigue < 0.65 && victim.has_status_effect(/datum/status_effect/buff/clash) && !has_status_effect(/datum/status_effect/debuff/feintcd))
+		swap_rmb_intent(/datum/rmb_intent/feint)
+		if(try_special_attack(victim))
+			return TRUE
+	// Aimed strikes punish an opening. Otherwise use the normal attack cadence.
+	var/opening = victim.IsOffBalanced() || !(victim.mobility_flags & MOBILITY_STAND) || victim.has_status_effect(/datum/status_effect/debuff/exposed) || victim.has_status_effect(/datum/status_effect/debuff/vulnerable)
+	swap_rmb_intent(opening ? /datum/rmb_intent/aimed : /datum/rmb_intent/feint)
+	var/mob/living/carbon/human/H = victim
+	var/armored = istype(H) && H.wear_armor && H.wear_armor.armor_class >= ARMOR_CLASS_MEDIUM
+	// Adapted from select_weapon_intent() in the Frost Challenger.
+	var/best = 0
+	var/best_score = -INFINITY
+	var/index = 0
+	for(var/datum/intent/I as anything in possible_a_intents)
+		index++
+		// Household guards must not use sweeps that can hit their employer or guests.
+		if(I.no_attack || I.tranged || I.cleave || get_dist(src, victim) > I.reach)
+			continue
+		var/score = 50 + I.damfactor * 5 - I.swingdelay * 2 - I.clickcd * 0.25
+		if(opening)
+			score += I.damfactor * 15
+		if(armored && (I.blade_class == BCLASS_BLUNT || findtext(lowertext(I.name), "thrust")))
+			score += 12
+		if(fatigue > 0.4)
+			score -= I.releasedrain * 3 + I.swingdelay
+		if(knight_last_intent == I.type)
+			score -= 4
+		score += rand(-3, 3)
+		if(score > best_score)
+			best_score = score
+			best = index
+	if(!best)
+		return FALSE
+	rog_intent_change(best)
+	knight_last_intent = a_intent.type
+	used_intent = a_intent
+	W.melee_attack_chain(src, victim)
+	return TRUE
