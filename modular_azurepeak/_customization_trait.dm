@@ -50,7 +50,7 @@
 /// Whether the body set in these preferences can take our fitted prosthetics.
 /datum/customization_trait/proc/prosthetics_fit_preferences(datum/preferences/prefs)
 	for(var/limb_type in fitted_prosthetics)
-		if(!prefs.can_fit_prosthetics(is_leg_bodypart(limb_type)))
+		if(!prefs.can_fit_prosthetics(limb_type))
 			return FALSE
 	return TRUE
 
@@ -65,7 +65,7 @@
 	var/datum/job/job = SSjob.GetJob(recipient.job)
 	var/fits = !job?.no_virtue
 	for(var/limb_type in fitted_prosthetics)
-		if(!recipient.can_fit_prosthetics(is_leg_bodypart(limb_type)))
+		if(!recipient.can_fit_prosthetics(limb_type))
 			fits = FALSE
 	if(!fits)
 		to_chat(recipient, span_warning("[name] cannot be fitted to my body. It will not be applied."))
