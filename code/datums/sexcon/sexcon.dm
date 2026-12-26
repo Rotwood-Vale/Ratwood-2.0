@@ -1490,6 +1490,8 @@
 				options["Testicles"] = ORGAN_SLOT_TESTICLES
 			if(user.getorganslot(ORGAN_SLOT_VAGINA))
 				options["Vagina"] = ORGAN_SLOT_VAGINA
+			if(user.getorganslot(ORGAN_SLOT_BREASTS))
+				options["Breasts"] = ORGAN_SLOT_BREASTS
 			var/choice = input(user, "Toggle which genital?", "Genitals") as null|anything in options
 			if(choice)
 				if(options[choice] in hidden_genitals)
