@@ -32,9 +32,10 @@
 		/datum/advclass/heir/scamp
 	)
 
-/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/heir)
 	..()
-	add_verb(H, /mob/living/carbon/human/proc/declarechampion)
+	add_verb(heir, /mob/living/carbon/human/proc/declarechampion)
+	heir.mind?.special_items["Gem-encrusted Crown"] = /obj/item/clothing/head/roguetown/nyle/consortcrown
 
 /datum/advclass/heir/daring
 	name = "Daring Twit"
@@ -76,7 +77,7 @@
 	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	pants = /obj/item/clothing/under/roguetown/tights
 	shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
-	belt = /obj/item/storage/belt/rogue/leather
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	l_hand = /obj/item/rogueweapon/sword/sabre
 	beltl = /obj/item/rogueweapon/scabbard/sword/royal
 	beltr = /obj/item/storage/keyring/heir
@@ -135,7 +136,7 @@
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/princess
 	head = /obj/item/clothing/head/roguetown/circlet
-	belt = /obj/item/storage/belt/rogue/leather/cloth/lady
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltr = /obj/item/storage/keyring/heir
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/special
 	backr = /obj/item/storage/backpack/rogue/satchel
@@ -203,7 +204,7 @@
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	wrists = /obj/item/storage/keyring/heir
-	belt = /obj/item/storage/belt/rogue/leather
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltl = /obj/item/rogueweapon/huntingknife/scissors/steel
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/rich
 	backr = /obj/item/storage/backpack/rogue/satchel
@@ -215,10 +216,10 @@
 	if(should_wear_masc_clothes(H))
 		pants = /obj/item/clothing/under/roguetown/tights
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
-		belt = /obj/item/storage/belt/rogue/leather
+		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
 	if(should_wear_femme_clothes(H))
-		belt = /obj/item/storage/belt/rogue/leather/cloth/lady
+		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/royal/princess
@@ -271,7 +272,7 @@
 	head = /obj/item/clothing/head/roguetown/circlet
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	wrists = /obj/item/storage/keyring/heir
-	belt = /obj/item/storage/belt/rogue/leather
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel
 	beltr = /obj/item/rogueweapon/scabbard/sheath/noble
 	backr = /obj/item/storage/backpack/rogue/satchel
@@ -285,10 +286,10 @@
 		pants = /obj/item/clothing/under/roguetown/tights
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-		belt = /obj/item/storage/belt/rogue/leather/cloth/lady
+		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
 	if(should_wear_femme_clothes(H))
-		belt = /obj/item/storage/belt/rogue/leather/cloth/lady
+		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/princess
@@ -352,7 +353,7 @@
 	mask = /obj/item/clothing/head/roguetown/roguehood/black
 	neck = /obj/item/storage/keyring/heir
 	wrists = /obj/item/lockpickring/mundane
-	belt = /obj/item/storage/belt/rogue/leather
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltl = /obj/item/quiver/sling/iron
 	beltr = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
 	backr = /obj/item/storage/backpack/rogue/satchel

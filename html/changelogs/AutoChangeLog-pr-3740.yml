@@ -1,0 +1,8 @@
+author: "WitchLilly"
+delete-after: True
+changes:
+  - rscadd: "Added obsidian, velvet, sable and maroon hats to match the rosa dresses. They can be crafted at the tailors or picked in the loadout menu."
+  - rscadd: "Heirs can now retrieve a gem-encrusted crown from their stash."
+  - balance: "The Huntmaster now carries the same keyring as the other Councillor classes."
+  - balance: "Updated the starting outfits of Councillors, Huntmasters and Aristocrat advents."
+  - balance: "All heirs now start with a golden belt instead of a tied cloth one"
