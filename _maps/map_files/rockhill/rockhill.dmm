@@ -18840,7 +18840,10 @@
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/manor/rockhill)
 "dEC" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/mudcrab,
+/obj/structure/fluff/iconsign/skullsign{
+	desc = "DANGER - OCASSIONAL SPEEDING MINECARTS";
+	name = "DANGER - MINECARTS"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cavewet/river)
 "dED" = (
@@ -20870,7 +20873,7 @@
 "dZd" = (
 /obj/structure/stairs{
 	dir = 1;
-	max_integrity = 1500
+	max_integrity = 5000
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/engineerworkshop)
@@ -27902,6 +27905,13 @@
 	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors/town/church/chapel)
+"frY" = (
+/obj/structure/fluff/iconsign/skullsign{
+	desc = "DANGER - OCASSIONAL SPEEDING MINECARTS";
+	name = "DANGER - MINECARTS"
+	},
+/turf/open/floor/rogue/dirt,
+/area/rogue/under/cavewet/river)
 "fsb" = (
 /obj/item/reagent_containers/food/snacks/crow{
 	dir = 1
@@ -28887,7 +28897,7 @@
 "fCI" = (
 /obj/structure/stairs{
 	dir = 1;
-	max_integrity = 1500
+	max_integrity = 5000
 	},
 /obj/machinery/light/roguestreet/orange/walllamp{
 	pixel_y = 0;
@@ -53162,9 +53172,12 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/rockhill)
 "kor" = (
-/obj/structure/plasticflaps,
-/turf/open/water/swamp,
-/area/rogue/indoors/town/engineerworkshop)
+/obj/structure/fluff/iconsign/skullsign{
+	desc = "DANGER - OCASSIONAL SPEEDING MINECARTS";
+	name = "DANGER - MINECARTS"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/under/cavewet)
 "kou" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -66641,6 +66654,14 @@
 "mRr" = (
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/town/roofs/keep)
+"mRv" = (
+/obj/structure/mineral_door/wood/donjon{
+	dir = 4;
+	name = "To Main Guild";
+	lockid = "crafterguild"
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/town/engineerworkshop)
 "mRx" = (
 /obj/structure/fluff/railing/border,
 /obj/structure/fluff/railing/corner,
@@ -76987,7 +77008,7 @@
 "oUR" = (
 /obj/structure/stairs{
 	dir = 1;
-	max_integrity = 1500
+	max_integrity = 5000
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/engineerworkshop)
@@ -82076,9 +82097,12 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/inferno)
 "pSl" = (
-/obj/structure/plasticflaps,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/town/engineerworkshop)
+/obj/structure/fluff/iconsign/skullsign{
+	desc = "DANGER - OCASSIONAL SPEEDING MINECARTS";
+	name = "DANGER - MINECARTS"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
 "pSp" = (
 /turf/open/water/river{
 	dir = 8;
@@ -82348,6 +82372,10 @@
 /obj/structure/fluff/clock,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/inq/office)
+"pVv" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/mudcrab,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/under/cavewet/river)
 "pVw" = (
 /obj/structure/fluff/railing/border{
 	dir = 9
@@ -102952,7 +102980,7 @@
 "ucv" = (
 /obj/structure/stairs{
 	dir = 1;
-	max_integrity = 1500
+	max_integrity = 5000
 	},
 /turf/open/floor/rogue/metal,
 /area/rogue/indoors/town/engineerworkshop)
@@ -112993,6 +113021,11 @@
 	},
 /obj/machinery/light/roguestreet/orange/walllamp{
 	dir = 1
+	},
+/obj/structure/fluff/customsign/arrow{
+	dir = 4;
+	wrotesign = "Lowtown Guild Workshop";
+	name = "To Lowtown Guild Building"
 	},
 /turf/open/floor/rogue/concrete{
 	dir = 8
@@ -191836,8 +191869,8 @@ whb
 nOp
 tSB
 wmF
-dtQ
-dtQ
+mRv
+mRv
 nOp
 lzK
 lzK
@@ -194394,7 +194427,7 @@ mrZ
 cOn
 swJ
 gBv
-gBv
+pVv
 rDx
 leG
 bRJ
@@ -200010,7 +200043,7 @@ swJ
 swJ
 odG
 sLj
-lLc
+frY
 rDx
 leG
 bRJ
@@ -202169,7 +202202,7 @@ swJ
 swJ
 swJ
 swJ
-kor
+hYv
 wIK
 fnK
 wIK
@@ -203021,7 +203054,7 @@ lIx
 whb
 whb
 gBA
-whb
+tdR
 whb
 whb
 whb
@@ -203033,7 +203066,7 @@ swJ
 swJ
 swJ
 swJ
-kor
+hYv
 cTh
 cTh
 rDx
@@ -203453,11 +203486,11 @@ pWD
 whb
 whb
 gBA
+kor
 whb
 whb
 whb
 whb
-gBA
 iwJ
 swJ
 swJ
@@ -203897,7 +203930,7 @@ swJ
 swJ
 swJ
 swJ
-kor
+hYv
 cTh
 cTh
 dwq
@@ -205615,9 +205648,9 @@ pWD
 whb
 whb
 gBA
+kor
 whb
 whb
-gBA
 swJ
 pus
 swJ
@@ -206047,9 +206080,9 @@ pWD
 whb
 gBA
 gBA
-whb
-whb
 gBA
+whb
+whb
 swJ
 swJ
 swJ
@@ -312329,7 +312362,7 @@ qbG
 qbG
 qbG
 qbG
-uaL
+tzK
 xvN
 qvR
 fpw
@@ -312762,7 +312795,7 @@ qbG
 qbG
 wSn
 qvR
-iNT
+qvR
 wSn
 uHW
 qvR
@@ -313194,7 +313227,7 @@ qbG
 qbG
 wSn
 uaL
-qvR
+pSl
 wSn
 wSn
 qvR
@@ -314913,7 +314946,7 @@ kdN
 gLf
 tth
 fnA
-pSl
+apV
 nca
 wUq
 pem
@@ -315358,7 +315391,7 @@ bYq
 dwq
 rDx
 jwG
-qvR
+pSl
 qvR
 qvR
 xrY
@@ -424220,8 +424253,8 @@ pLf
 pLf
 pLf
 hEg
-cSF
-cSF
+nCO
+rOQ
 fIY
 xlA
 xlA
@@ -424647,13 +424680,13 @@ nMX
 ieN
 xZg
 qjU
-cSF
-cSF
-cSF
-cSF
-cSF
-cSF
-cSF
+qup
+qup
+nCO
+mtJ
+mtJ
+bLA
+vUG
 fIY
 xlA
 xlA
@@ -425079,13 +425112,13 @@ nMX
 ieN
 xZg
 qjU
-cSF
-cSF
-cSF
-cSF
-cSF
-cSF
-cSF
+qup
+qup
+piL
+cxG
+cxG
+cxG
+jIo
 fIY
 xlA
 xlA
