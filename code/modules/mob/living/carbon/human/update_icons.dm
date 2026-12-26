@@ -472,6 +472,21 @@ There are several things that need to be remembered:
 		wide_icons[key] = fcopy_rsc(wide)
 	return wide_icons[key]
 
+/// Returns the worn overlay of a ring, fitted to our body. Used for the ring slot and for rings slotted into gloves
+/mob/living/carbon/human/proc/build_ring_overlay(obj/item/ring)
+	if(!dna?.species.sexes)
+		return
+	var/female = (gender == FEMALE && !dna.species.use_m) || dna.species.use_f
+	var/mutable_appearance/ring_overlay = ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = female)
+	if((gender in dna.species.wide_ring_genders) && icon_exists(ring_overlay.icon, ring_overlay.icon_state))
+		ring_overlay.icon = get_wide_ring_icon(ring_overlay.icon, ring_overlay.icon_state)
+		ring_overlay.icon_state = ""
+	var/list/offset = dna.species.offset_features[gender == MALE ? OFFSET_ID : OFFSET_ID_F]
+	if(offset)
+		ring_overlay.pixel_x += offset[1]
+		ring_overlay.pixel_y += offset[2]
+	return ring_overlay
+
 /mob/living/carbon/human/update_inv_wear_id()
 	remove_overlay(RING_LAYER)
 
@@ -479,30 +494,12 @@ There are several things that need to be remembered:
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_RING]
 		inv.update_icon()
 
-	var/mutable_appearance/id_overlay
-
 	if(wear_ring)
 		wear_ring.screen_loc = rogueui_ringr
 		if(client && hud_used && hud_used.hud_shown)
 			client.screen += wear_ring
 		update_observer_view(wear_ring)
-		if(dna && dna.species.sexes)
-			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE)
-			else
-				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE)
-		if((gender in dna.species.wide_ring_genders) && icon_exists(id_overlay.icon, id_overlay.icon_state))
-			id_overlay.icon = get_wide_ring_icon(id_overlay.icon, id_overlay.icon_state)
-			id_overlay.icon_state = ""
-		if(gender == MALE)
-			if(OFFSET_ID in dna.species.offset_features)
-				id_overlay.pixel_x += dna.species.offset_features[OFFSET_ID][1]
-				id_overlay.pixel_y += dna.species.offset_features[OFFSET_ID][2]
-		else
-			if(OFFSET_ID_F in dna.species.offset_features)
-				id_overlay.pixel_x += dna.species.offset_features[OFFSET_ID_F][1]
-				id_overlay.pixel_y += dna.species.offset_features[OFFSET_ID_F][2]
-		overlays_standing[RING_LAYER] = id_overlay
+		overlays_standing[RING_LAYER] = build_ring_overlay(wear_ring)
 
 	apply_overlay(RING_LAYER)
 
@@ -575,6 +572,9 @@ There are several things that need to be remembered:
 						if(OFFSET_GLOVES_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_GLOVES_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_GLOVES_F][2]
+			for(var/obj/item/clothing/ring/ring in gloves)
+				LAZYADD(sleeves, build_ring_overlay(ring))
+			if(sleeves)
 				overlays_standing[GLOVESLEEVE_LAYER] = sleeves
 	rebuild_obscured_flags()
 	apply_overlay(GLOVES_LAYER)
