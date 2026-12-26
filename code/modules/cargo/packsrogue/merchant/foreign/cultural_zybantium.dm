@@ -53,7 +53,7 @@
 /datum/supply_pack/rogue/zybantine/paddedgambeson
 	name = "Padded Desert Gambeson"
 	cost = 80
-	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/zyb)
+	contains = list(/obj/item/clothing/suit/roguetown/armor/gambeson/zyb)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
@@ -72,7 +72,7 @@
 /datum/supply_pack/rogue/zybantine/tower_shield
 	name = "Shalal Tower Shield"
 	cost = 80
-	contains = list(/obj/item/rogueweapon/shield/tower)
+	contains = list(/obj/item/rogueweapon/shield/tower/zyb)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
@@ -135,7 +135,7 @@
 /datum/supply_pack/rogue/zybantine/headscarf
 	name = "Padded Headscarf"
 	cost = 30
-	contains = list(/obj/item/clothing/head/roguetown/roguehood/shalal/hijab)
+	contains = list(/obj/item/clothing/head/roguetown/roguehood/shalal/hijab/zyb)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
