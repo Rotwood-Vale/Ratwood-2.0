@@ -24,7 +24,8 @@
 /proc/experimental_retainer_profiles()
 	var/static/list/profiles = list(
 		"watchman" = list("tier" = 1, "label" = "Tier I Watchman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_one),
-		"veteran" = list("tier" = 2, "label" = "Tier II Veteran", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran)
+		"veteran" = list("tier" = 2, "label" = "Tier II Veteran", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran),
+		"huntsman" = list("tier" = 2, "label" = "Tier II Huntsman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman)
 	)
 	return profiles
 
@@ -53,6 +54,15 @@
 			veteran_kit["r_hand"] = /obj/item/rogueweapon/sword/short
 			veteran_kit["l_hand"] = /obj/item/rogueweapon/shield/iron
 		return veteran_kit
+	if(profile_id == "huntsman")
+		var/static/list/huntsman_kit
+		if(!huntsman_kit)
+			huntsman_kit = kit.Copy()
+			huntsman_kit -= "l_hand"
+			huntsman_kit["r_hand"] = /obj/item/rogueweapon/huntingknife
+			huntsman_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
+			huntsman_kit["beltl"] = /obj/item/quiver
+		return huntsman_kit
 	return kit
 
 /proc/experimental_retainer_appearance_fields()
@@ -109,12 +119,12 @@
 		retainer_offers = list()
 		var/list/names = list("Gonzalo Marr", "Willy Raub", "Aldwin Stag", "Oswin Holt", "Hermann Rook", "Garrick Moss", "Konrad Voss", "Rufus Ward", "Marius Galt", "Silas Dorn", "Baldric Wren", "Wilhelm Beck", "Elias Crow", "Anton Bauer", "Lothar Falk", "Edric Vahl", "Bruno Stein", "Tobias Fenn", "Roderick Sable", "Hugo Brand", "Alaric Wulf", "Jost Weller", "Roland Fen", "Bernard Ash")
 		var/stamp = time2text(world.realtime, "YYYYMMDDhhmmss")
-		// Once per round, one veteran may be willing to serve a smaller household.
-		var/exceptional = prob(25) ? rand(15, 18) : 0
-		for(var/i in 1 to 18)
+		// Once per round, one tier II candidate may serve a smaller household.
+		var/exceptional = prob(25) ? rand(15, 22) : 0
+		for(var/i in 1 to 22)
 			var/candidate = pick_n_take(names)
-			var/profile_id = i <= 14 ? "watchman" : "veteran"
-			var/prefix = profile_id == "watchman" ? "W" : "V"
+			var/profile_id = i <= 14 ? "watchman" : (i <= 18 ? "veteran" : "huntsman")
+			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : "H")
 			var/offer_id = "[prefix][stamp]-[i] - [candidate] ([experimental_retainer_profile_label(profile_id)])"
 			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = i == exceptional)
 	return retainer_offers
@@ -155,8 +165,13 @@
 		if(!islist(equipment))
 			return FALSE
 		for(var/slot in equipment)
-			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]))
+			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman"))
 				return FALSE
+	if(contract["profile"] == "huntsman")
+		if(!experimental_retainer_valid_arrows(contract["arrows"]) || (!("beltl" in kit) && length(contract["arrows"])))
+			return FALSE
+	else if(!isnull(contract["arrows"]))
+		return FALSE
 	var/list/appearance = contract["appearance"]
 	if(!isnull(appearance))
 		if(!islist(appearance))
@@ -277,6 +292,8 @@
 		"equipment" = list(),
 		"appearance" = null
 	)
+	if(offer["profile"] == "huntsman")
+		contract["arrows"] = experimental_retainer_starting_arrows()
 	property.retainer_contracts[document_id] = contract
 	if(!write_property_record(property))
 		property.retainer_contracts -= document_id
@@ -323,6 +340,8 @@
 	G.retainer_kit = kit.Copy()
 	var/list/equipment = contract["equipment"]
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
+	if(contract["profile"] == "huntsman")
+		G.retainer_saved_arrows = contract["arrows"]
 	var/list/appearance = contract["appearance"]
 	G.retainer_appearance = islist(appearance) ? appearance.Copy() : null
 	live_retainers[contract_id] = G
@@ -365,7 +384,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -429,3 +448,5 @@
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
 		contract["appearance"] = G.retainer_current_appearance()
+		if(G.retainer_profile == "huntsman")
+			contract["arrows"] = G.retainer_current_arrows()
