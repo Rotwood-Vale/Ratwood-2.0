@@ -4,6 +4,65 @@
 	var/list/retainer_dialogue_cache = list()
 	var/list/retainer_command_aliases
 
+
+/mob/living
+	var/datum/weakref/retainer_provoked_by
+	var/retainer_provoked_until = 0
+
+/datum/controller/subsystem/housing/proc/retainer_report_attack(mob/living/carbon/human/victim, mob/living/attacker)
+	if(!istype(victim) || !istype(attacker) || victim == attacker || QDELETED(victim) || QDELETED(attacker) || !isturf(victim.loc) || !isturf(attacker.loc) || !attacker.alpha)
+		return
+	var/property_id = get_property_id_at_turf(get_turf(victim))
+	if(!property_id)
+		return
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	if(!property?.holder_id)
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/attacking_guard = attacker
+	if(istype(attacking_guard) && attacking_guard.retainer_property_id == property_id)
+		return
+	if(attacker.client?.ckey == property.holder_id)
+		if(is_property_turf(property_id, get_turf(attacker)))
+			victim.retainer_provoked_by = WEAKREF(attacker)
+			victim.retainer_provoked_until = world.time + 15 SECONDS
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
+	if(!istype(struck_guard) || struck_guard.retainer_property_id != property_id)
+		if(victim.client?.ckey != property.holder_id)
+			return
+		if(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim)
+			return
+	// Only check nearby guards after an attack on a member of the household.
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, victim))
+		if(G.retainer_property_id == property_id)
+			INVOKE_ASYNC(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_protect_household), victim, attacker, property_id)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_protect_household(mob/living/carbon/human/victim, mob/living/attacker, property_id)
+	if(QDELETED(src) || QDELETED(victim) || QDELETED(attacker) || client || !retainer_ready || mode == NPC_AI_OFF || stat == DEAD || retainer_property_id != property_id)
+		return
+	retainer_sync_holder()
+	if(QDELETED(src) || !retainer_ready || !retainer_holder || retainer_property_id != property_id || retainer_is_holder(attacker))
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
+	if(!retainer_is_holder(victim) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
+		return
+	if(!retainer_contains(get_turf(victim)) || !retainer_valid_target(attacker) || !retainer_target_visible(attacker))
+		return
+	if(victim != src && !retainer_target_visible(victim))
+		return
+	var/mob/living/carbon/human/H = attacker
+	if(istype(H) && retainer_guest_allowed(H))
+		var/list/updated_guests = retainer_guests.Copy()
+		updated_guests -= H.client.ckey
+		if(!retainer_contract_id || SShousing.update_retainer_contract(src, list("guests" = updated_guests)))
+			retainer_guests = updated_guests
+	// The struck guard handles its own retaliation, and an ongoing fight takes priority.
+	if(victim == src || (mode == NPC_AI_HUNT && target != attacker && should_target(target)))
+		return
+	if(mode == NPC_AI_HUNT && target == attacker && retainer_defending_self)
+		return
+	retaliate(attacker, TRUE, TRUE)
+
 /datum/controller/subsystem/housing/proc/get_retainer_dialogue(dialogue_file, category)
 	if(!(dialogue_file in retainer_dialogue_cache))
 		var/list/dialogue = list()
@@ -152,6 +211,7 @@
 	var/atom/retainer_errand
 	var/list/retainer_benign_users = list()
 	var/retainer_defending_self = FALSE
+	var/retainer_defending_household = FALSE
 	var/next_retainer_aggro_banter = 0
 	var/retainer_errand_until = 0
 
@@ -252,7 +312,7 @@
 	return self_defense && Adjacent(L)
 
 /mob/living/carbon/human/species/human/northern/household_guard/should_target(mob/living/L)
-	return L == target && retainer_valid_target(L, retainer_defending_self) && !(L.alpha == 0 && L.rogue_sneaking) && !HAS_TRAIT(src, TRAIT_PACIFISM)
+	return L == target && retainer_valid_target(L, retainer_defending_self && !retainer_defending_household) && !(L.alpha == 0 && L.rogue_sneaking) && !HAS_TRAIT(src, TRAIT_PACIFISM)
 
 /mob/living/carbon/human/species/human/northern/household_guard/attack_hand(mob/user)
 	var/mob/living/carbon/human/H = user
@@ -281,12 +341,12 @@
 		return
 	return ..()
 
-/mob/living/carbon/human/species/human/northern/household_guard/retaliate(mob/living/L, self_defense = TRUE)
+/mob/living/carbon/human/species/human/northern/household_guard/retaliate(mob/living/L, self_defense = TRUE, household_defense = FALSE)
 	if(L in retainer_benign_users)
 		var/mob/living/carbon/human/H = L
 		if(istype(H) && (!H.cmode || H.used_intent?.type == INTENT_HELP))
 			return
-	if(client || !retainer_ready || mode == NPC_AI_OFF || stat == DEAD || !retainer_valid_target(L, self_defense))
+	if(client || !retainer_ready || mode == NPC_AI_OFF || stat == DEAD || !retainer_valid_target(L, self_defense && !household_defense))
 		return
 	if(!self_defense && !retainer_is_intruder(L))
 		return
@@ -304,11 +364,12 @@
 	if(target == L)
 		retainer_warned = null
 		retainer_defending_self = self_defense
+		retainer_defending_household = household_defense
 		cmode = TRUE
 		retainer_draw_weapons()
 		if(new_attacker && self_defense && !is_owner_attack && world.time >= next_retainer_aggro_banter)
 			next_retainer_aggro_banter = world.time + 8 SECONDS
-			retainer_answer("self_defense")
+			retainer_answer(household_defense ? "household_defense" : "self_defense")
 		handle_ai()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_is_holder(mob/living/carbon/human/H)
@@ -358,6 +419,7 @@
 	retainer_cancel_aim()
 	..()
 	retainer_defending_self = FALSE
+	retainer_defending_household = FALSE
 	wander = FALSE
 	cmode = FALSE
 	clear_path()
@@ -371,7 +433,7 @@
 	if(QDELETED(src) || !retainer_ready || retainer_rest_until || retainer_gear_busy)
 		return
 	retainer_recover_rest_gear()
-	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self) || (!retainer_defending_self && !retainer_is_intruder(target))))
+	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
 		back_to_idle()
 	if(mode == NPC_AI_HUNT)
 		retainer_draw_weapons()
@@ -821,7 +883,7 @@
 				return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/move_along_path()
-	if(mode == NPC_AI_HUNT && !retainer_valid_target(target, retainer_defending_self))
+	if(mode == NPC_AI_HUNT && !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household))
 		back_to_idle()
 		return 0
 	for(var/turf/T as anything in myPath)
@@ -861,7 +923,7 @@
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/monkey_attack(mob/living/L)
-	if(!retainer_valid_target(L, retainer_defending_self) || world.time < next_retainer_attack)
+	if(!retainer_valid_target(L, retainer_defending_self && !retainer_defending_household) || world.time < next_retainer_attack)
 		return FALSE
 	. = ..()
 	if(. && retainer_fatigue >= 80)
