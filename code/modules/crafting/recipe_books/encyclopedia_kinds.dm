@@ -619,7 +619,7 @@
 	return list(
 		"sections" = sections,
 		"notes" = list(
-			"Light the cauldron, then add alchemical ingredients that smell of [recipe.smells_like], at least two of them.",
+			"Light the cauldron, then add alchemical ingredients, at least two of them.",
 			"It brews once the ingredients have boiled for a while.",
 			page.skill_note(/datum/skill/craft/alchemy, recipe.skill_required),
 			"Too little skill ruins the brew and wastes its ingredients.",

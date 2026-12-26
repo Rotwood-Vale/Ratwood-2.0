@@ -16,6 +16,17 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave/his_vault)
+"aad" = (
+/obj/structure/fluff/railing/border,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/basement)
+"aae" = (
+/obj/structure/fluff/walldeco/painting/skull{
+	pixel_y = 32
+	},
+/obj/machinery/alch_workbench,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/basement)
 "aaf" = (
 /obj/item/roguemachine/zadcote/steward,
 /turf/open/floor/rogue/woodturned,
@@ -34,6 +45,76 @@
 	dir = 1
 	},
 /area/rogue/indoors/town/manor)
+"aai" = (
+/obj/machinery/light/rogue/torchholder/c,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/basement)
+"aaj" = (
+/obj/structure/table/wood/long_table/mid/alt,
+/obj/item/heart_canister{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
+	pixel_y = 10
+	},
+/obj/structure/rack/rogue/shelf,
+/obj/item/heart_blood_canister{
+	pixel_x = -8;
+	pixel_y = 40
+	},
+/obj/item/heart_blood_canister/filled{
+	pixel_y = 40
+	},
+/obj/item/heart_blood_canister{
+	pixel_x = 8;
+	pixel_y = 40
+	},
+/obj/item/heart_canister{
+	pixel_x = 4;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = 11;
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -3;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/lux_impure{
+	pixel_y = 10
+	},
+/obj/item/heart_canister{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/glass/mortar{
+	pixel_x = 7;
+	pixel_y = 5
+	},
+/obj/item/pestle{
+	pixel_x = -10;
+	pixel_y = 10
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/basement)
+"aak" = (
+/obj/structure/roguemachine/scomm/r{
+	scom_tag = "University - Laboratory"
+	},
+/obj/effect/spawner/lootdrop/apothecary_crate,
+/turf/open/floor/rogue/tile/bath,
+/area/rogue/indoors/town/magician)
 "aal" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 4
@@ -50,6 +131,25 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/church/chapel)
+"aan" = (
+/obj/machinery/alch_workbench,
+/turf/open/floor/rogue/metal/barograte,
+/area/rogue/indoors/town/magician)
+"aao" = (
+/obj/effect/decal/mossy{
+	dir = 4
+	},
+/obj/effect/spawner/lootdrop/apothecary_crate,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors/town/physician)
+"aap" = (
+/obj/effect/decal/mossy{
+	dir = 4
+	},
+/obj/structure/flora/roguegrass,
+/obj/structure/composter,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors/town/physician)
 "aaq" = (
 /obj/structure/closet/crate/roguecloset/inn,
 /obj/item/kitchen/fork/iron,
@@ -71,6 +171,32 @@
 /obj/item/reagent_containers/glass/cup/ceramic/fancy,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
+"aar" = (
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/physician)
+"aas" = (
+/obj/structure/fluff/railing/border{
+	dir = 9
+	},
+/obj/structure/roguemachine/scomm,
+/obj/machinery/alch_workbench,
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/physician)
+"aat" = (
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/effect/spawner/lootdrop/potion_ingredient/herb,
+/obj/item/rogueweapon/shovel,
+/obj/item/rogueweapon/hoe,
+/obj/item/clothing/mask/cigarette/pipe/westman,
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/physician)
 "aax" = (
 /obj/structure/fermentation_keg/water,
 /obj/item/reagent_containers/glass/bucket,
@@ -3647,38 +3773,6 @@
 /obj/item/clothing/shoes/roguetown/boots,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/under/town/sewer)
-"aJI" = (
-/obj/structure/table/wood/long_table/mid/alt,
-/obj/item/heart_canister{
-	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 11;
-	pixel_y = 10
-	},
-/obj/structure/rack/rogue/shelf,
-/obj/item/heart_blood_canister{
-	pixel_x = -8;
-	pixel_y = 40
-	},
-/obj/item/heart_blood_canister/filled{
-	pixel_y = 40
-	},
-/obj/item/heart_blood_canister{
-	pixel_x = 8;
-	pixel_y = 40
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/church/basement)
 "aJJ" = (
 /obj/structure/fluff/railing/border/west{
 	pixel_x = -8
@@ -13683,13 +13777,6 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/shelter)
-"cxf" = (
-/obj/item/rogueweapon/shovel,
-/obj/item/clothing/mask/cigarette/pipe/westman,
-/obj/item/rogueweapon/hoe,
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/wood,
-/area/rogue/indoors/town/physician)
 "cxi" = (
 /obj/structure/fluff/railing/border/north,
 /obj/effect/decal/edge{
@@ -27323,13 +27410,6 @@
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave)
-"eTm" = (
-/obj/effect/decal/mossy{
-	dir = 4
-	},
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors/town/physician)
 "eTo" = (
 /obj/structure/closet/crate/roguecloset/inn,
 /obj/item/clothing/suit/roguetown/shirt/tunic/black,
@@ -31569,10 +31649,6 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/warden)
-"fIh" = (
-/obj/structure/fluff/alch,
-/turf/open/floor/rogue/tile/bath,
-/area/rogue/indoors/town/magician)
 "fIi" = (
 /obj/structure/chair/wood/rogue{
 	dir = 1
@@ -32624,11 +32700,6 @@
 /obj/structure/fluff/walldeco/customflag,
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/outdoors/exposed/town/keep)
-"fQX" = (
-/obj/structure/composter,
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/wood,
-/area/rogue/indoors/town/physician)
 "fRa" = (
 /obj/structure/fluff/railing/border{
 	dir = 5
@@ -45334,12 +45405,6 @@
 	icon_state = "tiledrab2"
 	},
 /area/rogue/indoors)
-"ida" = (
-/obj/structure/roguemachine/scomm/r{
-	scom_tag = "University - Laboratory"
-	},
-/turf/open/floor/rogue/tile/bath,
-/area/rogue/indoors/town/magician)
 "idb" = (
 /obj/structure/ritualcircle/zizo,
 /obj/item/clothing/neck/roguetown/psicross/inhumen/ancient,
@@ -59833,17 +59898,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town)
-"kHS" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/obj/effect/spawner/lootdrop/potion_ingredient/herb,
-/turf/open/floor/rogue/wood,
-/area/rogue/indoors/town/physician)
 "kHV" = (
 /obj/effect/landmark/quest_spawner/generic,
 /turf/open/floor/rogue/grassyel,
@@ -69957,30 +70011,6 @@
 	icon_state = "iron_corner"
 	},
 /area/rogue/under/town/sewer)
-"mwA" = (
-/obj/structure/table/wood/long_table/mid/alt,
-/obj/item/reagent_containers/lux_impure{
-	pixel_y = 10
-	},
-/obj/machinery/light/rogue/torchholder/c,
-/obj/item/heart_canister{
-	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = -3;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 4;
-	pixel_y = 10
-	},
-/obj/item/heart_canister{
-	pixel_x = 11;
-	pixel_y = 10
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/church/basement)
 "mwB" = (
 /obj/item/roguebin/water,
 /obj/machinery/light/rogue/candle/red/r,
@@ -114691,14 +114721,6 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/decap)
-"ulo" = (
-/obj/structure/fluff/railing/border{
-	dir = 9
-	},
-/obj/structure/roguemachine/scomm,
-/obj/structure/fluff/alch,
-/turf/open/floor/rogue/wood,
-/area/rogue/indoors/town/physician)
 "ulp" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/rogueweapon/huntingknife/idagger/silver,
@@ -114926,21 +114948,6 @@
 	icon_state = "concretefloor1"
 	},
 /area/rogue/outdoors/exposed/bath/vault)
-"uoa" = (
-/obj/structure/table/wood/long_table,
-/obj/item/reagent_containers/glass/mortar{
-	pixel_x = 7;
-	pixel_y = 5
-	},
-/obj/item/pestle{
-	pixel_x = -10;
-	pixel_y = 10
-	},
-/obj/structure/fluff/walldeco/painting/skull{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/church/basement)
 "uoe" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/reagent_containers/glass/bucket/pot/stone,
@@ -119637,11 +119644,6 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/town/sewer)
-"vfZ" = (
-/obj/structure/fluff/alch,
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/church/basement)
 "vgb" = (
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors/town/church)
@@ -184655,8 +184657,8 @@ qHj
 qHj
 qHj
 bxL
-uoa
-vfZ
+aae
+aad
 hwS
 eFz
 tdh
@@ -185107,7 +185109,7 @@ qHj
 qHj
 qHj
 bxL
-mwA
+aai
 giW
 kFt
 iDy
@@ -185559,7 +185561,7 @@ qHj
 qHj
 qHj
 bxL
-aJI
+aaj
 qfr
 myH
 eIE
@@ -345049,7 +345051,7 @@ afY
 uVv
 qTd
 oSt
-htQ
+aan
 faH
 lBe
 faH
@@ -345501,7 +345503,7 @@ afY
 uVv
 tfP
 oSt
-fIh
+faH
 hdK
 faH
 faH
@@ -346406,7 +346408,7 @@ uVv
 rMf
 iSm
 pBN
-ida
+aak
 dEX
 mmI
 sYG
@@ -441762,7 +441764,7 @@ tvv
 pbq
 bev
 lcB
-ulo
+aas
 pbq
 rQu
 jIE
@@ -442214,7 +442216,7 @@ iyP
 pbq
 iQx
 otZ
-cxf
+pbq
 pbq
 iWi
 ihT
@@ -442666,8 +442668,8 @@ hlw
 pbq
 lQE
 sGj
-kHS
-fQX
+aat
+aar
 iWi
 jIE
 jIE
@@ -443121,9 +443123,9 @@ sGj
 sGj
 sGj
 pCJ
-eTm
+aap
 hlZ
-hlZ
+aao
 dkS
 aUO
 bGf

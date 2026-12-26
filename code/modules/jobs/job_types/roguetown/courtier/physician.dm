@@ -110,6 +110,7 @@
 		/obj/item/natural/worms/leech/cheele = 1, //little buddy
 		/obj/item/reagent_containers/glass/bottle/waterskin = 1,
 		/obj/item/recipe_book/alchemy = 1,
+		/obj/item/book/rogue/alchemy = 1,
 		/obj/item/mini_flagpole/apothecary = 1,
 		/obj/item/storage/keyring/physician = 1,
 	)

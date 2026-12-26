@@ -4,7 +4,7 @@
 	verbage_simple = "mix"
 	skillcraft = /datum/skill/craft/alchemy
 	subtype_reqs = TRUE
-	structurecraft = /obj/structure/fluff/alch
+	structurecraft = list(/obj/structure/fluff/alch, /obj/machinery/alch_workbench)
 
 /datum/crafting_recipe/roguetown/alchemy/bbomb
 	name = "bottle bomb"
