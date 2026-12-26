@@ -101,8 +101,10 @@
 #define COMSIG_GLOB_PLAYER_LOGOUT "!player_logout"
 /// global living say plug - use sparingly: (mob/speaker , message)
 #define COMSIG_GLOB_LIVING_SAY_SPECIAL "!say_special"
-/// job subystem has spawned and equipped a new mob
+/// job subystem has spawned and equipped a new mob: (datum/job/job, mob/living/spawned, client/player_client)
 #define COMSIG_GLOB_JOB_AFTER_SPAWN "!job_after_spawn"
+/// a character is leaving the round for good through far travel, just before deletion: (mob/living/carbon/human/departing)
+#define COMSIG_GLOB_HUMAN_FAR_TRAVEL "!human_far_travel"
 
 //////////////////////////////////////////////////////////////////
 

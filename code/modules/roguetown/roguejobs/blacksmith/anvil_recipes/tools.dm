@@ -597,6 +597,12 @@
 	createditem_num = 3
 	display_category = ITEM_CAT_DECORATION
 
+/datum/anvil_recipe/tools/silver/servant_bell
+	name = "Servant Bell, Silver (x3)"
+	created_item = /obj/item/servant_bell
+	createditem_num = 3
+	display_category = ITEM_CAT_DECORATION
+
 /datum/anvil_recipe/tools/gold/fork
 	name = "Fork, gold (x3)"
 	created_item = /obj/item/kitchen/fork/gold

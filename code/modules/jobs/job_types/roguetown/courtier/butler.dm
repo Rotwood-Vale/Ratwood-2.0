@@ -67,7 +67,7 @@
 		H.adjust_skillrank(/datum/skill/labor/farming, 1, TRUE)
 		H.adjust_skillrank(/datum/skill/misc/medicine, 1, TRUE)
 
-/datum/outfit/job/roguetown/seneschal/seneschal/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/seneschal/seneschal/pre_equip(mob/living/carbon/human/equipped_human)
 	..()
 	armor = /obj/item/clothing/armor/gambeson/tailcoat
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/formal
@@ -78,6 +78,7 @@
 	beltr = /obj/item/storage/keyring/servant
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
 	id = /obj/item/scomstone/bad
+	backpack_contents = list(/obj/item/servant_bell/lord = 1)
 
 /datum/advclass/seneschal/headmaid
 	name = "Head Maid"
@@ -102,7 +103,7 @@
 		/datum/skill/misc/climbing = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/seneschal/headmaid/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/seneschal/headmaid/pre_equip(mob/living/carbon/human/equipped_human)
 	..()
 	head = /obj/item/clothing/head/roguetown/maidband
 	armor = /obj/item/clothing/suit/roguetown/shirt/dress/maid
@@ -113,6 +114,7 @@
 	beltr = /obj/item/storage/keyring/servant
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
 	id = /obj/item/scomstone/bad
+	backpack_contents = list(/obj/item/servant_bell/lord = 1)
 
 /datum/advclass/seneschal/chiefbutler
 	name = "Chief Butler"
@@ -137,7 +139,7 @@
 		/datum/skill/misc/climbing = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/seneschal/chiefbutler/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/seneschal/chiefbutler/pre_equip(mob/living/carbon/human/equipped_human)
 	..() // They need a monocle.
 	armor = /obj/item/clothing/armor/gambeson/tailcoat
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/formal
@@ -148,3 +150,4 @@
 	beltr = /obj/item/storage/keyring/servant
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
 	id = /obj/item/scomstone/bad
+	backpack_contents = list(/obj/item/servant_bell/lord = 1)

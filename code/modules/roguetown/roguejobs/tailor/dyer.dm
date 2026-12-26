@@ -81,6 +81,7 @@ GLOBAL_LIST_INIT(pridelist, list(
 			/obj/item/legwears,
 			/obj/item/undies,
 			/obj/item/caparison,
+			/obj/item/servant_bell,
 			/obj/item/reagent_containers/glass/bottle/clayvase,
 			/obj/item/reagent_containers/glass/bottle/clayfancyvase,
 			/obj/item/reagent_containers/glass/cup/claycup,

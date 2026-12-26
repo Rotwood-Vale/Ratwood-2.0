@@ -67,12 +67,12 @@
 		/datum/skill/misc/hunting = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/heir/daring/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/daring/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
 	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	pants = /obj/item/clothing/under/roguetown/tights
@@ -83,17 +83,18 @@
 	beltr = /obj/item/storage/keyring/heir
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	backr = /obj/item/storage/backpack/rogue/satchel
+	backpack_contents = list(/obj/item/servant_bell/lord = 1)
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/zyb
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			shirt = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			pants = /obj/item/clothing/under/roguetown/thong
 			mask = /obj/item/clothing/mask/rogue/exoticsilkmask/red
@@ -125,14 +126,14 @@
 		/datum/skill/combat/knives = SKILL_LEVEL_NOVICE,
 	)
 
-/datum/outfit/job/roguetown/heir/bookworm/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/bookworm/pre_equip(mob/living/carbon/human/heir)
 	..()
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		pants = /obj/item/clothing/under/roguetown/tights/random
 		cloak = /obj/item/clothing/suit/roguetown/armor/longcoat
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/princess
 	head = /obj/item/clothing/head/roguetown/circlet
@@ -145,6 +146,7 @@
 	mask = /obj/item/clothing/mask/rogue/spectacles
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/roguegem/amethyst = 1,
 		/obj/item/rogueweapon/spellbook = 1,
 		/obj/item/recipe_book/alchemy = 1,
@@ -155,13 +157,13 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -200,7 +202,7 @@
 		/datum/skill/craft/tanning = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/heir/aristocrat/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/aristocrat/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	wrists = /obj/item/storage/keyring/heir
@@ -210,15 +212,16 @@
 	backr = /obj/item/storage/backpack/rogue/satchel
 	id = /obj/item/clothing/ring/signet
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/needle,
 		/obj/item/natural/bundle/fibers,
 	)
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		pants = /obj/item/clothing/under/roguetown/tights
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
@@ -227,13 +230,13 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -267,7 +270,7 @@
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/heir/inbred/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/inbred/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
@@ -278,17 +281,18 @@
 	backr = /obj/item/storage/backpack/rogue/satchel
 	id = /obj/item/clothing/ring/decrepit
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/strongstampoison = 1,
 		/obj/item/reagent_containers/glass/mortar = 1,
 		/obj/item/pestle = 1)
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		pants = /obj/item/clothing/under/roguetown/tights
 		armor = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
@@ -298,14 +302,14 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
 			armor = null
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -347,7 +351,7 @@
 	)
 	adv_stat_ceiling = list(STAT_STRENGTH = 8, STAT_CONSTITUTION = 8, STAT_SPEED = 15)	//don't get caught
 
-/datum/outfit/job/roguetown/heir/scamp/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/heir/scamp/pre_equip(mob/living/carbon/human/heir)
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	mask = /obj/item/clothing/head/roguetown/roguehood/black
@@ -358,9 +362,9 @@
 	beltr = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
 	backr = /obj/item/storage/backpack/rogue/satchel
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/shorts
-	if(should_wear_masc_clothes(H))
+	if(should_wear_masc_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/short
 	armor = /obj/item/clothing/suit/roguetown/armor/longcoat
@@ -368,13 +372,13 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		cloak = /obj/item/clothing/cloak/raincloak/amir
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
-		if(should_wear_masc_clothes(H))
+		if(should_wear_masc_clothes(heir))
 			head = /obj/item/clothing/head/roguetown/sultan/amir
 			mask = /obj/item/clothing/head/roguetown/circlet
 			shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 			belt = /obj/item/storage/belt/rogue/leather/cloth/sash/yellow
 			pants = /obj/item/clothing/under/roguetown/sirwal/fancy/red
-		if(should_wear_femme_clothes(H))
+		if(should_wear_femme_clothes(heir))
 			armor = /obj/item/clothing/suit/roguetown/shirt/dress/amiradress
 			shirt = /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra/red
 			pants = /obj/item/clothing/under/roguetown/thong
@@ -382,6 +386,7 @@
 			belt = /obj/item/storage/belt/rogue/leather/exoticsilkbelt/skirtred
 			head = /obj/item/clothing/head/roguetown/circlet
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/storage/belt/rogue/pouch/coins/rich = 1,
 		/obj/item/rogueweapon/scabbard/sheath/noble = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,

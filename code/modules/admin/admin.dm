@@ -1415,6 +1415,7 @@
 /// Clears what outlives a character leaving the round for good: mercenary statue listings, the lord omen and embedded objects.
 /// The mind and ckey may come from the form the player is in rather than this body.
 /mob/living/carbon/human/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HUMAN_FAR_TRAVEL, src)
 	if(departing_mind && departing_ckey)
 		if(departing_mind.assigned_role == "Mercenary")
 			var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue

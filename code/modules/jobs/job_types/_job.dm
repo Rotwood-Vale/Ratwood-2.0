@@ -204,110 +204,110 @@
 		to_chat(player, span_notice(tutorial))
 
 //Only override this proc
-//H is usually a human unless an /equip override transformed it
-/datum/job/proc/after_spawn(mob/living/H, mob/M, latejoin = FALSE)
+//spawned is usually a human unless an /equip override transformed it
+/datum/job/proc/after_spawn(mob/living/spawned, mob/joiner, latejoin = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
-	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src)
-	//do actions on H but send messages to M as the key may not have been transferred_yet
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src, spawned, joiner?.client)
+	//do actions on spawned but send messages to joiner as the key may not have been transferred_yet
 	if(job_traits)
 		for(var/trait in job_traits)
-			ADD_TRAIT(H, trait, JOB_TRAIT)
-		if(H.client && (HAS_TRAIT(H, TRAIT_MEDIUMARMOR) || HAS_TRAIT(H, TRAIT_HEAVYARMOR)))
-			H.def_intent_change(INTENT_PARRY)
+			ADD_TRAIT(spawned, trait, JOB_TRAIT)
+		if(spawned.client && (HAS_TRAIT(spawned, TRAIT_MEDIUMARMOR) || HAS_TRAIT(spawned, TRAIT_HEAVYARMOR)))
+			spawned.def_intent_change(INTENT_PARRY)
 
-	if(!ishuman(H))
+	if(!ishuman(spawned))
 		return
 
-	if(spells && H.mind)
-		for(var/S in spells)
-			H.mind.AddSpell(new S)
+	if(spells && spawned.mind)
+		for(var/spell_type in spells)
+			spawned.mind.AddSpell(new spell_type)
 
-	var/mob/living/carbon/human/human_mob = H
-	human_mob.check_secret_passphrases(M)
+	var/mob/living/carbon/human/human_mob = spawned
+	human_mob.check_secret_passphrases(joiner)
 
 	if(length(job_stats))
 		for(var/stat in job_stats)
-			H.change_stat(stat, job_stats[stat])
+			spawned.change_stat(stat, job_stats[stat])
 
-	for(var/X in peopleknowme)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(H.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+	for(var/known_role in peopleknowme)
+		for(var/datum/mind/MF in get_minds(known_role))
+			if(isnull(spawned.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
 				continue
-			H.mind.person_knows_me(MF)
-	for(var/X in peopleiknow)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(H.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
+			spawned.mind.person_knows_me(MF)
+	for(var/known_role in peopleiknow)
+		for(var/datum/mind/MF in get_minds(known_role))
+			if(isnull(spawned.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
 				continue
-			H.mind.i_know_person(MF)
+			spawned.mind.i_know_person(MF)
 
 	// Ready up bonus
-	if(!H.islatejoin)
-		H.adjust_triumphs(1)
-		H.apply_status_effect(/datum/status_effect/buff/mealbuff)
-		H.hydration = 1000 // Set higher hydration
+	if(!spawned.islatejoin)
+		spawned.adjust_triumphs(1)
+		spawned.apply_status_effect(/datum/status_effect/buff/mealbuff)
+		spawned.hydration = 1000 // Set higher hydration
 
-		if(H.mind)
-			H.mind?.special_items["Pouch of Coins"] = /obj/item/storage/belt/rogue/pouch/coins/readyuppouch
-			if (HAS_TRAIT(H, TRAIT_MEDIUMARMOR) || HAS_TRAIT(H, TRAIT_HEAVYARMOR))
-				H.mind?.special_items["Metal Scrap (Repair kit)"] = /obj/item/repair_kit/metal/bad
+		if(spawned.mind)
+			spawned.mind?.special_items["Pouch of Coins"] = /obj/item/storage/belt/rogue/pouch/coins/readyuppouch
+			if (HAS_TRAIT(spawned, TRAIT_MEDIUMARMOR) || HAS_TRAIT(spawned, TRAIT_HEAVYARMOR))
+				spawned.mind?.special_items["Metal Scrap (Repair kit)"] = /obj/item/repair_kit/metal/bad
 			else
-				H.mind?.special_items["Fabric Patch (Repair kit)"] = /obj/item/repair_kit/bad
-		to_chat(M, span_notice("Rising early, you made sure to pack a pouch of coins in your stash and eat a hearty breakfast before starting your day. A true TRIUMPH!"))
+				spawned.mind?.special_items["Fabric Patch (Repair kit)"] = /obj/item/repair_kit/bad
+		to_chat(joiner, span_notice("Rising early, you made sure to pack a pouch of coins in your stash and eat a hearty breakfast before starting your day. A true TRIUMPH!"))
 
-	if(HAS_TRAIT(H, TRAIT_EXPLOSIVE_SUPPLY))
-		H.mind.has_bomb = TRUE
-		to_chat(H.mind, span_smallnotice("I need to check on HERMES. I think a new package has arrived."))
+	if(HAS_TRAIT(spawned, TRAIT_EXPLOSIVE_SUPPLY))
+		spawned.mind.has_bomb = TRUE
+		to_chat(spawned.mind, span_smallnotice("I need to check on HERMES. I think a new package has arrived."))
 
-	if(HAS_TRAIT(H, TRAIT_DRUG_SUPPLY))
-		H.mind.has_drug_delivery = TRUE
-		to_chat(H.mind, span_smallnotice("The Guild left something for me. I should check HERMES for my delivery."))
+	if(HAS_TRAIT(spawned, TRAIT_DRUG_SUPPLY))
+		spawned.mind.has_drug_delivery = TRUE
+		to_chat(spawned.mind, span_smallnotice("The Guild left something for me. I should check HERMES for my delivery."))
 
-	if(H.islatejoin && announce_latejoin)
+	if(spawned.islatejoin && announce_latejoin)
 		var/used_title = display_title || title
-		if((H.pronouns == SHE_HER || H.pronouns == THEY_THEM_F) && f_title)
+		if((spawned.pronouns == SHE_HER || spawned.pronouns == THEY_THEM_F) && f_title)
 			used_title = f_title
-		scom_announce("[H.real_name] the [used_title] arrives from Kingsfield.")
+		scom_announce("[spawned.real_name] the [used_title] arrives from Kingsfield.")
 
 	if(give_bank_account)
 		if(give_bank_account > 1)
-			SStreasury.create_bank_account(H, give_bank_account)
+			SStreasury.create_bank_account(spawned, give_bank_account)
 		else
-			SStreasury.create_bank_account(H)
+			SStreasury.create_bank_account(spawned)
 		if(noble_income)
-			SStreasury.noble_incomes[H] = noble_income
-			SStreasury.grant_estate_income(H, noble_income, TRUE)
+			SStreasury.noble_incomes[spawned] = noble_income
+			SStreasury.grant_estate_income(spawned, noble_income, TRUE)
 
 	if(show_in_credits)
-		SScrediticons.queue_capture(H)
+		SScrediticons.queue_capture(spawned)
 
 	if(cmode_music)
-		H.cmode_music = cmode_music
+		spawned.cmode_music = cmode_music
 
 	if(social_rank)
-		H.social_rank = social_rank
-	if(istype(H, /mob/living/carbon/human))
-		var/mob/living/carbon/human/Hu = H
+		spawned.social_rank = social_rank
+	if(istype(spawned, /mob/living/carbon/human))
+		var/mob/living/carbon/human/Hu = spawned
 		if(Hu.family_id && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), spawned), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)
-		var/mob/living/carbon/human/Hu = H
-		if (istype(H, /mob/living/carbon/human))
+		var/mob/living/carbon/human/Hu = spawned
+		if (istype(spawned, /mob/living/carbon/human))
 			if (obsfuscated_job) // WANDERER
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] Adventurer<BR>")
+				GLOB.actors_list["Wanderers"] += list("[spawned.mobid]" = "[spawned.real_name] as the [Hu.dna.species.name] Adventurer<BR>")
 			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] [H.mind.assigned_role]<BR>")
+				GLOB.actors_list[department] += list("[spawned.mobid]" = "[spawned.real_name] as the [Hu.dna.species.name] [spawned.mind.assigned_role]<BR>")
 		else
 			if (obsfuscated_job)
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as Adventurer<BR>")
+				GLOB.actors_list["Wanderers"] += list("[spawned.mobid]" = "[spawned.real_name] as Adventurer<BR>")
 			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as [H.mind.assigned_role]<BR>")
+				GLOB.actors_list[department] += list("[spawned.mobid]" = "[spawned.real_name] as [spawned.mind.assigned_role]<BR>")
 
 	if(islist(advclass_cat_rolls))
-		hugboxify_for_class_selection(H)
+		hugboxify_for_class_selection(spawned)
 
-	log_admin("[department] >> [H.key]/([H.real_name]) has joined as [H.mind.assigned_role].")
+	log_admin("[department] >> [spawned.key]/([spawned.real_name]) has joined as [spawned.mind.assigned_role].")
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 

@@ -49,6 +49,10 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	name = "Card Deck"
 	path = /obj/item/toy/cards/deck
 
+/datum/loadout_item/servant_bell
+	name = "Unbound Servant Bell"
+	path = /obj/item/servant_bell
+
 /datum/loadout_item/farkle_dice
 	name = "Farkle Dice Container"
 	path = /obj/item/storage/pill_bottle/dice/farkle
