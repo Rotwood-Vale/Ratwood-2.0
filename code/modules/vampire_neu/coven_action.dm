@@ -16,6 +16,13 @@
 	src.coven = coven
 	coven.coven_action = src
 
+/datum/action/coven/Destroy()
+	. = ..()
+	if(coven?.coven_action == src)
+		coven.coven_action = null
+	coven = null
+	return ..()
+	
 /datum/action/coven/Grant(mob/M)
 	. = ..()
 	coven.assign(M)
