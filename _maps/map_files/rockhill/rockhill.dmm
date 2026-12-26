@@ -87279,7 +87279,7 @@
 /obj/effect/decal/shadow_floor,
 /obj/structure/rack/rogue/shelf,
 /obj/item/rogueweapon/pick/woodcutter/dolabra/iron{
-	pixel_y = 20;
+	pixel_y = 7;
 	pixel_x = -14
 	},
 /turf/open/floor/rogue/tile/harem,
