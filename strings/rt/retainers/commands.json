@@ -287,5 +287,28 @@
 		"yes youre dismissed",
 		"yes you are dismissed",
 		"leave my service"
+	],
+	"target_practice": [
+		"target practice",
+		"shoot that",
+		"shoot there",
+		"shoot my target",
+		"fire at my target",
+		"shoot where i point",
+		"shoot at what i point at",
+		"fire where i point",
+		"aim where i point",
+		"let me see you shoot",
+		"show me your aim",
+		"take a practice shot",
+		"take aim"
+	],
+	"cancel_practice": [
+		"cancel practice",
+		"stop practicing",
+		"stop shooting",
+		"hold your fire",
+		"hold fire",
+		"cancel shot"
 	]
 }

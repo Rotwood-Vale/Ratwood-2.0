@@ -282,5 +282,41 @@
 	],
 	"ammo_unsuitable": [
 		"I won't use those. Ordinary arrows, if you have them."
+	],
+	"practice_point": [
+		"Aye. Point out the target.",
+		"Show me what to aim at.",
+		"Which target? Point it out."
+	],
+	"practice_ready": [
+		"Right. Watch this.",
+		"I have my mark.",
+		"Aye, I see it."
+	],
+	"practice_bad_target": [
+		"Point me at a target stake or clear ground on the holding.",
+		"No, not that. Show me a practice mark within our grounds."
+	],
+	"practice_blocked": [
+		"No clear shot.",
+		"Something is in the way.",
+		"I cannot see a clean line to that."
+	],
+	"practice_done": [
+		"There we are.",
+		"One shaft spent.",
+		"How was that?"
+	],
+	"practice_cancelled": [
+		"Very well. Bow down.",
+		"Aye, holding my fire."
+	],
+	"practice_expired": [
+		"Never mind, then.",
+		"I will be here if you need me."
+	],
+	"practice_no_bow": [
+		"I have no bow fit to shoot.",
+		"I cannot shoot without my bow."
 	]
 }

@@ -150,6 +150,8 @@
 	var/cannot_cross_z = 0
 	// Opt-in for NPC shots: no diagonal transition through a solid floor or relocation around cover.
 	var/require_open_z_transition = FALSE
+	// Practice shots must not travel past the indicated mark. Zero leaves normal shots unchanged.
+	var/retainer_practice_max_distance = 0
 	// Demo mod
 	/// Multiplier for damage dealt to objects of all types. 1 is no multiplier. 0.5 is 50% less. 1.5 is 50% more.
 	var/object_damage_multiplier = 1
@@ -598,6 +600,9 @@
 		var/turf/T = trajectory.return_turf()
 		if(!istype(T))
 			qdel(src)
+			return
+		if(retainer_practice_max_distance && starting && (T.z != starting.z || get_dist(starting, T) > retainer_practice_max_distance))
+			on_range()
 			return
 		if(T.z != loc.z)
 			var/old = loc

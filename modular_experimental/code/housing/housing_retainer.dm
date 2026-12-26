@@ -106,6 +106,8 @@
 	var/list/retainer_donated_equipment = list()
 	var/list/retainer_saved_equipment
 	var/list/retainer_saved_arrows
+	var/retainer_saved_quiver_type
+	var/retainer_practicing = FALSE
 	var/retainer_ranged = FALSE
 	var/retainer_ranged_range = 7
 	var/retainer_base_strength = 11
@@ -533,6 +535,8 @@
 		else
 			return
 
+	if((category in list("target_practice", "cancel_practice")) && !retainer_ranged)
+		return
 	var/is_owner = retainer_owned_by(H)
 	if(QDELETED(src))
 		return
@@ -572,6 +576,11 @@
 		return
 
 	switch(category)
+		if("target_practice")
+			retainer_request_practice(H)
+		if("cancel_practice")
+			retainer_cancel_practice()
+			retainer_answer("practice_cancelled")
 		if("apology")
 			retainer_accept_apology(H)
 		if("assign_post", "assign_provisions", "assign_bed")
@@ -609,6 +618,7 @@
 				return
 			retainer_watch_entry = FALSE
 			retainer_warned = null
+			retainer_cancel_practice()
 			if(mode == NPC_AI_HUNT)
 				back_to_idle()
 			retainer_answer("stand_down")
@@ -766,6 +776,7 @@
 			retainer_issued_equipment["beltl"] = Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_snapshot_roundend()
+	retainer_cancel_practice()
 	retainer_cancel_aim()
 	retainer_roundend_turf = get_turf(src)
 	retainer_roundend_equipment = list()
@@ -1127,6 +1138,8 @@
 		vars[slot] = (slot in slots) ? kit[slot] : null
 	var/veteran = istype(G) && G.retainer_profile == "veteran"
 	var/huntsman = istype(G) && G.retainer_profile == "huntsman"
+	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type))
+		beltl = G.retainer_saved_quiver_type
 	H.STASTR = veteran ? 13 : 11
 	H.STASPD = huntsman ? 12 : (veteran ? 11 : 10)
 	H.STACON = veteran ? 13 : 11
@@ -1350,7 +1363,7 @@
 		if(!QDELETED(src) && retainer_ready && stat == CONSCIOUS)
 			retainer_answer("not_owner")
 		return FALSE
-	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
+	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_practicing || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
 		retainer_answer("assignment_busy")
 		return FALSE
 	if(retainer_profile == "huntsman" && (istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))
@@ -1395,6 +1408,7 @@
 		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment())
 		if(retainer_profile == "huntsman")
 			changes["arrows"] = retainer_current_arrows()
+			changes["quiver_type"] = retainer_current_quiver_type()
 		if(!SShousing.update_retainer_contract(src, changes))
 			to_chat(H, span_warning("The exchange went through, but the registry could not record the new equipment. It will try again at round end."))
 	return TRUE
@@ -1606,19 +1620,20 @@
 	var/turf/above = GET_TURF_ABOVE(get_turf(src))
 	return above && istransparentturf(above) && (L in view(retainer_ranged_range, above))
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shot_turf_clear(turf/T, mob/living/L)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shot_turf_clear(turf/T, atom/L)
 	if(!T || T.density || T.opacity)
 		return FALSE
+	var/obj/structure/target_stake/stake = L
 	for(var/atom/movable/A in T)
-		if(A == src || A == L)
+		if(A == src || A == L || (istype(stake) && A == stake.pinned_target))
 			continue
 		// Even a prone bystander can be in the projectile's path.
 		if(A.density || A.opacity || isliving(A))
 			return FALSE
 	return TRUE
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_shot(mob/living/L, turf/from)
-	if(!L || !isturf(L.loc) || L.alpha == 0)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_shot(atom/L, turf/from)
+	if(!L || QDELETED(L) || (!isturf(L) && !isturf(L.loc)) || L.alpha == 0)
 		return FALSE
 	if(!from)
 		from = get_turf(src)
@@ -1675,7 +1690,11 @@
 	retainer_dialogue_file = "strings/rt/retainers/huntsman.json"
 	retainer_ranged = TRUE
 	find_targets_above = TRUE
-	var/mob/living/retainer_aim_target
+	var/atom/retainer_aim_target
+	var/mob/living/carbon/human/retainer_practice_owner
+	var/atom/retainer_practice_target
+	var/retainer_practice_expires = 0
+	var/retainer_practice_listening = FALSE
 	var/turf/retainer_aim_from
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/retainer_aim_bow
 	var/retainer_aim_until = 0
@@ -1766,6 +1785,8 @@
 	if(retainer_gear_busy || IsDeadOrIncap() || !(mobility_flags & MOBILITY_PICKUP))
 		return
 	var/mob/living/L = target ? target : retainer_warned
+	if(L && retainer_practicing)
+		retainer_cancel_practice()
 	if(L && !retainer_bow())
 		var/obj/item/B = retainer_donated_equipment["backr"]
 		if(!B)
@@ -1784,7 +1805,7 @@
 		for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in B.get_ammo_list(TRUE, TRUE))
 			if(A.loc != B && A.loc != B.magazine)
 				continue
-			if(Q && length(Q.arrows) < min(20, Q.max_storage) && experimental_retainer_arrow_usable(A))
+			if(Q && length(Q.arrows) < min(40, Q.max_storage) && experimental_retainer_arrow_usable(A))
 				A.forceMove(Q)
 				Q.arrows |= A
 			else
@@ -1862,18 +1883,24 @@
 		retainer_ready_sidearm()
 		return FALSE
 	clear_path()
-	if(!retainer_ready_bow() || IsDeadOrIncap() || !(mobility_flags & MOBILITY_PICKUP))
+	retainer_aim_and_release(L)
+	return TRUE
+
+// Returns -1 on failure, 0 while aiming/cooling down, 1 once a shot is fired.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_aim_and_release(atom/L)
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	if(!B || !retainer_ready_bow() || IsDeadOrIncap() || !(mobility_flags & MOBILITY_PICKUP))
 		retainer_cancel_aim()
-		return TRUE
+		return -1
 	if(world.time < next_retainer_attack || next_move > world.time || stamina >= 80)
-		return TRUE
+		return 0
 	face_atom(L)
 	if(retainer_aim_target != L || retainer_aim_from != get_turf(src) || retainer_aim_bow != B)
 		retainer_cancel_aim()
 		if(!retainer_load_arrow(B))
 			next_retainer_attack = world.time + 2 SECONDS
 			retainer_ready_sidearm()
-			return TRUE
+			return -1
 		retainer_aim_target = L
 		retainer_aim_from = get_turf(src)
 		retainer_aim_bow = B
@@ -1881,16 +1908,18 @@
 		retainer_aim_until = world.time + max(1 SECONDS, 30 - get_skill_level(/datum/skill/combat/bows) * 2 - STAPER + (B.heavy_bow ? 10 - STASTR / 2 : 0))
 		visible_message(span_warning("[src] draws [B], aiming at [L]."))
 		playsound(src, 'sound/combat/Ranged/bow-draw-01.ogg', 60, FALSE)
-		return TRUE
+		return 0
 	if(world.time < retainer_aim_until)
-		return TRUE
+		return 0
 	if(!B.chambered?.BB)
 		retainer_cancel_aim()
-		return TRUE
+		return -1
 	// NPCs don't have client charge state. Use the same casing, damage and projectile code as players.
 	var/datum/intent/previous_intent = used_intent
 	used_intent = null
 	B.chambered.BB.require_open_z_transition = TRUE
+	if(retainer_practicing && L == retainer_practice_target)
+		B.chambered.BB.retainer_practice_max_distance = retainer_horizontal_distance(src, L)
 	var/fired = B.process_fire(L, src, TRUE, null, BODY_ZONE_CHEST)
 	used_intent = previous_intent
 	next_retainer_attack = world.time + 2 SECONDS
@@ -1903,7 +1932,7 @@
 			retainer_answer(length(Q?.arrows) ? "ammo_low" : "ammo_empty")
 	else
 		retainer_cancel_aim()
-	return TRUE
+	return fired ? 1 : -1
 
 // Ammunition is saved independently of the bow, and only while the physical quiver is retained.
 /proc/experimental_retainer_arrow_type(path)
@@ -1914,12 +1943,15 @@
 
 /proc/experimental_retainer_starting_arrows()
 	var/list/arrows = list()
-	for(var/i in 1 to 20)
+	for(var/i in 1 to 40)
 		arrows += list(list("type" = "/obj/item/ammo_casing/caseless/rogue/arrow/iron", "integrity" = 10))
 	return arrows
 
-/proc/experimental_retainer_valid_arrows(list/arrows)
-	if(!islist(arrows) || length(arrows) > 20)
+/proc/experimental_retainer_quiver_type(path)
+	return path in list(/obj/item/quiver, /obj/item/quiver/household)
+
+/proc/experimental_retainer_valid_arrows(list/arrows, capacity = 40)
+	if(!islist(arrows) || length(arrows) > capacity)
 		return FALSE
 	for(var/i in 1 to length(arrows))
 		var/list/entry = arrows[i]
@@ -1932,7 +1964,7 @@
 	if(!Q)
 		return
 	var/list/arrows = retainer_contract_id ? retainer_saved_arrows : experimental_retainer_starting_arrows()
-	if(!experimental_retainer_valid_arrows(arrows))
+	if(!experimental_retainer_valid_arrows(arrows, min(40, Q.max_storage)))
 		return
 	for(var/list/entry as anything in arrows)
 		var/path = text2path(entry["type"])
@@ -1942,16 +1974,23 @@
 	Q.update_icon()
 	retainer_saved_arrows = null
 
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_quiver_for_save()
+	var/obj/item/quiver/Q = retainer_issued_equipment["beltl"]
+	if(!istype(Q) || QDELETED(Q) || Q.obj_destroyed)
+		return null
+	if(Q.loc == src || retainer_roundend_dropped(Q) || (retainer_rest_equipment && (Q in retainer_rest_equipment) && Q.loc == retainer_rest_turf && retainer_contains(retainer_rest_turf) && !Q.experimental_can_persist_in_property()))
+		return Q
+
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_arrows()
 	var/list/arrows = list()
-	var/obj/item/quiver/Q = retainer_quiver()
+	var/obj/item/quiver/Q = retainer_quiver_for_save()
 	if(!Q)
 		return arrows
 	for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in Q.arrows)
 		if(A.loc != Q || !experimental_retainer_arrow_usable(A))
 			continue
 		arrows += list(list("type" = "[A.type]", "integrity" = A.obj_integrity))
-		if(length(arrows) >= 20)
+		if(length(arrows) >= min(40, Q.max_storage))
 			break
 	return arrows
 
@@ -1959,8 +1998,8 @@
 	var/obj/item/quiver/Q = retainer_quiver()
 	var/obj/item/quiver/supply = I
 	if(!Q)
-		// A lost quiver can be replaced with a normal empty quiver, not a free new kit.
-		if(I.type != /obj/item/quiver || length(supply.arrows) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
+		// Replace a lost quiver with a physical empty quiver of either supported type.
+		if(!experimental_retainer_quiver_type(I.type) || length(supply.arrows) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
 			retainer_answer("ammo_quiver_missing")
 			return FALSE
 		if(!H.transferItemToLoc(I, get_turf(src)))
@@ -1970,7 +2009,7 @@
 			return FALSE
 		retainer_issued_equipment["beltl"] = I
 	else
-		if(length(Q.arrows) >= min(20, Q.max_storage))
+		if(length(Q.arrows) >= min(40, Q.max_storage))
 			retainer_answer("ammo_full")
 			return FALSE
 		var/received = 0
@@ -1982,7 +2021,7 @@
 				supply.arrows -= A
 				Q.arrows += A
 				received++
-				if(length(Q.arrows) >= min(20, Q.max_storage))
+				if(length(Q.arrows) >= min(40, Q.max_storage))
 					break
 			supply.update_icon()
 		else
@@ -1995,6 +2034,124 @@
 			return FALSE
 		Q.update_icon()
 	retainer_answer("ammo_received")
-	if(retainer_contract_id && !SShousing.update_retainer_contract(src, list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment(), "arrows" = retainer_current_arrows())))
+	if(retainer_contract_id && !SShousing.update_retainer_contract(src, list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment(), "arrows" = retainer_current_arrows(), "quiver_type" = retainer_current_quiver_type())))
 		to_chat(H, span_warning("The arrows were handed over, but the registry could not record them until round end."))
 	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_quiver_type()
+	var/obj/item/quiver/Q = retainer_quiver_for_save()
+	if(Q && experimental_retainer_quiver_type(Q.type))
+		return "[Q.type]"
+	return null
+
+// Non-combat practice is a single shot, not a way to bypass a retainer's aggression rules.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_request_practice(mob/living/carbon/human/H)
+	return
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_cancel_practice()
+	return
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/retainer_request_practice(mob/living/carbon/human/H)
+	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || world.time < retainer_alert_until || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)))
+		retainer_answer("assignment_busy")
+		return
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	if(!B || B.obj_broken || get_num_arms(FALSE) < 2)
+		retainer_answer("practice_no_bow")
+		return
+	if(!retainer_has_ammo())
+		retainer_answer("ammo_empty")
+		return
+	retainer_cancel_practice()
+	retainer_practicing = TRUE
+	retainer_practice_owner = H
+	retainer_practice_listening = TRUE
+	retainer_practice_expires = world.time + 15 SECONDS
+	retainer_errand = null
+	clear_path()
+	RegisterSignal(H, COMSIG_MOB_POINTED, PROC_REF(retainer_practice_pointed))
+	addtimer(CALLBACK(src, PROC_REF(retainer_practice_expire), retainer_practice_expires), 15 SECONDS)
+	retainer_answer("practice_point")
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_practice_pointed(datum/source, atom/pointed_atom)
+	SIGNAL_HANDLER
+	if(source == retainer_practice_owner && retainer_practice_listening)
+		INVOKE_ASYNC(src, PROC_REF(retainer_practice_select), source, pointed_atom)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_practice_select(mob/living/carbon/human/H, atom/A)
+	if(!retainer_practicing || !retainer_practice_listening || H != retainer_practice_owner)
+		return
+	if(world.time > retainer_practice_expires || !retainer_owned_by(H) || !retainer_contains(get_turf(H)) || mode != NPC_AI_IDLE || target || retainer_warned)
+		retainer_cancel_practice()
+		return
+	// The pinned target sits on the same turf as its stake; the stake forwards arrow hits to it.
+	var/obj/item/target/item_target = A
+	if(istype(item_target) && item_target.pinnedLoc)
+		A = item_target.pinnedLoc
+	if(!retainer_practice_target_allowed(A))
+		retainer_answer("practice_bad_target")
+		return
+	if(!retainer_clear_shot(A))
+		retainer_answer("practice_blocked")
+		return
+	UnregisterSignal(H, COMSIG_MOB_POINTED)
+	retainer_practice_listening = FALSE
+	retainer_practice_target = A
+	retainer_practice_expires = world.time + 10 SECONDS
+	addtimer(CALLBACK(src, PROC_REF(retainer_practice_expire), retainer_practice_expires), 10 SECONDS)
+	retainer_answer("practice_ready")
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_practice_target_allowed(atom/A)
+	if(!A || QDELETED(A) || A == src || (!isturf(A) && !isturf(A.loc)))
+		return FALSE
+	var/turf/T = get_turf(A)
+	if(!T || !retainer_contains(T) || T.z != z || retainer_horizontal_distance(src, T) < 2 || retainer_horizontal_distance(src, T) > retainer_ranged_range)
+		return FALSE
+	if(isturf(A))
+		return !T.density && !T.opacity
+	var/obj/structure/target_stake/stake = A
+	return istype(stake) && !length(stake.buckled_mobs)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_practice_expire(deadline)
+	if(!retainer_practicing || deadline != retainer_practice_expires || world.time < deadline)
+		return
+	retainer_cancel_practice()
+	if(stat == CONSCIOUS && mode == NPC_AI_IDLE && !retainer_warned && !client)
+		retainer_answer("practice_expired")
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/retainer_cancel_practice()
+	if(!retainer_practicing)
+		return
+	if(retainer_practice_listening && retainer_practice_owner && !QDELETED(retainer_practice_owner))
+		UnregisterSignal(retainer_practice_owner, COMSIG_MOB_POINTED)
+	if(retainer_practice_target && retainer_aim_target == retainer_practice_target)
+		retainer_cancel_aim()
+	retainer_practicing = FALSE
+	retainer_practice_owner = null
+	retainer_practice_target = null
+	retainer_practice_listening = FALSE
+	retainer_practice_expires = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/npc_idle()
+	if(!retainer_practicing)
+		return ..()
+	if(retainer_warned || target || retainer_rest_until || retainer_gear_busy || IsDeadOrIncap() || world.time > retainer_practice_expires || !retainer_owned_by(retainer_practice_owner) || !retainer_contains(get_turf(retainer_practice_owner)))
+		retainer_cancel_practice()
+		return ..()
+	clear_path()
+	wander = FALSE
+	if(!retainer_practice_target)
+		cmode = FALSE
+		return
+	if(!retainer_practice_target_allowed(retainer_practice_target) || !retainer_clear_shot(retainer_practice_target))
+		retainer_answer("practice_blocked")
+		retainer_cancel_practice()
+		return ..()
+	var/result = retainer_aim_and_release(retainer_practice_target)
+	if(result)
+		retainer_cancel_practice()
+		retainer_holster_weapons()
+		if(result > 0)
+			retainer_answer("practice_done")
+		else
+			retainer_answer("practice_no_bow")

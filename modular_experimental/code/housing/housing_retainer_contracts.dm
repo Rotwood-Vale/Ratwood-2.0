@@ -61,7 +61,7 @@
 			huntsman_kit -= "l_hand"
 			huntsman_kit["r_hand"] = /obj/item/rogueweapon/huntingknife
 			huntsman_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
-			huntsman_kit["beltl"] = /obj/item/quiver
+			huntsman_kit["beltl"] = /obj/item/quiver/household
 		return huntsman_kit
 	return kit
 
@@ -168,9 +168,14 @@
 			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman"))
 				return FALSE
 	if(contract["profile"] == "huntsman")
-		if(!experimental_retainer_valid_arrows(contract["arrows"]) || (!("beltl" in kit) && length(contract["arrows"])))
+		var/quiver_type = contract["quiver_type"]
+		// Older contracts have no quiver type: retain their arrow count in the new household quiver.
+		if(!isnull(quiver_type) && (!istext(quiver_type) || !experimental_retainer_quiver_type(text2path(quiver_type)) || !("beltl" in kit)))
 			return FALSE
-	else if(!isnull(contract["arrows"]))
+		var/capacity = quiver_type == "/obj/item/quiver" ? 20 : 40
+		if(!experimental_retainer_valid_arrows(contract["arrows"], capacity) || (!("beltl" in kit) && length(contract["arrows"])))
+			return FALSE
+	else if(!isnull(contract["arrows"]) || !isnull(contract["quiver_type"]))
 		return FALSE
 	var/list/appearance = contract["appearance"]
 	if(!isnull(appearance))
@@ -294,6 +299,7 @@
 	)
 	if(offer["profile"] == "huntsman")
 		contract["arrows"] = experimental_retainer_starting_arrows()
+		contract["quiver_type"] = "/obj/item/quiver/household"
 	property.retainer_contracts[document_id] = contract
 	if(!write_property_record(property))
 		property.retainer_contracts -= document_id
@@ -342,6 +348,8 @@
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
 	if(contract["profile"] == "huntsman")
 		G.retainer_saved_arrows = contract["arrows"]
+		if(istext(contract["quiver_type"]))
+			G.retainer_saved_quiver_type = text2path(contract["quiver_type"])
 	var/list/appearance = contract["appearance"]
 	G.retainer_appearance = islist(appearance) ? appearance.Copy() : null
 	live_retainers[contract_id] = G
@@ -384,7 +392,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -450,3 +458,4 @@
 		contract["appearance"] = G.retainer_current_appearance()
 		if(G.retainer_profile == "huntsman")
 			contract["arrows"] = G.retainer_current_arrows()
+			contract["quiver_type"] = G.retainer_current_quiver_type()

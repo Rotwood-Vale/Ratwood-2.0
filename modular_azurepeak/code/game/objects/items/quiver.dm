@@ -107,6 +107,11 @@
 	else
 		icon_state = "quiver0"
 
+/obj/item/quiver/household
+	name = "household quiver"
+	desc = "A reinforced double-pocketed quiver issued to household bowmen, built to hold forty shafts."
+	max_storage = 40
+
 /obj/item/quiver/arrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
