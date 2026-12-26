@@ -3,6 +3,7 @@
 	var/list/retainer_provisions = list()
 	var/list/retainer_dialogue_cache = list()
 	var/list/retainer_command_aliases
+	var/list/retainer_combat_groups = list()
 
 
 /mob/living
@@ -65,12 +66,14 @@
 		updated_guests -= H.client.ckey
 		if(!retainer_contract_id || SShousing.update_retainer_contract(src, list("guests" = updated_guests)))
 			retainer_guests = updated_guests
+	// Remember the attack even when already occupied with another opponent.
+	retainer_coord_report(attacker, victim)
 	// The struck guard handles its own retaliation, and an ongoing fight takes priority.
 	if(victim == src || (mode == NPC_AI_HUNT && target != attacker && should_target(target)))
 		return
 	if(mode == NPC_AI_HUNT && target == attacker && retainer_defending_self)
 		return
-	retaliate(attacker, TRUE, TRUE)
+	retaliate(attacker, TRUE, TRUE, TRUE)
 
 /datum/controller/subsystem/housing/proc/get_retainer_dialogue(dialogue_file, category)
 	if(!(dialogue_file in retainer_dialogue_cache))
@@ -223,6 +226,10 @@
 	var/retainer_defending_household = FALSE
 	var/next_retainer_aggro_banter = 0
 	var/retainer_errand_until = 0
+	var/next_retainer_coordination = 0
+	var/retainer_coord_standdown_until = 0
+	var/retainer_tactical_stance = 0
+	var/retainer_tactical_until = 0
 
 
 /mob/living/carbon/human/species/human/northern/household_guard/Initialize(mapload)
@@ -295,6 +302,9 @@
 		return
 	// An eviction or sale must not leave the former owner's permissions in place.
 	retainer_holder = record?.holder_id
+	retainer_coord_standdown_until = 0
+	retainer_tactical_stance = 0
+	retainer_tactical_until = 0
 	retainer_owner_strikes = 0
 	retainer_owner_apologies = 0
 	retainer_owner_last_attack = 0
@@ -353,7 +363,7 @@
 		return
 	return ..()
 
-/mob/living/carbon/human/species/human/northern/household_guard/retaliate(mob/living/L, self_defense = TRUE, household_defense = FALSE)
+/mob/living/carbon/human/species/human/northern/household_guard/retaliate(mob/living/L, self_defense = TRUE, household_defense = FALSE, coordinated = FALSE)
 	if(L in retainer_benign_users)
 		var/mob/living/carbon/human/H = L
 		if(istype(H) && (!H.cmode || H.used_intent?.type == INTENT_HELP))
@@ -379,6 +389,8 @@
 		retainer_defending_household = household_defense
 		cmode = TRUE
 		retainer_draw_weapons()
+		if(self_defense && !coordinated && !is_owner_attack)
+			retainer_coord_report(L)
 		if(new_attacker && self_defense && !is_owner_attack && world.time >= next_retainer_aggro_banter)
 			next_retainer_aggro_banter = world.time + 8 SECONDS
 			retainer_answer(household_defense ? "household_defense" : "self_defense")
@@ -432,6 +444,8 @@
 	..()
 	retainer_defending_self = FALSE
 	retainer_defending_household = FALSE
+	retainer_tactical_stance = 0
+	retainer_tactical_until = 0
 	wander = FALSE
 	cmode = FALSE
 	clear_path()
@@ -447,6 +461,7 @@
 	retainer_recover_rest_gear()
 	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
 		back_to_idle()
+	retainer_coord_tick()
 	if(mode == NPC_AI_HUNT)
 		retainer_draw_weapons()
 	. = ..()
@@ -716,6 +731,7 @@
 				return
 			retainer_watch_entry = FALSE
 			retainer_warned = null
+			retainer_coord_standdown_until = world.time + 20 SECONDS
 			retainer_cancel_practice()
 			if(mode == NPC_AI_HUNT)
 				back_to_idle()
@@ -961,9 +977,36 @@
 /mob/living/carbon/human/species/human/northern/household_guard/monkey_attack(mob/living/L)
 	if(!retainer_valid_target(L, retainer_defending_self && !retainer_defending_household) || world.time < next_retainer_attack)
 		return FALSE
+	// Hold the line rather than spend the last of our stamina swinging.
+	if(retainer_tactics() == -1 && max_stamina && stamina / max_stamina >= 0.55)
+		face_atom(L)
+		return FALSE
 	. = ..()
 	if(. && retainer_fatigue >= 80)
 		next_retainer_attack = world.time + 2 SECONDS
+
+/mob/living/carbon/human/species/human/northern/household_guard/do_best_melee_attack(mob/living/victim)
+	// Exploit the opening using ordinary weapon intents and the ordinary attack chain.
+	if(retainer_tactics() == 1 && should_target(victim) && Adjacent(victim) && retainer_target_visible(victim) && retainer_enemy_open(victim) && !IsDeadOrIncap() && !is_swinging() && !has_status_effect(/datum/status_effect/debuff/clickcd) && !HAS_TRAIT(src, TRAIT_PACIFISM))
+		var/obj/item/rogueweapon/W = get_active_held_item()
+		if(istype(W) && !W.obj_broken && (!W.twohands_required || W.wielded) && !victim.has_status_effect(/datum/status_effect/buff/clash))
+			var/best = 0
+			var/best_score = -INFINITY
+			var/index = 0
+			for(var/datum/intent/I as anything in possible_a_intents)
+				index++
+				if(I.no_attack || I.tranged || I.cleave || get_dist(src, victim) > I.reach)
+					continue
+				var/score = I.damfactor * 15 - I.swingdelay * 2 - I.releasedrain
+				if(score > best_score)
+					best = index
+					best_score = score
+			if(best)
+				rog_intent_change(best)
+				used_intent = a_intent
+				W.melee_attack_chain(src, victim)
+				return TRUE
+	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/Life()
 	if(!client && retainer_ready && mode != NPC_AI_OFF)
@@ -1264,6 +1307,8 @@
 		H.adjust_skillrank(/datum/skill/combat/maces, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/polearms, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
+	if(veteran)
 		H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
 	H.adjust_skillrank(/datum/skill/combat/swords, mage ? 1 : (knight ? 5 : (veteran ? 4 : 3)), TRUE)
 	H.adjust_skillrank(/datum/skill/combat/shields, (huntsman || mage) ? 1 : (veteran ? 4 : 3), TRUE)
@@ -1947,7 +1992,7 @@
 	retainer_aim_bow = null
 	retainer_aim_until = 0
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_reposition(mob/living/L)
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_reposition(mob/living/L, retreat = FALSE)
 	if(world.time < next_retainer_reposition || next_move > world.time || !(mobility_flags & MOBILITY_MOVE))
 		return FALSE
 	next_retainer_reposition = world.time + 2 SECONDS
@@ -1956,7 +2001,7 @@
 		var/turf/T = get_step(src, direction)
 		if(!T || !retainer_contains(T) || !SShousing.retainer_floor(T) || !retainer_shot_turf_clear(T, L))
 			continue
-		if(retainer_horizontal_distance(T, L) <= distance && distance <= 2)
+		if(retainer_horizontal_distance(T, L) <= distance && (distance <= 2 || retreat))
 			continue
 		if(!retainer_clear_shot(L, T))
 			continue
@@ -1993,6 +2038,8 @@
 			back_to_idle()
 			return TRUE
 		return FALSE
+	if(!cross_level && distance == 3 && retainer_tactics() == -1 && retainer_reposition(L, TRUE))
+		return TRUE
 	if(!cross_level && distance <= 2)
 		retainer_cancel_aim()
 		if(distance == 2 && retainer_reposition(L))
@@ -2351,11 +2398,13 @@
 	if(!istype(W, /obj/item/rogueweapon) || !W.can_parry || W.obj_broken)
 		return ..()
 	var/fatigue = max_stamina ? stamina / max_stamina : 0
-	if(fatigue >= 0.65 && world.time >= next_knight_recovery)
+	var/recovery_threshold = retainer_tactics() == 1 ? 0.75 : (retainer_tactics() == -1 ? 0.5 : 0.65)
+	if(fatigue >= recovery_threshold && world.time >= next_knight_recovery)
 		knight_recover_until = world.time + 4 SECONDS
 		next_knight_recovery = world.time + 8 SECONDS
 	if(fatigue <= 0.35)
 		knight_recover_until = 0
+	retainer_knight_call()
 	// Like the challenger's ordinary profile, only react to a visible windup.
 	// Native guard still consumes stamina, has its own cooldown and can be feinted.
 	if(Adjacent(target) && target.is_swinging() && fatigue < 0.65 && world.time >= next_knight_defense && !has_status_effect(/datum/status_effect/debuff/clashcd) && !has_status_effect(/datum/status_effect/buff/clash))
@@ -2578,13 +2627,15 @@
 			return TRUE
 		clear_path()
 		return TRUE
+	if(retainer_tactics() == -1 && distance <= 3 && mage_reposition(L, TRUE))
+		return TRUE
 	if(mage_needs_defense(src) && mage_try_cast("defense", src))
 		return TRUE
 	// A ward is costly and exposes the caster. Only conjure it when there is room to channel it.
 	if(distance >= 6 && fatigue <= 0.25 && !skin_armor && mage_try_cast("ward", src))
 		return TRUE
 	// Don't search the map for recipients: just nearby household defenders.
-	if(distance >= 3 && fatigue < 0.55)
+	if(distance >= 3 && fatigue < 0.55 && retainer_tactics() != 1)
 		for(var/mob/living/carbon/human/H in view(4, src))
 			if(H == src || !mage_ally_allowed(H))
 				continue
@@ -2760,4 +2811,285 @@
 /datum/action/cooldown/spell/augment_buff/fortitude/household/cast(atom/A)
 	if(!household_mage_allowed(A, TRUE, TRUE))
 		return FALSE
+	return ..()
+
+// Round-local combat information, never part of a property's save. Only actual
+// retaliation seeds the list; hearing another guard does not renew a threat.
+/datum/retainer_combat_group
+	var/holder
+	var/list/threats = list()
+	var/list/threat_victims = list()
+	var/next_knight_call = 0
+	var/next_veteran_call = 0
+
+/datum/retainer_combat_group/proc/prune()
+	for(var/datum/weakref/threat_ref as anything in threats)
+		var/mob/living/L = threat_ref.resolve()
+		if(!L || QDELETED(L) || L.stat != CONSCIOUS || world.time >= threats[threat_ref])
+			threats -= threat_ref
+			threat_victims -= threat_ref
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_group(create = FALSE)
+	if(!retainer_holder || !retainer_property_id || !SShousing)
+		return null
+	var/datum/experimental_property_record/record = SShousing.get_property_record(retainer_property_id)
+	if(record?.holder_id != retainer_holder)
+		return null
+	var/datum/retainer_combat_group/group = SShousing.retainer_combat_groups[retainer_property_id]
+	if(group && group.holder != retainer_holder)
+		SShousing.retainer_combat_groups -= retainer_property_id
+		qdel(group)
+		group = null
+	if(!group && create)
+		group = new
+		group.holder = retainer_holder
+		SShousing.retainer_combat_groups[retainer_property_id] = group
+	return group
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_ally(mob/living/carbon/human/species/human/northern/household_guard/G)
+	return istype(G) && G != src && !QDELETED(G) && !G.client && G.retainer_ready && G.stat != DEAD && !G.retainer_roundend_turf && retainer_holder && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id && G.z == z && retainer_contains(get_turf(G))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shared_enemy(mob/living/L)
+	if(!retainer_valid_target(L) || !retainer_target_visible(L) || retainer_is_holder(L))
+		return FALSE
+	var/mob/living/carbon/human/H = L
+	if(istype(H) && retainer_guest_allowed(H))
+		return FALSE
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = L
+	if(istype(G) && G.retainer_property_id == retainer_property_id)
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_coord_report(mob/living/L, mob/living/victim = null)
+	if(!retainer_shared_enemy(L) || retainer_roundend_turf)
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
+	if(!group)
+		return
+	group.prune()
+	var/datum/weakref/threat_ref = WEAKREF(L)
+	if(!(threat_ref in group.threats) && length(group.threats) >= 8)
+		var/datum/weakref/oldest = group.threats[1]
+		group.threats -= oldest
+		group.threat_victims -= oldest
+	group.threats[threat_ref] = world.time + 18 SECONDS
+	group.threat_victims[threat_ref] = WEAKREF(victim ? victim : src)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_tactics()
+	return world.time < retainer_tactical_until ? retainer_tactical_stance : 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_enemy_open(mob/living/L)
+	return L && (L.IsOffBalanced() || !(L.mobility_flags & MOBILITY_STAND) || L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_coord_tick()
+	if(world.time < next_retainer_coordination || world.time < retainer_coord_standdown_until || retainer_roundend_turf || IsDeadOrIncap() || is_swinging() || retainer_practicing || HAS_TRAIT(src, TRAIT_PACIFISM))
+		return
+	next_retainer_coordination = world.time + 3 SECONDS
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	if(!group || !length(group.threats))
+		return
+	group.prune()
+	if(!length(group.threats))
+		return
+	// Don't abandon a close melee, an ongoing ranged attack or personal self-defense.
+	if(mode == NPC_AI_HUNT && (retainer_ranged || Adjacent(target) || (retainer_defending_self && !retainer_defending_household)))
+		return
+	var/list/engaged = list()
+	if(length(group.threats) > 1)
+		for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(6, src))
+			if(retainer_combat_ally(G) && G.mode == NPC_AI_HUNT && !G.retainer_ranged && G.target)
+				engaged[G.target] = (isnum(engaged[G.target]) ? engaged[G.target] : 0) + 1
+	var/mob/living/best
+	var/best_score = -INFINITY
+	for(var/datum/weakref/threat_ref as anything in group.threats)
+		var/mob/living/L = threat_ref.resolve()
+		if(!retainer_shared_enemy(L))
+			continue
+		var/score = 20 - retainer_horizontal_distance(src, L)
+		var/datum/weakref/victim_ref = group.threat_victims[threat_ref]
+		var/mob/living/victim = victim_ref?.resolve()
+		if(victim && retainer_target_visible(victim))
+			if(retainer_is_holder(victim))
+				score += 6
+			else
+				var/mob/living/carbon/human/species/human/northern/household_guard/G = victim
+				if(retainer_combat_ally(G) && G.retainer_ranged)
+					score += 5
+		if(!retainer_ranged && isnum(engaged[L]))
+			score -= min(engaged[L], 2) * 2
+		if(L == target)
+			score += 4 // avoid changing targets just because another enemy stepped closer
+		if(retainer_enemy_open(L))
+			score += 3
+		if(score > best_score)
+			best = L
+			best_score = score
+	if(best && best != target)
+		// Native retaliation handles weapons, path cancellation and defended-household flags.
+		retaliate(best, TRUE, TRUE, TRUE)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/proc/retainer_knight_call()
+	if(!can_speak_vocal() || retainer_roundend_turf || !retainer_shared_enemy(target))
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
+	if(!group || world.time < group.next_knight_call)
+		return
+	var/list/allies = list()
+	var/same_target = FALSE
+	var/pressure = max_stamina && stamina / max_stamina >= 0.6
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(6, src))
+		if(!retainer_combat_ally(G) || G.mode != NPC_AI_HUNT || G.IsDeadOrIncap() || !G.can_hear() || !G.retainer_shared_enemy(G.target))
+			continue
+		allies += G
+		if(G.target == target)
+			same_target = TRUE
+		if(G.max_stamina && G.stamina / G.max_stamina >= 0.6)
+			pressure = TRUE
+	if(!length(allies))
+		return
+	var/stance = 0
+	if(pressure)
+		stance = -1
+	else if(same_target && retainer_enemy_open(target))
+		stance = 1
+	if(!stance)
+		return
+	group.next_knight_call = world.time + 22 SECONDS
+	retainer_answer(stance == 1 ? "press_attack" : "hold_line")
+	retainer_tactical_stance = stance
+	retainer_tactical_until = world.time + 10 SECONDS
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in allies)
+		// A call of opportunity only concerns allies fighting this particular foe.
+		if(stance == 1 && G.target != target)
+			continue
+		G.retainer_tactical_stance = stance
+		G.retainer_tactical_until = world.time + 10 SECONDS
+
+// A Veteran uses the five existing captain orders, one recipient at a time.
+// The NPC has no mind spell UI: windup, fatigue and recharge are taken from the spell.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran
+	var/list/veteran_orders = list()
+	var/list/veteran_order_ready = list()
+	var/obj/effect/proc_holder/spell/invoked/order/veteran_pending_order
+	var/mob/living/veteran_order_target
+	var/next_veteran_attempt = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/after_creation()
+	..()
+	if(QDELETED(src) || !retainer_outfit_ready || length(veteran_orders))
+		return
+	for(var/order_type in list(/obj/effect/proc_holder/spell/invoked/order/movemovemove, /obj/effect/proc_holder/spell/invoked/order/takeaim, /obj/effect/proc_holder/spell/invoked/order/onfeet, /obj/effect/proc_holder/spell/invoked/order/hold, /obj/effect/proc_holder/spell/invoked/order/focustarget))
+		var/obj/effect/proc_holder/spell/invoked/order/O = new order_type
+		veteran_orders[order_type] = O
+		veteran_order_ready[order_type] = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/Destroy()
+	for(var/order_type in veteran_orders)
+		qdel(veteran_orders[order_type])
+	veteran_orders.Cut()
+	veteran_pending_order = null
+	veteran_order_target = null
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/back_to_idle()
+	veteran_pending_order = null
+	veteran_order_target = null
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_order_allowed(obj/effect/proc_holder/spell/invoked/order/O, mob/living/L)
+	if(QDELETED(O) || !L || QDELETED(L) || client || !retainer_ready || !retainer_holder || retainer_roundend_turf || mode != NPC_AI_HUNT || IsDeadOrIncap() || is_swinging() || !can_speak_vocal() || !retainer_contains(get_turf(src)) || !retainer_shared_enemy(target))
+		return FALSE
+	if(L.z != z || !Adjacent(L) || !retainer_target_visible(L) || L.has_status_effect(O.order_status))
+		return FALSE
+	if(istype(O, /obj/effect/proc_holder/spell/invoked/order/focustarget))
+		return L == target && retainer_shared_enemy(L)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = L
+	if(!retainer_combat_ally(G) || G.mode != NPC_AI_HUNT || G.retainer_rest_until || !G.can_hear())
+		return FALSE
+	if(istype(O, /obj/effect/proc_holder/spell/invoked/order/onfeet))
+		return !(G.mobility_flags & MOBILITY_STAND) && !G.looks_dead() && !G.InFullCritical()
+	return !G.IsDeadOrIncap() && G.retainer_shared_enemy(G.target)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_try_order(order_type, mob/living/L, datum/retainer_combat_group/group)
+	var/obj/effect/proc_holder/spell/invoked/order/O = veteran_orders[order_type]
+	if(!O || world.time < veteran_order_ready[order_type] || !veteran_order_allowed(O, L))
+		return FALSE
+	var/cost = O.calculate_fatigue_drain(src)
+	if(stamina + cost + O.chargedrain >= max_stamina)
+		return FALSE
+	// Serialize orders across this holding and prevent interrupted windups from spamming.
+	group.next_veteran_call = world.time + 25 SECONDS
+	veteran_pending_order = O
+	veteran_order_target = L
+	clear_path()
+	face_atom(L)
+	addtimer(CALLBACK(src, PROC_REF(veteran_finish_order), O, WEAKREF(L), get_turf(src)), max(1, O.calculate_chargetime(src)))
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_finish_order(obj/effect/proc_holder/spell/invoked/order/O, datum/weakref/threat_ref, turf/origin)
+	if(veteran_pending_order != O)
+		return
+	var/mob/living/L = threat_ref.resolve()
+	veteran_pending_order = null
+	veteran_order_target = null
+	retainer_sync_holder()
+	if(QDELETED(src) || get_turf(src) != origin || !veteran_order_allowed(O, L))
+		return
+	var/cost = O.calculate_fatigue_drain(src) + O.chargedrain
+	if(stamina + cost >= max_stamina)
+		return
+	stamina_add(cost)
+	veteran_order_ready[O.type] = world.time + O.recharge_time
+	switch(O.type)
+		if(/obj/effect/proc_holder/spell/invoked/order/movemovemove)
+			retainer_answer("command_move")
+		if(/obj/effect/proc_holder/spell/invoked/order/takeaim)
+			retainer_answer("command_aim")
+		if(/obj/effect/proc_holder/spell/invoked/order/onfeet)
+			retainer_answer("command_feet")
+		if(/obj/effect/proc_holder/spell/invoked/order/hold)
+			retainer_answer("command_hold")
+		if(/obj/effect/proc_holder/spell/invoked/order/focustarget)
+			retainer_answer("command_focus")
+	playsound(src, O.sound, 60, FALSE)
+	O.apply_order_effect(L)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/retainer_coord_tick()
+	if(veteran_pending_order)
+		return
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/handle_combat()
+	if(veteran_pending_order)
+		if(veteran_order_allowed(veteran_pending_order, veteran_order_target))
+			clear_path()
+			return TRUE
+		veteran_pending_order = null
+		veteran_order_target = null
+	if(mode != NPC_AI_HUNT || world.time < next_veteran_attempt || !retainer_shared_enemy(target) || IsDeadOrIncap() || is_swinging() || !can_speak_vocal())
+		return ..()
+	next_veteran_attempt = world.time + 3 SECONDS
+	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
+	if(!group || world.time < group.next_veteran_call)
+		return ..()
+	var/list/allies = list()
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(6, src))
+		if(retainer_combat_ally(G) && G.mode == NPC_AI_HUNT && !G.retainer_rest_until)
+			allies += G
+			if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/onfeet, G, group))
+				return TRUE
+	if(!length(allies))
+		return ..()
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in allies)
+		if(G.retainer_ranged && veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/takeaim, G, group))
+			return TRUE
+		if(G.health < G.maxHealth * 0.7 && veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/hold, G, group))
+			return TRUE
+		if(!G.retainer_ranged && G.target && get_dist(G, G.target) >= 3 && veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/movemovemove, G, group))
+			return TRUE
+	if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/focustarget, target, group))
+		return TRUE
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in allies)
+		if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/hold, G, group))
+			return TRUE
 	return ..()

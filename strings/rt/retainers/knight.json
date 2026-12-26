@@ -1,4 +1,6 @@
 {
+	"press_attack": ["Now! Press them!", "They're off balance! In!", "Keep on them! No respite!"],
+	"hold_line": ["Hold the line!", "Steady! Catch your breath!", "Guard up! Give them nothing!"],
 	"idle": [
 		"The edge is sound. Good.",
 		"I'd rather stand a quiet watch than bury another man.",

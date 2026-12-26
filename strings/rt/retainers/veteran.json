@@ -1,4 +1,9 @@
 {
+	"command_move": ["Move, damn you!", "On the double!", "Get moving!"],
+	"command_aim": ["Take aim!", "Make the shot count!", "Steady your hand!"],
+	"command_feet": ["On your feet!", "Up! We're not done!", "Get up, soldier!"],
+	"command_hold": ["Hold!", "Stand fast!", "Hold your ground!"],
+	"command_focus": ["That one! Bring them down!", "Focus your blows!", "There! Strike!"],
 	"idle": [
 		"Quiet watch. Best kind.",
 		"I've seen worse postings.",
