@@ -316,7 +316,7 @@
 	to_chat(C, span_adminsay("<i>Click on the administrator's name to reply.</i>"))
 
 	admin_ticket_log(C, "<font color='purple'>PM From [irc_tagged]: [msg]</font>")
-	ticket?.AddInteraction("<font color='blue'>PM from [adminname]: [msg]</font>")
+	ticket?.add_admin_message(adminname, msg)
 
 	window_flash(C, ignorepref = TRUE)
 	//always play non-admin recipients the adminhelp sound

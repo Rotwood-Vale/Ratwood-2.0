@@ -110,6 +110,13 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		C.current_ticket.initiator = null
 		C.current_ticket = null
 
+/// Returns how many active tickets no admin has replied to or marked as being handled.
+/datum/admin_help_tickets/proc/count_unhandled()
+	. = 0
+	for(var/datum/admin_help/ticket as anything in active_tickets)
+		if(!ticket.handled)
+			.++
+
 //Get a ticket given a ckey
 /datum/admin_help_tickets/proc/CKey2ActiveTicket(ckey)
 	for(var/I in active_tickets)
@@ -221,7 +228,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 				return FALSE
 
 
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [message]</font>")
+			ticket.add_admin_message(key_name_ahelp(user), message)
 
 			// Send to player if connected
 			if(ticket.initiator)
@@ -502,7 +509,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][url]</font>")
+			ticket.add_admin_message(key_name_ahelp(user), "[prefix][url]")
 			// Notify the player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>[key_name_ahelp(user)] embedded a [embed_type] in your ticket.</b>"))
@@ -553,6 +560,8 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/initiator_ckey
 	var/initiator_key_name
 	var/heard_by_no_admins = FALSE
+	/// Whether an admin has replied to this ticket or marked it as being handled
+	var/handled = FALSE
 
 	var/list/_interactions	//use AddInteraction()
 
@@ -634,7 +643,12 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	if(sender == initiator)
 		AddInteraction("<font color='red'>[LinkedReplyName()]: [msg]</font>")
 	else
-		AddInteraction("<font color='blue'>PM from [key_name_ahelp(sender)]: [msg]</font>")
+		add_admin_message(key_name_ahelp(sender), msg)
+
+/// Adds an already sanitized admin message to the ticket conversation and marks the ticket as handled.
+/datum/admin_help/proc/add_admin_message(author, msg)
+	handled = TRUE
+	AddInteraction("<font color='blue'>PM from [author]: [msg]</font>")
 
 //Removes the ahelp verb and returns it after 2 minutes
 /datum/admin_help/proc/TimeoutVerb()
@@ -822,6 +836,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	msg = "Ticket [TicketHref("#[id]")] is being handled by [key_name]"
 	message_admins(msg)
 	log_admin_private(msg)
+	handled = TRUE
 	AddInteraction("Being handled by [display_name]")
 
 //Show the ticket panel
@@ -1039,7 +1054,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][url]</font>")
+			add_admin_message(key_name_ahelp(usr), "[prefix][url]")
 			if(initiator)
 				to_chat(initiator, span_adminhelp("<b>[key_name_ahelp(usr)] embedded a [embed_type] in your ticket.</b>"))
 			log_admin_private("Ticket #[id]: [key_name(usr)] embedded [embed_type]: [url]")
