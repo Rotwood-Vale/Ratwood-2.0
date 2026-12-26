@@ -10,7 +10,11 @@
 	var/property_width = 7
 	var/property_height = 7
 
-	var/save_path = "modular_experimental/data/housing/properties/legacy_test_property.dmm"
+	var/save_path
+
+/obj/structure/experimental_property_test/Initialize(mapload)
+	. = ..()
+	save_path = experimental_housing_scoped_path(EXP_HOUSING_PROPERTY_DIRECTORY, "legacy_test_property.dmm")
 
 
 /obj/structure/experimental_property_test/attack_hand(mob/user)

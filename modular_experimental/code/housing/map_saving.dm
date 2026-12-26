@@ -296,4 +296,4 @@
 	if(!istext(property_id) || !length(property_id))
 		return null
 
-	return "[EXP_HOUSING_PROPERTY_DIRECTORY]/[sanitize_filename(property_id)].dmm"
+	return experimental_housing_scoped_path(EXP_HOUSING_PROPERTY_DIRECTORY, "[sanitize_filename(property_id)].dmm")

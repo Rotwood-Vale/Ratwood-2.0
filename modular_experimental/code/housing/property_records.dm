@@ -45,7 +45,7 @@
 	if(!length(clean_id))
 		return null
 
-	return "housing_[clean_id]"
+	return "housing_[experimental_housing_scope()]_[clean_id]"
 
 
 /proc/experimental_property_get_record_path(property_id)
@@ -57,7 +57,7 @@
 	if(!length(clean_id))
 		return null
 
-	return "[EXP_HOUSING_PROPERTY_RECORD_DIRECTORY]/[clean_id].json"
+	return experimental_housing_scoped_path(EXP_HOUSING_PROPERTY_RECORD_DIRECTORY, "[clean_id].json")
 
 
 /datum/experimental_property_record/proc/to_list()
@@ -503,8 +503,9 @@
 
 	if(isnum(data["lock_revision"]))
 		record.lock_revision = max(0, floor(data["lock_revision"]))
-	if(istext(data["lock_id"]) && length(data["lock_id"]))
-		record.lock_id = data["lock_id"]
+	// Derive the lock from this map, even for an imported legacy record.
+	if(record.lock_revision)
+		record.lock_id = "[record.lock_id]_r[record.lock_revision]"
 
 	read_retainer_contracts(record, data["retainer_contracts"])
 	property_records[property_id] = record

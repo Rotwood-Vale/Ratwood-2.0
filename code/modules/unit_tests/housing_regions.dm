@@ -43,3 +43,32 @@
 		SShousing.property_positions -= estate_id
 		SShousing.property_turfs -= estate_id
 	return ..()
+
+// Map identity is independent of the vote name, and detached rooms use the base map.
+/datum/unit_test/housing_map_namespace/Run()
+	var/datum/map_config/config = new
+	config.map_path = "map_files/rockhill"
+	config.map_file = "rockhill.dmm"
+	TEST_ASSERT_EQUAL(experimental_housing_map_scope(config), "rockhill", "Rockhill scope")
+	config.map_name = "A renamed map"
+	TEST_ASSERT_EQUAL(experimental_housing_map_scope(config), "rockhill", "Display name changed identity")
+	config.map_path = "map_files/dun_world"
+	config.map_file = "dun_world.dmm"
+	TEST_ASSERT_EQUAL(experimental_housing_map_scope(config), "dun_world", "Dun World scope")
+	config.map_path = "map_files/roguetest"
+	config.map_file = "roguetest.dmm"
+	TEST_ASSERT_EQUAL(experimental_housing_map_scope(config), "roguetest", "Development scope")
+	config.map_path = "custom"
+	config.map_file = "one.dmm"
+	var/custom_scope = experimental_housing_map_scope(config)
+	config.map_file = "two.dmm"
+	TEST_ASSERT(custom_scope != experimental_housing_map_scope(config), "Custom maps share estate saves")
+	qdel(config)
+
+	var/scope = experimental_housing_scope()
+	var/estate_id = "namespacetest"
+	TEST_ASSERT_EQUAL(experimental_property_get_record_path(estate_id), "modular_experimental/data/housing/records/[scope]--[estate_id].json", "Record scope")
+	TEST_ASSERT_EQUAL(experimental_property_get_save_path(estate_id), "modular_experimental/data/housing/properties/[scope]--[estate_id].dmm", "Legacy map scope")
+	TEST_ASSERT_EQUAL(SShousing.property_snapshot_path(estate_id, 0), "modular_experimental/data/housing/properties/[scope]--[estate_id].[md5(estate_id)].0.json", "Snapshot scope")
+	TEST_ASSERT_EQUAL(experimental_safe_get_slot_path(estate_id, 1), "modular_experimental/data/housing/safes/[scope]--[estate_id]_slot_1.json", "Safe scope")
+	TEST_ASSERT_EQUAL(experimental_property_make_lock_id(estate_id), "housing_[scope]_[estate_id]", "Lock scope")

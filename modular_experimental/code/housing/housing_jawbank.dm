@@ -1,4 +1,4 @@
-#define EXP_HOUSING_TREASURY_PATH "modular_experimental/data/housing/treasury.json"
+#define EXP_HOUSING_TREASURY_PATH experimental_housing_scoped_path("modular_experimental/data/housing", "treasury.json")
 
 /datum/fund/housing
 

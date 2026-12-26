@@ -1,4 +1,4 @@
-#define EXP_HOUSING_DOCUMENT_DIRECTORY "modular_experimental/data/housing/documents/"
+#define EXP_HOUSING_DOCUMENT_DIRECTORY "modular_experimental/data/housing/documents"
 #define EXP_HOUSING_DOCUMENT_VERSION 1
 #define EXP_HOUSING_LEASE_INTERVAL "Every third week (3 rounds)"
 #define EXP_HOUSING_LEASE_MAX_RENT 1000000
@@ -158,6 +158,8 @@
 	name = "registry form"
 	desc = "A form issued by the land registry."
 	var/form_id
+	var/registry_scope
+	var/registry_name
 	var/list/form_values = list()
 	var/list/form_signatures = list()
 	var/document_revision = 0
@@ -175,6 +177,8 @@
 
 /obj/item/paper/housing_document/proc/set_form(new_form_id, list/record)
 	form_id = new_form_id
+	registry_scope = experimental_housing_scope()
+	registry_name = SSmapping.current_map.map_name
 	var/list/form = get_form()
 	if(!form)
 		return FALSE
@@ -211,7 +215,7 @@
 		return "An invalid registry form."
 	var/list/labels = form["fields"]
 	var/list/signature_labels = form["signatures"]
-	var/list/output = list("<center><b>LAND REGISTRY<br>[form["title"]]</b></center><hr>")
+	var/list/output = list("<center><b>LAND REGISTRY<br>[html_encode(registry_name)]<br>[form["title"]]</b></center><hr>")
 	if(archive_id)
 		output += "<b>Certified copy: [html_encode(archive_id)]</b><br>Filed by [html_encode(filed_name)] on [time2text(filed_at, "YYYY-MM-DD")].<hr>"
 	if(archive_id && leave_expires_at)
@@ -502,17 +506,18 @@
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/load_housing_documents()
-	for(var/file_name in flist(EXP_HOUSING_DOCUMENT_DIRECTORY))
+	var/prefix = "[experimental_housing_scope()]--"
+	for(var/file_name in flist("[EXP_HOUSING_DOCUMENT_DIRECTORY]/"))
 		CHECK_TICK
-		if(copytext(file_name, -5) != ".json" || copytext(file_name, 1, 2) != "D")
+		if(copytext(file_name, 1, length(prefix) + 1) != prefix || copytext(file_name, -5) != ".json")
 			continue
-		var/document_id = copytext(file_name, 1, -5)
+		var/document_id = copytext(file_name, length(prefix) + 1, -5)
 		var/number = text2num(copytext(document_id, 2))
 		if(!number || number < 1 || number != round(number) || document_id != "D[number]")
 			continue
 		// Even a damaged archive file must not have its number reused.
 		next_housing_document_id = max(next_housing_document_id, number + 1)
-		var/list/record = safe_json_decode(file2text("[EXP_HOUSING_DOCUMENT_DIRECTORY][file_name]"))
+		var/list/record = safe_json_decode(file2text("[EXP_HOUSING_DOCUMENT_DIRECTORY]/[file_name]"))
 		if(!valid_housing_document(record) || record["id"] != document_id)
 			log_world("EXPERIMENTAL HOUSING: Could not load document '[document_id]'.")
 			continue
@@ -521,6 +526,9 @@
 
 /datum/controller/subsystem/housing/proc/file_housing_document(obj/item/paper/housing_document/document, mob/living/user)
 	if(!ishuman(user) || !user.client || QDELETED(document) || document.archive_id || !user.is_holding(document))
+		return null
+	if(document.registry_scope != experimental_housing_scope())
+		to_chat(user, span_warning("This form belongs to another land registry."))
 		return null
 	if(!(document.form_id in list("application", "leave_request")) && !experimental_housing_document_official(user))
 		return null
@@ -546,11 +554,11 @@
 		return null
 
 	var/document_id = "D[next_housing_document_id]"
-	var/path = "[EXP_HOUSING_DOCUMENT_DIRECTORY][document_id].json"
+	var/path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
 	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id))
 		next_housing_document_id++
 		document_id = "D[next_housing_document_id]"
-		path = "[EXP_HOUSING_DOCUMENT_DIRECTORY][document_id].json"
+		path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
 
 	var/list/record = list(
 		"id" = document_id,

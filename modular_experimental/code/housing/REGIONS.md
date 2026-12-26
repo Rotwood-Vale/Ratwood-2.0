@@ -44,3 +44,45 @@ Records, contracts and safes still have their own persistence lifecycles.
    and check that the previous generation loads with a warning.
 4. Restore the backup and remove a saved marker. Verify that restoration
    stops before clearing either room and shutdown leaves both files intact.
+
+## Map-specific registries
+
+The loaded base map determines the save prefix for the entire round:
+`rockhill--`, `dun_world--`, or `roguetest--`. Other base maps
+get a stable hashed prefix. Detached floors keep their base map's prefix.
+Map votes select the next round and never change the active registry.
+
+Property IDs are still local to their map. You can use `guardtest` on
+both maps without sharing the estate. The snapshots, records (including
+mortgages and employment contracts), archive, safe slots and housing
+Jawbank balance/payment ledger each use the same prefix. Only the active
+map's payment clocks advance. Approved leave still expires on its stated
+real-world date. Document IDs start independently in each registry.
+
+**Before the first boot with this change**, stop the server and back up
+`modular_experimental/data/housing`. If all existing unprefixed saves
+belong to Roguetest, from the repository root run:
+
+    py tools/migrate_housing_map.py roguetest
+    py tools/migrate_housing_map.py roguetest --apply
+
+On Linux use `python3` in place of `py`. Substitute `rockhill` or
+`dun_world` only if all of the old data belongs to that map. The first
+command previews the moves; the second moves the files, including
+treasury, documents, backups and both snapshot slots. It refuses to merge
+with an already populated destination. If old data spans multiple maps,
+sort it manually from a backup, keeping each map's matching payment
+ledger and archive with its records. There is deliberately no runtime
+fallback to unscoped files, since that could duplicate ownership and cash.
+Existing keys from the unscoped registry need to be reissued after migration.
+
+### Rotation smoke test
+
+1. Use the same property ID in two test maps. Buy or lease the estate on
+   map A, hire a guard, pay rent and put a distinctive item in the safe.
+   Save normally. Note the registry balance, archive and rent clock.
+2. Start map B. The estate is vacant and map A's safe, guard, archive and
+   Jawbank balance do not appear. Acquire it separately and save.
+3. Return to A. Its ownership, guard, safe and furnishing snapshots are
+   intact. Only completed rounds on A count toward payment deadlines.
+   Check the startup log for the active namespace on each boot.

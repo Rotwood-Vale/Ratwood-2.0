@@ -2,10 +2,38 @@
 // i basically copied everything from vanderlin with my modifications put in.
 
 
+// The map config's base map is the estate's jurisdiction, even for detached cellars.
+/proc/experimental_housing_map_scope(datum/map_config/config)
+	if(!config || !istext(config.map_path) || !length(config.map_path) || !config.map_file)
+		CRASH("Housing persistence needs a loaded map config.")
+	switch("[config.map_folder]/[config.map_path]")
+		if("_maps/map_files/rockhill")
+			if(config.map_file == "rockhill.dmm")
+				return "rockhill"
+		if("_maps/map_files/dun_world")
+			if(config.map_file == "dun_world.dmm")
+				return "dun_world"
+		if("_maps/map_files/roguetest")
+			if(config.map_file == "roguetest.dmm")
+				return "roguetest"
+	// Custom maps and other base maps get their own collision-resistant namespace.
+	return "map-[md5(json_encode(list(config.map_folder, config.map_path, config.map_file)))]"
+
+/proc/experimental_housing_scope()
+	// Map votes only write the next config. Pin the loaded map for this process.
+	var/static/scope
+	if(!scope)
+		scope = experimental_housing_map_scope(SSmapping.current_map)
+	return scope
+
+/proc/experimental_housing_scoped_path(directory, filename)
+	return "[directory]/[experimental_housing_scope()]--[filename]"
+
+
 SUBSYSTEM_DEF(housing)
 	name = "Experimental Housing"
 	ss_flags = SS_NO_FIRE
-	dependencies = list(/datum/controller/subsystem/atoms)
+	dependencies = list(/datum/controller/subsystem/atoms, /datum/controller/subsystem/treasury)
 
 	var/list/property_turfs = list()
 	var/list/property_by_turf = list()
@@ -23,7 +51,7 @@ SUBSYSTEM_DEF(housing)
 	var/list/registered_property_doors = list()
 
 /datum/controller/subsystem/housing/Initialize()
-	log_world("EXPERIMENTAL HOUSING: [length(property_turfs)] property region\s registered.")
+	log_world("EXPERIMENTAL HOUSING: Map namespace [experimental_housing_scope()]. [length(property_turfs)] property region\s registered.")
 
 	for(var/property_id in property_turfs)
 		var/list/turfs = property_turfs[property_id]
@@ -215,7 +243,7 @@ SUBSYSTEM_DEF(housing)
 	return maps
 
 /datum/controller/subsystem/housing/proc/property_snapshot_path(property_id, slot)
-	return "[EXP_HOUSING_PROPERTY_DIRECTORY]/[sanitize_filename(property_id)].[md5(property_id)].[slot].json"
+	return experimental_housing_scoped_path(EXP_HOUSING_PROPERTY_DIRECTORY, "[sanitize_filename(property_id)].[md5(property_id)].[slot].json")
 
 // Each slot contains a complete estate. Never overwrite the active slot.
 // Validate the exact payload before accepting its generation number.

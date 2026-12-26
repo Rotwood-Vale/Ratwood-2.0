@@ -61,7 +61,7 @@
 	if(!length(clean_id))
 		return null
 
-	return "[EXP_HOUSING_SAFE_DIRECTORY]/[clean_id]_slot_[round(slot)].json"
+	return experimental_housing_scoped_path(EXP_HOUSING_SAFE_DIRECTORY, "[clean_id]_slot_[round(slot)].json")
 
 
 /proc/experimental_safe_encode_value(value)
