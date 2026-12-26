@@ -2,7 +2,7 @@
 	button_icon = 'icons/mob/actions/mage_geomancy.dmi'
 	name = "Geas"
 	expose_caster_on_deflect = FALSE
-	desc = "Lay a geas upon a small patch of ground - roots of stone and arcyne force bind anyone caught there fast for 3 seconds. Can hit yourself."
+	desc = "Lay a geas upon a small patch of ground - roots of stone and arcyne force bind anyone caught there for 3 seconds"
 	button_icon_state = "ensnare"
 	sound = 'sound/magic/webspin.ogg'
 	spell_color = GLOW_COLOR_EARTHEN
@@ -21,7 +21,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
 	charge_time = 1 SECONDS
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
 	charge_sound = 'sound/magic/charging_fire.ogg'

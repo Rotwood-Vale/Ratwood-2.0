@@ -16,7 +16,7 @@
 	primary_resource_type = SPELL_COST_STAMINA
 	primary_resource_cost = SPELLCOST_MAJOR_AOE
 
-	cooldown_time = 30 SECONDS
+	cooldown_time = 20 SECONDS
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 2
 	spell_impact_intensity = SPELL_IMPACT_MEDIUM
@@ -29,7 +29,7 @@
 	interruptible = FALSE
 	lock_direction = FALSE
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
-	windup_time = 2 SECONDS
+	windup_time = 1 SECONDS
 	sweep_step = 0
 	vuln_on_hit = 2 SECONDS
 	telegraph_type = /obj/effect/temp_visual/telegraph/kinesis

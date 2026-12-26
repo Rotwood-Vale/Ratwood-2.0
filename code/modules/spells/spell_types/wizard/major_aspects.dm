@@ -41,6 +41,9 @@
 		"mastery" = list(
 			VARIANT_ADDITIVE =/datum/action/cooldown/spell/projectile/pyroclasm,
 		),
+		VARIANT_TRUE_MASTERY = list(
+			VARIANT_ADDITIVE = /datum/action/cooldown/spell/projectile/greater_fireball,
+		),
 		"gefechtsgelehrter" = list(
 			VARIANT_ADDITIVE = /datum/action/cooldown/spell/fire_strike,
 		),
@@ -69,6 +72,7 @@
 	)
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/frost_bolt,
+		/datum/action/cooldown/spell/projectile/frostbolt,
 		/datum/action/cooldown/spell/projectile/rimecast,
 		/datum/action/cooldown/spell/forcewall/ice,
 		/datum/action/cooldown/spell/verglas,
@@ -76,6 +80,7 @@
 	)
 	spell_order = list(
 		/datum/action/cooldown/spell/projectile/frost_bolt,
+		/datum/action/cooldown/spell/projectile/frostbolt,
 		/datum/action/cooldown/spell/projectile/rimecast,
 		/datum/action/cooldown/spell/forcewall/ice,
 		/datum/action/cooldown/spell/verglas,
@@ -115,7 +120,7 @@
 	)
 	variants = list(
 		"mastery" = list(
-			VARIANT_ADDITIVE =/datum/action/cooldown/spell/greater_thunderstrike,
+			VARIANT_ADDITIVE = /datum/action/cooldown/spell/sundering_lightning,
 		),
 	)
 
@@ -143,6 +148,7 @@
 		/datum/action/cooldown/spell/projectile/gravel_blast,
 		/datum/action/cooldown/spell/tumult,
 		/datum/action/cooldown/spell/menhir,
+		/datum/action/cooldown/spell/clashing_stones,
 		/datum/action/cooldown/spell/geas,
 		/datum/action/cooldown/spell/magicians_stone,
 	)
@@ -182,7 +188,7 @@
 		/datum/action/cooldown/spell/gravity,
 		/datum/action/cooldown/spell/telegraphed_strike/kinetic_burst,
 		/datum/action/cooldown/spell/arcyne_forge,
-		/datum/action/cooldown/spell/levitation,
+		/datum/action/cooldown/spell/projectile/manipulate,
 	)
 	variants = list(
 		"mastery" = list(
@@ -211,6 +217,7 @@
 	fixed_spells = list(
 		/datum/action/cooldown/spell/projectile/arcyne_volley,
 		/datum/action/cooldown/spell/void_beam,
+		/datum/action/cooldown/spell/projectile/void_orb,
 		/datum/action/cooldown/spell/arcyne_burst,
 		/datum/action/cooldown/spell/circumdatum,
 		/datum/action/cooldown/spell/arcyne_forge,
@@ -381,4 +388,89 @@
 		"mastery" = list(
 			VARIANT_ADDITIVE = /datum/action/cooldown/spell/second_chance,
 		),
+	)
+
+/datum/magic_aspect/pyromancy/novice
+	name = "Novice Pyromancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/spitfire,
+		/datum/action/cooldown/spell/fire_curtain,
+		/datum/action/cooldown/spell/projectile/smoke_burst,
+	)
+
+/datum/magic_aspect/cryomancy/novice
+	name = "Novice Cryomancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/frostbolt,
+		/datum/action/cooldown/spell/forcewall/ice,
+		/datum/action/cooldown/spell/verglas,
+	)
+
+/datum/magic_aspect/fulgurmancy/novice
+	name = "Novice Fulgurmancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/arc_bolt,
+		/datum/action/cooldown/spell/levinstroke,
+		/datum/action/cooldown/spell/projectile/lightning_bolt,
+	)
+
+/datum/magic_aspect/geomancy/novice
+	name = "Novice Geomancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/gravel_blast,
+		/datum/action/cooldown/spell/menhir,
+		/datum/action/cooldown/spell/magicians_stone,
+	)
+
+/datum/magic_aspect/kinesis/novice
+	name = "Novice Kinesis"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/basic_offensive,
+		/datum/action/cooldown/spell/crush,
+		/datum/action/cooldown/spell/projectile/manipulate,
+	)
+
+/datum/magic_aspect/telomancy/novice
+	name = "Novice Telomancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/arcyne_volley,
+		/datum/action/cooldown/spell/arcyne_burst,
+		/datum/action/cooldown/spell/arcyne_forge,
+	)
+
+/datum/magic_aspect/ferramancy/novice
+	name = "Novice Ferramancy"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/ferramancy_strike/falling_crescent,
+		/datum/action/cooldown/spell/form_blade,
+		/datum/action/cooldown/spell/bind_armament,
+		/datum/action/cooldown/spell/mending,
+	)
+
+/datum/magic_aspect/battlewardry/novice
+	name = "Novice Battlewardry"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/greater_arcyne_bolt,
+		/datum/action/cooldown/spell/forcewall,
+		/datum/action/cooldown/spell/touch/rune_ward,
+	)
+
+/datum/magic_aspect/augmentation/novice
+	name = "Novice Augmentation"
+	novice = TRUE
+	fixed_spells = list(
+		/datum/action/cooldown/spell/projectile/basic_offensive,
+		/datum/action/cooldown/spell/forcewall,
+		/datum/action/cooldown/spell/augment_buff/guidance,
+		/datum/action/cooldown/spell/augment_buff/augment_defense,
+		/datum/action/cooldown/spell/darkvision,
+		/datum/action/cooldown/spell/mending,
 	)

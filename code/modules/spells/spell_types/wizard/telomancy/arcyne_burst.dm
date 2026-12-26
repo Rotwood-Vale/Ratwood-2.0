@@ -35,7 +35,7 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
 	var/blast_radius = 1
-	var/blast_delay = 2 SECONDS
+	var/blast_delay = 1 SECONDS
 	var/blast_damage = 75
 	var/push_dist = 3
 
@@ -66,6 +66,7 @@
 	if(!epicenter)
 		return
 	playsound(epicenter, 'sound/magic/repulse.ogg', 90, TRUE, 4)
+	var/list/struck = list()
 	for(var/turf/T in range(radius, epicenter))
 		if(!(T in get_hear(radius, epicenter)))
 			continue
@@ -73,6 +74,9 @@
 		for(var/obj/structure/S in T)
 			S.take_damage_from(caster, damage, BRUTE, "blunt", FALSE, cause = "with [spell_name]")
 		for(var/mob/living/L in T.contents)
+			if(L == caster || (L in struck))
+				continue
+			struck += L
 			if(L.anti_magic_check())
 				L.visible_message(span_warning("The arcyne force dissipates around [L]!"))
 				playsound(T, 'sound/magic/magic_nulled.ogg', 100)
@@ -90,5 +94,5 @@
 				L.adjustBruteLoss(damage)
 				SEND_SIGNAL(L, COMSIG_ATOM_WAS_ATTACKED, caster, damage)
 			var/push_dir = get_dir(epicenter, L) || pick(GLOB.cardinals)
-			L.safe_throw_at(get_ranged_target_turf(L, push_dir, push_dist), push_dist, 1, caster, force = MOVE_FORCE_STRONG)
+			L.safe_throw_at(get_ranged_target_turf(L, push_dir, push_dist), push_dist, 4, caster, force = MOVE_FORCE_STRONG)
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), GLOW_COLOR_ARCANE, SPELL_IMPACT_MEDIUM)

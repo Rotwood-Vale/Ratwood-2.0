@@ -3,8 +3,8 @@
 /datum/action/cooldown/spell/projectile/arcyne_barrage
 	button_icon = 'icons/mob/actions/mage_telomancy.dmi'
 	name = "Arcyne Barrage"
-	desc = "The Ultimate Reason of a Telomancer - barrage a direction with pulses of piercing, ricocheting arcyne bolts for ten seconds. The bolts can pierce up to five targets. \
-	You can walk while channeling but you are greatly slowed down and cannot change your direction. \
+	desc = "The Ultimate Reason of a Telomancer - barrage the direction you face with pulses of piercing, ricocheting arcyne bolts for ten seconds. The bolts can pierce up to five targets. \
+	You can walk and turn while channeling, and the barrage follows your facing, but you are slowed down. \
 	Being stunned, knocked down, or grabbed will break the channeling."
 	button_icon_state = "arcyne_barrage"
 	sound = 'sound/magic/vlightning.ogg'
@@ -29,7 +29,7 @@
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
 	charge_sound = 'sound/magic/charging.ogg'
-	cooldown_time = 90 SECONDS
+	cooldown_time = 60 SECONDS
 
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 4
@@ -38,10 +38,10 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN
 
 	var/channel_duration = 10 SECONDS
-	var/pulse_interval = 2 SECONDS
+	var/pulse_interval = 1 SECONDS
 	var/bolts_per_pulse = 5
 	var/pulse_spread = 120
-	var/channel_slowdown = 3
+	var/channel_slowdown = 1
 
 /datum/action/cooldown/spell/projectile/arcyne_barrage/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
@@ -63,9 +63,7 @@
 
 	H.say(barrage_invocation, forced = "spell", language = /datum/language/common)
 
-	var/locked_angle = dir2angle(H.dir)
 	var/end_time = world.time + channel_duration
-	var/pulse_index = 0
 
 	H.visible_message(span_danger("<b>[H] unleashes a storm of arcyne bolts!</b>"))
 	playsound(get_turf(H), 'sound/magic/vlightning.ogg', 100, TRUE)
@@ -76,8 +74,7 @@
 			end_channel(H, TRUE)
 			return TRUE
 
-		pulse_index++
-		fire_pulse(H, locked_angle, pulse_index)
+		fire_pulse(H)
 
 		new /obj/effect/temp_visual/spell_impact(get_turf(H), spell_color, spell_impact_intensity)
 		sleep(pulse_interval)
@@ -106,8 +103,8 @@
 		return FALSE
 	return TRUE
 
-/datum/action/cooldown/spell/projectile/arcyne_barrage/proc/fire_pulse(mob/living/carbon/human/H, locked_angle, pulse_index)
-	var/arc_start = locked_angle - (pulse_spread / 2)
+/datum/action/cooldown/spell/projectile/arcyne_barrage/proc/fire_pulse(mob/living/carbon/human/H)
+	var/arc_start = dir2angle(H.dir) - (pulse_spread / 2)
 	var/step_size = bolts_per_pulse > 1 ? (pulse_spread / (bolts_per_pulse - 1)) : 0
 	for(var/i in 1 to bolts_per_pulse)
 		fire_barrage_bolt(H, arc_start + (step_size * (i - 1)))
@@ -147,7 +144,12 @@
 	var/hits = 0
 	var/max_hits = 5
 
-/obj/projectile/magic/arcyne_barrage_bolt/on_hit(target)
+/obj/projectile/magic/arcyne_barrage_bolt/can_hit_target(atom/target, list/passthrough, direct_target = FALSE, ignore_loc = FALSE)
+	if(target == firer)
+		return FALSE
+	return ..()
+
+/obj/projectile/magic/arcyne_barrage_bolt/on_hit(atom/target, blocked = FALSE)
 	hitsound = pick('sound/combat/hits/blunt/shovel_hit.ogg', 'sound/combat/hits/blunt/shovel_hit2.ogg', 'sound/combat/hits/blunt/shovel_hit3.ogg')
 	if(ismob(target))
 		var/mob/living/M = target
@@ -160,9 +162,8 @@
 	if(!ismob(target))
 		return
 	hits++
-	if(hits >= max_hits)
-		qdel(src)
-		return . || BULLET_ACT_HIT
-	return BULLET_ACT_FORCE_PIERCE
+	if(hits < max_hits && blocked < 100)
+		temporary_unstoppable_movement = TRUE
+		ENABLE_BITFIELD(movement_type, UNSTOPPABLE)
 
 #undef ARCYNE_BARRAGE_SLOWDOWN_ID

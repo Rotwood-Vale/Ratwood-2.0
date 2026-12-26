@@ -115,7 +115,7 @@
 		STATKEY_LCK = 2,
 	)
 	pure_heart = TRUE
-	subclass_mage_aspects = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4)
+	subclass_mage_aspects = list("mastery" = FALSE, , "novice" = 1, "minor" = 1, "utilities" = 4)
 	subclass_skills = list(
 		/datum/skill/combat/staves = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/reading = SKILL_LEVEL_MASTER,

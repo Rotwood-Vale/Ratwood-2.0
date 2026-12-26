@@ -31,17 +31,28 @@
 	var/list/allowed_majors
 	/// If set, only these minor aspect paths may be attuned. Null/empty = all minors allowed.
 	var/list/allowed_minors
+	var/max_full_majors
+	var/max_novice = 0
 
 /datum/aspect_picker/New(mob/living/new_owner, setup = TRUE, list/aspect_config)
 	owner = new_owner
 	initial_setup = setup
 	if(length(aspect_config))
 		mastery = aspect_config["mastery"]
-		override_max_majors = aspect_config["major"]
+		max_full_majors = aspect_config["major"] || 0
+		max_novice = aspect_config["novice"] || 0
+		override_max_majors = max_full_majors + max_novice
 		override_max_minors = aspect_config["minor"]
 		max_utilities = aspect_config["utilities"] || 0
 		if(islist(aspect_config["variants"]))
-			variant_overrides = aspect_config["variants"]
+			var/list/config_variants = aspect_config["variants"]
+			variant_overrides = config_variants.Copy()
+		if(aspect_config["true_mastery"])
+			for(var/path in GLOB.magic_aspect_singletons)
+				var/datum/magic_aspect/candidate = GLOB.magic_aspect_singletons[path]
+				if(!(VARIANT_TRUE_MASTERY in candidate.variants) || (path in variant_overrides))
+					continue
+				LAZYSET(variant_overrides, path, VARIANT_TRUE_MASTERY)
 		if(islist(aspect_config["post_aspect_spells"]))
 			post_aspect_spells = aspect_config["post_aspect_spells"]
 		if(length(aspect_config["allowed_majors"]))
@@ -78,7 +89,12 @@
 
 /datum/aspect_picker/ui_static_data(mob/user)
 	var/list/data = list()
-	data["major_aspects"] = build_aspect_list(filter_allowed(GLOB.magic_aspects_major, allowed_majors, owner?.mind?.major_aspects))
+	var/list/major_pool = list()
+	if(isnull(max_full_majors) || max_full_majors > 0)
+		major_pool += GLOB.magic_aspects_major
+	if(max_novice > 0)
+		major_pool += GLOB.magic_aspects_novice
+	data["major_aspects"] = build_aspect_list(filter_allowed(major_pool, allowed_majors, owner?.mind?.major_aspects))
 	data["minor_aspects"] = build_aspect_list(filter_allowed(GLOB.magic_aspects_minor, allowed_minors, owner?.mind?.minor_aspects))
 	data["utility_spells"] = build_utility_list()
 	return data
@@ -284,11 +300,12 @@
 			variant_entry["swaps"] = list()
 			var/list/swaps = A.variants[variant_name]
 			for(var/base_path in swaps)
-				var/upgrade_path = swaps[base_path]
-				var/list/swap_entry = list()
-				swap_entry["from"] = (base_path == VARIANT_ADDITIVE) ? null : "[base_path]"
-				swap_entry["to"] = build_spell_entry(upgrade_path)
-				variant_entry["swaps"] += list(swap_entry)
+				var/upgrade_value = swaps[base_path]
+				for(var/upgrade_path in islist(upgrade_value) ? upgrade_value : list(upgrade_value))
+					var/list/swap_entry = list()
+					swap_entry["from"] = (base_path == VARIANT_ADDITIVE) ? null : "[base_path]"
+					swap_entry["to"] = build_spell_entry(upgrade_path)
+					variant_entry["swaps"] += list(swap_entry)
 			entry["variants"] += list(variant_entry)
 
 		result += list(entry)
@@ -365,6 +382,9 @@
 						to_chat(owner, span_warning("I cannot select another major aspect."))
 						return
 					if(path in staged_majors)
+						return
+					if(temp.novice ? !max_novice : (!isnull(max_full_majors) && !max_full_majors))
+						to_chat(owner, span_warning("I cannot select another aspect of that kind."))
 						return
 					staged_majors += path
 				if(ASPECT_MINOR)

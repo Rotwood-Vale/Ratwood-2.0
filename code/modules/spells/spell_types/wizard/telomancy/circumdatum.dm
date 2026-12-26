@@ -1,7 +1,7 @@
 /datum/action/cooldown/spell/circumdatum
 	button_icon = 'icons/mob/actions/mage_telomancy.dmi'
 	name = "Circumdatum"
-	desc = "Surrounds an ally with warding orbs instantly. Each reduce an incoming blow's integrity damage by 25% before disintegrating."
+	desc = "Surrounds an ally or yourself with warding orbs instantly. Each reduce an incoming blow's integrity damage by 25% before disintegrating."
 	button_icon_state = "circumdatum"
 	sound = 'sound/magic/vlightning.ogg'
 	spell_color = GLOW_COLOR_ARCANE
@@ -9,7 +9,7 @@
 	attunement_school = ASPECT_NAME_TELOMANCY
 
 	click_to_activate = TRUE
-	self_cast_possible = FALSE
+	self_cast_possible = TRUE
 	cast_range = 7
 
 	primary_resource_type = SPELL_COST_STAMINA
@@ -32,7 +32,7 @@
 /datum/action/cooldown/spell/circumdatum/cast(atom/cast_on)
 	. = ..()
 	if(!ishuman(cast_on))
-		to_chat(owner, span_warning("I can only ward another person!"))
+		to_chat(owner, span_warning("I can only ward a person!"))
 		return FALSE
 	var/mob/living/carbon/human/target = cast_on
 	target.apply_status_effect(/datum/status_effect/buff/circumdatum, orb_count)
