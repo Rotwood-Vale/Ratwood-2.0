@@ -15,8 +15,8 @@
 	tutorial = "You've never felt the gnawing of the winter, never known the bite of hunger and certainly have never known a honest day's work. You are as free as any bird in the sky, and you may revel in your debauchery for as long as your parents remain upon the throne: But someday you'll have to grow up, and that will be the day your carelessness will cost you more than a few mammons."
 
 	display_order = JDO_PRINCE
-	give_bank_account = 30
-	noble_income = 20
+	give_bank_account = 300
+	noble_income = 55
 	min_pq = 1
 	max_pq = null
 	round_contrib_points = 3

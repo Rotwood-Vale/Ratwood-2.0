@@ -14,8 +14,8 @@
 	outfit = /datum/outfit/job/roguetown/councillor
 	advclass_cat_rolls = list(CTAG_COUNCILLOR = 2)
 
-	give_bank_account = 40
-	noble_income = 20
+	give_bank_account = 100
+	noble_income = 55
 	min_pq = 1 //Probably a bad idea to have a complete newbie advising the monarch
 	max_pq = null
 	round_contrib_points = 2
