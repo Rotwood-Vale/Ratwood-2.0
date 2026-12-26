@@ -319,6 +319,21 @@
 	. = ..()
 	icon_state = "t[rand(1,4)]stump"
 
+/obj/structure/flora/roguetree/stump/reinvigorate_tree(mob/user)
+	if(type != /obj/structure/flora/roguetree/stump && !istype(src, /obj/structure/flora/roguetree/stump/burnt) && !istype(src, /obj/structure/flora/roguetree/stump/pine))
+		return FALSE
+	var/obj/structure/tree_sapling/sapling
+	if(istype(src, /obj/structure/flora/roguetree/stump/pine))
+		sapling = new /obj/structure/tree_sapling/pine(get_turf(src))
+	else
+		sapling = new /obj/structure/tree_sapling(get_turf(src))
+	sapling.advance_stage()
+	sapling.advance_stage()
+	qdel(src)
+	if(isliving(user) && user.mind)
+		user.mind.add_sleep_experience(/datum/skill/magic/druidic, 20)
+	return TRUE
+
 /obj/structure/flora/roguetree/stump/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/rogueweapon/shovel))
 		var/skill_level = user.get_skill_level(/datum/skill/labor/lumberjacking)
