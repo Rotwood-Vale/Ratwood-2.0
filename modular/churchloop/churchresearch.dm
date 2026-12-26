@@ -1,8 +1,3 @@
-#ifdef MIRACLE_RADIAL_DMI
-#undef MIRACLE_RADIAL_DMI
-#endif
-#define MIRACLE_RADIAL_DMI 'icons/mob/actions/roguespells.dmi'
-
 #ifndef QUEST_COOLDOWN_DS
 #define QUEST_COOLDOWN_DS (10*60*20)
 #endif
@@ -530,6 +525,14 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	var/current_rel_tab = "ten"
 	var/current_learn_tab = "none"
 	var/current_pestra_tier = "t1"
+	var/current_menu_tab = "research"
+
+/obj/effect/proc_holder/spell/self/learnmiracle/proc/_clergy_menu_tabs()
+	var/list/tabs = list()
+	tabs += (current_menu_tab == "research") ? "<b>Research</b>" : "<a href='?src=[REF(src)];menutab=research'>Research</a>"
+	tabs += (current_menu_tab == "learn") ? "<b>Learn Miracles</b>" : "<a href='?src=[REF(src)];menutab=learn'>Learn Miracles</a>"
+	tabs += (current_menu_tab == "quests") ? "<b>Quests</b>" : "<a href='?src=[REF(src)];menutab=quests'>Quests</a>"
+	return "<center>[jointext(tabs, " | ")]</center><hr>"
 
 /// friendship proc
 
@@ -659,6 +662,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	if(!H)
 		return
 
+	current_menu_tab = "learn"
 	_ensure_relations(H)
 	build_divine_patrons_index()
 	build_inhumen_patrons_index()
@@ -723,7 +727,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	else
 		nav += "<span style='color:#7f8c8d'>Secrets of Noc</span>"
 
-	var/html = "<center><h3>Learn Miracles</h3></center><hr>"
+	var/html = "[_clergy_menu_tabs()]<center><h3>Learn Miracles</h3></center><hr>"
 	html += "Favor: <b>[H.church_favor]</b> | MP: <b>[H.miracle_points]</b><hr>"
 	html += jointext(nav, " | ")
 
@@ -817,7 +821,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 
 			html += "</table>"
 
-	var/datum/browser/B = new(H, "MIRACLE_LEARN", "Learn Miracles", 760, 680)
+	var/datum/browser/B = new(H, "MIRACLE_MENU", "Clergy", 820, 900)
 	B.set_content(html)
 	B.open()
 
@@ -827,12 +831,13 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	if(!H)
 		return
 
+	current_menu_tab = "research"
 	_ensure_relations(H)
 	_update_reroll_charges(H)
 	build_divine_patrons_index()
 	build_inhumen_patrons_index()
 
-	var/html = "<center><h3>Research</h3></center><hr>"
+	var/html = "[_clergy_menu_tabs()]<center><h3>Research</h3></center><hr>"
 	html += "<b>Favor:</b> [H.church_favor]<br>"
 	html += "<b>Miracle Points:</b> [H.miracle_points]<br>"
 	html += "<b>Research Points:</b> [H.personal_research_points]<br><br>"
@@ -1050,7 +1055,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 		else
 			html += "<i>No patrons found.</i>"
 
-	var/datum/browser/B = new(H, "MIRACLE_RESEARCH", "Research", 820, 900)
+	var/datum/browser/B = new(H, "MIRACLE_MENU", "Clergy", 820, 900)
 	B.set_content(html)
 	B.open()
 
@@ -1060,6 +1065,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	if(!H)
 		return
 
+	current_menu_tab = "quests"
 	var/init_needed = TRUE
 	if(islist(H.quest_ui_entries) && H.quest_ui_entries.len >= 1)
 		init_needed = FALSE
@@ -1078,7 +1084,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	var/secs = left_s % 60
 	var/secs_str = (secs < 10) ? "0[secs]" : "[secs]"
 
-	var/html = "<center><h3 style='color:#3498db;margin:6px 0;'>Parish Assignments</h3>"
+	var/html = "[_clergy_menu_tabs()]<center><h3 style='color:#3498db;margin:6px 0;'>Parish Assignments</h3>"
 	if(charges >= 1)
 		html += "<div style='margin-top:6px;'><a href='?src=[REF(src)];q_reroll=1' style='background:#8e44ad;color:#fff;padding:3px 8px;border-radius:6px;text-decoration:none;'><b>Reroll (charges: [charges])</b></a></div>"
 	else
@@ -1158,9 +1164,9 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 		if(i < quest_count)
 			html += "<hr style='border-color:#2c3e50;'>"
 
-	var/datum/browser/B2 = new(H, "MIRACLE_QUESTS", "Quests", 760, 780)
-	B2.set_content(html)
-	B2.open()
+	var/datum/browser/B = new(H, "MIRACLE_MENU", "Clergy", 820, 900)
+	B.set_content(html)
+	B.open()
 
 /// topic
 
@@ -1171,6 +1177,16 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 
 	var/mob/living/carbon/human/H = usr
 	_ensure_relations(H)
+
+	if(href_list["menutab"])
+		var/menu_tab = lowertext(href_list["menutab"])
+		if(menu_tab == "research")
+			open_research_ui(H)
+		else if(menu_tab == "learn")
+			do_learn_miracle(H)
+		else if(menu_tab == "quests")
+			open_quests_ui(H)
+		return
 
 	if(href_list["researchtab"])
 		var/tbr = lowertext(href_list["researchtab"])
@@ -1632,18 +1648,7 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 	if(!user)
 		return
 
-	var/list/rad = list()
-	rad["Learn"] = icon(icon = MIRACLE_RADIAL_DMI, icon_state = "recruit_acolyte")
-	rad["Research"] = icon(icon = MIRACLE_RADIAL_DMI, icon_state = "book1")
-	rad["Quests"] = icon(icon = MIRACLE_RADIAL_DMI, icon_state = "astrata")
-
-	var/choice = show_radial_menu(user, user, rad, require_near = FALSE)
-	if(choice == "Learn")
-		do_learn_miracle(user)
-	else if(choice == "Research")
-		open_research_ui(user)
-	else if(choice == "Quests")
-		open_quests_ui(user)
+	open_research_ui(user)
 	return
 
 /// slop spells start here
