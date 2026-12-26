@@ -42,7 +42,14 @@
 				// landed half a second after the shock rather than on top of it.
 				addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, say), "Blueblood for the Freefolk!"), 5)
 				playsound(src, 'sound/vo/mobs/ghost/laugh (5).ogg', 100, TRUE)
-				return
+			else
+		if(HAS_TRAIT(H, TRAIT_ENGINEER))
+			to_chat(H, span_warning("It looks like I can repair this nervelock."))
+			if(do_after(user, 200))
+			user.visible_message(span_warning("[user] <font color='orange'>repairs the nervelock!</font>"))
+			drilled = FALSE
+			icon_state = "atm"
+		return
 		// A fully-drilled nervelock can no longer serve customers.
 		to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
 		return
