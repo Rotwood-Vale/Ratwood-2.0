@@ -1637,16 +1637,16 @@
 		return FALSE
 	if(!from)
 		from = get_turf(src)
-	var/turf/to = get_turf(L)
-	if(!from || !to || !retainer_contains(from))
+	var/turf/target_turf = get_turf(L)
+	if(!from || !target_turf || !retainer_contains(from))
 		return FALSE
-	var/cross_level = to.z != from.z
-	var/dx = abs(to.x - from.x)
-	var/dy = abs(to.y - from.y)
+	var/cross_level = target_turf.z != from.z
+	var/dx = abs(target_turf.x - from.x)
+	var/dy = abs(target_turf.y - from.y)
 	if(max(dx, dy) > retainer_ranged_range || (dx == 0 && dy == 0))
 		return FALSE
 	if(cross_level)
-		if(to.z != from.z + 1 || !retainer_property_id || !retainer_contains(locate(to.x, to.y, from.z)))
+		if(target_turf.z != from.z + 1 || !retainer_property_id || !retainer_contains(locate(target_turf.x, target_turf.y, from.z)))
 			return FALSE
 		var/turf/above = GET_TURF_ABOVE(from)
 		if(!above || !istransparentturf(above) || !retainer_shot_turf_clear(above, L) || !(L in view(retainer_ranged_range, above)))
@@ -1654,13 +1654,13 @@
 	else if(!(L in view(retainer_ranged_range, from)))
 		return FALSE
 	// Check both layers for an upward shot. The projectile's diagonal z-change
-	// may occur mid-flight; don't allow it to use the transition to bypass a wall.
+	// may occur mid-flight; don't allow it to use the transition target_turf bypass a wall.
 	var/line_x = from.x
 	var/line_y = from.y
-	var/sx = to.x > from.x ? 1 : -1
-	var/sy = to.y > from.y ? 1 : -1
+	var/sx = target_turf.x > from.x ? 1 : -1
+	var/sy = target_turf.y > from.y ? 1 : -1
 	var/error = dx - dy
-	while(line_x != to.x || line_y != to.y)
+	while(line_x != target_turf.x || line_y != target_turf.y)
 		var/twice_error = 2 * error
 		if(twice_error > -dy)
 			error -= dy
@@ -1668,12 +1668,12 @@
 		if(twice_error < dx)
 			error += dx
 			line_y += sy
-		var/is_end = line_x == to.x && line_y == to.y
+		var/is_end = line_x == target_turf.x && line_y == target_turf.y
 		if(!cross_level || !is_end)
 			if(!retainer_shot_turf_clear(locate(line_x, line_y, from.z), L))
 				return FALSE
 		if(cross_level)
-			var/turf/upper = locate(line_x, line_y, to.z)
+			var/turf/upper = locate(line_x, line_y, target_turf.z)
 			if(!retainer_shot_turf_clear(upper, L) || (!is_end && !istransparentturf(upper)))
 				return FALSE
 	return TRUE
