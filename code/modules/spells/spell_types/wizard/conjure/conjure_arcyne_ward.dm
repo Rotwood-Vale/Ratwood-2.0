@@ -332,6 +332,7 @@
 	armor_class = ARMOR_CLASS_LIGHT
 	armor = ARMOR_LEATHER
 	max_integrity = BASE_ARCYNE_INTEGRITY
+	resistance_flags = FIRE_PROOF // A spell rather than skin, so acid can still eat through it
 
 	blocksound = SOFTHIT
 

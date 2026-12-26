@@ -146,13 +146,13 @@
 
 /obj/item/clothing/ring/active/nomag/activate(mob/user)
 	. = ..()
-	AddComponent(/datum/component/anti_magic, TRUE, FALSE, FALSE, ITEM_SLOT_RING, ITEM_SLOT_HANDS, INFINITY, FALSE)
+	var/datum/component/anti_magic/null_ward = AddComponent(/datum/component/anti_magic, TRUE, FALSE, FALSE, ITEM_SLOT_RING|ITEM_SLOT_HANDS, INFINITY, FALSE)
+	// The ring is already on the user, so the equip signal the component waits for has long since fired.
+	null_ward.on_equip(src, user, user.is_holding(src) ? SLOT_HANDS : SLOT_RING)
 
 /obj/item/clothing/ring/active/nomag/demagicify()
 	. = ..()
-	var/datum/component/magcom = GetComponent(/datum/component/anti_magic)
-	if(magcom)
-		magcom.ClearFromParent()
+	qdel(GetComponent(/datum/component/anti_magic)) // Must be deleted, or it keeps protecting the wearer
 
 //gold rings
 /obj/item/clothing/ring/emerald

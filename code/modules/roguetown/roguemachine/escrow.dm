@@ -541,6 +541,8 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 	ui_interact(user)
 
 /obj/structure/roguemachine/escrow/ui_interact(mob/user, datum/tgui/ui)
+	if(!isliving(user)) // Ghost clicks land here too, and would play the beep for everyone nearby
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)

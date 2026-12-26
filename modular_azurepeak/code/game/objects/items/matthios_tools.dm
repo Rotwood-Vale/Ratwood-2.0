@@ -319,7 +319,11 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(tgui_alert(target, "[user] offers you a draught of restorative sleep. Will you accept?", "Vial of Goodnite", list("Accept", "Refuse")) != "Accept")
 		to_chat(user, span_warning("[target] refuses the draught."))
 		return TRUE
-	if(QDELETED(target))
+	if(QDELETED(src) || QDELETED(target) || QDELETED(user))
+		return TRUE
+	// The prompt can sit open indefinitely, so make sure the draught can still be given.
+	if(user.incapacitated() || !user.is_holding(src) || !user.Adjacent(target))
+		to_chat(user, span_warning("I can no longer reach [target] with the draught."))
 		return TRUE
 	to_chat(target, span_notice("A heavy calm overtakes your body."))
 	target.SetSleeping(120)

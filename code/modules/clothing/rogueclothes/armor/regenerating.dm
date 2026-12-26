@@ -168,7 +168,7 @@
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 
-	resistance_flags = FIRE_PROOF
+	resistance_flags = FIRE_PROOF | ACID_PROOF
 	body_parts_covered = COVERAGE_FULL
 	body_parts_inherent = COVERAGE_FULL
 	flags_inv = null //Exposes the chest and-or breasts.
@@ -184,6 +184,9 @@
 	repairmsg_continue = "My skin mends some of its abuse.."
 	repairmsg_stop = "My skin stops mending from the onslaught!"
 	repairmsg_end = "My skin has become taut with newfound vigor!"
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/is_skin_armor()
+	return TRUE
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/Initialize(mapload)
 	. = ..()

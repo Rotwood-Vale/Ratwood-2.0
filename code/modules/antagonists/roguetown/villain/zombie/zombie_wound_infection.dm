@@ -18,7 +18,8 @@
 
 	var/mob/living/carbon/human/wound_owner = owner
 
-	wound_owner.attempt_zombie_infection(source = source, infection_type = "wound", wake_delay = ZOMBIE_INFECTION_TIME) //Infect the unit
+	if(!wound_owner.attempt_zombie_infection(source = source, infection_type = "wound", wake_delay = ZOMBIE_INFECTION_TIME)) //Infect the unit
+		return
 
 	severity = WOUND_SEVERITY_BIOHAZARD //Show the wound
 	if (bodypart_owner)
