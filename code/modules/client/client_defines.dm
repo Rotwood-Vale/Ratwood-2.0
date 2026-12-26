@@ -172,6 +172,8 @@
 	var/statbrowser_stats_shown = FALSE
 	var/statbrowser_admin_tabs_shown = FALSE
 	var/statbrowser_split_tabs = FALSE
+	/// Unhandled ticket count last sent to the stat panel, null if it needs resending
+	var/statbrowser_unhandled_tickets
 
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0

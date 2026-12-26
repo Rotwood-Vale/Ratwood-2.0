@@ -57,6 +57,7 @@ function load_emote_state() {
 var changelogUnread = false;
 var verbsReceived = false;
 var tickets = [];
+var unhandledTickets = 0;
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
 var turfcontents = [];
@@ -92,6 +93,11 @@ function run_after_focus(callback) {
   setTimeout(callback, 0);
 }
 
+function update_ticket_badge(button) {
+  if (unhandledTickets) button.dataset.count = unhandledTickets;
+  else delete button.dataset.count;
+}
+
 function createStatusTab(name) {
   if (name.indexOf('.') != -1) {
     var splitName = name.split('.');
@@ -114,6 +120,7 @@ function createStatusTab(name) {
   button.textContent = name;
   button.className = 'button';
   if (name == 'OOC' && changelogUnread) button.classList.add('unread');
+  if (name == 'Tickets') update_ticket_badge(button);
   //ORDERING ALPHABETICALLY
   button.style.order =
     { 'Round Info': 1, Stats: 2, MC: 3 }[name] || name.charCodeAt(0);
@@ -1388,6 +1395,12 @@ Byond.subscribeTo('update_tickets', (T) => {
   if (current_tab == 'Tickets') {
     draw_tickets();
   }
+});
+
+Byond.subscribeTo('update_unhandled_tickets', (count) => {
+  unhandledTickets = count;
+  var button = document.getElementById('Tickets');
+  if (button) update_ticket_badge(button);
 });
 
 Byond.subscribeTo('remove_listedturf', remove_listedturf);
