@@ -35,6 +35,7 @@
 /datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/heir)
 	..()
 	add_verb(heir, /mob/living/carbon/human/proc/declarechampion)
+	add_verb(heir, /mob/living/carbon/human/proc/rallychampion)
 	heir.mind?.special_items["Gem-encrusted Crown"] = /obj/item/clothing/head/roguetown/nyle/consortcrown
 
 /datum/advclass/heir/daring
@@ -222,7 +223,7 @@
 		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/royal/prince
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
-	if(should_wear_femme_clothes(H))
+	if(should_wear_femme_clothes(heir))
 		belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 		head = /obj/item/clothing/head/roguetown/hennin
 		armor = /obj/item/clothing/suit/roguetown/armor/silkcoat
@@ -354,10 +355,9 @@
 	..()
 	head = /obj/item/clothing/head/roguetown/circlet
 	neck = /obj/item/storage/keyring/heir
-	wrists = /obj/item/lockpickring/mundane
 	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
-	beltl = /obj/item/quiver/sling/iron
-	beltr = /obj/item/gun/ballistic/revolver/grenadelauncher/sling
+	beltl = /obj/item/storage/belt/rogue/pouch/coins/rich
+	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel
 	backr = /obj/item/storage/backpack/rogue/satchel
 	pants = /obj/item/clothing/under/roguetown/tights
 	if(should_wear_masc_clothes(heir))
