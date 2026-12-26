@@ -1,5 +1,6 @@
 /datum/patron/divine/ravox
 	name = "Ravox"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/kris/ravox
 	domain = "Justice, Battle, Glory, Righteous Fury"
 	desc = "The Glorious Justice plays as foil to Astrata's Order, preventing the world from being ruled by the Sun's Tyranny. He is an impartial God who exists solely to enforce Divine Justice. His followers are often misguided in their pursuit of such."
 	worshippers = "Warriors, Mercenaries, Knights, Seekers of Justice"

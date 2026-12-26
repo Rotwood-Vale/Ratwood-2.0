@@ -1,5 +1,6 @@
 /datum/patron/inhumen/matthios
 	name = "Matthios"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/matthios
 	domain = "Greed, Theft, Dragons, True Freedom"
 	desc = "The Manyfaced Matthios has no true form. Some see Him as a merry highwayman, some as a god of beggars, and others the father of all dragons. One thing is certain: His followers despise Astrata's nobility."
 	worshippers = "Highwaymen, Downtrodden Peasants, Merchants, Slaves, Kobolds"

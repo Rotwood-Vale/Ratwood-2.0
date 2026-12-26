@@ -1382,30 +1382,6 @@
 
 /// TEMPLAR KNIVES
 
-/proc/get_templar_patron_dagger(mob/living/carbon/human/H)
-	switch(H.patron?.type)
-		if(/datum/patron/divine/astrata)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/astrata
-		if(/datum/patron/divine/noc)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/noc_twilight
-		if(/datum/patron/divine/necra)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/necra_osteotome
-		if(/datum/patron/divine/ravox)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/kris/ravox
-		if(/datum/patron/divine/malum)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/kris/malum
-		if(/datum/patron/divine/dendor)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/dendor
-		if(/datum/patron/divine/abyssor)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/abyssor
-		if(/datum/patron/divine/eora)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/eora_misericorde
-		if(/datum/patron/divine/pestra)
-			return /obj/item/rogueweapon/huntingknife/combat/messer/lesserpestrasickle
-		if(/datum/patron/divine/xylix)
-			return /obj/item/rogueweapon/huntingknife/idagger/steel/devilsknife
-	return null
-
 /obj/item/rogueweapon/huntingknife/idagger/steel/astrata
 	name = "dawnbringer"
 	desc = "A blade forged in the name of the Sun Tyrant. Radiant, sharp, and imbued with a glimmering sheen. \

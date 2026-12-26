@@ -1,5 +1,6 @@
 /datum/patron/divine/pestra
 	name = "Pestra"
+	holy_knife = /obj/item/rogueweapon/huntingknife/combat/messer/lesserpestrasickle
 	domain = "Medicine, Pestilence, Decay"
 	desc = "The Panacea is the only of the Ten to be born to a wildkin, She taught us the arts of medicine and surgery. Her followers are obsessed with rot and decay to a concerning degree to the other Tennites."
 	worshippers = "The Sick, Chirurgeons, Apothecaries"

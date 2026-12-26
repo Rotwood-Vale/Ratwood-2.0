@@ -161,10 +161,8 @@
 	beltl = /obj/item/rogueweapon/scabbard/sword
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor
 
-	// Patron dagger in satchel
-	var/patron_dagger = get_templar_patron_dagger(H)
-	if(patron_dagger)
-		backpack_contents += patron_dagger
+	if(H.patron?.holy_knife)
+		backpack_contents += H.patron.holy_knife
 	
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
