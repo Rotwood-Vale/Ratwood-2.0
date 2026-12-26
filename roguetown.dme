@@ -1847,6 +1847,7 @@
 #include "code\modules\client\preferences\admin.dm"
 #include "code\modules\client\preferences\audio.dm"
 #include "code\modules\client\preferences\character.dm"
+#include "code\modules\client\preferences\chat.dm"
 #include "code\modules\client\preferences\content.dm"
 #include "code\modules\client\preferences\gallery.dm"
 #include "code\modules\client\preferences\gameplay.dm"

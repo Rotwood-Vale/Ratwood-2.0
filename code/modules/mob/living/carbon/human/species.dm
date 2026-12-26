@@ -1977,7 +1977,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			aim_text = prob(10) ? "<i>I can't tell...</i>" : null
 		user.resolve_combataware(H, "[bodyzone2readablezone(selzone)]...", aim_text)
 
-	if(H.client?.prefs.floating_text_toggles & HITZONE_TEXT)
+	if(H.client?.prefs.read_preference(/datum/preference/toggle/hitzone_text))
 		H.balloon_alert(H, "[bodyzone2readablezone(selzone)]...")
 
 	var/pen_info_check = get_pen_info(H, user, H.get_best_worn_armor(def_zone, int.item_d_type), def_zone, int.item_d_type, int.penfactor, I)

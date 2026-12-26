@@ -17,8 +17,7 @@
 	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
-	usr.client.prefs.current_tab = 1
-	usr.client.prefs.ShowChoices(usr)
+	usr.client.prefs.ShowChoices(usr, 4)
 #endif
 
 /client/verb/setup_character()
@@ -26,7 +25,6 @@
 	set category = "Preferences.Options"
 	set desc = ""
 	if(prefs)
-		usr.client.prefs.current_tab = 1
 		usr.client.prefs.ShowChoices(usr, 4)
 
 /client/verb/toggle_options_menu()
@@ -73,7 +71,7 @@
 		ui.open()
 
 /datum/toggle_options_menu/ui_static_data(mob/user)
-	var/static/list/toggle_categories = list("Character", "Graphics", "Visuals", "Character Gallery", "Gameplay", "Audio", "Content")
+	var/static/list/toggle_categories = list("Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Audio", "Content")
 	return list("categories" = owner?.prefs?.compile_preference_categories(toggle_categories))
 
 /datum/toggle_options_menu/ui_data(mob/user)
@@ -399,9 +397,7 @@
 	set category = "Preferences.Options"
 	set name = "Toggle Hitzone Text"
 	if(prefs)
-		prefs.floating_text_toggles ^= HITZONE_TEXT
-		prefs.save_preferences()
-	to_chat(src, "You will[prefs.floating_text_toggles & HITZONE_TEXT ? "" : " not"] see floating text for where you were hit.")
+		to_chat(src, "You will[prefs.flip_preference(/datum/preference/toggle/hitzone_text) ? "" : " not"] see floating text for where you were hit.")
 
 /client/verb/toggle_deadchat() // Whether the user can see DSAY or not.
 	set name = "Show/Hide Deadchat"
@@ -543,19 +539,13 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, togglemidis)()
 	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
-	usr.client.prefs.toggles ^= SOUND_MIDI
-	usr.client.prefs.save_preferences()
-	if(usr.client.prefs.toggles & SOUND_MIDI)
+	if(usr.client.prefs.flip_preference(/datum/preference/toggle/admin_sounds))
 		to_chat(usr, "You will now hear any sounds uploaded by admins.")
 	else
 		to_chat(usr, "You will no longer hear sounds uploaded by admins")
-		usr.stop_sound_channel(CHANNEL_ADMIN)
-		var/client/C = usr.client
-		if(C && C.chatOutput && !C.chatOutput.broken && C.chatOutput.loaded)
-			C.chatOutput.stopMusic()
-	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Hearing Midis", "[usr.client.prefs.toggles & SOUND_MIDI ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
+	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Hearing Midis", "[usr.client.prefs.read_preference(/datum/preference/toggle/admin_sounds) ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 /datum/verbs/menu/Settings/Sound/togglemidis/Get_checked(client/C)
-	return C.prefs.toggles & SOUND_MIDI
+	return C.prefs.read_preference(/datum/preference/toggle/admin_sounds)
 
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, Toggle_Soundscape)()
@@ -621,12 +611,10 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings, listen_ooc)()
 	set category = "Preferences.Audio"
 	set desc = ""
 	set hidden = 1
-	usr.client.prefs.chat_toggles ^= CHAT_OOC
-	usr.client.prefs.save_preferences()
-	to_chat(usr, "You will [(usr.client.prefs.chat_toggles & CHAT_OOC) ? "now" : "no longer"] see messages on the OOC channel.")
-	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Seeing OOC", "[usr.client.prefs.chat_toggles & CHAT_OOC ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
+	to_chat(usr, "You will [usr.client.prefs.flip_preference(/datum/preference/toggle/show_ooc) ? "now" : "no longer"] see messages on the OOC channel.")
+	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Seeing OOC", "[usr.client.prefs.read_preference(/datum/preference/toggle/show_ooc) ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 /datum/verbs/menu/Settings/listen_ooc/Get_checked(client/C)
-	return C.prefs.chat_toggles & CHAT_OOC
+	return C.prefs.read_preference(/datum/preference/toggle/show_ooc)
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings, listen_bank_card)()
 	set name = "Show/Hide Income Updates"
@@ -867,9 +855,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set category = "Preferences.Options"
 	set name = "Toggle Full Examine"
 	if(prefs)
-		prefs.full_examine = !prefs.full_examine
-		prefs.save_preferences()
-		if(prefs.full_examine)
+		if(prefs.flip_preference(/datum/preference/toggle/full_examine))
 			to_chat(src, "Examines will be fully shown.")
 		else
 			to_chat(src, "Examines will have some information behind dropdowns.")

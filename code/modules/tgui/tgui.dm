@@ -104,7 +104,7 @@
 		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
 		window.initialize(
 			strict_mode = TRUE,
-			fancy = TRUE, // user.client.prefs.read_preference(/datum/preference/toggle/tgui_fancy),
+			fancy = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
 			))
@@ -267,8 +267,8 @@
 		"window" = list(
 			"key" = window_key,
 			"size" = window_size,
-			"fancy" = user.client?.prefs?.tgui_fancy,
-			"locked" = user.client?.prefs?.tgui_lock,
+			"fancy" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
+			"locked" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_lock),
 			"theme" = user.client?.prefs?.tgui_theme,
 			"parchment_skin" = user.client?.prefs?.parchment_skin,
 			"scale" = TRUE,

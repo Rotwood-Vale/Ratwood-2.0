@@ -219,11 +219,9 @@ Hotkey-Mode: (hotkey-mode must be on)
 	set name = "ChangeFPS"
 	if(!prefs)
 		return
-	var/newfps = input(usr, "Enter new FPS", "New FPS", 100) as null|num
+	var/newfps = input(usr, "Enter new FPS", "New FPS", prefs.read_preference(/datum/preference/numeric/clientfps)) as null|num
 	if (!isnull(newfps))
-		prefs.clientfps = clamp(newfps, 1, 1000)
-		fps = prefs.clientfps
-		prefs.save_preferences()
+		prefs.write_preference(/datum/preference/numeric/clientfps, clamp(newfps, 1, 1000))
 
 /client/verb/set_picinchat()
 	set name = "Headshot in Chat"

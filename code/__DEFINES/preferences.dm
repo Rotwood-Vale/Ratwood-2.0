@@ -8,7 +8,7 @@
 /// A /datum/preference stored in the current character slot
 #define PREFERENCE_CHARACTER "character"
 /// Order of the categories in the preferences windows
-#define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Character Gallery", "Gameplay", "Content", "Admin")
+#define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Content", "Admin")
 
 
 //Preference toggles

@@ -67,7 +67,7 @@
 	if(!mob)
 		return
 
-	if(!(prefs.chat_toggles & CHAT_OOC))
+	if(!prefs.read_preference(/datum/preference/toggle/show_ooc))
 		to_chat(src, span_danger("You have OOC muted."))
 		return
 
@@ -131,7 +131,7 @@
 			if(get_dist(get_turf(M), get_turf(S)) > limit)
 				continue
 			var/client/C = M.client
-			if(!C || !(C.prefs.chat_toggles & CHAT_OOC))
+			if(!C || !C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 				continue
 
 			SEND_SOUND(C, sound('sound/misc/subtle_looc.ogg', volume = max(C.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
@@ -144,20 +144,20 @@
 			to_chat(src, span_boldwarning("The subtle LOOC target moved out of view, try again."))
 			return
 		var/client/target_client = target?.client
-		if(target_client && (target_client.prefs.chat_toggles & CHAT_OOC))
+		if(target_client && target_client.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			SEND_SOUND(target_client, sound('sound/misc/subtle_looc.ogg', volume = max(target_client.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
 			seen[target_client] = TRUE
 			var/target_msg = ((target_client in GLOB.admins) && target_client.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(target_client, target_msg, MESSAGE_TYPE_SLOOC)
 
-		if((prefs.chat_toggles & CHAT_OOC) && !(src in seen))
+		if(prefs.read_preference(/datum/preference/toggle/show_ooc) && !(src in seen))
 			SEND_SOUND(src, sound('sound/misc/subtle_looc.ogg', volume = max(prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
 			seen[src] = TRUE
 			var/self_msg = ((src in GLOB.admins) && prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(src, self_msg, MESSAGE_TYPE_SLOOC)
 
 	for(var/client/C in GLOB.admins)
-		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !(C.prefs.chat_toggles & CHAT_OOC))
+		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			continue
 
 		to_chat(C, msg_rem, MESSAGE_TYPE_SLOOC)
@@ -205,7 +205,7 @@
 	if(!mob)
 		return
 
-	if(!(prefs.chat_toggles & CHAT_OOC))
+	if(!prefs.read_preference(/datum/preference/toggle/show_ooc))
 		to_chat(src, span_danger("You have OOC muted."))
 		return
 
@@ -235,7 +235,7 @@
 
 	for(var/mob/M in hearers)
 		var/client/C = M.client
-		if(!C || !(C.prefs.chat_toggles & CHAT_OOC))
+		if(!C || !C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			continue
 		
 		seen[C] = TRUE
@@ -243,7 +243,7 @@
 		to_chat(C, outgoing_msg, MESSAGE_TYPE_LOOC)
 
 	for(var/client/C in GLOB.admins)
-		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !(C.prefs.chat_toggles & CHAT_OOC))
+		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			continue
 		
 		to_chat(C, msg_rem, MESSAGE_TYPE_LOOC)

@@ -257,22 +257,15 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	lastchangelog = S["lastchangelog"]
 	UI_style = S["UI_style"]
 	hotkeys = S["hotkeys"]
-	chat_on_map = S["chat_on_map"]
-	max_chat_length = S["max_chat_length"]
-	see_chat_non_mob = S["see_chat_non_mob"]
-	tgui_fancy = S["tgui_fancy"]
-	tgui_lock = S["tgui_lock"]
 	tgui_theme = S["tgui_theme"]
 	parchment_skin = S["parchment_skin"]
 	buttons_locked = S["buttons_locked"]
-	windowflashing = S["windowflash"]
 	triumphs = S["triumphs"]
 	migrate_legacy_preferences(S, savefile)
 	load_preference_entries(S, PREFERENCE_PLAYER)
 	load_gallery_preview_layout(S)
 	anonymize = S["anonymize"]
 	ghost_protection = S["ghost_protection"]
-	full_examine = S["full_examine"]
 	feint_hud = S["feint_hud"]
 	hide_tongue_noise_warnings = S["hide_tongue_noise_warnings"]
 	lastclass = S["lastclass"]
@@ -296,12 +289,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	ghost_hud = S["ghost_hud"]
 	inquisitive_ghost = S["inquisitive_ghost"]
 	uses_glasses_colour = S["uses_glasses_colour"]
-	clientfps = S["clientfps"]
 	load_emote_favourites(S)
 	parallax = S["parallax"]
-	ambientocclusion = S["ambientocclusion"]
-	auto_fit_viewport = S["auto_fit_viewport"]
-	widescreenpref = S["widescreenpref"]
 	menuoptions = S["menuoptions"]
 	enable_tips = S["enable_tips"]
 	tip_delay = S["tip_delay"]
@@ -325,24 +314,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	lastchangelog	= sanitize_text(lastchangelog, initial(lastchangelog))
 	UI_style		= sanitize_inlist(UI_style, GLOB.available_ui_styles, GLOB.available_ui_styles[1])
 	hotkeys			= sanitize_integer(hotkeys, 0, 1, initial(hotkeys))
-	chat_on_map		= sanitize_integer(chat_on_map, 0, 1, initial(chat_on_map))
-	max_chat_length = sanitize_integer(max_chat_length, 1, CHAT_MESSAGE_MAX_LENGTH, initial(max_chat_length))
-	see_chat_non_mob	= sanitize_integer(see_chat_non_mob, 0, 1, initial(see_chat_non_mob))
-	tgui_fancy		= sanitize_integer(tgui_fancy, 0, 1, initial(tgui_fancy))
-	tgui_lock		= sanitize_integer(tgui_lock, 0, 1, initial(tgui_lock))
 	tgui_theme		= sanitize_text(tgui_theme, initial(tgui_theme))
 	parchment_skin	= sanitize_parchment_skin(parchment_skin)
 	buttons_locked	= sanitize_integer(buttons_locked, 0, 1, initial(buttons_locked))
-	windowflashing	= sanitize_integer(windowflashing, 0, 1, initial(windowflashing))
 	default_slot	= sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
 	toggles			= sanitize_integer(toggles, 0, INFINITY, initial(toggles))
 	floating_text_toggles = sanitize_integer(floating_text_toggles, 0, INFINITY, initial(floating_text_toggles))
 	chat_toggles = sanitize_integer(chat_toggles, 0, INFINITY, initial(chat_toggles))
-	clientfps		= sanitize_integer(clientfps, 0, 1000, 0)
 	parallax		= sanitize_integer(parallax, PARALLAX_INSANE, PARALLAX_DISABLE, null)
-	ambientocclusion	= sanitize_integer(ambientocclusion, 0, 1, initial(ambientocclusion))
-	auto_fit_viewport	= sanitize_integer(auto_fit_viewport, 0, 1, initial(auto_fit_viewport))
-	widescreenpref  = sanitize_integer(widescreenpref, 0, 1, initial(widescreenpref))
 	ghost_form		= sanitize_inlist(ghost_form, GLOB.ghost_forms, initial(ghost_form))
 	ghost_orbit 	= sanitize_inlist(ghost_orbit, GLOB.ghost_orbits, initial(ghost_orbit))
 	ghost_accs		= sanitize_inlist(ghost_accs, GLOB.ghost_accs_options, GHOST_ACCS_DEFAULT_OPTION)
@@ -355,7 +334,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
-	full_examine = sanitize_integer(full_examine, 0, 1, initial(full_examine))
 
 	//ROGUETOWN
 	parallax = PARALLAX_INSANE
@@ -418,7 +396,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["asaycolor"] = asaycolor
 	S["triumphs"] = triumphs
 	S["anonymize"] = anonymize
-	S["full_examine"] = full_examine
 	S["feint_hud"] = feint_hud
 	S["hide_tongue_noise_warnings"] = hide_tongue_noise_warnings
 	S["lastclass"] = lastclass
@@ -426,15 +403,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["lastchangelog"] = lastchangelog
 	S["UI_style"] = UI_style
 	S["hotkeys"] = hotkeys
-	S["chat_on_map"] = chat_on_map
-	S["max_chat_length"] = max_chat_length
-	S["see_chat_non_mob"] = see_chat_non_mob
-	S["tgui_fancy"] = tgui_fancy
-	S["tgui_lock"] = tgui_lock
 	S["tgui_theme"] = tgui_theme
 	S["parchment_skin"] = parchment_skin
 	S["buttons_locked"] = buttons_locked
-	S["windowflash"] = windowflashing
 	S["default_slot"] = default_slot
 	S["family_blocks"] = family_blocks
 	S["toggles"] = toggles
@@ -452,12 +423,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ghost_hud"] = ghost_hud
 	S["inquisitive_ghost"] = inquisitive_ghost
 	S["uses_glasses_colour"] = uses_glasses_colour
-	S["clientfps"] = clientfps
 	save_emote_favourites(S)
 	S["parallax"] = parallax
-	S["ambientocclusion"] = ambientocclusion
-	S["auto_fit_viewport"] = auto_fit_viewport
-	S["widescreenpref"] = widescreenpref
 	S["menuoptions"] = menuoptions
 	S["enable_tips"] = enable_tips
 	S["tip_delay"] = tip_delay

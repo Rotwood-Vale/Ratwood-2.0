@@ -122,6 +122,12 @@
 	if(!is_browser && client)
 		winset(client, id, "on-close=\"uiclose [id]\"")
 
+/// Switches a window that is already loaded between its own frame and the system one
+/datum/tgui_window/proc/set_fancy(fancy)
+	initial_fancy = fancy
+	if(client)
+		winset(client, id, "titlebar=[fancy ? "false" : "true"];can-resize=[fancy ? "false" : "true"]")
+
 /**
  * public
  *

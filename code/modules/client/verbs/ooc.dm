@@ -62,7 +62,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 			message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
 			return
 
-	if(!(prefs.chat_toggles & CHAT_OOC))
+	if(!prefs.read_preference(/datum/preference/toggle/show_ooc))
 		to_chat(src, span_danger("I have OOC muted."))
 		return
 
@@ -93,7 +93,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 			// Admin: they can opt out while not in lobby
 			if(C.holder && !C.prefs.read_preference(/datum/preference/toggle/admin/lobby_ooc) && !istype(C.mob, /mob/dead/new_player))
 				continue
-		if(!(C.prefs.chat_toggles & CHAT_OOC))
+		if(!C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			continue
 		var/real_key = C.holder ? "([key])" : ""
 		// Precedence: sender-admin (blue) > recipient-admin non-lobby (green/small) > default gray
@@ -183,7 +183,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 			message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
 			return
 
-	if(!(prefs.chat_toggles & CHAT_OOC))
+	if(!prefs.read_preference(/datum/preference/toggle/show_ooc))
 		to_chat(src, span_danger("I have OOC muted."))
 		return
 
@@ -205,7 +205,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	var/msg_to_send = ""
 
 	for(var/client/C in GLOB.clients)
-		if(!(C.prefs.chat_toggles & CHAT_OOC))
+		if(!C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 			continue
 		var/post_round = (SSticker.current_state >= GAME_STATE_FINISHED)
 		if(!post_round)
@@ -492,8 +492,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	set name = "Fit Viewport"
 	set desc = ""
 	set hidden = 1
-	if(!holder)
-		return
 	// Fetch aspect ratio
 	var/view_size = getviewsize(view)
 	var/aspect_ratio = view_size[1] / view_size[2]

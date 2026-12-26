@@ -31,7 +31,7 @@
 	message_admins("[key_name_admin(src)] played sound [S]")
 
 	for(var/mob/M in GLOB.player_list)
-		if(M.client.prefs.toggles & SOUND_MIDI)
+		if(M.client.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 			// Set volume for every listener so the shared sound cannot retain another player's
 			// preference
 			admin_sound.volume = vol * M.client.prefs.slider_volume(/datum/preference/numeric/volume/admin_music) * 0.01
@@ -299,7 +299,7 @@
 			for(var/m in GLOB.player_list)
 				var/mob/M = m
 				var/client/C = M.client
-				if(C.prefs.toggles & SOUND_MIDI)
+				if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 					// Stops playing lobby music and admin loaded music automatically.
 					SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 					SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
@@ -369,7 +369,7 @@
 			var/client/C = M.client
 			if(!C)
 				continue
-			if(C.prefs.toggles & SOUND_MIDI)
+			if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 				SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 				SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
 				if(!stop_web_sounds)
@@ -445,7 +445,7 @@
 			var/client/C = M.client
 			if(!C)
 				continue
-			if(!(C.prefs.toggles & SOUND_MIDI))
+			if(!C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 				continue
 			if(get_dist(source_turf, get_turf(M)) > dist)
 				continue
@@ -523,7 +523,7 @@
 	if(web_sound_url || stop_web_sounds)
 		log_admin("[key_name(src)] played direct URL music for [M]: [web_sound_input]")
 		message_admins("[key_name(src)] played direct URL music for [M]: [web_sound_input]")
-		if(C.prefs.toggles & SOUND_MIDI)
+		if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 			SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 			SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
 			if(!stop_web_sounds)

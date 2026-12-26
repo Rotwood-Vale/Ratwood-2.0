@@ -67,7 +67,7 @@
 	savefile_key = "floating_text"
 	group = /datum/preference_group/visuals
 	name = "Show Floating Text"
-	desc = "Show floating combat/feedback text popups."
+	desc = "Show floating combat/feedback text popups. Turning it off hides every popup below, and those of the Combat Aware virtue."
 
 /// XP gain popups. Was the XP_TEXT bit of floating_text_toggles
 /datum/preference/toggle/xp_text
@@ -75,3 +75,10 @@
 	group = /datum/preference_group/visuals
 	name = "Show XP Text"
 	desc = "Show floating XP gain popups."
+
+/// A popup naming the body part you were hit in. Was the HITZONE_TEXT bit of floating_text_toggles
+/datum/preference/toggle/hitzone_text
+	savefile_key = "hitzone_text"
+	group = /datum/preference_group/visuals
+	name = "Show Where You Were Hit"
+	desc = "Show a popup naming the body part you were hit in. Separate from the Combat Aware virtue."

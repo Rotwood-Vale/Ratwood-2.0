@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	if(user.get_triumphs())
 		triumphs = "\Roman [user.get_triumphs()]"
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Keybinds", "keybinds", "menu")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Keybinds", "keybinds", "menu")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += "[pref_link("PQ:", "playerquality", "menu")] [get_playerquality(user.ckey, text = TRUE)] | [pref_link("TRIUMPHS:", "triumphs", "menu")] [triumphs]"
 	if(SStriumphs.triumph_buys_enabled)
 		html += " [pref_link("Triumph Buy", "triumph_buy_menu", null)]"

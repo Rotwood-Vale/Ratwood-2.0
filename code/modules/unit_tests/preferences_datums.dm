@@ -100,6 +100,7 @@
 		"default_slot" = 2,
 		"toggles" = SOUND_LOBBY | SOUND_MUTE_ROUNDEND,
 		"chat_toggles" = 0,
+		"clientfps" = 60,
 		"floating_text_toggles" = XP_TEXT,
 		"admin_chat_toggles" = CHAT_ADMINLOOC,
 		"roleplay_ads" = 1,
@@ -118,7 +119,14 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/global_looc), TRUE, "A set CHAT_ADMINLOOC bit must turn Global LOOC on.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/spawn_logs), FALSE, "A clear CHAT_ADMINSPAWN bit must hide spawn logs.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/prayers), FALSE, "A clear CHAT_PRAYER bit must hide prayers.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/show_ooc), FALSE, "A clear CHAT_OOC bit must hide OOC.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/hitzone_text), FALSE, "A clear HITZONE_TEXT bit must hide hitzone text.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin_sounds), FALSE, "A clear SOUND_MIDI bit must mute admin sounds.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/clientfps), 60, "A stored FPS must load from its old key.")
 	var/datum/preferences/fresh = new
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/show_ooc), !!(TOGGLES_DEFAULT_CHAT & CHAT_OOC), "Show OOC must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/hitzone_text), !!(TOGGLES_TEXT_DEFAULT & HITZONE_TEXT), "Hitzone text must default as the old bit did.")
+	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/admin_sounds), !!(TOGGLES_DEFAULT & SOUND_MIDI), "Admin Sounds must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/lobby_music), !!(TOGGLES_DEFAULT & SOUND_LOBBY), "Lobby Music must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/fullscreen), !!(TOGGLES_DEFAULT & TOGGLE_FULLSCREEN), "Fullscreen must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/roleplay_ads), !!(TOGGLES_DEFAULT & ROLEPLAY_ADS), "Roleplay Ads must default as the old bit did.")

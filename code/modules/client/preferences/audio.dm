@@ -123,6 +123,19 @@
 /datum/preference/numeric/volume/admin_music/apply_to_client(client/client, value)
 	client.mob?.update_music_volume(CHANNEL_ADMIN, client.prefs.slider_volume(type))
 
+/// Whether admin-played sounds are heard at all. Was the SOUND_MIDI bit of toggles
+/datum/preference/toggle/admin_sounds
+	savefile_key = "admin_sounds"
+	group = /datum/preference_group/audio/other
+	name = "Play Admin Sounds"
+	desc = "Hear sounds and music played by admins. Does not affect adminhelp alerts."
+
+/datum/preference/toggle/admin_sounds/apply_to_client(client/client, value)
+	if(value)
+		return
+	client.mob?.stop_sound_channel(CHANNEL_ADMIN)
+	client.tgui_panel?.stop_music()
+
 /// Lobby music
 /datum/preference/numeric/volume/lobby_music
 	savefile_key = "lobbymusicvol"

@@ -369,7 +369,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
 		if(M.client?.prefs)
-			if(M.client && !M.client.prefs.chat_on_map)
+			if(M.client && !M.client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 				speech_bubble_recipients.Add(M.client)
 	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
@@ -384,11 +384,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 /mob/proc/can_see_runechat(atom/movable/speaker)
 	if(!client || !client.prefs)
 		return FALSE
-	if(!client.prefs.chat_on_map)
+	if(!client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 		return FALSE
 	if(stat >= UNCONSCIOUS)
 		return FALSE
-	if(!ismob(speaker) && !client.prefs.see_chat_non_mob)
+	if(!ismob(speaker) && !client.prefs.read_preference(/datum/preference/toggle/see_chat_non_mob))
 		return FALSE
 	return TRUE
 
@@ -594,7 +594,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
 		if(M.client?.prefs)
-			if(M.client && !M.client.prefs.chat_on_map)
+			if(M.client && !M.client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 				speech_bubble_recipients.Add(M.client)
 	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA

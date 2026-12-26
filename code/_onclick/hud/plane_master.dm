@@ -285,7 +285,7 @@
 
 /atom/movable/screen/plane_master/game_world_below/backdrop(mob/mymob)
 	clear_filters()
-	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
+	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.read_preference(/datum/preference/toggle/ambientocclusion))
 		filters = list()
 		filters += AMBIENT_OCCLUSION
 		if(istype(mymob) && mymob.eye_blurry)
@@ -310,7 +310,7 @@
 
 /atom/movable/screen/plane_master/game_world_walls/backdrop(mob/mymob)
 	clear_filters()
-	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
+	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.read_preference(/datum/preference/toggle/ambientocclusion))
 		filters = list()
 		filters += AMBIENT_OCCLUSION_WALLS
 		if(istype(mymob) && mymob.eye_blurry)

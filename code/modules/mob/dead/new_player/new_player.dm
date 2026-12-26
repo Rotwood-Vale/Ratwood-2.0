@@ -79,8 +79,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		output += "<p><a href='byond://?src=[REF(src)];late_join=1'>LATEJOIN</a></p>"
 	output += "<p><a href='byond://?src=[REF(src)];show_preferences=1'>CHARACTER</a></p>"
 
-//	output += "<p><a href='byond://?src=[REF(src)];show_options=1'>OPTIONS</a></p>"
-
 	output += "<p><a href='byond://?src=[REF(src)];show_keybinds=1'>KEYBINDS</a></p>"
 
 	if(!IsGuestKey(src.key))
@@ -132,10 +130,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	if(href_list["show_preferences"])
 		client.prefs.ShowChoices(src, 4)
-		return 1
-
-	if(href_list["show_options"])
-		client.prefs.ShowChoices(src, 1)
 		return 1
 
 	if(href_list["show_keybinds"])

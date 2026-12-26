@@ -818,7 +818,7 @@
 			lines = build_cool_description(get_mob_descriptors(obscure_name, user), src, user)
 
 		if(length(lines))
-			var/collapse_details = !(user.client?.prefs?.full_examine)
+			var/collapse_details = !(user.client?.prefs?.read_preference(/datum/preference/toggle/full_examine))
 			var/app_str
 			if(collapse_details)
 				app_str = "<details><summary>[span_info("Details")]</summary>"
