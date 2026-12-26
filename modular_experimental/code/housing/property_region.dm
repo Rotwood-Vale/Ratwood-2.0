@@ -5,6 +5,7 @@
 	icon = 'modular_experimental/sprites/landmarks.dmi'
 	icon_state = "property"
 	var/property_id = null
+	var/region_id = "main"
 
 
 /obj/effect/landmark/property_region/Initialize(mapload)
@@ -33,7 +34,7 @@
 
 		return INITIALIZE_HINT_QDEL
 
-	if(!SShousing.register_property_turf(property_id, T))
+	if(!SShousing.register_property_turf(property_id, T, region_id))
 		log_mapping(
 			"Property region marker '[property_id]' failed to register turf at [AREACOORD(src)]."
 		)
@@ -55,6 +56,10 @@
 	icon_state = "property"
 
 	var/property_id = null
+	// Original minimum XYZ of a pre-region DMM. Leave zero for new estates.
+	var/legacy_x = 0
+	var/legacy_y = 0
+	var/legacy_z = 0
 	var/property_type = EXP_PROPERTY_TYPE_APARTMENT
 	var/rent_amount = 0
 	var/max_delinquent_rounds = 2
@@ -70,5 +75,7 @@
 		max_delinquent_rounds
 	))
 		log_mapping("Invalid Experimental housing definition at [AREACOORD(src)].")
+	else if(legacy_x && legacy_y && legacy_z)
+		SShousing.legacy_origins[property_id] = list(legacy_x, legacy_y, legacy_z)
 
 	return INITIALIZE_HINT_QDEL

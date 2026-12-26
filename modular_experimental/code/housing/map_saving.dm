@@ -253,7 +253,7 @@
 								"atc_sealed" = TRUE
 							)
 
-						if(istype(thing, /obj/effect))
+						if(istype(thing, /obj/effect) || istype(thing, /obj/structure/fluff/traveltile))
 							continue
 
 						if(istype(thing, /obj/structure/experimental_property_test))

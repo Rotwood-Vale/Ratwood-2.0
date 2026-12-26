@@ -97,6 +97,7 @@
 #include "customizer_availability.dm"
 #include "focus_only_tests.dm"
 #include "harddels.dm"
+#include "housing_regions.dm"
 #include "mountable_climb_clicks.dm"
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"

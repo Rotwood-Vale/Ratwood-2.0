@@ -211,7 +211,7 @@
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/retainer_spawnable(turf/T, property_id)
-	if(!is_property_turf(property_id, T) || !retainer_floor(T))
+	if(!is_retainer_turf(property_id, T) || !retainer_floor(T))
 		return FALSE
 	for(var/mob/living/L in T)
 		if(L.stat != DEAD)
@@ -332,7 +332,7 @@
 	G.retainer_holder = property.holder_id
 	G.retainer_name = contract["name"]
 	var/turf/post = experimental_retainer_turf(contract["post"])
-	if(!is_property_turf(property.property_id, post) || !retainer_floor(post))
+	if(!is_retainer_turf(property.property_id, post) || !retainer_floor(post))
 		post = T
 	G.retainer_post = post
 	G.retainer_post_coords = list(post.x, post.y, post.z)
@@ -361,7 +361,7 @@
 	for(var/property_id in property_records)
 		CHECK_TICK
 		var/datum/experimental_property_record/property = property_records[property_id]
-		if(!property?.holder_id || property.tenure_type == EXP_PROPERTY_TENURE_VACANT)
+		if(blocked_property_saves[property_id] || !property?.holder_id || property.tenure_type == EXP_PROPERTY_TENURE_VACANT)
 			continue
 		var/count = 0
 		for(var/contract_id in property.retainer_contracts)

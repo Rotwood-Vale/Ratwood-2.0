@@ -306,7 +306,7 @@
 	if(!T || !retainer_post || T.z != retainer_post.z)
 		return FALSE
 	if(retainer_property_id)
-		return SShousing.is_property_turf(retainer_property_id, T)
+		return SShousing.is_retainer_turf(retainer_property_id, T)
 	// Unbound, admin-spawned test NPCs can defend themselves near their post.
 	return get_dist(retainer_post, T) <= 3
 

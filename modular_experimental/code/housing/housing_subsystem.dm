@@ -12,6 +12,10 @@ SUBSYSTEM_DEF(housing)
 	// Turf references can change during map loading or construction. Plot membership is positional.
 	var/list/property_by_position = list()
 	var/list/property_positions = list()
+	var/list/property_regions = list()
+	var/list/legacy_origins = list()
+	var/list/property_generations = list()
+	var/list/blocked_property_saves = list()
 	var/list/persistent_properties = list()
 	var/list/property_definitions = list()
 	var/list/property_records = list()
@@ -51,7 +55,7 @@ SUBSYSTEM_DEF(housing)
 	save_persistent_properties()
 	save_property_records()
 
-/datum/controller/subsystem/housing/proc/register_property_turf(property_id, turf/T)
+/datum/controller/subsystem/housing/proc/register_property_turf(property_id, turf/T, region_id = "main")
 	if(!istext(property_id) || !length(property_id))
 		return FALSE
 
@@ -60,11 +64,16 @@ SUBSYSTEM_DEF(housing)
 
 
 	var/position_key = "[T.x],[T.y],[T.z]"
+	if(!istext(region_id) || !length(trim(region_id)))
+		blocked_property_saves[property_id] = TRUE
+		return FALSE
 	var/existing_property_id = property_by_position[position_key]
 	if(!existing_property_id)
 		existing_property_id = property_by_turf[T]
 
 	if(existing_property_id && existing_property_id != property_id)
+		blocked_property_saves[existing_property_id] = TRUE
+		blocked_property_saves[property_id] = TRUE
 		log_mapping(
 			"Experimental housing turf at [AREACOORD(T)] belongs to both '[existing_property_id]' and '[property_id]'."
 		)
@@ -77,6 +86,10 @@ SUBSYSTEM_DEF(housing)
 		turfs = list()
 		property_turfs[property_id] = turfs
 
+	if(property_regions[position_key] && property_regions[position_key] != region_id)
+		blocked_property_saves[property_id] = TRUE
+		return FALSE
+	property_regions[position_key] = region_id
 	turfs[T] = TRUE
 	property_by_turf[T] = property_id
 	property_by_position[position_key] = property_id
@@ -169,137 +182,222 @@ SUBSYSTEM_DEF(housing)
 	return TRUE
 
 
-/datum/controller/subsystem/housing/proc/write_property_region(property_id, save_flags = EXP_PROPERTY_SAVE_DEFAULT)
-	var/list/turfs = get_property_turfs(property_id)
+/datum/controller/subsystem/housing/proc/is_retainer_turf(property_id, turf/T)
+	return is_property_turf(property_id, T) && property_regions["[T.x],[T.y],[T.z]"] == "main"
 
-	if(!length(turfs))
-		log_world("EXPERIMENTAL HOUSING: Cannot write '[property_id]', no property turfs are registered.")
+// A floor is stored relative to its own recorded origin. New markers never
+// change the origin used to restore a previous generation.
+/datum/controller/subsystem/housing/proc/property_floor_maps(property_id)
+	var/list/floors = list()
+	for(var/turf/T as anything in get_property_turfs(property_id))
+		var/region = property_regions["[T.x],[T.y],[T.z]"]
+		if(!region)
+			return null
+		var/key = "[T.z]:[region]"
+		var/list/part = floors[key]
+		if(!part)
+			part = list("region" = region, "x" = T.x, "y" = T.y, "z" = T.z, "right" = T.x, "top" = T.y, "tiles" = list())
+			floors[key] = part
+		part["x"] = min(part["x"], T.x)
+		part["y"] = min(part["y"], T.y)
+		part["right"] = max(part["right"], T.x)
+		part["top"] = max(part["top"], T.y)
+		var/list/tiles = part["tiles"]
+		tiles[T] = TRUE
+
+	var/list/maps = list()
+	for(var/key in floors)
+		var/list/part = floors[key]
+		var/map_text = experimental_property_write_map(part["x"], part["y"], part["z"], part["right"], part["top"], part["z"], EXP_PROPERTY_SAVE_DEFAULT, part["tiles"])
+		if(!length(map_text))
+			return null
+		maps += list(list("region" = part["region"], "x" = part["x"], "y" = part["y"], "z" = part["z"], "map" = map_text))
+	return maps
+
+/datum/controller/subsystem/housing/proc/property_snapshot_path(property_id, slot)
+	return "[EXP_HOUSING_PROPERTY_DIRECTORY]/[sanitize_filename(property_id)].[md5(property_id)].[slot].json"
+
+// Each slot contains a complete estate. Never overwrite the active slot.
+// Validate the exact payload before accepting its generation number.
+/datum/controller/subsystem/housing/proc/read_property_snapshot(property_id, slot)
+	var/path = property_snapshot_path(property_id, slot)
+	if(!fexists(path))
 		return null
-
-	var/list/bounds = get_property_bounds(property_id)
-
-	if(!bounds)
-		log_world("EXPERIMENTAL HOUSING: Cannot write '[property_id]', failed to calculate property bounds.")
+	var/list/envelope = safe_json_decode(file2text(path))
+	if(!islist(envelope) || !istext(envelope["payload"]) || md5(envelope["payload"]) != envelope["checksum"])
 		return null
+	var/list/snapshot = safe_json_decode(envelope["payload"])
+	if(!islist(snapshot) || snapshot["version"] != 1 || snapshot["property"] != property_id || !islist(snapshot["maps"]) || !length(snapshot["maps"]))
+		return null
+	var/generation = snapshot["generation"]
+	if(!isnum(generation) || generation < 1 || round(generation) != generation || generation % 2 != slot)
+		return null
+	return snapshot
 
-	var/min_x = bounds["min_x"]
-	var/min_y = bounds["min_y"]
-	var/min_z = bounds["min_z"]
-
-	var/max_x = bounds["max_x"]
-	var/max_y = bounds["max_y"]
-	var/max_z = bounds["max_z"]
-
-	return experimental_property_write_map(min_x, min_y, min_z, max_x, max_y, max_z, save_flags, turfs)
-
-
-//!!!!remove this later!!!!
 /datum/controller/subsystem/housing/proc/save_property(property_id)
-	var/map_text = write_property_region(property_id)
-
-	if(!map_text)
-		log_world("EXPERIMENTAL HOUSING: Failed to save '[property_id]'.")
+	if(blocked_property_saves[property_id] || !length(property_positions[property_id]))
 		return FALSE
-
-	var/save_path = experimental_property_get_save_path(property_id)
-
-	if(!save_path)
+	var/list/maps = property_floor_maps(property_id)
+	if(!length(maps) || !prepare_property_maps(property_id, maps))
+		log_world("EXPERIMENTAL HOUSING: Refusing invalid save for '[property_id]'.")
 		return FALSE
-
-	if(fexists(save_path))
-		if(!fdel(save_path))
-			log_world("EXPERIMENTAL HOUSING: Could not replace property save '[save_path]'.")
-			return FALSE
-
-	if(!text2file(map_text, save_path))
-		log_world("EXPERIMENTAL HOUSING: Failed to write '[property_id]' to '[save_path]'.")
+	var/current_generation = property_generations[property_id]
+	var/generation = isnum(current_generation) ? current_generation + 1 : 1
+	var/slot = generation % 2
+	var/path = property_snapshot_path(property_id, slot)
+	var/payload = json_encode(list("version" = 1, "property" = property_id, "generation" = generation, "maps" = maps))
+	var/encoded = json_encode(list("payload" = payload, "checksum" = md5(payload)))
+	if(fexists(path) && !fdel(path))
 		return FALSE
-
+	if(!text2file(encoded, path) || trim(file2text(path)) != encoded)
+		log_world("EXPERIMENTAL HOUSING: Failed to write '[property_id]' generation [generation].")
+		return FALSE
+	property_generations[property_id] = generation
 	persistent_properties[property_id] = TRUE
-
-	log_world("EXPERIMENTAL HOUSING: Saved '[property_id]' to '[save_path]'.")
-
 	return TRUE
 
+// The TGM reader starts every column at the height of the first column.
+// Check that exact layout and every non-placeholder destination before cleanup.
+/datum/controller/subsystem/housing/proc/prepare_property_maps(property_id, list/maps, legacy = FALSE)
+	var/list/plan = list()
+	var/list/seen = list()
+	for(var/list/part as anything in maps)
+		if(!islist(part) || !istext(part["region"]) || !istext(part["map"]) || findtext(part["map"], EXP_PROPERTY_DMM_HEADER) != 1)
+			return null
+		var/x0 = part["x"]
+		var/y0 = part["y"]
+		var/z0 = part["z"]
+		for(var/value in list(x0, y0, z0))
+			if(!isnum(value) || value < 1 || round(value) != value)
+				return null
+		var/datum/parsed_map/parsed = new(part["map"])
+		if(!parsed.bounds || parsed.map_format != "tgm" || !length(parsed.gridSets))
+			return null
+		var/list/bad_paths = list()
+		var/list/cache = parsed.build_cache(FALSE, bad_paths)
+		if(length(bad_paths))
+			return null
+		var/list/empty_keys = list()
+		for(var/key in parsed.grid_models)
+			var/list/model = cache[key]
+			if(!islist(model))
+				return null
+			var/list/members = model[1]
+			var/list/attributes = model[2]
+			var/n = length(members)
+			if(n < 2 || n != length(attributes) || !ispath(members[n], /area) || !ispath(members[n-1], /turf))
+				return null
+			if(members[n-1] == /turf/template_noop || members[n] == /area/template_noop)
+				if(n != 2 || members[1] != /turf/template_noop || members[2] != /area/template_noop)
+					return null
+				empty_keys[key] = TRUE
+			for(var/i = n - 2, i >= 1, i--)
+				if(!ispath(members[i], /obj) || ispath(members[i], /obj/effect))
+					return null
+				// Old saves lack portal links. Keep the mapper's live endpoint.
+				if(ispath(members[i], /obj/structure/fluff/traveltile))
+					members.Cut(i, i + 1)
+					attributes.Cut(i, i + 1)
+		var/width = parsed.bounds[MAP_MAXX]
+		var/height = parsed.bounds[MAP_MAXY]
+		var/depth = parsed.bounds[MAP_MAXZ]
+		if(width < 1 || height < 1 || depth < 1 || (!legacy && depth != 1) || length(parsed.gridSets) != width * depth)
+			return null
+		if(x0 + width > world.maxx || y0 + height > world.maxy || z0 + depth - 1 > world.maxz)
+			return null
+		var/list/tiles = list()
+		var/column = 0
+		for(var/datum/grid_set/grid as anything in parsed.gridSets)
+			if(grid.xcrd != (column % width) + 1 || grid.zcrd != round(column / width) + 1 || grid.ycrd != height || length(grid.gridLines) != height)
+				return null
+			column++
+			var/row_y = y0 + height
+			for(var/key in grid.gridLines)
+				row_y--
+				if(!cache[key])
+					return null
+				if(empty_keys[key])
+					continue
+				var/turf/T = locate(x0 + grid.xcrd - 1, row_y, z0 + grid.zcrd - 1)
+				if(!T || !is_property_turf(property_id, T) || seen[T] || property_regions["[T.x],[T.y],[T.z]"] != part["region"])
+					return null
+				seen[T] = TRUE
+				tiles += T
+		if(!length(tiles))
+			return null
+		var/datum/map_template/template = new()
+		template.cached_map = parsed
+		template.width = width
+		template.height = height
+		template.name = "Estate [property_id]"
+		plan += list(list("template" = template, "tiles" = tiles, "start" = locate(x0, y0, z0)))
+	return length(plan) ? plan : null
 
 /datum/controller/subsystem/housing/proc/load_property(property_id)
-	var/list/turfs = get_property_turfs(property_id)
-
-	if(!length(turfs))
-		log_world("EXPERIMENTAL HOUSING: Cannot load '[property_id]', no property turfs are registered.")
+	if(blocked_property_saves[property_id] || !isnull(property_generations[property_id]))
 		return FALSE
-
-	var/list/bounds = get_property_bounds(property_id)
-
-	if(!bounds)
-		log_world("EXPERIMENTAL HOUSING: Cannot load '[property_id]', failed to calculate property bounds.")
+	var/path = experimental_property_get_save_path(property_id)
+	var/list/first = read_property_snapshot(property_id, 0)
+	var/list/second = read_property_snapshot(property_id, 1)
+	var/list/snapshot = first
+	if((!first && fexists(property_snapshot_path(property_id, 0))) || (!second && fexists(property_snapshot_path(property_id, 1))))
+		log_world("EXPERIMENTAL HOUSING: Invalid snapshot slot for '[property_id]'. Checking remaining generation.")
+	if(second && (!first || second["generation"] > first["generation"]))
+		snapshot = second
+	var/list/maps
+	var/generation = 0
+	if(snapshot)
+		maps = snapshot["maps"]
+		generation = snapshot["generation"]
+	else if(fexists(property_snapshot_path(property_id, 0)) || fexists(property_snapshot_path(property_id, 1)))
 		return FALSE
-
-	var/save_path = experimental_property_get_save_path(property_id)
-
-	if(!save_path || !fexists(save_path))
+	else if(fexists(path))
+		var/list/origin = legacy_origins[property_id]
+		if(!origin)
+			log_world("EXPERIMENTAL HOUSING: Set legacy_x, legacy_y and legacy_z on the definition for '[property_id]' to its original minimum coordinates.")
+			return FALSE
+		maps = list(list("region" = "main", "x" = origin[1], "y" = origin[2], "z" = origin[3], "map" = file2text(path)))
+	else
 		return FALSE
-
-	var/min_x = bounds["min_x"]
-	var/min_y = bounds["min_y"]
-	var/min_z = bounds["min_z"]
-
-	var/turf/start = locate(min_x, min_y, min_z)
-
-	if(!start)
-		log_world("EXPERIMENTAL HOUSING: Cannot load '[property_id]', invalid starting turf.")
+	var/list/plan = prepare_property_maps(property_id, maps, !generation)
+	if(!plan)
 		return FALSE
-
-	for(var/turf/T as anything in turfs)
-		CHECK_TICK
-
-		for(var/obj/thing in T)
-			if(isitem(thing))
-				continue
-
-			if(istype(thing, /obj/effect))
-				continue
-
-			if(istype(thing, /obj/structure/experimental_property_test))
-				continue
-
-			qdel(thing)
-
-	var/datum/map_template/template = new(
-		save_path,
-		"Experimental Property [property_id]"
-	)
-
-	var/list/loaded_bounds = template.load(start)
-
-	if(!loaded_bounds)
-		log_world("EXPERIMENTAL HOUSING: Failed to load '[property_id]' from '[save_path]'.")
-		qdel(template)
-		return FALSE
-
-	qdel(template)
-
+	for(var/list/entry as anything in plan)
+		for(var/turf/T as anything in entry["tiles"])
+			CHECK_TICK
+			for(var/obj/thing in T)
+				if(isitem(thing))
+					var/obj/item/I = thing
+					if(!I.experimental_can_persist_in_property())
+						continue
+				if(istype(thing, /obj/effect) || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/fluff/traveltile))
+					continue
+				qdel(thing)
+		var/datum/map_template/template = entry["template"]
+		if(!template.load(entry["start"]))
+			return FALSE
+	property_generations[property_id] = generation
 	persistent_properties[property_id] = TRUE
-
-	log_world("EXPERIMENTAL HOUSING: Loaded '[property_id]' from '[save_path]'.")
-
+	log_world("EXPERIMENTAL HOUSING: Loaded '[property_id]' generation [generation].")
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/load_persistent_properties()
-	var/loaded = 0
-
 	for(var/property_id in property_turfs)
 		CHECK_TICK
-
-		var/save_path = experimental_property_get_save_path(property_id)
-
-		if(!save_path || !fexists(save_path))
+		var/path = experimental_property_get_save_path(property_id)
+		if(!fexists(path) && !fexists(property_snapshot_path(property_id, 0)) && !fexists(property_snapshot_path(property_id, 1)))
+			if(!blocked_property_saves[property_id])
+				persistent_properties[property_id] = TRUE
 			continue
-
-		if(load_property(property_id))
-			loaded++
-
-	log_world("EXPERIMENTAL HOUSING: Automatically loaded [loaded] persistent propert[loaded == 1 ? "y" : "ies"].")
+		// A failed or partial load must never replace a good snapshot at shutdown.
+		var/success = FALSE
+		try
+			success = load_property(property_id)
+		catch(var/exception/error)
+			log_world("EXPERIMENTAL HOUSING: Error restoring '[property_id]': [error]")
+		if(!success)
+			blocked_property_saves[property_id] = TRUE
+			log_world("EXPERIMENTAL HOUSING: Restore failed for '[property_id]'. Saving disabled for this estate.")
 
 
 /datum/controller/subsystem/housing/proc/save_persistent_properties()
@@ -308,8 +406,13 @@ SUBSYSTEM_DEF(housing)
 	for(var/property_id in persistent_properties)
 		CHECK_TICK
 
-		if(save_property(property_id))
-			saved++
+		try
+			if(save_property(property_id))
+				saved++
+			else
+				log_world("EXPERIMENTAL HOUSING: Could not save '[property_id]'.")
+		catch(var/exception/error)
+			log_world("EXPERIMENTAL HOUSING: Error saving '[property_id]': [error]")
 
 	log_world("EXPERIMENTAL HOUSING: Automatically saved [saved] persistent propert[saved == 1 ? "y" : "ies"].")
 
