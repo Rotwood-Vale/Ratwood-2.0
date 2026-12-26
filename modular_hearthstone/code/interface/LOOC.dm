@@ -136,7 +136,7 @@
 
 			SEND_SOUND(C, sound('sound/misc/subtle_looc.ogg', volume = max(C.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
 			seen[C] = TRUE
-			var/outgoing_msg = ((C in GLOB.admins) && (C.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
+			var/outgoing_msg = ((C in GLOB.admins) && C.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(C, outgoing_msg, MESSAGE_TYPE_SLOOC)
 	else
 		var/mob/target = recipient_choice
@@ -147,17 +147,17 @@
 		if(target_client && (target_client.prefs.chat_toggles & CHAT_OOC))
 			SEND_SOUND(target_client, sound('sound/misc/subtle_looc.ogg', volume = max(target_client.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
 			seen[target_client] = TRUE
-			var/target_msg = ((target_client in GLOB.admins) && (target_client.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
+			var/target_msg = ((target_client in GLOB.admins) && target_client.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(target_client, target_msg, MESSAGE_TYPE_SLOOC)
 
 		if((prefs.chat_toggles & CHAT_OOC) && !(src in seen))
 			SEND_SOUND(src, sound('sound/misc/subtle_looc.ogg', volume = max(prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
 			seen[src] = TRUE
-			var/self_msg = ((src in GLOB.admins) && (prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
+			var/self_msg = ((src in GLOB.admins) && prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(src, self_msg, MESSAGE_TYPE_SLOOC)
 
 	for(var/client/C in GLOB.admins)
-		if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
+		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !(C.prefs.chat_toggles & CHAT_OOC))
 			continue
 
 		to_chat(C, msg_rem, MESSAGE_TYPE_SLOOC)
@@ -239,11 +239,11 @@
 			continue
 		
 		seen[C] = TRUE
-		var/outgoing_msg = ((C in GLOB.admins) && (C.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
+		var/outgoing_msg = ((C in GLOB.admins) && C.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 		to_chat(C, outgoing_msg, MESSAGE_TYPE_LOOC)
 
 	for(var/client/C in GLOB.admins)
-		if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
+		if(seen[C] || !C.prefs.read_preference(/datum/preference/toggle/admin/global_looc) || !(C.prefs.chat_toggles & CHAT_OOC))
 			continue
 		
 		to_chat(C, msg_rem, MESSAGE_TYPE_LOOC)

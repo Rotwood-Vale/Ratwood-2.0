@@ -47,11 +47,14 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	/// The /datum/preference entries in this group, in definition order
 	var/list/entries = list()
 
-/// Returns this group and the constant data of its entries for the preferences windows
-/datum/preference_group/proc/compile_constant_data()
+/// Returns this group and the constant data of the entries this player may see, or null if there are none
+/datum/preference_group/proc/compile_constant_data(datum/preferences/prefs)
 	var/list/entry_data = list()
 	for(var/datum/preference/entry as anything in entries)
-		entry_data += list(entry.compile_constant_data())
+		if(entry.is_accessible(prefs))
+			entry_data += list(entry.compile_constant_data())
+	if(!length(entry_data))
+		return null
 	return list(
 		"name" = name,
 		"desc" = desc,
@@ -74,28 +77,42 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /datum/preference/proc/change_from_ui(datum/preferences/prefs, value)
 	return prefs.write_preference(type, value)
 
-/// Returns one category and its groups for the preferences windows
-/proc/compile_preference_category(category)
+/// Returns one category and its groups for the preferences windows, or null if this player may see none of it
+/datum/preferences/proc/compile_preference_category(category)
 	var/list/group_data = list()
 	for(var/datum/preference_group/group as anything in GLOB.preference_categories[category])
-		group_data += list(group.compile_constant_data())
+		var/list/compiled_group = group.compile_constant_data(src)
+		if(compiled_group)
+			group_data += list(compiled_group)
+	if(!length(group_data))
+		return null
 	return list(
 		"name" = category,
 		"groups" = group_data,
 	)
 
-/// Returns the stored values of every setting in one category, by savefile key
+/// Returns those of the given categories this player may see, compiled for the preferences windows
+/datum/preferences/proc/compile_preference_categories(list/categories)
+	var/list/compiled = list()
+	for(var/category in categories)
+		var/list/compiled_category = compile_preference_category(category)
+		if(compiled_category)
+			compiled += list(compiled_category)
+	return compiled
+
+/// Returns the stored values of the settings this player may see in one category, by savefile key
 /datum/preferences/proc/compile_preference_values(category)
 	var/list/values = list()
 	for(var/datum/preference_group/group as anything in GLOB.preference_categories[category])
 		for(var/datum/preference/entry as anything in group.entries)
-			values[entry.savefile_key] = entry.serialize(read_preference(entry.type))
+			if(entry.is_accessible(src))
+				values[entry.savefile_key] = entry.serialize(read_preference(entry.type))
 	return values
 
 /// Sets a setting shown in a preferences window from its savefile key. Returns whether the value was accepted
 /datum/preferences/proc/set_preference_from_ui(key, value)
 	var/datum/preference/entry = GLOB.preference_entries_by_key[key]
-	if(!entry?.group)
+	if(!entry?.group || !entry.is_accessible(src))
 		return FALSE
 	return entry.change_from_ui(src, value)
 
@@ -251,10 +268,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		current_category = section
 
 /datum/preferences_tab/settings/tab_static_data(datum/preferences/prefs)
-	var/list/categories = list()
-	for(var/category in GLOB.preference_categories)
-		categories += list(compile_preference_category(category))
-	return list("categories" = categories)
+	return list("categories" = prefs.compile_preference_categories(GLOB.preference_categories))
 
 /datum/preferences_tab/settings/tab_data(datum/preferences/prefs)
 	var/list/values = list()

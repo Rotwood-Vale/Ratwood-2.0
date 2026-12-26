@@ -74,10 +74,7 @@
 
 /datum/toggle_options_menu/ui_static_data(mob/user)
 	var/static/list/toggle_categories = list("Character", "Graphics", "Visuals", "Character Gallery", "Gameplay", "Audio", "Content")
-	var/list/categories = list()
-	for(var/category in toggle_categories)
-		categories += list(compile_preference_category(category))
-	return list("categories" = categories)
+	return list("categories" = owner?.prefs?.compile_preference_categories(toggle_categories))
 
 /datum/toggle_options_menu/ui_data(mob/user)
 	var/list/values = list()
@@ -777,10 +774,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set hidden = 1
 	if(!holder)
 		return
-	prefs.toggles ^= SOUND_ADMINHELP
-	prefs.save_preferences()
-	to_chat(usr, "You will [(prefs.toggles & SOUND_ADMINHELP) ? "now" : "no longer"] hear a sound when adminhelps arrive.")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Adminhelp Sound", "[prefs.toggles & SOUND_ADMINHELP ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
+	to_chat(src, "You will [prefs.flip_preference(/datum/preference/toggle/admin/adminhelp_sound) ? "now" : "no longer"] hear a sound when adminhelps arrive.")
 
 /client/proc/toggledeathalarmsound()
 	set name = "Hear/Silence Death Alarms"
@@ -788,33 +782,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set desc = ""
 	if(!holder)
 		return
-	prefs.toggles ^= SOUND_DEATH_ALARM
-	prefs.save_preferences()
-	to_chat(usr, "You will [(prefs.toggles & SOUND_DEATH_ALARM) ? "now" : "no longer"] hear a sound when deaths appear in the admin log.")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Death Alarm Sound", "[prefs.toggles & SOUND_DEATH_ALARM ? "Enabled" : "Disabled"]"))
-
-/client/proc/toggleannouncelogin()
-	set name = "Do/Don't Announce Login"
-	set category = "Admin.Preferences"
-	set desc = ""
-	if(!holder)
-		return
-	prefs.toggles ^= ANNOUNCE_LOGIN
-	prefs.save_preferences()
-	to_chat(usr, "You will [(prefs.toggles & ANNOUNCE_LOGIN) ? "now" : "no longer"] have an announcement to other admins when you login.")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Login Announcement", "[prefs.toggles & ANNOUNCE_LOGIN ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-
-/client/proc/toggle_hear_radio()
-	set name = "Show/Hide Radio Chatter"
-	set category = "Admin.Preferences"
-	set desc = ""
-	set hidden = 1
-	if(!holder)
-		return
-	prefs.chat_toggles ^= CHAT_RADIO
-	prefs.save_preferences()
-	to_chat(usr, "You will [(prefs.chat_toggles & CHAT_RADIO) ? "now" : "no longer"] see radio chatter from nearby radios or speakers")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Radio Chatter", "[prefs.chat_toggles & CHAT_RADIO ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
+	to_chat(src, "You will [prefs.flip_preference(/datum/preference/toggle/admin/death_alarm) ? "now" : "no longer"] hear a sound when deaths appear in the admin log.")
 
 /client/proc/toggleprayers()
 	set name = "Show/Hide Prayers"
@@ -822,10 +790,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set desc = ""
 	if(!holder)
 		return
-	prefs.chat_toggles ^= CHAT_PRAYER
-	prefs.save_preferences()
-	to_chat(src, "You will [(prefs.chat_toggles & CHAT_PRAYER) ? "now" : "no longer"] see prayerchat.")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Prayer Visibility", "[prefs.chat_toggles & CHAT_PRAYER ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
+	to_chat(src, "You will [prefs.flip_preference(/datum/preference/toggle/admin/prayers) ? "now" : "no longer"] see prayerchat.")
 
 /client/proc/toggle_prayer_sound()
 	set name = "Toggle Prayer Sounds"
@@ -833,10 +798,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set desc = ""
 	if(!holder)
 		return
-	prefs.toggles ^= SOUND_PRAYERS
-	prefs.save_preferences()
-	to_chat(usr, "You will [(prefs.toggles & SOUND_PRAYERS) ? "now" : "no longer"] hear a sound when prayers arrive.")
-	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Prayer Sounds", "[usr.client.prefs.toggles & SOUND_PRAYERS ? "Enabled" : "Disabled"]"))
+	to_chat(src, "You will [prefs.flip_preference(/datum/preference/toggle/admin/prayer_sound) ? "now" : "no longer"] hear a sound when prayers arrive.")
 
 /client/proc/colorasay()
 	set name = "Set Asay Color"
@@ -871,65 +833,35 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	set name = "HearAllAsAdmin"
 	if(!holder)
 		return
-	if(!prefs)
-		return
-	prefs.chat_toggles ^= CHAT_GHOSTEARS
-//	prefs.chat_toggles ^= CHAT_GHOSTSIGHT
-	prefs.chat_toggles ^= CHAT_GHOSTWHISPER
-	prefs.save_preferences()
-	if(prefs.chat_toggles & CHAT_GHOSTEARS)
-		to_chat(src, span_notice("I will hear all now."))
-	else
-		to_chat(src, span_info("I will hear like a mortal."))
+	to_chat(src, prefs.flip_preference(/datum/preference/toggle/admin/hear_all) ? span_notice("I will hear all now.") : span_info("I will hear like a mortal."))
 
 /client/proc/hearglobalLOOC()
 	set category = "Admin.Preferences"
 	set name = "Show/Hide Global LOOC"
 	if(!holder)
 		return
-	if(!prefs)
-		return
-	prefs.admin_chat_toggles ^= CHAT_ADMINLOOC
-	prefs.save_preferences()
-	if(prefs.admin_chat_toggles & CHAT_ADMINLOOC)
-		to_chat(src, span_notice("I will now hear all LOOC chatter."))
-	else
-		to_chat(src, span_info("I will now only hear LOOC chatter around me."))
+	to_chat(src, prefs.flip_preference(/datum/preference/toggle/admin/global_looc) ? span_notice("I will now hear all LOOC chatter.") : span_info("I will now only hear LOOC chatter around me."))
 
 /client/proc/togglespawnmessages()
 	set category = "Admin.Preferences"
 	set name = "Show/Hide Spawn Logs"
 	if(!holder)
 		return
-	if(!prefs)
-		return
-	prefs.admin_chat_toggles ^= CHAT_ADMINSPAWN
-	prefs.save_preferences()
-	to_chat(src, "You will [prefs.admin_chat_toggles & CHAT_ADMINSPAWN ? "see" : "not see any"] spawn logs.")
+	to_chat(src, "You will [prefs.flip_preference(/datum/preference/toggle/admin/spawn_logs) ? "see" : "not see any"] spawn logs.")
 
 /client/proc/toggle_split_admin_tabs()
 	set category = "Admin.Preferences"
 	set name = "Toggle Split Admin Tabs"
 	if(!holder)
 		return
-	if(!prefs)
-		return
-	prefs.admin_chat_toggles ^= ADMIN_SPLIT_TABS
-	prefs.save_preferences()
-	statbrowser_split_tabs = !!(prefs.admin_chat_toggles & ADMIN_SPLIT_TABS)
-	stat_panel.send_message("update_split_admin_tabs", statbrowser_split_tabs)
-	to_chat(src, "Admin verb sections will [statbrowser_split_tabs ? "now get their own tabs" : "now share the Admin tab"].")
+	to_chat(src, "Admin verb sections will [prefs.flip_preference(/datum/preference/toggle/admin/split_tabs) ? "now get their own tabs" : "now share the Admin tab"].")
 
 /client/proc/toggle_fast_mc_refresh()
 	set category = "Admin.Preferences"
 	set name = "Toggle Fast MC Refresh"
 	if(!holder)
 		return
-	if(!prefs)
-		return
-	prefs.admin_chat_toggles ^= ADMIN_FAST_MC_REFRESH
-	prefs.save_preferences()
-	to_chat(src, "The MC tab will now refresh [prefs.admin_chat_toggles & ADMIN_FAST_MC_REFRESH ? "every 0.4 seconds" : "every 2 seconds"].")
+	to_chat(src, "The MC tab will now refresh [prefs.flip_preference(/datum/preference/toggle/admin/fast_mc_refresh) ? "every 0.4 seconds" : "every 2 seconds"].")
 
 /client/verb/full_examine()
 	set category = "Preferences.Options"

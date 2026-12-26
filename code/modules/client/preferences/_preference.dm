@@ -66,6 +66,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 /datum/preference/proc/create_default_value(datum/preferences/prefs)
 	return default_value
 
+/// Returns whether this player may see and change the setting in the preferences windows. Game code still reads the stored value
+/datum/preference/proc/is_accessible(datum/preferences/prefs)
+	return TRUE
+
 /// Applies a changed value to the client. Called asynchronously by write_preference(), not on load, so it may sleep (SoundQuery() does)
 /datum/preference/proc/apply_to_client(client/client, value)
 	return

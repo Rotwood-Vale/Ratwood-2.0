@@ -300,11 +300,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(!M.client)
 			continue
 		if(get_dist(M, src) > message_range) //they're out of range of normal hearing
-			if(M.client.prefs)
-				if(eavesdropping_modes[message_mode] && !(M.client.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
-					continue
-				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
-					continue
+			if(!M.client.hears_all()) //we have hearing at any range off
+				continue
 		if(!is_in_zweb(src.z,M.z))
 			continue
 		listening |= M
@@ -511,14 +508,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			listening |= potential_listener
 	// show to admins with ghostears/ghostwhisper on
 	for(var/client/admin as anything in GLOB.admins)
-		if(!(admin?.prefs.chat_toggles & CHAT_GHOSTEARS))
+		if(!admin?.hears_all())
 			continue
 		if(!client) // so admins don't have to see mice or cows or chickens making a racket
 			continue
 		var/mob/observer = admin.mob
-		if(get_dist(observer, src) > message_range) //they're out of range of normal hearing
-			if(eavesdropping_modes[message_mode] && !(admin.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
-				continue
 		if(!is_in_zweb(src.z,observer.z))
 			continue
 		listening |= observer

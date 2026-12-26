@@ -89,7 +89,7 @@
 		ui.open()
 
 /datum/volume_power_menu/ui_static_data(mob/user)
-	return list("category" = compile_preference_category("Audio"))
+	return list("category" = owner.prefs.compile_preference_category("Audio"))
 
 /datum/volume_power_menu/ui_data(mob/user)
 	if(!owner?.prefs)

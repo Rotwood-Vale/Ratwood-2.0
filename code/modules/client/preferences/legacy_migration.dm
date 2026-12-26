@@ -14,6 +14,19 @@
 		"deadchat" = list("chat_toggles", CHAT_DSAY, FALSE),
 		"floating_text" = list("floating_text_toggles", FLOATING_TEXT, FALSE),
 		"xp_text" = list("floating_text_toggles", XP_TEXT, FALSE),
+		"sound_adminhelp" = list("toggles", SOUND_ADMINHELP, FALSE),
+		"sound_prayers" = list("toggles", SOUND_PRAYERS, FALSE),
+		"sound_death_alarm" = list("toggles", SOUND_DEATH_ALARM, FALSE),
+		"announce_login" = list("toggles", ANNOUNCE_LOGIN, FALSE),
+		"combohud_lighting" = list("toggles", COMBOHUD_LIGHTING, FALSE),
+		"deadmin_always" = list("toggles", DEADMIN_ALWAYS, FALSE),
+		"deadmin_antagonist" = list("toggles", DEADMIN_ANTAGONIST, FALSE),
+		"show_prayers" = list("chat_toggles", CHAT_PRAYER, FALSE),
+		"hear_all" = list("chat_toggles", CHAT_GHOSTEARS, FALSE),
+		"global_looc" = list("admin_chat_toggles", CHAT_ADMINLOOC, FALSE),
+		"spawn_logs" = list("admin_chat_toggles", CHAT_ADMINSPAWN, FALSE),
+		"split_admin_tabs" = list("admin_chat_toggles", ADMIN_SPLIT_TABS, FALSE),
+		"fast_mc_refresh" = list("admin_chat_toggles", ADMIN_FAST_MC_REFRESH, FALSE),
 	)
 	for(var/key in legacy_bits)
 		var/list/legacy = legacy_bits[key]

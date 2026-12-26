@@ -89,7 +89,7 @@ SUBSYSTEM_DEF(statpanels)
 				target.statbrowser_admin_tabs_shown = FALSE
 		else
 			target.statbrowser_admin_tabs_shown = TRUE
-			var/split_tabs = !!(target.prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
+			var/split_tabs = !!target.prefs?.read_preference(/datum/preference/toggle/admin/split_tabs)
 			if(split_tabs != target.statbrowser_split_tabs)
 				target.statbrowser_split_tabs = split_tabs
 				target.stat_panel.send_message("update_split_admin_tabs", split_tabs)
@@ -98,7 +98,7 @@ SUBSYSTEM_DEF(statpanels)
 			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
 				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets))
 
-			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
+			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || target.prefs?.read_preference(/datum/preference/toggle/admin/fast_mc_refresh)))
 				set_MC_tab(target)
 
 			if(can_tickets && target.stat_tab == "Tickets" && num_fires % default_wait == 0)

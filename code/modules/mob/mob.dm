@@ -283,9 +283,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if(!M.client)
 			continue
 		if(get_dist(M, src) > hearing_distance) //they're out of range of normal hearing
-			if(M.client.prefs)
-				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
-					continue
+			if(!M.client.hears_all()) //we have hearing at any range off
+				continue
 		if(!is_in_zweb(src.z,M.z))
 			continue
 		if(M in listening)

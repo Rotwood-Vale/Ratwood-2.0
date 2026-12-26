@@ -582,11 +582,8 @@
 		if(!M.client)
 			continue
 		if(get_dist(tocheck, src) > message_range) //they're out of range of normal hearing
-			if(M.client.prefs)
-				if(eavesdropping_modes[message_mode] && !(M.client.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
-					continue
-				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
-					continue
+			if(!M.client.hears_all()) //we have hearing at any range off
+				continue
 		if(!is_in_zweb(src.z,tocheck.z))
 			continue
 		listening |= M

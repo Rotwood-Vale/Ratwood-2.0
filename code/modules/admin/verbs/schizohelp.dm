@@ -22,7 +22,7 @@ GLOBAL_LIST_EMPTY_TYPED(schizohelps, /datum/schizohelp)
 		to_chat(voice, "[message] [answer_button]")
 
 	for(var/client/admin in GLOB.admins)
-		if(!(admin.prefs.chat_toggles & CHAT_PRAYER))
+		if(!admin.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 			continue
 		var/answer_button = span_info("(<a href='?src=[admin];schizohelp=[REF(ticket)];'>ANSWER</a>)")
 		to_chat(admin, type = MESSAGE_TYPE_PRAYER, html = "[message_admins] [answer_button]")
@@ -100,7 +100,7 @@ GLOBAL_LIST_EMPTY_TYPED(schizohelps, /datum/schizohelp)
 
 	for(var/client/listener in (GLOB.clients - owner.client))
 		if(listener in GLOB.admins)
-			if(!(listener.prefs.chat_toggles & CHAT_PRAYER))
+			if(!listener.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 				continue
 			to_chat(listener, span_info("<i>[voice] ([voice.key || "NO KEY"]) [ADMIN_FLW(owner)] [ADMIN_SM(owner)] answered [owner] ([owner.key || "NO KEY"])'s [ADMIN_FLW(owner)] [ADMIN_SM(owner)] meditation:</i>\n[answer]"))
 		else

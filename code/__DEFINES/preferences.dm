@@ -8,7 +8,7 @@
 /// A /datum/preference stored in the current character slot
 #define PREFERENCE_CHARACTER "character"
 /// Order of the categories in the preferences windows
-#define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Character Gallery", "Gameplay", "Content")
+#define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Character Gallery", "Gameplay", "Content", "Admin")
 
 
 //Preference toggles
@@ -75,7 +75,6 @@
 #define ADMIN_FAST_MC_REFRESH	(1<<15)
 
 #define TOGGLES_DEFAULT_CHAT (CHAT_OOC|CHAT_DSAY|CHAT_PRAYER|CHAT_RADIO|CHAT_PULLR|CHAT_GHOSTPDA|CHAT_BANKCARD)
-#define TOGGLES_DEFAULT_CHAT_ADMIN (CHAT_ADMINSPAWN|CHAT_ADMINLOOC)
 
 #define PARALLAX_INSANE -1 //for show offs
 #define PARALLAX_HIGH    0 //default.

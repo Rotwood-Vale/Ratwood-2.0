@@ -39,9 +39,9 @@
 	var/msg_tmp = msg
 	msg = span_adminnotice("[icon2html(GLOB.admins)]<b><font color=[font_color]>[prayer_type][deity ? " (to [deity])" : ""]: </font>[ADMIN_FULLMONTY(src)] [ADMIN_SC(src)]:</b> <span class='linkify'>[msg]</span>")
 	for(var/client/C in GLOB.admins)
-		if(C.prefs.chat_toggles & CHAT_PRAYER)
+		if(C.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 			to_chat(C, type = MESSAGE_TYPE_PRAYER, html = msg)
-			if(C.prefs.toggles & SOUND_PRAYERS)
+			if(C.prefs.read_preference(/datum/preference/toggle/admin/prayer_sound))
 				if(usr.job == "Priest")
 					SEND_SOUND(C, sound('sound/pray.ogg'))
 
@@ -96,7 +96,7 @@
 	msg = span_info("[display_name] prays[deity] [ADMIN_FLW(src)][ADMIN_SM(src)]: [msg]")
 	
 	for(var/client/janny in GLOB.admins)
-		if(janny.prefs.chat_toggles & CHAT_PRAYER)
+		if(janny.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 			to_chat(janny, type = MESSAGE_TYPE_PRAYER, html = msg)
-			if(janny.prefs.toggles & SOUND_PRAYERS)
+			if(janny.prefs.read_preference(/datum/preference/toggle/admin/prayer_sound))
 				SEND_SOUND(janny, sound('sound/pray.ogg'))

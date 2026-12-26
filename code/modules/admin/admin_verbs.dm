@@ -68,7 +68,6 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/hide_most_verbs,		/*hides all our hideable adminverbs*/
 	/client/proc/investigate_show,		/*various admintools for investigation. Such as a singulo grief-log*/
 	/client/proc/secrets,				/* Almost entirely non-functional after Azure Peak Debloatening. Final few are redundant, but keeping just in case */
-	/client/proc/toggle_hear_radio,		/*allows admins to hide all radio output*/
 	/client/proc/reload_admins,
 	/client/proc/reload_whitelist,
 	/client/proc/reestablish_db_connection, /*reattempt a connection to the database*/
@@ -444,8 +443,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	set name = "Aghost (Toggle Invisibility)"
 	if (!holder)
 		return
-	aghost_toggle = !aghost_toggle
-	to_chat(src, aghost_toggle ? "Aghosting will now turn your mob invisible." : "Aghost will no longer turn your mob invisible.")
+	to_chat(src, prefs.flip_preference(/datum/preference/toggle/admin/aghost_invisible) ? "Aghosting will now turn your mob invisible." : "Aghost will no longer turn your mob invisible.")
 
 /client/proc/set_admin_ghost_image()
 	set category = "Admin.Special"
@@ -543,7 +541,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 		log_admin("[key_name(usr)] admin ghosted.")
 		message_admins("[key_name_admin(usr)] admin ghosted.")
 		var/mob/body = mob
-		if (aghost_toggle)
+		if (prefs.read_preference(/datum/preference/toggle/admin/aghost_invisible))
 			body.invisibility = INVISIBILITY_MAXIMUM
 			body.density = 0
 		body.ghostize(TRUE, admin = TRUE)
@@ -938,8 +936,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	set desc = "Toggle seeing lobby OOC messages while not in the lobby."
 	if(!holder)
 		return
-	show_lobby_ooc = !show_lobby_ooc
-	to_chat(src, span_interface("Lobby OOC visibility is now [show_lobby_ooc ? "ON" : "OFF"]."))
+	to_chat(src, span_interface("Lobby OOC visibility is now [prefs.flip_preference(/datum/preference/toggle/admin/lobby_ooc) ? "ON" : "OFF"]."))
 
 /client/proc/end_party()
 	set name = "EndPlaytest"

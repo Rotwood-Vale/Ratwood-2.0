@@ -670,7 +670,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 
 	//send this msg to all admins
 	for(var/client/X in GLOB.admins)
-		if(play_sound && (X.prefs.toggles & SOUND_ADMINHELP))
+		if(play_sound && X.prefs.read_preference(/datum/preference/toggle/admin/adminhelp_sound))
 			SEND_SOUND(X, sound('sound/adminhelp.ogg'))
 		window_flash(X, ignorepref = TRUE)
 		to_chat(X, type = MESSAGE_TYPE_ADMINPM, html = admin_msg)

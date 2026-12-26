@@ -77,9 +77,13 @@
 			if(entry.overridden_by)
 				TEST_ASSERT(istype(GLOB.preference_entries[entry.overridden_by], /datum/preference/toggle), "[entry.type] is overridden by [entry.overridden_by], which is not a toggle.")
 				TEST_ASSERT(istext(entry.override_note), "[entry.type] is overridden but has no override_note.")
-	for(var/category in GLOB.preference_categories)
-		TEST_ASSERT(length(compile_preference_category(category)["groups"]), "The [category] category compiles no groups.")
 	var/datum/preferences/prefs = new
+	for(var/category in GLOB.preference_categories - "Admin")
+		TEST_ASSERT(length(prefs.compile_preference_category(category)?["groups"]), "The [category] category compiles no groups.")
+	TEST_ASSERT_NULL(prefs.compile_preference_category("Admin"), "Players must not be sent the Admin category.")
+	TEST_ASSERT(!length(prefs.compile_preference_values("Admin")), "Players must not be sent admin setting values.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("hear_all", 1), "Players must not be able to change admin settings.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/hear_all), FALSE, "A refused admin setting must keep its value.")
 	TEST_ASSERT(!prefs.set_preference_from_ui("not_a_setting", 1), "set_preference_from_ui() must refuse unknown keys.")
 	TEST_ASSERT(prefs.set_preference_from_ui("musicvol", "35"), "set_preference_from_ui() must accept a shown setting.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/volume/music), 35, "set_preference_from_ui() must write the setting.")
@@ -97,6 +101,7 @@
 		"toggles" = SOUND_LOBBY | SOUND_MUTE_ROUNDEND,
 		"chat_toggles" = 0,
 		"floating_text_toggles" = XP_TEXT,
+		"admin_chat_toggles" = CHAT_ADMINLOOC,
 		"roleplay_ads" = 1,
 	)
 	var/datum/preferences/prefs = new
@@ -110,6 +115,9 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/floating_text), FALSE, "A clear FLOATING_TEXT bit must hide floating text.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/roleplay_ads), TRUE, "A stored key must win over the packed bit.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/hear_barks), FALSE, "Hear Vocal Barks must come from the default slot.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/global_looc), TRUE, "A set CHAT_ADMINLOOC bit must turn Global LOOC on.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/spawn_logs), FALSE, "A clear CHAT_ADMINSPAWN bit must hide spawn logs.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/prayers), FALSE, "A clear CHAT_PRAYER bit must hide prayers.")
 	var/datum/preferences/fresh = new
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/lobby_music), !!(TOGGLES_DEFAULT & SOUND_LOBBY), "Lobby Music must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/fullscreen), !!(TOGGLES_DEFAULT & TOGGLE_FULLSCREEN), "Fullscreen must default as the old bit did.")

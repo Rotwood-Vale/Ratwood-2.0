@@ -91,7 +91,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 			if(!C.holder && !istype(C.mob, /mob/dead/new_player))
 				continue
 			// Admin: they can opt out while not in lobby
-			if(C.holder && !C.show_lobby_ooc && !istype(C.mob, /mob/dead/new_player))
+			if(C.holder && !C.prefs.read_preference(/datum/preference/toggle/admin/lobby_ooc) && !istype(C.mob, /mob/dead/new_player))
 				continue
 		if(!(C.prefs.chat_toggles & CHAT_OOC))
 			continue
@@ -211,7 +211,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		if(!post_round)
 			if(!C.holder && !istype(C.mob, /mob/dead/new_player))
 				continue
-			if(C.holder && !C.show_lobby_ooc && !istype(C.mob, /mob/dead/new_player))
+			if(C.holder && !C.prefs.read_preference(/datum/preference/toggle/admin/lobby_ooc) && !istype(C.mob, /mob/dead/new_player))
 				continue
 		var/real_key = C.holder ? "([key])" : ""
 		// Precedence: sender-admin (blue) > recipient-admin non-lobby (green/small) > default gray

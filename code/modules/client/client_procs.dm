@@ -371,10 +371,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	else
 		prefs = new /datum/preferences(src)
 		GLOB.preferences_datums[ckey] = prefs
-	if(!holder)
-		prefs.chat_toggles &= ~CHAT_GHOSTEARS
-		prefs.chat_toggles &= ~CHAT_GHOSTWHISPER
-		prefs.save_preferences()
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
 	fps = prefs.clientfps

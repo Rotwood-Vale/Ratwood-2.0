@@ -57,7 +57,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/windowflashing = TRUE
 	var/toggles = TOGGLES_DEFAULT
 	var/floating_text_toggles = TOGGLES_TEXT_DEFAULT
-	var/admin_chat_toggles = TOGGLES_DEFAULT_CHAT_ADMIN
 	var/db_flags
 	var/chat_toggles = TOGGLES_DEFAULT_CHAT
 	var/ghost_form = "ghost"
@@ -690,43 +689,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "</td>"
 
-			if(user.client.holder)
-				dat +="<td width='300px' height='300px' valign='top'>"
-
-				dat += "<h2>Admin Settings</h2>"
-
-				dat += "<b>Adminhelp Sounds:</b> <a href='?_src_=prefs;preference=hear_adminhelps'>[(toggles & SOUND_ADMINHELP)?"Enabled":"Disabled"]</a><br>"
-				dat += "<b>Prayer Sounds:</b> <a href = '?_src_=prefs;preference=hear_prayers'>[(toggles & SOUND_PRAYERS)?"Enabled":"Disabled"]</a><br>"
-				dat += "<b>Announce Login:</b> <a href='?_src_=prefs;preference=announce_login'>[(toggles & ANNOUNCE_LOGIN)?"Enabled":"Disabled"]</a><br>"
-				dat += "<br>"
-				dat += "<b>Combo HUD Lighting:</b> <a href = '?_src_=prefs;preference=combohud_lighting'>[(toggles & COMBOHUD_LIGHTING)?"Full-bright":"No Change"]</a><br>"
-				dat += "<br>"
-				dat += "<b>Hide Dead Chat:</b> <a href = '?_src_=prefs;preference=toggle_dead_chat'>[read_preference(/datum/preference/toggle/deadchat)?"Shown":"Hidden"]</a><br>"
-				dat += "<b>Hide Radio Messages:</b> <a href = '?_src_=prefs;preference=toggle_radio_chatter'>[(chat_toggles & CHAT_RADIO)?"Shown":"Hidden"]</a><br>"
-				dat += "<b>Hide Prayers:</b> <a href = '?_src_=prefs;preference=toggle_prayers'>[(chat_toggles & CHAT_PRAYER)?"Shown":"Hidden"]</a><br>"
-				if(CONFIG_GET(flag/allow_admin_asaycolor))
-					dat += "<br>"
-					dat += "<b>ASAY Color:</b> <span style='border: 1px solid #161616; background-color: [asaycolor ? asaycolor : "#FF4500"];'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=asaycolor;task=input'>Change</a><br>"
-
-				//deadmin
-				dat += "<h2>Deadmin While Playing</h2>"
-				if(CONFIG_GET(flag/auto_deadmin_players))
-					dat += "<b>Always Deadmin:</b> FORCED</a><br>"
-				else
-					dat += "<b>Always Deadmin:</b> <a href = '?_src_=prefs;preference=toggle_deadmin_always'>[(toggles & DEADMIN_ALWAYS)?"Enabled":"Disabled"]</a><br>"
-					if(!(toggles & DEADMIN_ALWAYS))
-						dat += "<br>"
-						if(!CONFIG_GET(flag/auto_deadmin_antagonists))
-							dat += "<b>As Antag:</b> <a href = '?_src_=prefs;preference=toggle_deadmin_antag'>[(toggles & DEADMIN_ANTAGONIST)?"Deadmin":"Keep Admin"]</a><br>"
-						else
-							dat += "<b>As Antag:</b> FORCED<br>"
-
-						if(!CONFIG_GET(flag/auto_deadmin_heads))
-							dat += "<b>As Command:</b> <a href = '?_src_=prefs;preference=toggle_deadmin_head'>[(toggles & DEADMIN_POSITION_HEAD)?"Deadmin":"Keep Admin"]</a><br>"
-						else
-							dat += "<b>As Command:</b> FORCED<br>"
-
-				dat += "</td>"
 			dat += "</tr></table>"
 
 		if(3) // Custom keybindings
@@ -2345,11 +2307,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(new_ooccolor)
 						ooccolor = new_ooccolor
 
-				if("asaycolor")
-					var/new_asaycolor = color_pick_sanitized(user, "Choose your ASAY color:", "Game Preference",asaycolor)
-					if(new_asaycolor)
-						asaycolor = new_asaycolor
-
 				if("bag")
 					var/new_backpack = input(user, "Choose your character's style of bag:", "Character Preference")  as null|anything in GLOB.backpacklist
 					if(new_backpack)
@@ -2541,29 +2498,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					cycle_parchment_skin()
 				if("winflash")
 					windowflashing = !windowflashing
-
-				//here lies the badmins
-				if("hear_adminhelps")
-					user.client.toggleadminhelpsound()
-				if("hear_prayers")
-					user.client.toggle_prayer_sound()
-				if("announce_login")
-					user.client.toggleannouncelogin()
-				if("combohud_lighting")
-					toggles ^= COMBOHUD_LIGHTING
-				if("toggle_dead_chat")
-					flip_preference(/datum/preference/toggle/deadchat)
-				if("toggle_radio_chatter")
-					user.client.toggle_hear_radio()
-				if("toggle_prayers")
-					user.client.toggleprayers()
-				if("toggle_deadmin_always")
-					toggles ^= DEADMIN_ALWAYS
-				if("toggle_deadmin_antag")
-					toggles ^= DEADMIN_ANTAGONIST
-				if("toggle_deadmin_head")
-					toggles ^= DEADMIN_POSITION_HEAD
-
 
 				if("be_special")
 					var/be_special_type = href_list["be_special_type"]

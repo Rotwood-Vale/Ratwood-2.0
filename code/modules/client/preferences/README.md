@@ -51,7 +51,7 @@ Colour and text types arrive with the first group that uses them, because the st
 
 ## Moved settings
 
-`migrate_legacy_preferences()` in `legacy_migration.dm` runs on the player save data before `load_preference_entries()`. It fills the keys of settings that moved out of the packed `toggles`, `chat_toggles` and `floating_text_toggles` fields from their old bits, and Hear Vocal Barks from the default character slot, but only where the key is missing. The old bits stay in the packed fields and nothing reads them. Once no save older than this is left, the proc and its call can go.
+`migrate_legacy_preferences()` in `legacy_migration.dm` runs on the player save data before `load_preference_entries()`. It fills the keys of settings that moved out of the packed `toggles`, `chat_toggles`, `floating_text_toggles` and `admin_chat_toggles` fields from their old bits, and Hear Vocal Barks from the default character slot, but only where the key is missing. The old bits stay in the packed fields and nothing reads them. Once no save older than this is left, the proc and its call can go.
 
 ## Windows
 
@@ -59,6 +59,7 @@ Settings with a `group` are drawn from their datums, so adding one needs no UI c
 
 - A `/datum/preference_group` is a titled block (`name`, `desc`, `icon`) in one `category`, which is a rail entry of the Settings tab. Groups appear in definition order, and so do the settings in a group.
 - `compile_constant_data()` describes a setting for the windows: its key, name, description and `kind`, plus the fields of that kind (range and unit, the flags, or the choices). The windows send changes back as `set_preference` with the `savefile_key`, which goes through `set_preference_from_ui()` and refuses settings without a group.
+- `is_accessible(prefs)` decides who may see and change a setting. The windows leave out what a player may not see, including groups and categories left empty, and `set_preference_from_ui()` refuses it. `read_preference()` does not check it. Admin settings are `/datum/preference/toggle/admin`, open to admins and deadminned admins. `required_rights` hides one from ranks it does nothing for.
 - `overridden_by` names a toggle that, while on, stops a setting from having any effect (Plain Gallery over the other gallery settings). The windows show `override_note` beside it then.
 - `change_from_ui()` is how a window changes a setting. A setting the player must confirm overrides it and starts the confirmation asynchronously, because it runs inside `ui_act()` (Permanent Binding).
 - Verbs that flip one toggle use `prefs.flip_preference(type)`, which returns the new value for their chat message.

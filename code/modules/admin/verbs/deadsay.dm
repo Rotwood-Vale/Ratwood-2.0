@@ -32,6 +32,12 @@
 	get_dead_say()
 
 
+/// Returns whether this client has dead chat turned off, for everyone or only while an admin is not a ghost
+/client/proc/hides_dsay()
+	if(!prefs.read_preference(/datum/preference/toggle/deadchat))
+		return TRUE
+	return holder && !isobserver(mob) && !prefs.read_preference(/datum/preference/toggle/admin/dsay)
+
 /client/proc/do_dsay(msg as text)
 	if(!mob)
 		return
@@ -57,7 +63,7 @@
 	if(handle_spam_prevention(msg, MUTE_DEADCHAT))
 		return
 
-	if(!(prefs.read_preference(/datum/preference/toggle/deadchat)))
+	if(hides_dsay())
 		to_chat(src, span_danger("You have DSAY muted."))
 		return
 
@@ -81,7 +87,7 @@
 		player_name = "[adjectives] Spectator"
 
 	for(var/mob/M in GLOB.player_list)
-		if(!(M.client.prefs.read_preference(/datum/preference/toggle/deadchat)))
+		if(M.client.hides_dsay())
 			continue
 
 		var/prefix = "DSAY: "

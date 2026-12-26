@@ -84,8 +84,6 @@
 	var/doneset
 	/// world.time at which the current charge reached full.
 	var/full_charge_time = 0
-	var/aghost_toggle
-	var/show_lobby_ooc = TRUE // Admin preference: see lobby OOC even when not in lobby
 	var/charge_start_time = 0
 	var/charge_start_timeofday = 0
 	var/last_cooldown_warn = 0
