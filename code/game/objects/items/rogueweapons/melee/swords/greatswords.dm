@@ -539,8 +539,6 @@
 	cleave = /datum/cleave_pattern/frontal_arc
 	desc = "A heavy sweep that cuts through targets to the front."
 
-//
-
 /obj/item/rogueweapon/sword/long/exe/berserk/dragonslayer
 	name = "\"Daemonslayer\""
 	desc = "'That thing was too big to be called a sword. Too big, too thick, too heavy, and too rough. No, it was more like a large hunk of silver.' </br>Intimidatingly massive, unfathomably powerful, and - above all else - a testament to one's guts."
@@ -556,8 +554,8 @@
 	minstr_req = TRUE//You MUST have the required strength. No exceptions.
 	wdefense = 15
 	var/coverage = 65//greatsword ds3 has 65 physical def. This is completely arbitrary but should be funny
-	max_integrity = 555
-	max_blade_int = 555
+	max_integrity = 600
+	max_blade_int = 666
 	alt_grips = null
 	is_silver = TRUE
 	smeltresult = /obj/item/rogueweapon/sword/long/exe/berserk//Too thick to completely melt.

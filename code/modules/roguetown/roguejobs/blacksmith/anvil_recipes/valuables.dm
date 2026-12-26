@@ -311,17 +311,6 @@
 	craftdiff = SKILL_LEVEL_LEGENDARY
 	display_category = ITEM_CAT_WEAPONS_SWORDS
 
-/obj/item/rogueweapon/sword/long/exe/berserk/gnoll
-	name = "anointed berserkers sword"
-	desc = "A raw heap of iron, hewn into an intimidatingly massive cleaver. Most could never aspire to effectively swing such a laborsome blade about; those few that have the strength, however, can force even the strongest opponents to stagger back. </br>The thrummage of your heart matches the otherworldly aura that has overtaken this blade. Someone's smiling down upon you, but it certainly isn't who you think it is."
-	max_blade_int = 666
-
-/obj/item/rogueweapon/sword/long/exe/berserk/gnoll/Initialize(mapload)
-	. = ..()
-	add_filter("shadow_the_hedgehog", 2, list("type" = "outline", "color" = "#8B0000", "alpha" = 188, "size" = 1))
-
-//
-
 /datum/anvil_recipe/valuables/daemonslayer
 	name = "Daemonslayer (Secret!)"
 	req_bar = /obj/item/ingot/silver

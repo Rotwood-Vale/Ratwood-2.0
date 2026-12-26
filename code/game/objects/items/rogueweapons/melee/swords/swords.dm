@@ -186,7 +186,7 @@
 	righthand_file = 'icons/mob/inhands/weapons/roguebig_righthand.dmi'
 	swingsound = BLADEWOOSH_LARGE
 	pickup_sound = 'sound/foley/equip/swordlarge2.ogg'
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	gripsprite = TRUE
 	pixel_y = -16
@@ -848,6 +848,7 @@
 	max_blade_int = 330
 	smelt_bar_num = 2 // 1 bar loss
 	vorpal = TRUE // contrary to popular belief, vorpal does NOT impact dismemberment math nor does it bypass crit threshold. All this determines is if an already decided decapitation kills with or without full head removal. Regardless of the outcome, both are fatal, but the latter is far cooler
+	special = /datum/special_intent/greatsword_swing
 
 /datum/intent/sword/thrust/exe
 	swingdelay = 4	//Slight delay to stab; big and heavy.
@@ -980,7 +981,18 @@
 	minstr = 14
 	wdefense = 9
 	minstr_req = TRUE
+	max_integrity = 250 //It's made with a full executioner's sword and 9 other ingots of iron. It should be pretty durable.
 	max_blade_int = 400
+
+/obj/item/rogueweapon/sword/long/exe/berserk/gnoll //A sharpness buff and a cosmetic glow. For the cost of 1 gnoll heart.
+	name = "anointed berserkers sword"
+	desc = "A raw heap of iron, hewn into an intimidatingly massive cleaver. Most could never aspire to effectively swing such a laborsome blade about; those few that have the strength, however, can force even the strongest opponents to stagger back. </br>The thrummage of your heart matches the otherworldly aura that has overtaken this blade. Someone's smiling down upon you, but it certainly isn't who you think it is."
+	max_integrity = 300
+	max_blade_int = 600
+
+/obj/item/rogueweapon/sword/long/exe/berserk/gnoll/Initialize(mapload)
+	. = ..()
+	add_filter("red_glow", 2, list("type" = "outline", "color" = "#8B0000", "alpha" = 188, "size" = 1))
 
 /obj/item/rogueweapon/sword/long/oldpsysword
 	name = "enduring longsword"
@@ -1514,7 +1526,7 @@
 	minstr = 8
 	icon_state = "szabla"
 	sheathe_icon = "szabla"
-	bigboy = 1
+	bigboy = TRUE
 	max_integrity = 215
 	max_blade_int = 275		//Similarly statted to the longswords
 	inhand_x_dimension = 64
@@ -2989,6 +3001,7 @@
 	slot_flags = ITEM_SLOT_BACK
 	swingsound = BLADEWOOSH_HUGE
 	smeltresult = /obj/item/ingot/iron
+	max_integrity = 250 //This is made from multiple smaller blades, it should be fairly durable.
 	max_blade_int = 330
 	special = /datum/special_intent/greatsword_swing
 

@@ -15,7 +15,7 @@
 	parrysound = "bladedmedium"
 	swingsound = BLADEWOOSH_LARGE
 	pickup_sound = 'sound/foley/equip/swordlarge2.ogg'
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	gripsprite = TRUE
 	pixel_y = -16
@@ -128,7 +128,7 @@
 	desc = "A relic from the Holy See's own vaults. It simmers with godly energies, and will only yield to the hands of those who have taken the Oath."
 	max_blade_int = 250
 	max_integrity = 9999
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	associated_skill = /datum/skill/combat/axes
 	smeltresult = null
@@ -234,7 +234,7 @@
 	name = "martyr mace"
 	desc = "A relic from the Holy See's own vaults. It simmers with godly energies, and will only yield to the hands of those who have taken the Oath."
 	max_integrity = 9999
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	associated_skill = /datum/skill/combat/maces
 	smeltresult = null
@@ -336,7 +336,7 @@
 	name = "martyr trident"
 	desc = "A relic from the Holy See's own vaults. It simmers with godly energies, and will only yield to the hands of those who have taken the Oath."
 	max_integrity = 9999
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	associated_skill = /datum/skill/combat/polearms
 	smeltresult = null
@@ -439,7 +439,7 @@
 	desc = "A relic from the Holy See's own vaults; a blessed silver scythe, marked with the ten-pointed sigil of Astrata's undivided might. </br>It simmers with godly energies, and will only yield to the hands of those who have taken the Oath."
 	max_blade_int = 250
 	max_integrity = 9999
-	bigboy = 1
+	bigboy = TRUE
 	wlength = WLENGTH_LONG
 	associated_skill = /datum/skill/combat/polearms
 	smeltresult = null
