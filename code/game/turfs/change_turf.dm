@@ -75,6 +75,12 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 					warning("Z-level [z] has invalid baseturf '[SSmapping.level_trait(z, ZTRAIT_BASETURF)]'")
 					path = /turf/open/floor/rogue/naturalstone
 
+	if(ispath(path, /turf/open/transparent/openspace) && !isopenspace(src) && has_breach_blocker())
+		if(!(flags & CHANGETURF_FORCE_BREACH))
+			return src
+		for(var/obj/effect/abstract/floor_breach_blocker/blocker in src)
+			qdel(blocker)
+
 	if(!GLOB.use_preloader && path == type && !(flags & CHANGETURF_FORCEOP) && (baseturfs == new_baseturfs)) // Don't no-op if the map loader requires it to be reconstructed
 		return src
 	if(flags & CHANGETURF_SKIP)

@@ -51,6 +51,8 @@
 	var/break_sound = null //The sound played when a turf breaks
 	var/debris = null
 	var/break_message = null
+	/// Whether destroying this turf scrapes it away. A floor breach blocker makes such turfs unbreakable when there is no floor under them
+	var/breaks_open = FALSE
 
 	var/neighborlay
 	var/list/neighborlay_list
