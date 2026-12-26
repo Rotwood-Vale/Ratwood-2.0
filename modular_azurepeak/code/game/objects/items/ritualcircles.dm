@@ -1158,6 +1158,9 @@
 	if(!target.mind.active)
 		to_chat(user, "Necra is not done with [target], yet.")
 		return
+	if(HAS_TRAIT(target, TRAIT_DNR))
+		to_chat(user, span_danger("None of the divine have them. Their only chance is spent."))
+		return
 	if(target.mob_biotypes & MOB_UNDEAD) //positive energy harms the undead
 		target.visible_message(span_danger("[target] is unmade by divine magic! The Toll is accepted, and [target] is dragged to ever-death!"), span_userdanger("I'm unmade by divine magic!"))
 		target.gib()
@@ -1180,7 +1183,7 @@
 		ADD_TRAIT(target, TRAIT_IWASREVIVED, "[type]")
 	target.mind.remove_antag_datum(/datum/antagonist/zombie)
 	target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
-	target.apply_status_effect(/datum/status_effect/debuff/revived)
+	target.apply_revival_sickness()
 	target.apply_status_effect(/datum/status_effect/buff/healing, 14)
 	target.add_stress(/datum/stressevent/necrarevive)
 	src.coinslot -= 1 // -1 coin, please insert more coins.

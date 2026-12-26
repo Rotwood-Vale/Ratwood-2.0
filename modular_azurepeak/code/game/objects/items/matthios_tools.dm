@@ -677,7 +677,8 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		return TRUE
 	var/accepted = target.client ? alert(target, "You feel divine warmth offering freedom from Necra's shackles.", "Revival", "Wake me!", "Let me rest.") : null
 	if(accepted == "Wake me!")
-		target.revive(full_heal = TRUE)
+		if(target.revive(full_heal = TRUE))
+			target.apply_revival_sickness()
 		target.adjust_fire_stacks(5)
 		target.ignite_mob()
 		target.emote("superagony", forced = TRUE)
