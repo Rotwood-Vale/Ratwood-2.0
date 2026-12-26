@@ -76,9 +76,9 @@
 	)
 	for(var/i = 1, i <= skill_choices.len, i++)
 		var/datum/skill/learn_item = skill_choices[i]
-		if((L.get_skill_level(learn_item) < SKILL_LEVEL_NOVICE) && !(learn_item in list(/datum/language/aavnic, /datum/language/celestial, /datum/language/draconic, /datum/language/dwarvish, /datum/language/elvish, /datum/language/etruscan, /datum/language/grenzelhoftian, /datum/language/gronnic, /datum/language/hammerholdian, /datum/language/hellspeak, /datum/language/kazengunese, /datum/language/orcish, /datum/language/otavan)))
+		if((L.get_skill_level(learn_item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_NOVICE) && !(learn_item in list(/datum/language/aavnic, /datum/language/celestial, /datum/language/draconic, /datum/language/dwarvish, /datum/language/elvish, /datum/language/etruscan, /datum/language/grenzelhoftian, /datum/language/gronnic, /datum/language/hammerholdian, /datum/language/hellspeak, /datum/language/kazengunese, /datum/language/orcish, /datum/language/otavan)))
 			continue //skip if they don't have enough skill
-		if(L.get_skill_level(learn_item) > SKILL_LEVEL_EXPERT)
+		if(L.get_skill_level(learn_item, ignore_squire_bonus = TRUE) > SKILL_LEVEL_EXPERT)
 			continue //skip if they know too much
 		if (L.has_language(learn_item))
 			continue //skip if they know the language
@@ -104,7 +104,7 @@
 					to_chat(L, span_warning("There's no way I could handle all that knowledge!"))
 					to_chat(usr, span_warning("My student cannot handle that much knowledge at once!"))
 					return // cannot teach the same student twice
-				if(!(item in list(/datum/skill/misc/music, /datum/skill/craft/cooking, /datum/skill/craft/sewing, /datum/skill/misc/lockpicking, /datum/skill/misc/climbing, /datum/language/aavnic, /datum/language/celestial, /datum/language/draconic, /datum/language/dwarvish, /datum/language/elvish, /datum/language/etruscan, /datum/language/grenzelhoftian, /datum/language/gronnic, /datum/language/hammerholdian, /datum/language/hellspeak, /datum/language/kazengunese, /datum/language/orcish, /datum/language/otavan)) && L.get_skill_level(item) < SKILL_LEVEL_NOVICE)
+				if(!(item in list(/datum/skill/misc/music, /datum/skill/craft/cooking, /datum/skill/craft/sewing, /datum/skill/misc/lockpicking, /datum/skill/misc/climbing, /datum/language/aavnic, /datum/language/celestial, /datum/language/draconic, /datum/language/dwarvish, /datum/language/elvish, /datum/language/etruscan, /datum/language/grenzelhoftian, /datum/language/gronnic, /datum/language/hammerholdian, /datum/language/hellspeak, /datum/language/kazengunese, /datum/language/orcish, /datum/language/otavan)) && L.get_skill_level(item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_NOVICE)
 					to_chat(L, span_warning("I cannot understand the lesson on [item.name], I need to get more skilled first!"))
 					to_chat(usr, span_warning("I try teaching [L] [item.name] but my student couldnt grasp the lesson!"))
 					return // some basic skill will not require you novice level
@@ -112,7 +112,7 @@
 					to_chat(L, span_warning("I already know! [item.name]!"))
 					to_chat(usr, span_warning("They already speak [item.name]!"))
 					return // we won't teach someone a language they already know
-				if(L.get_skill_level(item) > SKILL_LEVEL_EXPERT)
+				if(L.get_skill_level(item, ignore_squire_bonus = TRUE) > SKILL_LEVEL_EXPERT)
 					to_chat(L, span_warning("There's nothing I can learn from that person about [item.name]!"))
 					to_chat(usr, span_warning("They know [item.name] better than I do, am I really supposed to be the teacher there?"))
 					return // a student with master or legendary skill have nothing to learn from the scholar
@@ -132,7 +132,7 @@
 
 
 					else
-						if(L.get_skill_level(item) < SKILL_LEVEL_APPRENTICE) // +2 skill levels if novice or no skill
+						if(L.get_skill_level(item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_APPRENTICE) // +2 skill levels if novice or no skill
 							if(do_after(usr, teachingtime, target = L))
 								user.visible_message("<font color='yellow'>[user] teaches [L] a lesson.</font>")
 								to_chat(usr, span_notice("My student grows a lot more proficient in [item.name]!"))

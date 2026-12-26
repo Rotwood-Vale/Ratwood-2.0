@@ -15,7 +15,7 @@
 	class_select_category = CLASS_CAT_RACIAL
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT, CTAG_LICKER_WRETCH)
 	cmode_music = 'sound/music/combat_delf.ogg'
-	traits_applied = list(TRAIT_DARKVISION)
+	traits_applied = list(TRAIT_DARKVISION, TRAIT_TRAINED_COMBATANT)
 	subclass_languages = list(/datum/language/otavan)
 	subclass_stats = list(
 		STATKEY_WIL = 1
