@@ -633,3 +633,8 @@
 2026-12-25:
   AlucardHellsingChapel:
   - bugfix: fixes horsey recipes
+2026-12-26:
+  Xander3359:
+  - bugfix: Wielding a weapon no longer hides how much damage it does on examine
+  vlcsnap-2025-11-28-20h18m12s398:
+  - rscadd: Brand new Windy Scarf.
