@@ -162,7 +162,7 @@
 	if(attachment_component)
 		AddComponent(attachment_component)
 
-/obj/item/clothing/gloves/roguetown/get_mechanics_examine(mob/user)
+/obj/item/clothing/shoes/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_notice("You can slot in shoes with no armor as cosmetic.")
 
