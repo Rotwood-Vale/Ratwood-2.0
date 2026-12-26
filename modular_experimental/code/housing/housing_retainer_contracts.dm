@@ -26,7 +26,8 @@
 		"watchman" = list("tier" = 1, "label" = "Tier I Watchman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_one),
 		"veteran" = list("tier" = 2, "label" = "Tier II Veteran", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran),
 		"huntsman" = list("tier" = 2, "label" = "Tier II Huntsman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman),
-		"knight" = list("tier" = 3, "label" = "Tier III Knight", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight)
+		"knight" = list("tier" = 3, "label" = "Tier III Knight", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight),
+		"battlemage" = list("tier" = 3, "label" = "Tier III Battlemage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage)
 	)
 	return profiles
 
@@ -76,6 +77,16 @@
 			knight_kit["head"] = /obj/item/clothing/head/roguetown/helmet/heavy/knight
 			knight_kit["r_hand"] = /obj/item/rogueweapon/greatsword
 		return knight_kit
+	if(profile_id == "battlemage")
+		var/static/list/mage_kit
+		if(!mage_kit)
+			mage_kit = kit.Copy()
+			mage_kit -= "l_hand"
+			mage_kit["shirt"] = /obj/item/clothing/suit/roguetown/armor/gambeson
+			mage_kit["armor"] = /obj/item/clothing/suit/roguetown/shirt/robe/mage
+			mage_kit["head"] = /obj/item/clothing/head/roguetown/roguehood/mage
+			mage_kit["r_hand"] = /obj/item/rogueweapon/woodstaff/implement/greater
+		return mage_kit
 	return kit
 
 /proc/experimental_retainer_appearance_fields()
@@ -130,17 +141,17 @@
 /datum/controller/subsystem/housing/proc/get_retainer_offers()
 	if(isnull(retainer_offers))
 		retainer_offers = list()
-		var/list/names = list("Gonzalo Marr", "Willy Raub", "Aldwin Stag", "Oswin Holt", "Hermann Rook", "Garrick Moss", "Konrad Voss", "Rufus Ward", "Marius Galt", "Silas Dorn", "Baldric Wren", "Wilhelm Beck", "Elias Crow", "Anton Bauer", "Lothar Falk", "Edric Vahl", "Bruno Stein", "Tobias Fenn", "Roderick Sable", "Hugo Brand", "Alaric Wulf", "Jost Weller", "Roland Fen", "Bernard Ash")
+		var/list/names = list("Gonzalo Marr", "Willy Raub", "Aldwin Stag", "Oswin Holt", "Hermann Rook", "Garrick Moss", "Konrad Voss", "Rufus Ward", "Marius Galt", "Silas Dorn", "Baldric Wren", "Wilhelm Beck", "Elias Crow", "Anton Bauer", "Lothar Falk", "Edric Vahl", "Bruno Stein", "Tobias Fenn", "Roderick Sable", "Hugo Brand", "Alaric Wulf", "Jost Weller", "Roland Fen", "Bernard Ash", "Aurelio Venn", "Isidore Kest")
 		var/stamp = time2text(world.realtime, "YYYYMMDDhhmmss")
 		// Each higher tier has a chance to offer one candidate to the tier below.
 		var/exceptional = prob(25) ? rand(15, 22) : 0
-		var/exceptional_knight = prob(25) ? rand(23, 24) : 0
-		for(var/i in 1 to 24)
+		var/exceptional_master = prob(25) ? rand(23, 26) : 0
+		for(var/i in 1 to 26)
 			var/candidate = pick_n_take(names)
-			var/profile_id = i <= 14 ? "watchman" : (i <= 18 ? "veteran" : (i <= 22 ? "huntsman" : "knight"))
-			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : "K"))
+			var/profile_id = i <= 14 ? "watchman" : (i <= 18 ? "veteran" : (i <= 22 ? "huntsman" : (i <= 24 ? "knight" : "battlemage")))
+			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : (i <= 24 ? "K" : "M")))
 			var/offer_id = "[prefix][stamp]-[i] - [candidate] ([experimental_retainer_profile_label(profile_id)])"
-			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_knight))
+			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_master))
 	return retainer_offers
 
 /datum/controller/subsystem/housing/proc/valid_retainer_amount(value)
@@ -179,8 +190,12 @@
 		if(!islist(equipment))
 			return FALSE
 		for(var/slot in equipment)
-			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman") || (slot == "l_hand" && contract["profile"] == "knight"))
+			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman") || (slot == "l_hand" && (contract["profile"] in list("knight", "battlemage"))))
 				return FALSE
+			if(contract["profile"] == "battlemage" && slot == "r_hand")
+				var/list/staff_data = equipment[slot]
+				if(!ispath(text2path(staff_data["type"]), /obj/item/rogueweapon/woodstaff/implement))
+					return FALSE
 	if(contract["profile"] == "huntsman")
 		var/quiver_type = contract["quiver_type"]
 		// Older contracts have no quiver type: retain their arrow count in the new household quiver.

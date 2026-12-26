@@ -251,8 +251,11 @@
 		name = retainer_name
 		dna.real_name = retainer_name
 	ADD_TRAIT(src, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
-	if(retainer_tier >= 3)
+	if(retainer_tier >= 3 && retainer_profile != "battlemage")
 		ADD_TRAIT(src, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
+	if(retainer_profile == "battlemage")
+		ADD_TRAIT(src, TRAIT_ARCYNE, TRAIT_GENERIC)
+		ADD_TRAIT(src, TRAIT_MAGEDEXTERITY, TRAIT_GENERIC)
 	retainer_ready = TRUE
 	retainer_sync_holder()
 	if(QDELETED(src))
@@ -1237,27 +1240,33 @@
 	var/veteran = istype(G) && G.retainer_profile == "veteran"
 	var/huntsman = istype(G) && G.retainer_profile == "huntsman"
 	var/knight = istype(G) && G.retainer_profile == "knight"
+	var/mage = istype(G) && G.retainer_profile == "battlemage"
 	if(huntsman && ("beltl" in slots) && !("belt" in slots))
 		belt = /obj/item/storage/belt/rogue/leather
 	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type))
 		beltl = G.retainer_saved_quiver_type
 	H.STASTR = knight ? 15 : (veteran ? 13 : 11)
-	H.STASPD = huntsman ? 12 : ((knight || veteran) ? 11 : 10)
-	H.STACON = knight ? 14 : (veteran ? 13 : 11)
-	H.STAWIL = knight ? 13 : (veteran ? 12 : 11)
-	H.STAPER = huntsman ? 14 : (knight ? 12 : (veteran ? 11 : 10))
-	H.STAINT = knight ? 12 : 10
+	H.STASPD = huntsman ? 12 : ((knight || veteran || mage) ? 11 : 10)
+	H.STACON = knight ? 14 : (veteran ? 13 : (mage ? 12 : 11))
+	H.STAWIL = mage ? 14 : (knight ? 13 : (veteran ? 12 : 11))
+	H.STAPER = (huntsman || mage) ? 14 : (knight ? 12 : (veteran ? 11 : 10))
+	H.STAINT = mage ? 15 : (knight ? 12 : 10)
 	if(huntsman)
 		H.adjust_skillrank(/datum/skill/combat/bows, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
+	if(mage)
+		H.adjust_skillrank(/datum/skill/magic/arcane, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/staves, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/combat/arcyne, 4, TRUE)
+		H.adjust_skillrank(/datum/skill/misc/reading, 4, TRUE)
 	if(knight)
 		H.adjust_skillrank(/datum/skill/combat/axes, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/maces, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/polearms, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
 		H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/swords, knight ? 5 : (veteran ? 4 : 3), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/shields, huntsman ? 1 : (veteran ? 4 : 3), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/swords, mage ? 1 : (knight ? 5 : (veteran ? 4 : 3)), TRUE)
+	H.adjust_skillrank(/datum/skill/combat/shields, (huntsman || mage) ? 1 : (veteran ? 4 : 3), TRUE)
 	H.adjust_skillrank(/datum/skill/combat/unarmed, (knight || veteran) ? 3 : 2, TRUE)
 	H.adjust_skillrank(/datum/skill/combat/wrestling, knight ? 4 : (veteran ? 3 : 2), TRUE)
 	H.adjust_skillrank(/datum/skill/misc/swimming, 1, TRUE)
@@ -1329,7 +1338,7 @@
 		return 1
 	return 0
 
-/proc/experimental_retainer_equipment_value(obj/item/I, two_handed = FALSE)
+/proc/experimental_retainer_equipment_value(obj/item/I, two_handed = FALSE, mage_implement = FALSE)
 	if(!I || QDELETED(I) || I.obj_broken || I.obj_destroyed)
 		return 0
 	if(istype(I, /obj/item/clothing/ring))
@@ -1337,6 +1346,11 @@
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = I
 	if(istype(B))
 		return (B.damfactor * 100 + B.accfactor * 50) * 10000 + B.item_quality * 100 + CLAMP(B.obj_integrity, 0, 100)
+	if(mage_implement && istype(I, /obj/item/rogueweapon/woodstaff/implement))
+		var/obj/item/rogueweapon/woodstaff/implement/staff = I
+		if(staff.implement_tier <= 0)
+			return 0
+		return staff.implement_tier * 1000000 + staff.implement_refund * 100000 + (staff.item_quality - ITEM_QUALITY_LOOTED) * 1000 + CLAMP(staff.obj_integrity, 0, 999)
 	var/material = experimental_retainer_material_value(I)
 	if(!material)
 		return 0
@@ -1398,9 +1412,11 @@
 			return "gear_training"
 	else
 		var/obj/item/rogueweapon/W = I
+		if(retainer_profile == "battlemage" && (!istype(W, /obj/item/rogueweapon/woodstaff/implement) || !W.base_implement_name || !W.implement_tier))
+			return "gear_training"
 		if(retainer_profile == "knight" && istype(W, /obj/item/rogueweapon/shield))
 			return "gear_training"
-		if(!istype(W) || W.is_tool || (W.twohands_required && retainer_profile != "knight") || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
+		if(!istype(W) || W.is_tool || (W.twohands_required && !(retainer_profile in list("knight", "battlemage"))) || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
 			return "gear_training"
 	return null
 
@@ -1481,7 +1497,7 @@
 	if(rejection)
 		retainer_answer(rejection)
 		return FALSE
-	var/value = experimental_retainer_equipment_value(I, retainer_profile == "knight")
+	var/value = experimental_retainer_equipment_value(I, retainer_profile == "knight", retainer_profile == "battlemage")
 	if(value <= 0)
 		retainer_answer("gear_unfit")
 		return FALSE
@@ -1490,7 +1506,7 @@
 	var/accepted = FALSE
 	var/upgrade = FALSE
 	for(var/slot in slots)
-		if(!experimental_retainer_equipment_matches(I, slot) || ((retainer_profile == "huntsman" || retainer_profile == "knight") && slot == "l_hand"))
+		if(!experimental_retainer_equipment_matches(I, slot) || ((retainer_profile in list("huntsman", "knight", "battlemage")) && slot == "l_hand"))
 			continue
 		if(!experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
 			continue
@@ -1500,7 +1516,7 @@
 			if(old)
 				continue
 			old = holstered
-		if(old && value <= experimental_retainer_equipment_value(old, retainer_profile == "knight"))
+		if(old && value <= experimental_retainer_equipment_value(old, retainer_profile == "knight", retainer_profile == "battlemage"))
 			continue
 		upgrade = TRUE
 		if(retainer_swap_equipment(H, I, old, slot))
@@ -2403,3 +2419,345 @@
 	used_intent = a_intent
 	W.melee_attack_chain(src, victim)
 	return TRUE
+
+// Battlemages use the same action cooldowns, resources and casting channels as player mages.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage
+	retainer_profile = "battlemage"
+	retainer_job_title = "Household Battlemage"
+	retainer_dialogue_file = "strings/rt/retainers/battlemage.json"
+	retainer_ranged = TRUE
+	var/list/mage_spells = list()
+	var/datum/action/cooldown/spell/mage_casting
+	var/atom/mage_cast_target
+	var/mage_cast_cancelled = FALSE
+	var/next_mage_cast = 0
+	var/next_mage_step = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/after_creation()
+	..()
+	if(QDELETED(src) || !retainer_outfit_ready || length(mage_spells))
+		return
+	var/static/list/spell_types = list(
+		"bolt" = /datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household,
+		"lightning" = /datum/action/cooldown/spell/projectile/lightning_bolt/household,
+		"crush" = /datum/action/cooldown/spell/crush/household,
+		"geas" = /datum/action/cooldown/spell/geas/household,
+		"ward" = /datum/action/cooldown/spell/conjure_arcyne_ward/household,
+		"bestow" = /datum/action/cooldown/spell/bestow_ward/household,
+		"defense" = /datum/action/cooldown/spell/augment_buff/augment_defense/household,
+		"fortitude" = /datum/action/cooldown/spell/augment_buff/fortitude/household
+	)
+	for(var/spell_id in spell_types)
+		var/spell_path = spell_types[spell_id]
+		var/datum/action/cooldown/spell/S = new spell_path(src)
+		S.Grant(src)
+		if(!QDELETED(S) && S.owner == src)
+			mage_spells[spell_id] = S
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/Destroy()
+	retainer_cancel_aim()
+	for(var/spell_id in mage_spells)
+		var/datum/action/cooldown/spell/S = mage_spells[spell_id]
+		if(!QDELETED(S))
+			qdel(S)
+	mage_spells.Cut()
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_enemy_allowed(atom/A)
+	var/mob/living/L = A
+	return istype(L) && !client && retainer_ready && !retainer_roundend_turf && mode == NPC_AI_HUNT && !IsDeadOrIncap() && should_target(L) && (retainer_defending_self || retainer_is_intruder(L)) && retainer_target_visible(L) && retainer_horizontal_distance(src, L) <= retainer_ranged_range
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_ally_allowed(atom/A)
+	var/mob/living/carbon/human/H = A
+	if(!istype(H) || QDELETED(H) || client || !retainer_ready || retainer_roundend_turf || mode != NPC_AI_HUNT || IsDeadOrIncap() || H.stat != CONSCIOUS || H == target || H.z != z || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || !retainer_target_visible(H))
+		return FALSE
+	if(H == src || retainer_is_holder(H))
+		return TRUE
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = H
+	return istype(G) && retainer_holder && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id
+
+// Ground spells are only for isolated enemies. Recheck the actual affected tiles at impact.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_area_clear(turf/T, radius, mob/living/L)
+	if(!T || !mage_enemy_allowed(L) || get_turf(L) != T || T.z != z)
+		return FALSE
+	for(var/turf/affected in range(radius, T))
+		if(!retainer_contains(affected))
+			return FALSE
+		for(var/mob/living/M in affected)
+			if(M != L)
+				return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_needs_defense(mob/living/L)
+	return L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable) || L.has_status_effect(/datum/status_effect/debuff/feinted) || L.has_status_effect(/datum/status_effect/debuff/cast_disrupted)
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_try_cast(spell_id, atom/A)
+	var/datum/action/cooldown/spell/S = mage_spells[spell_id]
+	if(mage_casting || QDELETED(S) || S.owner != src || !S.IsAvailable(FALSE) || !S.is_valid_target(A) || retainer_horizontal_distance(src, A) > S.cast_range)
+		return FALSE
+	mage_casting = S
+	mage_cast_target = A
+	mage_cast_cancelled = FALSE
+	clear_path()
+	if(A != src)
+		face_atom(A)
+	select_zone(BODY_ZONE_CHEST)
+	// Trigger may sleep during the native NPC casting channel. Don't hold up the mob AI subsystem.
+	INVOKE_ASYNC(src, PROC_REF(mage_run_cast), S, A)
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_run_cast(datum/action/cooldown/spell/S, atom/A)
+	if(!mage_cast_cancelled && mage_casting == S && !QDELETED(S) && S.owner == src && S.IsAvailable(FALSE) && S.is_valid_target(A))
+		S.Trigger(0, A)
+	if(QDELETED(src))
+		return
+	if(mage_casting == S)
+		mage_casting = null
+		mage_cast_target = null
+		mage_cast_cancelled = FALSE
+		// Native spell cooldowns are per spell; keep a short shared pause between invocations.
+		next_mage_cast = world.time + 2 SECONDS
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/retainer_cancel_aim()
+	if(!mage_casting)
+		return
+	mage_cast_cancelled = TRUE
+	if(!QDELETED(mage_casting) && mage_casting.currently_charging)
+		mage_casting.cancel_casting()
+	// mage_run_cast clears the slot when the interrupted do_after returns.
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_reposition(mob/living/L, retreat = FALSE)
+	if(world.time < next_mage_step || !(mobility_flags & MOBILITY_MOVE) || is_move_blocked_by_grab() || is_swinging())
+		return FALSE
+	next_mage_step = world.time + 1.5 SECONDS
+	var/distance = retainer_horizontal_distance(src, L)
+	for(var/direction in shuffle(list(NORTH, SOUTH, EAST, WEST)))
+		var/turf/T = get_step(src, direction)
+		if(!T || !retainer_contains(T) || !SShousing.retainer_floor(T) || !retainer_shot_turf_clear(T, L))
+			continue
+		if(retreat && retainer_horizontal_distance(T, L) <= distance)
+			continue
+		if(!retainer_clear_shot(L, T))
+			continue
+		clear_path()
+		if(step(src, direction))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/retainer_handle_ranged(mob/living/L)
+	if(mage_casting)
+		if(QDELETED(mage_casting) || !mage_casting.is_valid_target(mage_cast_target))
+			retainer_cancel_aim()
+		clear_path()
+		return TRUE
+	var/cross_level = L.z != z
+	var/distance = retainer_horizontal_distance(src, L)
+	if(!mage_enemy_allowed(L))
+		return cross_level
+	if((anti_magic_check() && !HAS_TRAIT(src, TRAIT_SPELL_DISPERSION)) || HAS_TRAIT(src, TRAIT_SPELLBLOCK) || HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) || !can_speak_vocal())
+		return cross_level // staff combat on our floor if magic is suppressed
+	if(!retainer_clear_shot(L))
+		if(mage_reposition(L))
+			return TRUE
+		return cross_level
+	var/fatigue = max_stamina ? stamina / max_stamina : 0
+	if(fatigue >= 0.75)
+		if(distance <= 2 && mage_reposition(L, TRUE))
+			return TRUE
+		if(distance > 2 || cross_level)
+			clear_path()
+			return TRUE
+		return FALSE
+	if(world.time < next_mage_cast || next_move > world.time || is_swinging())
+		if(distance > 2 || cross_level)
+			clear_path()
+			return TRUE
+		return FALSE
+	if(cross_level)
+		if(mage_try_cast("lightning", L) || mage_try_cast("bolt", L))
+			return TRUE
+		clear_path()
+		return TRUE
+	if(mage_needs_defense(src) && mage_try_cast("defense", src))
+		return TRUE
+	// A ward is costly and exposes the caster. Only conjure it when there is room to channel it.
+	if(distance >= 6 && fatigue <= 0.25 && !skin_armor && mage_try_cast("ward", src))
+		return TRUE
+	// Don't search the map for recipients: just nearby household defenders.
+	if(distance >= 3 && fatigue < 0.55)
+		for(var/mob/living/carbon/human/H in view(4, src))
+			if(H == src || !mage_ally_allowed(H))
+				continue
+			if(mage_needs_defense(H) && mage_try_cast("defense", H))
+				return TRUE
+			if(!H.skin_armor && mage_try_cast("bestow", H))
+				return TRUE
+	if(distance >= 4 && fatigue < 0.4 && !has_status_effect(/datum/status_effect/buff/fortitude) && mage_try_cast("fortitude", src))
+		return TRUE
+	if(!cross_level && distance >= 2 && distance <= 4 && mage_area_clear(get_turf(L), 1, L) && mage_try_cast("geas", L))
+		return TRUE
+	// Lightning is particularly useful against someone closing the gap.
+	if(distance <= 3 && mage_try_cast("lightning", L))
+		return TRUE
+	var/mob/living/carbon/human/H = L
+	if(!cross_level && istype(H) && H.wear_armor && H.wear_armor.armor_class >= ARMOR_CLASS_MEDIUM && mage_try_cast("crush", L))
+		return TRUE
+	if(mage_try_cast("bolt", L) || mage_try_cast("lightning", L))
+		return TRUE
+	if(!cross_level && mage_try_cast("crush", L))
+		return TRUE
+	if(distance <= 2 && !cross_level)
+		if(mage_reposition(L, TRUE))
+			return TRUE
+		return FALSE // staff fallback, using existing NPC attack logic
+	clear_path()
+	return TRUE
+
+// These private spell variants retain all native costs, FX, damage, defenses and cooldowns.
+// The only changes are target authorization and collateral protection.
+/datum/action/cooldown/spell/proc/household_mage_allowed(atom/A, support = FALSE, release = FALSE)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
+	if(!istype(G) || (release && (G.mage_casting != src || G.mage_cast_target != A || G.mage_cast_cancelled)))
+		return FALSE
+	if(G.mage_casting == src && G.mage_cast_cancelled)
+		return FALSE
+	if(support)
+		return G.mage_ally_allowed(A)
+	return G.mage_enemy_allowed(A) && G.retainer_clear_shot(A)
+
+/datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household
+	abstract_type = /datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household
+	projectile_type = /obj/projectile/magic/greater_arcyne_bolt/household
+	projectile_type_arc = null
+
+/datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household/is_valid_target(atom/A)
+	return ..() && household_mage_allowed(A)
+
+/datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household/cast(atom/A)
+	if(!household_mage_allowed(A, FALSE, TRUE))
+		return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/projectile/lightning_bolt/household
+	abstract_type = /datum/action/cooldown/spell/projectile/lightning_bolt/household
+	projectile_type = /obj/projectile/magic/lightning/household
+
+/datum/action/cooldown/spell/projectile/lightning_bolt/household/is_valid_target(atom/A)
+	return ..() && household_mage_allowed(A)
+
+/datum/action/cooldown/spell/projectile/lightning_bolt/household/cast(atom/A)
+	if(!household_mage_allowed(A, FALSE, TRUE))
+		return FALSE
+	return ..()
+
+// Even if someone walks into the line after release, the spell dissipates rather than hitting
+// them (or a door/wall). Do this before bullet_act(), not in on_hit() after damage.
+/proc/household_mage_projectile_allowed(obj/projectile/P, atom/A)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = P.firer
+	return !QDELETED(G) && istype(G) && A == P.original && G.mage_enemy_allowed(A)
+
+/obj/projectile/magic/greater_arcyne_bolt/household
+	require_open_z_transition = TRUE
+
+/obj/projectile/magic/greater_arcyne_bolt/household/process_hit(turf/T, atom/target, qdel_self, hit_something = FALSE)
+	if(target && !household_mage_projectile_allowed(src, target))
+		qdel(src)
+		return FALSE
+	return ..()
+
+/obj/projectile/magic/lightning/household
+	require_open_z_transition = TRUE
+
+/obj/projectile/magic/lightning/household/process_hit(turf/T, atom/target, qdel_self, hit_something = FALSE)
+	if(target && !household_mage_projectile_allowed(src, target))
+		qdel(src)
+		return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/crush/household
+	abstract_type = /datum/action/cooldown/spell/crush/household
+	var/mob/living/household_victim
+
+/datum/action/cooldown/spell/crush/household/is_valid_target(atom/A)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
+	return ..() && household_mage_allowed(A) && G.mage_area_clear(get_turf(A), 0, A)
+
+/datum/action/cooldown/spell/crush/household/cast(atom/A)
+	if(!household_mage_allowed(A, FALSE, TRUE) || !is_valid_target(A))
+		return FALSE
+	household_victim = A
+	return ..()
+
+/datum/action/cooldown/spell/crush/household/crush_strike(turf/T, mob/living/carbon/human/caster)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = caster
+	var/mob/living/L = household_victim
+	household_victim = null
+	if(istype(G) && G.mage_area_clear(T, 0, L))
+		return ..()
+
+/datum/action/cooldown/spell/geas/household
+	abstract_type = /datum/action/cooldown/spell/geas/household
+	var/mob/living/household_victim
+
+/datum/action/cooldown/spell/geas/household/is_valid_target(atom/A)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
+	return ..() && household_mage_allowed(A) && G.mage_area_clear(get_turf(A), area_of_effect, A)
+
+/datum/action/cooldown/spell/geas/household/cast(atom/A)
+	if(!household_mage_allowed(A, FALSE, TRUE) || !is_valid_target(A))
+		return FALSE
+	household_victim = A
+	return ..()
+
+/datum/action/cooldown/spell/geas/household/apply_geas(turf/T, mob/living/caster)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = caster
+	var/mob/living/L = household_victim
+	household_victim = null
+	if(istype(G) && G.mage_area_clear(T, area_of_effect, L))
+		return ..()
+
+/datum/action/cooldown/spell/conjure_arcyne_ward/household
+	abstract_type = /datum/action/cooldown/spell/conjure_arcyne_ward/household
+
+/datum/action/cooldown/spell/conjure_arcyne_ward/household/is_valid_target(atom/A)
+	var/mob/living/carbon/human/H = owner
+	return ..() && A == owner && household_mage_allowed(A, TRUE) && !H.skin_armor
+
+/datum/action/cooldown/spell/conjure_arcyne_ward/household/cast(atom/A)
+	if(!household_mage_allowed(A, TRUE, TRUE) || !is_valid_target(A))
+		return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/bestow_ward/household
+	abstract_type = /datum/action/cooldown/spell/bestow_ward/household
+
+/datum/action/cooldown/spell/bestow_ward/household/is_valid_target(atom/A)
+	var/mob/living/carbon/human/H = A
+	return ..() && household_mage_allowed(A, TRUE) && istype(H) && H != owner && !H.skin_armor
+
+/datum/action/cooldown/spell/bestow_ward/household/cast(atom/A)
+	if(!household_mage_allowed(A, TRUE, TRUE) || !is_valid_target(A))
+		return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/augment_buff/augment_defense/household
+	abstract_type = /datum/action/cooldown/spell/augment_buff/augment_defense/household
+
+/datum/action/cooldown/spell/augment_buff/augment_defense/household/is_valid_target(atom/A)
+	return ..() && household_mage_allowed(A, TRUE)
+
+/datum/action/cooldown/spell/augment_buff/augment_defense/household/cast(atom/A)
+	if(!household_mage_allowed(A, TRUE, TRUE))
+		return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/augment_buff/fortitude/household
+	abstract_type = /datum/action/cooldown/spell/augment_buff/fortitude/household
+
+/datum/action/cooldown/spell/augment_buff/fortitude/household/is_valid_target(atom/A)
+	return ..() && household_mage_allowed(A, TRUE)
+
+/datum/action/cooldown/spell/augment_buff/fortitude/household/cast(atom/A)
+	if(!household_mage_allowed(A, TRUE, TRUE))
+		return FALSE
+	return ..()

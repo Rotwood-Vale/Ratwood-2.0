@@ -1,0 +1,277 @@
+{
+	"idle": [
+		"There is a draft about this place.",
+		"Wonder if the old wards still hold.",
+		"The trick is not to waste the arcyne.",
+		"Should have brought a book.",
+		"A steady hand makes for a steady spell."
+	],
+	"idle_hungry": [
+		"A bit of bread wouldn't go amiss.",
+		"Haven't had much to eat today.",
+		"Is there anything to eat?",
+		"My belly's been grumbling all morning.",
+		"I'd settle for some stew."
+	],
+	"idle_thirsty": [
+		"My throat's like sand.",
+		"Could I trouble you for a drink?",
+		"Any water left?",
+		"I'll need a fresh skin of water soon.",
+		"All this standing about's made me thirsty."
+	],
+	"idle_tired": [
+		"My eyes are getting heavy.",
+		"I've had about enough of standing.",
+		"A bed and a quiet room would do wonders."
+	],
+	"greeting": [
+		"What is it?",
+		"At your service.",
+		"Speak freely."
+	],
+	"status_well": [
+		"My focus is good.",
+		"Well enough. Nothing amiss.",
+		"Aye, I'll manage."
+	],
+	"status_hungry": [
+		"Aye, could do with something to eat.",
+		"I'm hungry. Bread will do, if you've any.",
+		"A hot meal would put me right."
+	],
+	"status_thirsty": [
+		"A drink would be welcome.",
+		"I'm parched. Water, if you've got some.",
+		"Could use a fresh waterskin."
+	],
+	"status_tired": [
+		"I'm about ready for some shut-eye. Is there a bed spare?",
+		"Running a bit short on sleep.",
+		"My legs could use a rest."
+	],
+	"watch_order": [
+		"Aye. No strangers without your leave.",
+		"I'll keep an eye on the door.",
+		"Understood. Nobody gets past me uninvited.",
+		"You have my word."
+	],
+	"stand_down": [
+		"As you wish.",
+		"Aye, standing down.",
+		"Very well. I'll leave them be.",
+		"Understood. No trouble."
+	],
+	"not_owner": [
+		"Those orders have to come from the householder.",
+		"You'll have to speak to my employer.",
+		"I'm not in your service.",
+		"That isn't for me to decide at your bidding."
+	],
+	"guest_allowed": [
+		"Aye. I'll let %name% through.",
+		"Very well. %name% is welcome.",
+		"Understood. I'll remember %name%.",
+		"If %name% comes by, I'll let them pass."
+	],
+	"guest_revoked": [
+		"Understood. %name% no longer has your leave to enter.",
+		"I'll turn %name% away from now on.",
+		"Aye. %name% isn't to come inside."
+	],
+	"guest_ambiguous": [
+		"Which one? I need their full name.",
+		"Beg pardon, which one do you mean?",
+		"There is more than one by that name. Be a little more specific."
+	],
+	"guest_unknown": [
+		"Who do you mean? Give me their full name, or bring them here.",
+		"I don't know who that is. Introduce us when they come by.",
+		"Haven't got a face to put to that name. Who do you mean?"
+	],
+	"guest_not_listed": [
+		"I've no guest by that name on my orders.",
+		"That name isn't on my list.",
+		"I've not been told to admit anyone by that name."
+	],
+	"forget_guests": [
+		"Understood. No visitors.",
+		"Aye. I'll need your leave for any new visitors.",
+		"Nobody on the guest list, then."
+	],
+	"guest_list": [
+		"I've your leave to admit %guests%.",
+		"The guests you've told me about are %guests%.",
+		"%guests% may come and go."
+	],
+	"guest_list_empty": [
+		"Nobody but yourself, as things stand.",
+		"You've given me no names yet.",
+		"No guests on my orders."
+	],
+	"entry_allowed": [
+		"Aye, go on in.",
+		"You're free to enter.",
+		"Go ahead.",
+		"You're expected. In you go."
+	],
+	"entry_denied": [
+		"I'll need the householder's leave first.",
+		"Ask the householder. I can't let you in on my own word.",
+		"Private grounds. You'll have to wait for permission."
+	],
+	"trespass_warn": [
+		"Halt. This is private ground.",
+		"Turn about. I won't ask twice.",
+		"The householder hasn't given you leave to enter."
+	],
+	"trespass_escalate": [
+		"I gave you fair warning.",
+		"That's enough. Out!",
+		"You'll not take another step."
+	],
+	"household_defense": [
+		"Stand away from them.",
+		"You answer to me now.",
+		"That was your last mistake."
+	],
+	"self_defense": [
+		"Hands off!",
+		"That's enough out of you!",
+		"Back away!",
+		"You'd best stop that!",
+		"I'll not stand here and be struck."
+	],
+	"owner_strike_first": [
+		"Easy, it's me.",
+		"Mind your hand, master.",
+		"Was that meant for me?",
+		"Careful now. I'm on your side."
+	],
+	"owner_strike_last": [
+		"Once was enough. Don't strike me again.",
+		"I'm sworn to guard you, not to take your blows.",
+		"I'd rather this didn't go any further.",
+		"Another blow and I'll have to defend myself."
+	],
+	"owner_strike_final": [
+		"Enough! I won't take another blow!",
+		"I've done naught to deserve this!",
+		"So that's how it's to be, then!",
+		"I'll not be your whipping boy!"
+	],
+	"owner_apology_unneeded": [
+		"No harm done.",
+		"Nothing to forgive.",
+		"We're square, master."
+	],
+	"owner_apology_accepted": [
+		"Aye. Let's put it behind us.",
+		"Very well. Just mind yourself.",
+		"I'll take you at your word.",
+		"We're still on the same side, then."
+	],
+	"owner_apology_last": [
+		"I'll forgive you this once more. Not again.",
+		"Fine. But don't ask me to look the other way again.",
+		"Let it be the last time."
+	],
+	"owner_apology_refused": [
+		"You've said that before.",
+		"Your apologies are wearing thin.",
+		"Words are cheap. I've heard enough.",
+		"No. I won't be made a fool of again."
+	],
+	"owner_apology_wait": [
+		"Stop swinging at me first!",
+		"Back off and give me a moment.",
+		"I'll hear you when you're done striking me."
+	],
+	"owner_stand_down_refused": [
+		"Not while you're laying hands on me!",
+		"I'll not stand here and let you strike me.",
+		"You've made this personal, master."
+	],
+	"apology_other": [
+		"Mind your manners, then.",
+		"Words won't change my orders.",
+		"See that it doesn't happen again."
+	],
+	"assignment_busy": [
+		"Not now!",
+		"Give me a moment. I've got my hands full."
+	],
+	"assignment_outside": [
+		"That's outside the holding.",
+		"I can't take up a station off the grounds."
+	],
+	"assignment_blocked": [
+		"There's no room to stand there.",
+		"Find me a bit of clear ground."
+	],
+	"assignment_bed_unclear": [
+		"Which bed? Show me one.",
+		"Stand by the bed you mean."
+	],
+	"assignment_failed": [
+		"Something's amiss with the agreement. Speak to the Landwarden.",
+		"I'd best have that sorted by the registry first."
+	],
+	"post_assigned": [
+		"Aye. I'll keep watch from here.",
+		"Very well. Here's where I'll stand.",
+		"This'll do."
+	],
+	"provisions_assigned": [
+		"Aye. I'll look here for my food and drink.",
+		"Much obliged. Leave my provisions here, then.",
+		"I'll remember where the supplies are."
+	],
+	"bed_assigned": [
+		"Much obliged. I'll use that bed.",
+		"A proper place to lay my head. Thank you.",
+		"Aye, that's where I'll rest."
+	],
+	"not_contracted": [
+		"I've no employment paper to tear up."
+	],
+	"dismiss_confirm": [
+		"Are you certain? Say 'confirm dismissal' if you mean it.",
+		"If that's your wish, confirm my dismissal."
+	],
+	"dismissed": [
+		"As you wish. Farewell.",
+		"Very well. May your hearth stay warm.",
+		"Then our agreement is at an end."
+	],
+	"rest_gear_missing": [
+		"Where's my kit gone?",
+		"Something's missing. I left it by the bed.",
+		"Someone's been at my things."
+	],
+	"gear_accepted": [
+		"A fine focus. Thank you.",
+		"I'll put it to good use.",
+		"Much obliged."
+	],
+	"gear_not_better": [
+		"I'll stick with what I've got.",
+		"Mine's served me well enough. Keep it.",
+		"I don't reckon that's any better than my own."
+	],
+	"gear_training": [
+		"I need a proper focus. That won't conduct a spell.",
+		"I'm no armoured knight.",
+		"I'm not trained for that."
+	],
+	"gear_heretical": [
+		"Keep that away from me. I know what it is.",
+		"That is no magyck I'll have any part of.",
+		"No. I know better than to touch it."
+	],
+	"gear_unfit": [
+		"I can't make use of that.",
+		"Best keep that for yourself, master.",
+		"That won't serve me on watch."
+	]
+}
