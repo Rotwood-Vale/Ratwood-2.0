@@ -433,7 +433,6 @@
 
 /datum/anvil_recipe/weapons/iron/swordbanded
 	name = "Sword, Banded Iron (+1 Scrap Metal Kit)"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	additional_items = list(/obj/item/repair_kit/metal/bad)
 	created_item = /obj/item/rogueweapon/sword/short/iron/banded
@@ -884,7 +883,6 @@
 
 /datum/anvil_recipe/weapons/steel/greataxe/poleaxe
 	name = "Poleaxe, Steel (+1 Steel, +1 Small Log, +1 Cloth)"
-	category = "Steel"
 	req_bar = /obj/item/ingot/steel
 	additional_items = list(/obj/item/ingot/steel, /obj/item/grown/log/tree/small, /obj/item/natural/cloth)
 	created_item = /obj/item/rogueweapon/greataxe/poleaxe
