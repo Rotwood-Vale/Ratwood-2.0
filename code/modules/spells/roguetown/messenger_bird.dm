@@ -9,6 +9,7 @@ GLOBAL_LIST_INIT(messenger_bird_destinations, list(
 	"The Crown of Ferentia" = "Queen Alexia's court at Kingsfield",
 	"The Archbishop of the Holy See" = "the Archbishop of the Holy See in Grenzelhoft",
 	"The Grand Inquisitor" = "the Grand Inquisitor in Otava",
+	"The Holy Ecclesial" = "the Holy Ecclesial of the Four Ascendants",
 	"The Merchant Guild" = "the Merchant Guild",
 	"The Court of Grenzelhoft" = "the court of Grenzelhoft",
 	"The Court of Otava" = "the court of Otava",
