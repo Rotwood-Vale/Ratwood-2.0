@@ -24,6 +24,9 @@
 	experimental_onhip = TRUE
 	experimental_onback = TRUE
 	can_parry = FALSE
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
 
 	COOLDOWN_DECLARE(shield_bang)
 

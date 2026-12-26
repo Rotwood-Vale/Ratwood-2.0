@@ -11,6 +11,8 @@
 	content_overlays = FALSE
 	bloody_icon_state = "bodyblood"
 	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
 	dropshrink = 0.9
 	component_type = /datum/component/storage/concrete/roguetown/surgery_bag
 	populate_contents = list(

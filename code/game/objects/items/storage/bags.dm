@@ -103,6 +103,9 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	resistance_flags = NONE
 	max_integrity = 300
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
 	dropshrink = 0.8
 	component_type = /datum/component/storage/concrete/grid/meatsack
 

@@ -25,6 +25,9 @@
 	..()
 
 /obj/item/storage/belt/rogue/attackby(obj/item/W, mob/user, params)
+	if(user.used_intent?.type == /datum/intent/snip)
+		return ..()
+
 	if(istype(W, /obj/item/rogueweapon/huntingknife))
 		var/obj/item/rogueweapon/huntingknife/K = W
 		if(K.sheathe_icon)
@@ -244,6 +247,11 @@
 /obj/item/storage/backpack/rogue/satchel
 	sewrepair = TRUE
 
+/obj/item/storage/backpack/rogue
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
+
 /obj/item/storage/backpack/rogue/satchel
 	name = "satchel"
 	desc = "Modest, easy on the shoulders, and holds a respectable amount."
@@ -259,6 +267,8 @@
 	bloody_icon_state = "bodyblood"
 	alternate_worn_layer = UNDER_CLOAK_LAYER
 	component_type = /datum/component/storage/concrete/roguetown/satchel
+	salvage_amount = 2
+	salvage_result = /obj/item/natural/hide/cured
 
 /obj/item/storage/backpack/rogue/satchel/heartfelt
 	populate_contents = list(
@@ -334,6 +344,8 @@
 	sellprice = 15
 	equip_sound = 'sound/blank.ogg'
 	bloody_icon_state = "bodyblood"
+	salvage_amount = 3
+	salvage_result = /obj/item/natural/hide/cured
 	component_type = /datum/component/storage/concrete/roguetown/backpack
 
 /obj/item/storage/backpack/rogue/artibackpack
@@ -348,6 +360,9 @@
 	max_integrity = 300
 	equip_sound = 'sound/blank.ogg'
 	bloody_icon_state = "bodyblood"
+	salvage_amount = 3
+	additional_salvage_result = /obj/item/ingot/bronze
+	additional_salvage_amount = 1
 	component_type = /datum/component/storage/concrete/roguetown/backpack/arti
 
 /obj/item/storage/backpack/rogue/artibackpack/engineer
@@ -358,6 +373,9 @@
 	desc = "A sack tied with some rope. Can be flung over your shoulders, if it's tied shut."
 	icon_state = "rucksack_untied"
 	item_state = "rucksack"
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
+	fiber_salvage = 2
 	component_type = /datum/component/storage/concrete/roguetown/sack/bag
 	max_integrity = 100
 	var/tied = FALSE
