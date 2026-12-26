@@ -1,3 +1,4 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
 
 // Raw Shellfish. Separate folder due to sprites
 /obj/item/reagent_containers/food/snacks/fish/crab

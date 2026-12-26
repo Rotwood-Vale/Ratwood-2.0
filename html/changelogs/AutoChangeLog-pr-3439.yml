@@ -1,5 +1,0 @@
-author: "IronDragoon"
-delete-after: True
-changes:
-  - balance: "Bows hit through armor again. Gambesons and leather no longer stop arrows outright, longbows pierce one tier deeper on a full draw, and holding a draw is kinder on stamina."
-  - rscadd: "Arrows that pierce armor now lodge in the body until pulled out. They bleed, slow you if they're in a leg, and show on the character. Someone else can pull one out instantly; pulling it out of yourself takes a moment."

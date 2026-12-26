@@ -96,6 +96,7 @@
 #include "create_and_destroy.dm"
 #include "credits_capture.dm"
 #include "customizer_availability.dm"
+#include "encyclopedia_pages.dm"
 #include "focus_only_tests.dm"
 #include "harddels.dm"
 #include "mountable_climb_clicks.dm"

@@ -621,6 +621,7 @@
 	name = "Respite"
 	desc = "An axe, anointed in censer soot and wrapped with linens. The tool of a headsman, for a purpose far greater than mere servitude. \
 	Fit with a well-honed head, coupled to a well balanced shaft. It bears the blessing of respite."
+	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "necroberd"
 	force = 18//+3, typical of Templar weapons.
 	force_wielded = 33//As above. No peel, unlike Tidecleaver.
