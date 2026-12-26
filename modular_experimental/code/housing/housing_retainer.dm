@@ -770,6 +770,9 @@
 	if(retainer_profile == "huntsman")
 		var/obj/item/B = get_item_by_slot(SLOT_BACK_R)
 		var/obj/item/Q = get_item_by_slot(SLOT_BELT_L)
+		var/obj/item/belt_item = get_item_by_slot(SLOT_BELT)
+		if(istype(belt_item, /obj/item/storage/belt/rogue/leather))
+			retainer_issued_equipment["belt"] = belt_item
 		if(("backr" in slots) && istype(B, /obj/item/gun/ballistic/revolver/grenadelauncher/bow))
 			retainer_issued_equipment["backr"] = B
 		if(("beltl" in slots) && istype(Q, /obj/item/quiver))
@@ -1138,6 +1141,8 @@
 		vars[slot] = (slot in slots) ? kit[slot] : null
 	var/veteran = istype(G) && G.retainer_profile == "veteran"
 	var/huntsman = istype(G) && G.retainer_profile == "huntsman"
+	if(huntsman && ("beltl" in slots) && !("belt" in slots))
+		belt = /obj/item/storage/belt/rogue/leather
 	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type))
 		beltl = G.retainer_saved_quiver_type
 	H.STASTR = veteran ? 13 : 11
@@ -1709,8 +1714,9 @@
 		return B
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_quiver()
-	var/obj/item/quiver/Q = retainer_issued_equipment["beltl"]
-	if(istype(Q) && !QDELETED(Q) && Q.loc == src && !Q.obj_destroyed)
+	var/obj/item/quiver/Q = get_item_by_slot(SLOT_BELT_L)
+	if(istype(Q) && !QDELETED(Q) && Q.loc == src && !Q.obj_destroyed && experimental_retainer_quiver_type(Q.type))
+		retainer_issued_equipment["beltl"] = Q
 		return Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_has_ammo()
@@ -1975,7 +1981,9 @@
 	retainer_saved_arrows = null
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_quiver_for_save()
-	var/obj/item/quiver/Q = retainer_issued_equipment["beltl"]
+	var/obj/item/quiver/Q = retainer_quiver()
+	if(!Q)
+		Q = retainer_issued_equipment["beltl"]
 	if(!istype(Q) || QDELETED(Q) || Q.obj_destroyed)
 		return null
 	if(Q.loc == src || retainer_roundend_dropped(Q) || (retainer_rest_equipment && (Q in retainer_rest_equipment) && Q.loc == retainer_rest_turf && retainer_contains(retainer_rest_turf) && !Q.experimental_can_persist_in_property()))
@@ -1998,8 +2006,8 @@
 	var/obj/item/quiver/Q = retainer_quiver()
 	var/obj/item/quiver/supply = I
 	if(!Q)
-		// Replace a lost quiver with a physical empty quiver of either supported type.
-		if(!experimental_retainer_quiver_type(I.type) || length(supply.arrows) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
+		// Replace a lost quiver with a physical quiver of either supported type.
+		if(!experimental_retainer_quiver_type(I.type) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
 			retainer_answer("ammo_quiver_missing")
 			return FALSE
 		if(!H.transferItemToLoc(I, get_turf(src)))
@@ -2008,6 +2016,9 @@
 			H.put_in_hands(I)
 			return FALSE
 		retainer_issued_equipment["beltl"] = I
+		for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in supply.arrows)
+			if(!A.loc)
+				A.forceMove(supply)
 	else
 		if(length(Q.arrows) >= min(40, Q.max_storage))
 			retainer_answer("ammo_full")
