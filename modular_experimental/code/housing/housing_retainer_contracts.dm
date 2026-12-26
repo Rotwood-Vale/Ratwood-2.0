@@ -61,6 +61,7 @@
 			huntsman_kit -= "l_hand"
 			huntsman_kit["r_hand"] = /obj/item/rogueweapon/huntingknife
 			huntsman_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
+			huntsman_kit["belt"] = /obj/item/storage/belt/rogue/leather
 			huntsman_kit["beltl"] = /obj/item/quiver/household
 		return huntsman_kit
 	return kit
