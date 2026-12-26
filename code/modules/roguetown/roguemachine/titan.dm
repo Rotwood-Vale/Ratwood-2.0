@@ -479,6 +479,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		/datum/usurpation_rite/psydonian_tribunal,
 		/datum/usurpation_rite/stolen_crown,
 		/datum/usurpation_rite/velvet_revel,
+		/datum/usurpation_rite/ambitious_dominion,
 	)
 
 	// One reusable copy of each rite, only for the menu's eligibility checks. can_invoke() doesn't change rite state.
