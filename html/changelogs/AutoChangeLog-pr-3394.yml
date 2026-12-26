@@ -1,5 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - balance: "Unarmed bracer parries: 8 wdef ---> 10 wdef"
-  - balance: "Bleed resistance: 50% reduction ---> 80% reduction\n/:cl"
