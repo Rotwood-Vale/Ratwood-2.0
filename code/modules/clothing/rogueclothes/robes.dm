@@ -17,6 +17,7 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = CHEST | GROIN
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/robe/astrata
 	name = "sun robe"
@@ -234,6 +235,7 @@
 	heat_protection = CHEST | GROIN
 	resistance_flags = FIRE_PROOF
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/robe/hierophant/Initialize(mapload)
 	. = ..()
@@ -266,7 +268,7 @@
 	heat_protection = CHEST | GROIN | ARM_RIGHT | ARM_LEFT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 	resistance_flags = FIRE_PROOF
-
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/robe/pointfex/Initialize(mapload)
 	. = ..()

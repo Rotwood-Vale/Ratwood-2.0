@@ -152,7 +152,7 @@
 	body_parts_covered = HEAD|HAIR|EARS
 	armor = ARMOR_LEATHER // spellsinger hat stats
 	resistance_flags = FIRE_PROOF
-	var/picked = FALSE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color", "Tertiary" = "altdetail_color")
 	color = "#262927"
 	detail_color = "#FFFFFF"
 	altdetail_color = "#9c2525"
@@ -161,19 +161,6 @@
 
 /obj/item/clothing/head/roguetown/grenzelhofthat/ComponentInitialize() //they could already use this, this just makes the examine say so.
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_MAGEDEXTERITY)
-
-/obj/item/clothing/head/roguetown/grenzelhofthat/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Grenzelhoft colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_head()
 
 /obj/item/clothing/head/roguetown/grenzelhofthat/update_icon()
 	cut_overlays()
