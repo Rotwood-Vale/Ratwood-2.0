@@ -363,3 +363,18 @@
 	var/mob/living/carbon/C = user.mob
 	C.cycle_rmb_intent()
 	return TRUE
+
+/// Flips between the last two RMB stances.
+/datum/keybinding/carbon/previous_rmb_intent
+	hotkey_keys = list("Unbound")
+	name = "previous_rmb_intent"
+	full_name = "Previous RMB Stance"
+	description = "Swaps back to the last Right Mouse Button (RMB) Stance you used. Press again to return."
+	category = CATEGORY_CARBON
+
+/datum/keybinding/carbon/previous_rmb_intent/down(client/user)
+	if(!iscarbon(user.mob))
+		return FALSE
+	var/mob/living/carbon/C = user.mob
+	C.swap_to_previous_rmb_intent()
+	return TRUE

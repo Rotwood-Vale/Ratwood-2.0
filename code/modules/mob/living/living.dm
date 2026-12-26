@@ -11,6 +11,8 @@
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
 	var/injury_hud_update_queued = FALSE
+	/// Typepath of the RMB stance used before the current one.
+	var/previous_rmb_intent
 
 /mob/living/Initialize(mapload)
 	. = ..()
