@@ -61502,12 +61502,6 @@
 	},
 /turf/open/floor/rogue/greenstone,
 /area/rogue/indoors/town/magician/rockhill)
-"lWi" = (
-/obj/structure/chair/wood/rogue/chair4{
-	dir = 4
-	},
-/turf/closed/mineral/rogue,
-/area/rogue/under/cave)
 "lWk" = (
 /obj/effect/decal/cobbleedge{
 	dir = 1;
@@ -532143,7 +532137,7 @@ euP
 euP
 euP
 vRu
-lWi
+vRu
 vRu
 vRu
 sHm
