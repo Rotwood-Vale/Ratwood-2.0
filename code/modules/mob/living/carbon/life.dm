@@ -69,8 +69,9 @@
 
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	//Being sundered will shut off no_pain trait, until the sunder flames wear off.
-	var/sundered = has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
-	if(HAS_TRAIT(src, TRAIT_NOPAIN) && !sundered)
+	if(HAS_TRAIT(src, TRAIT_NOPAIN) && \
+		!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && \
+		!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		return
 	if(!stat)
 		var/pain_threshold = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
@@ -103,7 +104,7 @@
 					if(prob(probby) && !HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !has_status_effect(/datum/status_effect/buff/psyhealing))
 						paincrit()
 						mob_timers["painstun"] = world.time + 160
-					if(prob(probby) && HAS_TRAIT(src, TRAIT_NOPAINSTUN) && sundered)
+					if(prob(probby) && HAS_TRAIT(src, TRAIT_NOPAINSTUN) && (has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 						Immobilize(10)
 						emote("painscream")
 						to_chat(src, span_userdanger("THE SACRED FLAMES, I FEEL PAIN AGAIN!"))
@@ -112,11 +113,11 @@
 						addtimer(CALLBACK(src, PROC_REF(Stun), 110), 10)
 						addtimer(CALLBACK(src, PROC_REF(Knockdown), 110), 10)
 						mob_timers["painstun"] = world.time + 160
-					else if(!HAS_TRAIT(src, TRAIT_NOPAINSTUN) || sundered) // Pain does not impair the enduring
+					else
 						emote("painmoan")
 						stuttering += 5
 				else
-					if(painpercent >= 80 && (!HAS_TRAIT(src, TRAIT_NOPAINSTUN) || sundered))
+					if(painpercent >= 80)
 						if(probby)
 							emote("painmoan")
 
