@@ -146,6 +146,11 @@
 		"You've had your chance.",
 		"Off the grounds!"
 	],
+	"household_defense": [
+		"Hands off!",
+		"Not while I stand watch.",
+		"Leave them be, you bastard!"
+	],
 	"self_defense": [
 		"Hands off!",
 		"That's enough out of you!",

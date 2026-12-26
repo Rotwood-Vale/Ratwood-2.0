@@ -133,6 +133,11 @@
 		"That's enough. Out!",
 		"You'll not take another step."
 	],
+	"household_defense": [
+		"Stand away from them.",
+		"You answer to me now.",
+		"That was your last mistake."
+	],
 	"self_defense": [
 		"Hands off!",
 		"That's enough out of you!",

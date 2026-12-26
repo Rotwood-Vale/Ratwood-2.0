@@ -172,6 +172,8 @@
 	var/on_hit_state = P.on_hit(src, armor)
 	var/nodmg = FALSE
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
+		if(ishuman(src) && P.damage > 0 && P.damage_type != STAMINA && isliving(P.firer))
+			SShousing?.retainer_report_attack(src, P.firer)
 		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
 			nodmg = TRUE
 			next_attack_msg += VISMSG_ARMOR_BLOCKED
@@ -246,6 +248,8 @@
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(!nodmg)
+				if(ishuman(src) && effective_throwforce > 0 && I.damtype != STAMINA && isliving(I.get_thrownby()))
+					SShousing?.retainer_report_attack(src, I.get_thrownby())
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)

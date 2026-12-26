@@ -122,6 +122,11 @@
 		"Last chance was a moment ago.",
 		"You were warned."
 	],
+	"household_defense": [
+		"Away from them!",
+		"I have you in my sights.",
+		"Pick on someone else."
+	],
 	"self_defense": [
 		"Hands off!",
 		"That's enough out of you!",
