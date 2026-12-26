@@ -654,7 +654,6 @@
 	name = "Wolfcut Short"
 	icon_state = "wolfcut_short"
 
-
 /datum/sprite_accessory/hair/head/poofy
 	name = "Poofy"
 	icon_state = "poofy"
