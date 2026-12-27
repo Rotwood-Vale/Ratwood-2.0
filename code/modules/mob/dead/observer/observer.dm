@@ -1464,7 +1464,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			append_serialized_target(data["ghosts"], M, namecounts_ghosts, role_color_cache)
 			continue
 
-		if(istype(M, /mob/living/carbon/human/species/npc/deadite))
+		if(is_npc_deadite(M))
 			continue
 
 		if(M.stat == DEAD)
@@ -1479,6 +1479,12 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		append_serialized_target(data["alive"], M, namecounts_alive, role_color_cache)
 
 	return data
+
+/// Whether this is an NPC deadite's body, or the brain in its severed head, which takes the mind along.
+/datum/orbit_menu/proc/is_npc_deadite(mob/M)
+	if(istype(M, /mob/living/carbon/human/species/npc/deadite))
+		return TRUE
+	return M.mind && !M.mind.key && M.mind.has_antag_datum(/datum/antagonist/zombie)
 
 /datum/orbit_menu/proc/append_serialized_target(list/bucket, atom/movable/target, list/namecounts, list/role_color_cache)
 	if(!islist(bucket))
@@ -1529,6 +1535,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	return best_candidate
 
 /// Lowest priority wins: major antags, then turned deadites, then minor antags.
+/// Skeletons come after all of those whatever their tier, as some wretches are skeletons too.
 /datum/orbit_menu/proc/get_orbit_antag_candidate(mob/M, datum/antagonist/A)
 	if(!istype(A))
 		return null
@@ -1559,9 +1566,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(istype(A, /datum/antagonist/lich))
 		return list("priority" = 30, "group" = "major", "family" = "Lich", "label" = "Lich")
 
-	if(istype(A, /datum/antagonist/zizocultist/leader))
-		return list("priority" = 31, "group" = "major", "family" = "Zizo Cult", "label" = "Zizoid Cult Leader")
 	if(istype(A, /datum/antagonist/zizocultist))
+		var/datum/antagonist/zizocultist/cultist = A
+		if(!cultist.islesser) // Cleared for whoever opens the first gate.
+			return list("priority" = 31, "group" = "major", "family" = "Zizo Cult", "label" = "Zizoid Cult Leader")
 		return list("priority" = 32, "group" = "major", "family" = "Zizo Cult", "label" = "Zizoid Cultist")
 
 	if(istype(A, /datum/antagonist/zombie))
@@ -1579,14 +1587,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(istype(A, /datum/antagonist/gnoll))
 		return list("priority" = 62, "group" = "minor", "label" = "Gnoll")
 
-	// Below wretches, as Ancient Champions hold both datums.
 	if(istype(A, /datum/antagonist/skeleton/knight))
 		return list("priority" = 80, "group" = "major", "family" = "Lich", "label" = "Death Knight")
 	if(istype(A, /datum/antagonist/skeleton))
 		// Both kinds of summon share the Fortified Skeleton job and its lich lair trait, so the summoner's mark comes first.
-		if(special_role == ROLE_NECRO_SKELETON || M.mind.assigned_role == "Greater Skeleton")
+		if(M.mind.summoned_skeleton_role == ROLE_NECRO_SKELETON || M.mind.assigned_role == "Greater Skeleton")
 			return list("priority" = 81, "group" = "minor", "family" = "Necromancer", "label" = "Necromancer Skeleton")
-		if(special_role == ROLE_LICH_SKELETON || HAS_TRAIT(M, TRAIT_LICHLAIR))
+		if(M.mind.summoned_skeleton_role == ROLE_LICH_SKELETON || HAS_TRAIT(M, TRAIT_LICHLAIR))
 			return list("priority" = 82, "group" = "major", "family" = "Lich", "label" = "Lich Skeleton")
 		return list("priority" = 83, "group" = "minor", "label" = "Skeleton")
 
