@@ -58,7 +58,6 @@
 #define span_emote(str) ("<span class='emote'>" + str + "</span>")
 #define span_engradio(str) ("<span class='engradio'>" + str + "</span>")
 #define span_extremelybig(str) ("<span class='extremelybig'>" + str + "</span>")
-#define span_gamedeadsay(str) ("<span class='gamedeadsay'>" + str + "</span>")
 #define span_ghostalert(str) ("<span class='ghostalert'>" + str + "</span>")
 #define span_good(str) ("<span class='good'>" + str + "</span>")
 #define span_green(str) ("<span class='green'>" + str + "</span>")

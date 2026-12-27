@@ -134,7 +134,7 @@
 			if(!C || !C.prefs.read_preference(/datum/preference/toggle/show_ooc))
 				continue
 
-			SEND_SOUND(C, sound('sound/misc/subtle_looc.ogg', volume = max(C.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
+			SEND_SOUND(C, sound('sound/misc/subtle_looc.ogg', volume = C.prefs.slider_volume(/datum/preference/numeric/volume/effects) * 0.5))
 			seen[C] = TRUE
 			var/outgoing_msg = ((C in GLOB.admins) && C.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(C, outgoing_msg, MESSAGE_TYPE_SLOOC)
@@ -145,13 +145,13 @@
 			return
 		var/client/target_client = target?.client
 		if(target_client && target_client.prefs.read_preference(/datum/preference/toggle/show_ooc))
-			SEND_SOUND(target_client, sound('sound/misc/subtle_looc.ogg', volume = max(target_client.prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
+			SEND_SOUND(target_client, sound('sound/misc/subtle_looc.ogg', volume = target_client.prefs.slider_volume(/datum/preference/numeric/volume/effects) * 0.5))
 			seen[target_client] = TRUE
 			var/target_msg = ((target_client in GLOB.admins) && target_client.prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(target_client, target_msg, MESSAGE_TYPE_SLOOC)
 
 		if(prefs.read_preference(/datum/preference/toggle/show_ooc) && !(src in seen))
-			SEND_SOUND(src, sound('sound/misc/subtle_looc.ogg', volume = max(prefs.read_preference(/datum/preference/numeric/volume/effects) * 0.5, 0)))
+			SEND_SOUND(src, sound('sound/misc/subtle_looc.ogg', volume = prefs.slider_volume(/datum/preference/numeric/volume/effects) * 0.5))
 			seen[src] = TRUE
 			var/self_msg = ((src in GLOB.admins) && prefs.read_preference(/datum/preference/toggle/admin/global_looc)) ? msg_adm : msg_reg
 			to_chat(src, self_msg, MESSAGE_TYPE_SLOOC)

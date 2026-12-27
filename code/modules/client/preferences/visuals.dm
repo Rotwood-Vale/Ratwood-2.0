@@ -28,7 +28,7 @@
 	default_value = FALSE
 	group = /datum/preference_group/visuals
 	name = "Headshot in Chat"
-	desc = "Show character headshot images next to chat when available."
+	desc = "Show a character's headshot in chat when you examine them."
 
 /// Role text under player names on mouseover
 /datum/preference/toggle/show_mouseover_role
@@ -44,7 +44,7 @@
 	default_value = FALSE
 	group = /datum/preference_group/visuals
 	name = "Hide Examine Blocks"
-	desc = "Hide inspect details for items inside containers."
+	desc = "Show examine text as plain chat lines instead of inside a box."
 
 /// Languages in the normal chat font
 /datum/preference/toggle/no_language_fonts
