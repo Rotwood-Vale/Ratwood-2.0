@@ -257,6 +257,8 @@
 	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
 	if(!breasts)
 		return FALSE
+	if(H.sexcon && (ORGAN_SLOT_BREASTS in H.sexcon.hidden_genitals))
+		return FALSE
 	if(H.underwear && H.underwear.covers_breasts)
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_CHEST))
