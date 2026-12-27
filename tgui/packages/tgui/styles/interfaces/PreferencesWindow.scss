@@ -1,3 +1,24 @@
+.PreferencesWindow__tabs,
+.PreferencesWindow__rail {
+  .Tab {
+    --tab-indicator-size: 3px;
+  }
+}
+
+.PreferencesWindow__tabs {
+  border-bottom: 1px solid var(--section-separator-color);
+
+  .Tab {
+    justify-content: center;
+    min-height: 2.5rem;
+    font-size: 1.15em;
+  }
+
+  .Tab__text {
+    flex-grow: 0;
+  }
+}
+
 .PreferencesWindow__rail {
   padding: 0.25rem;
   border: 1px solid var(--section-separator-color);

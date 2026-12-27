@@ -6,16 +6,18 @@ import {
   usePreferenceDetail,
 } from '../common/preferences';
 
-/** A tab with a category rail on the left and a card describing the hovered row on the right. */
+/** A tab with a category rail on the left and, unless hidden, a card describing the hovered row on the right. */
 export const TabLayout = (props: {
   categories: string[];
   selected: string | undefined;
   onSelect: (category: string) => void;
   /** Shown above the rows, and stays in place when they scroll. */
   header?: ReactNode;
+  /** Leaves out the card, for rows that need its width. */
+  hideCard?: boolean;
   children: ReactNode;
 }) => {
-  const { categories, selected, onSelect, header, children } = props;
+  const { categories, selected, onSelect, header, hideCard, children } = props;
   const [detail, setDetail] = usePreferenceDetail();
 
   return (
@@ -44,19 +46,21 @@ export const TabLayout = (props: {
             </Stack.Item>
           </Stack>
         </Stack.Item>
-        <Stack.Item width={14}>
-          <Section
-            fill
-            title={detail?.name ?? 'Details'}
-            className="PreferencesWindow__card"
-          >
-            <Box className="PreferencesWindow__desc">
-              {detail
-                ? (detail.desc ?? 'No description.')
-                : 'Hover over a setting to see what it does.'}
-            </Box>
-          </Section>
-        </Stack.Item>
+        {!hideCard && (
+          <Stack.Item width={14}>
+            <Section
+              fill
+              title={detail?.name ?? 'Details'}
+              className="PreferencesWindow__card"
+            >
+              <Box className="PreferencesWindow__desc">
+                {detail
+                  ? (detail.desc ?? 'No description.')
+                  : 'Hover over a setting to see what it does.'}
+              </Box>
+            </Section>
+          </Stack.Item>
+        )}
       </Stack>
     </PreferenceDetailContext.Provider>
   );

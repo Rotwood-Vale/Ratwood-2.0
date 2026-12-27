@@ -381,6 +381,107 @@ export const PreferenceCategoryPanel = (props: {
   );
 };
 
+/** Key of the setting the uploaded songs checkbox sits under. */
+const UPLOADED_SONGS_AFTER = 'instrumentvol';
+
+const UPLOADED_SONGS_LABEL = 'Use In-Game Songs Instead';
+
+const UploadedSongsCheckbox = (props: { checked: boolean }) => {
+  const { act } = useBackend();
+  return (
+    <Box ml={1} mt={-0.5} mb={0.5}>
+      <Button.Checkbox
+        checked={props.checked}
+        color="transparent"
+        compact
+        fontSize="0.85em"
+        tooltip="For lower bandwidth: replaces player-uploaded instrument and music-box songs with built-in songs. The uploaded file is not sent to you."
+        tooltipPosition="right"
+        onClick={() => act('toggle_uploaded_songs')}
+      >
+        {UPLOADED_SONGS_LABEL}
+      </Button.Checkbox>
+    </Box>
+  );
+};
+
+/** The part of an entry that matches a search, or null. Bitflags keep only their matching flags. */
+const searchEntry = (
+  entry: PreferenceEntry,
+  matches: (text: string | null) => boolean,
+): PreferenceEntry | null => {
+  if (matches(entry.name) || matches(entry.desc)) {
+    return entry;
+  }
+  if (entry.kind === 'bitflags') {
+    const flags = entry.flags.filter(
+      (flag) => matches(flag.name) || matches(flag.desc),
+    );
+    return flags.length ? { ...entry, flags } : null;
+  }
+  return entry.key === UPLOADED_SONGS_AFTER && matches(UPLOADED_SONGS_LABEL)
+    ? entry
+    : null;
+};
+
+/** Every setting whose name, description or group matches a lowercase query, one section per group. */
+export const PreferenceSearchResults = (props: {
+  categories: PreferenceCategory[];
+  query: string;
+  values: PreferenceValues;
+  replaceUploadedSongs: boolean;
+}) => {
+  const { categories, query, values, replaceUploadedSongs } = props;
+  const matches = (text: string | null) =>
+    !!text?.toLowerCase().includes(query);
+  const results = categories.flatMap((category) =>
+    category.groups
+      .map((group) => ({
+        category: category.name,
+        group: matches(group.name)
+          ? group
+          : {
+              ...group,
+              entries: group.entries
+                .map((entry) => searchEntry(entry, matches))
+                .filter((entry) => entry !== null),
+            },
+      }))
+      .filter(({ group }) => group.entries.length),
+  );
+
+  if (!results.length) {
+    return <Box color="label">Nothing found.</Box>;
+  }
+  return (
+    <>
+      {results.map(({ category, group }) => (
+        <Section
+          key={`${category}/${group.name}`}
+          title={
+            category === group.name ? category : `${category}: ${group.name}`
+          }
+        >
+          {category === 'Audio' ? (
+            <GroupRows
+              group={group}
+              values={values}
+              after={{
+                [UPLOADED_SONGS_AFTER]: (
+                  <UploadedSongsCheckbox checked={replaceUploadedSongs} />
+                ),
+              }}
+              switchIcons={AUDIO_SWITCH_ICONS}
+            />
+          ) : (
+            <PreferenceTable entries={group.entries} values={values} />
+          )}
+        </Section>
+      ))}
+    </>
+  );
+};
+
 const audioNotice = (values: PreferenceValues) => {
   const master = Number(values.overallvol ?? 100);
   const pointVolume = Number(values.pointambiencevol ?? 100);
@@ -409,26 +510,10 @@ export const AudioSettingsPanel = (props: {
   replaceUploadedSongs: boolean;
 }) => {
   const { category, values, replaceUploadedSongs } = props;
-  const { act } = useBackend();
   const [tab, setTab] = useState(0);
   const [master, ...tabGroups] = category.groups;
   const shown = tabGroups[tab];
   const notice = audioNotice(values);
-  const uploadedSongs = (
-    <Box ml={1} mt={-0.5} mb={0.5}>
-      <Button.Checkbox
-        checked={replaceUploadedSongs}
-        color="transparent"
-        compact
-        fontSize="0.85em"
-        tooltip="For lower bandwidth: replaces player-uploaded instrument and music-box songs with built-in songs. The uploaded file is not sent to you."
-        tooltipPosition="right"
-        onClick={() => act('toggle_uploaded_songs')}
-      >
-        Use In-Game Songs Instead
-      </Button.Checkbox>
-    </Box>
-  );
 
   return (
     <div className="AudioSettings">
@@ -459,7 +544,11 @@ export const AudioSettingsPanel = (props: {
             <GroupRows
               group={shown}
               values={values}
-              after={{ instrumentvol: uploadedSongs }}
+              after={{
+                [UPLOADED_SONGS_AFTER]: (
+                  <UploadedSongsCheckbox checked={replaceUploadedSongs} />
+                ),
+              }}
               switchIcons={AUDIO_SWITCH_ICONS}
             />
           </Box>

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import {
   Box,
@@ -7,11 +7,11 @@ import {
   KeyListener,
   Section,
   Stack,
+  Tooltip,
 } from 'tgui-core/components';
 import type { KeyEvent } from 'tgui-core/events';
 import { isEscape } from 'tgui-core/keys';
 
-import { PreferenceDetailContext } from '../common/preferences';
 import { byondKeyOf, isModifier, keyLabel, modifiersOf } from './keyNames';
 import { TabLayout } from './TabLayout';
 
@@ -107,7 +107,6 @@ const KeybindRow = (props: {
   const { keybind, namesByKey, capturingSlot, onStartCapture, onStopCapture } =
     props;
   const { act, data } = useBackend<Data>();
-  const setDetail = useContext(PreferenceDetailContext);
   const { max_keys } = data.tab_static;
   const keys = data.tab_data.keys[keybind.id] ?? [];
   const isDefault =
@@ -125,19 +124,19 @@ const KeybindRow = (props: {
   };
 
   return (
-    <Stack
-      align="center"
-      className="candystripe"
-      py={0.25}
-      onMouseEnter={() =>
-        setDetail?.({
-          name: keybind.name,
-          desc: `${keybind.desc || 'No description.'}\n\nDefault: ${defaults}`,
-        })
-      }
-    >
+    <Stack align="center" className="candystripe" py={0.25}>
       <Stack.Item grow basis={0} pl={0.5}>
-        {keybind.name}
+        <Tooltip
+          position="bottom-start"
+          content={
+            <>
+              {keybind.desc}
+              <Box color="label">Default: {defaults}</Box>
+            </>
+          }
+        >
+          <Box as="span">{keybind.name}</Box>
+        </Tooltip>
       </Stack.Item>
       {Array.from({ length: max_keys }, (_, slot) => {
         const key = keys[slot];
@@ -222,6 +221,7 @@ export const KeybindsTab = () => {
 
   return (
     <TabLayout
+      hideCard
       categories={categories.map(({ name }) => name)}
       selected={query ? undefined : selected}
       onSelect={(category) => {

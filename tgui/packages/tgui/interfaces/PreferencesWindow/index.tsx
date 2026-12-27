@@ -1,11 +1,13 @@
+import { useEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
-import { Stack, Tabs } from 'tgui-core/components';
+import { Input, Section, Stack, Tabs } from 'tgui-core/components';
 
 import {
   AudioSettingsPanel,
   type PreferenceCategory,
   PreferenceCategoryPanel,
+  PreferenceSearchResults,
   type PreferenceValues,
 } from '../common/preferences';
 import { KeybindsTab } from './KeybindsTab';
@@ -36,11 +38,11 @@ export const PreferencesWindow = () => {
   const shownTab = static_tab === current_tab ? current_tab : null;
 
   return (
-    <Window width={960} height={600}>
+    <Window width={820} height={600}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
-            <Tabs fluid>
+            <Tabs fluid className="PreferencesWindow__tabs">
               {tabs.map((tab) => (
                 <Tabs.Tab
                   key={tab.id}
@@ -68,14 +70,38 @@ const SettingsTab = () => {
   const { categories } = data.tab_static;
   const { current_category, values, replace_uploaded_songs } = data.tab_data;
   const category = categories.find((entry) => entry.name === current_category);
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+
+  useEffect(() => setSearch(''), [current_category]);
 
   return (
     <TabLayout
       categories={categories.map((entry) => entry.name)}
-      selected={current_category}
-      onSelect={(name) => act('select_category', { category: name })}
+      selected={query ? undefined : current_category}
+      onSelect={(name) => {
+        setSearch('');
+        act('select_category', { category: name });
+      }}
+      header={
+        <Section>
+          <Input
+            fluid
+            placeholder="Search all settings"
+            value={search}
+            onChange={setSearch}
+          />
+        </Section>
+      }
     >
-      {category?.name === 'Audio' ? (
+      {query ? (
+        <PreferenceSearchResults
+          categories={categories}
+          query={query}
+          values={values}
+          replaceUploadedSongs={!!replace_uploaded_songs}
+        />
+      ) : category?.name === 'Audio' ? (
         <AudioSettingsPanel
           category={category}
           values={values}
