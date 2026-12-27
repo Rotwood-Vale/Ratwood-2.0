@@ -142,32 +142,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 	to_chat(src, hotkey_mode)
 
-/client/verb/set_fixed()
-	set name = "IconSize"
-	set category = "Preferences.Options"
-
-	if(winget(src, "mapwindow.map", "icon-size") == "64")
-		to_chat(src, "Stretch-to-fit... OK")
-		winset(src, "mapwindow.map", "icon-size=0")
-	else
-		to_chat(src, "64x... OK")
-		winset(src, "mapwindow.map", "icon-size=64")
-
-/client/verb/set_stretch()
-	set name = "IconScaling"
-	set category = "Preferences.Options"
-	if(prefs)
-		if(prefs.read_preference(/datum/preference/toggle/crt))
-			to_chat(src, "CRT mode is on.")
-			winset(src, "mapwindow.map", "zoom-mode=blur")
-			return
-	if(winget(src, "mapwindow.map", "zoom-mode") == "normal")
-		to_chat(src, "Pixel-perfect... OK")
-		winset(src, "mapwindow.map", "zoom-mode=distort")
-	else
-		to_chat(src, "Anti-aliased... OK")
-		winset(src, "mapwindow.map", "zoom-mode=normal")
-
 /client/verb/crtmode()
 	set name = "ToggleCRT"
 	set hidden = 1
@@ -213,15 +187,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		else if(has_old_ad)
 			LAZYREMOVE(GLOB.roleplay_ads,C.mobid)
 			to_chat(C, span_info("Roleplay ad removed."))
-
-/client/verb/changefps()
-	set category = "Preferences.Options"
-	set name = "ChangeFPS"
-	if(!prefs)
-		return
-	var/newfps = input(usr, "Enter new FPS", "New FPS", prefs.read_preference(/datum/preference/numeric/clientfps)) as null|num
-	if (!isnull(newfps))
-		prefs.write_preference(/datum/preference/numeric/clientfps, clamp(newfps, 1, 1000))
 
 /client/verb/set_picinchat()
 	set name = "Headshot in Chat"

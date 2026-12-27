@@ -120,6 +120,22 @@
 /client/proc/hears_all()
 	return holder && istype(mob, /mob/dead/observer/admin) && prefs.read_preference(/datum/preference/toggle/admin/hear_all)
 
+/// Text colour of this admin's asay messages, darkened to stay readable
+/datum/preference/color/asay
+	savefile_key = "asaycolor"
+	default_value = "#cc3700"
+	group = /datum/preference_group/admin_chat
+	name = "Asay Color"
+	desc = "Color of your admin chat messages. Bright colors are darkened."
+
+/datum/preference/color/asay/deserialize(input)
+	. = ..()
+	if(is_valid(.))
+		return lowertext(sanitize_ooccolor(.))
+
+/datum/preference/color/asay/is_accessible(datum/preferences/prefs)
+	return CONFIG_GET(flag/allow_admin_asaycolor) && prefs.has_admin_rights()
+
 /// Each admin verb section gets its own stat panel tab. Was the ADMIN_SPLIT_TABS bit of admin_chat_toggles. SSstatpanels applies it
 /datum/preference/toggle/admin/split_tabs
 	savefile_key = "split_admin_tabs"

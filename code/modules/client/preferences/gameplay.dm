@@ -119,3 +119,11 @@
 	group = /datum/preference_group/gameplay
 	name = "Enable Voting UI Popup"
 	desc = "Allow a popup of the voting-ui."
+
+/// Ghosts cannot orbit the player or see what they say and do, see has_ghost_protection()
+/datum/preference/toggle/ghost_protection
+	savefile_key = "ghost_protection"
+	default_value = FALSE
+	group = /datum/preference_group/gameplay
+	name = "Ghost Protection"
+	desc = "Stop ghosts from orbiting you and from seeing what you say and do. Admins are not affected."

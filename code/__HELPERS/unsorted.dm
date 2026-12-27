@@ -244,7 +244,7 @@ Turf and target are separate in case you want to teleport some distance from a t
 	if(!isliving(target))
 		return FALSE
 	var/mob/living/living_target = target
-	return !!living_target.client?.prefs?.ghost_protection
+	return !!living_target.client?.prefs?.read_preference(/datum/preference/toggle/ghost_protection)
 
 //Admins keep their existing observer tooling even when a target has ghost protection.
 /mob/dead/observer/proc/bypasses_ghost_protection()

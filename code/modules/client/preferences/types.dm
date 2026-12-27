@@ -99,3 +99,32 @@
 	for(var/choice in choices)
 		options += list(list("value" = choice, "name" = choices[choice]))
 	.["options"] = options
+
+/// A colour, stored as "#rrggbb"
+/datum/preference/color
+	abstract_type = /datum/preference/color
+
+/datum/preference/color/deserialize(input)
+	return istext(input) ? lowertext(input) : input
+
+/datum/preference/color/is_valid(value)
+	var/static/regex/hex_color = regex(@"^#[0-9a-f]{6}$")
+	return istext(value) && hex_color.Find(value)
+
+/// Without a value, opens BYOND's colour picker instead
+/datum/preference/color/change_from_ui(datum/preferences/prefs, value)
+	if(value)
+		return ..()
+	INVOKE_ASYNC(src, PROC_REF(pick_color), prefs)
+	return FALSE
+
+/// Asks the player for a colour and stores it
+/datum/preference/color/proc/pick_color(datum/preferences/prefs)
+	var/new_color = input(prefs.parent, "Choose a color.", name, prefs.read_preference(type)) as color|null
+	if(new_color)
+		prefs.write_preference(type, new_color)
+
+/datum/preference/color/compile_constant_data()
+	. = ..()
+	.["kind"] = "color"
+	.["default"] = default_value

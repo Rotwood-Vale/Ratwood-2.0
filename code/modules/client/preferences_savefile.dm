@@ -254,8 +254,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return FALSE
 
 	//general preferences
-	asaycolor = S["asaycolor"]
-	ooccolor = S["ooccolor"]
 	lastchangelog = S["lastchangelog"]
 	UI_style = S["UI_style"]
 	hotkeys = S["hotkeys"]
@@ -266,8 +264,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	migrate_legacy_preferences(S, savefile)
 	load_preference_entries(S, PREFERENCE_PLAYER)
 	load_gallery_preview_layout(S)
-	anonymize = S["anonymize"]
-	ghost_protection = S["ghost_protection"]
 	feint_hud = S["feint_hud"]
 	hide_tongue_noise_warnings = S["hide_tongue_noise_warnings"]
 	lastclass = S["lastclass"]
@@ -280,22 +276,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	chat_toggles = S["chat_toggles"]
 	toggles = S["toggles"]
 	floating_text_toggles = S["floating_text_toggles"]
-	ghost_form = S["ghost_form"]
-	ghost_orbit = S["ghost_orbit"]
-	ghost_accs = S["ghost_accs"]
-	ghost_others = S["ghost_others"]
 	admin_ghost_icon = (S["admin_ghost_icon"] && fexists(admin_ghost_icon_path(path))) ? icon(file(admin_ghost_icon_path(path))) : null
 	admin_ghost_name = S["admin_ghost_name"]
 	preferred_map = S["preferred_map"]
-	ignoring = S["ignoring"]
-	ghost_hud = S["ghost_hud"]
-	inquisitive_ghost = S["inquisitive_ghost"]
 	uses_glasses_colour = S["uses_glasses_colour"]
 	load_emote_favourites(S)
 	parallax = S["parallax"]
 	menuoptions = S["menuoptions"]
-	enable_tips = S["enable_tips"]
-	tip_delay = S["tip_delay"]
 	pda_style = S["pda_style"]
 	pda_color = S["pda_color"]
 
@@ -308,8 +295,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		update_preferences(needs_update, S)		//needs_update = savefile_version if we need an update (positive integer)
 
 	//Sanitize
-	asaycolor		= sanitize_ooccolor(sanitize_hexcolor(asaycolor, 6, 1, initial(asaycolor)))
-	ooccolor		= sanitize_ooccolor(sanitize_hexcolor(ooccolor, 6, 1, initial(ooccolor)))
 	lastchangelog	= sanitize_text(lastchangelog, initial(lastchangelog))
 	UI_style		= sanitize_inlist(UI_style, GLOB.available_ui_styles, GLOB.available_ui_styles[1])
 	hotkeys			= sanitize_integer(hotkeys, 0, 1, initial(hotkeys))
@@ -321,10 +306,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	floating_text_toggles = sanitize_integer(floating_text_toggles, 0, INFINITY, initial(floating_text_toggles))
 	chat_toggles = sanitize_integer(chat_toggles, 0, INFINITY, initial(chat_toggles))
 	parallax		= sanitize_integer(parallax, PARALLAX_INSANE, PARALLAX_DISABLE, null)
-	ghost_form		= sanitize_inlist(ghost_form, GLOB.ghost_forms, initial(ghost_form))
-	ghost_orbit 	= sanitize_inlist(ghost_orbit, GLOB.ghost_orbits, initial(ghost_orbit))
-	ghost_accs		= sanitize_inlist(ghost_accs, GLOB.ghost_accs_options, GHOST_ACCS_DEFAULT_OPTION)
-	ghost_others	= sanitize_inlist(ghost_others, GLOB.ghost_others_options, GHOST_OTHERS_DEFAULT_OPTION)
 	if(admin_ghost_icon && !isicon(admin_ghost_icon))
 		admin_ghost_icon = null
 	if(admin_ghost_name && !istext(admin_ghost_name))
@@ -377,13 +358,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["version"] = SAVEFILE_VERSION_MAX		//updates (or failing that the sanity checks) will ensure data is not invalid at load. Assume up-to-date
 
 	//general preferences
-	S["asaycolor"] = asaycolor
 	S["triumphs"] = triumphs
-	S["anonymize"] = anonymize
 	S["feint_hud"] = feint_hud
 	S["hide_tongue_noise_warnings"] = hide_tongue_noise_warnings
 	S["lastclass"] = lastclass
-	S["ooccolor"] = ooccolor
 	S["lastchangelog"] = lastchangelog
 	S["UI_style"] = UI_style
 	S["hotkeys"] = hotkeys
@@ -395,23 +373,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["toggles"] = toggles
 	S["chat_toggles"] = chat_toggles
 	S["floating_text_toggles"] = floating_text_toggles
-	S["ghost_protection"] = ghost_protection
-	S["ghost_form"] = ghost_form
-	S["ghost_orbit"] = ghost_orbit
-	S["ghost_accs"] = ghost_accs
-	S["ghost_others"] = ghost_others
 	S["admin_ghost_icon"] = save_admin_ghost_icon(admin_ghost_icon, path)
 	S["admin_ghost_name"] = admin_ghost_name
 	S["preferred_map"] = preferred_map
-	S["ignoring"] = ignoring
-	S["ghost_hud"] = ghost_hud
-	S["inquisitive_ghost"] = inquisitive_ghost
 	S["uses_glasses_colour"] = uses_glasses_colour
 	save_emote_favourites(S)
 	S["parallax"] = parallax
 	S["menuoptions"] = menuoptions
-	S["enable_tips"] = enable_tips
-	S["tip_delay"] = tip_delay
 	S["pda_style"] = pda_style
 	S["pda_color"] = pda_color
 	S["runmode"] = runmode

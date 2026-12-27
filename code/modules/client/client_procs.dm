@@ -565,8 +565,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			changelog()
 
 	toggle_fullscreeny(prefs.read_preference(/datum/preference/toggle/fullscreen))
+	apply_map_scaling()
 
-	if(prefs.anonymize)
+	if(prefs.read_preference(/datum/preference/toggle/anonymize))
 		GLOB.anonymize |= ckey
 
 	if(ckey in GLOB.clientmessages)
@@ -588,6 +589,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 
 	//This is down here because of the browse() calls in tooltip/New()
+	tooltips = new(src)
+
 	var/list/topmenus = GLOB.menulist[/datum/verbs/menu]
 	for (var/thing in topmenus)
 		var/datum/verbs/menu/topmenu = thing
@@ -671,6 +674,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
 	clear_listedturf_appearances()
 	SSmouse_entered.hovers -= src
+	QDEL_NULL(tooltips)
 	QDEL_NULL(droning_sound)
 	if(prefs)
 		prefs.flush_preferences()

@@ -126,8 +126,6 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	// non-clothing items
 	var/datum/dog_fashion/dog_fashion = null
 
-	var/tip_timer
-
 	var/trigger_guard = TRIGGER_GUARD_NONE
 
 	///Used as the dye color source in the washing machine only (at the moment). Can be a hex color or a key corresponding to a registry entry, see washing_machine.dm
@@ -1414,10 +1412,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/MouseEntered(location, control, params)
 	. = ..()
+	if(item_flags & (IN_INVENTORY|IN_STORAGE))
+		usr?.client?.tooltips?.queue(src, params)
 
 /obj/item/MouseExited()
 	. = ..()
-	deltimer(tip_timer)//delete any in-progress timer if the mouse is moved off the item before it finishes
+	usr?.client?.tooltips?.hide()
 
 
 // Called when a mob tries to use the item as a tool.

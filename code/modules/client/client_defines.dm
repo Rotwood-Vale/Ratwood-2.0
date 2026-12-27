@@ -47,6 +47,8 @@
 	var/datum/preferences/prefs = null
 	/// Single-instance Toggle Options TGUI menu
 	var/datum/toggle_options_menu/toggles_menu = null
+	/// Shows item descriptions on hover
+	var/datum/tooltip/tooltips
 	/// Single-instance Volume Power TGUI menu
 	var/datum/volume_power_menu/volume_power_menu = null
 	/// Whether Master or Sound Effects changed since sound tokens and the weather loop were last resent, see resend_stale_effect_sounds()

@@ -23,7 +23,7 @@
 	desc = "Apply CRT-style blur/scanline look to the map."
 
 /datum/preference/toggle/crt/apply_to_client(client/client, value)
-	winset(client, "mapwindow.map", "zoom-mode=[value ? "blur" : "normal"]")
+	client.apply_map_scaling()
 	for(var/atom/movable/screen/scannies/scanlines in client.screen)
 		scanlines.alpha = value ? 70 : 0
 
@@ -55,6 +55,46 @@
 
 /datum/preference/choiced/hud_colorblind_palette/apply_to_client(client/client, value)
 	client.refresh_colorblind_hud_palette()
+
+/// Size of a map tile on screen, in pixels. 0 scales the view to fit the map pane
+/datum/preference/choiced/icon_size
+	savefile_key = "icon_size"
+	default_value = "0"
+	group = /datum/preference_group/graphics
+	name = "Icon Size"
+	desc = "Size of map tiles on your screen. Fit scales the view to fill the map pane."
+	choices = list(
+		"0" = "Fit",
+		"32" = "32",
+		"48" = "48",
+		"64" = "64",
+		"96" = "96",
+	)
+
+/datum/preference/choiced/icon_size/apply_to_client(client/client, value)
+	client.apply_map_scaling()
+
+/// How the map is scaled, as a zoom-mode of the map control
+/datum/preference/choiced/icon_scaling
+	savefile_key = "icon_scaling"
+	default_value = "normal"
+	group = /datum/preference_group/graphics
+	name = "Icon Scaling"
+	desc = "Anti-aliased smooths pixel edges when the map is scaled. Pixel-perfect keeps them sharp."
+	choices = list(
+		"normal" = "Anti-aliased",
+		"distort" = "Pixel-perfect",
+	)
+	overridden_by = /datum/preference/toggle/crt
+	override_note = "blurred by CRT Effect"
+
+/datum/preference/choiced/icon_scaling/apply_to_client(client/client, value)
+	client.apply_map_scaling()
+
+/// Sets the map's icon size and zoom mode from Icon Size, Icon Scaling and CRT Effect
+/client/proc/apply_map_scaling()
+	var/zoom_mode = prefs.read_preference(/datum/preference/toggle/crt) ? "blur" : prefs.read_preference(/datum/preference/choiced/icon_scaling)
+	winset(src, "mapwindow.map", "icon-size=[prefs.read_preference(/datum/preference/choiced/icon_size)];zoom-mode=[zoom_mode]")
 
 /// Soft shadows around walls, objects and mobs
 /datum/preference/toggle/ambientocclusion

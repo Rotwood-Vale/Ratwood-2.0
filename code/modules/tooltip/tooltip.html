@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Tooltip</title>
+	<style>
+		body {
+			margin: 0;
+			overflow: hidden;
+			background: #14110f;
+		}
+
+		#content {
+			box-sizing: border-box;
+			width: max-content;
+			max-width: 300px;
+			padding: 6px 8px;
+			border: 1px solid #7b5353;
+			background: #14110f;
+			color: #c1aaaa;
+			font: 12px/1.3 Verdana, sans-serif;
+			overflow-wrap: break-word;
+		}
+
+		h1 {
+			margin: 0 0 4px;
+			color: #ddd7df;
+			font-size: 13px;
+		}
+	</style>
+</head>
+<body>
+	<div id="content"></div>
+	<script>
+		var CONTROL = 'mainwindow.tooltip';
+		var TILE = 32;
+		var GAP = 4;
+		var content = document.getElementById('content');
+		var cursor = '';
+		var viewWidth = 0;
+		var viewHeight = 0;
+
+		function showTooltip(html, params, width, height) {
+			content.innerHTML = html;
+			cursor = params;
+			viewWidth = parseInt(width, 10);
+			viewHeight = parseInt(height, 10);
+			window.location = 'byond://winget?callback=placeTooltip;id=mapwindow.map;property=size,view-size';
+		}
+
+		function placeTooltip(map) {
+			var match = /screen-loc=(?:[^;:,]*:)?(-?\d+):(-?\d+),(-?\d+):(-?\d+)/.exec(cursor);
+			if (!match) {
+				return;
+			}
+			var size = map.size;
+			var view = map['view-size'];
+			var tile = view.y / viewHeight;
+			var hudTiles = view.x / tile - viewWidth;
+			var x = (size.x - view.x) / 2 + (Number(match[1]) - 1 + hudTiles + match[2] / TILE) * tile;
+			var y = (size.y - view.y) / 2 + (viewHeight - Number(match[3]) + 1 - match[4] / TILE) * tile;
+
+			var ratio = window.devicePixelRatio || 1;
+			var width = Math.ceil(content.offsetWidth * ratio);
+			var height = Math.ceil(content.offsetHeight * ratio);
+			var top = y + tile + GAP;
+			if (top + height > size.y) {
+				top = y - tile - GAP - height;
+			}
+			var left = Math.round(Math.max(0, Math.min(x, size.x - width)));
+			top = Math.round(Math.max(0, Math.min(top, size.y - height)));
+			window.location = 'byond://winset?id=' + CONTROL + ';anchor1=0,0;size=' + width + 'x' + height + ';pos=' + left + ',' + top + ';is-visible=true';
+		}
+
+		document.addEventListener('mouseover', function () {
+			window.location = 'byond://winset?id=' + CONTROL + ';is-visible=false';
+		});
+	</script>
+</body>
+</html>

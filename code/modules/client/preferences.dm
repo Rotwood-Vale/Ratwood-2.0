@@ -19,11 +19,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	//game-preferences
 	var/lastchangelog = ""				//Saved changlog filesize to detect if there was a change
-	var/ooccolor = "#c43b23"
-	var/asaycolor = "#ff4500"			//This won't change the color for current admins, only incoming ones.
 	var/triumphs = 0
-	var/enable_tips = TRUE
-	var/tip_delay = 500 //tip delay in milliseconds
 	// Commend variable on prefs instead of client to prevent reconnect abuse (is persistant on prefs, opposed to not on client)
 	var/commendedsomeone = FALSE
 	// Loadout preset storage - 3 slots for saving/loading character customization
@@ -47,15 +43,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/floating_text_toggles = TOGGLES_TEXT_DEFAULT
 	var/db_flags
 	var/chat_toggles = TOGGLES_DEFAULT_CHAT
-	var/ghost_form = "ghost"
-	var/ghost_orbit = GHOST_ORBIT_CIRCLE
-	var/ghost_accs = GHOST_ACCS_DEFAULT_OPTION
-	var/ghost_others = GHOST_OTHERS_DEFAULT_OPTION
 	var/icon/admin_ghost_icon
 	/// The name an admin's admin ghost takes instead of the name of the mob they left.
 	var/admin_ghost_name
-	var/ghost_hud = 1
-	var/inquisitive_ghost = 1
 	var/allow_midround_antag = 1
 	var/preferred_map = null
 	var/pda_style = MONO
@@ -221,7 +211,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences
 	var/unlock_content = 0
 
-	var/list/ignoring = list()
 
 	var/list/emote_favourites = list()
 
@@ -234,11 +223,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// The tabbed preferences window, created when first opened
 	var/datum/preferences_window/preferences_window
 
-	var/anonymize = TRUE
 	var/gallery_artwork_preview_layout = "popup"
 	var/runmode = FALSE
 	var/hide_tongue_noise_warnings = FALSE
-	var/ghost_protection = FALSE
 	var/lastclass
 
 	var/uplink_spawn_loc = UPLINK_PDA
@@ -1166,37 +1153,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				ask_for_custom_name(user,href_list["preference"])
 
 			switch(href_list["preference"])
-				if("ghostform")
-					if(unlock_content)
-						var/new_form = input(user, "Thanks for supporting BYOND - Choose your ghostly form:","Thanks for supporting BYOND",null) as null|anything in GLOB.ghost_forms
-						if(new_form)
-							ghost_form = new_form
-				if("ghostorbit")
-					if(unlock_content)
-						var/new_orbit = input(user, "Thanks for supporting BYOND - Choose your ghostly orbit:","Thanks for supporting BYOND", null) as null|anything in GLOB.ghost_orbits
-						if(new_orbit)
-							ghost_orbit = new_orbit
-
-				if("ghostaccs")
-					var/new_ghost_accs = alert("Do you want your ghost to show full accessories where possible, hide accessories but still use the directional sprites where possible, or also ignore the directions and stick to the default sprites?",,GHOST_ACCS_FULL_NAME, GHOST_ACCS_DIR_NAME, GHOST_ACCS_NONE_NAME)
-					switch(new_ghost_accs)
-						if(GHOST_ACCS_FULL_NAME)
-							ghost_accs = GHOST_ACCS_FULL
-						if(GHOST_ACCS_DIR_NAME)
-							ghost_accs = GHOST_ACCS_DIR
-						if(GHOST_ACCS_NONE_NAME)
-							ghost_accs = GHOST_ACCS_NONE
-
-				if("ghostothers")
-					var/new_ghost_others = alert("Do you want the ghosts of others to show up as their own setting, as their default sprites or always as the default white ghost?",,GHOST_OTHERS_THEIR_SETTING_NAME, GHOST_OTHERS_DEFAULT_SPRITE_NAME, GHOST_OTHERS_SIMPLE_NAME)
-					switch(new_ghost_others)
-						if(GHOST_OTHERS_THEIR_SETTING_NAME)
-							ghost_others = GHOST_OTHERS_THEIR_SETTING
-						if(GHOST_OTHERS_DEFAULT_SPRITE_NAME)
-							ghost_others = GHOST_OTHERS_DEFAULT_SPRITE
-						if(GHOST_OTHERS_SIMPLE_NAME)
-							ghost_others = GHOST_OTHERS_SIMPLE
-
 				if("name")
 					var/new_name = tgui_input_text(user, "The name of this vessel?", "IDENTITY", real_name, encode = FALSE)
 					if(new_name)

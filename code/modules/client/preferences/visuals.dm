@@ -82,3 +82,21 @@
 	group = /datum/preference_group/visuals
 	name = "Show Where You Were Hit"
 	desc = "Show a popup naming the body part you were hit in. Separate from the Combat Aware virtue."
+
+/// A tooltip on hovering over carried and stored items, see /datum/tooltip
+/datum/preference/toggle/examine_tooltips
+	savefile_key = "enable_tips"
+	group = /datum/preference_group/visuals
+	name = "Examine Tooltips"
+	desc = "Show an item's description and stats when you hover over it in your inventory or a container."
+
+/// How long to hover before the tooltip shows
+/datum/preference/numeric/examine_tooltip_delay
+	savefile_key = "tip_delay"
+	default_value = 500
+	maximum = 2000
+	step = 50
+	unit = " ms"
+	group = /datum/preference_group/visuals
+	name = "Examine Tooltip Delay"
+	desc = "How long you hover over an item before its tooltip shows. Needs Examine Tooltips."

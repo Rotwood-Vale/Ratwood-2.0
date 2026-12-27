@@ -39,22 +39,8 @@
 
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Global Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
-/client/verb/change_music_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeMusicPower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current music power: [prefs.read_preference(/datum/preference/numeric/volume/music)]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		prefs.write_preference(/datum/preference/numeric/volume/music, min(vol, 100))
-
-/client/verb/volume_power_menu()
-	set category = "Preferences.Options"
-	set name = "Audio Settings"
-
+/// Opens the small Audio Settings window, for the chat panel's button
+/client/proc/volume_power_menu()
 	if(!prefs)
 		return
 
@@ -119,42 +105,6 @@
 
 	if(prefs)
 		to_chat(src, "ShowRolls [prefs.flip_preference(/datum/preference/toggle/showrolls) ? "Enabled" : "Disabled"]")
-
-/client/verb/change_master_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeVolPower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current sound effects power (every sound but music and ambience, under Master): [prefs.read_preference(/datum/preference/numeric/volume/effects)]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		prefs.write_preference(/datum/preference/numeric/volume/effects, min(vol, 100))
-
-/client/verb/change_ambience_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeAmbiencePower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current ambience power: [prefs.read_preference(/datum/preference/numeric/volume/ambience)]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		prefs.write_preference(/datum/preference/numeric/volume/ambience, min(vol, 100))
-
-/client/verb/change_lobby_music_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeLobbyMusicPower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current lobby music power: [prefs.read_preference(/datum/preference/numeric/volume/lobby_music)]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		prefs.write_preference(/datum/preference/numeric/volume/lobby_music, min(vol, 100))
 
 /*
 /client/verb/help_rpguide()

@@ -46,8 +46,9 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 | `choiced` | one key of `choices` | `choices` maps each value to its label, in display order. |
 | `numeric` | number in `minimum` to `maximum`, rounded to `step` | Out of range is invalid and falls back to the default; it is not clamped. |
 | `bitflags` | number made of the bits in `flags` | `flags` maps each flag's id to its bit, `flag_names` and `flag_descs` label it. Any other bit makes the value invalid. `inverted` means a set bit turns its feature off. The windows show one switch per flag. |
+| `color` | `"#rrggbb"` | Changed through BYOND's colour picker, which `change_from_ui()` opens when the window sends no value. |
 
-Colour and text types arrive with the first group that uses them, because the stored formats differ between keys (3 or 6 digit colours, with or without `#`).
+A text type arrives with the first group that uses it. Character colours are stored in other formats (3 digits, or without `#`) and need their own subtype.
 
 ## Moved settings
 

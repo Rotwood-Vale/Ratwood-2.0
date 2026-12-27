@@ -265,55 +265,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	GLOB.OOC_COLOR = null
 	if(!check_rights(0))
 		return
-/client/verb/colorooc()
-	set name = "Set Your OOC Color"
-	set category = "Preferences.Options"
-	set hidden = 1
-	if(!holder)
-		return
-	if(!check_rights(0))
-		return
-	if(!holder || !check_rights_for(src, R_ADMIN))
-		if(!is_content_unlocked())
-			return
-
-	var/new_ooccolor = input(src, "Please select your OOC color.", "OOC color", prefs.ooccolor) as color|null
-	if(new_ooccolor)
-		prefs.ooccolor = sanitize_ooccolor(new_ooccolor)
-		prefs.save_preferences()
-	SSblackbox.record_feedback("tally", "admin_verb", 1, "Set OOC Color") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-	return
-
-/client/verb/resetcolorooc()
-	set name = "Reset Your OOC Color"
-	set desc = ""
-	set category = "Preferences.Options"
-	set hidden = 1
-	if(!holder)
-		return
-	if(!check_rights(0))
-		return
-	if(!holder || !check_rights_for(src, R_ADMIN))
-		if(!is_content_unlocked())
-			return
-
-		prefs.ooccolor = initial(prefs.ooccolor)
-		prefs.save_preferences()
-
-/client/verb/toggle_ooc_anonymize()
-	set name = "Toggle OOC Anonymize"
-	set category = "OOC"
-	set desc = "Use a random anonymized handle or show your real ckey in Lobby OOC."
-	if(!mob)
-		return
-	// Flip preference
-	prefs.anonymize = !prefs.anonymize
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
-	else
-		GLOB.anonymize -= ckey
-	prefs.save_preferences()
-	to_chat(src, span_notice("OOC Anonymize is now [prefs.anonymize ? "ENABLED (your handle will be randomized)" : "DISABLED (your ckey will be shown)"]."))
 
 //Checks admin notice
 /client/verb/admin_notice()
@@ -440,46 +391,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	body += get_exp_report()
 	body += "</BODY></HTML>"
 	usr << browse(body.Join(), "window=playerplaytime[ckey];size=550x615")
-
-/client/proc/ignore_key(client, displayed_key)
-	var/client/C = client
-	if(C.key in prefs.ignoring)
-		prefs.ignoring -= C.key
-	else
-		prefs.ignoring |= C.key
-	to_chat(src, "You are [(C.key in prefs.ignoring) ? "now" : "no longer"] ignoring [displayed_key] on the OOC channel.")
-	prefs.save_preferences()
-
-/client/verb/select_ignore()
-	set name = "Ignore"
-	set category = "Preferences.Options"
-	set desc ="Ignore a player's messages on the OOC channel"
-	set hidden = 1
-	if(!holder)
-		return
-
-	var/see_ghost_names = isobserver(mob)
-	var/list/choices = list()
-	var/displayed_choicename = ""
-	for(var/client/C in GLOB.clients)
-		if(C.holder?.fakekey)
-			displayed_choicename = C.holder.fakekey
-		else
-			displayed_choicename = C.key
-		if(isobserver(C.mob) && see_ghost_names)
-			choices["[C.mob]([displayed_choicename])"] = C
-		else
-			choices[displayed_choicename] = C
-	choices = sortList(choices)
-	var/selection = input("Please, select a player!", "Ignore", null, null) as null|anything in choices
-	if(!selection || !(selection in choices))
-		return
-	displayed_choicename = selection // ckey string
-	selection = choices[selection] // client
-	if(selection == src)
-		to_chat(src, "You can't ignore myself.")
-		return
-	ignore_key(selection, displayed_choicename)
 
 /client/proc/show_previous_roundend_report()
 	set name = "Your Last Round"
@@ -639,17 +550,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		policytext += "No related rules found."
 
 	usr << browse(policytext.Join(""),"window=policy")
-
-/client/verb/toggle_ghost_protection()
-	set name = "Toggle Ghost Protection"
-	set category = "OOC"
-	set desc = "Permit or forbid ghosts from orbiting or seeing you."
-	if(!mob)
-		return
-	// Flip preference
-	prefs.ghost_protection = !prefs.ghost_protection
-	prefs.save_preferences()
-	to_chat(src, span_notice("Ghost protection is now [prefs.ghost_protection ? "ENABLED (Ghosts can no longer see or orbit you)" : "DISABLED (Ghosts can now see and orbit you)"]."))
 
 // Currently ghost sprite not displaying
 // Can't return to afterlife or use for teleporting

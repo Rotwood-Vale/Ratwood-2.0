@@ -48,3 +48,16 @@
 	group = /datum/preference_group/chat
 	name = "Full Examine"
 	desc = "Show a person's whole description when you examine them, instead of putting it behind a dropdown."
+
+/// A made-up name replaces the player's key in OOC and public lists. GLOB.anonymize holds the connected players who have it on
+/datum/preference/toggle/anonymize
+	savefile_key = "anonymize"
+	group = /datum/preference_group/chat
+	name = "Anonymize"
+	desc = "Hide your BYOND name from other players. Admins still see it."
+
+/datum/preference/toggle/anonymize/apply_to_client(client/client, value)
+	if(value)
+		GLOB.anonymize |= client.ckey
+	else
+		GLOB.anonymize -= client.ckey

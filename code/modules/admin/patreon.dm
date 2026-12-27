@@ -193,40 +193,6 @@ GLOBAL_LIST_EMPTY(hiderole)
 
 GLOBAL_LIST_EMPTY(anonymize)
 
-/mob/dead/new_player/verb/anonymize()
-	set category = "Preferences.Options"
-	set name = "Anonymize"
-	if(!client)
-		return
-	if(get_playerquality(client.ckey) <= -5)
-		client.prefs.anonymize = FALSE
-		client.prefs.save_preferences()
-		to_chat(src, span_warning("Your PQ is too low!"))
-		return
-//	if(!check_whitelist(client.ckey))
-//		to_chat(src, span_warning("Whitelisted players only."))
-//		return
-	if(client.prefs.anonymize == TRUE)
-		if(alert(src, "Disable Anonymize? (Not Recommended)", "ROGUETOWN", "YES", "NO") == "YES")
-			if(GLOB.respawncounts[client.ckey])
-				to_chat(src, span_warning("You have already spawned."))
-				return
-			client.prefs.anonymize = FALSE
-			client.prefs.save_preferences()
-			to_chat(src, "No longer anonymous.")
-			GLOB.anonymize -= client.ckey
-	else
-		if(alert(src, "Enable Anonymize? This will hide your BYOND name from anyone except \
-		Dungeon Masters while playing here, useful for dealing with negative OOC bias or \
-		maintaining privacy from other BYOND users.", "ROGUETOWN", "YES", "NO") == "YES")
-			if(GLOB.respawncounts[client.ckey])
-				to_chat(src, span_warning("You have already spawned."))
-				return
-			client.prefs.anonymize = TRUE
-			client.prefs.save_preferences()
-			to_chat(src, "Anonymous... OK")
-			GLOB.anonymize |= client.ckey
-
 GLOBAL_LIST_EMPTY(temporary_donators)
 
 /client/proc/patreonlevel()

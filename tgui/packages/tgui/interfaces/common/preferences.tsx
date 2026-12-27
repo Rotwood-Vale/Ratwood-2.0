@@ -4,6 +4,7 @@ import { DragSlider } from 'tgui/components';
 import {
   Box,
   Button,
+  ColorBox,
   Section,
   Stack,
   Table,
@@ -46,11 +47,17 @@ type BitflagsEntry = EntryBase & {
   flags: { id: string; bit: number; name: string; desc: string | null }[];
 };
 
+type ColorEntry = EntryBase & {
+  kind: 'color';
+  default: string;
+};
+
 export type PreferenceEntry =
   | NumericEntry
   | ToggleEntry
   | BitflagsEntry
-  | ChoicedEntry;
+  | ChoicedEntry
+  | ColorEntry;
 
 export type PreferenceGroup = {
   name: string;
@@ -247,6 +254,32 @@ const ChoicedRow = (props: {
   );
 };
 
+const ColorRow = (props: { entry: ColorEntry; value: string }) => {
+  const { entry, value } = props;
+  const { act } = useBackend();
+  const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
+  return (
+    <Stack align="center" onMouseEnter={onMouseEnter}>
+      <Stack.Item grow>{entry.name}</Stack.Item>
+      <Stack.Item>
+        <Button
+          tooltip={hint}
+          onClick={() => act('set_preference', { key: entry.key })}
+        >
+          <ColorBox color={value} mr={1} />
+          {value}
+        </Button>
+        <Button
+          icon="undo"
+          tooltip="Reset to default"
+          disabled={value === entry.default}
+          onClick={() => setPreference(act, entry.key, entry.default)}
+        />
+      </Stack.Item>
+    </Stack>
+  );
+};
+
 /**
  * One control per setting, chosen by its kind. On/off settings are checkboxes,
  * or On/Off switches with the given icons. Bitflags show one per flag.
@@ -287,6 +320,8 @@ export const PreferenceRow = (props: {
     }
     case 'choiced':
       return <ChoicedRow entry={entry} value={String(value)} note={note} />;
+    case 'color':
+      return <ColorRow entry={entry} value={String(value)} />;
     case 'bitflags': {
       const bits = Number(value);
       return (
