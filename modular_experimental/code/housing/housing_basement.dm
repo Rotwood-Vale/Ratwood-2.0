@@ -401,6 +401,10 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus
 	name = "Barkus"
+	icon = 'modular_experimental/sprites/barkus.dmi'
+	icon_state = "markus"
+	icon_living = "markus"
+	icon_dead = "markus_dead"
 	real_name = "Barkus"
 	desc = "An exceptionally round, exceptionally useless little dog."
 	unique_pet = TRUE
