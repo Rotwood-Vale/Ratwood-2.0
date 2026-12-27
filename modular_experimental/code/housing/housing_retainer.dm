@@ -270,6 +270,8 @@
 	var/next_retainer_path = 0
 	var/next_retainer_attack = 0
 	var/next_retainer_combat_step = 0
+	var/retainer_wall_stance = FALSE
+	var/retainer_wall_owns_lock = FALSE
 	var/retainer_pursuit_until = 0
 	var/turf/retainer_pursuit_turf
 	var/turf/retainer_chase_anchor
@@ -555,6 +557,8 @@
 		retainer_alert_until = max(retainer_alert_until, world.time + 45 SECONDS)
 	retainer_cancel_special()
 	retainer_clear_encircle()
+	retainer_leave_wall()
+	retainer_walk_intent()
 	retainer_chase_until = 0
 	if(retainer_contains(get_turf(src)))
 		retainer_chase_anchor = null
@@ -570,9 +574,13 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/process_ai()
 	if(!retainer_ready)
+		retainer_leave_wall()
 		return
 	if(client || mode == NPC_AI_OFF || mode == NPC_AI_SLEEP)
+		retainer_leave_wall()
 		return TRUE
+	if(retainer_wall_stance && (mode != NPC_AI_HUNT || IsDeadOrIncap() || !(mobility_flags & MOBILITY_STAND) || !is_wallpressed()))
+		retainer_leave_wall()
 	retainer_sync_holder()
 	if(QDELETED(src) || !retainer_ready || retainer_rest_until || retainer_gear_busy)
 		return
@@ -602,6 +610,10 @@
 			return TRUE
 		retainer_end_spar("spar_interrupted")
 	if(mode == NPC_AI_HUNT)
+		// The stock human AI moves along old paths before choosing an attack.
+		// Don't let an old pursuit path carry ranged troops into their own frontline.
+		if(retainer_ranged && target && pathfinding_target == target && retainer_frontline_distance(target) && retainer_horizontal_distance(src, target) <= retainer_ranged_range)
+			clear_path()
 		retainer_draw_weapons()
 	. = ..()
 	if(mode == NPC_AI_IDLE)
@@ -654,12 +666,147 @@
 
 // Frost Challenger-style footwork: move directly on safe flooring, then use
 // the normal door-aware route finder for obstacles. Keep normal attack cooldowns.
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_step(direction)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_walk_intent()
+	if(m_intent != MOVE_INTENT_WALK)
+		toggle_rogmove_intent(MOVE_INTENT_WALK, TRUE)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_leave_wall()
+	if(!retainer_wall_stance)
+		return
+	retainer_wall_stance = FALSE
+	set_wallpressed(FALSE)
+	if(retainer_wall_owns_lock)
+		fixedeye = FALSE
+		if(!tempfixeye)
+			nodirchange = FALSE
+		update_eye_intent_hud()
+	retainer_wall_owns_lock = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_wall_tile(turf/T, side)
+	if(!T)
+		return null
+	var/turf/W = get_step(T, side)
+	return W?.get_wallpress_atom()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_update_wall(turf/destination = null)
+	// Maintain the native stance throughout the fight, not just for a single step.
+	if(client || retainer_ranged || retainer_tier < 2 || mode != NPC_AI_HUNT || !target || target.z != z || get_dist(src, target) > 5 || IsDeadOrIncap() || !(mobility_flags & MOBILITY_STAND) || buckled || pulling || is_move_blocked_by_grab())
+		retainer_leave_wall()
+		return
+	var/turf/current = get_turf(src)
+	var/side = is_wallpressed()
+	if(retainer_wall_stance && !side)
+		retainer_leave_wall()
+	if(side && retainer_wall_stance)
+		if(retainer_wall_tile(current, side) && (!destination || (destination.z == z && retainer_wall_tile(destination, side))))
+			// If another leaning ally blocks this step, briefly step out of our
+			// lean to pass them. Never force two leaning mobs through each other.
+			if(destination)
+				for(var/mob/living/carbon/human/species/human/northern/household_guard/G in destination)
+					if(retainer_combat_ally(G) && G.is_wallpressed())
+						retainer_leave_wall()
+						break
+			return
+		retainer_leave_wall()
+		return
+	if(is_wallpressed())
+		return // don't take ownership of someone else's lean
+	// Two wall-pressed mobs cannot pass each other. Leave the other fighter room.
+	for(var/mob/living/G in current)
+		if(G != src && G.is_wallpressed())
+			return
+	for(var/direction in shuffle(list(NORTH, SOUTH, EAST, WEST)))
+		var/atom/W = retainer_wall_tile(current, direction)
+		if(!W)
+			continue
+		if(destination && (destination.z != z || !retainer_wall_tile(destination, direction)))
+			continue
+		// Lean in a narrow lane or when an ally actually obstructs the approach.
+		// Use ordinary footwork along the outside of an unconfined building.
+		var/congested = FALSE
+		if(destination)
+			for(var/mob/living/carbon/human/species/human/northern/household_guard/G in destination)
+				if(retainer_combat_ally(G))
+					congested = TRUE
+					break
+		if(!congested && !retainer_wall_tile(current, turn(direction, 180)))
+			continue
+		if(destination)
+			var/leaned_ally = FALSE
+			for(var/mob/living/G in destination)
+				if(G != src && G.is_wallpressed())
+					leaned_ally = TRUE
+					break
+			if(leaned_ally)
+				continue
+		retainer_walk_intent()
+		W.wallpress(src)
+		if(!is_wallpressed())
+			continue
+		retainer_wall_stance = TRUE
+		retainer_wall_owns_lock = !fixedeye
+		fixedeye = TRUE
+		nodirchange = TRUE
+		update_eye_intent_hud()
+		face_atom(target)
+		return
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_move_tile_clear(turf/T)
+	if(!T || T.density)
+		return FALSE
+	for(var/atom/movable/A in T)
+		if(A == src || !A.density)
+			continue
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = A
+		// Let native CanPass decide whether two allied fighters can share the tile.
+		if(mode == NPC_AI_HUNT && !retainer_ranged && retainer_combat_ally(G) && G.CanPass(src, T))
+			continue
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_corner(direction)
+	if(!NSCOMPONENT(direction) || !EWCOMPONENT(direction))
+		return TRUE
+	var/turf/vertical = get_step(src, NSCOMPONENT(direction))
+	var/turf/horizontal = get_step(src, EWCOMPONENT(direction))
+	return vertical && horizontal && vertical.can_traverse_safely(src) && horizontal.can_traverse_safely(src) && check_dodge_turf(vertical) && check_dodge_turf(horizontal)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_can_sprint(direction)
+	// Running into someone is a native charge, even if they are friendly.
+	// Only run on a straight, empty approach, never while circling or retreating.
+	if(is_wallpressed() || mode != NPC_AI_HUNT || !target || target.z != z || get_dist(src, target) < 5 || !direction || dir != direction || (NSCOMPONENT(direction) && EWCOMPONENT(direction)))
+		return FALSE
+	if(max_stamina && stamina >= max_stamina * 0.6)
+		return FALSE
+	var/turf/T = get_turf(src)
+	for(var/i in 1 to 3)
+		T = get_step(T, direction)
+		if(!T || !retainer_combat_turf(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T))
+			return FALSE
+		for(var/mob/living/L in T)
+			return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_set_stride(direction, pursuit = FALSE)
+	if(pursuit && retainer_can_sprint(direction))
+		if(m_intent != MOVE_INTENT_RUN)
+			toggle_rogmove_intent(MOVE_INTENT_RUN, TRUE)
+	else
+		retainer_walk_intent()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_step(direction, pursuit = FALSE, evade = FALSE)
 	if(world.time < next_retainer_combat_step || steps_moved_this_turn >= maxStepsTick || !(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
 		return FALSE
 	var/turf/T = get_step(src, direction)
-	if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T))
+	if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !retainer_clear_corner(direction))
 		return FALSE
+	if(evade)
+		retainer_leave_wall()
+	else
+		retainer_update_wall(T)
+	if(!retainer_move_tile_clear(T))
+		return FALSE
+	retainer_set_stride(direction, pursuit)
 	next_retainer_combat_step = world.time + max(4, cached_multiplicative_slowdown)
 	if(step(src, direction, cached_multiplicative_slowdown))
 		steps_moved_this_turn++
@@ -697,8 +844,9 @@
 		return TRUE
 	if(IsDeadOrIncap() || is_swinging())
 		return TRUE
-	m_intent = MOVE_INTENT_RUN
 	if(Adjacent(L))
+		retainer_update_wall()
+		retainer_walk_intent()
 		clear_path()
 		retainer_pursuit_until = world.time + 18 SECONDS
 		retainer_pursuit_turf = get_turf(src)
@@ -720,7 +868,7 @@
 	if(!length(myPath) && retainer_target_visible(L))
 		if(world.time < next_retainer_combat_step)
 			return TRUE
-		if(retainer_combat_step(get_dir(src, L)))
+		if(retainer_combat_step(get_dir(src, L), TRUE))
 			return TRUE
 	validate_path()
 	if(!length(myPath))
@@ -1224,19 +1372,96 @@
 		if(!retainer_combat_turf(T))
 			clear_path()
 			return 0
-	return ..()
+	var/old_target = pathfinding_target
+	var/moved = 0
+	var/steps_to_take = maxStepsTick - steps_moved_this_turn
+	for(var/i in 1 to steps_to_take)
+		if(!length(myPath) || pathfinding_target != old_target || !validate_path())
+			break
+		if(mode == NPC_AI_HUNT && !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household))
+			back_to_idle()
+			break
+		if(ismovable(pathfinding_target) && z == pathfinding_target.z && Adjacent(pathfinding_target))
+			clear_path()
+			break
+		if(!(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
+			break
+		var/turf/T = myPath[1]
+		if(T == get_turf(src))
+			myPath.Cut(1, 2)
+			continue
+		var/direction = get_dir(src, T)
+		var/turf/next_step = get_step(src, direction)
+		// Keep normal staircase travel, but don't jump gaps or climb furniture.
+		if(T.z != z)
+			var/obj/structure/stairs/stairs = locate() in get_turf(src)
+			if(!stairs)
+				clear_path()
+				break
+			direction = T.z > z ? stairs.dir : GLOB.reverse_dir[stairs.dir]
+			next_step = stairs.get_target_loc(direction)
+		if(!next_step || next_step != T || !T.can_traverse_safely(src))
+			clear_path()
+			break
+		retainer_update_wall(T)
+		retainer_set_stride(direction, mode == NPC_AI_HUNT && pathfinding_target == target && T.z == z)
+		var/delay = cached_multiplicative_slowdown
+		step(src, direction, delay)
+		if(get_turf(src) != T)
+			retainer_walk_intent()
+			// A diagonal around a corner may need to be two cardinal steps.
+			if(T.z == z && NSCOMPONENT(direction) && EWCOMPONENT(direction))
+				var/turf/before_step = get_turf(src)
+				for(var/side in shuffle(list(NSCOMPONENT(direction), EWCOMPONENT(direction))))
+					var/turf/side_turf = get_step(src, side)
+					if(!side_turf || !retainer_combat_turf(side_turf) || !side_turf.can_traverse_safely(src) || !check_dodge_turf(side_turf))
+						continue
+					step(src, side, cached_multiplicative_slowdown)
+					if(get_turf(src) != before_step)
+						break
+				if(get_turf(src) != before_step)
+					pathing_frustration = 0
+					moved++
+					sleep(max(world.tick_lag, cached_multiplicative_slowdown))
+					continue
+			pathing_frustration++
+			// A door may still be opening, or an ally might be moving out of the way.
+			if(pathing_frustration >= 3)
+				clear_path()
+				next_retainer_path = max(next_retainer_path, world.time + 0.5 SECONDS)
+			break
+		if(length(myPath) && myPath[1] == T)
+			myPath.Cut(1, 2)
+		pathing_frustration = 0
+		moved++
+		sleep(max(world.tick_lag, delay))
+	return moved
 
-/mob/living/carbon/human/species/human/northern/household_guard/Move(NewLoc, direct)
-	if(ai_currently_active && !client && retainer_ready)
+/mob/living/carbon/human/species/human/northern/household_guard/Move(NewLoc, direct, glide_size_override)
+	if(ai_currently_active && !client && retainer_ready && !throwing && !force_moving)
 		var/turf/destination = get_turf(NewLoc)
 		if(!retainer_combat_turf(destination))
 			return FALSE
 		if(mode == NPC_AI_HUNT && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
 			return FALSE
-		if(isturf(NewLoc) && get_dist(src, destination) == 1 && (mobility_flags & MOBILITY_MOVE) && !IsDeadOrIncap() && !is_move_blocked_by_grab())
+		if(m_intent == MOVE_INTENT_RUN && !retainer_can_sprint(direct ? direct : get_dir(src, destination)))
+			retainer_walk_intent()
+		if(isturf(NewLoc) && destination.z == z && get_dist(src, destination) == 1 && (mobility_flags & MOBILITY_MOVE) && !IsDeadOrIncap() && !is_move_blocked_by_grab())
+			if(!destination.can_traverse_safely(src) || !retainer_clear_corner(get_dir(src, destination)))
+				return FALSE
 			for(var/obj/structure/mineral_door/D in destination)
 				if(D.density)
+					retainer_walk_intent()
 					D.retainer_open_for(src)
+			if(!retainer_move_tile_clear(destination))
+				return FALSE
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/MobBump(mob/M)
+	// Someone can step into our path after it was checked. Don't charge them.
+	if(!client && retainer_ready && ai_currently_active && !throwing && !force_moving && isliving(M))
+		retainer_walk_intent()
+		return TRUE
 	return ..()
 
 // Do not arm ourselves with somebody else's belongings when disarmed.
@@ -1253,6 +1478,9 @@
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/npc_try_jump(force = FALSE)
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/npc_try_jump_to(atom/jump_destination)
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/npc_try_backstep()
@@ -2383,19 +2611,22 @@
 	var/turf/above = GET_TURF_ABOVE(get_turf(src))
 	return above && istransparentturf(above) && (L in view(retainer_ranged_range, above))
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shot_turf_clear(turf/T, atom/L)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shot_turf_clear(turf/T, atom/L, over_allies = FALSE)
 	if(!T || T.density || T.opacity)
 		return FALSE
 	var/obj/structure/target_stake/stake = L
 	for(var/atom/movable/A in T)
 		if(A == src || A == L || (istype(stake) && A == stake.pinned_target))
 			continue
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = A
+		if(over_allies && retainer_combat_ally(G) && !G.IsDeadOrIncap())
+			continue
 		// Even a prone bystander can be in the projectile's path.
 		if(A.density || A.opacity || isliving(A))
 			return FALSE
 	return TRUE
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_shot(atom/L, turf/from)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_shot(atom/L, turf/from, over_allies = FALSE)
 	if(!L || QDELETED(L) || (!isturf(L) && !isturf(L.loc)) || L.alpha == 0)
 		return FALSE
 	if(!from)
@@ -2433,13 +2664,41 @@
 			line_y += sy
 		var/is_end = line_x == target_turf.x && line_y == target_turf.y
 		if(!cross_level || !is_end)
-			if(!retainer_shot_turf_clear(locate(line_x, line_y, from.z), L))
+			if(!retainer_shot_turf_clear(locate(line_x, line_y, from.z), L, over_allies && !cross_level && !is_end))
 				return FALSE
 		if(cross_level)
 			var/turf/upper = locate(line_x, line_y, target_turf.z)
 			if(!retainer_shot_turf_clear(upper, L) || (!is_end && !istransparentturf(upper)))
 				return FALSE
 	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_frontline_distance(mob/living/L)
+	if(!L || L.z != z)
+		return 0
+	var/closest = INFINITY
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in range(5, src))
+		if(!retainer_combat_ally(G) || G.retainer_ranged || G.IsDeadOrIncap() || G.mode != NPC_AI_HUNT || G.target != L)
+			continue
+		closest = min(closest, get_dist(G, L))
+	return closest == INFINITY ? 0 : closest + 1
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_backline_retreat(mob/living/L)
+	var/front = retainer_frontline_distance(L)
+	if(!front || get_dist(src, L) >= max(3, front))
+		return FALSE
+	var/turf/best
+	var/distance = get_dist(src, L)
+	for(var/direction in shuffle(GLOB.cardinals))
+		var/turf/T = get_step(src, direction)
+		if(!T || !retainer_contains(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T) || retainer_special_warning(T) || get_dist(T, L) <= distance)
+			continue
+		best = T
+		distance = get_dist(T, L)
+	if(!best)
+		return FALSE
+	retainer_cancel_aim()
+	clear_path()
+	return retainer_combat_step(get_dir(src, best))
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_handle_ranged(mob/living/L)
 	return FALSE
@@ -2463,6 +2722,18 @@
 	var/retainer_aim_until = 0
 	var/next_retainer_reposition = 0
 	var/next_retainer_ammo_banter = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_arc_intent_path(obj/item/gun/ballistic/revolver/grenadelauncher/B)
+	if(!B)
+		return null
+	for(var/intent_path in B.possible_item_intents)
+		if(ispath(intent_path, /datum/intent/arc))
+			return intent_path
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_bow_line(atom/L, turf/from = null)
+	if(retainer_clear_shot(L, from))
+		return TRUE
+	return !retainer_practicing && L.z == z && retainer_arc_intent_path(retainer_bow()) && retainer_clear_shot(L, from, TRUE)
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_bow()
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_donated_equipment["backr"]
@@ -2557,7 +2828,7 @@
 			B = retainer_issued_equipment["backr"]
 		if(B && !QDELETED(B) && isturf(B.loc) && (B.loc == loc || Adjacent(B)))
 			equip_item(B)
-	if(L && retainer_bow() && retainer_has_ammo() && (L.z != z || (retainer_horizontal_distance(src, L) > 2 && retainer_clear_shot(L))))
+	if(L && retainer_bow() && retainer_has_ammo() && (L.z != z || (retainer_horizontal_distance(src, L) > 2 && (retainer_bow_line(L) || retainer_frontline_distance(L)))))
 		if(retainer_ready_bow())
 			return
 	retainer_ready_sidearm()
@@ -2601,10 +2872,10 @@
 			continue
 		if(retainer_horizontal_distance(T, L) <= distance && (distance <= 2 || retreat))
 			continue
-		if(!retainer_clear_shot(L, T))
+		if(!retainer_bow_line(L, T))
 			continue
 		retainer_cancel_aim()
-		if(step(src, direction))
+		if(retainer_combat_step(direction))
 			return TRUE
 	return FALSE
 
@@ -2630,10 +2901,15 @@
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	var/cross_level = L.z != z
 	var/distance = retainer_horizontal_distance(src, L)
+	if(!cross_level && retainer_backline_retreat(L))
+		return TRUE
 	if(!B || B.obj_broken || !retainer_has_ammo() || get_num_arms(FALSE) < 2)
 		retainer_ready_sidearm()
 		if(cross_level)
 			back_to_idle()
+			return TRUE
+		if(distance > 1 && retainer_frontline_distance(L))
+			clear_path()
 			return TRUE
 		return FALSE
 	if(!cross_level && distance == 3 && retainer_tactics() == -1 && retainer_reposition(L, TRUE))
@@ -2642,13 +2918,16 @@
 		retainer_cancel_aim()
 		if(distance == 2 && retainer_reposition(L))
 			return TRUE
+		if(distance == 2 && retainer_frontline_distance(L))
+			clear_path()
+			return TRUE
 		retainer_ready_sidearm()
 		return FALSE
-	if(!retainer_clear_shot(L))
+	if(!retainer_bow_line(L))
 		retainer_cancel_aim()
 		if(retainer_reposition(L))
 			return TRUE
-		if(cross_level)
+		if(cross_level || retainer_frontline_distance(L))
 			clear_path()
 			return TRUE
 		retainer_ready_sidearm()
@@ -2686,13 +2965,25 @@
 		retainer_cancel_aim()
 		return -1
 	// NPCs don't have client charge state. Use the same casing, damage and projectile code as players.
+	if(!retainer_bow_line(L))
+		retainer_cancel_aim()
+		return -1
 	var/datum/intent/previous_intent = used_intent
-	used_intent = null
+	var/datum/intent/arc/arc_intent
+	if(!retainer_clear_shot(L))
+		var/arc_path = retainer_arc_intent_path(B)
+		if(!arc_path)
+			retainer_cancel_aim()
+			return -1
+		arc_intent = new arc_path(src, B)
+	used_intent = arc_intent
 	B.chambered.BB.require_open_z_transition = TRUE
 	if(retainer_practicing && L == retainer_practice_target)
 		B.chambered.BB.retainer_practice_max_distance = retainer_horizontal_distance(src, L)
 	var/fired = B.process_fire(L, src, TRUE, null, BODY_ZONE_CHEST)
 	used_intent = previous_intent
+	if(arc_intent)
+		qdel(arc_intent)
 	next_retainer_attack = world.time + 2 SECONDS
 	if(fired)
 		retainer_clear_aim()
@@ -3155,6 +3446,9 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/proc/mage_try_cast(spell_id, atom/A)
 	var/datum/action/cooldown/spell/S = mage_spells[spell_id]
+	if(!mage_casting && spell_id == "bolt" && !QDELETED(S))
+		var/datum/action/cooldown/spell/projectile/P = S
+		P.arc_mode = !retainer_clear_shot(A) && retainer_clear_shot(A, null, TRUE)
 	if(mage_casting || QDELETED(S) || S.owner != src || !S.IsAvailable(FALSE) || !S.is_valid_target(A) || retainer_horizontal_distance(src, A) > S.cast_range)
 		return FALSE
 	mage_casting = S
@@ -3199,10 +3493,10 @@
 			continue
 		if(retreat && retainer_horizontal_distance(T, L) <= distance)
 			continue
-		if(!retainer_clear_shot(L, T))
+		if(!retainer_clear_shot(L, T, TRUE))
 			continue
 		clear_path()
-		if(step(src, direction))
+		if(retainer_combat_step(direction))
 			return TRUE
 	return FALSE
 
@@ -3216,12 +3510,20 @@
 	var/distance = retainer_horizontal_distance(src, L)
 	if(!mage_enemy_allowed(L))
 		return cross_level
+	if(!cross_level && retainer_backline_retreat(L))
+		return TRUE
 	if((anti_magic_check() && !HAS_TRAIT(src, TRAIT_SPELL_DISPERSION)) || HAS_TRAIT(src, TRAIT_SPELLBLOCK) || HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) || !can_speak_vocal())
-		return cross_level // staff combat on our floor if magic is suppressed
-	if(!retainer_clear_shot(L))
+		if(cross_level || (distance > 1 && retainer_frontline_distance(L)))
+			clear_path()
+			return TRUE
+		return FALSE // staff combat if cornered
+	if(!retainer_clear_shot(L, null, TRUE))
 		if(mage_reposition(L))
 			return TRUE
-		return cross_level
+		if(cross_level || (distance > 1 && retainer_frontline_distance(L)))
+			clear_path()
+			return TRUE
+		return FALSE
 	var/fatigue = max_stamina ? stamina / max_stamina : 0
 	if(fatigue >= 0.75)
 		if(distance <= 2 && mage_reposition(L, TRUE))
@@ -3287,12 +3589,15 @@
 		return FALSE
 	if(support)
 		return G.mage_ally_allowed(A)
-	return G.mage_enemy_allowed(A) && G.retainer_clear_shot(A)
+	if(!G.mage_enemy_allowed(A))
+		return FALSE
+	var/datum/action/cooldown/spell/projectile/P = src
+	return G.retainer_clear_shot(A, null, !istype(P) || (P.arc_mode && P.projectile_type_arc))
 
 /datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household
 	abstract_type = /datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household
 	projectile_type = /obj/projectile/magic/greater_arcyne_bolt/household
-	projectile_type_arc = null
+	projectile_type_arc = /obj/projectile/magic/greater_arcyne_bolt/household/arc
 
 /datum/action/cooldown/spell/projectile/greater_arcyne_bolt/household/is_valid_target(atom/A)
 	return ..() && household_mage_allowed(A)
@@ -3322,6 +3627,11 @@
 
 /obj/projectile/magic/greater_arcyne_bolt/household
 	require_open_z_transition = TRUE
+
+/obj/projectile/magic/greater_arcyne_bolt/household/arc
+	name = "arced greater arcyne bolt"
+	damage = 41 // Native arc damage, not the direct bolt's damage.
+	arcshot = TRUE
 
 /obj/projectile/magic/greater_arcyne_bolt/household/process_hit(turf/T, atom/target, qdel_self, hit_something = FALSE)
 	if(target && !household_mage_projectile_allowed(src, target))
@@ -4366,13 +4676,25 @@
 		retainer_cancel_aim()
 		return -1
 	var/obj/item/ammo_casing/loaded = B.chambered
+	if(!retainer_bow_line(L))
+		retainer_cancel_aim()
+		return -1
 	var/datum/intent/previous_intent = used_intent
-	used_intent = null
+	var/datum/intent/arc/arc_intent
+	if(!retainer_clear_shot(L))
+		var/arc_path = retainer_arc_intent_path(B)
+		if(!arc_path)
+			retainer_cancel_aim()
+			return -1
+		arc_intent = new arc_path(src, B)
+	used_intent = arc_intent
 	loaded.BB.require_open_z_transition = TRUE
 	if(retainer_practicing && L == retainer_practice_target)
 		loaded.BB.retainer_practice_max_distance = retainer_horizontal_distance(src, L)
 	B.process_fire(L, src, TRUE, null, BODY_ZONE_CHEST)
 	used_intent = previous_intent
+	if(arc_intent)
+		qdel(arc_intent)
 	next_retainer_attack = world.time + 2 SECONDS
 	// The native crossbow does not return the parent's process_fire result.
 	if(QDELETED(loaded) || !loaded.BB)
@@ -4420,7 +4742,7 @@
 	return istype(G) && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id && ((G.retainer_contract_id && SShousing.live_retainers[G.retainer_contract_id] == G) || (!G.retainer_contract_id && G.retainer_ready))
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_enemy(mob/living/L)
-	return mode == NPC_AI_HUNT && retainer_shared_enemy(L) && L.z == z && retainer_contains(get_turf(L)) && retainer_horizontal_distance(src, L) <= 6 && retainer_clear_shot(L) && !L.anti_magic_check()
+	return mode == NPC_AI_HUNT && retainer_shared_enemy(L) && L.z == z && retainer_contains(get_turf(L)) && retainer_horizontal_distance(src, L) <= 6 && retainer_clear_shot(L, null, retainer_ranged) && !L.anti_magic_check()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_elite_tick()
 	if(retainer_tier != 4)
@@ -5425,7 +5747,7 @@
 		if(score > best_score)
 			best = T
 			best_score = score
-	if(best && retainer_combat_step(get_dir(src, best)))
+	if(best && retainer_combat_step(get_dir(src, best), FALSE, TRUE))
 		clear_path()
 		if(target)
 			face_atom(target)
