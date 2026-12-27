@@ -216,7 +216,6 @@
 	property_id = "guardtest"
 	},
 /obj/effect/landmark/retainer_provisions,
-/obj/structure/table/finer,
 /obj/item/reagent_containers/food/snacks/rogue/chocolatebookbread{
 	pixel_x = -3;
 	pixel_y = 6
@@ -224,6 +223,7 @@
 /obj/item/reagent_containers/glass/bottle/waterskin{
 	pixel_x = 5
 	},
+/obj/structure/table/church,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "gL" = (
