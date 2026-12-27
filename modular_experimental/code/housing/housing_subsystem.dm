@@ -399,7 +399,7 @@ SUBSYSTEM_DEF(housing)
 					var/obj/item/I = thing
 					if(!I.experimental_can_persist_in_property())
 						continue
-				if(istype(thing, /obj/effect) || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/fluff/traveltile))
+				if(thing.estate_basement_fixture() || istype(thing, /obj/effect) || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/fluff/traveltile))
 					continue
 				qdel(thing)
 		var/datum/map_template/template = entry["template"]
