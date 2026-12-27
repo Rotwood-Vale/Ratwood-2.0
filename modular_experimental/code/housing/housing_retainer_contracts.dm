@@ -233,6 +233,8 @@
 	for(var/point in list("provisions", "bed"))
 		if(!isnull(contract[point]) && !experimental_retainer_valid_coords(contract[point]))
 			return FALSE
+	if(!isnull(contract["pending_death"]) && !(contract["pending_death"] in list(TRUE, FALSE)))
+		return FALSE
 	if(!experimental_retainer_valid_service(contract))
 		return FALSE
 	var/list/patrol = contract["patrol"]
@@ -304,7 +306,11 @@
 		if(!valid_retainer_contract(property, contract_id, contracts[contract_id]))
 			log_world("EXPERIMENTAL HOUSING: Invalid retainer contract '[contract_id]' for '[property.property_id]'.")
 			continue
-		property.retainer_contracts[contract_id] = contracts[contract_id]
+		var/list/contract = contracts[contract_id]
+		if(contract["pending_death"])
+			log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' died before the previous round ended.")
+			continue
+		property.retainer_contracts[contract_id] = contract
 
 /datum/controller/subsystem/housing/proc/retainer_contract_property_eligible(datum/experimental_property_record/property)
 	return property?.holder_id && property.tenure_type != EXP_PROPERTY_TENURE_VACANT && property_entry_paid(property) && length(property.retainer_contracts) < property.retainer_capacity()
@@ -517,7 +523,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type", "patrol", "patrolling")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type", "patrol", "patrolling", "pending_death")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -563,6 +569,8 @@
 			G.retainer_snapshot_roundend()
 
 /datum/controller/subsystem/housing/proc/save_housing_retainers()
+	for(var/contract_id in retainer_pending_deaths.Copy())
+		retainer_finalize_death(contract_id)
 	for(var/contract_id in live_retainers.Copy())
 		var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
 		if(!G || QDELETED(G))
@@ -578,6 +586,7 @@
 			continue
 		if(is_property_turf(property.property_id, experimental_retainer_turf(G.retainer_post_coords)))
 			contract["post"] = G.retainer_post_coords.Copy()
+		contract["pending_death"] = FALSE
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
 		contract["appearance"] = G.retainer_current_appearance()

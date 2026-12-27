@@ -5,7 +5,7 @@
 	var/list/retainer_command_aliases
 	var/list/retainer_combat_groups = list()
 	var/list/retainer_protected_people = list()
-	var/retainer_alarm_sound = 'sound/misc/bell.ogg'
+	var/retainer_alarm_sound = 'modular_experimental/sounds/spells/calltoarms.ogg'
 
 
 /mob/living
@@ -528,10 +528,18 @@
 	if(QDELETED(src) || !retainer_ready || retainer_rest_until || retainer_gear_busy)
 		return
 	retainer_recover_rest_gear()
+	if(experimental_retainer_controlled(src))
+		clear_path()
+		return TRUE
+	if(retainer_elite_tick())
+		return TRUE
 	retainer_check_escort()
 	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
 		back_to_idle()
 	retainer_coord_tick()
+	if(mode == NPC_AI_HUNT && experimental_retainer_controlled(target))
+		clear_path()
+		return TRUE
 	if(retainer_spar_partner)
 		// Still watch for trespass while sparring; an actual threat cancels the lesson.
 		handle_combat()
@@ -693,6 +701,8 @@
 	var/static/regex/polite_start = regex(@"^(?:(?:can|could|would|will) you(?: please)? |please )", "i")
 	var/static/regex/polite_end = regex(@"(?: please| for me| if you please)$", "i")
 	command = retainer_normalize(replacetext(replacetext(command, polite_start, ""), polite_end, ""))
+	if(retainer_profile == "archmage" && retainer_travel_command(H, command))
+		return
 	if(command in list("help", "help me"))
 		if(retainer_owned_by(H))
 			retainer_call_for_help(H)
@@ -989,6 +999,11 @@
 		retainer_cancel_patrol_edit()
 		retainer_clear_escort()
 	if(stat == DEAD && retainer_contract_id)
+		if(!gibbed && SShousing.retainer_defer_death(src))
+			retainer_ready = FALSE
+			retainer_cancel_aim()
+			clear_path()
+			return
 		SShousing.end_retainer_contract(retainer_property_id, retainer_contract_id, "died", FALSE)
 		retainer_contract_id = null
 		retainer_ready = FALSE
@@ -2563,7 +2578,7 @@
 	if(client || attacker != src)
 		return
 	// A lengthy swing may finish after a trespasser leaves or the master calls us off.
-	if(mode != NPC_AI_HUNT || !should_target(victim) || (!retainer_defending_self && !retainer_is_intruder(victim)) || !Adjacent(victim) || !retainer_target_visible(victim) || IsDeadOrIncap() || get_active_held_item() != W)
+	if(experimental_retainer_controlled(victim) || mode != NPC_AI_HUNT || !should_target(victim) || (!retainer_defending_self && !retainer_is_intruder(victim)) || !Adjacent(victim) || !retainer_target_visible(victim) || IsDeadOrIncap() || get_active_held_item() != W)
 		return COMPONENT_ITEM_NO_ATTACK
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight/back_to_idle()
@@ -2909,7 +2924,7 @@
 // them (or a door/wall). Do this before bullet_act(), not in on_hit() after damage.
 /proc/household_mage_projectile_allowed(obj/projectile/P, atom/A)
 	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = P.firer
-	return !QDELETED(G) && istype(G) && A == P.original && G.mage_enemy_allowed(A)
+	return !QDELETED(G) && istype(G) && A == P.original && !experimental_retainer_controlled(A) && G.mage_enemy_allowed(A)
 
 /obj/projectile/magic/greater_arcyne_bolt/household
 	require_open_z_transition = TRUE
@@ -3055,7 +3070,7 @@
 	return istype(G) && G != src && !QDELETED(G) && !G.client && G.retainer_ready && G.stat != DEAD && !G.retainer_roundend_turf && retainer_holder && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id && G.z == z && retainer_contains(get_turf(G))
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shared_enemy(mob/living/L)
-	if(!retainer_valid_target(L) || !retainer_target_visible(L) || retainer_is_holder(L))
+	if(!retainer_valid_target(L) || !retainer_target_visible(L) || retainer_is_holder(L) || experimental_retainer_controlled(L))
 		return FALSE
 	var/mob/living/carbon/human/H = L
 	if(istype(H) && retainer_guest_allowed(H))
@@ -3098,7 +3113,7 @@
 	if(!length(group.threats))
 		return
 	// Don't abandon a close melee, an ongoing ranged attack or personal self-defense.
-	if(mode == NPC_AI_HUNT && (retainer_ranged || Adjacent(target) || (retainer_defending_self && !retainer_defending_household)))
+	if(mode == NPC_AI_HUNT && !experimental_retainer_controlled(target) && (retainer_ranged || Adjacent(target) || (retainer_defending_self && !retainer_defending_household)))
 		return
 	var/list/engaged = list()
 	if(length(group.threats) > 1)
@@ -3293,6 +3308,7 @@
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
 	retainer_destroy_orders()
+	retainer_spell_busy = FALSE
 	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
@@ -3964,3 +3980,567 @@
 		return 1
 	retainer_cancel_aim()
 	return -1
+
+// Elite spells use the same fatigue pool as ordinary Arcyne casting. These
+// effects are round-local; the retained body and its contract remain authoritative.
+/datum/controller/subsystem/housing
+	var/list/retainer_resurrections = list()
+	var/list/retainer_pending_deaths = list()
+	var/list/retainer_teleport_destinations = list()
+
+/mob/living/carbon/human/species/human/northern/household_guard
+	var/list/retainer_spell_cooldowns
+	var/next_retainer_elite_think = 0
+	var/retainer_spell_busy = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_available(spell, cost = 0)
+	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && !IsDeadOrIncap() && !retainer_rest_until && !retainer_spar_partner && !retainer_gear_busy && !retainer_practicing && !retainer_spell_busy && !is_swinging() && can_speak_vocal() && !HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) && !HAS_TRAIT(src, TRAIT_SPELLBLOCK) && !anti_magic_check() && retainer_contains(get_turf(src)) && (!retainer_spell_cooldowns || !(spell in retainer_spell_cooldowns) || world.time >= retainer_spell_cooldowns[spell]) && stamina + cost < max_stamina
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_spend(spell, cooldown, cost)
+	LAZYINITLIST(retainer_spell_cooldowns)
+	retainer_spell_cooldowns[spell] = world.time + cooldown
+	stamina_add(cost)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_ally(mob/living/carbon/human/H, dead_ok = FALSE)
+	if(!istype(H) || QDELETED(H) || (!dead_ok && H.stat == DEAD) || !isturf(H.loc) || H.z != z || !retainer_contains(get_turf(H)) || !retainer_target_visible(H))
+		return FALSE
+	if(H == src)
+		return TRUE
+	var/account = H.client?.ckey
+	if(!account && H.stat == DEAD && H.mind?.key)
+		account = ckey(H.mind.key)
+	if(account && account == retainer_holder)
+		return TRUE
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = H
+	return istype(G) && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id && ((G.retainer_contract_id && SShousing.live_retainers[G.retainer_contract_id] == G) || (!G.retainer_contract_id && G.retainer_ready))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_enemy(mob/living/L)
+	return mode == NPC_AI_HUNT && retainer_shared_enemy(L) && L.z == z && retainer_contains(get_turf(L)) && retainer_horizontal_distance(src, L) <= 6 && retainer_clear_shot(L) && !L.anti_magic_check()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_elite_tick()
+	if(retainer_tier != 4)
+		return FALSE
+	if(retainer_spell_busy)
+		clear_path()
+		return TRUE
+	if(world.time < next_retainer_elite_think || !retainer_spell_available("think"))
+		return FALSE
+	next_retainer_elite_think = world.time + 2 SECONDS
+	switch(retainer_profile)
+		if("castellan")
+			return retainer_bloodlust()
+		if("paladin")
+			return retainer_paladin_magic()
+		if("arbalist")
+			return retainer_arbalist_curse()
+		if("archmage")
+			return retainer_archmage_magic()
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_bloodlust()
+	if(mode != NPC_AI_HUNT || !retainer_shared_enemy(target) || !retainer_spell_available("bloodlust", 12))
+		return FALSE
+	var/list/recipients = list(src)
+	for(var/mob/living/carbon/human/H in view(5, src))
+		if(H != src && H.stat == CONSCIOUS && retainer_spell_ally(H) && !H.has_status_effect(/datum/status_effect/buff/retainer_bloodlust))
+			recipients += H
+	if(length(recipients) < 2)
+		return FALSE
+	retainer_spell_spend("bloodlust", 60 SECONDS, 12)
+	say("No quarter! Onward!")
+	playsound(src, 'modular_experimental/sounds/spells/bloodlust.ogg', 75, FALSE)
+	for(var/mob/living/L as anything in recipients)
+		L.apply_status_effect(/datum/status_effect/buff/retainer_bloodlust)
+	return TRUE
+
+/datum/status_effect/buff/retainer_bloodlust
+	id = "retainer_bloodlust"
+	duration = 15 SECONDS
+	alert_type = null
+	examine_text = "SUBJECTPRONOUN surges with martial fervor!"
+	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 3)
+
+/datum/status_effect/buff/retainer_bloodlust/nextmove_modifier()
+	return 0.8
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_arbalist_curse()
+	if(!retainer_spell_available("curse", 8) || !retainer_spell_enemy(target) || target.has_status_effect(/datum/status_effect/debuff/retainer_curse))
+		return FALSE
+	retainer_spell_spend("curse", 40 SECONDS, 8)
+	say("Fortune forsakes you.")
+	playsound(target, 'modular_experimental/sounds/spells/curse.ogg', 70, FALSE)
+	target.apply_status_effect(/datum/status_effect/debuff/retainer_curse)
+	return TRUE
+
+/datum/status_effect/debuff/retainer_curse
+	id = "retainer_curse"
+	duration = 20 SECONDS
+	alert_type = null
+	examine_text = "SUBJECTPRONOUN bears a curse of ill fortune."
+	effectedstats = list(STATKEY_LCK = -5)
+
+// Paladin miracles are reserved for the employer and contracted household.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_paladin_magic()
+	if(mode == NPC_AI_HUNT && health < maxHealth * 0.35 && !(status_flags & GODMODE) && retainer_spell_available("shield", 15))
+		retainer_spell_spend("shield", 90 SECONDS, 15)
+		say("Astrata, shelter me!")
+		apply_status_effect(/datum/status_effect/buff/retainer_divine_shield)
+		return TRUE
+	var/mob/living/carbon/human/wounded
+	var/worst = 0.75
+	for(var/mob/living/carbon/human/H in view(5, src))
+		if(!retainer_spell_ally(H, TRUE))
+			continue
+		if(H.stat == DEAD)
+			if(retainer_spell_available("resurrection", 20) && retainer_resurrection_allowed(H, FALSE))
+				if(!Adjacent(H))
+					if(mode == NPC_AI_IDLE && retainer_walk_to_duty(get_turf(H)))
+						if(length(myPath))
+							move_along_path()
+						return TRUE
+					continue
+				retainer_spell_busy = TRUE
+				clear_path()
+				INVOKE_ASYNC(src, PROC_REF(retainer_resurrect), H)
+				return TRUE
+			continue
+		if(H.mob_biotypes & MOB_UNDEAD || H.construct)
+			continue
+		var/fraction = H.health / max(1, H.maxHealth)
+		if(fraction < worst)
+			worst = fraction
+			wounded = H
+	if(!wounded)
+		if(retainer_spell_available("holy_light", 12) && retainer_spell_enemy(target) && (target.mob_biotypes & MOB_UNDEAD))
+			retainer_spell_spend("holy_light", 25 SECONDS, 12)
+			playsound(target, 'modular_experimental/sounds/spells/holybolt.ogg', 75, FALSE)
+			target.adjustFireLoss(20)
+			return TRUE
+		return FALSE
+	if(worst < 0.55 && retainer_spell_available("holy_light", 12))
+		retainer_spell_spend("holy_light", 25 SECONDS, 12)
+		say("By the light, stand firm!")
+		playsound(wounded, 'modular_experimental/sounds/spells/holybolt.ogg', 75, FALSE)
+		experimental_retainer_heal(wounded, 18)
+		return TRUE
+	if(!wounded.has_status_effect(/datum/status_effect/buff/retainer_renew) && retainer_spell_available("renew", 8))
+		retainer_spell_spend("renew", 30 SECONDS, 8)
+		playsound(wounded, 'modular_experimental/sounds/spells/basicheal.ogg', 65, FALSE)
+		wounded.apply_status_effect(/datum/status_effect/buff/retainer_renew)
+		return TRUE
+	return FALSE
+
+/proc/experimental_retainer_heal(mob/living/L, amount)
+	if(!L || QDELETED(L) || L.stat == DEAD || L.construct || (L.mob_biotypes & MOB_UNDEAD))
+		return
+	L.heal_wounds(amount)
+	if(L.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+		L.set_blood_volume(min(BLOOD_VOLUME_NORMAL, L.get_blood_volume() + amount))
+	L.adjustBruteLoss(-amount, 0)
+	L.adjustFireLoss(-amount, 0)
+	L.adjustOxyLoss(-amount, 0)
+	L.updatehealth()
+	L.update_damage_overlays()
+	var/obj/effect/temp_visual/heal/particle = new /obj/effect/temp_visual/heal_rogue(get_turf(L))
+	particle.color = "#FFE5A0"
+
+/datum/status_effect/buff/retainer_renew
+	id = "retainer_renew"
+	duration = 20 SECONDS
+	tick_interval = 2 SECONDS
+	alert_type = null
+	examine_text = "SUBJECTPRONOUN is surrounded by a gentle golden light."
+
+/datum/status_effect/buff/retainer_renew/tick()
+	experimental_retainer_heal(owner, 2)
+
+/datum/status_effect/buff/retainer_divine_shield
+	id = "retainer_divine_shield"
+	duration = 6 SECONDS
+	alert_type = null
+	examine_text = "SUBJECTPRONOUN is enveloped by a brilliant divine shield."
+	var/raised = FALSE
+
+/datum/status_effect/buff/retainer_divine_shield/on_apply()
+	if(owner.status_flags & GODMODE)
+		return FALSE
+	raised = TRUE
+	owner.status_flags |= GODMODE
+	owner.add_filter("retainer_divine_shield", 2, list("type" = "outline", "color" = "#FFD75A", "size" = 2))
+	playsound(owner, 'modular_experimental/sounds/spells/divineshield.ogg', 75, FALSE)
+	return TRUE
+
+/datum/status_effect/buff/retainer_divine_shield/on_remove()
+	if(raised)
+		owner.status_flags &= ~GODMODE
+		owner.remove_filter("retainer_divine_shield")
+		playsound(owner, 'modular_experimental/sounds/spells/divineshieldexpire.ogg', 65, FALSE)
+		owner.updatehealth()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_resurrection_key(mob/living/carbon/human/H)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = H
+	if(istype(G) && G.retainer_contract_id && SShousing.retainer_pending_deaths[G.retainer_contract_id])
+		return "retainer:[G.retainer_contract_id]"
+	var/account = H.client?.ckey
+	if(!account && H.mind?.key)
+		account = ckey(H.mind.key)
+	if(account && account == retainer_holder)
+		return "employer:[account]"
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_resurrection_allowed(mob/living/carbon/human/H, adjacent_required = TRUE)
+	if(!retainer_spell_ally(H, TRUE) || H.stat != DEAD || (adjacent_required && !Adjacent(H)) || H.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(H, TRAIT_DNR) || HAS_TRAIT(H, TRAIT_NECRAS_VOW) || H.has_foreign_brain())
+		return FALSE
+	var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
+	if(!head || head.rotted || head.skeletonized || head.brainkill || !H.getorganslot(ORGAN_SLOT_BRAIN) || !H.getorganslot(ORGAN_SLOT_HEART))
+		return FALSE
+	var/revive_id = retainer_resurrection_key(H)
+	return revive_id && !(revive_id in SShousing.retainer_resurrections)
+
+/datum/controller/subsystem/housing/proc/retainer_defer_death(mob/living/carbon/human/species/human/northern/household_guard/G)
+	var/id = G.retainer_contract_id
+	if(!id || ("retainer:[id]" in retainer_resurrections) || retainer_wages_closed || SSticker.current_state != GAME_STATE_PLAYING || !G.retainer_contains(get_turf(G)))
+		return FALSE
+	if(id in retainer_pending_deaths)
+		return TRUE
+	var/has_paladin = FALSE
+	for(var/other_id in live_retainers)
+		var/mob/living/carbon/human/species/human/northern/household_guard/P = live_retainers[other_id]
+		if(P && P != G && !QDELETED(P) && P.retainer_profile == "paladin" && P.stat != DEAD && P.retainer_ready && P.retainer_property_id == G.retainer_property_id && P.retainer_holder == G.retainer_holder)
+			has_paladin = TRUE
+			break
+	if(!has_paladin || !update_retainer_contract(G, list("pending_death" = TRUE)))
+		return FALSE
+	retainer_pending_deaths[id] = G.retainer_property_id
+	addtimer(CALLBACK(src, PROC_REF(retainer_finalize_death), id), 3 MINUTES)
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/retainer_finalize_death(id)
+	var/property_id = retainer_pending_deaths[id]
+	if(!property_id)
+		return
+	retainer_pending_deaths -= id
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[id]
+	end_retainer_contract(property_id, id, "died", FALSE)
+	if(G && !QDELETED(G))
+		G.retainer_contract_id = null
+		G.retainer_ready = FALSE
+		G.retainer_watch_entry = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_resurrect(mob/living/carbon/human/H)
+	var/health_before = health
+	var/turf/origin = get_turf(src)
+	say("Return to the light. Your watch is not ended.")
+	var/completed = do_after(src, 8 SECONDS, target = H)
+	retainer_spell_busy = FALSE
+	if(QDELETED(src) || !completed || health < health_before || get_turf(src) != origin || !retainer_spell_available("resurrection", 20) || !retainer_resurrection_allowed(H))
+		return
+	var/revive_id = retainer_resurrection_key(H)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = H
+	if(!istype(G))
+		H.grab_ghost(force = TRUE)
+		if(!H.check_revive(src))
+			return
+	// Normal revival gate, not admin revive. Restore only enough damage to live;
+	// wounds, missing limbs and equipment are left where they were.
+	H.adjustOxyLoss(-H.getOxyLoss())
+	var/recovery_health = max(15, H.maxHealth * 0.15)
+	var/needed = max(0, recovery_health - H.health)
+	if(needed)
+		H.adjustBruteLoss(-min(needed, H.getBruteLoss()))
+		needed = max(0, recovery_health - H.health)
+		H.adjustFireLoss(-min(needed, H.getFireLoss()))
+	if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL * 0.5)
+		H.set_blood_volume(BLOOD_VOLUME_NORMAL * 0.5)
+	if(!H.revive(full_heal = FALSE))
+		retainer_spell_spend("resurrection", 15 SECONDS, 0)
+		return
+	SShousing.retainer_resurrections |= revive_id
+	retainer_spell_spend("resurrection", 120 SECONDS, 20)
+	if(istype(G))
+		SShousing.retainer_pending_deaths -= G.retainer_contract_id
+		G.retainer_ready = TRUE
+		if(!SShousing.update_retainer_contract(G, list("pending_death" = FALSE)))
+			log_world("EXPERIMENTAL HOUSING: Revival of [G.retainer_contract_id] could not be saved immediately.")
+		G.back_to_idle()
+		G.consider_wakeup()
+	playsound(H, 'modular_experimental/sounds/spells/revive.ogg', 85, FALSE)
+	H.visible_message(span_notice("[H] draws breath once more!"))
+
+// Magical crowd control never creates or deletes a body, so equipment and wounds
+// stay on the original mob. Both hard controls share a temporary resistance.
+/mob/living
+	var/retainer_control_until = 0
+
+/proc/experimental_retainer_controlled(mob/living/L)
+	return isliving(L) && !QDELETED(L) && (L.has_status_effect(/datum/status_effect/debuff/retainer_sleep) || L.has_status_effect(/datum/status_effect/debuff/retainer_polymorph))
+
+/datum/status_effect/debuff/retainer_control
+	duration = 8 SECONDS
+	alert_type = null
+	var/last_health
+
+/datum/status_effect/debuff/retainer_control/on_apply()
+	last_health = owner.health
+	RegisterSignal(owner, COMSIG_LIVING_HEALTH_UPDATE, PROC_REF(on_health_change))
+	return TRUE
+
+/datum/status_effect/debuff/retainer_control/proc/on_health_change(datum/source)
+	SIGNAL_HANDLER
+	if(owner.health < last_health || owner.stat == DEAD)
+		qdel(src)
+	else
+		last_health = owner.health
+
+/datum/status_effect/debuff/retainer_control/on_remove()
+	UnregisterSignal(owner, COMSIG_LIVING_HEALTH_UPDATE)
+
+// Keep separate typepaths for dispel and target selection.
+/datum/status_effect/debuff/retainer_sleep
+	parent_type = /datum/status_effect/debuff/retainer_control
+	id = "retainer_sleep"
+	examine_text = "SUBJECTPRONOUN slumbers under an Arcyne enchantment."
+
+/datum/status_effect/debuff/retainer_sleep/on_apply()
+	. = ..()
+	owner.SetSleeping(8 SECONDS)
+	playsound(owner, 'modular_experimental/sounds/spells/sleep.ogg', 70, FALSE)
+
+/datum/status_effect/debuff/retainer_sleep/on_remove()
+	. = ..()
+	if(owner.stat != DEAD)
+		owner.SetSleeping(0)
+
+/datum/status_effect/debuff/retainer_polymorph
+	parent_type = /datum/status_effect/debuff/retainer_control
+	id = "retainer_polymorph"
+	examine_text = "SUBJECTPRONOUN has been transfigured into a chicken."
+
+/datum/status_effect/debuff/retainer_polymorph/on_apply()
+	. = ..()
+	ADD_TRAIT(owner, TRAIT_PACIFISM, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_HANDS_BLOCKED, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
+	owner.update_mobility()
+	owner.visible_message(span_warning("[owner] turns into a chicken!"))
+	owner.add_movespeed_modifier("retainer_polymorph", multiplicative_slowdown = 1.5)
+	// Render the animal over a transparent copy of the owner's normal appearance.
+	// Filters are removed without touching the actual body's inventory or species.
+	owner.add_filter("retainer_poly_hide", 98, list("type" = "color", "color" = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0)))
+	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = icon('icons/roguetown/mob/monster/chicken.dmi', "chicken_brown"), "flags" = FILTER_OVERLAY))
+	playsound(owner, 'modular_experimental/sounds/spells/polymorph.ogg', 70, FALSE)
+
+/datum/status_effect/debuff/retainer_polymorph/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_PACIFISM, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_HANDS_BLOCKED, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
+	owner.remove_movespeed_modifier("retainer_polymorph")
+	owner.remove_filter("retainer_poly_chicken")
+	owner.remove_filter("retainer_poly_hide")
+	owner.visible_message(span_notice("[owner] returns to their proper form."))
+	owner.update_mobility()
+	playsound(owner, 'modular_experimental/sounds/spells/polymorphfinish.ogg', 65, FALSE)
+
+/datum/status_effect/debuff/retainer_slow
+	id = "retainer_slow"
+	duration = 6 SECONDS
+	alert_type = null
+	examine_text = "SUBJECTPRONOUN moves as though wading through mud."
+	effectedstats = list(STATKEY_SPD = -4)
+
+/datum/status_effect/debuff/retainer_slow/on_apply()
+	. = ..()
+	owner.add_movespeed_modifier("retainer_slow", multiplicative_slowdown = 3)
+
+/datum/status_effect/debuff/retainer_slow/on_remove()
+	owner.remove_movespeed_modifier("retainer_slow")
+	return ..()
+
+/datum/status_effect/debuff/retainer_slow/nextmove_modifier()
+	return 2
+
+// Native status effects do not universally distinguish magical, physical and
+// divine sources. Opt in known Arcyne effects rather than stripping wounds,
+// miracle buffs or administrative effects. Extend this list with new spell types.
+/proc/experimental_retainer_dispellable(datum/status_effect/E, ally)
+	if(!E || QDELETED(E))
+		return FALSE
+	var/static/list/negative = list(
+		"/datum/status_effect/debuff/retainer_curse",
+		"/datum/status_effect/debuff/retainer_sleep",
+		"/datum/status_effect/debuff/retainer_polymorph",
+		"/datum/status_effect/debuff/retainer_slow",
+		"/datum/status_effect/buff/witherd",
+		"/datum/status_effect/buff/frostbite",
+		"/datum/status_effect/silenced"
+	)
+	var/static/list/positive = list(
+		"/datum/status_effect/buff/retainer_bloodlust",
+		"/datum/status_effect/buff/attune_haste",
+		"/datum/status_effect/buff/attune_giant",
+		"/datum/status_effect/buff/attune_hawk",
+		"/datum/status_effect/buff/fortitude",
+		"/datum/status_effect/buff/magicknowledge",
+		"/datum/status_effect/buff/magicstrength",
+		"/datum/status_effect/buff/magicspeed",
+		"/datum/status_effect/buff/magicwillpower",
+		"/datum/status_effect/buff/magicconstitution",
+		"/datum/status_effect/buff/magicperception",
+		"/datum/status_effect/buff/arcyne_momentum",
+		"/datum/status_effect/buff/guidance",
+		"/datum/status_effect/buff/featherfall",
+		"/datum/status_effect/buff/darkvision",
+		"/datum/status_effect/buff/iron_skin",
+		"/datum/status_effect/buff/augury",
+		"/datum/status_effect/buff/empowered_strike/augury",
+		"/datum/status_effect/buff/adrenaline_rush/augury",
+		"/datum/status_effect/buff/second_chance"
+	)
+	for(var/entry in (ally ? negative : positive))
+		var/path = text2path(entry)
+		if(path && istype(E, path))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_dispel(mob/living/L, ally)
+	if(!retainer_spell_available("dispel", 10))
+		return FALSE
+	var/list/remove = list()
+	for(var/datum/status_effect/E as anything in L.status_effects)
+		if(experimental_retainer_dispellable(E, ally))
+			remove += E
+	var/mob/living/carbon/human/H = L
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/ward
+	if(!ally && istype(H) && istype(H.skin_armor, /obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward))
+		ward = H.skin_armor
+	if(!length(remove) && !ward)
+		return FALSE
+	retainer_spell_spend("dispel", 25 SECONDS, 10)
+	playsound(L, 'modular_experimental/sounds/spells/dispel.ogg', 75, FALSE)
+	for(var/datum/status_effect/E as anything in remove)
+		qdel(E)
+	if(ward)
+		qdel(ward)
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_archmage_magic()
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/M = src
+	if(!istype(M) || M.mage_casting)
+		return FALSE
+	if(retainer_spell_available("dispel", 10))
+		for(var/mob/living/carbon/human/H in view(5, src))
+			if(retainer_spell_ally(H) && retainer_dispel(H, TRUE))
+				return TRUE
+	if(!retainer_spell_enemy(target))
+		return FALSE
+	var/mob/living/L = target
+	if(retainer_dispel(L, FALSE))
+		return TRUE
+	// Only previously reported threats may be chosen as a secondary control target.
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	var/mob/living/secondary
+	if(group)
+		group.prune()
+		for(var/datum/weakref/ref as anything in group.threats)
+			var/mob/living/other = ref.resolve()
+			if(other != L && retainer_spell_enemy(other) && world.time >= other.retainer_control_until)
+				secondary = other
+				break
+	var/mob/living/control_target = secondary ? secondary : L
+	if(world.time >= control_target.retainer_control_until && !experimental_retainer_controlled(control_target) && !control_target.IsSleeping())
+		if(ishuman(control_target) && retainer_spell_available("polymorph", 12))
+			retainer_spell_spend("polymorph", 60 SECONDS, 12)
+			control_target.retainer_control_until = world.time + 25 SECONDS
+			say("Feathers suit you better.")
+			control_target.apply_status_effect(/datum/status_effect/debuff/retainer_polymorph)
+			return TRUE
+		if(!control_target.IsSleeping() && retainer_spell_available("slumber", 12))
+			retainer_spell_spend("slumber", 45 SECONDS, 12)
+			control_target.retainer_control_until = world.time + 25 SECONDS
+			control_target.apply_status_effect(/datum/status_effect/debuff/retainer_sleep)
+			return TRUE
+	if((HAS_TRAIT(L, TRAIT_ARCYNE) || L.get_skill_level(/datum/skill/magic/arcane) >= SKILL_LEVEL_APPRENTICE) && stamina >= 10 && retainer_spell_available("mana_drain"))
+		var/drained = min(20, max(0, L.max_stamina - L.stamina), stamina)
+		if(drained >= 5)
+			retainer_spell_spend("mana_drain", 30 SECONDS, 0)
+			L.stamina_add(drained)
+			stamina_add(-drained)
+			playsound(L, 'modular_experimental/sounds/spells/manadrain.ogg', 75, FALSE)
+			return TRUE
+	if(!L.has_status_effect(/datum/status_effect/debuff/retainer_slow) && retainer_spell_available("slow", 8))
+		retainer_spell_spend("slow", 25 SECONDS, 8)
+		L.apply_status_effect(/datum/status_effect/debuff/retainer_slow)
+		playsound(L, 'modular_experimental/sounds/spells/slow.ogg', 75, FALSE)
+		return TRUE
+	return FALSE
+
+// Map authors place one landmark at each permitted destination and give it a
+// unique destination_name. Only landmarks on the running map enter the registry.
+/obj/effect/landmark/retainer_teleport_destination
+	name = "archmage teleport destination"
+	icon = 'modular_experimental/sprites/landmarks.dmi'
+	icon_state = "property"
+	var/destination_name = "market"
+
+/obj/effect/landmark/retainer_teleport_destination/Initialize(mapload)
+	. = ..()
+	var/destination_id = experimental_retainer_normalize(destination_name)
+	var/turf/T = get_turf(src)
+	if(length(destination_id) && T && !(destination_id in SShousing.retainer_teleport_destinations))
+		SShousing.retainer_teleport_destinations[destination_id] = list(T.x, T.y, T.z)
+	return INITIALIZE_HINT_QDEL
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_travel_safe(mob/living/carbon/human/H)
+	return H && !QDELETED(H) && retainer_owned_by(H) && retainer_contains(get_turf(H)) && mode == NPC_AI_IDLE && !target && !retainer_warned && !retainer_rest_equipment && world.time >= retainer_alert_until && !cmode && !H.cmode && !H.is_swinging() && !H.incapacitated() && !H.pulling && !H.pulledby && !H.buckled && world.time >= H.retainer_recent_fight_until && world.time >= H.retainer_provoked_until
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_travel_command(mob/living/carbon/human/H, command)
+	var/static/regex/travel = regex(@"^(?:teleport|send|transport) me to (.+)$", "i")
+	var/is_query = command in list("where can you take me", "where can you teleport me", "teleport destinations")
+	if(!is_query && !travel.Find(command))
+		return FALSE
+	if(!retainer_owned_by(H))
+		retainer_answer("not_owner")
+		return TRUE
+	if(world.time < next_retainer_order)
+		return TRUE
+	next_retainer_order = world.time + 2 SECONDS
+	if(is_query)
+		var/list/destinations = SShousing.retainer_teleport_destinations
+		say(length(destinations) ? "I can send you to: [jointext(destinations, ", ")]." : "I have no waypoints attuned here yet.")
+		return TRUE
+	var/destination_id = trim(travel.group[1])
+	var/list/coords = SShousing.retainer_teleport_destinations[destination_id]
+	var/turf/T = experimental_retainer_turf(coords)
+	if(!T || !SShousing.retainer_floor(T))
+		say("I have no safe waypoint by that name.")
+		return TRUE
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/M = src
+	if(!istype(M) || M.mage_casting || !retainer_travel_safe(H) || !retainer_spell_available("teleport", 10))
+		say("Not now. I need quiet and time to work the spell.")
+		return TRUE
+	retainer_spell_busy = TRUE
+	clear_path()
+	INVOKE_ASYNC(src, PROC_REF(retainer_teleport_owner), H, destination_id)
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_teleport_owner(mob/living/carbon/human/H, destination_id)
+	var/turf/origin = get_turf(src)
+	var/turf/passenger_origin = get_turf(H)
+	var/health_before = health
+	var/passenger_health = H.health
+	say("Stand still. The way is opening.")
+	var/completed = do_after(src, 5 SECONDS, target = H)
+	retainer_spell_busy = FALSE
+	if(QDELETED(src) || QDELETED(H) || !completed || get_turf(src) != origin || get_turf(H) != passenger_origin || health < health_before || H.health < passenger_health || !retainer_travel_safe(H) || !retainer_spell_available("teleport", 10))
+		return
+	var/turf/T = experimental_retainer_turf(SShousing.retainer_teleport_destinations[destination_id])
+	if(!T || !SShousing.retainer_floor(T))
+		return
+	for(var/mob/living/L in T)
+		if(L.stat != DEAD)
+			say("The way is obstructed.")
+			return
+	retainer_spell_spend("teleport", 60 SECONDS, 10)
+	playsound(H, 'modular_experimental/sounds/spells/teleport.ogg', 75, FALSE)
+	H.forceMove(T)
+	playsound(T, 'modular_experimental/sounds/spells/teleport.ogg', 65, FALSE)
