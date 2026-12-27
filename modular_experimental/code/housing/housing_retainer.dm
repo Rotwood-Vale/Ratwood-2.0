@@ -205,6 +205,7 @@
 	var/list/retainer_issued_equipment = list()
 	var/list/retainer_donated_equipment = list()
 	var/list/retainer_saved_equipment
+	var/list/retainer_saved_decorations
 	var/list/retainer_saved_arrows
 	var/retainer_saved_quiver_type
 	var/retainer_practicing = FALSE
@@ -336,6 +337,7 @@
 	retainer_base_strength = STASTR
 	retainer_track_issued_kit()
 	retainer_restore_equipment()
+	retainer_restore_decorations()
 	if(experimental_retainer_marksman(retainer_profile))
 		retainer_restore_arrows()
 	if(mode == NPC_AI_IDLE && !retainer_warned && world.time >= retainer_alert_until)
@@ -1627,7 +1629,6 @@
 	var/static/list/slots = list(
 		"shirt" = SLOT_SHIRT,
 		"armor" = SLOT_ARMOR,
-		"shirt" = SLOT_SHIRT,
 		"glasses" = SLOT_GLASSES,
 		"pants" = SLOT_PANTS,
 		"head" = SLOT_HEAD,
@@ -1722,6 +1723,43 @@
 		return istype(I, /obj/item/rogueweapon) && !istype(I, /obj/item/rogueweapon/shield)
 	return istype(I, /obj/item/clothing) && (I.slot_flags & slotdefine2slotbit(slot_id))
 
+// Only the two native aesthetic containers, never bags, pockets or weapon storage.
+/proc/experimental_retainer_aesthetic_storage(obj/item/I)
+	var/obj/item/clothing/head/H = I
+	if(istype(H) && H.attachment_component)
+		var/datum/component/storage/concrete/roguetown/hat/S = H.GetComponent(H.attachment_component)
+		if(istype(S))
+			return S
+	var/obj/item/clothing/suit/roguetown/armor/A = I
+	if(istype(A) && A.attachment_component)
+		var/datum/component/storage/concrete/roguetown/armor/S = A.GetComponent(A.attachment_component)
+		if(istype(S))
+			return S
+	return null
+
+/proc/experimental_retainer_is_decoration(datum/component/storage/concrete/roguetown/S, obj/item/clothing/C)
+	if(!istype(C) || QDELETED(C) || length(C.contents) || C.armor?.stab > 0 || C.armor?.blunt > 0)
+		return FALSE
+	if(istype(S, /datum/component/storage/concrete/roguetown/hat))
+		return !!(C.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK))
+	if(istype(S, /datum/component/storage/concrete/roguetown/armor))
+		return !!(C.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT))
+	return FALSE
+
+// Native storage invokes this before an item is moved. Do not let a player
+// attach something that the retainer is unable to serialize and restore.
+/proc/experimental_retainer_aesthetic_insert_allowed(datum/component/storage/concrete/roguetown/S, obj/item/I, mob/user)
+	var/obj/item/parent_item = S.parent
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = parent_item?.loc
+	if(!istype(G))
+		return TRUE
+	if(!experimental_retainer_is_decoration(S, I) || G.retainer_equipment_rejection(I) || !experimental_retainer_valid_equipment("head", experimental_retainer_serialize_equipment(I)))
+		return FALSE
+	if(!user)
+		return TRUE // contract restoration
+	var/mob/living/carbon/human/H = user
+	return istype(H) && G.retainer_owned_by(H) && G.Adjacent(H) && !G.cmode && !H.cmode && G.mode == NPC_AI_IDLE && !G.retainer_rest_until && G.retainer_contains(get_turf(H)) && G.retainer_contains(get_turf(G))
+
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_equipment_rejection(obj/item/I)
 	if(!I || QDELETED(I) || I.anchored || I.obj_destroyed)
 		return "gear_unfit"
@@ -1742,7 +1780,18 @@
 			return "gear_unfit"
 		return null
 	if(length(I.contents))
-		return "gear_unfit"
+		var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
+		if(!S || length(I.contents) > 16)
+			return "gear_unfit"
+		for(var/atom/movable/A in I.contents)
+			var/obj/item/clothing/decoration = A
+			if(!experimental_retainer_is_decoration(S, decoration) || !(decoration in S.item_to_grid_coordinates))
+				return "gear_unfit"
+			var/rejection = retainer_equipment_rejection(decoration)
+			if(rejection)
+				return rejection
+			if(!experimental_retainer_valid_equipment("head", experimental_retainer_serialize_equipment(decoration)))
+				return "gear_unfit"
 	var/obj/item/clothing/C = I
 	if(istype(C))
 		if(C.armor_class == ARMOR_CLASS_HEAVY && (retainer_tier == 1 || !HAS_TRAIT(src, TRAIT_HEAVYARMOR)))
@@ -1868,6 +1917,40 @@
 			return
 	return ..()
 
+// Normally shift-RMB only opens storage on the user's own inventory. Permit
+// an employer to open their retainer's native hat/armour decoration menu.
+/mob/living/carbon/human/ShiftRightClickOn(atom/A, params)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = A
+	var/obj/item/I
+	if(!istype(G) && istype(A, /obj/item/clothing))
+		I = A
+		G = I.loc
+	if(istype(G) && G.retainer_open_aesthetic_storage(src, I))
+		return
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_open_aesthetic_storage(mob/living/carbon/human/H, obj/item/I)
+	if(!retainer_owned_by(H) || !Adjacent(H) || H.cmode || cmode || mode != NPC_AI_IDLE || retainer_rest_until || retainer_gear_busy || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)))
+		return FALSE
+	if(I && I != head && I != wear_armor)
+		return FALSE
+	if(!I)
+		var/obj/item/held = H.get_active_held_item()
+		var/head_selected = (H.zone_selected in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_EYES, BODY_ZONE_PRECISE_MOUTH))
+		if(held && (held.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)))
+			head_selected = TRUE
+		I = head_selected ? head : wear_armor
+		if(!experimental_retainer_aesthetic_storage(I))
+			I = I == head ? wear_armor : head
+	var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
+	if(!S || I.loc != src || S.locked || !S.allow_look_inside)
+		return FALSE
+	if(H.active_storage == S)
+		S.close(H)
+	else
+		S.show_to(H)
+	return TRUE
+
 // Normal inventory dressing also works. Capture the garments actually worn
 // before serializing the issued kit so removed garments cannot respawn.
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_record_worn_clothing()
@@ -1936,7 +2019,7 @@
 		retainer_morale = min(100, retainer_morale + 3)
 	retainer_answer("gear_accepted")
 	if(retainer_contract_id)
-		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment())
+		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment(), "decorations" = retainer_current_decorations())
 		if(experimental_retainer_marksman(retainer_profile))
 			changes["arrows"] = retainer_current_arrows()
 			changes["quiver_type"] = retainer_current_quiver_type()
@@ -1978,6 +2061,17 @@
 	return TRUE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_drop_donated_equipment()
+	retainer_record_worn_clothing()
+	// Decorations on issued armour are player possessions, not issued kit.
+	for(var/slot in list("head", "armor"))
+		var/obj/item/I = retainer_issued_equipment[slot]
+		if(!I || QDELETED(I) || I.loc != src)
+			continue
+		var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
+		if(S && length(S.item_to_grid_coordinates))
+			for(var/obj/item/C as anything in S.item_to_grid_coordinates.Copy())
+				if(C.loc == I)
+					S.remove_from_storage(C, get_turf(src))
 	for(var/slot in retainer_donated_equipment)
 		var/obj/item/I = retainer_donated_equipment[slot]
 		if(I && !QDELETED(I) && I.loc == src)
@@ -2079,34 +2173,10 @@
 				qdel(I)
 			log_world("EXPERIMENTAL HOUSING: Could not restore equipment '[data["type"]]' for '[real_name]'.")
 			continue
-		var/datum/component/silverbless/blessing = I.GetComponent(/datum/component/silverbless)
-		if(data["blessing"] && blessing && !blessing.is_blessed)
-			blessing.apply_bless(data["blessing"])
-		var/restored_blessing = blessing?.is_blessed ? blessing.is_blessed : 0
-		if(restored_blessing != data["blessing"])
-			qdel(I)
-			log_world("EXPERIMENTAL HOUSING: Could not restore blessing on '[data["type"]]' for '[real_name]'.")
+		if(!retainer_restore_item_data(I, data))
+			if(!QDELETED(I))
+				qdel(I)
 			continue
-		I.name = data["name"]
-		I.desc = data["desc"]
-		I.original_name = data["original_name"]
-		I.renamedByPlayer = data["renamed"]
-		I.color = data["color"]
-		I.item_quality = data["quality"]
-		I.looted = data["looted"]
-		// The freshly initialized type and its known blessing set the ceiling for durable bonuses.
-		I.max_integrity = min(I.max_integrity, data["max_integrity"])
-		I.obj_integrity = min(I.max_integrity, data["integrity"])
-		I.max_blade_int = min(I.max_blade_int, data["max_blade"])
-		I.blade_int = min(I.max_blade_int, data["blade"])
-		I.dismember_blade_int = min(I.dismember_blade_int, data["dismember_blade"])
-		I.blade_dulling = data["blade_dulling"]
-		I.sellprice = data["price"]
-		I.atc_sealed = data["sealed"]
-		I.unmintable = data["unmintable"]
-		I.from_stockpile = data["stockpile"]
-		if((data["broken"] || (I.integrity_failure && I.obj_integrity <= I.max_integrity * I.integrity_failure)) && !I.obj_broken)
-			I.obj_break("blunt")
 		if(!QDELETED(I) && retainer_equip_in_slot(I, slot))
 			retainer_donated_equipment[slot] = I
 		else
@@ -2114,6 +2184,105 @@
 				qdel(I)
 			log_world("EXPERIMENTAL HOUSING: Could not equip saved '[data["type"]]' for '[real_name]'.")
 	retainer_saved_equipment = null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_restore_item_data(obj/item/I, list/data)
+	var/datum/component/silverbless/blessing = I.GetComponent(/datum/component/silverbless)
+	if(data["blessing"] && blessing && !blessing.is_blessed)
+		blessing.apply_bless(data["blessing"])
+	var/restored_blessing = blessing?.is_blessed ? blessing.is_blessed : 0
+	if(restored_blessing != data["blessing"])
+		return FALSE
+	I.name = data["name"]
+	I.desc = data["desc"]
+	I.original_name = data["original_name"]
+	I.renamedByPlayer = data["renamed"]
+	I.color = data["color"]
+	I.item_quality = data["quality"]
+	I.looted = data["looted"]
+	// The freshly initialized type and its known blessing set the ceiling for durable bonuses.
+	I.max_integrity = min(I.max_integrity, data["max_integrity"])
+	I.obj_integrity = min(I.max_integrity, data["integrity"])
+	I.max_blade_int = min(I.max_blade_int, data["max_blade"])
+	I.blade_int = min(I.max_blade_int, data["blade"])
+	I.dismember_blade_int = min(I.dismember_blade_int, data["dismember_blade"])
+	I.blade_dulling = data["blade_dulling"]
+	I.sellprice = data["price"]
+	I.atc_sealed = data["sealed"]
+	I.unmintable = data["unmintable"]
+	I.from_stockpile = data["stockpile"]
+	if((data["broken"] || (I.integrity_failure && I.obj_integrity <= I.max_integrity * I.integrity_failure)) && !I.obj_broken)
+		I.obj_break("blunt")
+	return !QDELETED(I)
+
+// Save only actual physical decorations in the native attachment grid. Keep
+// issued armour and donated armour distinct, and never serialize nested loot.
+/proc/experimental_retainer_valid_decorations(list/decorations)
+	if(isnull(decorations))
+		return TRUE
+	if(!islist(decorations) || length(decorations) > 2)
+		return FALSE
+	for(var/slot in decorations)
+		if(!(slot in list("head", "armor")))
+			return FALSE
+		var/list/entries = decorations[slot]
+		if(!islist(entries) || length(entries) > 16)
+			return FALSE
+		for(var/list/data as anything in entries)
+			if(!experimental_retainer_valid_equipment("head", data) || !(data["hidden"] in list(TRUE, FALSE)) || !(data["layer"] in list(0, 1, 2)))
+				return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_decorations()
+	var/list/saved = list()
+	for(var/slot in list("head", "armor"))
+		var/obj/item/I = retainer_equipment_at(slot)
+		if(!I || I.loc != src || (retainer_issued_equipment[slot] != I && retainer_donated_equipment[slot] != I))
+			continue
+		var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
+		if(!S || !length(S.item_to_grid_coordinates))
+			continue
+		var/list/entries = list()
+		for(var/obj/item/clothing/C as anything in S.item_to_grid_coordinates)
+			if(length(entries) >= 16)
+				break
+			if(!experimental_retainer_is_decoration(S, C) || C.loc != I || retainer_equipment_rejection(C))
+				continue
+			var/list/data = experimental_retainer_serialize_equipment(C)
+			if(!experimental_retainer_valid_equipment("head", data))
+				continue
+			data["hidden"] = !!(C.item_flags & NOT_SHOW_IN_STORAGE)
+			data["layer"] = CLAMP(C.stored_layer_mode, 0, 2)
+			entries += list(data)
+		if(length(entries))
+			saved[slot] = entries
+	return saved
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_restore_decorations()
+	if(!length(retainer_saved_decorations) || !experimental_retainer_valid_decorations(retainer_saved_decorations))
+		retainer_saved_decorations = null
+		return
+	for(var/slot in retainer_saved_decorations)
+		var/obj/item/I = retainer_equipment_at(slot)
+		var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
+		if(!S || I.loc != src)
+			continue
+		var/list/entries = retainer_saved_decorations[slot]
+		for(var/list/data as anything in entries)
+			var/item_path = text2path(data["type"])
+			var/obj/item/clothing/C = new item_path(get_turf(src))
+			if(!experimental_retainer_is_decoration(S, C) || retainer_equipment_rejection(C) || !retainer_restore_item_data(C, data))
+				if(!QDELETED(C))
+					qdel(C)
+				continue
+			C.stored_layer_mode = data["layer"]
+			if(data["hidden"])
+				C.item_flags |= NOT_SHOW_IN_STORAGE
+			else
+				C.item_flags &= ~NOT_SHOW_IN_STORAGE
+			if(!S.can_be_inserted(C, TRUE) || !S.handle_item_insertion(C, TRUE))
+				qdel(C)
+				log_world("EXPERIMENTAL HOUSING: Could not restore decoration '[data["type"]]' for '[real_name]'.")
+	retainer_saved_decorations = null
 
 // Ranged retainers share the property and visibility checks, not the weapon implementation.
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_visible_people()
@@ -2591,7 +2760,7 @@
 			return FALSE
 		Q.update_icon()
 	retainer_answer("ammo_received")
-	if(retainer_contract_id && !SShousing.update_retainer_contract(src, list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment(), "arrows" = retainer_current_arrows(), "quiver_type" = retainer_current_quiver_type())))
+	if(retainer_contract_id && !SShousing.update_retainer_contract(src, list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment(), "decorations" = retainer_current_decorations(), "arrows" = retainer_current_arrows(), "quiver_type" = retainer_current_quiver_type())))
 		to_chat(H, span_warning("The arrows were handed over, but the registry could not record them until round end."))
 	return TRUE
 

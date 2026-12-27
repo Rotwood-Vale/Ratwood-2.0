@@ -277,6 +277,8 @@
 				var/list/staff_data = equipment[slot]
 				if(!ispath(text2path(staff_data["type"]), /obj/item/rogueweapon/woodstaff/implement))
 					return FALSE
+	if(!experimental_retainer_valid_decorations(contract["decorations"]))
+		return FALSE
 	if(experimental_retainer_marksman(contract["profile"]))
 		var/quiver_type = contract["quiver_type"]
 		// Older contracts have no quiver type: retain their arrow count in the new household quiver.
@@ -411,6 +413,7 @@
 		"guests" = list(),
 		"kit" = kit,
 		"equipment" = list(),
+		"decorations" = list(),
 		"appearance" = null,
 		"wage_balance" = 0,
 		"wage_rounds" = 0,
@@ -477,6 +480,8 @@
 	G.retainer_kit = kit.Copy()
 	var/list/equipment = contract["equipment"]
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
+	var/list/decorations = contract["decorations"]
+	G.retainer_saved_decorations = islist(decorations) ? decorations.Copy() : null
 	if(experimental_retainer_marksman(contract["profile"]))
 		G.retainer_saved_arrows = contract["arrows"]
 		if(istext(contract["quiver_type"]))
@@ -523,7 +528,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type", "patrol", "patrolling", "pending_death")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "decorations", "appearance", "arrows", "quiver_type", "patrol", "patrolling", "pending_death")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -589,6 +594,7 @@
 		contract["pending_death"] = FALSE
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
+		contract["decorations"] = G.retainer_current_decorations()
 		contract["appearance"] = G.retainer_current_appearance()
 		contract["morale"] = G.retainer_morale
 		contract["loyalty"] = G.retainer_loyalty
