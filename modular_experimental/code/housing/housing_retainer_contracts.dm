@@ -7,6 +7,7 @@
 /datum/controller/subsystem/housing
 	var/list/retainer_offers
 	var/list/live_retainers = list()
+	var/list/pending_retainer_deployments = list()
 	var/list/retainer_spawn_posts = list()
 	var/list/retainer_hired_this_round = list()
 	var/retainer_wages_closed = FALSE
@@ -333,17 +334,48 @@
 			return FALSE
 	return TRUE
 
-/datum/controller/subsystem/housing/proc/retainer_spawn_turf(property_id, list/preferred)
-	var/turf/T = experimental_retainer_turf(preferred)
-	if(retainer_spawnable(T, property_id))
-		return T
-	for(var/list/coords as anything in retainer_spawn_posts)
-		T = experimental_retainer_turf(coords)
-		if(retainer_spawnable(T, property_id))
-			return T
-	for(var/turf/floor_turf as anything in get_property_turfs(property_id))
-		if(retainer_spawnable(floor_turf, property_id))
-			return floor_turf
+/datum/controller/subsystem/housing/proc/retainer_spawn_turf(property_id, list/preferred, contract_id)
+	var/turf/post = experimental_retainer_turf(preferred)
+	if(retainer_spawnable(post, property_id))
+		return post
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	var/list/reserved = list()
+	if(property)
+		for(var/other_id in property.retainer_contracts)
+			if(other_id == contract_id)
+				continue
+			var/list/other = property.retainer_contracts[other_id]
+			var/turf/other_post = experimental_retainer_turf(other["post"])
+			if(other_post)
+				reserved[other_post] = TRUE
+	var/list/mapped_posts = list()
+	if(!post)
+		for(var/list/coords as anything in retainer_spawn_posts)
+			var/turf/T = experimental_retainer_turf(coords)
+			if(retainer_spawnable(T, property_id) && !reserved[T])
+				mapped_posts |= T
+		if(length(mapped_posts))
+			return pick(mapped_posts)
+	var/list/candidates = list()
+	var/list/overflow = list()
+	var/best_score = INFINITY
+	for(var/turf/T as anything in get_property_turfs(property_id))
+		if(!retainer_spawnable(T, property_id))
+			continue
+		if(reserved[T])
+			overflow += T
+			continue
+		// Prefer a nearby replacement on the same floor as the saved post.
+		var/score = post ? (abs(T.x - post.x) + abs(T.y - post.y) + (T.z != post.z ? world.maxx + world.maxy : 0)) : 0
+		if(score < best_score)
+			best_score = score
+			candidates.Cut()
+		if(score == best_score)
+			candidates += T
+	if(length(candidates))
+		return pick(candidates)
+	if(length(overflow))
+		return pick(overflow)
 	return null
 
 /datum/controller/subsystem/housing/proc/retainer_contract_error(property_id, list/values, list/signatures)
@@ -432,34 +464,41 @@
 	retainer_hired_this_round[document_id] = TRUE
 	retainer_offers -= values["offer"]
 	if(!spawn_retainer_contract(property, document_id))
-		to_chat(user, span_warning("The contract is saved, but the retainer could not deploy. Deployment will be attempted when housing is loaded next round."))
+		to_chat(user, span_warning("The contract is saved, but the retainer could not deploy. If the post is obstructed, deployment will retry when a clear floor becomes available."))
 		log_world("EXPERIMENTAL HOUSING: Retainer [document_id] saved but deployment failed at [property_id].")
 	log_game("EXPERIMENTAL HOUSING: [key_name(user)] hired [contract["name"]] for '[property_id]' ([document_id]).")
 	return TRUE
 
-/datum/controller/subsystem/housing/proc/spawn_retainer_contract(datum/experimental_property_record/property, contract_id)
+/datum/controller/subsystem/housing/proc/spawn_retainer_contract(datum/experimental_property_record/property, contract_id, retrying = FALSE)
 	var/list/contract = property.retainer_contracts[contract_id]
-	if(!valid_retainer_contract(property, contract_id, contract))
+	if(!valid_retainer_contract(property, contract_id, contract) || contract["pending_death"])
 		return FALSE
 	var/mob/living/carbon/human/species/human/northern/household_guard/existing = live_retainers[contract_id]
 	if(existing && !QDELETED(existing))
 		return FALSE
-	var/turf/T = retainer_spawn_turf(property.property_id, contract["post"])
+	var/turf/T = retainer_spawn_turf(property.property_id, contract["post"], contract_id)
 	if(!T)
-		log_world("EXPERIMENTAL HOUSING: No clear floor for retainer '[contract_id]' at '[property.property_id]'.")
+		if(!retrying)
+			log_world("EXPERIMENTAL HOUSING: No clear floor for retainer '[contract_id]' at '[property.property_id]'; queued for deployment.")
+		if(!pending_retainer_deployments[contract_id] && !retainer_wages_closed)
+			pending_retainer_deployments[contract_id] = property.property_id
+			addtimer(CALLBACK(src, PROC_REF(retry_retainer_deployment), property.property_id, contract_id), 30 SECONDS)
 		return FALSE
+	pending_retainer_deployments -= contract_id
 	var/list/profiles = experimental_retainer_profiles()
 	var/list/profile = profiles[contract["profile"]]
 	var/guard_type = profile["mob_type"]
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = new guard_type(T)
+	if(!G || QDELETED(G))
+		log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' was deleted during construction.")
+		return FALSE
 	G.retainer_contract_id = contract_id
 	G.retainer_property_id = property.property_id
 	G.retainer_holder = property.holder_id
 	G.retainer_name = contract["name"]
 	G.retainer_load_service(contract)
-	var/turf/post = experimental_retainer_turf(contract["post"])
-	if(!is_retainer_turf(property.property_id, post) || !retainer_floor(post))
-		post = T
+	// An obstructed or occupied saved post must not send the guard straight back into it.
+	var/turf/post = T
 	G.retainer_post = post
 	G.retainer_post_coords = list(post.x, post.y, post.z)
 	var/list/provisions = contract["provisions"]
@@ -489,7 +528,38 @@
 	var/list/appearance = contract["appearance"]
 	G.retainer_appearance = islist(appearance) ? appearance.Copy() : null
 	live_retainers[contract_id] = G
+	log_world("EXPERIMENTAL HOUSING: Deployed [contract["name"]] ([contract["profile"]], [contract_id]) at ([T.x], [T.y], [T.z]) in '[property.property_id]'.")
+	addtimer(CALLBACK(src, PROC_REF(verify_retainer_deployment), contract_id), 10 SECONDS)
 	return TRUE
+
+/datum/controller/subsystem/housing/proc/verify_retainer_deployment(contract_id)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
+	if(!G || QDELETED(G))
+		log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' no longer present after deployment.")
+		return
+	var/turf/T = get_turf(G)
+	var/position = T ? "([T.x], [T.y], [T.z])" : "null"
+	log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' initialization: ready=[G.retainer_ready], outfitted=[G.retainer_outfit_ready], stat=[G.stat], location=[position].")
+
+/datum/controller/subsystem/housing/proc/retainer_has_employment_paper(datum/experimental_property_record/property, contract_id)
+	var/list/document = get_housing_document(contract_id)
+	var/list/values = islist(document) ? document["fields"] : null
+	var/list/signatures = islist(document) ? document["signatures"] : null
+	var/list/holder = islist(signatures) ? signatures["employer"] : null
+	return islist(document) && document["form"] == "retainer" && islist(values) && values["property_id"] == property.property_id && islist(holder) && holder["ckey"] == property.holder_id
+
+/datum/controller/subsystem/housing/proc/retry_retainer_deployment(property_id, contract_id)
+	if(pending_retainer_deployments[contract_id] != property_id)
+		return
+	pending_retainer_deployments -= contract_id
+	if(retainer_wages_closed || blocked_property_saves[property_id] || live_retainers[contract_id])
+		return
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	if(!property?.holder_id || property.tenure_type == EXP_PROPERTY_TENURE_VACANT)
+		return
+	if(!retainer_has_employment_paper(property, contract_id))
+		return
+	spawn_retainer_contract(property, contract_id, TRUE)
 
 /datum/controller/subsystem/housing/proc/load_housing_retainers()
 	var/loaded = 0
@@ -502,17 +572,16 @@
 		for(var/contract_id in property.retainer_contracts)
 			if(count >= property.retainer_capacity())
 				break
-			var/list/document = get_housing_document(contract_id)
-			var/list/values = islist(document) ? document["fields"] : null
-			var/list/signatures = islist(document) ? document["signatures"] : null
-			var/list/holder = islist(signatures) ? signatures["employer"] : null
-			if(!islist(document) || document["form"] != "retainer" || !islist(values) || values["property_id"] != property_id || !islist(holder) || holder["ckey"] != property.holder_id)
+			if(!retainer_has_employment_paper(property, contract_id))
 				log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' lacks its matching employment paper.")
 				continue
+			// A blocked deployment still reserves its household's contracted seat.
+			if(!valid_retainer_contract(property, contract_id, property.retainer_contracts[contract_id]))
+				continue
+			count++
 			if(spawn_retainer_contract(property, contract_id))
-				count++
 				loaded++
-	log_world("EXPERIMENTAL HOUSING: Deployed [loaded] contracted retainer\s.")
+	log_world("EXPERIMENTAL HOUSING: Deployed [loaded] contracted retainer\s; [length(pending_retainer_deployments)] awaiting clear floor.")
 
 /datum/controller/subsystem/housing/proc/update_retainer_contract(mob/living/carbon/human/species/human/northern/household_guard/G, list/changes)
 	if(!G.retainer_contract_id)
@@ -540,6 +609,7 @@
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/retire_live_retainer(contract_id)
+	pending_retainer_deployments -= contract_id
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
 	live_retainers -= contract_id
 	if(!G || QDELETED(G))
