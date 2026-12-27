@@ -4897,7 +4897,7 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_travel_command(mob/living/carbon/human/H, command)
 	var/static/regex/travel = regex(@"^(?:teleport|send|transport) me to (.+)$", "i")
-	var/is_query = command in list("where can you take me", "where can you teleport me", "teleport destinations")
+	var/is_query = (command in list("where can you take me", "where can you teleport me", "teleport destinations"))
 	if(!is_query && !travel.Find(command))
 		return FALSE
 	if(!retainer_owned_by(H))
