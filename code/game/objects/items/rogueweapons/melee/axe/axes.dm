@@ -821,7 +821,7 @@
 	icon_state = "saigasplitter"
 	max_blade_int = 300
 	minstr = 12
-	force = 25
+	force = 30
 	force_wielded = 35
 	wdefense = 8
 	wbalance = WBALANCE_HEAVY
