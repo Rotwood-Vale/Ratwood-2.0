@@ -22,6 +22,7 @@ type OrbitTarget = {
   department?: string;
   antag_role?: string;
   antag_group?: 'minor' | 'major';
+  antag_family?: string;
   selection_color?: string;
   health_percent?: number;
 };
@@ -52,7 +53,6 @@ type OrbitTargetIndexed = OrbitTarget & {
   tooltip: string;
   roleLabel: string;
   roleDisplay: string;
-  roleLabelLower: string;
   groupKey: string;
   healthStateColor: string;
   healthTextColor: string;
@@ -64,90 +64,26 @@ type OrbitSection = (typeof SECTIONS)[number] & {
   roleGroups: RoleGroup[];
 };
 
-type AntagTier = 'Minor' | 'Major';
-type AntagGroup = OrbitTarget['antag_group'];
-
 const UNASSIGNED_ROLE_LABEL = 'Unassigned';
 const TRAILING_MASKED_DESCRIPTOR_REGEX = / \[[^\]]+\]$/;
 const TRAILING_DUPLICATE_SUFFIX_REGEX = / \(\d+\)$/;
 const EMPTY_TARGETS: OrbitTarget[] = [];
-const ALIVE_NORMAL_GROUP_ORDER = [
+const NORMAL_GROUP_ORDER = [
   'Noblemen',
   'Courtiers',
   'Garrison',
   'Church',
+  'Dreamers',
   'Inquisition',
   'Yeomen',
   'Peasants',
   'Sidefolk',
   'Wanderers',
+  'Tribe',
 ] as const;
-const ALIVE_NORMAL_GROUP_ORDER_INDEX: Map<string, number> = new Map(
-  ALIVE_NORMAL_GROUP_ORDER.map((label, index) => [label, index]),
+const NORMAL_GROUP_ORDER_INDEX: Map<string, number> = new Map(
+  NORMAL_GROUP_ORDER.map((label, index) => [label, index]),
 );
-
-function mapAntagGroupToTier(antagGroup: AntagGroup): AntagTier | null {
-  if (antagGroup === 'major') {
-    return 'Major';
-  }
-
-  if (antagGroup === 'minor') {
-    return 'Minor';
-  }
-
-  return null;
-}
-
-function getAntagFamilyLabel(item: OrbitTargetIndexed) {
-  const role = item.roleLabelLower;
-
-  if (role.includes('necromancer')) {
-    return 'Necromancer';
-  }
-
-  if (role.includes('vampire')) {
-    return 'Vampires';
-  }
-
-  if (
-    role.includes('werewolf') ||
-    role.includes('verevolf')
-  ) {
-    return 'Werewolves';
-  }
-
-  if (
-    role === 'lich' ||
-    role.includes('lich') ||
-    role === 'death knight'
-  ) {
-    return 'Lich';
-  }
-
-  return null;
-}
-
-function getAntagTier(item: OrbitTargetIndexed, familyLabel: string | null): AntagTier | null {
-  const antagTier = mapAntagGroupToTier(item.antag_group);
-  if (antagTier === 'Major') {
-    return antagTier;
-  }
-
-  if (familyLabel === 'Necromancer') {
-    return 'Minor';
-  }
-
-  // Display lich summons in the major lich bucket so they stay grouped with liches.
-  if (familyLabel === 'Lich') {
-    return 'Major';
-  }
-
-  if (antagTier === 'Minor') {
-    return antagTier;
-  }
-
-  return null;
-}
 
 function pushGroupedItem(
   grouped: Map<string, OrbitTargetIndexed[]>,
@@ -169,12 +105,12 @@ function groupsFromMap(grouped: Map<string, OrbitTargetIndexed[]>) {
     .map(([label, groupedItems]) => ({ label, items: groupedItems }));
 }
 
-function sortAliveNormalGroups(groups: RoleGroup[]) {
-  const unknownGroupIndex = ALIVE_NORMAL_GROUP_ORDER.length;
+function sortNormalGroups(groups: RoleGroup[]) {
+  const unknownGroupIndex = NORMAL_GROUP_ORDER.length;
 
   return [...groups].sort((a, b) => {
-    const aIndex = ALIVE_NORMAL_GROUP_ORDER_INDEX.get(a.label) ?? unknownGroupIndex;
-    const bIndex = ALIVE_NORMAL_GROUP_ORDER_INDEX.get(b.label) ?? unknownGroupIndex;
+    const aIndex = NORMAL_GROUP_ORDER_INDEX.get(a.label) ?? unknownGroupIndex;
+    const bIndex = NORMAL_GROUP_ORDER_INDEX.get(b.label) ?? unknownGroupIndex;
 
     if (aIndex !== bIndex) {
       return aIndex - bIndex;
@@ -184,84 +120,28 @@ function sortAliveNormalGroups(groups: RoleGroup[]) {
   });
 }
 
-function buildRoleGroupsForSection(
-  sectionKey: OrbitSection['key'],
-  filtered: OrbitTargetIndexed[],
-): RoleGroup[] {
-  if (sectionKey !== 'alive') {
-    return groupByRoleLabel(filtered);
-  }
-
-  const groupedByFamily = new Map<string, OrbitTargetIndexed[]>();
+function buildRoleGroups(items: OrbitTargetIndexed[]): RoleGroup[] {
   const groupedMajor = new Map<string, OrbitTargetIndexed[]>();
   const groupedMinor = new Map<string, OrbitTargetIndexed[]>();
   const groupedNormal = new Map<string, OrbitTargetIndexed[]>();
 
-  filtered.forEach((item) => {
-    const familyLabel = getAntagFamilyLabel(item);
-    const tier = getAntagTier(item, familyLabel);
-
-    if (familyLabel && tier) {
-      pushGroupedItem(groupedByFamily, `${tier} - ${familyLabel}`, item);
-      return;
-    }
-
-    if (item.antag_group === 'minor') {
-      pushGroupedItem(groupedMinor, item.roleLabel, item);
-      return;
-    }
+  items.forEach((item) => {
+    const antagLabel = item.antag_family || item.roleLabel;
 
     if (item.antag_group === 'major') {
-      pushGroupedItem(groupedMajor, item.roleLabel, item);
-      return;
+      pushGroupedItem(groupedMajor, `Major - ${antagLabel}`, item);
+    } else if (item.antag_group === 'minor') {
+      pushGroupedItem(groupedMinor, `Minor - ${antagLabel}`, item);
+    } else {
+      pushGroupedItem(groupedNormal, item.groupKey, item);
     }
-
-    pushGroupedItem(groupedNormal, item.groupKey, item);
   });
 
-  const familyGroups = groupsFromMap(groupedByFamily);
-  const familyMajorGroups = familyGroups.filter((group) =>
-    group.label.startsWith('Major - '),
-  );
-  const familyMinorGroups = familyGroups.filter((group) =>
-    group.label.startsWith('Minor - '),
-  );
-
-  const normalGroups = sortAliveNormalGroups(groupsFromMap(groupedNormal));
-  const majorGroups = [
-    ...familyMajorGroups,
-    ...groupAntagsByType(groupedMajor, 'Major'),
-  ].sort((a, b) => a.label.localeCompare(b.label));
-  const minorGroups = [
-    ...familyMinorGroups,
-    ...groupAntagsByType(groupedMinor, 'Minor'),
-  ].sort((a, b) => a.label.localeCompare(b.label));
-
-  return [...normalGroups, ...majorGroups, ...minorGroups];
-}
-
-function groupAntagsByType(
-  groupedItems: Map<string, OrbitTargetIndexed[]>,
-  groupName: AntagTier,
-): RoleGroup[] {
-  if (groupedItems.size === 0) {
-    return [];
-  }
-
-  return groupsFromMap(groupedItems).map((group) => ({
-    label: `${groupName} - ${group.label}`,
-    items: group.items,
-  }));
-}
-
-function groupByRoleLabel(items: OrbitTargetIndexed[]): RoleGroup[] {
-  const grouped = new Map<string, OrbitTargetIndexed[]>();
-
-  items.forEach((item) => {
-    pushGroupedItem(grouped, item.roleLabel, item);
-  });
-
-  return groupsFromMap(grouped);
+  return [
+    ...sortNormalGroups(groupsFromMap(groupedNormal)),
+    ...groupsFromMap(groupedMajor),
+    ...groupsFromMap(groupedMinor),
+  ];
 }
 
 function buildSearchKey(item: OrbitTarget) {
@@ -272,6 +152,7 @@ function buildSearchKey(item: OrbitTarget) {
     item.subclass,
     item.department,
     item.antag_role,
+    item.antag_family,
   ]
     .filter(Boolean)
     .join(' ')
@@ -294,7 +175,9 @@ function getDisplayName(fullName: string) {
 }
 
 function withSubclass(roleText: string, item: OrbitTarget) {
-  return item.subclass ? `${roleText} - ${item.subclass}` : roleText;
+  return item.subclass && item.subclass !== roleText
+    ? `${roleText} - ${item.subclass}`
+    : roleText;
 }
 
 function getTooltipRoleText(item: OrbitTarget) {
@@ -374,7 +257,6 @@ function buildIndexedTarget(
     tooltip: buildItemTooltip(item.full_name, item, sectionKey),
     roleLabel,
     roleDisplay: withSubclass(roleLabel, item),
-    roleLabelLower: roleLabel.toLowerCase(),
     groupKey,
     healthStateColor,
     healthTextColor: getTextColorForBackground(healthStateColor),
@@ -491,7 +373,7 @@ export const Orbit = () => {
         roleGroups:
           section.key === 'ghosts'
             ? []
-            : buildRoleGroupsForSection(section.key, filtered),
+            : buildRoleGroups(filtered),
       });
 
       return builtSections;

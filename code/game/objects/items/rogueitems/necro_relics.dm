@@ -108,6 +108,7 @@
 	target.key = C.key
 	current_charges--
 	SSjob.EquipRank(target, "Fortified Skeleton", TRUE)
+	target.mind?.special_role = ROLE_NECRO_SKELETON
 	target.visible_message(span_warning("[target]'s eyes light up with an eerie glow!"))
 	var/datum/weakref/W = WEAKREF(target)
 	active_skeletons += W

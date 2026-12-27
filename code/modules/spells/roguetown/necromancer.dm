@@ -258,6 +258,7 @@
 	target.crystal = WEAKREF(src)
 	target.key = C.key
 	SSjob.EquipRank(target, "Fortified Skeleton", TRUE)
+	target.mind?.special_role = ROLE_NECRO_SKELETON
 	target.visible_message(span_warning("[target]'s eyes light up with an eerie glow!"))
 	active_skeletons += WEAKREF(target)
 	target.mind.AddSpell(new /obj/effect/proc_holder/spell/self/suicidebomb/lesser)
