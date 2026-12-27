@@ -32130,7 +32130,9 @@
 /obj/effect/decal/shadow_floor{
 	dir = 1
 	},
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/turf/closed/wall/mineral/rogue/wooddark/horizontal{
+	max_integrity = 5000
+	},
 /area/rogue/under/town/basement/tavern)
 "fXe" = (
 /turf/closed/wall/mineral/rogue/stone,
@@ -127734,7 +127736,9 @@
 /area/rogue/outdoors/town/roofs/church)
 "yjw" = (
 /obj/effect/decal/shadow_floor,
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/turf/closed/wall/mineral/rogue/wooddark/horizontal{
+	max_integrity = 5000
+	},
 /area/rogue/under/town/basement/tavern)
 "yjx" = (
 /obj/machinery/light/rogue/torchholder/c,
