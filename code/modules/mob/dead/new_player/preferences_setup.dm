@@ -37,9 +37,9 @@
 	features = pref_species.get_random_features()
 	body_markings = pref_species.get_random_body_markings(features)
 	accessory = "Nothing"
-	bark_id = pick(GLOB.bark_random_list)
-	bark_pitch = BARK_PITCH_RAND(gender)
-	bark_variance = BARK_VARIANCE_RAND
+	set_bark_id(pick(GLOB.bark_random_list))
+	write_preference(/datum/preference/numeric/clamped/bark/pitch, BARK_PITCH_RAND(gender))
+	write_preference(/datum/preference/numeric/clamped/bark/variance, BARK_VARIANCE_RAND)
 	reset_all_customizer_accessory_colors()
 	randomize_all_customizer_accessories()
 	refresh_character_gallery()

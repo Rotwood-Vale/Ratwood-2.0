@@ -4,15 +4,14 @@ GLOBAL_LIST_INIT(pref_categories, list(
 	"Origin" = /datum/preferences/proc/page_origin,
 	"Customization" = /datum/preferences/proc/page_loadout,
 	"Character Settings" = /datum/preferences/proc/page_character_settings,
-	"Voice" = /datum/preferences/proc/page_voice,
 	"Body" = /datum/preferences/proc/page_features,
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "voicetype", "voicepack", "voice", "voice_pitch", "char_accent", "char_mannerism", "barksound", "barkspeed", "barkpitch", "barkvary", "barkvolume", "barkpreview", "combat_music", "dnr", "preferred_map", "familiar_prefs", "gnoll_prefs", "nickname", "highlight_color", "pronouns", "culinary", "tgui_theme", "parchment_skin", "tgui_ui_prefs", "playerquality", "triumphs", "family_board", "family", "gender_choice", "species_choice"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "preferred_map", "familiar_prefs", "gnoll_prefs", "nickname", "highlight_color", "pronouns", "culinary", "tgui_theme", "parchment_skin", "tgui_ui_prefs", "playerquality", "triumphs", "family_board", "family", "gender_choice", "species_choice"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
-	list("Identity", "Origin", "Voice", "Customization"),
+	list("Identity", "Origin", "Customization"),
 	list("Character Settings", "Body", "Flavor Text"),
 ))
 
@@ -160,7 +159,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	if(user.get_triumphs())
 		triumphs = "\Roman [user.get_triumphs()]"
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Voice", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += "[pref_link("PQ:", "playerquality", "menu")] [get_playerquality(user.ckey, text = TRUE)] | [pref_link("TRIUMPHS:", "triumphs", "menu")] [triumphs]"
 	if(SStriumphs.triumph_buys_enabled)
 		html += " [pref_link("Triumph Buy", "triumph_buy_menu", null)]"
@@ -389,22 +388,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	html += pref_line(list(pref_item("Combat Music", pref_link(combat_music.shortname || combat_music.name || "INVALID", "combat_music"))))
 	html += pref_line(list(pref_item("Map Preferences", pref_link(preferred_map || "No Preference", "preferred_map"))))
 	html += pref_line(list(pref_item("Familiar Preferences", pref_link("Change", "familiar_prefs")), pref_item("Gnoll Preferences", pref_link("Change", "gnoll_prefs"))))
-	return html
-
-/datum/preferences/proc/page_voice(mob/user)
-	if(!voice_pack)
-		voice_pack = "Default"
-	var/datum/bark/B = GLOB.bark_list[bark_id]
-	var/bark_name = "INVALID"
-	if(B)
-		bark_name = initial(B.name)
-	var/html = pref_line(list(pref_item("Voice", pref_link(voice_type, "voicetype")), pref_item("Voice Pack", pref_link(voice_pack, "voicepack"))))
-	html += pref_line(list(pref_item("Voice Color", pref_link("Change", "voice")), pref_item("Voice Pitch", pref_link(voice_pitch, "voice_pitch"))))
-	html += pref_line(list(pref_item("Accent", pref_link(char_accent, "char_accent"))))
-	html += pref_line(list(pref_item("Speech Mannerism", pref_link(char_mannerism, "char_mannerism"))))
-	html += pref_line(list(pref_item("Vocal Bark", pref_link(bark_name, "barksound")), pref_link("<b>Preview Bark</b>", "barkpreview")))
-	html += pref_line(list(pref_item("Vocal Bark Speed", pref_link(bark_speed, "barkspeed")), pref_item("Vocal Bark Pitch", pref_link(bark_pitch, "barkpitch")), pref_item("Vocal Bark Variance", pref_link(bark_variance, "barkvary"))))
-	html += pref_line(list(pref_item("Vocal Bark Volume", pref_link(bark_volume, "barkvolume"))))
 	return html
 
 /datum/preferences/proc/page_features(mob/user)

@@ -96,12 +96,13 @@
 /datum/unit_test/preference_ui
 
 /datum/unit_test/preference_ui/Run()
+	var/datum/preferences/prefs = new
 	for(var/group_type in GLOB.preference_groups)
 		var/datum/preference_group/group = GLOB.preference_groups[group_type]
 		TEST_ASSERT(istext(group.category) && istext(group.name), "[group_type] needs a category and a name.")
 		TEST_ASSERT(length(group.entries), "[group_type] holds no settings.")
 		for(var/datum/preference/entry as anything in group.entries)
-			var/list/constant_data = entry.compile_constant_data()
+			var/list/constant_data = entry.compile_constant_data(prefs)
 			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
 			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced", "color"), "[entry.type] has no kind the preferences windows can draw.")
 			if(istype(entry, /datum/preference/bitflags))
@@ -111,7 +112,6 @@
 			if(entry.overridden_by)
 				TEST_ASSERT(istype(GLOB.preference_entries[entry.overridden_by], /datum/preference/toggle), "[entry.type] is overridden by [entry.overridden_by], which is not a toggle.")
 				TEST_ASSERT(istext(entry.override_note), "[entry.type] is overridden but has no override_note.")
-	var/datum/preferences/prefs = new
 	for(var/category in GLOB.preference_categories - "Admin")
 		TEST_ASSERT(length(prefs.compile_preference_category(category)?["groups"]), "The [category] category compiles no groups.")
 	TEST_ASSERT_NULL(prefs.compile_preference_category("Admin"), "Players must not be sent the Admin category.")
@@ -168,3 +168,59 @@
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/roundend_music), !(TOGGLES_DEFAULT & SOUND_MUTE_ROUNDEND), "Round End Music must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/deadchat), !!(TOGGLES_DEFAULT_CHAT & CHAT_DSAY), "Deadchat must default as the old bit did.")
 	fdel(json_path)
+
+/// Character settings stay unsaved until save_character(), and loading the slot drops them
+/datum/unit_test/preference_character_save
+
+/datum/unit_test/preference_character_save/Run()
+	var/json_path = "data/preference_character_test.json"
+	fdel(json_path)
+	var/pitch = /datum/preference/numeric/clamped/voice_pitch
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	prefs.write_preference(pitch, 0.9)
+	TEST_ASSERT(prefs.has_unsaved_character(), "A changed character setting must count as unsaved.")
+	TEST_ASSERT(!length(prefs.pending_saves), "A changed character setting must not queue a save.")
+	prefs.save_character()
+	TEST_ASSERT(!prefs.has_unsaved_character(), "Saving must clear the unsaved mark.")
+	var/saved_pitch = prefs.read_preference(pitch)
+	prefs.write_preference(pitch, 1.2)
+	prefs.flush_preferences()
+	TEST_ASSERT(prefs.load_character(), "The saved character must load.")
+	TEST_ASSERT_EQUAL(json_encode(prefs.read_preference(pitch)), json_encode(saved_pitch), "Reloading the slot must drop unsaved changes, and flushing must not save them.")
+	TEST_ASSERT(!prefs.has_unsaved_character(), "Loading must clear the unsaved mark.")
+	prefs.write_preference(pitch, 1.2)
+	prefs.load_character(2)
+	TEST_ASSERT_EQUAL(json_encode(prefs.get_savefile().get_character(1)["voice_pitch"]), json_encode(saved_pitch), "Switching slots must not write the old slot.")
+	prefs.slot_randomized = TRUE
+	prefs.write_preference(pitch, 1.1)
+	TEST_ASSERT(!prefs.has_unsaved_character(), "A character randomized on spawn must not be offered for saving.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+/// Voice settings refuse bad input, and bark numbers stay inside the range of the chosen bark
+/datum/unit_test/preference_voice
+
+/datum/unit_test/preference_voice/Run()
+	var/bark = /datum/preference/choiced/listed/bark
+	var/speed = /datum/preference/numeric/clamped/bark/speed
+	var/color = /datum/preference/color/bare/voice
+	var/datum/preferences/prefs = new
+	prefs.load_preference_entries(list("voice_color" = "FFA0A0", "voice_pack" = "Not A Pack", "voice_pitch" = 5, "bark_id" = "mutedc3", "bark_speed" = 500, "bark_volume" = 1), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(color), "ffa0a0", "A stored voice color must load without its #.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/listed/voice_pack), VOICE_PACK_DEFAULT, "An unknown voice pack must fall back to the default.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/clamped/voice_pitch), MAX_VOICE_PITCH, "An out of range pitch must be clamped.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/clamped/bark/volume), 10, "An out of range volume must be clamped.")
+	TEST_ASSERT(!prefs.write_preference(color, "#101010"), "Dark voice colors must be refused.")
+	TEST_ASSERT(prefs.write_preference(color, "#C0C0FF"), "The color picker's format must be accepted.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(color), "c0c0ff", "A picked voice color must be kept without its #.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("bark_id", "not_a_bark"), "Unknown barks must be refused.")
+	for(var/bark_id in GLOB.bark_list)
+		var/datum/bark/bark_type = GLOB.bark_list[bark_id]
+		prefs.write_preference(speed, 1000)
+		prefs.set_bark_id(bark_id)
+		TEST_ASSERT_EQUAL(prefs.read_preference(bark), bark_id, "[bark_type] must be selectable.")
+		var/value = prefs.read_preference(speed)
+		TEST_ASSERT(value >= initial(bark_type.minspeed) && value <= initial(bark_type.maxspeed), "Choosing [bark_type] must move the speed into its range.")

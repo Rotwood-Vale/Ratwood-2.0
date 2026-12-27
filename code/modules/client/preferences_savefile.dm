@@ -163,8 +163,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			hairstyle = S["hair_style_name"]
 		if(S["facial_style_name"])
 			facial_hairstyle = S["facial_style_name"]
-	if(current_version < 30)
-		voice_color = S["voice_color"]
 	if(current_version < 34) // Update races
 		var/species_name
 		species_name = S["species"]
@@ -672,23 +670,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
 
-/datum/preferences/proc/_load_barks(S)
-	bark_id = S["bark_id"]
-	bark_speed = S["bark_speed"]
-	bark_pitch = S["bark_pitch"]
-	bark_variance = S["bark_variance"]
-	bark_volume = S["bark_volume"]
-
-	if(!(bark_id in GLOB.bark_list))
-		bark_id = pick(GLOB.bark_random_list)
-	var/datum/bark/B = GLOB.bark_list[bark_id]
-	bark_speed = round(clamp(bark_speed, initial(B.minspeed), initial(B.maxspeed)), 1)
-	bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
-	bark_variance = clamp(bark_variance, initial(B.minvariance), initial(B.maxvariance))
-	if(isnull(bark_volume))
-		bark_volume = 70
-	bark_volume = round(clamp(bark_volume, 10, 70), 1)
-
 /datum/preferences/proc/_load_appearence(S)
 	real_name = S["real_name"]
 	gender = S["gender"]
@@ -709,10 +690,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	extra_language = S["extra_language"]
 	origin = S["origin"]
 	selected_title = S["selected_title"]
-	voice_color = S["voice_color"]
-	voice_pitch = S["voice_pitch"]
-	if (!voice_pitch)
-		voice_pitch = 1
 	skin_tone = S["skin_tone"]
 	mutant_skin = S["mutant_skin"]
 	hairstyle = S["hairstyle_name"]
@@ -728,8 +705,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	features["mcolor3"] = S["feature_mcolor3"]
 	features["ethcolor"] = S["feature_ethcolor"]
 	pronouns = S["pronouns"]
-	voice_type = S["voice_type"]
-	voice_pack = S["voice_pack"]
 	nickname = S["nickname"]
 	highlight_color = S["highlight_color"]
 	taur_type = S["taur_type"]
@@ -797,7 +772,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	_load_loadout_presets(S)
 
 	_load_combat_music(S)
-	_load_barks(S)
 
 	// These are stored under the "feature_*" keys (see save_character + _load_appearence).
 	if(!S["feature_mcolor"] || S["feature_mcolor"] == "#000")
@@ -878,16 +852,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	nsfwflavortext = S["nsfwflavortext"]
 	erpprefs = S["erpprefs"]
 
-	char_accent = S["char_accent"]
-	if (!char_accent)
-		char_accent = "No accent"
-	char_mannerism = S["char_mannerism"]
-	if (!char_mannerism)
-		char_mannerism = "No mannerism"
-
 	pronouns = S["pronouns"]
-	voice_type = S["voice_type"]
-	voice_pack = S["voice_pack"]
 	features["body_size"] = S["body_size"]
 	if (!features["body_size"])
 		features["body_size"] = BODY_SIZE_NORMAL
@@ -935,14 +900,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		family_ad = null
 	extra_language  = string_to_typepath(extra_language) || "None"
 	selected_title  = selected_title
-	voice_color		= voice_color
-	voice_pitch		= voice_pitch
 	skin_tone		= skin_tone
 	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
 	jumpsuit_style	= sanitize_inlist(jumpsuit_style, GLOB.jumpsuitlist, initial(jumpsuit_style))
 	uplink_spawn_loc = sanitize_inlist(uplink_spawn_loc, GLOB.uplink_spawn_loc_list, initial(uplink_spawn_loc))
 	pronouns = sanitize_text(pronouns, THEY_THEM)
-	voice_type = sanitize_text(voice_type, VOICE_TYPE_MASC)
 	features["mcolor"]	= sanitize_hexcolor(features["mcolor"], 6, 0)
 	features["mcolor2"]	= sanitize_hexcolor(features["mcolor2"], 6, 0)
 	features["mcolor3"]	= sanitize_hexcolor(features["mcolor3"], 6, 0)
@@ -1006,6 +968,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	validate_customizer_entries()
 
 	finish_gallery_load(gnoll_gallery_loaded)
+	character_unsaved = FALSE
+	update_preference_windows()
 	return TRUE
 
 /datum/preferences/proc/save_family_data()
@@ -1025,7 +989,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	return savefile.save()
 
 /datum/preferences/proc/save_character()
-	pending_saves -= PREFERENCE_CHARACTER
 	if(!path)
 		return FALSE
 	var/datum/json_savefile/savefile = get_savefile()
@@ -1050,8 +1013,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["extra_language"] = extra_language
 	S["origin"] = origin
 	S["selected_title"] = selected_title
-	S["voice_color"] = voice_color
-	S["voice_pitch"] = voice_pitch
 	S["skin_tone"] = skin_tone
 	S["mutant_skin"] = mutant_skin
 	S["hairstyle_name"] = hairstyle
@@ -1121,13 +1082,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["descriptor_entries"] = descriptor_entries
 	S["custom_descriptors"] = custom_descriptors
 
-	//Barks
-	S["bark_id"] = bark_id
-	S["bark_speed"] = bark_speed
-	S["bark_pitch"] = bark_pitch
-	S["bark_variance"] = bark_variance
-	S["bark_volume"] = bark_volume
-
 	S["dnr"] = dnr_pref
 	S["update_mutant_colors"] = update_mutant_colors
 	save_gallery_images(S, src, "")
@@ -1139,10 +1093,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["noble_gossip"] = html_decode(noble_gossip)
 	S["song_artist"] = song_artist
 	S["song_title"] = song_title
-	S["char_accent"] = char_accent
-	S["char_mannerism"] = char_mannerism
-	S["voice_type"] = voice_type
-	S["voice_pack"] = voice_pack
 	S["pronouns"] = pronouns
 	S["statpack"] = preferences_typepath_or_null(statpack)
 	// Save virtues with explicit null-safety
@@ -1239,6 +1189,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	savefile.set_character(slot, S)
 	if(!savefile.save())
 		return FALSE
+	character_unsaved = FALSE
+	update_preference_windows()
 	return external_prefs_saved
 
 

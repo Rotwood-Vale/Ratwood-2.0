@@ -85,8 +85,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 /proc/apply_voicepacks(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
 		return
-	if(player.prefs.voice_pack != "Default")
-		var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.voice_pack]
+	var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.read_preference(/datum/preference/choiced/listed/voice_pack)]
+	if(VP)
 		character.dna.species.soundpack_m = new VP()
 		character.dna.species.soundpack_f = new VP()
 

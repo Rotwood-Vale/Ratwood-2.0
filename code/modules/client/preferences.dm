@@ -58,8 +58,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/real_name						//our character's name
 	var/gender = MALE					//gender of character (well duh) (LETHALSTONE EDIT: this no longer references anything but whether the masculine or feminine model is used)
 	var/pronouns = HE_HIM				// LETHALSTONE EDIT: character's pronouns (well duh)
-	var/voice_pack = "Default"
-	var/voice_type = VOICE_TYPE_MASC	// LETHALSTONE EDIT: the type of soundpack the mob should use
 	var/datum/statpack/statpack	= new /datum/statpack/wildcard/fated // LETHALSTONE EDIT: the statpack we're giving our char instead of racial bonuses
 	var/datum/virtue/virtue = new /datum/virtue/none // LETHALSTONE EDIT: the virtue we get for not picking a statpack
 	var/datum/virtue/virtuetwo = new /datum/virtue/none
@@ -79,8 +77,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/mutant_skin = FALSE			//Use mutant color as skin color instead of skin_tone
 	var/eye_color = "000"				//Eye color
 	var/extra_language = "None" // Extra language
-	var/voice_color = "a0a0a0"
-	var/voice_pitch = 1
 	var/detail_color = "000"
 	var/datum/species/pref_species = new /datum/species/human/northern()	//Mutant race
 	var/const/datum/species/default_species = /datum/species/human/northern
@@ -220,6 +216,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/value_cache = list()
 	/// Savefile identifiers with changes from write_preference() not yet on disk
 	var/list/pending_saves = list()
+	/// Whether a character setting changed since the slot was loaded or saved. Read it through has_unsaved_character()
+	var/character_unsaved = FALSE
 	/// The tabbed preferences window, created when first opened
 	var/datum/preferences_window/preferences_window
 
@@ -295,15 +293,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/descriptor_entries = list()
 	var/list/custom_descriptors = list()
 
-	var/char_accent = "No accent"
-	var/char_mannerism = "No mannerism"
-
-	// Vocal bark prefs
-	var/bark_id = "mutedc3"
-	var/bark_speed = 4
-	var/bark_pitch = 1
-	var/bark_variance = 0.2
-	var/bark_volume = 70
 	COOLDOWN_DECLARE(bark_previewing)
 	COOLDOWN_DECLARE(descriptor_preview)
 	/// Saves and Undo each open the whole savefile, which stalls the server for longer the more slots it holds
@@ -491,9 +480,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// winget sleeps, so the client may be gone by the time it answers
 	if(refresh_only && (winget(user, "preferencess_window", "is-visible") != "true" || !user?.client))
 		return
-	if(slot_randomized)
-		load_character(default_slot) // Reloads the character slot. Prevents random features from overwriting the slot if saved.
-		slot_randomized = FALSE
+	restore_randomized_slot()
 	refresh_character_gallery(values_changed = FALSE)
 	var/list/dat = list("<center>")
 	dat += "</center>"
@@ -972,6 +959,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				expires = " The ban is for [DisplayTimeText(text2num(ban_details["duration"]) MINUTES)] and expires on [ban_details["expiration_time"]] (server time)."
 			to_chat(user, span_danger("You, or another user of this computer or connection ([ban_details["key"]]) is banned from playing [href_list["bancheck"]].<br>The ban reason is: [ban_details["reason"]]<br>This ban (BanID #[ban_details["id"]]) was applied by [ban_details["admin_key"]] on [ban_details["bantime"]] during round ID [ban_details["round_id"]].<br>[expires]"))
 			return
+	if(href_list["preference"] == "save_changes")
+		save_character_changes(user)
+		return
 	if(href_list["preference"] == "job")
 		switch(href_list["task"])
 			if("close")
@@ -1246,22 +1236,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						to_chat(user, "<font color='red'>Your character's pronouns are now [pronouns].</font>")
 						to_chat(user, "<font color='red'><b>Your classes have been reset.</b></font>")
 
-				// LETHALSTONE EDIT: add voice type selection
-				if ("voicetype")
-					var voicetype_input = tgui_input_list(user, "Choose your character's voice type", "VOICE TYPE", GLOB.voice_types_list)
-					if(voicetype_input)
-						voice_type = voicetype_input
-						to_chat(user, "<font color='red'>Your character will now vocalize with a [LOWER_TEXT(voice_type)] affect.</font>")
-
-				if ("voicepack")
-					var/voicepack_input = tgui_input_list(user, "Choose your character's emote voice pack", "VOICE PACK", GLOB.voice_packs_list)
-					if(voicepack_input)
-						voice_pack = voicepack_input
-						if(voicepack_input != "Default")
-							to_chat(user, span_red("<font color='red'>Your character will now audibly emote with a [LOWER_TEXT(voicepack_input)] affect.") + span_notice("<br>This will override your Voice Identity and Class-specific voice packs.</font>"))
-						else
-							to_chat(user, "<font color='red'>Your character will now audibly emote in accordance to their Voice Identity and any Racial / Class-specific voice packs.</font>")
-
 				if("taur_type")
 					var/list/species_taur_list = pref_species.get_taur_list()
 					if(!LAZYLEN(species_taur_list))
@@ -1356,14 +1330,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					to_chat(user, "<font color='red'>[pick(loly)]</font>")
 					return
 
-				if("voice")
-					var/new_voice = input(user, "Choose your character's voice color:", "Character Preference","#"+voice_color) as color|null
-					if(new_voice)
-						if(color_hex2num(new_voice) < 230)
-							to_chat(user, "<font color='red'>This voice color is too dark for mortals.</font>")
-							return
-						voice_color = sanitize_hexcolor(new_voice)
-
 				if("extra_language")
 					var/static/list/selectable_languages = list(
 						/datum/language/elvish,
@@ -1412,73 +1378,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 								selected_title = "None"
 							else
 								selected_title = result
-
-				if("voice_pitch")
-					var/new_voice_pitch = tgui_input_number(user, "Choose your character's voice pitch ([MIN_VOICE_PITCH] to [MAX_VOICE_PITCH], lower is deeper):", "Voice Pitch", 1, 1.35, 0.8, round_value = FALSE)
-					if(new_voice_pitch)
-						if(new_voice_pitch < MIN_VOICE_PITCH || new_voice_pitch > MAX_VOICE_PITCH)
-							to_chat(user, "<font color='red'>Value must be between [MIN_VOICE_PITCH] and [MAX_VOICE_PITCH].</font>")
-							return
-						voice_pitch = new_voice_pitch
-
-				if("barksound")
-					var/list/woof_woof = list()
-					for(var/path in GLOB.bark_list)
-						var/datum/bark/B = GLOB.bark_list[path]
-						if(initial(B.ignore))
-							continue
-						if(initial(B.ckeys_allowed))
-							var/list/allowed = initial(B.ckeys_allowed)
-							if(!allowed.Find(user.client.ckey))
-								continue
-						woof_woof[initial(B.name)] = initial(B.id)
-					var/new_bork = input(user, "Choose your desired vocal bark", "Character Preference") as null|anything in woof_woof
-					if(new_bork)
-						bark_id = woof_woof[new_bork]
-						var/datum/bark/B = GLOB.bark_list[bark_id] //Now we need sanitization to take into account bark-specific min/max values
-						bark_speed = round(clamp(bark_speed, initial(B.minspeed), initial(B.maxspeed)), 1)
-						bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
-						bark_variance = clamp(bark_variance, initial(B.minvariance), initial(B.maxvariance))
-
-				if("barkspeed")
-					var/datum/bark/B = GLOB.bark_list[bark_id]
-					var/borkset = input(user, "Choose your desired bark speed (Higher is slower, lower is faster). Min: [initial(B.minspeed)]. Max: [initial(B.maxspeed)]", "Character Preference") as null|num
-					if(!isnull(borkset))
-						bark_speed = round(clamp(borkset, initial(B.minspeed), initial(B.maxspeed)), 1)
-
-				if("barkpitch")
-					var/datum/bark/B = GLOB.bark_list[bark_id]
-					var/borkset = input(user, "Choose your desired baseline bark pitch. Min: [initial(B.minpitch)]. Max: [initial(B.maxpitch)]", "Character Preference") as null|num
-					if(!isnull(borkset))
-						bark_pitch = clamp(borkset, initial(B.minpitch), initial(B.maxpitch))
-
-				if("barkvary")
-					var/datum/bark/B = GLOB.bark_list[bark_id]
-					var/borkset = input(user, "Choose your desired baseline bark pitch. Min: [initial(B.minvariance)]. Max: [initial(B.maxvariance)]", "Character Preference") as null|num
-					if(!isnull(borkset))
-						bark_variance = clamp(borkset, initial(B.minvariance), initial(B.maxvariance))
-
-				if("barkvolume")
-					var/borkset = input(user, "Choose your desired bark volume. Min: 10. Max: 70", "Character Preference") as null|num
-					if(!isnull(borkset))
-						bark_volume = round(clamp(borkset, 10, 70), 1)
-
-				if("barkpreview")
-					if(SSticker.current_state == GAME_STATE_STARTUP) //Timers don't tick at all during game startup, so let's just give an error message
-						to_chat(user, "<span class='warning'>Bark previews can't play during initialization!</span>")
-						return
-					if(!COOLDOWN_FINISHED(src, bark_previewing))
-						return
-					if(!parent || !parent.mob)
-						return
-					COOLDOWN_START(src, bark_previewing, (5 SECONDS))
-					var/atom/movable/barkbox = new(get_turf(parent.mob))
-					barkbox.set_bark(bark_id)
-					var/total_delay = 0
-					for(var/i in 1 to (round((32 / bark_speed)) + 1))
-						addtimer(CALLBACK(barkbox, TYPE_PROC_REF(/atom/movable, bark), list(parent.mob), 7, bark_volume, BARK_DO_VARY(bark_pitch, bark_variance)), total_delay)
-						total_delay += rand(DS2TICKS(bark_speed/4), DS2TICKS(bark_speed/4) + DS2TICKS(bark_speed/4)) TICKS
-					QDEL_IN(barkbox, total_delay)
 
 				if("highlight_color")
 					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference","#"+highlight_color)
@@ -1836,43 +1735,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						if(charflaw.desc)
 							to_chat(user, span_info("[charflaw.desc]"))
 
-				if("char_accent")
-					var/selectedaccent = tgui_input_list(user, "Choose your character's accent:", "Character Preference", GLOB.character_accents)
-					if(selectedaccent)
-						char_accent = selectedaccent
-						var/test_message = "Hello friend, yes this is good. My Lord rides through the Duchy with servants and soldiers; the captain and sergeant guard the church while archers and cavalry hold the north road. My sword and shield are sharp, the water flows refreshingly, and we thank the Duke before saying goodbye."
-						var/preview = apply_accent_preview(selectedaccent, test_message)
-						var/preview_text
-						if(preview)
-							preview_text = "[preview]"
-						else
-							preview_text = "[test_message] (this accent uses no text replacements)"
-
-						var/list/accent_preview_spans = GLOB.accent_spans?[selectedaccent]
-						if(accent_preview_spans?.len)
-							var/accent_preview_span = accent_preview_spans[1]
-							if(accent_preview_span)
-								preview_text = "<span class='[accent_preview_span]'>[preview_text]</span>"
-
-						to_chat(user, span_info("<b>[selectedaccent] Preview:</b> [preview_text]"))
-
-				if("char_mannerism")
-					var/selected_mannerism = tgui_input_list(user, "Choose your character's speech mannerism:", "Character Preference", GLOB.character_mannerisms)
-					if(selected_mannerism)
-						char_mannerism = selected_mannerism
-						var/test_message = "Hello friend, yes this is good. My Lord rides through the Duchy with servants and soldiers; the captain and sergeant guard the church while archers and cavalry hold the north road. My sword and shield are sharp, the water flows refreshingly, and we thank the Duke before saying goodbye."
-						var/accent_preview = apply_accent_preview(char_accent, test_message)
-						var/preview_message = accent_preview ? "[accent_preview]" : test_message
-						var/preview_text = apply_mannerism_preview(selected_mannerism, preview_message)
-
-						var/list/accent_preview_spans = GLOB.accent_spans?[char_accent]
-						if(accent_preview_spans?.len)
-							var/accent_preview_span = accent_preview_spans[1]
-							if(accent_preview_span)
-								preview_text = "<span class='[accent_preview_span]'>[preview_text]</span>"
-
-						to_chat(user, span_info("<b>[selected_mannerism] Preview:</b> [preview_text]"))
-
 				if("bag")
 					var/new_backpack = input(user, "Choose your character's style of bag:", "Character Preference")  as null|anything in GLOB.backpacklist
 					if(new_backpack)
@@ -2029,6 +1891,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					open_preferences_window(user, "keybinds")
 					return 1
 
+				if("open_character")
+					open_preferences_window(user, "character")
+					return 1
+
 				if("open_settings")
 					open_preferences_window(user, "settings")
 					return 1
@@ -2079,11 +1945,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 							preview_erect_state = ERECT_STATE_NONE
 
 				if("save")
-					if(savefile_ready(user, "saving"))
-						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-						save_preferences_now()
-						save_character()
-						to_chat(user, span_notice("CHARACTER SAVED."))
+					save_character_changes(user)
 
 				if("load")
 					if(savefile_ready(user, "undoing"))
@@ -2107,7 +1969,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 									name = "Slot[i]"
 								choices[name] = i
 					var/choice = tgui_input_list(user, "CHOOSE A HERO","ROGUETOWN", choices)
-					if(choice)
+					if(choice && confirm_slot_switch(user))
 						choice = choices[choice]
 						if(!load_character(choice))
 							family_links = list()
@@ -2306,8 +2168,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		origin_lang = TRUE
 	if(!origin_lang && extra_language && extra_language != "None")
 		character.grant_language(extra_language)
-	character.voice_color = voice_color
-	character.voice_pitch = voice_pitch
+	character.voice_color = read_preference(/datum/preference/color/bare/voice)
+	character.voice_pitch = read_preference(/datum/preference/numeric/clamped/voice_pitch)
 	var/obj/item/organ/eyes/organ_eyes = character.getorgan(/obj/item/organ/eyes)
 	if(organ_eyes)
 		if(!initial(organ_eyes.eye_color))
@@ -2396,15 +2258,15 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	// LETHALSTONE ADDITION BEGIN: additional customizations
 
 	character.pronouns = pronouns
-	character.voice_type = voice_type
+	character.voice_type = read_preference(/datum/preference/choiced/listed/voice_type)
 
 	// LETHALSTONE ADDITION END
 
-	character.set_bark(bark_id)
-	character.vocal_speed = bark_speed
-	character.vocal_pitch = bark_pitch
-	character.vocal_pitch_range = bark_variance
-	character.vocal_volume = bark_volume
+	character.set_bark(read_preference(/datum/preference/choiced/listed/bark))
+	character.vocal_speed = read_preference(/datum/preference/numeric/clamped/bark/speed)
+	character.vocal_pitch = read_preference(/datum/preference/numeric/clamped/bark/pitch)
+	character.vocal_pitch_range = read_preference(/datum/preference/numeric/clamped/bark/variance)
+	character.vocal_volume = read_preference(/datum/preference/numeric/clamped/bark/volume)
 
 	//if(parent)
 	//	var/list/L = get_player_curses(parent.ckey)
@@ -2426,17 +2288,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(icon_updates)
 		character.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-	if (character.char_accent in GLOB.character_accents)
-		character.char_accent = char_accent
-	else
-		char_accent = "No accent"
-		character.char_accent = char_accent
-
-	if (char_mannerism in GLOB.character_mannerisms)
-		character.char_mannerism = char_mannerism
-	else
-		char_mannerism = "No mannerism"
-		character.char_mannerism = char_mannerism
+	character.char_accent = read_preference(/datum/preference/choiced/listed/accent)
+	character.char_mannerism = read_preference(/datum/preference/choiced/listed/mannerism)
 
 	if(culinary_preferences)
 		apply_culinary_preferences(character)

@@ -10,6 +10,7 @@ import {
   PreferenceSearchResults,
   type PreferenceValues,
 } from '../common/preferences';
+import { CharacterTab } from './CharacterTab';
 import { KeybindsTab } from './KeybindsTab';
 import { TabLayout } from './TabLayout';
 
@@ -56,6 +57,7 @@ export const PreferencesWindow = () => {
             </Tabs>
           </Stack.Item>
           <Stack.Item grow minHeight={0}>
+            {shownTab === 'character' && <CharacterTab />}
             {shownTab === 'settings' && <SettingsTab />}
             {shownTab === 'keybinds' && <KeybindsTab />}
           </Stack.Item>

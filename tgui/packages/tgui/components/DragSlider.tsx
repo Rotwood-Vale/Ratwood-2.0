@@ -45,9 +45,16 @@ export const DragSlider = (props: DragSliderProps) => {
     if (value === pendingValue) setPendingValue(null);
   }, [value, pendingValue]);
 
-  const span = Math.max(1, maxValue - minValue);
+  const span = maxValue - minValue || 1;
+  const decimals = String(step).split('.')[1]?.length ?? 0;
   const clamp = (next: number) =>
-    Math.max(minValue, Math.min(maxValue, Math.round(next / step) * step));
+    Math.max(
+      minValue,
+      Math.min(
+        maxValue,
+        Number((Math.round(next / step) * step).toFixed(decimals)),
+      ),
+    );
   const valueAtPointer = (event: PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     return clamp(minValue + ((event.clientX - left) / width) * span);

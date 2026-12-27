@@ -1455,14 +1455,14 @@
 		if(default_soundpack_f)
 			dna.species.soundpack_f = new default_soundpack_f()
 
-	voice_color = client.prefs.voice_color
-	voice_pitch = client.prefs.voice_pitch
-	voice_type = client.prefs.voice_type
-	set_bark(client.prefs.bark_id)
-	vocal_speed = client.prefs.bark_speed
-	vocal_pitch = client.prefs.bark_pitch
-	vocal_pitch_range = client.prefs.bark_variance
-	vocal_volume = client.prefs.bark_volume
+	voice_color = client.prefs.read_preference(/datum/preference/color/bare/voice)
+	voice_pitch = client.prefs.read_preference(/datum/preference/numeric/clamped/voice_pitch)
+	voice_type = client.prefs.read_preference(/datum/preference/choiced/listed/voice_type)
+	set_bark(client.prefs.read_preference(/datum/preference/choiced/listed/bark))
+	vocal_speed = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/speed)
+	vocal_pitch = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/pitch)
+	vocal_pitch_range = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/variance)
+	vocal_volume = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/volume)
 	apply_voicepacks(src, client)
 	return TRUE
 

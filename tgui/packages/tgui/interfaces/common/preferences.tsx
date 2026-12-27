@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   ColorBox,
+  Dropdown,
   Section,
   Stack,
   Table,
@@ -216,6 +217,9 @@ const CheckboxRow = (props: {
   );
 };
 
+/** Lists longer than this are a dropdown instead of a row of buttons. */
+const MAX_CHOICE_BUTTONS = 5;
+
 const ChoicedRow = (props: {
   entry: ChoicedEntry;
   value: string;
@@ -241,22 +245,42 @@ const ChoicedRow = (props: {
           label
         )}
       </Stack.Item>
-      {entry.options.map((option) => (
-        <Stack.Item key={option.value}>
-          <Button
-            selected={value === option.value}
-            onClick={() => setPreference(act, entry.key, option.value)}
-          >
-            {option.name}
-          </Button>
+      {entry.options.length > MAX_CHOICE_BUTTONS ? (
+        <Stack.Item my={0.25}>
+          <Dropdown
+            width="18rem"
+            menuWidth="18rem"
+            options={entry.options.map((option) => ({
+              value: option.value,
+              displayText: option.name,
+            }))}
+            selected={value}
+            displayText={
+              entry.options.find((option) => option.value === value)?.name ??
+              value
+            }
+            onSelected={(next) => setPreference(act, entry.key, next)}
+          />
         </Stack.Item>
-      ))}
+      ) : (
+        entry.options.map((option) => (
+          <Stack.Item key={option.value}>
+            <Button
+              selected={value === option.value}
+              onClick={() => setPreference(act, entry.key, option.value)}
+            >
+              {option.name}
+            </Button>
+          </Stack.Item>
+        ))
+      )}
     </Stack>
   );
 };
 
 const ColorRow = (props: { entry: ColorEntry; value: string }) => {
   const { entry, value } = props;
+  const color = value.startsWith('#') ? value : `#${value}`;
   const { act } = useBackend();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
@@ -267,8 +291,8 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
           tooltip={hint}
           onClick={() => act('set_preference', { key: entry.key })}
         >
-          <ColorBox color={value} mr={1} />
-          {value}
+          <ColorBox color={color} mr={1} />
+          {color}
         </Button>
         <Button
           icon="undo"
@@ -403,12 +427,18 @@ export const PreferenceTable = (props: {
 export const PreferenceCategoryPanel = (props: {
   category: PreferenceCategory;
   values: PreferenceValues;
+  /** Extra buttons in a section's title, by group name. */
+  buttons?: Record<string, ReactNode>;
 }) => {
-  const { category, values } = props;
+  const { category, values, buttons } = props;
   return (
     <>
       {category.groups.map((group) => (
-        <Section key={group.name} title={group.name}>
+        <Section
+          key={group.name}
+          title={group.name}
+          buttons={buttons?.[group.name]}
+        >
           {group.desc && <Box mb={1}>{group.desc}</Box>}
           <PreferenceTable entries={group.entries} values={values} />
         </Section>

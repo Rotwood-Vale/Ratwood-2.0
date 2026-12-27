@@ -52,7 +52,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	var/list/entry_data = list()
 	for(var/datum/preference/entry as anything in entries)
 		if(entry.is_accessible(prefs))
-			entry_data += list(entry.compile_constant_data())
+			entry_data += list(entry.compile_constant_data(prefs))
 	if(!length(entry_data))
 		return null
 	return list(
@@ -62,8 +62,8 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		"entries" = entry_data,
 	)
 
-/// Returns what the preferences windows need to draw this setting. Subtypes add their "kind" and its fields
-/datum/preference/proc/compile_constant_data()
+/// Returns what the preferences windows need to draw this setting for this player. Subtypes add their "kind" and its fields
+/datum/preference/proc/compile_constant_data(datum/preferences/prefs)
 	var/datum/preference/override = GLOB.preference_entries[overridden_by]
 	return list(
 		"key" = savefile_key,
@@ -108,6 +108,14 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 			if(entry.is_accessible(src))
 				values[entry.savefile_key] = entry.serialize(read_preference(entry.type))
 	return values
+
+/// Returns the lowest and highest value of the clamped numbers in one category, by savefile key
+/datum/preferences/proc/compile_preference_ranges(category)
+	var/list/ranges = list()
+	for(var/datum/preference_group/group as anything in GLOB.preference_categories[category])
+		for(var/datum/preference/numeric/clamped/entry in group.entries)
+			ranges[entry.savefile_key] = entry.get_range(src)
+	return ranges
 
 /// Sets a setting shown in a preferences window from its savefile key. Returns whether the value was accepted
 /datum/preferences/proc/set_preference_from_ui(key, value)
@@ -170,6 +178,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	. = ..()
 	src.prefs = prefs
 	tabs = list(
+		"character" = new /datum/preferences_tab/settings/character,
 		"settings" = new /datum/preferences_tab/settings,
 		"keybinds" = new /datum/preferences_tab/keybinds,
 	)
@@ -203,6 +212,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 
 /datum/preferences_window/ui_close(mob/user)
 	prefs?.parent?.resend_stale_effect_sounds()
+	prefs?.remind_unsaved_character(user)
 	return ..()
 
 /datum/preferences_window/ui_static_data(mob/user)
@@ -265,16 +275,20 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	/// The category shown
 	var/current_category = "Audio"
 
+/// Returns the categories on this tab
+/datum/preferences_tab/settings/proc/get_categories()
+	return GLOB.preference_categories - CHARACTER_PREFERENCE_CATEGORIES
+
 /datum/preferences_tab/settings/select_section(section)
-	if(section in GLOB.preference_categories)
+	if(section in get_categories())
 		current_category = section
 
 /datum/preferences_tab/settings/tab_static_data(datum/preferences/prefs)
-	return list("categories" = prefs.compile_preference_categories(GLOB.preference_categories))
+	return list("categories" = prefs.compile_preference_categories(get_categories()))
 
 /datum/preferences_tab/settings/tab_data(datum/preferences/prefs)
 	var/list/values = list()
-	for(var/category in GLOB.preference_categories)
+	for(var/category in get_categories())
 		values += prefs.compile_preference_values(category)
 	return list(
 		"current_category" = current_category,

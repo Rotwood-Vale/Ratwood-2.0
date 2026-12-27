@@ -75,11 +75,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //		if(prefs.toggles & MEMBER_PUBLIC)
 //			keyname = "<font color='[prefs.ooccolor ? prefs.ooccolor : GLOB.normal_ooc_colour]'>[icon2html('icons/member_content.dmi', world, "blag")][keyname]</font>"
 	//The linkify span classes and linkify=TRUE below make ooc text get clickable chat href links if you pass in something resembling a url
-	var/color2use = prefs.voice_color
-	if(!color2use)
-		color2use = "#FFFFFF"
-	else
-		color2use = "#[color2use]"
+	var/color2use = "#[prefs.read_preference(/datum/preference/color/bare/voice)]"
 	var/chat_color = "#c5c5c5"
 	var/msg_to_send = ""
 
@@ -196,11 +192,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //		if(prefs.toggles & MEMBER_PUBLIC)
 //			keyname = "<font color='[prefs.ooccolor ? prefs.ooccolor : GLOB.normal_ooc_colour]'>[icon2html('icons/member_content.dmi', world, "blag")][keyname]</font>"
 	//The linkify span classes and linkify=TRUE below make ooc text get clickable chat href links if you pass in something resembling a url
-	var/color2use = prefs.voice_color
-	if(!color2use)
-		color2use = "#FFFFFF"
-	else
-		color2use = "#[color2use]"
+	var/color2use = "#[prefs.read_preference(/datum/preference/color/bare/voice)]"
 	var/chat_color = "#c5c5c5"
 	var/msg_to_send = ""
 

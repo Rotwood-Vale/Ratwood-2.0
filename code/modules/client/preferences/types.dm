@@ -44,6 +44,21 @@
 	.["step"] = step
 	.["unit"] = unit
 
+/// A number moved to the nearest end of its range when it is outside, instead of being refused
+/datum/preference/numeric/clamped
+	abstract_type = /datum/preference/numeric/clamped
+
+/datum/preference/numeric/clamped/is_valid(value)
+	return isnum(value)
+
+/datum/preference/numeric/clamped/fit_value(datum/preferences/prefs, value)
+	var/list/range = get_range(prefs)
+	return clamp(value, range[1], range[2])
+
+/// Returns the lowest and highest value for this player, for ranges that depend on another setting
+/datum/preference/numeric/clamped/proc/get_range(datum/preferences/prefs)
+	return list(minimum, maximum)
+
 /// Several on/off settings packed into one stored number
 /datum/preference/bitflags
 	abstract_type = /datum/preference/bitflags
@@ -89,20 +104,42 @@
 	/// Each valid value, mapped to its label in the preferences windows, in display order
 	var/list/choices
 
-/datum/preference/choiced/is_valid(value)
-	return !isnull(value) && (value in choices)
+/// Returns the valid values
+/datum/preference/choiced/proc/get_choices()
+	return choices
 
-/datum/preference/choiced/compile_constant_data()
+/// Returns the label of a valid value
+/datum/preference/choiced/proc/get_choice_name(choice)
+	return choices[choice]
+
+/// Returns whether this player is offered a valid value in the preferences windows
+/datum/preference/choiced/proc/is_choice_offered(datum/preferences/prefs, choice)
+	return TRUE
+
+/datum/preference/choiced/is_valid(value)
+	return !isnull(value) && (value in get_choices())
+
+/datum/preference/choiced/compile_constant_data(datum/preferences/prefs)
 	. = ..()
 	.["kind"] = "choiced"
 	var/list/options = list()
-	for(var/choice in choices)
-		options += list(list("value" = choice, "name" = choices[choice]))
+	for(var/choice in get_choices())
+		if(is_choice_offered(prefs, choice))
+			options += list(list("value" = choice, "name" = get_choice_name(choice)))
 	.["options"] = options
+
+/// One value out of a global list, each its own label. Override get_choices()
+/datum/preference/choiced/listed
+	abstract_type = /datum/preference/choiced/listed
+
+/datum/preference/choiced/listed/get_choice_name(choice)
+	return choice
 
 /// A colour, stored as "#rrggbb"
 /datum/preference/color
 	abstract_type = /datum/preference/color
+	/// Told to the player when the colour they picked is refused
+	var/refusal = "That color can't be used."
 
 /datum/preference/color/deserialize(input)
 	return istext(input) ? lowertext(input) : input
@@ -120,11 +157,28 @@
 
 /// Asks the player for a colour and stores it
 /datum/preference/color/proc/pick_color(datum/preferences/prefs)
-	var/new_color = input(prefs.parent, "Choose a color.", name, prefs.read_preference(type)) as color|null
-	if(new_color)
-		prefs.write_preference(type, new_color)
+	var/new_color = input(prefs.parent, "Choose a color.", name, get_picker_color(prefs)) as color|null
+	if(new_color && !prefs.write_preference(type, new_color))
+		to_chat(prefs.parent, span_warning(refusal))
+
+/// Returns the current value as "#rrggbb", which the colour picker opens on
+/datum/preference/color/proc/get_picker_color(datum/preferences/prefs)
+	return prefs.read_preference(type)
 
 /datum/preference/color/compile_constant_data()
 	. = ..()
 	.["kind"] = "color"
 	.["default"] = default_value
+
+/// A colour kept without its "#", as the older character colours are
+/datum/preference/color/bare
+	abstract_type = /datum/preference/color/bare
+
+/datum/preference/color/bare/deserialize(input)
+	return istext(input) ? replacetext(lowertext(input), "#", "") : input
+
+/datum/preference/color/bare/is_valid(value)
+	return istext(value) && ..("#[value]")
+
+/datum/preference/color/bare/get_picker_color(datum/preferences/prefs)
+	return "#[..()]"

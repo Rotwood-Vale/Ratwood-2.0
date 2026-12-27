@@ -57,6 +57,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 /datum/preference/proc/serialize(value)
 	return value
 
+/// Returns a valid value adjusted to this player's other settings, such as a range set by another entry. It may read entries with a lower priority
+/datum/preference/proc/fit_value(datum/preferences/prefs, value)
+	return value
+
 /// Returns whether a value is acceptable for this setting
 /datum/preference/proc/is_valid(value)
 	SHOULD_CALL_PARENT(FALSE)
@@ -82,15 +86,16 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/datum/preference/entry = GLOB.preference_entries[preference_type]
 	if(!entry)
 		CRASH("[preference_type] is not a preference entry")
-	value = entry.create_default_value(src)
+	value = entry.fit_value(src, entry.create_default_value(src))
 	value_cache[preference_type] = value
 	return value
 
 /**
  * Sets a preference entry from a stored value or tgui input.
  *
- * Rejects values that fail is_valid(). Otherwise stores the value, queues a save (see
- * flush_preferences()) and starts applying it to the client without waiting for that to finish.
+ * Rejects values that fail is_valid(). Otherwise stores the value and starts applying it to the client
+ * without waiting for that to finish. Player settings queue a save (see flush_preferences()). Character
+ * settings only mark the character as unsaved, as save_character() also writes the old character page's changes.
  * Returns whether the value was accepted.
  */
 /datum/preferences/proc/write_preference(preference_type, input)
@@ -101,10 +106,14 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/value = entry.deserialize(input)
 	if(!entry.is_valid(value))
 		return FALSE
+	value = entry.fit_value(src, value)
 	value_cache[preference_type] = value
 	if(parent)
 		INVOKE_ASYNC(entry, TYPE_PROC_REF(/datum/preference, apply_to_client), parent, value)
-	queue_save(entry.savefile_identifier)
+	if(entry.savefile_identifier == PREFERENCE_CHARACTER)
+		character_unsaved = TRUE
+	else
+		queue_save(entry.savefile_identifier)
 	update_preference_windows()
 	return TRUE
 
@@ -113,12 +122,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	pending_saves |= savefile_identifier
 	addtimer(CALLBACK(src, PROC_REF(flush_preferences)), 3 MINUTES, TIMER_UNIQUE)
 
-/// Writes queued preference changes to disk. Runs 3 minutes after the first queued change, before any load, on logout, and on world reboot and shutdown
+/// Writes queued player preference changes to disk. Runs 3 minutes after the first queued change, before any load, on logout, and on world reboot and shutdown
 /datum/preferences/proc/flush_preferences()
 	if(PREFERENCE_PLAYER in pending_saves)
 		save_preferences_now()
-	if(PREFERENCE_CHARACTER in pending_saves)
-		save_character()
 
 /// Flushes the queued preference changes of every player, for world reboot and shutdown
 /proc/flush_all_preferences()
@@ -136,10 +143,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 		if(!isnull(stored))
 			var/value = entry.deserialize(stored)
 			if(entry.is_valid(value))
-				value_cache[preference_type] = value
+				value_cache[preference_type] = entry.fit_value(src, value)
 				continue
 			log_game("Preferences at [path]: [entry.savefile_key] held an invalid value ([json_encode(stored)]) and was reset to its default.")
-		value_cache[preference_type] = entry.create_default_value(src)
+		value_cache[preference_type] = entry.fit_value(src, entry.create_default_value(src))
 
 /// Writes every entry of one savefile identifier into its save data
 /datum/preferences/proc/save_preference_entries(list/save_data, savefile_identifier)

@@ -10,8 +10,9 @@ prefs.write_preference(/datum/preference/numeric/volume/music, 40)
 ```
 
 - `read_preference()` returns the live value from `prefs.value_cache`. It never reads the file.
-- `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value, queues a save and starts `apply_to_client()` asynchronously. It never sleeps, so callers such as a tgui `ui_act` return at once; the hook may sleep (the volume hooks wait on `SoundQuery()`).
+- `write_preference()` runs the input through `deserialize()` and `is_valid()`, and returns FALSE if the value is rejected. Otherwise it stores the value as adjusted by `fit_value()`, queues a save for a player setting and starts `apply_to_client()` asynchronously. It never sleeps, so callers such as a tgui `ui_act` return at once; the hook may sleep (the volume hooks wait on `SoundQuery()`).
 - `flush_preferences()` writes queued changes: 3 minutes after the first queued change (later changes don't restart the timer, so steady editing still writes every 3 minutes at most), before any `load_preferences()` or `load_character()` (so a slot switch never saves into the wrong slot), on logout, and for every player on world reboot and shutdown. A server crash loses up to 3 minutes of changes. `save_preferences()` only queues too. `save_preferences_now()` and `save_character()` write at once and clear their queue; use them only where the file must be current straight away (explicit Save buttons that report failure, the first save of a new player). `export_savefile` flushes before sending the file.
+- Character settings are saved only by `save_character()`. It writes the whole slot, including changes the old character page keeps in vars, so `write_preference()` just marks the character as unsaved (`has_unsaved_character()`). Loading a slot drops what was not saved. Closing the preferences window reminds the player in chat, and Change Character asks first (`confirm_slot_switch()`). While `slot_randomized` is set, the live character is a random one and must not be saved: `restore_randomized_slot()` loads the real one back.
 - Never keep a copy of a value in another var. The cache is the only live copy.
 
 ## Load and save
@@ -45,10 +46,13 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 | `toggle` | TRUE or FALSE | `inverted` means TRUE turns the feature off (`mute_anthro_noises`), so the windows show FALSE as on. |
 | `choiced` | one key of `choices` | `choices` maps each value to its label, in display order. |
 | `numeric` | number in `minimum` to `maximum`, rounded to `step` | Out of range is invalid and falls back to the default; it is not clamped. |
+| `numeric/clamped` | as `numeric` | Out of range is moved to the nearest end instead. Override `get_range(prefs)` when the range depends on another setting, and give the entry a higher `priority` than that one. |
+| `choiced/listed` | one item of `get_choices()` | For choices kept in a global list, each its own label. More than 5 choices are drawn as a dropdown. |
 | `bitflags` | number made of the bits in `flags` | `flags` maps each flag's id to its bit, `flag_names` and `flag_descs` label it. Any other bit makes the value invalid. `inverted` means a set bit turns its feature off. The windows show one switch per flag. |
 | `color` | `"#rrggbb"` | Changed through BYOND's colour picker, which `change_from_ui()` opens when the window sends no value. |
+| `color/bare` | `"rrggbb"` | For the older character colours, which are stored and used without `#`. |
 
-A text type arrives with the first group that uses it. Character colours are stored in other formats (3 digits, or without `#`) and need their own subtype.
+A text type arrives with the first group that uses it. Character colours of 3 digits need their own subtype.
 
 ## Moved settings
 
@@ -67,6 +71,7 @@ Settings with a `group` are drawn from their datums, so adding one needs no UI c
 - `write_preference()` refreshes every open preferences window of the player (`update_preference_windows()`), so the windows stay in step with each other and with verbs that change a setting.
 - The preferences window (`ui.dm`, `interfaces/PreferencesWindow/`) is one window with tabs. Each tab is a `/datum/preferences_tab` with its own `tab_static_data()`, `tab_data()` and `tab_act()`. Open it with `prefs.open_preferences_window(user, tab_id, section)`, which opens the window on that tab or switches the open window to it. The Settings verb and the Settings link on the character page open the Settings tab, and the Keybindings verb and the Keybinds link open the Keybinds tab.
 - Keybinds (`keybinds.dm`) are one entry, `/datum/preference/keybinds`, mapping each key to the keybindings it triggers. Change them with `set_keybind_keys()`, which leaves other keybindings on the same key alone, and look them up per keybinding with `get_keys_by_keybind()`. The tab turns browser keys into BYOND key names in `keyNames.ts`.
+- The Character tab (`character_tab.dm`, `CharacterTab.tsx`) shows the categories in `CHARACTER_PREFERENCE_CATEGORIES`, with Save and Undo. The Settings tab shows every other category.
 - Categories appear in `PREFERENCE_CATEGORY_ORDER`, then any others in definition order.
 - The Toggles window (`preferences_toggles.dm`, `ToggleOptionsMenu.tsx`) draws the toggle and choiced settings of its categories as checkboxes, from the same data.
 - In the Settings tab, a category is drawn one section per group (`PreferenceCategoryPanel`) unless it has its own layout. Audio has one (`AudioSettingsPanel` in `interfaces/common/preferences.tsx`), shared with the small Audio Settings window that the chat panel opens.
