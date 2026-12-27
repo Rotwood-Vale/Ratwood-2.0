@@ -29,7 +29,11 @@
 		"veteran" = list("tier" = 2, "label" = "Tier II Veteran", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran),
 		"huntsman" = list("tier" = 2, "label" = "Tier II Huntsman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman),
 		"knight" = list("tier" = 3, "label" = "Tier III Knight", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight),
-		"battlemage" = list("tier" = 3, "label" = "Tier III Battlemage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage)
+		"battlemage" = list("tier" = 3, "label" = "Tier III Battlemage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage),
+		"castellan" = list("tier" = 4, "label" = "Tier IV Castellan", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/castellan),
+		"paladin" = list("tier" = 4, "label" = "Tier IV Paladin", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/paladin),
+		"arbalist" = list("tier" = 4, "label" = "Tier IV Arbalist", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/arbalist),
+		"archmage" = list("tier" = 4, "label" = "Tier IV Archmage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/archmage)
 	)
 	return profiles
 
@@ -37,6 +41,20 @@
 	var/list/profiles = experimental_retainer_profiles()
 	var/list/profile = profiles[profile_id]
 	return profile ? profile["label"] : "Unknown retainer"
+
+/proc/experimental_retainer_marksman(profile_id)
+	return profile_id in list("huntsman", "arbalist")
+
+/proc/experimental_retainer_mage(profile_id)
+	return profile_id in list("battlemage", "archmage")
+
+/proc/experimental_retainer_twohanded(profile_id)
+	return profile_id in list("knight", "castellan", "battlemage", "archmage")
+
+/proc/experimental_retainer_ranged_type(path, profile_id)
+	if(profile_id == "arbalist")
+		return ispath(path, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest)
+	return profile_id == "huntsman" && ispath(path, /obj/item/gun/ballistic/revolver/grenadelauncher/bow)
 
 /proc/experimental_retainer_kit(profile_id = "watchman")
 	var/static/list/kit = list(
@@ -89,6 +107,34 @@
 			mage_kit["head"] = /obj/item/clothing/head/roguetown/roguehood/mage
 			mage_kit["r_hand"] = /obj/item/rogueweapon/woodstaff/implement/greater
 		return mage_kit
+	if(profile_id == "castellan")
+		var/static/list/castellan_kit
+		if(!castellan_kit)
+			castellan_kit = experimental_retainer_kit("knight").Copy()
+			castellan_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
+			castellan_kit["head"] = /obj/item/clothing/head/roguetown/helmet/heavy/knight/greatplume
+			castellan_kit["r_hand"] = /obj/item/rogueweapon/greataxe/poleaxe
+		return castellan_kit
+	if(profile_id == "paladin")
+		var/static/list/paladin_kit
+		if(!paladin_kit)
+			paladin_kit = experimental_retainer_kit("knight").Copy()
+			paladin_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full
+			paladin_kit["r_hand"] = /obj/item/rogueweapon/mace/steel
+			paladin_kit["l_hand"] = /obj/item/rogueweapon/shield/iron
+			paladin_kit["cloak"] = /obj/item/clothing/cloak/templar/astratan
+		return paladin_kit
+	if(profile_id == "arbalist")
+		var/static/list/arbalist_kit
+		if(!arbalist_kit)
+			arbalist_kit = experimental_retainer_kit("huntsman").Copy()
+			arbalist_kit["shirt"] = /obj/item/clothing/suit/roguetown/armor/chainmail
+			arbalist_kit["head"] = /obj/item/clothing/head/roguetown/helmet/kettle/iron
+			arbalist_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest
+			arbalist_kit["beltl"] = /obj/item/quiver/bolt/heavy/household
+		return arbalist_kit
+	if(profile_id == "archmage")
+		return experimental_retainer_kit("battlemage")
 	return kit
 
 /proc/experimental_retainer_appearance_fields()
@@ -154,6 +200,20 @@
 			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : (i <= 24 ? "K" : "M")))
 			var/offer_id = "[prefix][stamp]-[i] - [candidate] ([experimental_retainer_profile_label(profile_id)])"
 			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_master))
+		if(prob(25))
+			var/profile_id = pick("castellan", "paladin", "arbalist", "archmage")
+			var/candidate
+			switch(profile_id)
+				if("castellan")
+					candidate = pick("Reinhard Voss", "Gottfried Falk", "Roderick Wulf")
+				if("paladin")
+					candidate = pick("Anselm Ward", "Aurelio Brand", "Albrecht Stern")
+				if("arbalist")
+					candidate = pick("Velyra", "Zilvrae", "Nymira")
+				if("archmage")
+					candidate = pick("Osric Grey", "Balthasar Venn", "Eldric Ash")
+			var/offer_id = "E[stamp]-27 - [candidate] ([experimental_retainer_profile_label(profile_id)])"
+			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = TRUE)
 	return retainer_offers
 
 /datum/controller/subsystem/housing/proc/valid_retainer_amount(value)
@@ -205,19 +265,23 @@
 		if(!islist(equipment))
 			return FALSE
 		for(var/slot in equipment)
-			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman") || (slot == "l_hand" && (contract["profile"] in list("knight", "battlemage"))))
+			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && !experimental_retainer_marksman(contract["profile"])) || (slot == "l_hand" && (experimental_retainer_twohanded(contract["profile"]) || experimental_retainer_marksman(contract["profile"]))))
 				return FALSE
-			if(contract["profile"] == "battlemage" && slot == "r_hand")
+			if(slot == "backr")
+				var/list/ranged_data = equipment[slot]
+				if(!experimental_retainer_ranged_type(text2path(ranged_data["type"]), contract["profile"]))
+					return FALSE
+			if(experimental_retainer_mage(contract["profile"]) && slot == "r_hand")
 				var/list/staff_data = equipment[slot]
 				if(!ispath(text2path(staff_data["type"]), /obj/item/rogueweapon/woodstaff/implement))
 					return FALSE
-	if(contract["profile"] == "huntsman")
+	if(experimental_retainer_marksman(contract["profile"]))
 		var/quiver_type = contract["quiver_type"]
 		// Older contracts have no quiver type: retain their arrow count in the new household quiver.
-		if(!isnull(quiver_type) && (!istext(quiver_type) || !experimental_retainer_quiver_type(text2path(quiver_type)) || !("beltl" in kit)))
+		if(!isnull(quiver_type) && (!istext(quiver_type) || !experimental_retainer_quiver_type(text2path(quiver_type), contract["profile"]) || !("beltl" in kit)))
 			return FALSE
-		var/capacity = quiver_type == "/obj/item/quiver" ? 20 : 40
-		if(!experimental_retainer_valid_arrows(contract["arrows"], capacity) || (!("beltl" in kit) && length(contract["arrows"])))
+		var/capacity = experimental_retainer_ammo_capacity(text2path(quiver_type), contract["profile"])
+		if(!experimental_retainer_valid_arrows(contract["arrows"], capacity, contract["profile"]) || (!("beltl" in kit) && length(contract["arrows"])))
 			return FALSE
 	else if(!isnull(contract["arrows"]) || !isnull(contract["quiver_type"]))
 		return FALSE
@@ -349,9 +413,9 @@
 		"morale" = 70,
 		"discontent_rounds" = 0
 	)
-	if(offer["profile"] == "huntsman")
-		contract["arrows"] = experimental_retainer_starting_arrows()
-		contract["quiver_type"] = "/obj/item/quiver/household"
+	if(experimental_retainer_marksman(offer["profile"]))
+		contract["arrows"] = experimental_retainer_starting_arrows(offer["profile"])
+		contract["quiver_type"] = offer["profile"] == "arbalist" ? "/obj/item/quiver/bolt/heavy/household" : "/obj/item/quiver/household"
 	property.retainer_contracts[document_id] = contract
 	if(!write_property_record(property))
 		property.retainer_contracts -= document_id
@@ -407,7 +471,7 @@
 	G.retainer_kit = kit.Copy()
 	var/list/equipment = contract["equipment"]
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
-	if(contract["profile"] == "huntsman")
+	if(experimental_retainer_marksman(contract["profile"]))
 		G.retainer_saved_arrows = contract["arrows"]
 		if(istext(contract["quiver_type"]))
 			G.retainer_saved_quiver_type = text2path(contract["quiver_type"])
@@ -519,7 +583,7 @@
 		contract["appearance"] = G.retainer_current_appearance()
 		contract["morale"] = G.retainer_morale
 		contract["loyalty"] = G.retainer_loyalty
-		if(G.retainer_profile == "huntsman")
+		if(experimental_retainer_marksman(G.retainer_profile))
 			contract["arrows"] = G.retainer_current_arrows()
 			contract["quiver_type"] = G.retainer_current_quiver_type()
 

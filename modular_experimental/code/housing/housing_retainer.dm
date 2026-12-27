@@ -299,16 +299,17 @@
 		for(var/field in experimental_retainer_appearance_fields())
 			if(istext(retainer_appearance[field]))
 				vars[field] = retainer_appearance[field]
-	if(!retainer_name && (!real_name || (lowertext(real_name) in list("unknown", "human", "humen", "household watchman", "household guard", "watchman"))))
+	retainer_apply_profile_appearance()
+	if(!retainer_name && (retainer_tier == 4 || !real_name || (lowertext(real_name) in list("unknown", "human", "humen", "household watchman", "household guard", "watchman"))))
 		retainer_name = dna.species.random_name(gender, TRUE)
 	if(retainer_name)
 		real_name = retainer_name
 		name = retainer_name
 		dna.real_name = retainer_name
 	ADD_TRAIT(src, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
-	if(retainer_tier >= 3 && retainer_profile != "battlemage")
+	if(retainer_tier >= 3 && !experimental_retainer_mage(retainer_profile))
 		ADD_TRAIT(src, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
-	if(retainer_profile == "battlemage")
+	if(experimental_retainer_mage(retainer_profile))
 		ADD_TRAIT(src, TRAIT_ARCYNE, TRAIT_GENERIC)
 		ADD_TRAIT(src, TRAIT_MAGEDEXTERITY, TRAIT_GENERIC)
 	retainer_ready = TRUE
@@ -316,11 +317,12 @@
 	if(QDELETED(src))
 		return
 	retainer_outfit_ready = TRUE
+	retainer_setup_orders()
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/human/northern/household_guard)
 	retainer_base_strength = STASTR
 	retainer_track_issued_kit()
 	retainer_restore_equipment()
-	if(retainer_profile == "huntsman")
+	if(experimental_retainer_marksman(retainer_profile))
 		retainer_restore_arrows()
 	if(mode == NPC_AI_IDLE && !retainer_warned && world.time >= retainer_alert_until)
 		retainer_holster_weapons()
@@ -503,6 +505,8 @@
 		retainer_answer("owner_apology_accepted")
 
 /mob/living/carbon/human/species/human/northern/household_guard/back_to_idle()
+	veteran_pending_order = null
+	veteran_order_target = null
 	if(mode == NPC_AI_HUNT)
 		retainer_alert_until = world.time + 15 SECONDS
 	retainer_cancel_aim()
@@ -999,13 +1003,13 @@
 			if(I.type == kit[slot])
 				retainer_issued_equipment[slot] = I
 				break
-	if(retainer_profile == "huntsman")
+	if(experimental_retainer_marksman(retainer_profile))
 		var/obj/item/B = get_item_by_slot(SLOT_BACK_R)
 		var/obj/item/Q = get_item_by_slot(SLOT_BELT_L)
 		var/obj/item/belt_item = get_item_by_slot(SLOT_BELT)
 		if(istype(belt_item, /obj/item/storage/belt/rogue/leather))
 			retainer_issued_equipment["belt"] = belt_item
-		if(("backr" in slots) && istype(B, /obj/item/gun/ballistic/revolver/grenadelauncher/bow))
+		if(("backr" in slots) && (B && experimental_retainer_ranged_type(B.type, retainer_profile)))
 			retainer_issued_equipment["backr"] = B
 		if(("beltl" in slots) && istype(Q, /obj/item/quiver))
 			retainer_issued_equipment["beltl"] = Q
@@ -1417,12 +1421,12 @@
 	for(var/slot in kit)
 		vars[slot] = (slot in slots) ? kit[slot] : null
 	var/veteran = istype(G) && G.retainer_profile == "veteran"
-	var/huntsman = istype(G) && G.retainer_profile == "huntsman"
-	var/knight = istype(G) && G.retainer_profile == "knight"
-	var/mage = istype(G) && G.retainer_profile == "battlemage"
+	var/huntsman = istype(G) && experimental_retainer_marksman(G.retainer_profile)
+	var/knight = istype(G) && (G.retainer_profile in list("knight", "castellan", "paladin"))
+	var/mage = istype(G) && experimental_retainer_mage(G.retainer_profile)
 	if(huntsman && ("beltl" in slots) && !("belt" in slots))
 		belt = /obj/item/storage/belt/rogue/leather
-	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type))
+	if(huntsman && ("beltl" in slots) && experimental_retainer_quiver_type(G.retainer_saved_quiver_type, G.retainer_profile))
 		beltl = G.retainer_saved_quiver_type
 	H.STASTR = knight ? 15 : (veteran ? 13 : 11)
 	H.STASPD = huntsman ? 12 : ((knight || veteran || mage) ? 11 : 10)
@@ -1431,7 +1435,7 @@
 	H.STAPER = (huntsman || mage) ? 14 : (knight ? 12 : (veteran ? 11 : 10))
 	H.STAINT = mage ? 15 : (knight ? 12 : 10)
 	if(huntsman)
-		H.adjust_skillrank(/datum/skill/combat/bows, 4, TRUE)
+		H.adjust_skillrank(G.retainer_profile == "arbalist" ? /datum/skill/combat/crossbows : /datum/skill/combat/bows, 4, TRUE)
 		H.adjust_skillrank(/datum/skill/combat/knives, 3, TRUE)
 	if(mage)
 		H.adjust_skillrank(/datum/skill/magic/arcane, 4, TRUE)
@@ -1452,12 +1456,54 @@
 	H.adjust_skillrank(/datum/skill/combat/wrestling, knight ? 4 : (veteran ? 3 : 2), TRUE)
 	H.adjust_skillrank(/datum/skill/misc/swimming, 1, TRUE)
 	H.adjust_skillrank(/datum/skill/misc/climbing, 1, TRUE)
+	if(istype(G) && G.retainer_tier == 4)
+		switch(G.retainer_profile)
+			if("castellan")
+				H.STASTR = 16
+				H.STASPD = 13
+				H.STACON = 16
+				H.STAWIL = 15
+				H.STAPER = 14
+				H.STAINT = 13
+				H.adjust_skillrank(/datum/skill/combat/axes, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/swords, 1, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/polearms, 2, TRUE)
+			if("paladin")
+				H.STASTR = 15
+				H.STASPD = 12
+				H.STACON = 17
+				H.STAWIL = 17
+				H.STAPER = 12
+				H.STAINT = 13
+				H.adjust_skillrank(/datum/skill/combat/maces, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/shields, 3, TRUE)
+				H.adjust_skillrank(/datum/skill/magic/holy, 5, TRUE)
+			if("arbalist")
+				H.STASTR = 13
+				H.STASPD = 14
+				H.STACON = 13
+				H.STAWIL = 14
+				H.STAPER = 17
+				H.STAINT = 13
+				H.adjust_skillrank(/datum/skill/combat/crossbows, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
+			if("archmage")
+				H.STASTR = 11
+				H.STASPD = 11
+				H.STACON = 13
+				H.STAWIL = 17
+				H.STAPER = 16
+				H.STAINT = 18
+				H.adjust_skillrank(/datum/skill/magic/arcane, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/staves, 1, TRUE)
+				H.adjust_skillrank(/datum/skill/combat/arcyne, 2, TRUE)
+				H.adjust_skillrank(/datum/skill/misc/reading, 2, TRUE)
 
 // Equipment is handed over through the normal offer intent. No inventory menu or direct attack needed.
 /mob/living/carbon/human/offer_item(mob/living/offered_to, obj/offered_item)
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = offered_to
 	var/obj/item/I = offered_item
-	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/roguecoin) || istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (G.retainer_profile == "huntsman" && (istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))))
+	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/roguecoin) || istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (experimental_retainer_marksman(G.retainer_profile) && ((istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest)) || istype(I, /obj/item/ammo_casing/caseless/rogue) || istype(I, /obj/item/quiver)))))
 		return ..()
 	if(COOLDOWN_TIMELEFT(src, offer_cooldown))
 		return ..()
@@ -1526,7 +1572,7 @@
 		return 0
 	if(istype(I, /obj/item/clothing/ring))
 		return experimental_retainer_ring_value(I)
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = I
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = I
 	if(istype(B))
 		return (B.damfactor * 100 + B.accfactor * 50) * 10000 + B.item_quality * 100 + CLAMP(B.obj_integrity, 0, 100)
 	if(mage_implement && istype(I, /obj/item/rogueweapon/woodstaff/implement))
@@ -1560,7 +1606,7 @@
 	if(!slot_id)
 		return FALSE
 	if(slot == "backr")
-		return istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow)
+		return (istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest))
 	if(slot == "l_hand")
 		return istype(I, /obj/item/rogueweapon/shield)
 	if(slot == "r_hand")
@@ -1578,9 +1624,10 @@
 	// Applied enchantments have their own mutable state; don't take them until we can save that state.
 	if(I.GetComponent(/datum/component/magic_item) || I.GetComponent(/datum/component/enchanted_weapon) || I.GetComponent(/datum/component/skill_blessed))
 		return "gear_unfit"
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = I
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = I
 	if(istype(B))
-		if(retainer_profile != "huntsman" || (B.heavy_bow && retainer_base_strength < 13))
+		var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow = B
+		if(!experimental_retainer_ranged_type(B.type, retainer_profile) || (istype(longbow) && longbow.heavy_bow && retainer_base_strength < 13))
 			return "gear_training"
 		if(B.get_ammo() || !(B.slot_flags & ITEM_SLOT_BACK))
 			return "gear_unfit"
@@ -1595,11 +1642,11 @@
 			return "gear_training"
 	else
 		var/obj/item/rogueweapon/W = I
-		if(retainer_profile == "battlemage" && (!istype(W, /obj/item/rogueweapon/woodstaff/implement) || !W.base_implement_name || !W.implement_tier))
+		if(experimental_retainer_mage(retainer_profile) && (!istype(W, /obj/item/rogueweapon/woodstaff/implement) || !W.base_implement_name || !W.implement_tier))
 			return "gear_training"
-		if(retainer_profile == "knight" && istype(W, /obj/item/rogueweapon/shield))
+		if((retainer_profile in list("knight", "castellan")) && istype(W, /obj/item/rogueweapon/shield))
 			return "gear_training"
-		if(!istype(W) || W.is_tool || (W.twohands_required && !(retainer_profile in list("knight", "battlemage"))) || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
+		if(!istype(W) || W.is_tool || (W.twohands_required && !experimental_retainer_twohanded(retainer_profile)) || W.minstr > retainer_base_strength || !W.associated_skill || get_skill_level(W.associated_skill) < SKILL_LEVEL_APPRENTICE)
 			return "gear_training"
 	return null
 
@@ -1674,13 +1721,13 @@
 	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_practicing || retainer_spar_partner || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
 		retainer_answer("assignment_busy")
 		return FALSE
-	if(retainer_profile == "huntsman" && (istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))
+	if(experimental_retainer_marksman(retainer_profile) && (istype(I, /obj/item/ammo_casing/caseless/rogue) || istype(I, /obj/item/quiver)))
 		return retainer_offer_ammunition(H, I)
 	var/rejection = retainer_equipment_rejection(I)
 	if(rejection)
 		retainer_answer(rejection)
 		return FALSE
-	var/value = experimental_retainer_equipment_value(I, retainer_profile == "knight", retainer_profile == "battlemage")
+	var/value = experimental_retainer_equipment_value(I, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile))
 	if(value <= 0)
 		retainer_answer("gear_unfit")
 		return FALSE
@@ -1689,7 +1736,7 @@
 	var/accepted = FALSE
 	var/upgrade = FALSE
 	for(var/slot in slots)
-		if(!experimental_retainer_equipment_matches(I, slot) || ((retainer_profile in list("huntsman", "knight", "battlemage")) && slot == "l_hand"))
+		if(!experimental_retainer_equipment_matches(I, slot) || ((experimental_retainer_marksman(retainer_profile) || experimental_retainer_twohanded(retainer_profile)) && slot == "l_hand"))
 			continue
 		if(!experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
 			continue
@@ -1699,7 +1746,7 @@
 			if(old)
 				continue
 			old = holstered
-		if(old && value <= experimental_retainer_equipment_value(old, retainer_profile == "knight", retainer_profile == "battlemage"))
+		if(old && value <= experimental_retainer_equipment_value(old, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile)))
 			continue
 		upgrade = TRUE
 		if(retainer_swap_equipment(H, I, old, slot))
@@ -1715,7 +1762,7 @@
 	retainer_answer("gear_accepted")
 	if(retainer_contract_id)
 		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment())
-		if(retainer_profile == "huntsman")
+		if(experimental_retainer_marksman(retainer_profile))
 			changes["arrows"] = retainer_current_arrows()
 			changes["quiver_type"] = retainer_current_quiver_type()
 		if(!SShousing.update_retainer_contract(src, changes))
@@ -1793,7 +1840,7 @@
 		return FALSE
 	var/item_path = text2path(data["type"])
 	if(slot == "backr")
-		if(!ispath(item_path, /obj/item/gun/ballistic/revolver/grenadelauncher/bow))
+		if(!experimental_retainer_ranged_type(item_path, "huntsman") && !experimental_retainer_ranged_type(item_path, "arbalist"))
 			return FALSE
 	else if(slot == "l_hand")
 		if(!ispath(item_path, /obj/item/rogueweapon/shield))
@@ -2005,41 +2052,41 @@
 	var/retainer_practice_expires = 0
 	var/retainer_practice_listening = FALSE
 	var/turf/retainer_aim_from
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/retainer_aim_bow
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/retainer_aim_bow
 	var/retainer_aim_until = 0
 	var/next_retainer_reposition = 0
 	var/next_retainer_ammo_banter = 0
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_bow()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_donated_equipment["backr"]
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_donated_equipment["backr"]
 	if(!B)
 		B = retainer_issued_equipment["backr"]
-	if(istype(B) && !QDELETED(B) && B.loc == src && !B.obj_destroyed)
+	if(istype(B) && !QDELETED(B) && B.loc == src && !B.obj_destroyed && experimental_retainer_ranged_type(B.type, retainer_profile))
 		return B
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_quiver()
 	var/obj/item/quiver/Q = get_item_by_slot(SLOT_BELT_L)
-	if(istype(Q) && !QDELETED(Q) && Q.loc == src && !Q.obj_destroyed && experimental_retainer_quiver_type(Q.type))
+	if(istype(Q) && !QDELETED(Q) && Q.loc == src && !Q.obj_destroyed && experimental_retainer_quiver_type(Q.type, retainer_profile))
 		retainer_issued_equipment["beltl"] = Q
 		return Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_has_ammo()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	if(B?.chambered?.BB)
 		return TRUE
 	var/obj/item/quiver/Q = retainer_quiver()
 	if(Q)
-		for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in Q.arrows)
-			if(A.loc == Q && experimental_retainer_arrow_usable(A))
+		for(var/obj/item/ammo_casing/caseless/rogue/A in Q.arrows)
+			if(A.loc == Q && experimental_retainer_arrow_usable(A, retainer_profile))
 				return TRUE
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/retainer_above_target(mob/living/L)
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	return B && !B.obj_broken && retainer_has_ammo() && ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_stow_bow()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	if(!B || !get_held_index_of_item(B))
 		return TRUE
 	if(get_item_by_slot(SLOT_BACK_R))
@@ -2067,7 +2114,7 @@
 	retainer_stow_sidearm()
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_ready_bow()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	if(!B || B.obj_broken || !retainer_stow_sidearm() || get_num_arms(FALSE) < 2)
 		return FALSE
 	if(!get_held_index_of_item(B))
@@ -2109,19 +2156,24 @@
 	retainer_ready_sidearm()
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/retainer_cancel_aim()
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_aim_bow
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_aim_bow
 	if(B && !QDELETED(B) && B.loc == src && B.magazine)
 		var/obj/item/quiver/Q = retainer_quiver()
-		for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in B.get_ammo_list(TRUE, TRUE))
+		for(var/obj/item/ammo_casing/caseless/rogue/A in B.get_ammo_list(TRUE, TRUE))
 			if(A.loc != B && A.loc != B.magazine)
 				continue
-			if(Q && length(Q.arrows) < min(40, Q.max_storage) && experimental_retainer_arrow_usable(A))
+			if(B.chambered == A)
+				B.chambered = null
+			if(Q && length(Q.arrows) < Q.max_storage && experimental_retainer_arrow_usable(A, retainer_profile))
 				A.forceMove(Q)
 				Q.arrows |= A
 			else
 				A.forceMove(get_turf(src))
 		if(Q)
 			Q.update_icon()
+		var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/C = B
+		if(istype(C))
+			C.cocked = FALSE
 		B.update_icon()
 	retainer_clear_aim()
 
@@ -2149,14 +2201,14 @@
 			return TRUE
 	return FALSE
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_load_arrow(obj/item/gun/ballistic/revolver/grenadelauncher/bow/B)
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/proc/retainer_load_arrow(obj/item/gun/ballistic/revolver/grenadelauncher/B)
 	if(B.chambered?.BB)
 		return TRUE
 	var/obj/item/quiver/Q = retainer_quiver()
 	if(!Q || !B.magazine || B.chambered)
 		return FALSE
-	for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in Q.arrows)
-		if(A.loc != Q || !experimental_retainer_arrow_usable(A))
+	for(var/obj/item/ammo_casing/caseless/rogue/A in Q.arrows)
+		if(A.loc != Q || !experimental_retainer_arrow_usable(A, retainer_profile))
 			continue
 		if(!B.magazine.give_round(A))
 			return FALSE
@@ -2168,7 +2220,7 @@
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman/retainer_handle_ranged(mob/living/L)
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	var/cross_level = L.z != z
 	var/distance = retainer_horizontal_distance(src, L)
 	if(!B || B.obj_broken || !retainer_has_ammo() || get_num_arms(FALSE) < 2)
@@ -2247,27 +2299,36 @@
 	return fired ? 1 : -1
 
 // Ammunition is saved independently of the bow, and only while the physical quiver is retained.
-/proc/experimental_retainer_arrow_type(path)
+/proc/experimental_retainer_arrow_type(path, profile_id = "huntsman")
+	if(profile_id == "arbalist")
+		return path in list(/obj/item/ammo_casing/caseless/rogue/heavy_bolt, /obj/item/ammo_casing/caseless/rogue/heavy_bolt/silver)
 	return path in list(/obj/item/ammo_casing/caseless/rogue/arrow, /obj/item/ammo_casing/caseless/rogue/arrow/blunt, /obj/item/ammo_casing/caseless/rogue/arrow/stone, /obj/item/ammo_casing/caseless/rogue/arrow/bronze, /obj/item/ammo_casing/caseless/rogue/arrow/iron, /obj/item/ammo_casing/caseless/rogue/arrow/steel, /obj/item/ammo_casing/caseless/rogue/arrow/blacksteel)
 
-/proc/experimental_retainer_arrow_usable(obj/item/ammo_casing/caseless/rogue/arrow/A)
-	return A && !QDELETED(A) && A.BB && !A.obj_broken && !A.obj_destroyed && A.obj_integrity > 0 && experimental_retainer_arrow_type(A.type) && !HAS_TRAIT(A, TRAIT_NODROP) && !(A.item_flags & (ABSTRACT|DROPDEL)) && !A.GetComponent(/datum/component/conjured_item) && !A.GetComponent(/datum/component/cursed_item) && !A.GetComponent(/datum/component/magic_item) && !A.GetComponent(/datum/component/enchanted_weapon) && !A.reagents?.total_volume
+/proc/experimental_retainer_arrow_usable(obj/item/ammo_casing/caseless/rogue/A, profile_id = "huntsman")
+	return A && !QDELETED(A) && A.BB && !A.obj_broken && !A.obj_destroyed && A.obj_integrity > 0 && experimental_retainer_arrow_type(A.type, profile_id) && !HAS_TRAIT(A, TRAIT_NODROP) && !(A.item_flags & (ABSTRACT|DROPDEL)) && !A.GetComponent(/datum/component/conjured_item) && !A.GetComponent(/datum/component/cursed_item) && !A.GetComponent(/datum/component/magic_item) && !A.GetComponent(/datum/component/enchanted_weapon) && !A.reagents?.total_volume
 
-/proc/experimental_retainer_starting_arrows()
+/proc/experimental_retainer_starting_arrows(profile_id = "huntsman")
 	var/list/arrows = list()
-	for(var/i in 1 to 40)
-		arrows += list(list("type" = "/obj/item/ammo_casing/caseless/rogue/arrow/iron", "integrity" = 10))
+	for(var/i in 1 to (profile_id == "arbalist" ? 16 : 40))
+		arrows += list(list("type" = profile_id == "arbalist" ? "/obj/item/ammo_casing/caseless/rogue/heavy_bolt" : "/obj/item/ammo_casing/caseless/rogue/arrow/iron", "integrity" = 10))
 	return arrows
 
-/proc/experimental_retainer_quiver_type(path)
+/proc/experimental_retainer_quiver_type(path, profile_id = "huntsman")
+	if(profile_id == "arbalist")
+		return path in list(/obj/item/quiver/bolt/heavy, /obj/item/quiver/bolt/heavy/household)
 	return path in list(/obj/item/quiver, /obj/item/quiver/household)
 
-/proc/experimental_retainer_valid_arrows(list/arrows, capacity = 40)
+/proc/experimental_retainer_ammo_capacity(path, profile_id)
+	if(profile_id == "arbalist")
+		return path == /obj/item/quiver/bolt/heavy ? 8 : 16
+	return path == /obj/item/quiver ? 20 : 40
+
+/proc/experimental_retainer_valid_arrows(list/arrows, capacity = 40, profile_id = "huntsman")
 	if(!islist(arrows) || length(arrows) > capacity)
 		return FALSE
 	for(var/i in 1 to length(arrows))
 		var/list/entry = arrows[i]
-		if(!islist(entry) || !istext(entry["type"]) || !experimental_retainer_arrow_type(text2path(entry["type"])) || !isnum(entry["integrity"]) || entry["integrity"] <= 0 || entry["integrity"] > 100)
+		if(!islist(entry) || !istext(entry["type"]) || !experimental_retainer_arrow_type(text2path(entry["type"]), profile_id) || !isnum(entry["integrity"]) || entry["integrity"] <= 0 || entry["integrity"] > 100)
 			return FALSE
 	return TRUE
 
@@ -2275,12 +2336,12 @@
 	var/obj/item/quiver/Q = retainer_quiver()
 	if(!Q)
 		return
-	var/list/arrows = retainer_contract_id ? retainer_saved_arrows : experimental_retainer_starting_arrows()
-	if(!experimental_retainer_valid_arrows(arrows, min(40, Q.max_storage)))
+	var/list/arrows = retainer_contract_id ? retainer_saved_arrows : experimental_retainer_starting_arrows(retainer_profile)
+	if(!experimental_retainer_valid_arrows(arrows, Q.max_storage, retainer_profile))
 		return
 	for(var/list/entry as anything in arrows)
 		var/path = text2path(entry["type"])
-		var/obj/item/ammo_casing/caseless/rogue/arrow/A = new path(Q)
+		var/obj/item/ammo_casing/caseless/rogue/A = new path(Q)
 		A.obj_integrity = min(A.max_integrity, entry["integrity"])
 		Q.arrows += A
 	Q.update_icon()
@@ -2300,11 +2361,11 @@
 	var/obj/item/quiver/Q = retainer_quiver_for_save()
 	if(!Q)
 		return arrows
-	for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in Q.arrows)
-		if(A.loc != Q || !experimental_retainer_arrow_usable(A))
+	for(var/obj/item/ammo_casing/caseless/rogue/A in Q.arrows)
+		if(A.loc != Q || !experimental_retainer_arrow_usable(A, retainer_profile))
 			continue
 		arrows += list(list("type" = "[A.type]", "integrity" = A.obj_integrity))
-		if(length(arrows) >= min(40, Q.max_storage))
+		if(length(arrows) >= Q.max_storage)
 			break
 	return arrows
 
@@ -2313,37 +2374,41 @@
 	var/obj/item/quiver/supply = I
 	if(!Q)
 		// Replace a lost quiver with a physical quiver of either supported type.
-		if(!experimental_retainer_quiver_type(I.type) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
+		if(!experimental_retainer_quiver_type(I.type, retainer_profile) || get_item_by_slot(SLOT_BELT_L) || HAS_TRAIT(I, TRAIT_NODROP) || I.GetComponent(/datum/component/conjured_item))
 			retainer_answer("ammo_quiver_missing")
 			return FALSE
+		for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows)
+			if(!experimental_retainer_arrow_usable(A, retainer_profile) || (A.loc && A.loc != supply))
+				retainer_answer("ammo_unsuitable")
+				return FALSE
 		if(!H.transferItemToLoc(I, get_turf(src)))
 			return FALSE
 		if(!equip_to_slot_if_possible(I, SLOT_BELT_L, FALSE, TRUE, TRUE, TRUE))
 			H.put_in_hands(I)
 			return FALSE
 		retainer_issued_equipment["beltl"] = I
-		for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in supply.arrows)
+		for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows)
 			if(!A.loc)
 				A.forceMove(supply)
 	else
-		if(length(Q.arrows) >= min(40, Q.max_storage))
+		if(length(Q.arrows) >= Q.max_storage)
 			retainer_answer("ammo_full")
 			return FALSE
 		var/received = 0
 		if(istype(supply))
-			for(var/obj/item/ammo_casing/caseless/rogue/arrow/A in supply.arrows.Copy())
-				if(!experimental_retainer_arrow_usable(A) || (A.loc && A.loc != supply))
+			for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows.Copy())
+				if(!experimental_retainer_arrow_usable(A, retainer_profile) || (A.loc && A.loc != supply))
 					continue
 				A.forceMove(Q)
 				supply.arrows -= A
 				Q.arrows += A
 				received++
-				if(length(Q.arrows) >= min(40, Q.max_storage))
+				if(length(Q.arrows) >= Q.max_storage)
 					break
 			supply.update_icon()
 		else
-			var/obj/item/ammo_casing/caseless/rogue/arrow/A = I
-			if(experimental_retainer_arrow_usable(A) && H.transferItemToLoc(A, Q))
+			var/obj/item/ammo_casing/caseless/rogue/A = I
+			if(experimental_retainer_arrow_usable(A, retainer_profile) && H.transferItemToLoc(A, Q))
 				Q.arrows += A
 				received++
 		if(!received)
@@ -2357,7 +2422,7 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_quiver_type()
 	var/obj/item/quiver/Q = retainer_quiver_for_save()
-	if(Q && experimental_retainer_quiver_type(Q.type))
+	if(Q && experimental_retainer_quiver_type(Q.type, retainer_profile))
 		return "[Q.type]"
 	return null
 
@@ -2372,7 +2437,7 @@
 	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || world.time < retainer_alert_until || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)))
 		retainer_answer("assignment_busy")
 		return
-	var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = retainer_bow()
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/B = retainer_bow()
 	if(!B || B.obj_broken || get_num_arms(FALSE) < 2)
 		retainer_answer("practice_no_bow")
 		return
@@ -3108,36 +3173,30 @@
 
 // A Veteran uses the five existing captain orders, one recipient at a time.
 // The NPC has no mind spell UI: windup, fatigue and recharge are taken from the spell.
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran
+/mob/living/carbon/human/species/human/northern/household_guard
 	var/list/veteran_orders = list()
 	var/list/veteran_order_ready = list()
 	var/obj/effect/proc_holder/spell/invoked/order/veteran_pending_order
 	var/mob/living/veteran_order_target
 	var/next_veteran_attempt = 0
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/after_creation()
-	..()
-	if(QDELETED(src) || !retainer_outfit_ready || length(veteran_orders))
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_setup_orders()
+	if(QDELETED(src) || !retainer_outfit_ready || length(veteran_orders) || !(retainer_profile in list("veteran", "castellan")))
 		return
 	for(var/order_type in list(/obj/effect/proc_holder/spell/invoked/order/movemovemove, /obj/effect/proc_holder/spell/invoked/order/takeaim, /obj/effect/proc_holder/spell/invoked/order/onfeet, /obj/effect/proc_holder/spell/invoked/order/hold, /obj/effect/proc_holder/spell/invoked/order/focustarget))
 		var/obj/effect/proc_holder/spell/invoked/order/O = new order_type
 		veteran_orders[order_type] = O
 		veteran_order_ready[order_type] = 0
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/Destroy()
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_destroy_orders()
 	for(var/order_type in veteran_orders)
 		qdel(veteran_orders[order_type])
 	veteran_orders.Cut()
 	veteran_pending_order = null
 	veteran_order_target = null
-	return ..()
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/back_to_idle()
-	veteran_pending_order = null
-	veteran_order_target = null
-	return ..()
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_order_allowed(obj/effect/proc_holder/spell/invoked/order/O, mob/living/L)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/veteran_order_allowed(obj/effect/proc_holder/spell/invoked/order/O, mob/living/L)
 	if(QDELETED(O) || !L || QDELETED(L) || client || !retainer_ready || !retainer_holder || retainer_roundend_turf || mode != NPC_AI_HUNT || IsDeadOrIncap() || is_swinging() || !can_speak_vocal() || !retainer_contains(get_turf(src)) || !retainer_shared_enemy(target))
 		return FALSE
 	if(L.z != z || !Adjacent(L) || !retainer_target_visible(L) || L.has_status_effect(O.order_status))
@@ -3151,7 +3210,7 @@
 		return !(G.mobility_flags & MOBILITY_STAND) && !G.looks_dead() && !G.InFullCritical()
 	return !G.IsDeadOrIncap() && G.retainer_shared_enemy(G.target)
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_try_order(order_type, mob/living/L, datum/retainer_combat_group/group)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/veteran_try_order(order_type, mob/living/L, datum/retainer_combat_group/group)
 	var/obj/effect/proc_holder/spell/invoked/order/O = veteran_orders[order_type]
 	if(!O || world.time < veteran_order_ready[order_type] || !veteran_order_allowed(O, L))
 		return FALSE
@@ -3167,7 +3226,7 @@
 	addtimer(CALLBACK(src, PROC_REF(veteran_finish_order), O, WEAKREF(L), get_turf(src)), max(1, O.calculate_chargetime(src)))
 	return TRUE
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/proc/veteran_finish_order(obj/effect/proc_holder/spell/invoked/order/O, datum/weakref/threat_ref, turf/origin)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/veteran_finish_order(obj/effect/proc_holder/spell/invoked/order/O, datum/weakref/threat_ref, turf/origin)
 	if(veteran_pending_order != O)
 		return
 	var/mob/living/L = threat_ref.resolve()
@@ -3195,12 +3254,7 @@
 	playsound(src, O.sound, 60, FALSE)
 	O.apply_order_effect(L)
 
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/retainer_coord_tick()
-	if(veteran_pending_order)
-		return
-	return ..()
-
-/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/handle_combat()
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_handle_orders()
 	if(veteran_pending_order)
 		if(veteran_order_allowed(veteran_pending_order, veteran_order_target))
 			clear_path()
@@ -3208,11 +3262,11 @@
 		veteran_pending_order = null
 		veteran_order_target = null
 	if(mode != NPC_AI_HUNT || world.time < next_veteran_attempt || !retainer_shared_enemy(target) || IsDeadOrIncap() || is_swinging() || !can_speak_vocal())
-		return ..()
+		return FALSE
 	next_veteran_attempt = world.time + 3 SECONDS
 	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
 	if(!group || world.time < group.next_veteran_call)
-		return ..()
+		return FALSE
 	var/list/allies = list()
 	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(6, src))
 		if(retainer_combat_ally(G) && G.mode == NPC_AI_HUNT && !G.retainer_rest_until)
@@ -3220,7 +3274,7 @@
 			if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/onfeet, G, group))
 				return TRUE
 	if(!length(allies))
-		return ..()
+		return FALSE
 	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in allies)
 		if(G.retainer_ranged && veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/takeaim, G, group))
 			return TRUE
@@ -3233,11 +3287,12 @@
 	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in allies)
 		if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/hold, G, group))
 			return TRUE
-	return ..()
+	return FALSE
 
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_destroy_orders()
 	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
@@ -3766,3 +3821,146 @@
 	H.changeNext_move(max(1 SECONDS, I.clickcd))
 	addtimer(CALLBACK(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_release_spar_swing), H, W, I, G.retainer_spar_generation, TRUE), clamp(I.swingdelay, 0.2 SECONDS, 1.2 SECONDS))
 	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran/handle_combat()
+	if(retainer_handle_orders())
+		return TRUE
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/castellan/handle_combat()
+	if(retainer_handle_orders())
+		return TRUE
+	return ..()
+
+// Elite retainers retain the ordinary household rules, including wages and needs.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four
+	retainer_tier = 4
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/castellan
+	parent_type = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight
+	retainer_tier = 4
+	retainer_profile = "castellan"
+	retainer_job_title = "Household Castellan"
+	retainer_dialogue_file = "strings/rt/retainers/castellan.json"
+	age = AGE_MIDDLEAGED
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/paladin
+	parent_type = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight
+	retainer_tier = 4
+	retainer_profile = "paladin"
+	retainer_job_title = "Household Paladin"
+	retainer_dialogue_file = "strings/rt/retainers/paladin.json"
+	age = AGE_MIDDLEAGED
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/arbalist
+	parent_type = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman
+	race = /datum/species/elf/dark
+	gender = FEMALE
+	retainer_tier = 4
+	retainer_profile = "arbalist"
+	retainer_job_title = "Household Arbalist"
+	retainer_dialogue_file = "strings/rt/retainers/arbalist.json"
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/archmage
+	parent_type = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage
+	gender = MALE
+	age = AGE_OLD
+	retainer_tier = 4
+	retainer_profile = "archmage"
+	retainer_job_title = "Household Archmage"
+	retainer_dialogue_file = "strings/rt/retainers/archmage.json"
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_apply_profile_appearance()
+	switch(retainer_profile)
+		if("castellan", "paladin")
+			age = AGE_MIDDLEAGED
+		if("arbalist")
+			if(!istype(dna.species, /datum/species/elf/dark))
+				set_species(/datum/species/elf/dark)
+			set_gender(FEMALE)
+			set_skin_tone("5f5f70")
+		if("archmage")
+			set_gender(MALE)
+			age = AGE_OLD
+		else
+			return
+	if(!(retainer_profile in list("arbalist", "archmage")))
+		return
+	var/obj/item/bodypart/head/H = get_bodypart(BODY_ZONE_HEAD)
+	if(!H)
+		return
+	var/datum/bodypart_feature/hair/head/new_hair = new()
+	new_hair.set_accessory_type(retainer_profile == "arbalist" ? /datum/sprite_accessory/hair/head/himecut : /datum/sprite_accessory/hair/head/long, null, src)
+	new_hair.accessory_colors = "#FFFFFF"
+	new_hair.hair_color = "#FFFFFF"
+	hair_color = "#FFFFFF"
+	H.add_bodypart_feature(new_hair)
+	if(retainer_profile == "archmage")
+		var/datum/bodypart_feature/hair/facial/beard = new()
+		beard.set_accessory_type(/datum/sprite_accessory/hair/facial/vlongbeard, null, src)
+		beard.accessory_colors = "#FFFFFF"
+		beard.hair_color = "#FFFFFF"
+		facial_hair_color = "#FFFFFF"
+		H.add_bodypart_feature(beard)
+	dna.update_ui_block(DNA_HAIR_COLOR_BLOCK)
+	dna.species.handle_body(src)
+	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
+
+/obj/item/quiver/bolt/heavy/household
+	name = "household heavy bolt pouch"
+	desc = "A reinforced pouch with room for sixteen heavy bolts."
+	max_storage = 16
+
+// Wind and load the native arbalest before aiming. No client charge state is required.
+/mob/living/carbon/human/species/human/northern/household_guard/tier_four/arbalist/retainer_aim_and_release(atom/L)
+	var/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/B = retainer_bow()
+	if(!B || !retainer_ready_bow() || IsDeadOrIncap() || !(mobility_flags & MOBILITY_PICKUP))
+		retainer_cancel_aim()
+		return -1
+	if(world.time < next_retainer_attack || next_move > world.time || stamina >= 80)
+		return 0
+	face_atom(L)
+	if(retainer_aim_target != L || retainer_aim_from != get_turf(src) || retainer_aim_bow != B)
+		retainer_cancel_aim()
+		retainer_aim_target = L
+		retainer_aim_from = get_turf(src)
+		retainer_aim_bow = B
+		retainer_aim_until = world.time + max(2 SECONDS, B.reloadtime - STASTR)
+		visible_message(span_warning("[src] begins winding [B]."))
+		return 0
+	if(world.time < retainer_aim_until)
+		return 0
+	if(!B.cocked)
+		if(!retainer_load_arrow(B))
+			retainer_cancel_aim()
+			next_retainer_attack = world.time + 2 SECONDS
+			return -1
+		B.cocked = TRUE
+		B.update_icon()
+		playsound(src, 'sound/combat/Ranged/crossbow_medium_reload-01.ogg', 60, FALSE)
+		retainer_aim_until = world.time + max(1 SECONDS, B.chargingspeed - get_skill_level(/datum/skill/combat/crossbows) * 4.25 - STAPER)
+		visible_message(span_warning("[src] levels [B] at [L]."))
+		return 0
+	if(!B.chambered?.BB)
+		retainer_cancel_aim()
+		return -1
+	var/obj/item/ammo_casing/loaded = B.chambered
+	var/datum/intent/previous_intent = used_intent
+	used_intent = null
+	loaded.BB.require_open_z_transition = TRUE
+	if(retainer_practicing && L == retainer_practice_target)
+		loaded.BB.retainer_practice_max_distance = retainer_horizontal_distance(src, L)
+	B.process_fire(L, src, TRUE, null, BODY_ZONE_CHEST)
+	used_intent = previous_intent
+	next_retainer_attack = world.time + 2 SECONDS
+	// The native crossbow does not return the parent's process_fire result.
+	if(QDELETED(loaded) || !loaded.BB)
+		retainer_clear_aim()
+		stamina_add(5)
+		var/obj/item/quiver/Q = retainer_quiver()
+		if(length(Q?.arrows) <= 3 && world.time >= next_retainer_ammo_banter)
+			next_retainer_ammo_banter = world.time + 60 SECONDS
+			retainer_answer(length(Q?.arrows) ? "ammo_low" : "ammo_empty")
+		return 1
+	retainer_cancel_aim()
+	return -1
