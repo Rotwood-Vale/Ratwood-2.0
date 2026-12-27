@@ -1208,6 +1208,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	var/atom/movable/screen/char_preview/background = new
 	background.icon = 'icons/mob/screen_gen.dmi'
 	background.icon_state = "black"
+	background.plane = PLANE_SPACE
 	background.screen_loc = "[map_id]:[background_loc]"
 	views += background
 	// not cardinal anymore, makes taurs more clear
