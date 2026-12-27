@@ -557,6 +557,9 @@
 			if(!registry_extension_active(popup, user) || !SShousing.blueprint_order_current(order) || SShousing.blueprint_balance(order))
 				popup.add_history("ORDER NOT CURRENT OR NOT PAID IN FULL.")
 				return TRUE
+			if(SShousing.blueprint_redeemed(order["id"]))
+				popup.add_history("THIS ORDER HAS ALREADY BEEN REDEEMED.")
+				return TRUE
 			var/obj/item/paper/housing_blueprint/paper = new(get_turf(src))
 			if(!paper.set_blueprint(order))
 				qdel(paper)

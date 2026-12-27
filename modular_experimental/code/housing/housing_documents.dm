@@ -575,7 +575,7 @@
 
 	var/document_id = "D[next_housing_document_id]"
 	var/path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
-	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]"))
+	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]") || blueprint_redeemed(document_id))
 		next_housing_document_id++
 		document_id = "D[next_housing_document_id]"
 		path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
@@ -759,7 +759,7 @@
 		return null
 	var/document_id = "D[next_housing_document_id]"
 	var/path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
-	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]"))
+	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]") || blueprint_redeemed(document_id))
 		next_housing_document_id++
 		document_id = "D[next_housing_document_id]"
 		path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
@@ -818,7 +818,9 @@
 	var/list/plan = catalogue[fields["plan"]]
 	var/plan_name = plan ? plan["name"] : fields["plan"]
 	var/status = "EXPIRED"
-	if(blueprint_order_current(order))
+	if(blueprint_redeemed(order["id"]))
+		status = "REDEEMED"
+	else if(blueprint_order_current(order))
 		status = blueprint_balance(order) ? "[blueprint_balance(order)]m outstanding" : "PAID IN FULL"
 	return "[order["id"]] - [fields["property_id"]] - [plan_name] - [status]"
 
@@ -845,7 +847,7 @@
 		return null
 	for(var/id in housing_documents)
 		var/list/order = housing_documents[id]
-		if(!blueprint_order_current(order))
+		if(!blueprint_order_current(order) || blueprint_redeemed(id))
 			continue
 		var/list/fields = order["fields"]
 		if(fields["property_id"] == property_id && fields["plan"] == plan_id)
@@ -901,11 +903,23 @@
 /obj/item/paper/housing_blueprint
 	name = "estate blueprint"
 	desc = "A certified construction plan issued by the Land Registry."
+	experimental_property_persistence_override = FALSE
 	var/blueprint_order_id
 	var/blueprint_scope
 
+/obj/item/paper/housing_blueprint/update_icon_state()
+	. = ..()
+	if(!folded && !mailer && blueprint_order_id && SShousing)
+		var/list/order = SShousing.get_housing_document(blueprint_order_id)
+		if(order)
+			var/list/fields = order["fields"]
+			var/list/catalogue = experimental_housing_blueprint_catalogue()
+			var/list/plan = catalogue[fields["plan"]]
+			if(plan)
+				name = "[plan["name"]] blueprint"
+
 /obj/item/paper/housing_blueprint/proc/set_blueprint(list/order)
-	if(!SStreasury?.housing_fund || !SShousing.blueprint_order_current(order) || SShousing.blueprint_balance(order))
+	if(!SStreasury?.housing_fund || !SShousing.blueprint_order_current(order) || SShousing.blueprint_balance(order) || SShousing.blueprint_redeemed(order["id"]))
 		return FALSE
 	var/list/fields = order["fields"]
 	var/list/catalogue = experimental_housing_blueprint_catalogue()
@@ -915,6 +929,8 @@
 	blueprint_order_id = order["id"]
 	blueprint_scope = experimental_housing_scope()
 	info = "<center><b>[html_encode(plan["name"])]</b></center><hr>Estate: [html_encode(fields["property_id"])]<br>Serial: [html_encode(blueprint_order_id)]<br>Paid in full.<br>Issued to [html_encode(fields["buyer"])] by the Land Registry."
+	if(experimental_nexus_tier(fields["plan"]))
+		info += "<hr>Master Masonry required. Place ten loose stones, four obsidian fragments, a magical confluence and an elemental relic on the intended estate tile. Use this unfolded plan on that tile to begin construction. Only one Nexus may stand on an estate."
 	update_icon_state()
 	name = "[plan["name"]] blueprint"
 	return TRUE
@@ -935,7 +951,7 @@
 	if(!SStreasury?.housing_fund || QDELETED(paper) || paper.blueprint_scope != experimental_housing_scope())
 		return null
 	var/list/order = get_housing_document(paper.blueprint_order_id)
-	if(!blueprint_order_current(order) || blueprint_balance(order))
+	if(!blueprint_order_current(order) || blueprint_balance(order) || blueprint_redeemed(paper.blueprint_order_id))
 		return null
 	var/list/fields = order["fields"]
 	if(fields["property_id"] != property_id || fields["plan"] != plan_id)

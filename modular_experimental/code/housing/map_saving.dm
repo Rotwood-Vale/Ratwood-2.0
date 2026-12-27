@@ -256,7 +256,7 @@
 						if(istype(thing, /obj/effect) || istype(thing, /obj/structure/fluff/traveltile))
 							continue
 
-						if(istype(thing, /obj/structure/experimental_property_test))
+						if(istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/estate_nexus))
 							continue
 
 						var/metadata = experimental_property_generate_metadata(thing, forced_metadata)

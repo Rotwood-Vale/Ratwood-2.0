@@ -66,6 +66,7 @@ SUBSYSTEM_DEF(housing)
 			if(property.has_mortgage_account())
 				complete_property_mortgage(property)
 	load_persistent_properties()
+	load_estate_nexuses()
 
 	for(var/obj/structure/mineral_door/door as anything in pending_property_doors)
 		if(!door.bind_property_lock())
