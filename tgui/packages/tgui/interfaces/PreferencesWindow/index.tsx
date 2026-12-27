@@ -3,6 +3,7 @@ import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import { Input, Section, Stack, Tabs } from 'tgui-core/components';
 
+import { adaptiveWindowSize, useAdaptiveScale } from '../common/adaptiveWindow';
 import {
   AudioSettingsPanel,
   type PreferenceCategory,
@@ -33,13 +34,24 @@ type Data = {
   tab_data: SettingsData;
 };
 
+/** Also the size on small screens. */
+const SMALLEST_WIDTH = 820;
+const SMALLEST_HEIGHT = 600;
+
 export const PreferencesWindow = () => {
   const { act, data } = useBackend<Data>();
   const { tabs = [], current_tab, static_tab } = data;
   const shownTab = static_tab === current_tab ? current_tab : null;
+  const [[width, height]] = useState(() =>
+    adaptiveWindowSize(
+      [SMALLEST_WIDTH, SMALLEST_HEIGHT],
+      [screen.availWidth, screen.availHeight],
+    ),
+  );
+  useAdaptiveScale(SMALLEST_WIDTH, SMALLEST_HEIGHT);
 
   return (
-    <Window width={820} height={600}>
+    <Window width={width} height={height}>
       <Window.Content>
         <Stack fill vertical>
           <Stack.Item>
