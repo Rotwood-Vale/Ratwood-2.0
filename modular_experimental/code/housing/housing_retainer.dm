@@ -379,6 +379,7 @@
 	var/datum/experimental_property_record/record = SShousing.get_property_record(retainer_property_id)
 	if(retainer_contract_id && (!record || record.holder_id != retainer_holder || !record.retainer_contracts[retainer_contract_id]))
 		retainer_ready = FALSE
+		log_world("EXPERIMENTAL HOUSING: Retainer '[retainer_contract_id]' retired during holder sync (property=[retainer_property_id], record exists=[!!record], holder matches=[record?.holder_id == retainer_holder]).")
 		SShousing.retire_live_retainer(retainer_contract_id)
 		return
 	if(record?.holder_id == retainer_holder)
@@ -702,8 +703,8 @@
 			// If another leaning ally blocks this step, briefly step out of our
 			// lean to pass them. Never force two leaning mobs through each other.
 			if(destination)
-				for(var/mob/living/carbon/human/species/human/northern/household_guard/G in destination)
-					if(retainer_combat_ally(G) && G.is_wallpressed())
+				for(var/mob/living/G in destination)
+					if(G != src && G.is_wallpressed())
 						retainer_leave_wall()
 						break
 			return
@@ -715,20 +716,24 @@
 	for(var/mob/living/G in current)
 		if(G != src && G.is_wallpressed())
 			return
+	// Check the immediate squad once; a short corner can be as cramped as a long hall.
+	var/congested = FALSE
+	if(destination)
+		for(var/mob/living/carbon/human/species/human/northern/household_guard/G in destination)
+			if(retainer_combat_ally(G))
+				congested = TRUE
+				break
+	if(!congested)
+		for(var/mob/living/carbon/human/species/human/northern/household_guard/G in range(1, src))
+			if(retainer_combat_ally(G) && !G.retainer_ranged && !G.IsDeadOrIncap() && G.mode == NPC_AI_HUNT && G.target == target)
+				congested = TRUE
+				break
 	for(var/direction in shuffle(list(NORTH, SOUTH, EAST, WEST)))
 		var/atom/W = retainer_wall_tile(current, direction)
 		if(!W)
 			continue
 		if(destination && (destination.z != z || !retainer_wall_tile(destination, direction)))
 			continue
-		// Lean in a narrow lane or when an ally actually obstructs the approach.
-		// Use ordinary footwork along the outside of an unconfined building.
-		var/congested = FALSE
-		if(destination)
-			for(var/mob/living/carbon/human/species/human/northern/household_guard/G in destination)
-				if(retainer_combat_ally(G))
-					congested = TRUE
-					break
 		if(!congested && !retainer_wall_tile(current, turn(direction, 180)))
 			continue
 		if(destination)
@@ -810,6 +815,8 @@
 	next_retainer_combat_step = world.time + max(4, cached_multiplicative_slowdown)
 	if(step(src, direction, cached_multiplicative_slowdown))
 		steps_moved_this_turn++
+		if(!evade)
+			retainer_update_wall()
 		return TRUE
 	return FALSE
 
@@ -844,8 +851,8 @@
 		return TRUE
 	if(IsDeadOrIncap() || is_swinging())
 		return TRUE
+	retainer_update_wall()
 	if(Adjacent(L))
-		retainer_update_wall()
 		retainer_walk_intent()
 		clear_path()
 		retainer_pursuit_until = world.time + 18 SECONDS
@@ -1434,6 +1441,7 @@
 			myPath.Cut(1, 2)
 		pathing_frustration = 0
 		moved++
+		retainer_update_wall()
 		sleep(max(world.tick_lag, delay))
 	return moved
 
