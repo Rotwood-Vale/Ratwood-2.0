@@ -7250,6 +7250,16 @@
 	pixel_y = 0;
 	pixel_x = 27
 	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = 27
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = 27
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "bsf" = (
@@ -34401,6 +34411,16 @@
 	pixel_x = -27;
 	layer = 2.9
 	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = -27
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = -27
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "guy" = (
@@ -49346,6 +49366,16 @@
 	pixel_y = 0;
 	pixel_x = -27;
 	layer = 2.9
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = 27
+	},
+/obj/effect/decal/shadow_floor{
+	dir = 1;
+	layer = 2.9;
+	pixel_x = 27
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
@@ -424489,7 +424519,7 @@ xFN
 evo
 xFN
 xFN
-wVI
+lqF
 pOj
 fnA
 wbg
