@@ -1,4 +1,11 @@
 {
+	"patrol_point": ["add patrol point", "add waypoint", "mark patrol point", "add a patrol point"],
+	"patrol_start": ["patrol", "start patrol", "patrol the grounds", "walk your patrol"],
+	"patrol_clear": ["clear patrol", "clear patrol route", "forget patrol route"],
+	"follow": ["follow me", "come with me", "walk with me", "stay with me"],
+	"protect_me": ["protect me", "escort me", "watch over me", "be my bodyguard"],
+	"hold_position": ["hold position", "stay put", "hold your ground", "stay where you are"],
+	"return_post": ["return to post", "return to your post", "back to your post", "stop patrol", "stop following me", "stop escorting"],
 	"greeting": [
 		"hello",
 		"hi",

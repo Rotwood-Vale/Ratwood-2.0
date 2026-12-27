@@ -4,6 +4,8 @@
 	var/list/retainer_dialogue_cache = list()
 	var/list/retainer_command_aliases
 	var/list/retainer_combat_groups = list()
+	var/list/retainer_protected_people = list()
+	var/retainer_alarm_sound = 'sound/misc/bell.ogg'
 
 
 /mob/living
@@ -35,8 +37,17 @@
 				victim.retainer_provoked_by = WEAKREF(attacker)
 				victim.retainer_provoked_until = world.time + 15 SECONDS
 		return
+	if(length(retainer_protected_people) && (WEAKREF(attacker) in retainer_protected_people) && is_property_turf(property_id, get_turf(attacker)) && !(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim))
+		victim.retainer_provoked_by = WEAKREF(attacker)
+		victim.retainer_provoked_until = world.time + 15 SECONDS
 	if(!istype(struck_guard) || struck_guard.retainer_property_id != property_id)
 		if(victim.client?.ckey != property.holder_id)
+			// Only explicitly protected guests warrant a lookup; ordinary fights cost nothing extra.
+			var/list/escorts = length(retainer_protected_people) ? retainer_protected_people[WEAKREF(victim)] : null
+			if(length(escorts) && !(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim))
+				for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in escorts.Copy())
+					if(!QDELETED(G) && G.retainer_property_id == property_id && G.retainer_escort_protects(victim))
+						INVOKE_ASYNC(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_protect_household), victim, attacker, property_id)
 			return
 		victim.retainer_recent_opponent = WEAKREF(attacker)
 		victim.retainer_recent_fight_until = world.time + 30 SECONDS
@@ -54,7 +65,7 @@
 	if(QDELETED(src) || !retainer_ready || !retainer_holder || retainer_property_id != property_id || retainer_is_holder(attacker))
 		return
 	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
-	if(!retainer_is_holder(victim) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
+	if(!retainer_is_holder(victim) && !retainer_escort_protects(victim) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
 		return
 	if(!retainer_contains(get_turf(victim)) || !retainer_valid_target(attacker) || !retainer_target_visible(attacker))
 		return
@@ -230,6 +241,17 @@
 	var/retainer_coord_standdown_until = 0
 	var/retainer_tactical_stance = 0
 	var/retainer_tactical_until = 0
+	var/list/retainer_patrol_route = list()
+	var/retainer_patrolling = FALSE
+	var/retainer_patrol_index = 1
+	var/retainer_patrol_pause = 0
+	var/retainer_patrol_failed_until = 0
+	var/datum/weakref/retainer_patrol_editor
+	var/retainer_patrol_edit_until = 0
+	var/datum/weakref/retainer_escort_target
+	var/retainer_escort_protect = FALSE
+	var/turf/retainer_hold_turf
+	var/next_retainer_escort_step = 0
 
 
 /mob/living/carbon/human/species/human/northern/household_guard/Initialize(mapload)
@@ -301,6 +323,11 @@
 	if(record?.holder_id == retainer_holder)
 		return
 	// An eviction or sale must not leave the former owner's permissions in place.
+	retainer_cancel_patrol_edit()
+	retainer_clear_escort()
+	retainer_patrolling = FALSE
+	retainer_patrol_route = list()
+	retainer_hold_turf = null
 	retainer_holder = record?.holder_id
 	retainer_coord_standdown_until = 0
 	retainer_tactical_stance = 0
@@ -325,6 +352,8 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_valid_target(mob/living/L, self_defense = FALSE)
 	if(!L || L == src || QDELETED(L) || L.stat != CONSCIOUS || L.looks_dead() || L.InFullCritical() || !isturf(L.loc) || !isturf(loc))
+		return FALSE
+	if(retainer_hold_turf && !retainer_ranged && !Adjacent(L) && retainer_horizontal_distance(retainer_hold_turf, L) > 2)
 		return FALSE
 	if(L.z != z)
 		return retainer_ranged && retainer_above_target(L)
@@ -384,6 +413,8 @@
 	var/new_attacker = target != L || mode != NPC_AI_HUNT
 	..(L)
 	if(target == L)
+		retainer_cancel_patrol_edit()
+		retainer_cancel_practice()
 		retainer_warned = null
 		retainer_defending_self = self_defense
 		retainer_defending_household = household_defense
@@ -459,6 +490,7 @@
 	if(QDELETED(src) || !retainer_ready || retainer_rest_until || retainer_gear_busy)
 		return
 	retainer_recover_rest_gear()
+	retainer_check_escort()
 	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
 		back_to_idle()
 	retainer_coord_tick()
@@ -625,12 +657,16 @@
 	var/guest_name
 	if(!category)
 		// Orders with a character's name need an anchored pattern instead of a fixed phrase.
+		var/static/regex/protect_person = regex(@"^(?:protect|escort|look after|watch over|keep safe) (.+)$", "i")
 		var/static/regex/revoke_guest = regex(@"^(?:bar|ban|deny|forget|remove|revoke access for|stop letting|(?:do not|don't|dont|never|not) (?:allow|let|admit|permit|welcome)) (.+?)(?: (?:in|inside|through|out|away|to enter|from the guest list))?(?: (?:anymore|any more|from now on))?$", "i")
 		var/static/regex/revoke_out = regex(@"^(?:keep|turn|send) (.+?) (?:out|away)(?: (?:anymore|any more|from now on))?$", "i")
 		var/static/regex/allow_guest = regex(@"^(?:allow|let|admit|permit|welcome|grant entry to|give access to) (.+?)(?: (?:in|inside|through|pass|enter|come in|to enter|to come in|into the house|into the property))?$", "i")
 		var/static/regex/add_guest = regex(@"^add (.+?) to (?:the )?guest list$", "i")
 		var/static/regex/welcome_guest = regex(@"^(.+?) (?:is welcome|is allowed in|may enter|can come in)$", "i")
-		if(revoke_guest.Find(command))
+		if(protect_person.Find(command))
+			category = "protect_person"
+			guest_name = trim(protect_person.group[1])
+		else if(revoke_guest.Find(command))
 			category = "revoke_guest"
 			guest_name = trim(revoke_guest.group[1])
 		else if(revoke_out.Find(command))
@@ -690,7 +726,26 @@
 
 	switch(category)
 		if("target_practice")
+			retainer_cancel_patrol_edit()
 			retainer_request_practice(H)
+		if("patrol_point")
+			retainer_request_patrol_point(H)
+		if("patrol_start")
+			retainer_start_patrol()
+		if("patrol_clear")
+			retainer_clear_patrol()
+		if("follow")
+			retainer_set_escort(H, FALSE)
+		if("protect_me")
+			retainer_set_escort(H, TRUE)
+		if("protect_person")
+			retainer_protect_named(guest_name)
+		if("hold_position")
+			retainer_hold_position()
+		if("return_post")
+			if(retainer_duty_idle() && retainer_reset_duty())
+				retainer_answer("return_post")
+
 		if("cancel_practice")
 			retainer_cancel_practice()
 			retainer_answer("practice_cancelled")
@@ -727,11 +782,12 @@
 			if(mode == NPC_AI_HUNT && retainer_defending_self && target == H && retainer_owner_strikes >= retainer_owner_strike_limit)
 				retainer_answer("owner_stand_down_refused")
 				return
-			if(retainer_watch_entry && !retainer_save_changes(list("watch" = FALSE)))
+			if(!retainer_save_changes(list("watch" = FALSE, "patrolling" = FALSE)))
 				return
 			retainer_watch_entry = FALSE
 			retainer_warned = null
 			retainer_coord_standdown_until = world.time + 20 SECONDS
+			retainer_reset_duty(FALSE)
 			retainer_cancel_practice()
 			if(mode == NPC_AI_HUNT)
 				back_to_idle()
@@ -847,8 +903,9 @@
 	var/list/coords = list(T.x, T.y, T.z)
 	switch(category)
 		if("assign_post")
-			if(!retainer_save_changes(list("post" = coords)))
+			if(!retainer_save_changes(list("post" = coords, "patrolling" = FALSE)))
 				return
+			retainer_reset_duty(FALSE)
 			retainer_post = T
 			retainer_post_coords = coords
 			clear_path()
@@ -866,6 +923,9 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/death(gibbed, nocutscene = FALSE)
 	. = ..()
+	if(stat == DEAD)
+		retainer_cancel_patrol_edit()
+		retainer_clear_escort()
 	if(stat == DEAD && retainer_contract_id)
 		SShousing.end_retainer_contract(retainer_property_id, retainer_contract_id, "died", FALSE)
 		retainer_contract_id = null
@@ -893,6 +953,8 @@
 			retainer_issued_equipment["beltl"] = Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_snapshot_roundend()
+	retainer_cancel_patrol_edit()
+	retainer_clear_escort()
 	retainer_cancel_practice()
 	retainer_cancel_aim()
 	retainer_roundend_turf = get_turf(src)
@@ -948,6 +1010,8 @@
 	if(ai_currently_active && !client && retainer_ready)
 		var/turf/destination = get_turf(NewLoc)
 		if(!retainer_contains(destination))
+			return FALSE
+		if(mode == NPC_AI_HUNT && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
 			return FALSE
 		if(isturf(NewLoc) && get_dist(src, destination) == 1 && (mobility_flags & MOBILITY_MOVE) && !IsDeadOrIncap() && !is_move_blocked_by_grab())
 			for(var/obj/structure/mineral_door/D in destination)
@@ -1252,9 +1316,14 @@
 				retainer_errand = retainer_find_provisions(FALSE)
 			if(!retainer_errand && retainer_fatigue >= 60)
 				retainer_errand = retainer_find_bed()
-			if(retainer_errand && retainer_do_errand())
-				return
+			if(retainer_errand)
+				clear_path()
+				if(retainer_do_errand())
+					return
 		retainer_holster_weapons()
+	if(retainer_duty_move())
+		retainer_banter()
+		return
 	if(retainer_post && get_turf(src) != retainer_post && !length(myPath) && (mobility_flags & MOBILITY_MOVE))
 		if(Adjacent(retainer_post))
 			step_towards(src, retainer_post)
@@ -2821,6 +2890,7 @@
 	var/list/threat_victims = list()
 	var/next_knight_call = 0
 	var/next_veteran_call = 0
+	var/next_alarm = 0
 
 /datum/retainer_combat_group/proc/prune()
 	for(var/datum/weakref/threat_ref as anything in threats)
@@ -2874,6 +2944,7 @@
 		group.threat_victims -= oldest
 	group.threats[threat_ref] = world.time + 18 SECONDS
 	group.threat_victims[threat_ref] = WEAKREF(victim ? victim : src)
+	retainer_raise_alarm(group)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_tactics()
 	return world.time < retainer_tactical_until ? retainer_tactical_stance : 0
@@ -3093,3 +3164,275 @@
 		if(veteran_try_order(/obj/effect/proc_holder/spell/invoked/order/hold, G, group))
 			return TRUE
 	return ..()
+
+// Duty orders are subordinate to fighting, feeding, drinking and sleeping.
+// Only the patrol route and whether it is enabled survive a round.
+/mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_cancel_patrol_edit()
+	retainer_clear_escort()
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_duty_idle()
+	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || retainer_roundend_turf)
+		retainer_answer("assignment_busy")
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_reset_duty(persist = TRUE)
+	if(persist && length(retainer_patrol_route) && !retainer_save_changes(list("patrolling" = FALSE)))
+		return FALSE
+	retainer_patrolling = FALSE
+	retainer_cancel_patrol_edit()
+	retainer_cancel_practice()
+	retainer_clear_escort()
+	retainer_hold_turf = null
+	retainer_errand = null
+	clear_path()
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_request_patrol_point(mob/living/carbon/human/H)
+	if(!retainer_duty_idle())
+		return
+	if(length(retainer_patrol_route) >= 8)
+		retainer_answer("patrol_full")
+		return
+	if(!retainer_contains(get_turf(H)))
+		retainer_answer("assignment_outside")
+		return
+	retainer_cancel_practice()
+	retainer_cancel_patrol_edit()
+	retainer_patrol_editor = WEAKREF(H)
+	retainer_patrol_edit_until = world.time + 15 SECONDS
+	RegisterSignal(H, COMSIG_MOB_POINTED, PROC_REF(retainer_patrol_pointed))
+	addtimer(CALLBACK(src, PROC_REF(retainer_patrol_expire), retainer_patrol_edit_until), 15 SECONDS)
+	retainer_answer("patrol_point")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_cancel_patrol_edit()
+	var/mob/living/carbon/human/H = retainer_patrol_editor?.resolve()
+	if(H)
+		UnregisterSignal(H, COMSIG_MOB_POINTED)
+	retainer_patrol_editor = null
+	retainer_patrol_edit_until = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_patrol_expire(deadline)
+	if(deadline == retainer_patrol_edit_until)
+		retainer_cancel_patrol_edit()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_patrol_pointed(datum/source, atom/pointed_atom)
+	SIGNAL_HANDLER
+	if(source == retainer_patrol_editor?.resolve())
+		INVOKE_ASYNC(src, PROC_REF(retainer_add_patrol_point), source, pointed_atom)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_add_patrol_point(mob/living/carbon/human/H, atom/A)
+	if(H != retainer_patrol_editor?.resolve())
+		return
+	if(world.time > retainer_patrol_edit_until || !retainer_owned_by(H) || !retainer_duty_idle() || !retainer_contains(get_turf(H)))
+		retainer_cancel_patrol_edit()
+		return
+	var/turf/T = get_turf(A)
+	if(!retainer_contains(T) || !SShousing.retainer_floor(T) || !(T in view(6, src)) || !(T in view(6, H)))
+		retainer_answer("patrol_invalid")
+		return
+	for(var/list/coords as anything in retainer_patrol_route)
+		if(experimental_retainer_turf(coords) == T)
+			retainer_answer("patrol_duplicate")
+			return
+	if(length(retainer_patrol_route) >= 8)
+		retainer_cancel_patrol_edit()
+		return
+	var/list/route = retainer_patrol_route.Copy()
+	route += list(list(T.x, T.y, T.z))
+	if(!retainer_save_changes(list("patrol" = route)))
+		return
+	retainer_patrol_route = route
+	retainer_cancel_patrol_edit()
+	retainer_answer("patrol_added")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_start_patrol()
+	if(!retainer_duty_idle())
+		return
+	if(!length(retainer_patrol_route))
+		retainer_answer("patrol_empty")
+		return
+	if(!retainer_save_changes(list("patrolling" = TRUE)))
+		return
+	retainer_reset_duty(FALSE)
+	retainer_patrolling = TRUE
+	retainer_patrol_index = 1
+	retainer_patrol_pause = 0
+	retainer_patrol_failed_until = 0
+	retainer_answer("patrol_started")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_patrol()
+	if(!retainer_duty_idle() || !retainer_save_changes(list("patrol" = list(), "patrolling" = FALSE)))
+		return
+	retainer_reset_duty(FALSE)
+	retainer_patrol_route = list()
+	retainer_patrol_index = 1
+	retainer_answer("patrol_cleared")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_escort_valid(mob/living/carbon/human/H)
+	return istype(H) && !QDELETED(H) && H.client?.ckey && H.stat != DEAD && H.alpha && isturf(H.loc) && retainer_contains(get_turf(H)) && (retainer_is_holder(H) || retainer_guest_allowed(H))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_escort_protects(mob/living/carbon/human/H)
+	return retainer_escort_protect && retainer_escort_target?.resolve() == H && retainer_escort_valid(H)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_escort()
+	if(retainer_escort_target && retainer_escort_protect && SShousing)
+		var/list/escorts = SShousing.retainer_protected_people[retainer_escort_target]
+		if(islist(escorts))
+			escorts -= src
+			if(!length(escorts))
+				SShousing.retainer_protected_people -= retainer_escort_target
+	retainer_escort_target = null
+	retainer_escort_protect = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_set_escort(mob/living/carbon/human/H, protect)
+	if(!retainer_duty_idle())
+		return
+	if(!retainer_escort_valid(H) || !retainer_target_visible(H))
+		retainer_answer("escort_invalid")
+		return
+	// Temporary escorts suspend a patrol for this round, not its saved route.
+	retainer_reset_duty(FALSE)
+	retainer_escort_target = WEAKREF(H)
+	retainer_escort_protect = protect
+	if(protect)
+		var/list/escorts = SShousing.retainer_protected_people[retainer_escort_target]
+		if(!islist(escorts))
+			escorts = list()
+			SShousing.retainer_protected_people[retainer_escort_target] = escorts
+		escorts |= src
+	retainer_answer(protect ? "protect_order" : "follow_order", H.real_name)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_protect_named(person_name)
+	var/list/full_matches = list()
+	var/list/short_matches = list()
+	for(var/mob/living/carbon/human/H in view(6, src))
+		if(!retainer_escort_valid(H))
+			continue
+		if(cmptext(retainer_normalize(H.real_name), person_name))
+			full_matches += H
+		else if(cmptext(retainer_first_name(H.real_name), person_name))
+			short_matches += H
+	var/list/matches = length(full_matches) ? full_matches : short_matches
+	if(length(matches) != 1)
+		retainer_answer("escort_invalid")
+		return
+	retainer_set_escort(matches[1], TRUE)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_check_escort()
+	if(!retainer_escort_target)
+		return
+	var/mob/living/carbon/human/H = retainer_escort_target.resolve()
+	if(!retainer_escort_valid(H))
+		retainer_clear_escort()
+		if(mode == NPC_AI_IDLE)
+			clear_path()
+			retainer_answer("escort_return")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_hold_position()
+	if(!retainer_duty_idle())
+		return
+	var/turf/T = get_turf(src)
+	if(!retainer_contains(T) || !SShousing.retainer_floor(T))
+		retainer_answer("assignment_blocked")
+		return
+	retainer_reset_duty(FALSE)
+	retainer_hold_turf = T
+	retainer_answer("hold_position")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_walk_to_duty(turf/T)
+	if(!retainer_contains(T) || !SShousing.retainer_floor(T) || !(mobility_flags & MOBILITY_MOVE))
+		return FALSE
+	if(get_turf(src) == T)
+		return TRUE
+	if(length(myPath) && pathfinding_target == T)
+		return TRUE
+	if(world.time < next_retainer_path)
+		return TRUE
+	clear_path()
+	if(Adjacent(T))
+		next_retainer_path = world.time + 1 SECONDS
+		return step_towards(src, T)
+	return start_pathing_to(T)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_duty_move()
+	if(retainer_escort_target)
+		var/mob/living/carbon/human/H = retainer_escort_target.resolve()
+		if(!retainer_escort_valid(H))
+			retainer_check_escort()
+			return FALSE
+		if(get_dist(src, H) <= 1)
+			clear_path()
+			return TRUE
+		if(world.time < next_retainer_escort_step)
+			return TRUE
+		next_retainer_escort_step = world.time + 3 SECONDS
+		var/turf/best
+		var/distance = INFINITY
+		for(var/turf/T in range(1, H))
+			if(T == get_turf(H) || !retainer_contains(T) || !SShousing.retainer_spawnable(T, retainer_property_id))
+				continue
+			if(get_dist(src, T) < distance)
+				best = T
+				distance = get_dist(src, T)
+		if(best)
+			retainer_walk_to_duty(best)
+		else
+			clear_path()
+		return TRUE
+	if(retainer_hold_turf)
+		if(!retainer_contains(retainer_hold_turf))
+			retainer_hold_turf = null
+			return FALSE
+		retainer_walk_to_duty(retainer_hold_turf)
+		return TRUE
+	if(!retainer_patrolling || !length(retainer_patrol_route))
+		return FALSE
+	if(world.time < retainer_patrol_pause || world.time < retainer_patrol_failed_until)
+		return TRUE
+	retainer_patrol_index = clamp(retainer_patrol_index, 1, length(retainer_patrol_route))
+	var/turf/T = experimental_retainer_turf(retainer_patrol_route[retainer_patrol_index])
+	if(get_turf(src) == T)
+		retainer_patrol_index = retainer_patrol_index % length(retainer_patrol_route) + 1
+		retainer_patrol_pause = world.time + 4 SECONDS
+		clear_path()
+		return TRUE
+	if(!retainer_walk_to_duty(T))
+		clear_path()
+		// Skip a furnished or unreachable waypoint rather than retrying every tick.
+		retainer_patrol_index = retainer_patrol_index % length(retainer_patrol_route) + 1
+		retainer_patrol_failed_until = world.time + 5 SECONDS
+	return TRUE
+
+// Alarm dispatch is event-driven and shared across an estate. Nobody acquires
+// a target merely from hearing the bell; normal sight/authorization still apply.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_raise_alarm(datum/retainer_combat_group/group)
+	if(!group || world.time < group.next_alarm || !retainer_holder || retainer_roundend_turf)
+		return
+	group.next_alarm = world.time + 1 MINUTES
+	retainer_answer("estate_alarm")
+	playsound(src, SShousing.retainer_alarm_sound, 80, FALSE)
+	var/list/recipients = list(src)
+	for(var/contract_id in SShousing.live_retainers)
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = SShousing.live_retainers[contract_id]
+		if(!QDELETED(G) && G.retainer_property_id == retainer_property_id)
+			recipients |= G
+	// Also support uncontracted mapper/admin test guards.
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in range(12, src))
+		if(G.retainer_property_id == retainer_property_id)
+			recipients |= G
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in recipients)
+		if(QDELETED(G) || G.client || !G.retainer_ready || G.retainer_roundend_turf || G.stat == DEAD || G.mode == NPC_AI_OFF || G.retainer_holder != retainer_holder || !G.retainer_contains(get_turf(G)) || world.time < G.retainer_coord_standdown_until)
+			continue
+		G.retainer_alert_until = max(G.retainer_alert_until, world.time + 25 SECONDS)
+		G.retainer_cancel_patrol_edit()
+		G.retainer_cancel_practice()
+		G.retainer_errand = null
+		G.clear_path()
+		if(G.retainer_rest_until)
+			G.retainer_end_rest()
+		if(G.mode == NPC_AI_SLEEP)
+			G.mode = NPC_AI_IDLE
+		G.handle_ai()

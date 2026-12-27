@@ -171,6 +171,17 @@
 	for(var/point in list("provisions", "bed"))
 		if(!isnull(contract[point]) && !experimental_retainer_valid_coords(contract[point]))
 			return FALSE
+	var/list/patrol = contract["patrol"]
+	if(!isnull(patrol))
+		if(!islist(patrol) || length(patrol) > 8)
+			return FALSE
+		for(var/point as anything in patrol)
+			if(!experimental_retainer_valid_coords(point))
+				return FALSE
+	if(!isnull(contract["patrolling"]) && !(contract["patrolling"] in list(TRUE, FALSE)))
+		return FALSE
+	if(contract["patrolling"] && !length(patrol))
+		return FALSE
 	if(!(contract["watch"] in list(TRUE, FALSE)))
 		return FALSE
 	var/list/guests = contract["guests"]
@@ -321,6 +332,8 @@
 		"provisions" = null,
 		"bed" = null,
 		"watch" = TRUE,
+		"patrol" = list(),
+		"patrolling" = FALSE,
 		"guests" = list(),
 		"kit" = kit,
 		"equipment" = list(),
@@ -369,6 +382,13 @@
 	G.retainer_provision_coords = islist(provisions) ? provisions.Copy() : null
 	G.retainer_bed_coords = islist(bed) ? bed.Copy() : null
 	G.retainer_watch_entry = contract["watch"]
+	var/list/patrol = contract["patrol"]
+	if(islist(patrol))
+		for(var/list/coords as anything in patrol)
+			var/turf/waypoint = experimental_retainer_turf(coords)
+			if(is_retainer_turf(property.property_id, waypoint) && waypoint.z == post.z && retainer_floor(waypoint))
+				G.retainer_patrol_route += list(coords.Copy())
+	G.retainer_patrolling = contract["patrolling"] && length(G.retainer_patrol_route)
 	var/list/guests = contract["guests"]
 	G.retainer_guests = guests.Copy()
 	var/list/kit = contract["kit"]
@@ -421,7 +441,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type", "patrol", "patrolling")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
