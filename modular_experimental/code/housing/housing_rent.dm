@@ -99,6 +99,7 @@
 	if(rent_round_closed)
 		return
 	rent_round_closed = TRUE
+	close_retainer_wages()
 	if(!SStreasury?.housing_fund || !SStreasury.find_jawbank_for_fund_id("housing"))
 		log_world("EXPERIMENTAL HOUSING: Rent clock paused; no housing Jawbank available.")
 		return

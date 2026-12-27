@@ -38,6 +38,8 @@
 				if((!weapon.is_tool || ismob(target)) && !placing_on_furniture && !using_surgical_tool)
 					to_chat(user, span_warning("I cannot properly wield this weapon."))
 					return
+	if(experimental_retainer_spar_intercept(src, user, target))
+		return
 	if(tool_behaviour && target.tool_act(user, src, tool_behaviour))
 		return
 	if(pre_attack(target, user, params))
@@ -98,6 +100,8 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	if(experimental_retainer_spar_intercept(src, user, M))
+		return FALSE
 	var/override_status
 	//Item signal for override
 	if(SEND_SIGNAL(src, COMSIG_ITEM_ATTACK, M, user) & COMPONENT_ITEM_NO_ATTACK)

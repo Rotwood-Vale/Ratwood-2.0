@@ -73,11 +73,8 @@
 			var/list/rows = list("RETAINERS OF [property.property_id]: [length(property.retainer_contracts)] / [property.retainer_capacity()]")
 			for(var/contract_id in property.retainer_contracts)
 				var/list/contract = property.retainer_contracts[contract_id]
-				var/list/agreement = SShousing.get_housing_document(contract_id)
-				var/list/terms = islist(agreement) ? agreement["fields"] : null
-				var/wage = islist(terms) ? terms["wage"] : "UNKNOWN"
 				var/mob/living/carbon/human/species/human/northern/household_guard/G = SShousing.live_retainers[contract_id]
-				rows += "[contract_id] - [contract["name"]] - [experimental_retainer_profile_label(contract["profile"])] ([G && !QDELETED(G) ? "ON DUTY" : "AWAITING DEPLOYMENT"])\n  WAGE AGREED: [wage]m / THREE WEEKS (MANUAL)"
+				rows += "[contract_id] - [contract["name"]] - [experimental_retainer_profile_label(contract["profile"])] ([G && !QDELETED(G) ? "ON DUTY" : "AWAITING DEPLOYMENT"])\n  [SShousing.retainer_wage_summary(contract_id, contract)]"
 			popup.add_history(rows.Join("\n"))
 		if("DISMISS")
 			var/datum/experimental_property_record/property = SShousing.get_property_record(arguments[1])

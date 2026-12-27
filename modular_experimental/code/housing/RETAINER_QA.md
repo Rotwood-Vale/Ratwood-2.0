@@ -1,0 +1,39 @@
+# Household retainer QA
+
+Use a disposable local roguetest save and a registered property (including a clear guard post, bed, food, water, locked door, at least two rooms and an adjacent non-property turf). Do not use the live housing records for accelerated round testing. A mapped/admin-spawned guard is adequate for speech and combat tests, but wages require a real, filed employment agreement.
+
+## Contracts and persistence
+- Hire a watchman (T1), veteran or huntsman (T2), and knight or battlemage (T3) through the registry. Confirm capacity, higher-tier offers, fee/wage text and identity. Verify a non-owner cannot order or equip them; a ghost or masked owner is not an intruder.
+- Change post, bed and provision points. Introduce a guest, revoke their access, and check that guests and patrol waypoints survive restart.
+- Give upgraded weapon/armor/ring; reject lower-quality, heavy armor without training and heretical gear. Watch stats change, holster and recover gear after sleep. Restart with weapons both holstered and held at round end.
+- Walk through a locked property door to fetch supplies; confirm it locks behind the guard. Make sure a foreign door and cellar cannot be used as a path.
+- Confirm Rockhill/Dunworld/roguetest remain separate, and a linked basement saves and loads without a retainer spawning there.
+
+## Speech and duty
+- Say greetings and status phrases in mixed case. "Willy, how are you?", "Willy, what's up?", "Willy, you good?"
+- "Willy, add patrol point", then point at a valid floor. Repeat twice, then "Willy, patrol". Reject a point outside the property, on another floor or in a wall; clear the route.
+- "Willy, follow me", "Willy, protect me", "Willy, protect [guest's name]", "Willy, hold position", "Willy, return to your post". No following beyond the estate. An escort does not persist to the next round.
+- Attack the owner/guest with a hostile mob. Guards converge and one alarm sounds; check the alarm cooldown. Owner starting a fight should not automatically authorize aggression, but "HELP" should call aid. Let the threat leave: no chase beyond the permitted boundaries.
+- Have the owner strike the guard and apologize; verify the existing three-strike/two-apology rules, and decreasing morale/loyalty. Do not mix this with practice.
+- Huntsman shoots a pointed dummy in bounds, refuses an outside/obstructed target, consumes arrows, accepts refills, swaps to knife in close combat. Battlemage casts native spells only against approved threats. Place allies in firing lines and test a skybridger.
+- Veteran/knight should make appropriate group calls with multiple guards and visible opponents. No permanent buffs after combat.
+
+## Sparring
+- Draw an ordinary melee weapon, enter combat mode and stand next to the named guard. "Willy, spar with me". Perform normal melee swings; switch between parry/dodge, turn away, step out of reach, and step back in.
+- First to five clean touches, 60-second timeout, or fatigue cutoff. No HP/wound, poison, durability, XP, arrows, spell, owner-strike or alarm changes from the practice blows. Stamina should change. Guard uses a melee weapon even if a huntsman/battlemage.
+- Try "Willy, stop sparring" or "Willy, return to your post"; repeat immediately after a scheduled windup. A delayed practice swing must not land after cancellation. Normal duty then resumes.
+- Try a different player attacking either participant, go out of bounds, toggle combat mode off, ghost, stun, or end the round. Practice should stop and real defense should remain functional.
+- Ordinary melee only. Kicks, grabs, spells and projectiles are not part of the exercise. After a normal conclusion, a brief two-second grace prevents an extra melee click from becoming a real blow. Do not test damage with valuable equipment until ordinary sparring is confirmed.
+
+## Wages, morale, loyalty and desertion
+- File an employment agreement with a wage of 100m. Ask "Willy, wages". Offer him a stack of 40m using touch/offer intent out of combat. Confirm credit 40m; no coins remain. Pay another 60m via the Rentclerk's Retainer wages option. It should show 100m credit, not rent or Jawbank balance.
+- Try wrong coin type, a different owner's retainer, cancelled input, and payment after ending the agreement. No coins should disappear.
+- Newly hired retainers get the partial hire round free. Each subsequent completed deployed round advances the three-week clock. After three, 100m credit becomes zero. After another three with no payment, status shows 100m owed. Partial repayment leaves the balance due; clearing it restores morale/loyalty and clears missed wages.
+- On a disposable save, accelerate by setting the contract's wage_rounds to 2 in VV, then completing a real round and restarting. Repeat using a negative wage_balance and wage_missed=1 to test a second missed wage. Do not invoke close_rent_round on a normal live round. Check that shutdown alone does not advance wages and that two close calls cannot charge twice.
+- Withhold food/water or bed on a test lot, then provision it. Watch retainer_morale (0-100) in VV; it updates every two minutes while active. Retainer_loyalty changes slowly on completed rounds and during owner abuse. Low morale plus low loyalty should refuse optional patrol/escort/practice orders but not actual household defense.
+- For desertion testing, use VV on a contracted guard: retainer_wage_missed=2, retainer_wage_balance=-200, retainer_loyalty=25, retainer_desert_at=1 and next_retainer_morale=0. Natural test: two unpaid wage periods and low loyalty, or three severely unhappy completed rounds and very low loyalty. An unhappy guard warns and gets a 15-minute active-service grace. To test rescuing him, clear arrears before deadline and confirm the warning clears.
+- When the deadline passes, wait for the guard to be idle and safe on the estate. Verify he leaves, the contract is removed, capacity is freed and donated physical gear is dropped, then restart and ensure the guard does not respawn. Recover gear before resetting: normal housing restrictions still apply to ground items.
+- Check zero-wage agreements, old contracts without service fields, a retainer unable to deploy, owner on approved leave, and dismissal. Zero-wage contracts do not accrue arrears; unspawned retainers do not accrue wages; active retainers keep working and charging wages during leave.
+
+## Performance
+- At least four retainers on one property; repeat with several properties. Exercise patrols, alarms, combat, sleep, sparring and multiple round saves. Monitor NPC subsystem and world tick, runtimes, duplicate contracts, gear, and arrows.

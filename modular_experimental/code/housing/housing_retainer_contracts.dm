@@ -8,6 +8,8 @@
 	var/list/retainer_offers
 	var/list/live_retainers = list()
 	var/list/retainer_spawn_posts = list()
+	var/list/retainer_hired_this_round = list()
+	var/retainer_wages_closed = FALSE
 
 /obj/effect/landmark/retainer_post
 	name = "retainer post"
@@ -26,7 +28,12 @@
 		"watchman" = list("tier" = 1, "label" = "Tier I Watchman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_one),
 		"veteran" = list("tier" = 2, "label" = "Tier II Veteran", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/veteran),
 		"huntsman" = list("tier" = 2, "label" = "Tier II Huntsman", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_two/huntsman),
-		"knight" = list("tier" = 3, "label" = "Tier III Knight", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight)
+		"knight" = list("tier" = 3, "label" = "Tier III Knight", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/knight),
+		"battlemage" = list("tier" = 3, "label" = "Tier III Battlemage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage),
+		"castellan" = list("tier" = 4, "label" = "Tier IV Castellan", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/castellan),
+		"paladin" = list("tier" = 4, "label" = "Tier IV Paladin", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/paladin),
+		"arbalist" = list("tier" = 4, "label" = "Tier IV Arbalist", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/arbalist),
+		"archmage" = list("tier" = 4, "label" = "Tier IV Archmage", "mob_type" = /mob/living/carbon/human/species/human/northern/household_guard/tier_four/archmage)
 	)
 	return profiles
 
@@ -34,6 +41,20 @@
 	var/list/profiles = experimental_retainer_profiles()
 	var/list/profile = profiles[profile_id]
 	return profile ? profile["label"] : "Unknown retainer"
+
+/proc/experimental_retainer_marksman(profile_id)
+	return profile_id in list("huntsman", "arbalist")
+
+/proc/experimental_retainer_mage(profile_id)
+	return profile_id in list("battlemage", "archmage")
+
+/proc/experimental_retainer_twohanded(profile_id)
+	return profile_id in list("knight", "castellan", "battlemage", "archmage")
+
+/proc/experimental_retainer_ranged_type(path, profile_id)
+	if(profile_id == "arbalist")
+		return ispath(path, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest)
+	return profile_id == "huntsman" && ispath(path, /obj/item/gun/ballistic/revolver/grenadelauncher/bow)
 
 /proc/experimental_retainer_kit(profile_id = "watchman")
 	var/static/list/kit = list(
@@ -76,6 +97,44 @@
 			knight_kit["head"] = /obj/item/clothing/head/roguetown/helmet/heavy/knight
 			knight_kit["r_hand"] = /obj/item/rogueweapon/greatsword
 		return knight_kit
+	if(profile_id == "battlemage")
+		var/static/list/mage_kit
+		if(!mage_kit)
+			mage_kit = kit.Copy()
+			mage_kit -= "l_hand"
+			mage_kit["shirt"] = /obj/item/clothing/suit/roguetown/armor/gambeson
+			mage_kit["armor"] = /obj/item/clothing/suit/roguetown/shirt/robe/mage
+			mage_kit["head"] = /obj/item/clothing/head/roguetown/roguehood/mage
+			mage_kit["r_hand"] = /obj/item/rogueweapon/woodstaff/implement/greater
+		return mage_kit
+	if(profile_id == "castellan")
+		var/static/list/castellan_kit
+		if(!castellan_kit)
+			castellan_kit = experimental_retainer_kit("knight").Copy()
+			castellan_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
+			castellan_kit["head"] = /obj/item/clothing/head/roguetown/helmet/heavy/knight/greatplume
+			castellan_kit["r_hand"] = /obj/item/rogueweapon/greataxe/poleaxe
+		return castellan_kit
+	if(profile_id == "paladin")
+		var/static/list/paladin_kit
+		if(!paladin_kit)
+			paladin_kit = experimental_retainer_kit("knight").Copy()
+			paladin_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full
+			paladin_kit["r_hand"] = /obj/item/rogueweapon/mace/steel
+			paladin_kit["l_hand"] = /obj/item/rogueweapon/shield/iron
+			paladin_kit["cloak"] = /obj/item/clothing/cloak/templar/astratan
+		return paladin_kit
+	if(profile_id == "arbalist")
+		var/static/list/arbalist_kit
+		if(!arbalist_kit)
+			arbalist_kit = experimental_retainer_kit("huntsman").Copy()
+			arbalist_kit["shirt"] = /obj/item/clothing/suit/roguetown/armor/chainmail
+			arbalist_kit["head"] = /obj/item/clothing/head/roguetown/helmet/kettle/iron
+			arbalist_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest
+			arbalist_kit["beltl"] = /obj/item/quiver/bolt/heavy/household
+		return arbalist_kit
+	if(profile_id == "archmage")
+		return experimental_retainer_kit("battlemage")
 	return kit
 
 /proc/experimental_retainer_appearance_fields()
@@ -130,17 +189,31 @@
 /datum/controller/subsystem/housing/proc/get_retainer_offers()
 	if(isnull(retainer_offers))
 		retainer_offers = list()
-		var/list/names = list("Gonzalo Marr", "Willy Raub", "Aldwin Stag", "Oswin Holt", "Hermann Rook", "Garrick Moss", "Konrad Voss", "Rufus Ward", "Marius Galt", "Silas Dorn", "Baldric Wren", "Wilhelm Beck", "Elias Crow", "Anton Bauer", "Lothar Falk", "Edric Vahl", "Bruno Stein", "Tobias Fenn", "Roderick Sable", "Hugo Brand", "Alaric Wulf", "Jost Weller", "Roland Fen", "Bernard Ash")
+		var/list/names = list("Gonzalo Marr", "Willy Raub", "Aldwin Stag", "Oswin Holt", "Hermann Rook", "Garrick Moss", "Konrad Voss", "Rufus Ward", "Marius Galt", "Silas Dorn", "Baldric Wren", "Wilhelm Beck", "Elias Crow", "Anton Bauer", "Lothar Falk", "Edric Vahl", "Bruno Stein", "Tobias Fenn", "Roderick Sable", "Hugo Brand", "Alaric Wulf", "Jost Weller", "Roland Fen", "Bernard Ash", "Aurelio Venn", "Isidore Kest")
 		var/stamp = time2text(world.realtime, "YYYYMMDDhhmmss")
 		// Each higher tier has a chance to offer one candidate to the tier below.
 		var/exceptional = prob(25) ? rand(15, 22) : 0
-		var/exceptional_knight = prob(25) ? rand(23, 24) : 0
-		for(var/i in 1 to 24)
+		var/exceptional_master = prob(25) ? rand(23, 26) : 0
+		for(var/i in 1 to 26)
 			var/candidate = pick_n_take(names)
-			var/profile_id = i <= 14 ? "watchman" : (i <= 18 ? "veteran" : (i <= 22 ? "huntsman" : "knight"))
-			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : "K"))
+			var/profile_id = i <= 14 ? "watchman" : (i <= 18 ? "veteran" : (i <= 22 ? "huntsman" : (i <= 24 ? "knight" : "battlemage")))
+			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : (i <= 24 ? "K" : "M")))
 			var/offer_id = "[prefix][stamp]-[i] - [candidate] ([experimental_retainer_profile_label(profile_id)])"
-			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_knight))
+			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_master))
+		if(prob(25))
+			var/profile_id = pick("castellan", "paladin", "arbalist", "archmage")
+			var/candidate
+			switch(profile_id)
+				if("castellan")
+					candidate = pick("Reinhard Voss", "Gottfried Falk", "Roderick Wulf")
+				if("paladin")
+					candidate = pick("Anselm Ward", "Aurelio Brand", "Albrecht Stern")
+				if("arbalist")
+					candidate = pick("Velyra", "Zilvrae", "Nymira")
+				if("archmage")
+					candidate = pick("Osric Grey", "Balthasar Venn", "Eldric Ash")
+			var/offer_id = "E[stamp]-27 - [candidate] ([experimental_retainer_profile_label(profile_id)])"
+			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = TRUE)
 	return retainer_offers
 
 /datum/controller/subsystem/housing/proc/valid_retainer_amount(value)
@@ -160,6 +233,19 @@
 	for(var/point in list("provisions", "bed"))
 		if(!isnull(contract[point]) && !experimental_retainer_valid_coords(contract[point]))
 			return FALSE
+	if(!experimental_retainer_valid_service(contract))
+		return FALSE
+	var/list/patrol = contract["patrol"]
+	if(!isnull(patrol))
+		if(!islist(patrol) || length(patrol) > 8)
+			return FALSE
+		for(var/point as anything in patrol)
+			if(!experimental_retainer_valid_coords(point))
+				return FALSE
+	if(!isnull(contract["patrolling"]) && !(contract["patrolling"] in list(TRUE, FALSE)))
+		return FALSE
+	if(contract["patrolling"] && !length(patrol))
+		return FALSE
 	if(!(contract["watch"] in list(TRUE, FALSE)))
 		return FALSE
 	var/list/guests = contract["guests"]
@@ -179,15 +265,23 @@
 		if(!islist(equipment))
 			return FALSE
 		for(var/slot in equipment)
-			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && contract["profile"] != "huntsman") || (slot == "l_hand" && contract["profile"] == "knight"))
+			if((slot in kit) || !experimental_retainer_valid_equipment(slot, equipment[slot]) || (slot == "backr" && !experimental_retainer_marksman(contract["profile"])) || (slot == "l_hand" && (experimental_retainer_twohanded(contract["profile"]) || experimental_retainer_marksman(contract["profile"]))))
 				return FALSE
-	if(contract["profile"] == "huntsman")
+			if(slot == "backr")
+				var/list/ranged_data = equipment[slot]
+				if(!experimental_retainer_ranged_type(text2path(ranged_data["type"]), contract["profile"]))
+					return FALSE
+			if(experimental_retainer_mage(contract["profile"]) && slot == "r_hand")
+				var/list/staff_data = equipment[slot]
+				if(!ispath(text2path(staff_data["type"]), /obj/item/rogueweapon/woodstaff/implement))
+					return FALSE
+	if(experimental_retainer_marksman(contract["profile"]))
 		var/quiver_type = contract["quiver_type"]
 		// Older contracts have no quiver type: retain their arrow count in the new household quiver.
-		if(!isnull(quiver_type) && (!istext(quiver_type) || !experimental_retainer_quiver_type(text2path(quiver_type)) || !("beltl" in kit)))
+		if(!isnull(quiver_type) && (!istext(quiver_type) || !experimental_retainer_quiver_type(text2path(quiver_type), contract["profile"]) || !("beltl" in kit)))
 			return FALSE
-		var/capacity = quiver_type == "/obj/item/quiver" ? 20 : 40
-		if(!experimental_retainer_valid_arrows(contract["arrows"], capacity) || (!("beltl" in kit) && length(contract["arrows"])))
+		var/capacity = experimental_retainer_ammo_capacity(text2path(quiver_type), contract["profile"])
+		if(!experimental_retainer_valid_arrows(contract["arrows"], capacity, contract["profile"]) || (!("beltl" in kit) && length(contract["arrows"])))
 			return FALSE
 	else if(!isnull(contract["arrows"]) || !isnull(contract["quiver_type"]))
 		return FALSE
@@ -306,18 +400,27 @@
 		"provisions" = null,
 		"bed" = null,
 		"watch" = TRUE,
+		"patrol" = list(),
+		"patrolling" = FALSE,
 		"guests" = list(),
 		"kit" = kit,
 		"equipment" = list(),
-		"appearance" = null
+		"appearance" = null,
+		"wage_balance" = 0,
+		"wage_rounds" = 0,
+		"wage_missed" = 0,
+		"loyalty" = 65,
+		"morale" = 70,
+		"discontent_rounds" = 0
 	)
-	if(offer["profile"] == "huntsman")
-		contract["arrows"] = experimental_retainer_starting_arrows()
-		contract["quiver_type"] = "/obj/item/quiver/household"
+	if(experimental_retainer_marksman(offer["profile"]))
+		contract["arrows"] = experimental_retainer_starting_arrows(offer["profile"])
+		contract["quiver_type"] = offer["profile"] == "arbalist" ? "/obj/item/quiver/bolt/heavy/household" : "/obj/item/quiver/household"
 	property.retainer_contracts[document_id] = contract
 	if(!write_property_record(property))
 		property.retainer_contracts -= document_id
 		return FALSE
+	retainer_hired_this_round[document_id] = TRUE
 	retainer_offers -= values["offer"]
 	if(!spawn_retainer_contract(property, document_id))
 		to_chat(user, span_warning("The contract is saved, but the retainer could not deploy. Deployment will be attempted when housing is loaded next round."))
@@ -344,6 +447,7 @@
 	G.retainer_property_id = property.property_id
 	G.retainer_holder = property.holder_id
 	G.retainer_name = contract["name"]
+	G.retainer_load_service(contract)
 	var/turf/post = experimental_retainer_turf(contract["post"])
 	if(!is_retainer_turf(property.property_id, post) || !retainer_floor(post))
 		post = T
@@ -354,13 +458,20 @@
 	G.retainer_provision_coords = islist(provisions) ? provisions.Copy() : null
 	G.retainer_bed_coords = islist(bed) ? bed.Copy() : null
 	G.retainer_watch_entry = contract["watch"]
+	var/list/patrol = contract["patrol"]
+	if(islist(patrol))
+		for(var/list/coords as anything in patrol)
+			var/turf/waypoint = experimental_retainer_turf(coords)
+			if(is_retainer_turf(property.property_id, waypoint) && waypoint.z == post.z && retainer_floor(waypoint))
+				G.retainer_patrol_route += list(coords.Copy())
+	G.retainer_patrolling = contract["patrolling"] && length(G.retainer_patrol_route)
 	var/list/guests = contract["guests"]
 	G.retainer_guests = guests.Copy()
 	var/list/kit = contract["kit"]
 	G.retainer_kit = kit.Copy()
 	var/list/equipment = contract["equipment"]
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
-	if(contract["profile"] == "huntsman")
+	if(experimental_retainer_marksman(contract["profile"]))
 		G.retainer_saved_arrows = contract["arrows"]
 		if(istext(contract["quiver_type"]))
 			G.retainer_saved_quiver_type = text2path(contract["quiver_type"])
@@ -406,7 +517,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "appearance", "arrows", "quiver_type", "patrol", "patrolling")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -470,6 +581,158 @@
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
 		contract["appearance"] = G.retainer_current_appearance()
-		if(G.retainer_profile == "huntsman")
+		contract["morale"] = G.retainer_morale
+		contract["loyalty"] = G.retainer_loyalty
+		if(experimental_retainer_marksman(G.retainer_profile))
 			contract["arrows"] = G.retainer_current_arrows()
 			contract["quiver_type"] = G.retainer_current_quiver_type()
+
+// The signed wage is due every three completed weeks of actual deployment.
+// Wages belong to the retainer, not the Crown. A payment is consumed only
+// after its credit has been recorded in the same property file as the contract.
+/proc/experimental_retainer_service_value(list/contract, field, fallback = 0)
+	return isnum(contract[field]) ? contract[field] : fallback
+
+/proc/experimental_retainer_valid_service(list/contract)
+	for(var/field in list("wage_rounds", "wage_missed", "loyalty", "morale", "discontent_rounds", "wage_balance"))
+		var/value = contract[field]
+		if(isnull(value))
+			continue // Older contracts start with a clean wage account.
+		if(!isnum(value) || value != round(value))
+			return FALSE
+		switch(field)
+			if("wage_rounds")
+				if(value < 0 || value > 2)
+					return FALSE
+			if("wage_missed", "discontent_rounds", "loyalty", "morale")
+				if(value < 0 || value > 100)
+					return FALSE
+			if("wage_balance")
+				if(abs(value) > EXP_HOUSING_MORTGAGE_MAX_AMOUNT * 4)
+					return FALSE
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/retainer_agreed_wage(contract_id)
+	var/list/agreement = get_housing_document(contract_id)
+	var/list/terms = islist(agreement) ? agreement["fields"] : null
+	if(!islist(terms) || !valid_retainer_amount(terms["wage"]))
+		return null
+	return text2num(terms["wage"])
+
+/datum/controller/subsystem/housing/proc/retainer_wage_status(contract_id, list/contract)
+	var/wage = retainer_agreed_wage(contract_id)
+	if(isnull(wage) || !islist(contract))
+		return null
+	var/balance = experimental_retainer_service_value(contract, "wage_balance")
+	var/rounds = experimental_retainer_service_value(contract, "wage_rounds")
+	return list("wage" = wage, "due" = max(0, -balance), "credit" = max(0, balance), "next_in" = 3 - rounds)
+
+/datum/controller/subsystem/housing/proc/retainer_wage_summary(contract_id, list/contract)
+	var/list/status = retainer_wage_status(contract_id, contract)
+	if(!status)
+		return "Wage agreement unavailable."
+	return "[status["wage"]]m / three weeks; owed [status["due"]]m; prepaid [status["credit"]]m; next wage in [status["next_in"]] weeks."
+
+/datum/controller/subsystem/housing/proc/retainer_payment_options(mob/living/user)
+	var/list/options = list()
+	if(!user?.client)
+		return options
+	for(var/property_id in get_properties_for_holder(user.ckey))
+		var/datum/experimental_property_record/property = get_property_record(property_id)
+		if(!property || blocked_property_saves[property_id])
+			continue
+		for(var/contract_id in property.retainer_contracts)
+			var/list/contract = property.retainer_contracts[contract_id]
+			if(retainer_agreed_wage(contract_id) > 0)
+				options["[property_id] - [contract["name"]] ([contract_id])"] = list("property" = property_id, "contract" = contract_id)
+	return options
+
+/datum/controller/subsystem/housing/proc/pay_retainer_wages(property_id, contract_id, obj/item/roguecoin/coin, mob/living/user)
+	if(!ishuman(user) || !user.client || QDELETED(coin) || coin.loc != user || !user.is_holding(coin) || !istype(coin) || istype(coin, /obj/item/roguecoin/gilbranze) || istype(coin, /obj/item/roguecoin/inqcoin) || retainer_wages_closed || SSticker.current_state != GAME_STATE_PLAYING)
+		return FALSE
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	var/list/old = property ? property.retainer_contracts[contract_id] : null
+	if(property?.holder_id != user.ckey || blocked_property_saves[property_id] || !valid_retainer_contract(property, contract_id, old))
+		return FALSE
+	var/wage = retainer_agreed_wage(contract_id)
+	var/amount = coin.get_real_price()
+	var/balance = experimental_retainer_service_value(old, "wage_balance")
+	if(!wage || !isnum(amount) || amount <= 0 || amount != round(amount) || balance + amount > EXP_HOUSING_MORTGAGE_MAX_AMOUNT)
+		to_chat(user, span_warning("That payment cannot be applied to this agreement."))
+		return FALSE
+	var/list/updated = old.Copy()
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
+	var/live = G && !QDELETED(G) && G.retainer_ready && G.stat != DEAD
+	updated["wage_balance"] = balance + amount
+	updated["loyalty"] = live ? G.retainer_loyalty : experimental_retainer_service_value(old, "loyalty", 65)
+	updated["morale"] = live ? G.retainer_morale : experimental_retainer_service_value(old, "morale", 70)
+	if(balance < 0 && balance + amount >= 0)
+		updated["wage_missed"] = 0
+		updated["loyalty"] = min(100, updated["loyalty"] + 12)
+		updated["morale"] = min(100, updated["morale"] + 15)
+	if(!valid_retainer_contract(property, contract_id, updated))
+		return FALSE
+	property.retainer_contracts[contract_id] = updated
+	if(!write_property_record(property))
+		property.retainer_contracts[contract_id] = old
+		to_chat(user, span_warning("The payment could not be recorded. My coins have not been taken."))
+		return FALSE
+	qdel(coin)
+	if(live)
+		G.retainer_refresh_service(updated)
+	to_chat(user, span_notice("Paid [amount]m to [updated["name"]]. [retainer_wage_summary(contract_id, updated)]"))
+	log_game("EXPERIMENTAL HOUSING: [key_name(user)] paid [amount]m in wages for [contract_id] at '[property_id]'.")
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/close_retainer_wages()
+	if(retainer_wages_closed)
+		return
+	retainer_wages_closed = TRUE
+	for(var/contract_id in live_retainers.Copy())
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
+		if(!G || QDELETED(G) || G.stat == DEAD || !G.retainer_ready || !G.retainer_outfit_ready || blocked_property_saves[G.retainer_property_id])
+			continue
+		var/datum/experimental_property_record/property = get_property_record(G.retainer_property_id)
+		var/list/old = property ? property.retainer_contracts[contract_id] : null
+		if(!valid_retainer_contract(property, contract_id, old))
+			continue
+		var/wage = retainer_agreed_wage(contract_id)
+		if(isnull(wage))
+			continue
+		var/list/updated = old.Copy()
+		updated["morale"] = G.retainer_morale
+		updated["loyalty"] = G.retainer_loyalty
+		if(!retainer_hired_this_round[contract_id])
+			var/rounds = experimental_retainer_service_value(old, "wage_rounds") + 1
+			var/missed = experimental_retainer_service_value(old, "wage_missed")
+			var/balance = experimental_retainer_service_value(old, "wage_balance")
+			if(rounds >= 3)
+				rounds = 0
+				balance = max(-EXP_HOUSING_MORTGAGE_MAX_AMOUNT * 4, balance - wage)
+				if(balance < 0)
+					missed = min(100, missed + 1)
+					updated["loyalty"] = max(0, updated["loyalty"] - 20)
+					updated["morale"] = max(0, updated["morale"] - 15)
+				else
+					missed = 0
+					updated["loyalty"] = min(100, updated["loyalty"] + 5)
+					updated["morale"] = min(100, updated["morale"] + 6)
+			updated["wage_rounds"] = rounds
+			updated["wage_balance"] = balance
+			updated["wage_missed"] = missed
+			var/bad_rounds = experimental_retainer_service_value(old, "discontent_rounds")
+			if(updated["morale"] <= 25)
+				bad_rounds = min(100, bad_rounds + 1)
+				updated["loyalty"] = max(0, updated["loyalty"] - 12)
+			else if(updated["morale"] >= 65 && balance >= 0)
+				bad_rounds = max(0, bad_rounds - 1)
+				updated["loyalty"] = min(100, updated["loyalty"] + 3)
+			updated["discontent_rounds"] = bad_rounds
+		if(!valid_retainer_contract(property, contract_id, updated))
+			continue
+		property.retainer_contracts[contract_id] = updated
+		if(!write_property_record(property))
+			property.retainer_contracts[contract_id] = old
+			log_world("EXPERIMENTAL HOUSING: Could not close wage period for '[contract_id]'.")
+			continue
+		G.retainer_refresh_service(updated)
