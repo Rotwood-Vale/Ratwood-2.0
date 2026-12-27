@@ -1,0 +1,382 @@
+// Basement fixtures are mapped, not serialized with the player's buildings.
+// All consumable benefits belong to the holding, never to the fixture or owner.
+
+/datum/controller/subsystem/housing
+	var/list/basement_states = list()
+
+/datum/controller/subsystem/housing/proc/basement_state(property_id)
+	var/datum/estate_basement_state/state = basement_states[property_id]
+	if(!state)
+		state = new
+		basement_states[property_id] = state
+	return state
+
+/datum/estate_basement_state
+	var/chaos_fed = FALSE
+	var/chaos_potential = FALSE
+	var/archives_used = FALSE
+	var/vein_hits = 0
+	var/vein_next = 0
+	var/medium_next = 0
+
+/obj/proc/estate_basement_fixture()
+	return istype(src, /obj/structure/estate_basement) || istype(src, /obj/structure/hotspring/estate_basement)
+
+/obj/proc/estate_basement_property(mob/living/user)
+	if(!SShousing || !ishuman(user) || !user.client || user.stat != CONSCIOUS || !user.canUseTopic(src, BE_CLOSE) || SSticker.current_state != GAME_STATE_PLAYING || SShousing.retainer_wages_closed)
+		return null
+	var/property_id = SShousing.get_property_id_at_turf(get_turf(src))
+	var/datum/experimental_property_record/record = SShousing.property_records[property_id]
+	if(!record?.holder_id || SShousing.blocked_property_saves[property_id])
+		return null
+	return property_id
+
+/obj/structure/fluff/traveltile/estate_basement
+	name = "cellar ladder"
+	desc = "A ladder leading into the holding's cellar."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "ladder11"
+	watchable = FALSE
+	craftblock = FALSE
+	travel_message = "I begin to climb the cellar ladder..."
+	var/quirk_id = "normal"
+
+/obj/structure/fluff/traveltile/estate_basement/examine(mob/user)
+	. = ..()
+	switch(quirk_id)
+		if("hotspring")
+			. += span_info("Steam rises from the hole. It feels soothing against my skin.")
+		if("chaos")
+			. += span_info("I hear whispers of chaos, and feel an unpredictable presence.")
+		if("frost")
+			. += span_info("A deathly cold rises from below.")
+		if("barkus")
+			. += span_info("I can hear soft barks and woofs...")
+		if("flesh")
+			. += span_info("Living flesh and vile Baothan corruption have overrun the cellar.")
+		if("vein")
+			. += span_info("I sense a force that would make a dwarf cry out, 'Weur Rich!'")
+		if("archives")
+			. += span_info("I sense a powerful arcyne force within...")
+		if("medium")
+			. += span_info("I hear the whispers of the dead.")
+		else
+			. += span_info("Nothing unusual seems to lie below.")
+
+/obj/structure/fluff/traveltile/estate_basement/hotspring
+	quirk_id = "hotspring"
+/obj/structure/fluff/traveltile/estate_basement/chaos
+	quirk_id = "chaos"
+/obj/structure/fluff/traveltile/estate_basement/frost
+	quirk_id = "frost"
+/obj/structure/fluff/traveltile/estate_basement/barkus
+	quirk_id = "barkus"
+/obj/structure/fluff/traveltile/estate_basement/flesh
+	quirk_id = "flesh"
+/obj/structure/fluff/traveltile/estate_basement/vein
+	quirk_id = "vein"
+/obj/structure/fluff/traveltile/estate_basement/archives
+	quirk_id = "archives"
+/obj/structure/fluff/traveltile/estate_basement/medium
+	quirk_id = "medium"
+
+/obj/structure/hotspring/estate_basement
+	name = "healing hot spring"
+	desc = "The warm water eases aches and closes minor injuries."
+	nomouseover = FALSE
+
+/obj/structure/hotspring/estate_basement/attack_right(mob/user)
+	var/mob/living/carbon/human/H = user
+	if(!ishuman(H) || !estate_basement_property(H) || get_turf(H) != get_turf(src) || H.get_active_held_item())
+		return ..()
+	to_chat(H, span_notice("I settle into the soothing water."))
+	if(!do_after(H, 5 SECONDS, target = src) || !estate_basement_property(H) || get_turf(H) != get_turf(src))
+		return
+	H.adjustBruteLoss(-8, FALSE)
+	H.adjustFireLoss(-8, FALSE)
+	H.updatehealth()
+	H.update_damage_overlays()
+	H.relaxing_bath(2)
+
+/obj/structure/estate_basement
+	abstract_type = /obj/structure/estate_basement
+	anchored = TRUE
+	density = TRUE
+	max_integrity = 0
+	icon = 'icons/roguetown/misc/structure.dmi'
+
+/obj/structure/estate_basement/proc/holding_state(mob/living/user)
+	var/property_id = estate_basement_property(user)
+	if(!property_id)
+		to_chat(user, span_warning("The holding must be occupied before this can be used."))
+		return null
+	return SShousing.basement_state(property_id)
+
+/obj/structure/estate_basement/proc/valid_offering(obj/item/I, mob/living/user)
+	return !QDELETED(I) && user.is_holding(I) && !(I.flags_1 & HOLOGRAM_1) && I.can_craft_with() && !length(I.contents)
+
+/obj/structure/estate_basement/chaos
+	name = "Well of Chaos"
+	desc = "An offering of powerful arcyne substance may awaken it. The well reshapes weapons and armour without regard for their worth."
+	icon_state = "well"
+
+/obj/structure/estate_basement/chaos/attack_hand(mob/living/user)
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state)
+		return
+	if(state.chaos_potential)
+		to_chat(user, span_notice("The well swirls with a single chaos potential."))
+	else if(state.chaos_fed)
+		to_chat(user, span_notice("The well is silent for this week."))
+	else
+		to_chat(user, span_notice("The well hungers for a powerful arcyne offering."))
+
+/obj/structure/estate_basement/chaos/attackby(obj/item/I, mob/living/user, params)
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state || !valid_offering(I, user))
+		return
+	if(istype(I, /obj/item/magic))
+		if(state.chaos_fed || experimental_nexus_fuel_value(I) < 150)
+			to_chat(user, span_warning("The well refuses the offering."))
+			return
+		state.chaos_fed = TRUE
+		state.chaos_potential = TRUE
+		qdel(I)
+		to_chat(user, span_notice("The offering dissolves. A chaos potential awakens."))
+		return
+	if(!state.chaos_potential)
+		to_chat(user, span_warning("The well needs a chaos potential."))
+		return
+	var/list/pool = experimental_chaos_pool(I)
+	if(!length(pool))
+		to_chat(user, span_warning("The well cannot reshape this kind of equipment."))
+		return
+	var/outcome = pick(pool)
+	var/exceptional_chance = 1
+	// An explicit list of known holy and heretical equipment, rather than a name check.
+	if(istype(I, /obj/item/rogueweapon/sword/psy) || istype(I, /obj/item/rogueweapon/sword/long/church) || istype(I, /obj/item/rogueweapon/sword/long/holysee_lesser) || istype(I, /obj/item/rogueweapon/sword/long/zizo) || istype(I, /obj/item/rogueweapon/sword/long/matthios) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/graggar) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/zizo) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/matthios))
+		exceptional_chance = 4
+	if(prob(exceptional_chance))
+		outcome = pick(/obj/item/rogueweapon/sword/long/judgement, /obj/item/clothing/suit/roguetown/armor/plate/cuirass/fluted/gold/heroic, /obj/item/rogueweapon/sword/long/heirloom)
+	state.chaos_potential = FALSE
+	qdel(I)
+	var/obj/item/reward = new outcome(get_turf(src))
+	reward.experimental_property_persistence_override = FALSE
+	to_chat(user, span_notice("The well spits out [reward]."))
+
+// Curated pools: never roll debug, antagonist-exclusive, or uninitialized base types.
+/proc/experimental_chaos_pool(obj/item/I)
+	var/list/pool
+	if(istype(I, /obj/item/clothing/suit/roguetown/armor))
+		pool = list(/obj/item/clothing/suit/roguetown/armor/leather, /obj/item/clothing/suit/roguetown/armor/leather/studded, /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat, /obj/item/clothing/suit/roguetown/armor/plate/iron, /obj/item/clothing/suit/roguetown/armor/plate/full/iron, /obj/item/clothing/suit/roguetown/armor/plate/full/fluted, /obj/item/clothing/suit/roguetown/armor/plate/blacksteel_full_plate)
+	else if(istype(I, /obj/item/clothing/head/roguetown/helmet))
+		pool = list(/obj/item/clothing/head/roguetown/helmet/leather, /obj/item/clothing/head/roguetown/helmet/heavy/barbute, /obj/item/clothing/head/roguetown/helmet/heavy/guard, /obj/item/clothing/head/roguetown/helmet/heavy/knight)
+	else if(istype(I, /obj/item/rogueweapon/sword/long))
+		pool = list(/obj/item/rogueweapon/sword/long, /obj/item/rogueweapon/sword/long/broadsword, /obj/item/rogueweapon/sword/long/broadsword/steel, /obj/item/rogueweapon/sword/long/blacksteel)
+	else if(istype(I, /obj/item/rogueweapon/sword))
+		pool = list(/obj/item/rogueweapon/sword/iron, /obj/item/rogueweapon/sword/bronze, /obj/item/rogueweapon/sword, /obj/item/rogueweapon/sword/decorated)
+	if(pool)
+		pool -= I.type
+	return pool
+
+/obj/structure/estate_basement/vein
+	name = "arcyne vein"
+	desc = "Strange veins of metal form within the stone. Ten strokes of a pickaxe should break loose a fresh deposit."
+	icon = 'icons/roguetown/items/ore.dmi'
+	icon_state = "oregold1"
+
+/obj/structure/estate_basement/vein/attackby(obj/item/I, mob/living/user, params)
+	if(!istype(I, /obj/item/rogueweapon/pick))
+		to_chat(user, span_warning("I need a pickaxe."))
+		return
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state || !valid_offering(I, user))
+		return
+	if(world.time < state.vein_next)
+		to_chat(user, span_warning("The vein is depleted and needs time to replenish."))
+		return
+	if(!do_after(user, 2 SECONDS, target = src))
+		return
+	if(holding_state(user) != state || !valid_offering(I, user) || world.time < state.vein_next)
+		return
+	state.vein_hits++
+	if(state.vein_hits < 10)
+		to_chat(user, span_notice("The vein cracks. ([state.vein_hits]/10)"))
+		return
+	state.vein_hits = 0
+	state.vein_next = world.time + 1 HOURS
+	var/mob/living/carbon/human/H = user
+	var/luck = clamp(H.STALUC, 0, 20)
+	var/list/ores = list(
+		/obj/item/rogueore/coal = 10,
+		/obj/item/rogueore/copper = 14,
+		/obj/item/rogueore/silver = 4 + luck,
+		/obj/item/rogueore/gold = 2 + luck,
+		/obj/item/roguegem/onyxa = 1 + round(luck / 3),
+		/obj/item/roguegem/amber = 1 + round(luck / 3),
+		/obj/item/roguegem/ruby = 1 + round(luck / 6),
+		/obj/item/roguegem/diamond = 1 + round(luck / 8))
+	if(luck < 20)
+		ores[/obj/item/rogueore/iron] = 30 - luck
+		ores[/obj/item/rogueore/tin] = 20 - luck
+		ores[/obj/item/rogueore/cinnabar] = 20 - luck
+	for(var/i in 1 to 10)
+		var/ore_type = pickweight(ores)
+		var/obj/item/reward = new ore_type(get_turf(src))
+		reward.experimental_property_persistence_override = FALSE
+	to_chat(user, span_notice("Ten pieces of ore and stone tumble from the vein."))
+
+/obj/structure/estate_basement/archives
+	name = "Forgotten Archives"
+	desc = "Ancient scripts crawl across the stone. Once a week, a scroll takes form."
+	icon = 'icons/roguetown/misc/bookshelf.dmi'
+	icon_state = "bookcase"
+
+/obj/structure/estate_basement/archives/attack_hand(mob/living/user)
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state)
+		return
+	if(state.archives_used)
+		to_chat(user, span_warning("The archives have yielded their secrets this week."))
+		return
+	var/static/list/scrolls = list(
+		/obj/item/enchantmentscroll/basic/woodcut, /obj/item/enchantmentscroll/basic/mining,
+		/obj/item/enchantmentscroll/basic/xylix, /obj/item/enchantmentscroll/basic/light,
+		/obj/item/enchantmentscroll/basic/holding, /obj/item/enchantmentscroll/basic/revealing,
+		/obj/item/enchantmentscroll/superior/nightvision, /obj/item/enchantmentscroll/superior/unbreaking,
+		/obj/item/enchantmentscroll/superior/featherstep, /obj/item/enchantmentscroll/superior/fireresist,
+		/obj/item/enchantmentscroll/superior/climbing, /obj/item/enchantmentscroll/superior/thievery,
+		/obj/item/enchantmentscroll/superior/trekk, /obj/item/enchantmentscroll/superior/smithing,
+		/obj/item/enchantmentscroll/greater/lifesteal, /obj/item/enchantmentscroll/greater/lightning,
+		/obj/item/enchantmentscroll/greater/voidtouched, /obj/item/enchantmentscroll/greater/frostveil,
+		/obj/item/enchantmentscroll/greater/phoenixguard, /obj/item/enchantmentscroll/greater/woundclosing,
+		/obj/item/enchantmentscroll/greater/returningweapon, /obj/item/enchantmentscroll/greater/sharpshooter,
+		/obj/item/enchantmentscroll/mythic/infernalflame, /obj/item/enchantmentscroll/mythic/freeze,
+		/obj/item/enchantmentscroll/mythic/rewind, /obj/item/enchantmentscroll/mythic/briars,
+		/obj/item/enchantmentscroll/mythic/chaos_storm)
+	state.archives_used = TRUE
+	var/scroll_type = pick(scrolls)
+	var/obj/item/reward = new scroll_type(get_turf(src))
+	reward.experimental_property_persistence_override = FALSE
+	to_chat(user, span_notice("A scroll emerges from between the ancient pages."))
+
+/obj/structure/estate_basement/medium
+	name = "Necra's Medium"
+	desc = "A clouded orb. The dead may answer a question once an hour."
+	icon = 'icons/roguetown/topadd/death/vamp-lord.dmi'
+	icon_state = "scrying"
+
+/obj/structure/estate_basement/medium/attack_hand(mob/living/user)
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state || world.time < state.medium_next)
+		to_chat(user, span_warning("The dead are silent."))
+		return
+	var/question = input(user, "Ask a question which may be answered yes or no.", "Necra's Medium") as null|text
+	if(!question || QDELETED(src) || QDELETED(user) || holding_state(user) != state || world.time < state.medium_next)
+		return
+	question = trim(copytext(question, 1, 201))
+	if(!length(question))
+		return
+	var/list/voters = list()
+	for(var/mob/dead/observer/O in GLOB.player_list)
+		if(O.client && O.ckey)
+			voters[O.ckey] = O
+	if(!length(voters))
+		to_chat(user, span_notice("No spirits answer the summons."))
+		return
+	state.medium_next = world.time + 1 HOURS
+	var/datum/estate_medium_poll/poll = new
+	for(var/key in voters)
+		var/mob/dead/observer/O = voters[key]
+		INVOKE_ASYNC(poll, TYPE_PROC_REF(/datum/estate_medium_poll, ask), O, key, question)
+	to_chat(user, span_notice("The medium calls to the dead."))
+	sleep(31 SECONDS)
+	if(!QDELETED(user))
+		var/answer = "The dead cannot agree."
+		if(poll.yes > poll.no)
+			answer = "The dead answer: YES."
+		else if(poll.no > poll.yes)
+			answer = "The dead answer: NO."
+		else if(!poll.yes && !poll.no)
+			answer = "No spirit answers."
+		to_chat(user, span_notice(answer))
+	qdel(poll)
+
+/datum/estate_medium_poll
+	var/list/voted = list()
+	var/yes = 0
+	var/no = 0
+
+/datum/estate_medium_poll/proc/ask(mob/dead/observer/O, voter_key, question)
+	if(!O?.client || O.ckey != voter_key)
+		return
+	var/vote = tgui_alert(O, question, "Necra's Medium", list("Yes", "No", "Abstain"), 30 SECONDS)
+	if(QDELETED(src) || !O?.client || O.ckey != voter_key || voted[voter_key])
+		return
+	voted[voter_key] = TRUE
+	if(vote == "Yes")
+		yes++
+	else if(vote == "No")
+		no++
+
+/obj/structure/estate_basement/frost
+	name = "Remnants of Frost"
+	desc = "A frozen display of the Challenger's equipment. The relics may be taken only once."
+	icon = 'icons/obj/mannequin.dmi'
+	icon_state = "man"
+	// Text paths permit the fixture to be mapped before the Frost Challenger content is merged.
+	var/list/relic_gear = list(
+		"/obj/item/clothing/head/roguetown/helmet/heavy/everfrost",
+		"/obj/item/clothing/suit/roguetown/armor/plate/full/everfrost",
+		"/obj/item/clothing/under/roguetown/platelegs/everfrost",
+		"/obj/item/clothing/gloves/roguetown/plate/everfrost",
+		"/obj/item/clothing/shoes/roguetown/boots/armor/everfrost",
+		"/obj/item/clothing/neck/roguetown/bevor/everfrost",
+		"/obj/item/clothing/wrists/roguetown/bracers/everfrost")
+	var/list/relic_weapons = list("/obj/item/rogueweapon/sword/long/everfrost")
+
+/obj/structure/estate_basement/frost/attack_hand(mob/living/user)
+	var/property_id = estate_basement_property(user)
+	if(!property_id)
+		return
+	var/path = experimental_housing_scoped_path("modular_experimental/data/housing/documents", "frost-[md5(property_id)].json")
+	if(fexists(path))
+		to_chat(user, span_notice("The relics have already been claimed."))
+		return
+	var/list/rewards = list()
+	var/list/weapons = list()
+	for(var/entry in relic_gear)
+		var/item_type = ispath(entry) ? entry : text2path(entry)
+		if(!ispath(item_type, /obj/item/clothing))
+			to_chat(user, span_warning("The frozen equipment is not yet available."))
+			return
+		rewards += item_type
+	for(var/entry in relic_weapons)
+		var/item_type = ispath(entry) ? entry : text2path(entry)
+		if(ispath(item_type, /obj/item/rogueweapon))
+			weapons += item_type
+	if(!length(rewards) || !length(weapons))
+		to_chat(user, span_warning("The frozen equipment is not yet available."))
+		return
+	if(!SShousing.write_construction_marker(path, list("property_id" = property_id, "claimed" = TRUE)))
+		to_chat(user, span_warning("The ice refuses to yield."))
+		return
+	rewards += pick(weapons)
+	for(var/item_type in rewards)
+		var/obj/item/reward = new item_type(get_turf(src))
+		reward.experimental_property_persistence_override = FALSE
+	to_chat(user, span_notice("The ice cracks, and the relics are released."))
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus
+	name = "Barkus"
+	real_name = "Barkus"
+	desc = "An exceptionally round, exceptionally useless little dog."
+	unique_pet = TRUE
+	speak_chance = 1
+	turns_per_move = 15
+	can_be_held = TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/attackby(obj/item/O, mob/user, params)
+	. = ..()
+	if(!QDELETED(src) && stat == CONSCIOUS && user && isturf(loc) && !istype(O, /obj/item/clothing/neck/petcollar))
+		step_away(src, user)
