@@ -12,7 +12,7 @@
 		TEST_ASSERT(entry.savefile_identifier == PREFERENCE_PLAYER || entry.savefile_identifier == PREFERENCE_CHARACTER, "[preference_type] has an unknown savefile_identifier.")
 		var/default_value = entry.create_default_value(prefs)
 		TEST_ASSERT(entry.is_valid(default_value), "[preference_type] has an invalid default ([json_encode(default_value)]).")
-		TEST_ASSERT_EQUAL(entry.deserialize(entry.serialize(default_value)), default_value, "[preference_type] does not load its saved default back unchanged.")
+		TEST_ASSERT_EQUAL(json_encode(entry.deserialize(entry.serialize(default_value))), json_encode(default_value), "[preference_type] does not load its saved default back unchanged.")
 
 /// Loading keeps valid stored values, replaces invalid ones with the default, and write_preference() rejects invalid input
 /datum/unit_test/preference_entries_load
@@ -57,6 +57,31 @@
 	TEST_ASSERT_EQUAL(reloaded.read_preference(/datum/preference/numeric/volume/music), 37, "A flushed value must load back from the file.")
 	fdel(json_path)
 	fdel("[json_path].bak")
+
+/// Changing the keys of a keybinding leaves the others alone, junk in the save is dropped, and players cannot see admin keybindings
+/datum/unit_test/preference_keybinds
+
+/datum/unit_test/preference_keybinds/Run()
+	var/keybinds = /datum/preference/keybinds
+	var/datum/preferences/prefs = new
+	prefs.load_preference_entries(list("key_bindings" = list("W" = list("North"), "North" = list("North"), "G" = list("defendtoggle", "guard"), "Q" = list("not_a_keybind"), "E" = "swap_right")), PREFERENCE_PLAYER)
+	TEST_ASSERT_EQUAL(json_encode(prefs.read_preference(keybinds)), json_encode(list("W" = list("North"), "North" = list("North"), "G" = list("defendtoggle", "guard"))), "Loading must drop unknown keybindings and malformed keys only.")
+	TEST_ASSERT(prefs.set_keybind_keys("guard", list("P", "G")), "Valid keys must be accepted.")
+	var/list/keys = prefs.get_keys_by_keybind()
+	TEST_ASSERT_EQUAL(json_encode(sortList(keys["guard"])), json_encode(list("G", "P")), "A keybinding must get the keys it was given.")
+	TEST_ASSERT_EQUAL(json_encode(keys["defendtoggle"]), json_encode(list("G")), "A shared key must stay with the other keybinding.")
+	TEST_ASSERT(prefs.set_keybind_keys("guard", list()), "A keybinding must accept having no keys.")
+	TEST_ASSERT_NULL(prefs.get_keys_by_keybind()["guard"], "A keybinding without keys must be unbound.")
+	TEST_ASSERT(!prefs.set_keybind_keys("guard", list("1", "2", "3", "4")), "Too many keys must be refused.")
+	TEST_ASSERT(!prefs.set_keybind_keys("guard", list("")), "An empty key must be refused.")
+	TEST_ASSERT(!prefs.set_keybind_keys("not_a_keybind", list("P")), "Unknown keybindings must be refused.")
+	TEST_ASSERT(prefs.reset_keybind_keys("guard"), "A keybinding must reset.")
+	TEST_ASSERT_EQUAL(json_encode(prefs.get_keys_by_keybind()["guard"]), json_encode(list("G")), "Resetting must restore the default key.")
+	prefs.reset_all_keybinds()
+	TEST_ASSERT_EQUAL(length(prefs.read_preference(keybinds)), length(GLOB.hotkey_keybinding_list_by_key), "Resetting everything must restore every default key.")
+	var/datum/preferences_tab/keybinds/tab = new
+	for(var/list/category as anything in tab.tab_static_data(prefs)["categories"])
+		TEST_ASSERT_NOTEQUAL(category["name"], CATEGORY_ADMIN, "Players must not be sent admin keybindings.")
 
 /// Every setting shown in a preferences window has a label and a kind the windows can draw, and tgui input only reaches shown settings
 /datum/unit_test/preference_ui

@@ -29,11 +29,15 @@
 	var/required_rights = NONE
 
 /datum/preference/toggle/admin/is_accessible(datum/preferences/prefs)
-	var/ckey = prefs.parent?.ckey
+	return prefs.has_admin_rights(required_rights)
+
+/// Returns whether the player is an admin with these R_* rights, deadminned or not
+/datum/preferences/proc/has_admin_rights(rights = NONE)
+	var/ckey = parent?.ckey
 	if(!ckey)
 		return FALSE
 	var/datum/admins/admin_datum = GLOB.admin_datums[ckey] || GLOB.deadmins[ckey]
-	return !!admin_datum?.check_for_rights(required_rights)
+	return !!admin_datum?.check_for_rights(rights)
 
 /// A sound for new adminhelps and admin PMs. Was the SOUND_ADMINHELP bit of toggles
 /datum/preference/toggle/admin/adminhelp_sound

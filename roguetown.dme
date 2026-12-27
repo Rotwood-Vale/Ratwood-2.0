@@ -1852,6 +1852,7 @@
 #include "code\modules\client\preferences\gallery.dm"
 #include "code\modules\client\preferences\gameplay.dm"
 #include "code\modules\client\preferences\graphics.dm"
+#include "code\modules\client\preferences\keybinds.dm"
 #include "code\modules\client\preferences\legacy_migration.dm"
 #include "code\modules\client\preferences\types.dm"
 #include "code\modules\client\preferences\ui.dm"

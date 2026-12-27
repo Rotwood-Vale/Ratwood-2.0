@@ -1149,11 +1149,12 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	change_view("[x]x[y]")
 
 /client/proc/update_movement_keys()
-	if(!prefs?.key_bindings)
+	if(!prefs)
 		return
 	movement_keys = list()
-	for(var/key in prefs.key_bindings)
-		for(var/kb_name in prefs.key_bindings[key])
+	var/list/keybinds = prefs.read_preference(/datum/preference/keybinds)
+	for(var/key in keybinds)
+		for(var/kb_name in keybinds[key])
 			switch(kb_name)
 				if("North")
 					movement_keys[key] = NORTH

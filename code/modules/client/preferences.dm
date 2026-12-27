@@ -41,11 +41,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/buttons_locked = TRUE
 	var/hotkeys = TRUE
 
-	// Custom Keybindings
-	var/list/key_bindings = list()
-	/// Whether closing keybind setup should return to character preferences.
-	var/keybinds_return_to_prefs = TRUE
-
 	var/tgui_theme = "azure_default"
 	var/parchment_skin = "leatherbound"
 	var/toggles = TOGGLES_DEFAULT
@@ -121,8 +116,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		// Want randomjob if preferences already filled - Donkie
 	var/joblessrole = RETURNTOLOBBY  //defaults to 1 for fewer assistants
 
-	// 0 = character settings, 1 = game preferences
-	var/current_tab = 0
 	// skips char preview 4 lag purposes
 	var/skip_preview = FALSE
 
@@ -462,7 +455,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		selected_patron = GLOB.patronlist[default_patron]
 	if(!combat_music)
 		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
-	key_bindings = deepCopyList(GLOB.hotkey_keybinding_list_by_key) // give them default keybinds and update their movement keys
 	C?.update_movement_keys()
 	if(!loaded_preferences_successfully)
 		save_preferences_now()
@@ -506,7 +498,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
 #define MAX_MUTANT_ROWS 4
 
-/datum/preferences/proc/ShowChoices(mob/user, tabchoice, refresh_only = FALSE)
+/datum/preferences/proc/ShowChoices(mob/user, refresh_only = FALSE)
 	if(!user || !user.client)
 		return
 	// winget sleeps, so the client may be gone by the time it answers
@@ -517,61 +509,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		slot_randomized = FALSE
 	refresh_character_gallery(values_changed = FALSE)
 	var/list/dat = list("<center>")
-	if(tabchoice)
-		current_tab = tabchoice
-	if(tabchoice == 4)
-		current_tab = 0
-
 	dat += "</center>"
 
-	var/used_title
-	switch(current_tab)
-		if (0) // Character Settings#
-			used_title = "Character Sheet"
-			dat += get_character_page(user)
-
-		if(3) // Custom keybindings
-			used_title = "Keybinds"
-			// Create an inverted list of keybindings -> key
-			var/list/user_binds = list()
-			for (var/key in key_bindings)
-				for(var/kb_name in key_bindings[key])
-					user_binds[kb_name] += list(key)
-
-			var/list/kb_categories = list()
-			// Group keybinds by category
-			for (var/name in GLOB.keybindings_by_name)
-				var/datum/keybinding/kb = GLOB.keybindings_by_name[name]
-				kb_categories[kb.category] += list(kb)
-
-			dat += "<style>label { display: inline-block; width: 200px; }</style><body>"
-
-			for (var/category in kb_categories)
-				for (var/i in kb_categories[category])
-					var/datum/keybinding/kb = i
-					if(!length(user_binds[kb.name]))
-						dat += "<label>[kb.full_name]</label> <a href ='?_src_=prefs;preference=keybindings_capture;keybinding=[kb.name];old_key=["Unbound"]'>Unbound</a>"
-//						var/list/default_keys = hotkeys ? kb.hotkey_keys : kb.classic_keys
-//						if(LAZYLEN(default_keys))
-//							dat += "| Default: [default_keys.Join(", ")]"
-						dat += "<br>"
-					else
-						var/bound_key = user_binds[kb.name][1]
-						dat += "<label>[kb.full_name]</label> <a href ='?_src_=prefs;preference=keybindings_capture;keybinding=[kb.name];old_key=[bound_key]'>[bound_key]</a>"
-						for(var/bound_key_index in 2 to length(user_binds[kb.name]))
-							bound_key = user_binds[kb.name][bound_key_index]
-							dat += " | <a href ='?_src_=prefs;preference=keybindings_capture;keybinding=[kb.name];old_key=[bound_key]'>[bound_key]</a>"
-						if(length(user_binds[kb.name]) < MAX_KEYS_PER_KEYBIND)
-							dat += "| <a href ='?_src_=prefs;preference=keybindings_capture;keybinding=[kb.name]'>Add Secondary</a>"
-						var/list/default_keys = hotkeys ? kb.classic_keys : kb.hotkey_keys
-						if(LAZYLEN(default_keys))
-							dat += "| Default: [default_keys.Join(", ")]"
-						dat += "<br>"
-
-			dat += "<br><br>"
-			dat += "<a href ='?_src_=prefs;preference=keybinds;task=keybindings_set'>\[Reset to default\]</a>"
-			dat += "</body>"
-
+	dat += get_character_page(user)
 
 	if(!IsGuestKey(user.key))
 		dat += "<a href='?_src_=prefs;preference=save'>Save</a><br>"
@@ -624,7 +564,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(!refresh_only)
 		winshow(user, "preferencess_window", TRUE)
 		winset(user, "preferencess_window", "size=820x850;pos=280,80")
-	var/datum/browser/noclose/popup = new(user, "preferences_browser", "<div align='center'>[used_title]</div>")
+	var/datum/browser/noclose/popup = new(user, "preferences_browser", "<div align='center'>Character Sheet</div>")
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
@@ -636,40 +576,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 #undef APPEARANCE_CATEGORY_COLUMN
 #undef MAX_MUTANT_ROWS
-
-/datum/preferences/proc/CaptureKeybinding(mob/user, datum/keybinding/kb, old_key)
-	var/HTML = {"
-	<div id='focus' style="outline: 0;" tabindex=0>Keybinding: [kb.full_name]<br>[kb.description]<br><br><b>Press any key to change<br>Press ESC to clear</b></div>
-	<script>
-	var deedDone = false;
-	document.onkeyup = function(e) {
-		if(deedDone){ return; }
-		var alt = e.altKey ? 1 : 0;
-		var ctrl = e.ctrlKey ? 1 : 0;
-		var shift = e.shiftKey ? 1 : 0;
-		var numpad = (95 < e.keyCode && e.keyCode < 112) ? 1 : 0;
-		var main_key = e.key;
-		switch (main_key){
-			case '#':main_key = '%23';
-			break;
-			case '&':main_key = '%26';
-			break;
-			case '=':main_key = '%3D';
-			break;
-		};
-		var escPressed = e.keyCode == 27 ? 1 : 0;
-		var url = 'byond://?_src_=prefs;preference=keybinds;task=keybindings_set;keybinding=[kb.name];old_key=[old_key];clear_key='+escPressed+';key='+main_key+';alt='+alt+';ctrl='+ctrl+';shift='+shift+';numpad='+numpad+';key_code='+e.keyCode;
-		window.location=url;
-		deedDone = true;
-	}
-	document.getElementById('focus').focus();
-	</script>
-	"}
-	winshow(user, "capturekeypress", TRUE)
-	var/datum/browser/noclose/popup = new(user, "capturekeypress", "<div align='center'>Keybindings</div>", 350, 300)
-	popup.set_content(HTML)
-	popup.open(FALSE)
-	onclose(user, "capturekeypress", src)
 
 /datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
 	if(!SSjob)
@@ -942,12 +848,12 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	if(!job)
 		user << browse(null, "window=mob_occupation")
-		ShowChoices(user,4)
+		ShowChoices(user)
 		return
 
 	if (!isnum(desiredLvl))
 		to_chat(user, span_danger("UpdateJobPreference - desired level was not a number. Please notify coders!"))
-		ShowChoices(user,4)
+		ShowChoices(user)
 		return
 
 	var/jpval = null
@@ -997,54 +903,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			user.adjust_triumphs(-2)
 			user.client.prefs.lastclass = null
 			user.client.prefs.save_preferences()
-
-/datum/preferences/proc/SetKeybinds(mob/user, return_to_prefs = null)
-	if(!isnull(return_to_prefs))
-		keybinds_return_to_prefs = !!return_to_prefs
-	var/return_flag = keybinds_return_to_prefs ? 1 : 0
-	var/list/dat = list()
-	// Create an inverted list of keybindings -> key
-	var/list/user_binds = list()
-	for (var/key in key_bindings)
-		for(var/kb_name in key_bindings[key])
-			user_binds[kb_name] += list(key)
-
-	var/list/kb_categories = list()
-	// Group keybinds by category
-	for (var/name in GLOB.keybindings_by_name)
-		var/datum/keybinding/kb = GLOB.keybindings_by_name[name]
-		kb_categories[kb.category] += list(kb)
-
-	dat += "<style>label { display: inline-block; width: 200px; }</style><body>"
-
-	dat += "<center><a href='?_src_=prefs;preference=keybinds;task=close;return_to_prefs=[return_flag]'>Done</a></center><br>"
-	for (var/category in kb_categories)
-		for (var/i in kb_categories[category])
-			var/datum/keybinding/kb = i
-			if(!length(user_binds[kb.name]))
-				dat += "<label>[kb.full_name]</label> <a href ='?_src_=prefs;preference=keybinds;task=keybindings_capture;keybinding=[kb.name];old_key=["Unbound"]'>Unbound</a>"
-//						var/list/default_keys = hotkeys ? kb.hotkey_keys : kb.classic_keys
-//						if(LAZYLEN(default_keys))
-//							dat += "| Default: [default_keys.Join(", ")]"
-				dat += "<br>"
-			else
-				var/bound_key = user_binds[kb.name][1]
-				dat += "<label>[kb.full_name]</label> <a href ='?_src_=prefs;preference=keybinds;task=keybindings_capture;keybinding=[kb.name];old_key=[bound_key]'>[bound_key]</a>"
-				for(var/bound_key_index in 2 to length(user_binds[kb.name]))
-					bound_key = user_binds[kb.name][bound_key_index]
-					dat += " | <a href ='?_src_=prefs;preference=keybinds;task=keybindings_capture;keybinding=[kb.name];old_key=[bound_key]'>[bound_key]</a>"
-				if(length(user_binds[kb.name]) < MAX_KEYS_PER_KEYBIND)
-					dat += "| <a href ='?_src_=prefs;preference=keybinds;task=keybindings_capture;keybinding=[kb.name]'>Add Secondary</a>"
-				dat += "<br>"
-
-	dat += "<br><br>"
-	dat += "<a href ='?_src_=prefs;preference=keybinds;task=keybindings_reset'>\[Reset to default\]</a>"
-	dat += "</body>"
-
-	var/datum/browser/noclose/popup = new(user, "keybind_setup", "<div align='center'>Keybinds</div>", 600, 600) //no reason not to reuse the occupation window, as it's cleaner that way
-	popup.set_window_options("can_close=0")
-	popup.set_content(dat.Join())
-	popup.open(FALSE)
 
 /datum/preferences/proc/SetAntag(mob/user)
 	var/list/dat = list()
@@ -1131,7 +989,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		switch(href_list["task"])
 			if("close")
 				user << browse(null, "window=mob_occupation")
-				ShowChoices(user,4)
+				ShowChoices(user)
 			if("reset")
 				ResetJobs()
 				SetChoices(user)
@@ -1197,8 +1055,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				ShowChoices(user)
 				return 1
 			skip_preview = FALSE
-			if(current_tab != 0)
-				return 1
 			var/expanded = (category in open_categories)
 			send_byjax(user, "preferences_browser", "preferences_flavor_content", expanded ? page_flavor_text() : " ", "syncFlavorTextToggle")
 			return 1
@@ -1260,86 +1116,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		return
 	else if(href_list["preference"] == "triumph_buy_menu")
 		SStriumphs.startup_triumphs_menu(user.client)
-
-	else if(href_list["preference"] == "keybinds")
-		switch(href_list["task"])
-			if("close")
-				user << browse(null, "window=keybind_setup")
-				if(text2num(href_list["return_to_prefs"]) || keybinds_return_to_prefs)
-					ShowChoices(user)
-			if("menu")
-				SetKeybinds(user, TRUE)
-			if("update")
-				SetKeybinds(user)
-			if("keybindings_capture")
-				var/datum/keybinding/kb = GLOB.keybindings_by_name[href_list["keybinding"]]
-				var/old_key = href_list["old_key"]
-				CaptureKeybinding(user, kb, old_key)
-				return
-
-			if("keybindings_set")
-				var/kb_name = href_list["keybinding"]
-				if(!kb_name)
-					user << browse(null, "window=capturekeypress")
-					SetKeybinds(user)
-					return
-
-				var/clear_key = text2num(href_list["clear_key"])
-				var/old_key = href_list["old_key"]
-				if(clear_key)
-					if(key_bindings[old_key])
-						key_bindings[old_key] -= kb_name
-						if(!length(key_bindings[old_key]))
-							key_bindings -= old_key
-					user << browse(null, "window=capturekeypress")
-					save_preferences()
-					SetKeybinds(user)
-					return
-
-				var/new_key = uppertext(href_list["key"])
-				var/AltMod = text2num(href_list["alt"]) ? "Alt" : ""
-				var/CtrlMod = text2num(href_list["ctrl"]) ? "Ctrl" : ""
-				var/ShiftMod = text2num(href_list["shift"]) ? "Shift" : ""
-				var/numpad = text2num(href_list["numpad"]) ? "Numpad" : ""
-				// var/key_code = text2num(href_list["key_code"])
-
-				if(GLOB._kbMap[new_key])
-					new_key = GLOB._kbMap[new_key]
-
-				var/full_key
-				switch(new_key)
-					if("Alt")
-						full_key = "[new_key][CtrlMod][ShiftMod]"
-					if("Ctrl")
-						full_key = "[AltMod][new_key][ShiftMod]"
-					if("Shift")
-						full_key = "[AltMod][CtrlMod][new_key]"
-					else
-						full_key = "[AltMod][CtrlMod][ShiftMod][numpad][new_key]"
-				if(key_bindings[old_key])
-					key_bindings[old_key] -= kb_name
-					if(!length(key_bindings[old_key]))
-						key_bindings -= old_key
-				key_bindings[full_key] += list(kb_name)
-				key_bindings[full_key] = sortList(key_bindings[full_key])
-
-				user << browse(null, "window=capturekeypress")
-				user.client.update_movement_keys()
-				save_preferences()
-				SetKeybinds(user)
-
-			if("keybindings_reset")
-				var/choice = tgalert(user, "Do you really want to reset your keybindings?", "Setup keybindings", "Do It", "Cancel")
-				if(choice == "Cancel")
-					SetKeybinds(user)
-					return
-				hotkeys = (choice == "Do It")
-				key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-				user.client.update_movement_keys()
-				SetKeybinds(user)
-			else
-				SetKeybinds(user)
-		return TRUE
 
 	switch(href_list["task"])
 		if("change_customizer")
@@ -1809,7 +1585,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						ShowChoices(user)
 						return 1
 					var/current_flavor_label = flavor_text_label()
-					if(current_flavor_label != previous_flavor_label && current_tab == 0 && ("Flavor Text" in open_categories))
+					if(current_flavor_label != previous_flavor_label && ("Flavor Text" in open_categories))
 						send_byjax(user, "preferences_browser", "preferences_flavortext_label", current_flavor_label)
 					return 1
 				if("ooc_notes")
@@ -2233,77 +2009,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						var/new_gender_choice  = tgui_input_list(user, "SELECT YOUR HERO'S PREFERENCE", "TO LOVE AND TO CHERISH", gender_choice_option_list, gender_choice)
 						if(new_gender_choice)
 							gender_choice = new_gender_choice
-				if("hotkeys")
-					hotkeys = !hotkeys
-					if(hotkeys)
-						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_ENABLED]  input.text-color = #EEEEEE")
-					else
-						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_DISABLED]  input.text-color = #ad9eb4")
-
-				if("keybindings_capture")
-					var/datum/keybinding/kb = GLOB.keybindings_by_name[href_list["keybinding"]]
-					var/old_key = href_list["old_key"]
-					CaptureKeybinding(user, kb, old_key)
-					return
-
-				if("keybindings_set")
-					var/kb_name = href_list["keybinding"]
-					if(!kb_name)
-						user << browse(null, "window=capturekeypress")
-						ShowChoices(user, 3)
-						return
-
-					var/clear_key = text2num(href_list["clear_key"])
-					var/old_key = href_list["old_key"]
-					if(clear_key)
-						if(key_bindings[old_key])
-							key_bindings[old_key] -= kb_name
-							if(!length(key_bindings[old_key]))
-								key_bindings -= old_key
-						user << browse(null, "window=capturekeypress")
-						save_preferences()
-						ShowChoices(user, 3)
-						return
-
-					var/new_key = uppertext(href_list["key"])
-					var/AltMod = text2num(href_list["alt"]) ? "Alt" : ""
-					var/CtrlMod = text2num(href_list["ctrl"]) ? "Ctrl" : ""
-					var/ShiftMod = text2num(href_list["shift"]) ? "Shift" : ""
-					var/numpad = text2num(href_list["numpad"]) ? "Numpad" : ""
-					// var/key_code = text2num(href_list["key_code"])
-
-					if(GLOB._kbMap[new_key])
-						new_key = GLOB._kbMap[new_key]
-
-					var/full_key
-					switch(new_key)
-						if("Alt")
-							full_key = "[new_key][CtrlMod][ShiftMod]"
-						if("Ctrl")
-							full_key = "[AltMod][new_key][ShiftMod]"
-						if("Shift")
-							full_key = "[AltMod][CtrlMod][new_key]"
-						else
-							full_key = "[AltMod][CtrlMod][ShiftMod][numpad][new_key]"
-					if(key_bindings[old_key])
-						key_bindings[old_key] -= kb_name
-						if(!length(key_bindings[old_key]))
-							key_bindings -= old_key
-					key_bindings[full_key] += list(kb_name)
-					key_bindings[full_key] = sortList(key_bindings[full_key])
-
-					user << browse(null, "window=capturekeypress")
-					user.client.update_movement_keys()
-					save_preferences()
-
-				if("keybindings_reset")
-					var/choice = tgalert(user, "Would you prefer 'hotkey' or 'classic' defaults?", "Setup keybindings", "Hotkey", "Classic", "Cancel")
-					if(choice == "Cancel")
-						ShowChoices(user)
-						return
-					hotkeys = (choice == "Hotkey")
-					key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-					user.client.update_movement_keys()
 				if("action_buttons")
 					buttons_locked = !buttons_locked
 				if("tgui_theme")
@@ -2363,6 +2068,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 										Good voices will be rewarded with PQ for answering meditations, while bad ones are punished at the discretion of The Management.</span>")
 					else
 						to_chat(user, span_warning("You are no longer a voice."))
+
+				if("open_keybinds")
+					open_preferences_window(user, "keybinds")
+					return 1
 
 				if("open_settings")
 					open_preferences_window(user, "settings")
@@ -2826,12 +2535,12 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 /// Does the actual reset
 /datum/preferences/proc/force_reset_keybindings_direct(hotkeys = TRUE)
-	var/list/oldkeys = key_bindings
-	key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-
-	for(var/key in oldkeys)
-		if(!key_bindings[key])
-			key_bindings[key] = oldkeys[key]
+	var/list/keybinds = deepCopyList(hotkeys ? GLOB.hotkey_keybinding_list_by_key : GLOB.classic_keybinding_list_by_key)
+	var/list/old_keybinds = read_preference(/datum/preference/keybinds)
+	for(var/key in old_keybinds)
+		if(!keybinds[key])
+			keybinds[key] = old_keybinds[key]
+	write_preference(/datum/preference/keybinds, keybinds)
 	parent?.ensure_keys_set(src)
 
 /datum/preferences/proc/try_update_mutant_colors()

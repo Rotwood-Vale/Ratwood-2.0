@@ -79,8 +79,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		output += "<p><a href='byond://?src=[REF(src)];late_join=1'>LATEJOIN</a></p>"
 	output += "<p><a href='byond://?src=[REF(src)];show_preferences=1'>CHARACTER</a></p>"
 
-	output += "<p><a href='byond://?src=[REF(src)];show_keybinds=1'>KEYBINDS</a></p>"
-
 	if(!IsGuestKey(src.key))
 		if (SSdbcore.Connect())
 			var/isadmin = 0
@@ -110,7 +108,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	popup.open(FALSE)*/
 	if(client)
 		if(client.prefs)
-			client.prefs.ShowChoices(src, 4)
+			client.prefs.ShowChoices(src)
 
 /mob/dead/new_player/Topic(href, href_list[])
 	if(src != usr)
@@ -129,11 +127,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		relevant_cap = max(hpc, epc)
 
 	if(href_list["show_preferences"])
-		client.prefs.ShowChoices(src, 4)
-		return 1
-
-	if(href_list["show_keybinds"])
-		client.prefs.ShowChoices(src, 3)
+		client.prefs.ShowChoices(src)
 		return 1
 
 	if(href_list["join_server"])

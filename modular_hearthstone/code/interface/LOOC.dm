@@ -1,5 +1,5 @@
 /datum/keybinding/looc
-	category = CATEGORY_CLIENT
+	category = CATEGORY_COMMUNICATION
 	weight = WEIGHT_HIGHEST
 	hotkey_keys = list("Y")
 	name = "LOOC"

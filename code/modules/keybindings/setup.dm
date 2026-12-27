@@ -180,12 +180,13 @@
  */
 /client/proc/update_special_keybinds(datum/preferences/direct_prefs)
 	var/datum/preferences/D = direct_prefs || prefs
-	if(!D?.key_bindings)
+	if(!D)
 		return
 	movement_keys = list()
 	. = list()
-	for(var/key in D.key_bindings)
-		for(var/kb_name in D.key_bindings[key])
+	var/list/keybinds = D.read_preference(/datum/preference/keybinds)
+	for(var/key in keybinds)
+		for(var/kb_name in keybinds[key])
 			switch(kb_name)
 				if("North")
 					movement_keys[key] = NORTH

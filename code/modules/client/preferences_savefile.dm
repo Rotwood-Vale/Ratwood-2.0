@@ -70,8 +70,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/update_preferences(current_version, list/S)
 	if(current_version < 29)
-		key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-		parent.update_movement_keys()
+		write_preference(/datum/preference/keybinds, hotkeys ? GLOB.hotkey_keybinding_list_by_key : GLOB.classic_keybinding_list_by_key)
 		to_chat(parent, span_danger("Empty keybindings, setting default to [hotkeys ? "Hotkey" : "Classic"] mode"))
 	if(current_version < 31) // RAISE THIS TO SAVEFILE_VERSION_MAX (and make sure to add +1 to the version) EVERY TIME YOU ADD SERVER-CHANGING KEYBINDS LIKE CHANGING HOW SAY WORKS!!
 		force_reset_keybindings_direct(TRUE)
@@ -79,8 +78,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(current_version < 35)
 		patreon_say_color = "ff7a05"
 		patreon_say_color_enabled = FALSE
-	if(current_version < 39 && islist(key_bindings["ShiftG"]))
-		key_bindings["ShiftG"] = list("toggle_arc_mode")
+	var/list/keybinds = read_preference(/datum/preference/keybinds)
+	if(current_version < 39 && keybinds["ShiftG"])
+		keybinds = keybinds.Copy()
+		keybinds["ShiftG"] = list("toggle_arc_mode")
+		write_preference(/datum/preference/keybinds, keybinds)
 
 /datum/preferences/proc/update_character(current_version, list/S)
 	if(current_version < 19)
@@ -301,9 +303,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	patreon_say_color = S["patreon_say_color"]
 	patreon_say_color_enabled = S["patreon_say_color_enabled"]
 
-	// Custom hotkeys
-	key_bindings = S["key_bindings"]
-
 	//try to fix any outdated data if necessary
 	if(needs_update >= 0)
 		update_preferences(needs_update, S)		//needs_update = savefile_version if we need an update (positive integer)
@@ -333,26 +332,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	menuoptions		= SANITIZE_LIST(menuoptions)
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
-	key_bindings 	= sanitize_islist(key_bindings, list())
 
 	//ROGUETOWN
 	parallax = PARALLAX_INSANE
 
-	verify_keybindings_valid()
 	return TRUE
-
-/datum/preferences/proc/verify_keybindings_valid()
-	// Sanitize the actual keybinds to make sure they exist.
-	for(var/key in key_bindings)
-		if(!islist(key_bindings[key]))
-			key_bindings -= key
-		var/list/binds = key_bindings[key]
-		for(var/bind in binds)
-			if(!GLOB.keybindings_by_name[bind])
-				binds -= bind
-		if(!length(binds))
-			key_bindings -= key
-	// End
 
 /client/verb/export_savefile()
 	set name = "Export Preferences"
@@ -430,7 +414,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["tip_delay"] = tip_delay
 	S["pda_style"] = pda_style
 	S["pda_color"] = pda_color
-	S["key_bindings"] = key_bindings
 	S["runmode"] = runmode
 	S["patreon_say_color"] = patreon_say_color
 	S["patreon_say_color_enabled"] = patreon_say_color_enabled

@@ -17,13 +17,13 @@
 	if(slot_randomized)
 		ShowChoices(user, refresh_only = TRUE)
 		return
-	if(current_tab != 0 || !("Flavor Text" in open_categories))
+	if(!("Flavor Text" in open_categories))
 		return
 	if(displayed_gallery_headshot == character_gallery_headshot_thumbnail())
 		return
 	if(!user?.client || winget(user, "preferencess_window", "is-visible") != "true" || !user?.client)
 		return
-	if(current_tab != 0 || !("Flavor Text" in open_categories))
+	if(!("Flavor Text" in open_categories))
 		return
 	var/thumbnail = character_gallery_headshot_thumbnail()
 	if(displayed_gallery_headshot != thumbnail)

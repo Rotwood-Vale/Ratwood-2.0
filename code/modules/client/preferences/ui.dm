@@ -171,6 +171,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	src.prefs = prefs
 	tabs = list(
 		"settings" = new /datum/preferences_tab/settings,
+		"keybinds" = new /datum/preferences_tab/keybinds,
 	)
 
 /datum/preferences_window/Destroy(force)
@@ -212,6 +213,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	var/datum/preferences_tab/tab = tabs[current_tab]
 	return list(
 		"tabs" = tab_data,
+		"static_tab" = current_tab,
 		"tab_static" = tab.tab_static_data(prefs),
 	)
 

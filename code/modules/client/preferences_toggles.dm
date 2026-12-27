@@ -17,7 +17,7 @@
 	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
-	usr.client.prefs.ShowChoices(usr, 4)
+	usr.client.prefs.ShowChoices(usr)
 #endif
 
 /client/verb/setup_character()
@@ -25,7 +25,7 @@
 	set category = "Preferences.Options"
 	set desc = ""
 	if(prefs)
-		usr.client.prefs.ShowChoices(usr, 4)
+		usr.client.prefs.ShowChoices(usr)
 
 /client/verb/toggle_options_menu()
 	set name = "Toggles"
@@ -45,10 +45,7 @@
 	set category = "Preferences.Options"
 	set desc = ""
 
-	if(!prefs)
-		return
-
-	prefs.SetKeybinds(mob, FALSE)
+	prefs?.open_preferences_window(mob, "keybinds")
 
 /datum/toggle_options_menu
 	var/client/owner

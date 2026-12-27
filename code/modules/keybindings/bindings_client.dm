@@ -74,7 +74,7 @@
 
 	var/list/chord_keys
 	var/keycount = 0
-	for(var/kb_name in prefs.key_bindings[full_key])
+	for(var/kb_name in prefs.read_preference(/datum/preference/keybinds)[full_key])
 		keycount++
 		var/datum/keybinding/kb = GLOB.keybindings_by_name[kb_name]
 		if(kb)
