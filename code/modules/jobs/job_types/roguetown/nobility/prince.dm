@@ -22,6 +22,7 @@
 	round_contrib_points = 3
 	social_rank = SOCIAL_RANK_ROYAL
 	cmode_music = 'sound/music/combat_noble.ogg'
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor, /datum/virtue/utility/mining)
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE)
 	job_subclasses = list(
