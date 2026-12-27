@@ -1308,6 +1308,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/death(gibbed, nocutscene = FALSE)
 	. = ..()
 	if(stat == DEAD)
+		retainer_clear_nexus()
 		retainer_repair_interrupt()
 		retainer_drop_repair_supplies()
 		retainer_end_spar()
@@ -1551,6 +1552,7 @@
 	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/Life()
+	retainer_sync_nexus()
 	if(!client && retainer_ready && mode != NPC_AI_OFF)
 		// Native human Life skips dormant NPCs. Charge normal hunger/thirst on wake, not every sleeping tick.
 		if(mode == NPC_AI_SLEEP)
@@ -4058,6 +4060,7 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_clear_nexus()
 	retainer_repair_interrupt()
 	retainer_poly_clear_request()
 	retainer_destroy_orders()

@@ -125,6 +125,7 @@
 	N.nexus_tier = experimental_nexus_tier(data["plan"])
 	N.refresh_nexus_name()
 	live_estate_nexuses[property_id] = N
+	N.load_nexus_fuel()
 	return N
 
 /datum/controller/subsystem/housing/proc/demolish_estate_nexus(obj/structure/estate_nexus/N)
@@ -171,8 +172,10 @@
 	. += span_notice("Its grade is [nexus_tier].")
 	if(nexus_property_id)
 		. += span_notice("It is bound to the estate of [nexus_property_id].")
-	var/list/pylons = SShousing && nexus_property_id ? SShousing.estate_pylon_orders[nexus_property_id] : null
-	. += span_notice("Linked pylons: [length(pylons)]. The Nexus is dormant.")
+	var/list/pylons = nexus_linked_pylons()
+	. += span_notice("Working linked pylons: [length(pylons)].")
+	. += span_notice(nexus_fuel_description())
+	. += span_info("The householder may feed arcyne melds or elemental, infernal and fae resources into it. Only contracted retainers can receive the power.")
 
 /obj/structure/estate_nexus/deconstruct(disassembled = TRUE)
 	if(nexus_order_id && !SShousing.demolish_estate_nexus(src))

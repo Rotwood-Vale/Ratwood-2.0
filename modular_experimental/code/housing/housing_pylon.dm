@@ -150,6 +150,8 @@
 	var/obj/structure/estate_nexus/N = SShousing ? SShousing.live_estate_nexuses[pylon_property_id] : null
 	if(!N || QDELETED(N))
 		. += span_notice("Its Nexus is missing. The pylon lies dormant.")
+	else if(N.nexus_powered_this_round && N.nexus_fuel_loaded && (pylon_plan_id in N.nexus_linked_pylons()))
+		. += span_notice("It is linked to [N]. Its runes hum with power for the household retainers.")
 	else
 		. += span_notice("It is linked to [N]. Its runes lie dormant.")
 
