@@ -46,12 +46,11 @@
 		if(HAS_TRAIT(H, TRAIT_ENGINEER))
 			to_chat(H, span_warning("It looks like I can repair this nervelock."))
 			if(do_after(user, 200))
-			user.visible_message(span_warning("[user] <font color='orange'>repairs the nervelock!</font>"))
-			drilled = FALSE
-			icon_state = "atm"
-		return
-		// A fully-drilled nervelock can no longer serve customers.
-		to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
+				user.visible_message(span_warning("[user] <font color='orange'>repairs the nervelock!</font>"))
+				drilled = FALSE
+				icon_state = "atm"
+			return
+	to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
 		return
 	if(!SStreasury.has_account(H))
 		to_chat(user, span_warning("The machine bites my finger."))
