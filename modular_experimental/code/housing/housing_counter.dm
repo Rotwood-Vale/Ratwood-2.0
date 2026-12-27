@@ -1,7 +1,7 @@
 // Public machine. It has no balance of its own; rent is credited directly to the registry Jawbank.
 /obj/structure/roguemachine/experimental_housing_counter
 	name = "RENTCLERK"
-	desc = "A clerk of brass and parchment. Insert mammons to pay rent, mortgages or retainers, or touch its face to enquire at the Land Registry."
+	desc = "A clerk of brass and parchment. Insert mammons to pay rent, mortgages, retainers or blueprint installments, or touch its face to enquire at the Land Registry."
 	icon = 'icons/roguetown/misc/machines.dmi'
 	icon_state = "copperface"
 	density = TRUE
@@ -10,7 +10,7 @@
 
 /obj/structure/roguemachine/experimental_housing_counter/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use mammons on the Rentclerk to pay rent, mortgage installments or agreed retainer wages. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
+	. += span_info("Use mammons on the Rentclerk to pay rent, mortgage installments, agreed retainer wages or blueprint installments. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
 
 /obj/structure/roguemachine/experimental_housing_counter/proc/can_use_counter(mob/living/user)
 	return !QDELETED(src) && ishuman(user) && user.client && user.canUseTopic(src, BE_CLOSE) && SSticker.current_state == GAME_STATE_PLAYING
@@ -20,12 +20,14 @@
 	if(. || !can_use_counter(user))
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Print housing application", "Print leave request")
+	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Blueprint orders", "Print housing application", "Print leave request")
 	if(!choice || !can_use_counter(user))
 		return
 	switch(choice)
 		if("My properties")
 			show_tenancies(user)
+		if("Blueprint orders")
+			show_blueprint_orders(user)
 		if("Vacant properties")
 			show_vacancies(user)
 		if("Replacement key")
@@ -50,13 +52,20 @@
 	if(istype(I, /obj/item/roguecoin))
 		if(can_use_counter(user))
 			var/list/options = SShousing.retainer_payment_options(user)
-			var/choice = "Housing dues"
+			var/list/destinations = list("Housing dues")
 			if(length(options))
-				choice = alert(user, "Where should these mammons go?", name, "Housing dues", "Retainer wages", "Cancel")
+				destinations += "Retainer wages"
+			if(length(SShousing.blueprint_payment_options(user)))
+				destinations += "Blueprint installments"
+			var/choice = "Housing dues"
+			if(length(destinations) > 1)
+				choice = input(user, "Where should these mammons go?", name) as null|anything in destinations
 			if(!can_use_counter(user) || QDELETED(I) || !user.is_holding(I))
 				return
 			if(choice == "Housing dues")
 				SShousing.accept_rent_coins(src, I, user, TRUE)
+			else if(choice == "Blueprint installments")
+				SShousing.accept_blueprint_coins(src, I, user)
 			else if(choice == "Retainer wages")
 				var/selection = input(user, "Pay which retainer?", name) as null|anything in options
 				if(!selection || !can_use_counter(user) || QDELETED(I) || !user.is_holding(I))
@@ -214,3 +223,20 @@
 
 /datum/controller/subsystem/housing/proc/is_property_eviction_protected(property_id)
 	return is_property_on_leave(property_id) || is_property_on_pending_leave(property_id)
+
+
+/obj/structure/roguemachine/experimental_housing_counter/proc/show_blueprint_orders(mob/living/user)
+	var/list/rows = list()
+	for(var/id in SShousing.housing_documents)
+		var/list/order = SShousing.housing_documents[id]
+		if(order["form"] != "blueprint_order")
+			continue
+		var/list/fields = order["fields"]
+		if(fields["holder_id"] != user.ckey)
+			continue
+		rows += SShousing.blueprint_order_summary(order)
+	if(!length(rows))
+		to_chat(user, span_notice("No blueprint orders are registered to me."))
+		return
+	for(var/row in rows)
+		to_chat(user, span_notice(row))

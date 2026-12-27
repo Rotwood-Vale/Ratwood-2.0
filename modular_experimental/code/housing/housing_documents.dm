@@ -72,6 +72,21 @@
 			"fields" = list("property_id" = "Property", "payer" = "Payer", "amount" = "Amount (mammons)", "purpose" = "Purpose of payment"),
 			"signatures" = list("landwarden" = "Landwarden")
 		),
+		"registry_note" = list(
+			"title" = "Landwarden memorandum",
+			"fields" = list("property_id" = "Property (or general)", "subject" = "Subject", "note" = "Note", "date" = "Date"),
+			"signatures" = list("landwarden" = "Landwarden")
+		),
+		"registry_note_archive" = list(
+			"title" = "Memorandum closure",
+			"fields" = list("property_id" = "Property (or general)", "reference" = "Memorandum"),
+			"signatures" = list("landwarden" = "Landwarden")
+		),
+		"blueprint_order" = list(
+			"title" = "Estate blueprint order",
+			"fields" = list("property_id" = "Property", "plan" = "Blueprint", "price" = "Price (mammons)", "buyer" = "Householder", "holder_id" = "Holder ID", "tenure_revision" = "Tenure revision"),
+			"signatures" = list("landwarden" = "Landwarden")
+		),
 		"petition" = list(
 			"title" = "Petition to the Crown",
 			"fields" = list("subject" = "Subject", "request" = "Petition"),
@@ -498,6 +513,11 @@
 				return FALSE
 			if(abs(record["expires_at"] - (record["filed_at"] + days * MIDNIGHT_ROLLOVER)) > 5 MINUTES)
 				return FALSE
+	if(record["form"] == "blueprint_order")
+		var/price = text2num(values["price"])
+		var/revision = text2num(values["tenure_revision"])
+		if(!isnum(price) || price <= 0 || price != round(price) || !isnum(revision) || revision < 0 || revision != round(revision))
+			return FALSE
 	var/list/slots = form["signatures"]
 	for(var/slot in slots)
 		var/list/signature = signatures[slot]
@@ -525,7 +545,7 @@
 	log_world("EXPERIMENTAL HOUSING: Loaded [length(housing_documents)] archived document\s.")
 
 /datum/controller/subsystem/housing/proc/file_housing_document(obj/item/paper/housing_document/document, mob/living/user)
-	if(!ishuman(user) || !user.client || QDELETED(document) || document.archive_id || !user.is_holding(document))
+	if(!ishuman(user) || !user.client || QDELETED(document) || document.archive_id || experimental_housing_system_form(document.form_id) || !user.is_holding(document))
 		return null
 	if(document.registry_scope != experimental_housing_scope())
 		to_chat(user, span_warning("This form belongs to another land registry."))
@@ -555,7 +575,7 @@
 
 	var/document_id = "D[next_housing_document_id]"
 	var/path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
-	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id))
+	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]"))
 		next_housing_document_id++
 		document_id = "D[next_housing_document_id]"
 		path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
@@ -710,6 +730,217 @@
 			if(values[field] != request_values[field])
 				return FALSE
 	return TRUE
+
+
+// These entries can only be created by an authenticated registry command.
+/proc/experimental_housing_system_form(form_id)
+	return form_id in list("registry_note", "registry_note_archive", "blueprint_order")
+
+/proc/experimental_housing_blueprint_catalogue()
+	var/static/list/catalogue = list(
+		"nexus1" = list("name" = "Power Nexus I", "price" = 5000),
+		"nexus2" = list("name" = "Power Nexus II", "price" = 7500),
+		"nexus3" = list("name" = "Power Nexus III", "price" = 12500),
+		"nexus4" = list("name" = "Power Nexus IV", "price" = 20000),
+		"vitality" = list("name" = "Vitality Pylon", "price" = 2500),
+		"might" = list("name" = "Might Pylon", "price" = 2500),
+		"swiftness" = list("name" = "Swiftness Pylon", "price" = 3500),
+		"precision" = list("name" = "Precision Pylon", "price" = 2500),
+		"resolve" = list("name" = "Resolve Pylon", "price" = 2500),
+		"wisdom" = list("name" = "Wisdom Pylon", "price" = 2500),
+		"restoration" = list("name" = "Restoration Pylon", "price" = 5000),
+		"bastion" = list("name" = "Bastion Pylon", "price" = 7500),
+		"wellspring" = list("name" = "Wellspring Pylon", "price" = 4000)
+	)
+	return catalogue
+
+/datum/controller/subsystem/housing/proc/write_registry_entry(form_id, list/fields, mob/living/user)
+	if(!experimental_housing_system_form(form_id) || !experimental_housing_document_official(user) || SSticker.current_state != GAME_STATE_PLAYING)
+		return null
+	var/document_id = "D[next_housing_document_id]"
+	var/path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
+	while(fexists(path) || housing_documents[document_id] || SStreasury?.get_housing_rent_paid(document_id) || SStreasury?.get_housing_rent_paid("BP-[document_id]"))
+		next_housing_document_id++
+		document_id = "D[next_housing_document_id]"
+		path = experimental_housing_scoped_path(EXP_HOUSING_DOCUMENT_DIRECTORY, "[document_id].json")
+	var/list/record = list(
+		"id" = document_id,
+		"version" = EXP_HOUSING_DOCUMENT_VERSION,
+		"form" = form_id,
+		"fields" = fields.Copy(),
+		"signatures" = list("landwarden" = list("name" = user.real_name, "ckey" = user.ckey)),
+		"filed_by" = list("name" = user.real_name, "ckey" = user.ckey),
+		"filed_at" = world.realtime
+	)
+	if(!valid_housing_document(record))
+		return null
+	var/temp_path = "[path].tmp"
+	if(fexists(temp_path))
+		fdel(temp_path)
+	if(!text2file(json_encode(record), temp_path))
+		return null
+	var/list/saved = safe_json_decode(file2text(temp_path))
+	if(!valid_housing_document(saved) || saved["id"] != document_id || !fcopy(temp_path, path))
+		fdel(temp_path)
+		if(fexists(path))
+			fdel(path)
+		return null
+	fdel(temp_path)
+	housing_documents[document_id] = saved
+	next_housing_document_id++
+	log_game("EXPERIMENTAL HOUSING: [key_name(user)] filed [form_id] ([document_id]).")
+	return document_id
+
+/datum/controller/subsystem/housing/proc/registry_note_closed(document_id)
+	for(var/id in housing_documents)
+		var/list/record = housing_documents[id]
+		if(record["form"] != "registry_note_archive")
+			continue
+		var/list/fields = record["fields"]
+		if(fields["reference"] == document_id)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/housing/proc/blueprint_order_current(list/order)
+	if(!islist(order) || order["form"] != "blueprint_order")
+		return FALSE
+	var/list/fields = order["fields"]
+	var/datum/experimental_property_record/property = get_property_record(fields["property_id"])
+	return property?.holder_id && property.holder_id == fields["holder_id"] && property.lock_revision == text2num(fields["tenure_revision"]) && property_entry_paid(property)
+
+/datum/controller/subsystem/housing/proc/blueprint_balance(list/order)
+	var/list/fields = order["fields"]
+	return max(0, text2num(fields["price"]) - SStreasury.get_housing_rent_paid("BP-[order["id"]]"))
+
+/datum/controller/subsystem/housing/proc/blueprint_order_summary(list/order)
+	var/list/fields = order["fields"]
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	var/list/plan = catalogue[fields["plan"]]
+	var/plan_name = plan ? plan["name"] : fields["plan"]
+	var/status = "EXPIRED"
+	if(blueprint_order_current(order))
+		status = blueprint_balance(order) ? "[blueprint_balance(order)]m outstanding" : "PAID IN FULL"
+	return "[order["id"]] - [fields["property_id"]] - [plan_name] - [status]"
+
+/datum/controller/subsystem/housing/proc/blueprint_payment_options(mob/living/user, holder_only = TRUE)
+	var/list/options = list()
+	if(!SStreasury?.housing_fund)
+		return options
+	var/official = !holder_only && experimental_housing_document_official(user)
+	for(var/id in housing_documents)
+		var/list/order = housing_documents[id]
+		if(!blueprint_order_current(order))
+			continue
+		var/list/fields = order["fields"]
+		if((fields["holder_id"] != user.ckey && !official) || !blueprint_balance(order))
+			continue
+		options[blueprint_order_summary(order)] = id
+	return options
+
+/datum/controller/subsystem/housing/proc/create_blueprint_order(property_id, plan_id, mob/living/user)
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	var/list/plan = catalogue[plan_id]
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	if(!plan || !property?.holder_id || !property_entry_paid(property) || !experimental_housing_document_official(user))
+		return null
+	for(var/id in housing_documents)
+		var/list/order = housing_documents[id]
+		if(!blueprint_order_current(order))
+			continue
+		var/list/fields = order["fields"]
+		if(fields["property_id"] == property_id && fields["plan"] == plan_id)
+			return null
+	return write_registry_entry("blueprint_order", list(
+		"property_id" = property_id,
+		"plan" = plan_id,
+		"price" = "[plan["price"]]",
+		"buyer" = property.holder_name,
+		"holder_id" = property.holder_id,
+		"tenure_revision" = "[property.lock_revision]"
+	), user)
+
+/datum/controller/subsystem/housing/proc/accept_blueprint_coins(obj/structure/roguemachine/machine, obj/item/roguecoin/coin, mob/living/user, holder_only = TRUE)
+	if(!ishuman(user) || !user.client || QDELETED(machine) || QDELETED(coin) || !user.canUseTopic(machine, BE_CLOSE) || !user.is_holding(coin) || SSticker.current_state != GAME_STATE_PLAYING)
+		return FALSE
+	if(!istype(coin) || istype(coin, /obj/item/roguecoin/gilbranze) || istype(coin, /obj/item/roguecoin/inqcoin))
+		return FALSE
+	var/amount = coin.get_real_price()
+	if(!isnum(amount) || amount <= 0 || amount != round(amount))
+		return FALSE
+	var/list/options = blueprint_payment_options(user, holder_only)
+	if(!length(options))
+		to_chat(user, span_notice("There are no outstanding blueprint orders."))
+		return FALSE
+	var/selection = input(user, "Apply [amount] mammons to which blueprint?", "Blueprint installment") as null|anything in options
+	if(!selection || QDELETED(machine) || QDELETED(coin) || QDELETED(user) || !user.client || !user.canUseTopic(machine, BE_CLOSE) || !user.is_holding(coin) || coin.get_real_price() != amount || SSticker.current_state != GAME_STATE_PLAYING)
+		return FALSE
+	var/list/order = get_housing_document(options[selection])
+	if(!blueprint_order_current(order))
+		return FALSE
+	var/list/fields = order["fields"]
+	if(fields["holder_id"] != user.ckey && (holder_only || !experimental_housing_document_official(user)))
+		return FALSE
+	var/remaining = blueprint_balance(order)
+	if(amount > remaining)
+		to_chat(user, span_warning("Only [remaining]m remains due. Split the coins if necessary."))
+		return FALSE
+	var/obj/structure/roguemachine/vaultbank/housing/bank = SStreasury.find_jawbank_for_fund_id("housing")
+	if(!bank || !bank.get_linked_fund() || !SStreasury.credit_housing_rent("BP-[order["id"]]", fields["property_id"], amount, user, "Blueprint"))
+		to_chat(user, span_warning("The installment could not be recorded. My coins have not been taken."))
+		return FALSE
+	qdel(coin)
+	bank.update_icon()
+	playsound(machine, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
+	to_chat(user, span_notice("Paid [amount]m towards blueprint [order["id"]]. [blueprint_balance(order)]m remains."))
+	if(!blueprint_balance(order))
+		to_chat(user, span_notice("Paid in full. The Landwarden can now print the blueprint."))
+	return TRUE
+
+// Physical copies carry the same serial; later construction must redeem the archive entry,
+// not trust handwritten text or consume a copy as if each copy were a separate purchase.
+/obj/item/paper/housing_blueprint
+	name = "estate blueprint"
+	desc = "A certified construction plan issued by the Land Registry."
+	var/blueprint_order_id
+	var/blueprint_scope
+
+/obj/item/paper/housing_blueprint/proc/set_blueprint(list/order)
+	if(!SStreasury?.housing_fund || !SShousing.blueprint_order_current(order) || SShousing.blueprint_balance(order))
+		return FALSE
+	var/list/fields = order["fields"]
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	var/list/plan = catalogue[fields["plan"]]
+	if(!plan)
+		return FALSE
+	blueprint_order_id = order["id"]
+	blueprint_scope = experimental_housing_scope()
+	info = "<center><b>[html_encode(plan["name"])]</b></center><hr>Estate: [html_encode(fields["property_id"])]<br>Serial: [html_encode(blueprint_order_id)]<br>Paid in full.<br>Issued to [html_encode(fields["buyer"])] by the Land Registry."
+	update_icon_state()
+	name = "[plan["name"]] blueprint"
+	return TRUE
+
+/obj/item/paper/housing_blueprint/clearpaper()
+	..()
+	blueprint_order_id = null
+	blueprint_scope = null
+	update_icon_state()
+
+/obj/item/paper/housing_blueprint/open_writer_panel(mob/living/carbon/human/user, obj/item/P)
+	return FALSE
+
+/obj/item/paper/housing_blueprint/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	return FALSE
+
+/datum/controller/subsystem/housing/proc/get_usable_blueprint(obj/item/paper/housing_blueprint/paper, property_id, plan_id)
+	if(!SStreasury?.housing_fund || QDELETED(paper) || paper.blueprint_scope != experimental_housing_scope())
+		return null
+	var/list/order = get_housing_document(paper.blueprint_order_id)
+	if(!blueprint_order_current(order) || blueprint_balance(order))
+		return null
+	var/list/fields = order["fields"]
+	if(fields["property_id"] != property_id || fields["plan"] != plan_id)
+		return null
+	return order
 
 #undef EXP_HOUSING_DOCUMENT_DIRECTORY
 #undef EXP_HOUSING_DOCUMENT_VERSION

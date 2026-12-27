@@ -34,6 +34,8 @@
 /obj/structure/roguemachine/experimental_housing/execute_terminal_command(datum/browser/experimental_terminal/popup, command, list/arguments)
 	if(..())
 		return TRUE
+	if(execute_registry_extension_command(popup, command, arguments))
+		return TRUE
 	if(execute_document_command(popup, command, arguments))
 		return TRUE
 	switch(command)
@@ -54,7 +56,7 @@
 
 	switch(command)
 		if("HELP")
-			popup.add_history("AVAILABLE COMMANDS:\n\nHELP\nLIST\nVIEW <property_id>\nKEY <property_id>\nRENT <property_id>\nMORTGAGE <property_id>\nRETAINERS <property_id>\nOFFERS\nDISMISS <property_id> <contract_id>\nEVICT <order_id>\nFORMS\nPRINT <form>\nREQUESTS \[page\]\nPREPARELEAVE <request_id>\nARCHIVE \[page\]\nFILES <property_id> \[page\]\nRECORD <document_id>\nCOPY <document_id>\nLOGIN\nLOGOUT\nCLS\nSHUTDOWN")
+			popup.add_history("AVAILABLE COMMANDS:\n\nHELP\nLIST\nVIEW <property_id>\nKEY <property_id>\nRENT <property_id>\nMORTGAGE <property_id>\nRETAINERS <property_id>\nOFFERS\nDISMISS <property_id> <contract_id>\nEVICT <order_id>\nFORMS\nPRINT <form>\nREQUESTS \[page\]\nPREPARELEAVE <request_id>\nARCHIVE \[page\]\nFILES <property_id> \[page\]\nRECORD <document_id>\nCOPY <document_id>\nNOTES\nWRITENOTE (optional property_id)\nREADNOTE <document_id>\nARCHIVENOTE <document_id>\nBLUEPRINTS\nBLUEPRINTORDER <property_id> <plan_id>\nBLUEPRINTORDERS <property_id>\nBLUEPRINT <order_id>\nLOGIN\nLOGOUT\nCLS\nSHUTDOWN")
 		if("OFFERS")
 			var/list/offers = SShousing.get_retainer_offers()
 			var/list/rows = list("AVAILABLE HOUSEHOLD RETAINERS:")
@@ -177,6 +179,15 @@
 
 /obj/structure/roguemachine/experimental_housing/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/roguecoin))
+		if(length(SShousing.blueprint_payment_options(user, FALSE)))
+			var/choice = alert(user, "Where should these mammons go?", name, "Housing dues", "Blueprint installments", "Cancel")
+			if(QDELETED(src) || QDELETED(user) || QDELETED(I) || !user.canUseTopic(src, BE_CLOSE) || !user.is_holding(I))
+				return
+			if(choice == "Blueprint installments")
+				SShousing.accept_blueprint_coins(src, I, user, FALSE)
+				return
+			if(choice != "Housing dues")
+				return
 		SShousing.accept_rent_coins(src, I, user)
 		return
 	if(!istype(I, /obj/item/paper/housing_document))
@@ -198,6 +209,8 @@
 	user.visible_message(span_notice("[user] files a document into [src]."), span_notice("Document [document_id] filed."))
 
 /obj/structure/roguemachine/experimental_housing/proc/print_housing_document(mob/living/user, form_id, list/record)
+	if(experimental_housing_system_form(form_id) && (!record || form_id == "blueprint_order"))
+		return FALSE
 	var/obj/item/paper/housing_document/document = new(get_turf(src))
 	if(!document.set_form(form_id, record))
 		qdel(document)
@@ -272,6 +285,8 @@
 				return TRUE
 			var/list/output = list("AVAILABLE FORMS:")
 			for(var/form_id in forms)
+				if(experimental_housing_system_form(form_id))
+					continue
 				var/list/form = forms[form_id]
 				output += "[uppertext(form_id)] - [form["title"]]"
 			popup.add_history(output.Join("\n"))
@@ -280,7 +295,7 @@
 				popup.invalid_syntax("PRINT <form>")
 				return TRUE
 			var/form_id = lowertext(arguments[1])
-			if(!forms[form_id])
+			if(!forms[form_id] || experimental_housing_system_form(form_id))
 				popup.add_history("FORM NOT FOUND. TYPE FORMS.")
 				return TRUE
 			if(print_housing_document(popup.user, form_id))
@@ -314,6 +329,9 @@
 				popup.add_history("DOCUMENT NOT FOUND.")
 				return TRUE
 			if(command == "COPY")
+				if(record["form"] == "blueprint_order")
+					popup.add_history("USE BLUEPRINT TO PRINT A PAID CONSTRUCTION PLAN.")
+					return TRUE
 				if(print_housing_document(popup.user, record["form"], record))
 					popup.add_history("CERTIFIED COPY PRINTED.")
 			else
@@ -410,3 +428,140 @@
 		if(record["form"] == "leave_request")
 			output += "    [fields["duration"]], [fields["fee"]]m offered. [SShousing.is_property_on_pending_leave(fields["property_id"]) ? "Protected" : "Grace expired"]."
 	popup.add_history(output.Join("\n"))
+
+
+/obj/structure/roguemachine/experimental_housing/proc/registry_extension_active(datum/browser/experimental_terminal/popup, mob/living/user)
+	return !QDELETED(src) && !QDELETED(popup) && !QDELETED(user) && popup.is_active() && user.canUseTopic(src, BE_CLOSE) && experimental_housing_document_official(user) && SSticker.current_state == GAME_STATE_PLAYING
+
+/obj/structure/roguemachine/experimental_housing/proc/execute_registry_extension_command(datum/browser/experimental_terminal/popup, command, list/arguments)
+	if(!(command in list("NOTES", "WRITENOTE", "READNOTE", "ARCHIVENOTE", "BLUEPRINTS", "BLUEPRINTORDER", "BLUEPRINTORDERS", "BLUEPRINT")))
+		return FALSE
+	var/mob/living/user = popup.user
+	if(!registry_extension_active(popup, user))
+		popup.add_history("ACCESS DENIED. LOGIN REQUIRED.")
+		return TRUE
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	switch(command)
+		if("NOTES")
+			if(length(arguments) > 2)
+				popup.invalid_syntax("NOTES (property_id or GENERAL) (page)")
+				return TRUE
+			var/property_id = length(arguments) ? arguments[1] : null
+			if(uppertext(property_id) == "GENERAL")
+				property_id = "-"
+			var/page = length(arguments) == 2 ? text2num(arguments[2]) : 1
+			if(!isnum(page) || page < 1 || page != round(page))
+				popup.add_history("INVALID PAGE.")
+				return TRUE
+			var/list/matches = list()
+			for(var/id in SShousing.housing_documents)
+				var/list/note = SShousing.housing_documents[id]
+				if(note["form"] != "registry_note")
+					continue
+				var/list/fields = note["fields"]
+				if(property_id && fields["property_id"] != property_id)
+					continue
+				matches += id
+			var/pages = max(1, CEILING(length(matches) / 12, 1))
+			if(page > pages)
+				popup.add_history("PAGE NOT FOUND. [pages] PAGE(S) AVAILABLE.")
+				return TRUE
+			var/list/rows = list("LANDWARDEN MEMORANDA - PAGE [page] OF [pages]")
+			var/start = length(matches) - (page - 1) * 12
+			for(var/i = start; i > max(0, start - 12); i--)
+				var/list/note = SShousing.housing_documents[matches[i]]
+				var/list/fields = note["fields"]
+				rows += "[note["id"]] - [fields["property_id"]] - [fields["subject"]][SShousing.registry_note_closed(note["id"]) ? " (ARCHIVED)" : ""]"
+			if(!length(matches))
+				rows += "NO MEMORANDA FOUND."
+			popup.add_history(rows.Join("\n"))
+		if("WRITENOTE")
+			if(length(arguments) > 1)
+				popup.invalid_syntax("WRITENOTE (property_id)")
+				return TRUE
+			var/property_id = length(arguments) ? arguments[1] : "-"
+			if(property_id != "-" && !SShousing.get_property_record(property_id))
+				popup.add_history("PROPERTY NOT FOUND.")
+				return TRUE
+			var/subject = input(user, "Subject of the memorandum", "Land Registry") as text|null
+			if(!subject || !registry_extension_active(popup, user))
+				return TRUE
+			subject = trim(subject)
+			if(!length(subject) || length(subject) > 120)
+				popup.add_history("SUBJECT MUST BE BETWEEN 1 AND 120 CHARACTERS.")
+				return TRUE
+			var/body = input(user, "Leave a note for future Landwardens.", "Land Registry") as message|null
+			if(!body || !registry_extension_active(popup, user))
+				return TRUE
+			body = trim(body)
+			if(!length(body) || length(body) > 4000)
+				popup.add_history("NOTE MUST BE BETWEEN 1 AND 4000 CHARACTERS.")
+				return TRUE
+			var/id = SShousing.write_registry_entry("registry_note", list("property_id" = property_id, "subject" = subject, "note" = body, "date" = get_ic_date_short_as_string()), user)
+			popup.add_history(id ? "MEMORANDUM [id] FILED." : "THE MEMORANDUM COULD NOT BE FILED.")
+		if("READNOTE", "ARCHIVENOTE")
+			if(length(arguments) != 1)
+				popup.invalid_syntax("[command] <document_id>")
+				return TRUE
+			var/list/note = SShousing.get_housing_document(arguments[1])
+			if(!note || note["form"] != "registry_note")
+				popup.add_history("MEMORANDUM NOT FOUND.")
+				return TRUE
+			var/list/fields = note["fields"]
+			var/list/filer = note["filed_by"]
+			var/closed = SShousing.registry_note_closed(note["id"])
+			if(command == "READNOTE")
+				popup.add_history("[note["id"]] - [fields["subject"]][closed ? " (ARCHIVED)" : ""]\nPROPERTY: [fields["property_id"]]\nBY [filer["name"]] - [fields["date"]]\n\n[fields["note"]]")
+			else
+				if(closed || alert(user, "Archive this memorandum? It will remain readable.", "Land Registry", "Archive", "Cancel") != "Archive")
+					return TRUE
+				if(!registry_extension_active(popup, user) || SShousing.registry_note_closed(note["id"]))
+					return TRUE
+				var/id = SShousing.write_registry_entry("registry_note_archive", list("property_id" = fields["property_id"], "reference" = note["id"]), user)
+				popup.add_history(id ? "MEMORANDUM ARCHIVED." : "ARCHIVAL FAILED.")
+		if("BLUEPRINTS")
+			if(length(arguments))
+				popup.invalid_syntax("BLUEPRINTS")
+				return TRUE
+			var/list/rows = list("ESTATE CONSTRUCTION PLANS")
+			for(var/plan_id in catalogue)
+				var/list/plan = catalogue[plan_id]
+				rows += "[plan_id] - [plan["name"]] - [plan["price"]]m"
+			popup.add_history(rows.Join("\n"))
+		if("BLUEPRINTORDER")
+			if(length(arguments) != 2)
+				popup.invalid_syntax("BLUEPRINTORDER <property_id> <plan_id>")
+				return TRUE
+			var/id = SShousing.create_blueprint_order(arguments[1], lowertext(arguments[2]), user)
+			popup.add_history(id ? "ORDER [id] FILED. INSTALLMENTS MAY BE PAID AT THE RENTCLERK." : "ORDER FAILED. CHECK THE PROPERTY, PLAN, DEPOSIT AND EXISTING ORDERS.")
+		if("BLUEPRINTORDERS")
+			if(length(arguments) != 1)
+				popup.invalid_syntax("BLUEPRINTORDERS <property_id>")
+				return TRUE
+			var/list/rows = list("BLUEPRINT ORDERS")
+			for(var/id in SShousing.housing_documents)
+				var/list/order = SShousing.housing_documents[id]
+				if(order["form"] != "blueprint_order")
+					continue
+				var/list/fields = order["fields"]
+				if(fields["property_id"] == arguments[1])
+					rows += SShousing.blueprint_order_summary(order)
+			if(length(rows) == 1)
+				rows += "NO ORDERS FOUND."
+			popup.add_history(rows.Join("\n"))
+		if("BLUEPRINT")
+			if(length(arguments) != 1)
+				popup.invalid_syntax("BLUEPRINT <order_id>")
+				return TRUE
+			var/list/order = SShousing.get_housing_document(arguments[1])
+			if(!registry_extension_active(popup, user) || !SShousing.blueprint_order_current(order) || SShousing.blueprint_balance(order))
+				popup.add_history("ORDER NOT CURRENT OR NOT PAID IN FULL.")
+				return TRUE
+			var/obj/item/paper/housing_blueprint/paper = new(get_turf(src))
+			if(!paper.set_blueprint(order))
+				qdel(paper)
+				popup.add_history("PRINT FAILED.")
+				return TRUE
+			user.put_in_hands(paper)
+			popup.add_history("BLUEPRINT PRINTED. ALL REPRINTS SHARE THIS ORDER SERIAL.")
+	return TRUE
