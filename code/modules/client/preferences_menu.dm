@@ -1,41 +1,20 @@
 // categories
 GLOBAL_LIST_INIT(pref_categories, list(
-	"Origin" = /datum/preferences/proc/page_origin,
 	"Customization" = /datum/preferences/proc/page_loadout,
 	"Character Settings" = /datum/preferences/proc/page_character_settings,
 	"Body" = /datum/preferences/proc/page_features,
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs", "culinary", "family_board", "family", "gender_choice", "species_choice"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs", "family_board", "family", "gender_choice", "species_choice"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
-	list("Origin", "Customization"),
-	list("Character Settings", "Body", "Flavor Text"),
-))
-
-GLOBAL_LIST_INIT(selectable_languages, list(
-	/datum/language/elvish,
-	/datum/language/dwarvish,
-	/datum/language/orcish,
-	/datum/language/hellspeak,
-	/datum/language/draconic,
-	/datum/language/celestial,
-	/datum/language/canilunzt,
-	/datum/language/grenzelhoftian,
-	/datum/language/kazengunese,
-	/datum/language/etruscan,
-	/datum/language/gronnic,
-	/datum/language/hammerholdian,
-	/datum/language/otavan,
-	/datum/language/aavnic,
-	/datum/language/merar,
-	/datum/language/thievescant/signlanguage,
-	/datum/language/abyssal,
+	list("Customization", "Character Settings"),
+	list("Body", "Flavor Text"),
 ))
 
 /datum/preferences
-	var/list/open_categories = list("Origin", "Body", "Flavor Text")
+	var/list/open_categories = list("Body", "Flavor Text")
 	var/scroll_pos = 0
 	/// Thumbnail HTML last sent to the Flavor Text section
 	var/displayed_gallery_headshot
@@ -154,7 +133,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 
 /datum/preferences/proc/get_top_html(mob/user)
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Voice & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Voice & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
@@ -209,20 +188,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 		if((Q.type in seen_quirks) || istype(Q, /datum/quirk/none))
 			quirks -= Q
 		seen_quirks += Q.type
-
-/datum/preferences/proc/page_origin(mob/user)
-	var/html = ""
-	var/origin_name = "None"
-	if(origin)
-		origin_name = origin.name
-	html += pref_line(list(pref_item("Origin", pref_link(origin_name, "origin"))))
-	var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
-	html += pref_line(list(pref_item("Faith", pref_link(selected_faith?.name || "INVALID", "faith")), pref_item("Patron", pref_link(selected_patron?.name || "INVALID", "patron"))))
-	var/language_text = "Locked by origin"
-	if(!origin?.origin_language)
-		language_text = get_language_link(extra_language, "lang_free")
-	html += pref_line(list(pref_item("Language", language_text), pref_item("Relationships", pref_link("Change", "family_board", "menu")), pref_item("Food Preferences", pref_link("Change", "culinary", "menu"))))
-	return html
 
 /datum/preferences/proc/page_loadout(mob/user)
 	var/html = pref_line(list(pref_item("Loadout Menu", pref_link("Change", "loadout", "menu"))))
@@ -309,21 +274,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	if(LAZYLEN(T.added_stashed_items))
 		lines += "<b>Stashed items:</b> [T.added_stashed_items.Join(", ")]"
 	return lines.Join("<br>")
-
-/datum/preferences/proc/get_language_link(language_path, bg)
-	if(!ispath(language_path, /datum/language))
-		return bg_link("Select", bg)
-	var/datum/language/L = language_path
-	return bg_link(initial(L.name), bg)
-
-/datum/preferences/proc/get_language_choices()
-	var/list/choices = list("None")
-	for(var/language in GLOB.selectable_languages)
-		if(language in pref_species.languages)
-			continue
-		var/datum/language/a_language = language
-		choices[initial(a_language.name)] = language
-	return choices
 
 /datum/preferences/proc/page_character_settings(mob/user)
 	var/html = pref_line(list(pref_item("Unrevivable", pref_link(yes_no(dnr_pref), "dnr"))))
@@ -536,11 +486,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 				if(!vice1)
 					vice1 = new /datum/charflaw/noflaw()
 				charflaw = null
-		if("lang_free")
-			var/list/choices = get_language_choices()
-			var/chosen_language = tgui_input_list(user, "Choose your character's extra language:", "EXTRA LANGUAGE", choices)
-			if(chosen_language)
-				extra_language = choices[chosen_language] || "None"
 
 // this shit sucks !
 /datum/preferences/proc/get_customization_pick(typepath)

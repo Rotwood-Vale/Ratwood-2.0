@@ -447,15 +447,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			if(vice)
 				vice.load_config(vice_configs["[vice.type]"])
 
-/datum/preferences/proc/_load_culinary_preferences(S)
-	var/list/loaded_culinary_preferences
-	loaded_culinary_preferences = S["culinary_preferences"]
-	if(loaded_culinary_preferences)
-		culinary_preferences = loaded_culinary_preferences
-		validate_culinary_preferences()
-	else
-		reset_culinary_preferences()
-
 /datum/preferences/proc/_load_statpack(S)
 	var/statpack_type
 	statpack_type = S["statpack"]
@@ -673,8 +664,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	species_blacklist = S["species_blacklist"]
 	family_links = S["family_links"]
 	family_ad = S["family_ad"]
-	extra_language = S["extra_language"]
-	origin = S["origin"]
 	skin_tone = S["skin_tone"]
 	mutant_skin = S["mutant_skin"]
 	hairstyle = S["hairstyle_name"]
@@ -730,7 +719,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	be_special = S["be_special"]
 	be_special = SANITIZE_LIST(be_special)
 
-	_load_culinary_preferences(S)
 
 	var/list/loaded_pref_brands
 	loaded_pref_brands = S["pref_brands"]
@@ -785,18 +773,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			gnoll_gallery_loaded = TRUE
 	else
 		to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
-
-	var/patron_typepath
-	patron_typepath = S["selected_patron"]
-	if(patron_typepath)
-		selected_patron = GLOB.patronlist[patron_typepath]
-		if(!selected_patron) //failsafe
-			selected_patron = GLOB.patronlist[default_patron]
-		if(selected_patron.disabled_patron) //double failsafe
-			selected_patron = GLOB.patronlist[default_patron]
-	else
-		// No patron saved, set default
-		selected_patron = GLOB.patronlist[default_patron]
 
 	//Custom names
 	for(var/custom_name_id in GLOB.preferences_custom_names)
@@ -874,7 +850,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			family_links -= list(link)
 	if(!islist(family_ad))
 		family_ad = null
-	extra_language  = string_to_typepath(extra_language) || "None"
 	skin_tone		= skin_tone
 	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
 	jumpsuit_style	= sanitize_inlist(jumpsuit_style, GLOB.jumpsuitlist, initial(jumpsuit_style))
@@ -982,8 +957,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hair_color"] = hair_color
 	S["facial_hair_color"] = facial_hair_color
 	S["eye_color"] = eye_color
-	S["extra_language"] = extra_language
-	S["origin"] = origin
 	S["skin_tone"] = skin_tone
 	S["mutant_skin"] = mutant_skin
 	S["hairstyle_name"] = hairstyle
@@ -1023,7 +996,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["taur_color"] = taur_color
 	S["taur_markings"] = taur_markings
 	S["taur_tertiary"] = taur_tertiary
-	S["culinary_preferences"] = culinary_preferences
 	S["pref_brands"] = pref_brands
 
 	//Custom names
@@ -1041,9 +1013,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Quirks
 	S["all_quirks"] = all_quirks
-
-	//Patron
-	S["selected_patron"] = preferences_typepath_or_null(selected_patron)
 
 	// Organs
 	S["customizer_entries"] = customizer_entries

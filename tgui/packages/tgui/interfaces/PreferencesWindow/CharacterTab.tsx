@@ -10,8 +10,16 @@ import {
   type PreferenceValues,
 } from '../common/preferences';
 import { CharacterView } from './CharacterView';
+import {
+  CULINARY_SLOTS,
+  type CulinarySlot,
+  type Origin,
+  OriginMap,
+  OriginPanel,
+} from './OriginPanel';
 import { type PickerOption, PickerPanel } from './PickerPanel';
 import { TabLayout } from './TabLayout';
+import { useCulinaryOptions } from './useCulinaryOptions';
 import { useInstantChoice } from './useInstantChoice';
 
 type Data = {
@@ -20,6 +28,9 @@ type Data = {
       categories: PreferenceCategory[];
       /** The species this player may pick. */
       species: PickerOption[];
+      origins: Origin[];
+      /** Grouped by faith. */
+      patrons: PickerOption[];
       appearance_banned: BooleanLike;
     };
   };
@@ -30,6 +41,10 @@ type Data = {
     ranges: Record<string, [number, number]>;
     character_name: string;
     species_name: string;
+    /** Null until chosen. */
+    origin: string | null;
+    patron: string;
+    culinary: Record<CulinarySlot, string | null>;
     species_allowed: BooleanLike;
     can_save: BooleanLike;
     unsaved: BooleanLike;
@@ -39,18 +54,29 @@ type Data = {
 /** Settings of the current character slot beside a live view of it, with Save and Undo. */
 export const CharacterTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories, species } = data.tab_statics.character;
-  const { values, ranges, species_name } = data.tab_data;
+  const { categories, species, origins, patrons } = data.tab_statics.character;
+  const { values, ranges, species_name, origin, patron, culinary } =
+    data.tab_data;
   const [current_category, selectCategory] = useInstantChoice(
     data.tab_data.current_category,
   );
-  const [pickingSpecies, setPickingSpecies] = useState(false);
+  const [picking, setPicking] = useState<
+    'species' | 'origin' | 'patron' | CulinarySlot | null
+  >(null);
   const category =
     categories.find((entry) => entry.name === current_category) ??
     categories[0];
   const shown = category && withRanges(category, ranges);
 
-  useEffect(() => setPickingSpecies(false), [species_name]);
+  useEffect(
+    () => setPicking(null),
+    [species_name, origin, patron, Object.values(culinary).join()],
+  );
+
+  const culinaryOptions = useCulinaryOptions();
+  const optionsOf = (slot: CulinarySlot) =>
+    slot.endsWith('Food') ? culinaryOptions?.foods : culinaryOptions?.drinks;
+  const culinarySlot = CULINARY_SLOTS.find((slot) => slot === picking);
 
   return (
     <Stack fill vertical>
@@ -62,29 +88,73 @@ export const CharacterTab = () => {
           categories={categories.map((entry) => entry.name)}
           selected={category?.name}
           onSelect={(name) => {
-            setPickingSpecies(false);
+            setPicking(null);
             selectCategory(name);
             act('select_category', { category: name });
           }}
           lastApart
-          side={<CharacterView />}
+          hideCard
+          side={picking !== 'origin' && <CharacterView />}
           panel={
-            pickingSpecies && (
+            (picking === 'species' && (
               <PickerPanel
                 title="Choose a species"
                 options={species}
                 value={species_name}
                 warning="Resets this character's name, looks and classes."
                 onChoose={(name) => act('choose_species', { species: name })}
-                onClose={() => setPickingSpecies(false)}
+                onClose={() => setPicking(null)}
               />
-            )
+            )) ||
+            (picking === 'patron' && (
+              <PickerPanel
+                title="Choose a patron"
+                options={patrons}
+                value={patron}
+                onChoose={(value) => act('choose_patron', { patron: value })}
+                onClose={() => setPicking(null)}
+              />
+            )) ||
+            (picking === 'origin' && (
+              <OriginMap
+                origins={origins}
+                value={origin}
+                onChoose={(value) => act('choose_origin', { origin: value })}
+                onClose={() => setPicking(null)}
+              />
+            )) ||
+            (culinarySlot && (
+              <PickerPanel
+                key={culinarySlot}
+                title={culinarySlot}
+                options={optionsOf(culinarySlot) ?? []}
+                value={culinary[culinarySlot]}
+                onChoose={(value) =>
+                  act('choose_culinary', { slot: culinarySlot, option: value })
+                }
+                onClose={() => setPicking(null)}
+              />
+            ))
           }
         >
           {shown?.name === 'Identity' ? (
             <IdentityPanel
               category={shown}
-              onPickSpecies={() => setPickingSpecies(true)}
+              onPickSpecies={() => setPicking('species')}
+            />
+          ) : shown?.name === 'Origin' ? (
+            <OriginPanel
+              category={shown}
+              values={values}
+              origin={origins.find((entry) => entry.value === origin)}
+              patron={patrons.find((entry) => entry.value === patron)}
+              culinary={culinary}
+              findCulinary={(slot, value) =>
+                optionsOf(slot)?.find((entry) => entry.value === value)
+              }
+              onPickCulinary={setPicking}
+              onPickOrigin={() => setPicking('origin')}
+              onPickPatron={() => setPicking('patron')}
             />
           ) : (
             shown && (

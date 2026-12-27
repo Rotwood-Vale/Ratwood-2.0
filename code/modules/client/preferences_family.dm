@@ -9,6 +9,12 @@
 	. = ..()
 	prefs = P
 
+/// Opens the Relationships window
+/datum/preferences/proc/show_family_board(mob/user)
+	if(!family_menu)
+		family_menu = new(src)
+	family_menu.show(user)
+
 // advertisement
 /datum/family_board_menu/proc/person_box(list/person, key, label, text, actions)
 	var/html = "<div class='box'><table width='100%'><tr>"

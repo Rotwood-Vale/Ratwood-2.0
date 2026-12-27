@@ -211,6 +211,12 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		ui.set_state(GLOB.always_state)
 		ui.open()
 
+/datum/preferences_window/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/simple/origin_map),
+		get_asset_datum(/datum/asset/json/culinary_options),
+	)
+
 /datum/preferences_window/ui_close(mob/user)
 	prefs?.parent?.resend_stale_effect_sounds()
 	prefs?.remind_unsaved_character(user)

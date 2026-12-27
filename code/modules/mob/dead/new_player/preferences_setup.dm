@@ -72,7 +72,7 @@
 	if(preview_subclass && !jobOnly)
 		testing("previewjob")
 		mannequin.job = previewJob.title
-		mannequin.patron = selected_patron
+		mannequin.patron = GLOB.patronlist[read_preference(/datum/preference/patron)]
 		preview_subclass.equipme(mannequin, dummy = TRUE)
 
 	mannequin.regenerate_clothes()

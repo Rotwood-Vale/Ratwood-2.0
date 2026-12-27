@@ -8,7 +8,7 @@
 /// A /datum/preference stored in the current character slot
 #define PREFERENCE_CHARACTER "character"
 /// Categories shown on the Character tab of the preferences window, in order. Every other category is on the Settings tab
-#define CHARACTER_PREFERENCE_CATEGORIES list("Identity", "Voice", "Misc")
+#define CHARACTER_PREFERENCE_CATEGORIES list("Identity", "Origin", "Voice", "Misc")
 /// Order of the categories in the preferences windows
 #define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Content", "Admin")
 

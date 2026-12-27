@@ -107,7 +107,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 	var/virtuous = FALSE
 	var/heretic = FALSE
-	if(istype(player.prefs.selected_patron, /datum/patron/inhumen))
+	if(ispath(player.prefs.read_preference(/datum/preference/patron), /datum/patron/inhumen))
 		heretic = TRUE
 
 	if(player.prefs.statpack.name == "Virtuous")
@@ -305,9 +305,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 /proc/apply_prefs_origin(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
 		return
-	var/datum/origin/O = player.prefs.origin
-	if(!O)
-		O = new /datum/origin/ferentia
+	var/datum/origin/O = GLOB.origins[player.prefs.read_preference(/datum/preference/origin) || /datum/origin/ferentia]
 	character.origin = O.origin_title
 	if(O.origin_language)
 		character.grant_language(O.origin_language)

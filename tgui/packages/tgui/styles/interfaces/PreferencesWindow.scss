@@ -107,3 +107,47 @@
     font-size: 1.3em;
   }
 }
+
+.PreferencesWindow__mapSide {
+  width: 62%;
+}
+
+.PreferencesWindow__map {
+  position: relative;
+  aspect-ratio: 550 / 400;
+  overflow: hidden;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.PreferencesWindow__pin {
+  position: absolute;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 2px solid #c9a96e;
+  border-radius: 50%;
+  background: #8b1a1a;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+.PreferencesWindow__pin--selected {
+  border-color: #fff;
+  background: #c9a96e;
+  box-shadow: 0 0 10px #c9a96e;
+}

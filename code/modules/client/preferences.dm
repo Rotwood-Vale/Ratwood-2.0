@@ -56,7 +56,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/virtue = new /datum/virtue/none // LETHALSTONE EDIT: the virtue we get for not picking a statpack
 	var/datum/virtue/virtuetwo = new /datum/virtue/none
 	var/list/quirks = list()
-	var/datum/origin/origin
 	var/accessory = "Nothing"
 	var/detail = "Nothing"
 	var/backpack = DBACKPACK				//backpack type
@@ -68,12 +67,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/skin_tone = "caucasian1"		//Skin color
 	var/mutant_skin = FALSE			//Use mutant color as skin color instead of skin_tone
 	var/eye_color = "000"				//Eye color
-	var/extra_language = "None" // Extra language
 	var/detail_color = "000"
 	var/datum/species/pref_species = new /datum/species/human/northern()	//Mutant race
 	var/const/datum/species/default_species = /datum/species/human/northern
-	var/datum/patron/selected_patron
-	var/static/datum/patron/default_patron = /datum/patron/divine/astrata
 	var/list/features = MANDATORY_FEATURE_LIST
 	var/list/randomise = list(RANDOM_UNDERWEAR = TRUE, RANDOM_UNDERWEAR_COLOR = TRUE, RANDOM_UNDERSHIRT = TRUE, RANDOM_SOCKS = TRUE, RANDOM_BACKPACK = TRUE, RANDOM_JUMPSUIT_STYLE = FALSE, RANDOM_SKIN_TONE = TRUE, RANDOM_EYE_COLOR = TRUE)
 	var/phobia = "spiders"
@@ -370,8 +366,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/taur_markings = "ffffff"
 	var/taur_tertiary = "ffffff"
 
-	/// Assoc list of culinary preferences, where the key is the type of the culinary preference, and value is food/drink typepath
-	var/list/culinary_preferences = list()
 
 	/// Assoc list of brand slot label to html-encoded brand text, applied as healed brands on spawn
 	var/list/pref_brands = list()
@@ -413,8 +407,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		charflaw = pick(GLOB.character_flaws)
 		charflaw = GLOB.character_flaws[charflaw]
 		charflaw = new charflaw()
-	if(!selected_patron)
-		selected_patron = GLOB.patronlist[default_patron]
 	if(!combat_music)
 		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
 	C?.update_movement_keys()
@@ -443,6 +435,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	write_preference(/datum/preference/choiced/by_species/title, "None")
 	write_preference(/datum/preference/choiced/by_species/bonus, read_preference(/datum/preference/choiced/by_species/bonus))
+	write_preference(/datum/preference/choiced/by_species/language, read_preference(/datum/preference/choiced/by_species/language))
 
 	customizer_entries = list()
 	validate_customizer_entries()
@@ -902,23 +895,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		var/client/C = usr.client
 		if(C)
 			C.clear_character_previews()
-	if(href_list["preference"] == "origin_select")
-		var/mob/user = usr
-		var/chosen_type = text2path(href_list["type"])
-		if(chosen_type && (chosen_type in GLOB.origins))
-			origin = GLOB.origins[chosen_type]
-			save_character()
-			user << browse(null, "window=origin_map")
-			user << browse(null, "window=origin_info")
-			skip_preview = TRUE
-			ShowChoices(user)
-			return
-	if(href_list["preference"] == "origin_cancel")
-		usr << browse(null, "window=origin_info")
-	if(href_list["preference"] == "origin_view")
-		var/chosen_type = text2path(href_list["type"])
-		if(chosen_type && (chosen_type in GLOB.origins))
-			open_origin_info(usr, GLOB.origins[chosen_type])
 
 /datum/preferences/proc/process_link(mob/user, list/href_list)
 	skip_preview = (href_list["preference"] in GLOB.no_preview_prefs)
@@ -1032,13 +1008,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			to_chat(usr, span_love("- You have been successfully <b>AGE-VERIFIED!</b>"))
 
 	else if(href_list["preference"] == "family_board")
-		if(!family_menu)
-			family_menu = new(src)
-		family_menu.handle_topic(user, href_list)
-		family_menu.show(user)
-		return
-	else if(href_list["preference"] == "culinary")
-		show_culinary_ui(user)
+		family_menu?.handle_topic(user, href_list)
+		show_family_board(user)
 		return
 	else if(href_list["preference"] == "branding")
 		show_branding_ui(user)
@@ -1052,15 +1023,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	else if(href_list["preference"] == "customizers")
 		ShowCustomizers(user)
-		return
-	else if(href_list["preference"] == "origin_select")
-		var/chosen_type = text2path(href_list["type"])
-		if(chosen_type && (chosen_type in GLOB.origins))
-			origin = GLOB.origins[chosen_type]
-			save_character()
-			user << browse(null, "window=origin_map")
-			ShowChoices(user)
-			return
 		return
 
 	switch(href_list["task"])
@@ -1077,10 +1039,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		if("change_descriptor")
 			handle_descriptors_topic(user, href_list)
 			show_descriptors_ui(user)
-			return
-		if("change_culinary_preferences")
-			handle_culinary_topic(user, href_list)
-			show_culinary_ui(user)
 			return
 		if("change_branding")
 			handle_branding_topic(user, href_list)
@@ -1155,44 +1113,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					var/obj/item/bodypart/taur/tt = taur_type
 					to_chat(user, span_red("Your character now has [tt ? tt::name : "no taurtype."]."))
 
-				if("origin")
-					open_origin_map(user)
-					return
-
-				if("faith")
-					var/list/faiths_named = list()
-					for(var/path as anything in GLOB.preference_faiths)
-						var/datum/faith/faith = GLOB.faithlist[path]
-						if(!faith.name)
-							continue
-						faiths_named[faith.name] = faith
-					var/faith_input = tgui_input_list(user, "The world rots. Which truth you bear?", "FAITH", faiths_named)
-					if(faith_input)
-						var/datum/faith/faith = faiths_named[faith_input]
-						to_chat(user, "<font color='yellow'>Faith: [faith.name]</font>")
-						to_chat(user, "Background: [faith.desc]")
-						to_chat(user, "<font color='purple'>Likely Worshippers: [faith.worshippers]</font>")
-						selected_patron = GLOB.patronlist[faith.godhead] || GLOB.patronlist[pick(GLOB.patrons_by_faith[faith_input])]
-
-				if("patron")
-					var/list/patrons_named = list()
-					for(var/path as anything in GLOB.patrons_by_faith[selected_patron?.associated_faith || initial(default_patron.associated_faith)])
-						var/datum/patron/patron = GLOB.patronlist[path]
-						if(!patron.name)
-							continue
-						if(patron.disabled_patron)
-							continue
-						patrons_named[patron.name] = patron
-					var/god_input = tgui_input_list(user, "The first amongst many.", "PATRON", patrons_named)
-					if(god_input)
-						selected_patron = patrons_named[god_input]
-						to_chat(user, "<font color='yellow'>Patron: [selected_patron]</font>")
-						to_chat(user, "<font color='#FFA500'>Domain: [selected_patron.domain]</font>")
-						to_chat(user, "Background: [selected_patron.desc]")
-						to_chat(user, "<font color='purple'>Likely Worshippers: [selected_patron.worshippers]</font>")
-						to_chat(user, "<font color='white'>Considers these to be VIRTUES: [selected_patron.virtues]</font>")
-						to_chat(user, "<font color='red'>Considers these to be SINS: [selected_patron.sins]</font>")
-
 				if("combat_music") // if u change shit here look at /client/verb/combat_music() too
 					if(!combat_music_helptext_shown)
 						to_chat(user, span_notice("<span class='bold'>Combat Music Override</span>\n") + \
@@ -1220,39 +1140,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					var/list/loly = list("Not yet.","Work in progress.","Don't click me.","Stop clicking this.","Nope.","Be patient.","Sooner or later.")
 					to_chat(user, "<font color='red'>[pick(loly)]</font>")
 					return
-
-				if("extra_language")
-					var/static/list/selectable_languages = list(
-						/datum/language/elvish,
-						/datum/language/dwarvish,
-						/datum/language/orcish,
-						/datum/language/hellspeak,
-						/datum/language/draconic,
-						/datum/language/celestial,
-						/datum/language/canilunzt,
-						/datum/language/grenzelhoftian,
-						/datum/language/kazengunese,
-						/datum/language/etruscan,
-						/datum/language/gronnic,
-						/datum/language/hammerholdian,
-						/datum/language/otavan,
-						/datum/language/aavnic,
-						/datum/language/merar
-					)
-					var/list/choices = list("None")
-					for(var/language in selectable_languages)
-						if(language in pref_species.languages)
-							continue
-						var/datum/language/a_language = new language()
-						choices[a_language.name] = language
-
-					var/chosen_language = tgui_input_list(user, "Choose your character's extra language:", "EXTRA LANGUAGE", choices)
-					if(chosen_language)
-						if(chosen_language == "None")
-							extra_language = "None"
-						else
-							extra_language = choices[chosen_language]
-
 
 				if("legacyhelp")
 					var/list/dat = list()
@@ -1935,10 +1822,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		character.sexcon.freeuse = TRUE
 
 	character.eye_color = eye_color
-	var/origin_lang = FALSE
-	if(origin && origin.origin_language)
-		origin_lang = TRUE
-	if(!origin_lang && extra_language && extra_language != "None")
+	var/datum/origin/origin = GLOB.origins[read_preference(/datum/preference/origin)]
+	var/extra_language = read_preference(/datum/preference/choiced/by_species/language)
+	if(!origin?.origin_language && extra_language != "None")
 		character.grant_language(extra_language)
 	character.voice_color = read_preference(/datum/preference/color/bare/voice)
 	character.voice_pitch = read_preference(/datum/preference/numeric/clamped/voice_pitch)
@@ -1953,7 +1839,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.hairstyle = hairstyle
 	character.facial_hairstyle = facial_hairstyle
 	character.detail = detail
-	character.set_patron(selected_patron)
+	character.set_patron(GLOB.patronlist[read_preference(/datum/preference/patron)])
 	character.backpack = backpack
 
 	character.gender_choice_pref = gender_choice
@@ -2063,8 +1949,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.char_accent = read_preference(/datum/preference/choiced/listed/accent)
 	character.char_mannerism = read_preference(/datum/preference/choiced/listed/mannerism)
 
-	if(culinary_preferences)
-		apply_culinary_preferences(character)
+	var/list/culinary_preferences = read_preference(/datum/preference/culinary)
+	character.culinary_preferences = culinary_preferences.Copy()
 
 	// Not on the preview mannequin or Pestra fleshcraft (character_setup), nor on gnolls (skip_normal_prefs),
 	// nor on pooled dummies (get_flat_human_icon passes character_setup FALSE, and fill-empty would carry brands to the next user)

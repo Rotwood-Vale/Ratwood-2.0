@@ -1,23 +1,44 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { Box, Button, Input, Section, Stack, Tabs } from 'tgui-core/components';
+import {
+  Fragment,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Box,
+  Button,
+  DmIcon,
+  Input,
+  Section,
+  Stack,
+  Tabs,
+} from 'tgui-core/components';
 
 export type PickerOption = {
   value: string;
   name: string;
+  /** Heading the option is listed under. Options of one group must follow each other. */
+  group?: string;
+  /** The state of an icon file to show beside the name. */
+  image?: { icon: string; icon_state: string };
   /** HTML written by the game, never by a player. */
   desc: string | null;
   /** More HTML, shown on request. */
   details: string | null;
 };
 
+/** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
+const LAZY = { loading: 'lazy' };
+
 /** A searchable list with the description of the selected option, for choices too big for a dropdown. Up and Down move through the list. */
 export const PickerPanel = (props: {
   title: string;
   options: PickerOption[];
   /** The option in use now. */
-  value: string;
-  /** What choosing another option resets. The button asks again before doing it. */
-  warning: string;
+  value: string | null;
+  /** What choosing another option resets. The button then asks again before doing it. */
+  warning?: string;
   onChoose: (value: string) => void;
   onClose: () => void;
 }) => {
@@ -28,9 +49,10 @@ export const PickerPanel = (props: {
   const listRef = useRef<HTMLDivElement>(null);
   const query = search.trim().toLowerCase();
   const shown = options.filter((option) =>
-    option.name.toLowerCase().includes(query),
+    `${option.name} ${option.group ?? ''}`.toLowerCase().includes(query),
   );
   const option = options.find((entry) => entry.value === selected);
+  const ChooseButton = warning ? Button.Confirm : Button;
 
   useEffect(() => {
     setShowDetails(false);
@@ -80,15 +102,41 @@ export const PickerPanel = (props: {
             >
               <div ref={listRef}>
                 <Tabs vertical>
-                  {shown.map((entry) => (
-                    <Tabs.Tab
-                      key={entry.value}
-                      icon={entry.value === value ? 'check' : undefined}
-                      selected={entry.value === selected}
-                      onClick={() => setSelected(entry.value)}
-                    >
-                      {entry.name}
-                    </Tabs.Tab>
+                  {shown.map((entry, index) => (
+                    <Fragment key={entry.value}>
+                      {entry.group &&
+                        entry.group !== shown[index - 1]?.group && (
+                          <Box
+                            color="label"
+                            mt={index ? 1 : 0}
+                            mb={0.5}
+                            ml={0.5}
+                          >
+                            {entry.group}
+                          </Box>
+                        )}
+                      <Tabs.Tab
+                        icon={entry.value === value ? 'check' : undefined}
+                        selected={entry.value === selected}
+                        onClick={() => setSelected(entry.value)}
+                      >
+                        {entry.image ? (
+                          <Stack align="center">
+                            <Stack.Item>
+                              <DmIcon
+                                {...entry.image}
+                                width={2}
+                                height={2}
+                                {...LAZY}
+                              />
+                            </Stack.Item>
+                            <Stack.Item grow>{entry.name}</Stack.Item>
+                          </Stack>
+                        ) : (
+                          entry.name
+                        )}
+                      </Tabs.Tab>
+                    </Fragment>
                   ))}
                 </Tabs>
                 {!shown.length && <Box color="label">Nothing found.</Box>}
@@ -105,6 +153,9 @@ export const PickerPanel = (props: {
                 minHeight={0}
                 className="PreferencesWindow__pickerScroll PreferencesWindow__pickerDesc"
               >
+                {option.image && (
+                  <DmIcon {...option.image} width={5} height={5} />
+                )}
                 <Box dangerouslySetInnerHTML={{ __html: option.desc ?? '' }} />
                 {option.details &&
                   (showDetails ? (
@@ -124,19 +175,21 @@ export const PickerPanel = (props: {
               </Stack.Item>
               {option.value !== value && (
                 <Stack.Item>
-                  <Box color="label" mb={0.5}>
-                    {warning}
-                  </Box>
-                  <Button.Confirm
+                  {warning && (
+                    <Box color="label" mb={0.5}>
+                      {warning}
+                    </Box>
+                  )}
+                  <ChooseButton
                     key={option.value}
                     fluid
                     textAlign="center"
                     icon="check"
-                    confirmContent={`Become ${option.name}?`}
+                    confirmContent={warning && `Become ${option.name}?`}
                     onClick={() => onChoose(option.value)}
                   >
                     Choose {option.name}
-                  </Button.Confirm>
+                  </ChooseButton>
                 </Stack.Item>
               )}
             </Stack>

@@ -13,6 +13,8 @@
 /datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
 	. = ..()
 	.["species"] = prefs.compile_species_options()
+	.["origins"] = prefs.compile_origin_options()
+	.["patrons"] = prefs.compile_patron_options()
 	.["appearance_banned"] = !!(prefs.parent && is_banned_from(prefs.parent.ckey, "Appearance"))
 
 /datum/preferences_tab/settings/character/tab_data(datum/preferences/prefs)
@@ -25,6 +27,9 @@
 	.["can_save"] = !!prefs.path
 	.["unsaved"] = prefs.has_unsaved_character()
 	.["species_name"] = prefs.pref_species.name
+	.["origin"] = prefs.read_preference(/datum/preference/origin)
+	.["culinary"] = prefs.read_preference(/datum/preference/culinary)
+	.["patron"] = prefs.read_preference(/datum/preference/patron)
 	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
 
 /datum/preferences_tab/settings/character/tab_act(action, list/params, datum/preferences/prefs)
@@ -49,6 +54,15 @@
 			return prefs.set_preference_from_ui("real_name", prefs.pref_species.random_name(body_type, 1))
 		if("choose_species")
 			return prefs.choose_species(params["species"])
+		if("choose_origin")
+			return prefs.choose_origin(params["origin"])
+		if("choose_patron")
+			return prefs.choose_patron(params["patron"])
+		if("show_relationships")
+			prefs.show_family_board(prefs.parent?.mob)
+			return FALSE
+		if("choose_culinary")
+			return prefs.choose_culinary(params["slot"], params["option"])
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE

@@ -305,6 +305,103 @@
 		var/bonus = prefs.read_preference(/datum/preference/choiced/by_species/bonus)
 		TEST_ASSERT(isnull(bonus) || length(prefs.pref_species.custom_selection), "[option["value"]] must not keep a bonus it does not offer.")
 
+/// Origin, patron and extra language load from old saves, refuse bad choices, survive a save and reach the character
+/datum/unit_test/preference_origin
+
+/datum/unit_test/preference_origin/Run()
+	var/origin_type = /datum/preference/origin
+	var/patron_type = /datum/preference/patron
+	var/language_type = /datum/preference/choiced/by_species/language
+	var/json_path = "data/preference_origin_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.load_preference_entries(list("origin" = GLOB.origins[/datum/origin/otava], "selected_patron" = /datum/patron/divine/noc, "extra_language" = /datum/language/elvish), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(origin_type), /datum/origin/otava, "An origin stored by an older save must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(patron_type), /datum/patron/divine/noc, "A stored patron must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(language_type), /datum/language/elvish, "A stored language must load.")
+	prefs.load_preference_entries(list("selected_patron" = /datum/patron, "extra_language" = /datum/language/common), PREFERENCE_CHARACTER)
+	TEST_ASSERT_NULL(prefs.read_preference(origin_type), "A missing origin must stay unchosen.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(patron_type), /datum/patron/divine/astrata, "An unknown patron must fall back to the default.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(language_type), "None", "A language that is not offered must fall back to none.")
+
+	for(var/list/option as anything in prefs.compile_patron_options())
+		if(option["value"] != "[prefs.read_preference(patron_type)]")
+			TEST_ASSERT(prefs.choose_patron(option["value"]), "[option["name"]] is offered, so it must be selectable.")
+	for(var/list/option as anything in prefs.compile_origin_options())
+		TEST_ASSERT(prefs.choose_origin(option["value"]), "[option["name"]] is offered, so it must be selectable.")
+	TEST_ASSERT(!prefs.choose_patron("/datum/patron/godless"), "A patron of a hidden faith must be refused.")
+	TEST_ASSERT(!prefs.choose_patron("/datum/patron/divine"), "A patron without a name must be refused.")
+	TEST_ASSERT(!prefs.choose_patron("nonsense"), "Nonsense must be refused as a patron.")
+	TEST_ASSERT(!prefs.choose_origin("nonsense"), "Nonsense must be refused as an origin.")
+	TEST_ASSERT(!prefs.choose_origin(null), "No origin must be refused.")
+
+	prefs.pref_species = new /datum/species/human/northern
+	TEST_ASSERT(!prefs.set_preference_from_ui("extra_language", "/datum/language/common"), "A language that is not offered must be refused.")
+	TEST_ASSERT(prefs.set_preference_from_ui("extra_language", "/datum/language/orcish"), "An offered language must be accepted.")
+	prefs.choose_patron("/datum/patron/divine/necra")
+	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	prefs.write_preference(origin_type, null)
+	prefs.copy_to(character, FALSE)
+	TEST_ASSERT(character.has_language(/datum/language/orcish), "Without an origin the extra language must be granted.")
+	TEST_ASSERT_EQUAL(character.patron, GLOB.patronlist[/datum/patron/divine/necra], "The character must worship the chosen patron.")
+	character = allocate(/mob/living/carbon/human)
+	prefs.choose_origin("/datum/origin/otava")
+	prefs.copy_to(character, FALSE)
+	TEST_ASSERT(!character.has_language(/datum/language/orcish), "An origin with its own language must replace the extra one.")
+	TEST_ASSERT(HAS_TRAIT(character, TRAIT_COLD_RESISTANCE), "The character must get the traits of the origin.")
+
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	TEST_ASSERT(prefs.save_character(), "The character must save.")
+	prefs.choose_origin("/datum/origin/avar")
+	prefs.choose_patron("/datum/patron/divine/noc")
+	prefs.write_preference(language_type, "None")
+	TEST_ASSERT(prefs.load_character(), "The saved character must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(origin_type), /datum/origin/otava, "The origin must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(patron_type), /datum/patron/divine/necra, "The patron must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(language_type), /datum/language/orcish, "The extra language must load back.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+/// Food and drink slots load from old saves, fill in what is missing, and refuse things that are not offered or already in another slot
+/datum/unit_test/preference_culinary
+
+/datum/unit_test/preference_culinary/Run()
+	var/culinary_type = /datum/preference/culinary
+	var/datum/preferences/prefs = new
+	prefs.load_preference_entries(list("culinary_preferences" = list(CULINARY_HATED_FOOD = /obj/item/reagent_containers/food/snacks/rogue/bread, CULINARY_FAVOURITE_FOOD = /obj/item/rogueweapon)), PREFERENCE_CHARACTER)
+	var/list/loaded = prefs.read_preference(culinary_type)
+	TEST_ASSERT_EQUAL(loaded[CULINARY_HATED_FOOD], /obj/item/reagent_containers/food/snacks/rogue/bread, "A stored food must load.")
+	TEST_ASSERT_EQUAL(loaded[CULINARY_FAVOURITE_FOOD], /obj/item/reagent_containers/food/snacks/rogue/bread, "Something that is not food must become the default food.")
+	TEST_ASSERT_EQUAL(loaded[CULINARY_FAVOURITE_DRINK], /datum/reagent/consumable/ethanol/beer, "A missing drink must become the default.")
+
+	prefs.load_preference_entries(list(), PREFERENCE_CHARACTER)
+	var/list/foods = compile_food_options()
+	var/list/drinks = compile_drink_options()
+	TEST_ASSERT(length(foods) > 2 && length(drinks) > 2, "Players must be offered foods and drinks.")
+	var/food = foods[length(foods)]["value"]
+	var/drink = drinks[length(drinks)]["value"]
+	prefs.character_unsaved = FALSE
+	TEST_ASSERT(prefs.choose_culinary(CULINARY_FAVOURITE_FOOD, food), "An offered food must be accepted.")
+	TEST_ASSERT(prefs.character_unsaved, "Choosing a food must mark the character as unsaved.")
+	TEST_ASSERT(prefs.choose_culinary(CULINARY_HATED_DRINK, drink), "An offered drink must be accepted.")
+	TEST_ASSERT(!prefs.choose_culinary(CULINARY_HATED_FOOD, food), "The favourite food must not also be hated.")
+	TEST_ASSERT(!prefs.choose_culinary(CULINARY_HATED_FOOD, drink), "A drink must be refused as a food.")
+	TEST_ASSERT(!prefs.choose_culinary("Nonsense", food), "An unknown slot must be refused.")
+	TEST_ASSERT(!prefs.choose_culinary(CULINARY_HATED_FOOD, "/obj/item/reagent_containers/food/snacks"), "A food that is not offered must be refused.")
+	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	prefs.copy_to(character, FALSE)
+	TEST_ASSERT_EQUAL("[character.culinary_preferences[CULINARY_FAVOURITE_FOOD]]", food, "The character must love the chosen food.")
+	var/list/groups = list()
+	var/last_group
+	for(var/list/option as anything in foods + drinks)
+		if(option["group"] == last_group)
+			continue
+		last_group = option["group"]
+		TEST_ASSERT(!(last_group in groups), "[last_group] must be listed in one block, as the picker gives it one heading.")
+		groups += last_group
+
 /// Old stored values of the Misc settings load, writing them queues a save without marking the character, and themes cycle through every choice
 /datum/unit_test/preference_misc
 

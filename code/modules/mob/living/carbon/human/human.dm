@@ -146,9 +146,7 @@
 	set category = "IC"
 	if(!client)
 		return
-	if(!client.prefs.family_menu)
-		client.prefs.family_menu = new(client.prefs)
-	client.prefs.family_menu.show(src)
+	client.prefs.show_family_board(src)
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting

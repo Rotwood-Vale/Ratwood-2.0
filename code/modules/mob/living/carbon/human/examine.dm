@@ -128,20 +128,20 @@
 			var/datum/reagent/consumable/fav_drink = src.culinary_preferences[CULINARY_FAVOURITE_DRINK]
 			if(fav_food)
 				if(fav_drink)
-					. += span_notice("Their favourites are [fav_food.name] and [fav_drink.name].")
+					. += span_notice("Their favourites are [initial(fav_food.name)] and [initial(fav_drink.name)].")
 				else
-					. += span_notice("Their favourite is [fav_food.name].")
+					. += span_notice("Their favourite is [initial(fav_food.name)].")
 			else if(fav_drink)
-				. += span_notice("Their favourite is [fav_drink.name].")
+				. += span_notice("Their favourite is [initial(fav_drink.name)].")
 			var/obj/item/reagent_containers/food/snacks/hated_food = src.culinary_preferences[CULINARY_HATED_FOOD]
 			var/datum/reagent/consumable/hated_drink = src.culinary_preferences[CULINARY_HATED_DRINK]
 			if(hated_food)
 				if(hated_drink)
-					. += span_notice("They hate [hated_food.name] and [hated_drink.name].")
+					. += span_notice("They hate [initial(hated_food.name)] and [initial(hated_drink.name)].")
 				else
-					. += span_notice("They hate [hated_food.name].")
+					. += span_notice("They hate [initial(hated_food.name)].")
 			else if(hated_drink)
-				. += span_notice("They hate [hated_drink.name].")
+				. += span_notice("They hate [initial(hated_drink.name)].")
 
 	var/is_stupid = FALSE
 	var/is_smart = FALSE

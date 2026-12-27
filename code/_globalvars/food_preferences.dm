@@ -1,9 +1,6 @@
 GLOBAL_LIST_INIT(drink_with_qualities, init_drinks_with_qualities())
 GLOBAL_LIST_INIT(food_with_faretypes, init_food_with_faretypes())
 
-GLOBAL_LIST_EMPTY(cached_food_flat_icons)
-GLOBAL_LIST_EMPTY(cached_drink_flat_icons)
-
 /proc/init_drinks_with_qualities()
 	var/list/blacklisted_drinks = list(
 		/datum/reagent/consumable,

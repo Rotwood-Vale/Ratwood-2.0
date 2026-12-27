@@ -1191,7 +1191,8 @@ SUBSYSTEM_DEF(gamemode)
 
 	for(var/client/client in GLOB.clients)
 		if(roundstart)
-			GLOB.patron_follower_counts[client.prefs.selected_patron.name]++
+			var/datum/patron/patron = GLOB.patronlist[client.prefs.read_preference(/datum/preference/patron)]
+			GLOB.patron_follower_counts[patron.name]++
 		var/mob/living/living = client.mob
 		if(!istype(living))
 			continue
