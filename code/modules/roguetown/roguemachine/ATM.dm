@@ -43,14 +43,17 @@
 				addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, say), "Blueblood for the Freefolk!"), 5)
 				playsound(src, 'sound/vo/mobs/ghost/laugh (5).ogg', 100, TRUE)
 			else
+	if(drilled)
 		if(HAS_TRAIT(H, TRAIT_ENGINEER))
 			to_chat(H, span_warning("It looks like I can repair this nervelock."))
-			if(do_after(user, 200))
+			if(do_after(user, 200, target = src))
+				if(!drilled) // someone else repaired it while we were working
+					return
 				user.visible_message(span_warning("[user] <font color='orange'>repairs the nervelock!</font>"))
 				drilled = FALSE
 				icon_state = "atm"
 			return
-	to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
+		to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
 		return
 	if(!SStreasury.has_account(H))
 		to_chat(user, span_warning("The machine bites my finger."))
