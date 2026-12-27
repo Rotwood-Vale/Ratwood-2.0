@@ -655,9 +655,12 @@
 	var/command = retainer_addressed(raw_message)
 	if(isnull(command))
 		var/cry = retainer_normalize(raw_message)
-		if(!(cry in list("help", "help me")) || !retainer_is_holder(H))
+		if(retainer_profile == "archmage" && H.retainer_poly_inviter?.resolve() == src && (cry in list("i accept", "i decline", "i refuse")))
+			command = cry
+		else if((cry in list("help", "help me")) && retainer_is_holder(H))
+			command = cry
+		else
 			return
-		command = cry
 	// Only recognized commands consume a cooldown, and greetings don't delay an owner's orders.
 	// Let the original say finish reaching listeners before we reply.
 	addtimer(CALLBACK(src, PROC_REF(retainer_handle_speech), H, command), 3)
@@ -701,7 +704,7 @@
 	var/static/regex/polite_start = regex(@"^(?:(?:can|could|would|will) you(?: please)? |please )", "i")
 	var/static/regex/polite_end = regex(@"(?: please| for me| if you please)$", "i")
 	command = retainer_normalize(replacetext(replacetext(command, polite_start, ""), polite_end, ""))
-	if(retainer_profile == "archmage" && retainer_travel_command(H, command))
+	if(retainer_profile == "archmage" && (retainer_poly_command(H, command) || retainer_travel_command(H, command)))
 		return
 	if(command in list("help", "help me"))
 		if(retainer_owned_by(H))
@@ -3307,6 +3310,7 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_poly_clear_request()
 	retainer_destroy_orders()
 	retainer_spell_busy = FALSE
 	retainer_end_spar()
@@ -4314,6 +4318,7 @@
 	parent_type = /datum/status_effect/debuff/retainer_control
 	id = "retainer_polymorph"
 	examine_text = "SUBJECTPRONOUN has been transfigured into a chicken."
+	var/animal_form = "chicken"
 
 /datum/status_effect/debuff/retainer_polymorph/on_apply()
 	. = ..()
@@ -4321,12 +4326,12 @@
 	ADD_TRAIT(owner, TRAIT_HANDS_BLOCKED, TRAIT_STATUS_EFFECT(id))
 	ADD_TRAIT(owner, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
 	owner.update_mobility()
-	owner.visible_message(span_warning("[owner] turns into a chicken!"))
+	owner.visible_message(span_warning("[owner] turns into a [animal_form]!"))
 	owner.add_movespeed_modifier("retainer_polymorph", multiplicative_slowdown = 1.5)
 	// Render the animal over a transparent copy of the owner's normal appearance.
 	// Filters are removed without touching the actual body's inventory or species.
 	owner.add_filter("retainer_poly_hide", 98, list("type" = "color", "color" = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0)))
-	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = icon('icons/roguetown/mob/monster/chicken.dmi', "chicken_brown"), "flags" = FILTER_OVERLAY))
+	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = experimental_retainer_animal_icon(animal_form), "flags" = FILTER_OVERLAY))
 	playsound(owner, 'modular_experimental/sounds/spells/polymorph.ogg', 70, FALSE)
 
 /datum/status_effect/debuff/retainer_polymorph/on_remove()
@@ -4369,6 +4374,7 @@
 		"/datum/status_effect/debuff/retainer_curse",
 		"/datum/status_effect/debuff/retainer_sleep",
 		"/datum/status_effect/debuff/retainer_polymorph",
+		"/datum/status_effect/debuff/retainer_polymorph/recreational",
 		"/datum/status_effect/debuff/retainer_slow",
 		"/datum/status_effect/buff/witherd",
 		"/datum/status_effect/buff/frostbite",
@@ -4452,6 +4458,7 @@
 			retainer_spell_spend("polymorph", 60 SECONDS, 12)
 			control_target.retainer_control_until = world.time + 25 SECONDS
 			say("Feathers suit you better.")
+			control_target.remove_status_effect(/datum/status_effect/debuff/retainer_polymorph/recreational)
 			control_target.apply_status_effect(/datum/status_effect/debuff/retainer_polymorph)
 			return TRUE
 		if(!control_target.IsSleeping() && retainer_spell_available("slumber", 12))
@@ -4544,3 +4551,156 @@
 	playsound(H, 'modular_experimental/sounds/spells/teleport.ogg', 75, FALSE)
 	H.forceMove(T)
 	playsound(T, 'modular_experimental/sounds/spells/teleport.ogg', 65, FALSE)
+
+// Social polymorph uses the familiar animal appearances, not a second mob.
+// No mind transfer, gear drop, inventory reset or combat crowd-control immunity.
+/proc/experimental_retainer_animal_icon(animal)
+	var/static/list/forms = list(
+		"chicken" = /mob/living/simple_animal/hostile/retaliate/rogue/chicken,
+		"rat" = /mob/living/simple_animal/hostile/retaliate/smallrat,
+		"frog" = /mob/living/simple_animal/hostile/retaliate/frog,
+		"cat" = /mob/living/simple_animal/hostile/retaliate/rogue/cat,
+		"fox" = /mob/living/simple_animal/hostile/retaliate/rogue/fox,
+		"goat" = /mob/living/simple_animal/hostile/retaliate/rogue/goat
+	)
+	var/mob/living/simple_animal/form = forms[animal]
+	if(!form)
+		form = forms["chicken"]
+	return icon(initial(form.icon), initial(form.icon_state))
+
+/datum/status_effect/debuff/retainer_polymorph/recreational
+	id = "retainer_polymorph_recreational"
+	duration = 60 SECONDS
+	status_type = STATUS_EFFECT_UNIQUE
+	var/datum/weakref/caster_ref
+
+/datum/status_effect/debuff/retainer_polymorph/recreational/on_creation(mob/living/new_owner, form, mob/living/caster)
+	animal_form = form
+	examine_text = "SUBJECTPRONOUN has been transfigured into a [animal_form]."
+	caster_ref = WEAKREF(caster)
+	return ..()
+
+/mob/living/carbon/human
+	var/datum/weakref/retainer_poly_inviter
+
+/mob/living/carbon/human/species/human/northern/household_guard
+	var/datum/weakref/retainer_poly_requester
+	var/datum/weakref/retainer_poly_guest
+	var/retainer_poly_form
+	var/retainer_poly_expires = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_poly_clear_request()
+	var/mob/living/carbon/human/H = retainer_poly_guest?.resolve()
+	if(H?.retainer_poly_inviter?.resolve() == src)
+		H.retainer_poly_inviter = null
+	retainer_poly_requester = null
+	retainer_poly_guest = null
+	retainer_poly_form = null
+	retainer_poly_expires = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_poly_find_person(mob/living/carbon/human/H, person_name)
+	if(person_name in list("me", "myself"))
+		return H
+	var/list/full_matches = list()
+	var/list/short_matches = list()
+	for(var/mob/living/carbon/human/P in view(5, src))
+		if(!P.client || P.stat != CONSCIOUS || !retainer_contains(get_turf(P)))
+			continue
+		if(cmptext(retainer_normalize(P.real_name), person_name))
+			full_matches += P
+		else if(cmptext(retainer_first_name(P.real_name), person_name))
+			short_matches += P
+	var/list/matches = length(full_matches) ? full_matches : short_matches
+	return length(matches) == 1 ? matches[1] : null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_poly_target_safe(mob/living/carbon/human/P)
+	return retainer_escort_valid(P) && retainer_target_visible(P) && get_dist(src, P) <= 5 && P.stat == CONSCIOUS && !P.incapacitated() && !P.cmode && !P.is_swinging() && !P.pulledby && !P.pulling && !P.buckled && !P.on_fire && world.time >= P.retainer_recent_fight_until && world.time >= P.retainer_provoked_until && !P.anti_magic_check() && !experimental_retainer_controlled(P) && !P.has_status_effect(/datum/status_effect/debuff/retainer_polymorph/recreational)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_poly_cast(mob/living/carbon/human/H, mob/living/carbon/human/P, form)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/M = src
+	if(!istype(M) || M.mage_casting || !retainer_travel_safe(H) || !retainer_poly_target_safe(P) || !retainer_spell_available("social_polymorph", 6))
+		say("Not now. I need a little peace to work the spell.")
+		return FALSE
+	retainer_spell_spend("social_polymorph", 15 SECONDS, 6)
+	if(form == "chicken")
+		say(pick("Feathers it is, then.", "Very well. Do try to avoid the innkeeper."))
+	else
+		say("A [form]? Very well.")
+	P.apply_status_effect(/datum/status_effect/debuff/retainer_polymorph/recreational, form, src)
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_poly_command(mob/living/carbon/human/H, command)
+	var/static/regex/transform = regex(@"^(?:turn|transform|polymorph) (.+?) into (?:an? )?(.+)$", "i")
+	var/static/regex/simple = regex(@"^polymorph (.+)$", "i")
+	var/static/regex/revert = regex(@"^(?:turn|change|transform) (.+?) back$", "i")
+	var/person_name
+	var/form
+	var/reversing = FALSE
+	if(command in list("i accept", "i decline", "i refuse"))
+		if(H.retainer_poly_inviter?.resolve() != src || retainer_poly_guest?.resolve() != H)
+			return FALSE
+		var/mob/living/carbon/human/requester = retainer_poly_requester?.resolve()
+		form = retainer_poly_form
+		var/valid = world.time < retainer_poly_expires
+		retainer_poly_clear_request()
+		if(!valid)
+			say("That offer has passed.")
+		else if(command == "i accept")
+			retainer_poly_cast(requester, H, form)
+		else
+			say("As you wish. No spell, then.")
+		return TRUE
+	if(command in list("polymorph forms", "what can you turn me into"))
+		say("Chicken, rat, frog, cat, fox or goat. Take your pick.")
+		return TRUE
+	if(revert.Find(command))
+		person_name = revert.group[1]
+		reversing = TRUE
+	else if(transform.Find(command))
+		person_name = transform.group[1]
+		form = transform.group[2]
+	else if(simple.Find(command))
+		person_name = simple.group[1]
+		form = "chicken"
+	else
+		return FALSE
+	if(world.time < next_retainer_order)
+		return TRUE
+	next_retainer_order = world.time + 1 SECONDS
+	// Anyone can request their own return, but only the householder orders spells.
+	if(!(reversing && (person_name in list("me", "myself"))) && !retainer_owned_by(H))
+		retainer_answer("not_owner")
+		return TRUE
+	var/mob/living/carbon/human/P = retainer_poly_find_person(H, person_name)
+	if(!P)
+		retainer_answer("guest_unknown")
+		return TRUE
+	if(reversing)
+		var/datum/status_effect/debuff/retainer_polymorph/recreational/E = P.has_status_effect(/datum/status_effect/debuff/retainer_polymorph/recreational)
+		if(E && E.caster_ref?.resolve() == src)
+			qdel(E)
+			say("There. Back as you were.")
+		else
+			say("I've cast no such spell upon them.")
+		return TRUE
+	if(!(form in list("chicken", "rat", "frog", "cat", "fox", "goat")))
+		say("I know chicken, rat, frog, cat, fox and goat. Nothing else.")
+		return TRUE
+	if(!retainer_travel_safe(H) || !retainer_poly_target_safe(P) || !retainer_spell_available("social_polymorph", 6))
+		say("Not now. Bring a willing guest and let the dust settle first.")
+		return TRUE
+	retainer_poly_clear_request()
+	if(P == H)
+		retainer_poly_cast(H, P, form)
+		return TRUE
+	// Consent is bound to this exact player and caster, not just a spoken name.
+	var/mob/living/carbon/human/species/human/northern/household_guard/other = P.retainer_poly_inviter?.resolve()
+	if(other && other != src && other.retainer_poly_guest?.resolve() == P)
+		other.retainer_poly_clear_request()
+	retainer_poly_requester = WEAKREF(H)
+	retainer_poly_guest = WEAKREF(P)
+	retainer_poly_form = form
+	retainer_poly_expires = world.time + 20 SECONDS
+	P.retainer_poly_inviter = WEAKREF(src)
+	say("[P.name], would you care to become a [form]? Say 'I accept' or 'I decline'.")
+	return TRUE
