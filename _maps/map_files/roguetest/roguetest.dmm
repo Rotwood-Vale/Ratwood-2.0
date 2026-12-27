@@ -310,6 +310,12 @@
 /obj/item/cooking/pan,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors)
+"iP" = (
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/turf/closed/wall/mineral/rogue/decowood/vert,
+/area/rogue/outdoors)
 "iY" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/roguemachine/vendor,
@@ -1270,6 +1276,15 @@
 /obj/item/clothing/shoes/roguetown/boots/armor,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
+"FZ" = (
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/turf/closed/wall/mineral/rogue/decowood/vert,
+/area/rogue/outdoors)
 "Gk" = (
 /turf/closed/wall/mineral/rogue/decostone/cand,
 /area/rogue/indoors)
@@ -3338,13 +3353,13 @@ yK
 rT
 rb
 rT
-sG
-sG
-sG
-sG
-sG
-sG
-sG
+iP
+iP
+iP
+iP
+iP
+iP
+iP
 sG
 rT
 rT
@@ -3390,13 +3405,13 @@ le
 rT
 vq
 rT
+iP
 sG
 sG
 sG
 sG
 sG
-sG
-sG
+iP
 sG
 rT
 rT
@@ -3445,10 +3460,10 @@ rT
 sG
 sG
 Av
+iP
 sG
 sG
-sG
-sG
+iP
 sG
 rT
 rT
@@ -3496,11 +3511,11 @@ yK
 rT
 sG
 sG
-sG
+iP
 gs
 XN
 sG
-sG
+iP
 sG
 rT
 rT
@@ -3548,11 +3563,11 @@ yK
 rT
 sG
 sG
+iP
+iP
+iP
 sG
-sG
-sG
-sG
-sG
+iP
 sG
 rT
 rT
@@ -3602,9 +3617,9 @@ sG
 sG
 sG
 sG
+iP
 sG
-sG
-sG
+iP
 sG
 rT
 rT
@@ -3654,9 +3669,9 @@ sG
 sG
 oZ
 oZ
+FZ
 oZ
-oZ
-sG
+iP
 sG
 rT
 rT
@@ -3706,9 +3721,9 @@ sG
 sG
 sG
 sG
+iP
 sG
-sG
-sG
+iP
 oZ
 rT
 vq
@@ -3758,9 +3773,9 @@ we
 sG
 sG
 sG
+iP
 sG
-sG
-sG
+iP
 sG
 vq
 vq
