@@ -47,7 +47,7 @@
 		if(HAS_TRAIT(H, TRAIT_ENGINEER))
 			to_chat(H, span_warning("It looks like I can repair this nervelock."))
 			if(do_after(user, 200, target = src))
-				if(!drilled) // someone else repaired it while we were working
+				if(!drilled)
 					return
 				user.visible_message(span_warning("[user] <font color='orange'>repairs the nervelock!</font>"))
 				drilled = FALSE
