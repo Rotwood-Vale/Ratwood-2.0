@@ -30,7 +30,7 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.tgui_pref)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_popups))
 		if(encode)
 			if(multiline)
 				return stripped_multiline_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))

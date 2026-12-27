@@ -23,9 +23,11 @@ type Keybind = {
 };
 
 type Data = {
-  tab_static: {
-    categories: { name: string; keybinds: Keybind[] }[];
-    max_keys: number;
+  tab_statics: {
+    keybinds: {
+      categories: { name: string; keybinds: Keybind[] }[];
+      max_keys: number;
+    };
   };
   tab_data: {
     /** Keys of each keybinding by id. Unbound ones are missing. */
@@ -107,7 +109,7 @@ const KeybindRow = (props: {
   const { keybind, namesByKey, capturingSlot, onStartCapture, onStopCapture } =
     props;
   const { act, data } = useBackend<Data>();
-  const { max_keys } = data.tab_static;
+  const { max_keys } = data.tab_statics.keybinds;
   const keys = data.tab_data.keys[keybind.id] ?? [];
   const isDefault =
     keys.length === keybind.default_keys.length &&
@@ -188,7 +190,7 @@ const KeybindRow = (props: {
 
 export const KeybindsTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories } = data.tab_static;
+  const { categories } = data.tab_statics.keybinds;
   const { keys } = data.tab_data;
   const [selected, setSelected] = useState(categories[0]?.name);
   const [search, setSearch] = useState('');

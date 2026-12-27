@@ -12,13 +12,16 @@ import {
 import { CharacterView } from './CharacterView';
 import { type PickerOption, PickerPanel } from './PickerPanel';
 import { TabLayout } from './TabLayout';
+import { useInstantChoice } from './useInstantChoice';
 
 type Data = {
-  tab_static: {
-    categories: PreferenceCategory[];
-    /** The species this player may pick. */
-    species: PickerOption[];
-    appearance_banned: BooleanLike;
+  tab_statics: {
+    character: {
+      categories: PreferenceCategory[];
+      /** The species this player may pick. */
+      species: PickerOption[];
+      appearance_banned: BooleanLike;
+    };
   };
   tab_data: {
     current_category: string;
@@ -36,8 +39,11 @@ type Data = {
 /** Settings of the current character slot beside a live view of it, with Save and Undo. */
 export const CharacterTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories, species } = data.tab_static;
-  const { current_category, values, ranges, species_name } = data.tab_data;
+  const { categories, species } = data.tab_statics.character;
+  const { values, ranges, species_name } = data.tab_data;
+  const [current_category, selectCategory] = useInstantChoice(
+    data.tab_data.current_category,
+  );
   const [pickingSpecies, setPickingSpecies] = useState(false);
   const category =
     categories.find((entry) => entry.name === current_category) ??
@@ -57,8 +63,10 @@ export const CharacterTab = () => {
           selected={category?.name}
           onSelect={(name) => {
             setPickingSpecies(false);
+            selectCategory(name);
             act('select_category', { category: name });
           }}
+          lastApart
           side={<CharacterView />}
           panel={
             pickingSpecies && (
@@ -154,7 +162,7 @@ const IdentityPanel = (props: {
 }) => {
   const { category, onPickSpecies } = props;
   const { data } = useBackend<Data>();
-  const { species, appearance_banned } = data.tab_static;
+  const { species, appearance_banned } = data.tab_statics.character;
   const { values, species_name, species_allowed } = data.tab_data;
   const speciesGroup = category.groups.find(
     (group) => group.name === 'Species',

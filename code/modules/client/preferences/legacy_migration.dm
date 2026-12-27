@@ -9,6 +9,7 @@
 		"fullscreen" = list("toggles", TOGGLE_FULLSCREEN, FALSE),
 		"cmode_stripping" = list("toggles", CMODE_STRIPPING, FALSE),
 		"roleplay_ads" = list("toggles", ROLEPLAY_ADS, FALSE),
+		"be_voice" = list("toggles", SCHIZO_VOICE, FALSE),
 		"lobby_music" = list("toggles", SOUND_LOBBY, FALSE),
 		"roundend_music" = list("toggles", SOUND_MUTE_ROUNDEND, TRUE),
 		"deadchat" = list("chat_toggles", CHAT_DSAY, FALSE),

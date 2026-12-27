@@ -5,6 +5,35 @@
   }
 }
 
+.PreferencesWindow .Table__cell {
+  --button-height: 1.5em;
+
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+.PreferencesWindow__color {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.PreferencesWindow__colorTile {
+  padding: 0;
+
+  .Button__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-height);
+    height: var(--button-height);
+  }
+}
+
 .PreferencesWindow__tabs {
   border-bottom: 1px solid var(--section-separator-color);
 
@@ -21,6 +50,28 @@
 
 .PreferencesWindow__rail {
   padding: 0.25rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  background: var(--color-section, var(--color-base));
+}
+
+.PreferencesWindow__rail--lastApart .Tab:last-child {
+  margin-top: 0.75rem;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -0.4rem;
+    left: 0.25rem;
+    right: 0.25rem;
+    border-top: 1px solid var(--section-separator-color);
+  }
+}
+
+.PreferencesWindow__bar {
+  --button-color-transparent: var(--color-text);
+
+  padding: 0.25rem 0.5rem;
   border: 1px solid var(--section-separator-color);
   border-radius: var(--panel-border-radius, 0);
   background: var(--color-section, var(--color-base));

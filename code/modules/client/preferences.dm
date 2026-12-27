@@ -37,8 +37,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/buttons_locked = TRUE
 	var/hotkeys = TRUE
 
-	var/tgui_theme = "azure_default"
-	var/parchment_skin = "leatherbound"
 	var/toggles = TOGGLES_DEFAULT
 	var/floating_text_toggles = TOGGLES_TEXT_DEFAULT
 	var/db_flags
@@ -47,7 +45,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// The name an admin's admin ghost takes instead of the name of the mob they left.
 	var/admin_ghost_name
 	var/allow_midround_antag = 1
-	var/preferred_map = null
 	var/pda_style = MONO
 	var/pda_color = "#808000"
 
@@ -383,8 +380,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/preview_erect_state = ERECT_STATE_NONE//toggle pintle floppy, half-chubbed, or full mast on preview dummy.
 
-	var/tgui_pref = TRUE
-
 
 	/// Whether we can see the feint HUD bar.
 	var/feint_hud = FALSE
@@ -482,7 +477,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	dat += "<table width='100%'>"
 	dat += "<tr>"
 	dat += "<td width='33%' align='left'>"
-	dat += "<b>Ambient Occlusion:</b> <a href='?_src_=prefs;preference=ambientocclusion'>[read_preference(/datum/preference/toggle/ambientocclusion) ? "Enabled" : "Disabled"]</a><br>"
 	dat += "</td>"
 	dat += "<td width='33%' align='center'>"
 	var/mob/dead/new_player/N = user
@@ -510,9 +504,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	dat += "</td>"
 	dat += "<td width='33%' align='right'>"
-	dat += "<b>Be voice:</b> <a href='?_src_=prefs;preference=schizo_voice'>[(toggles & SCHIZO_VOICE) ? "Enabled":"Disabled"]</a>"
-	dat += "<br><b>Toggle Admin Sounds:</b> <a href='?_src_=prefs;preference=hear_midis'>[read_preference(/datum/preference/toggle/admin_sounds) ? "Enabled":"Disabled"]</a>"
-	dat += "<br><a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	dat += "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
 	dat += "</td>"
 	dat += "</tr>"
 	dat += "</table>"
@@ -1033,14 +1025,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		else
 			process_loadout_link(user, href_list)
 		return
-	else if(href_list["preference"] == "tgui_ui_prefs")
-		tgui_pref = !tgui_pref
-	else if(href_list["preference"] == "triumphs")
-		user.show_triumphs_list()
-
-	else if(href_list["preference"] == "playerquality")
-		check_pq_menu(user.ckey)
-
 	else if(href_list["preference"] == "agevet")
 		if(!user.check_agevet())
 			to_chat(usr, span_info("- You are a whitelisted player with full access to the server's features. If you'd also like to show others that you've been <b>AGE-VERIFIED</b> with a censored ID, you can open a ticket in Azure Peak's <b>#vet-here</b> channel. Note that this is a purely optional process, and - besides awarding a special header for your flavortext - doesn't affect you in any other way."))
@@ -1078,8 +1062,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			ShowChoices(user)
 			return
 		return
-	else if(href_list["preference"] == "triumph_buy_menu")
-		SStriumphs.startup_triumphs_menu(user.client)
 
 	switch(href_list["task"])
 		if("change_customizer")
@@ -1145,23 +1127,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 							preview_subclass = null
 							update_preview_icon(jobOnly = TRUE)
 
-				if("map_preference")
-					var/list/available_maps = list("Default")
-
-					for(var/map_name in config.maplist)
-						available_maps += map_name
-
-					var/new_map = tgui_input_list(user, "Choose your preferred map.", "MAP PREFERENCE", available_maps)
-
-					if(new_map)
-						if(new_map == "Default")
-							preferred_map = null
-						else
-							preferred_map = new_map
-
-						to_chat(user, span_notice("Preferred map set to: [new_map]"))
-
-					return
 				if("taur_type")
 					var/list/species_taur_list = pref_species.get_taur_list()
 					if(!LAZYLEN(species_taur_list))
@@ -1641,24 +1606,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(department)
 						prefered_security_department = department
 
-				if ("preferred_map")
-					var/maplist = list()
-					var/no_preference = "No Preference"
-					for(var/M in config.maplist)
-						var/datum/map_config/VM = config.maplist[M]
-
-						if(!VM.votable)
-							continue
-
-						var/friendlyname = "[VM.map_name] "
-						if (VM.voteweight <= 0)
-							friendlyname += " (disabled)"
-						maplist[friendlyname] = VM.map_name
-					maplist[no_preference] = null
-					var/pickedmap = input(user, "Choose your preferred map. This will be used to help weight random map selection.", "Character Preference")  as null|anything in sortList(maplist)
-					if (pickedmap)
-						preferred_map = maplist[pickedmap]
-
 				if("ui")
 					var/pickedui = input(user, "Choose your UI style.", "Character Preference", UI_style)  as null|anything in sortList(GLOB.available_ui_styles)
 					if(pickedui)
@@ -1696,13 +1643,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 							gender_choice = new_gender_choice
 				if("action_buttons")
 					buttons_locked = !buttons_locked
-				if("tgui_theme")
-					setTguiStyle()
-				if("parchment_skin")
-					cycle_parchment_skin()
-
-				if("hear_midis")
-					flip_preference(/datum/preference/toggle/admin_sounds)
 
 /* 				if("ghost_ears")
 					chat_toggles ^= CHAT_GHOSTEARS
@@ -1734,18 +1674,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					parallax = WRAP(parallax - 1, PARALLAX_INSANE, PARALLAX_DISABLE + 1)
 					if (parent && parent.mob && parent.mob.hud_used)
 						parent.mob.hud_used.update_parallax_pref(parent.mob)
-
-				if("ambientocclusion")
-					flip_preference(/datum/preference/toggle/ambientocclusion)
-
-				if("schizo_voice")
-					toggles ^= SCHIZO_VOICE
-					if(toggles & SCHIZO_VOICE)
-						to_chat(user, "<span class='warning'>You are now a voice.\n\
-										As a voice, you will receive meditations from players asking about game mechanics!\n\
-										Good voices will be rewarded with PQ for answering meditations, while bad ones are punished at the discretion of The Management.</span>")
-					else
-						to_chat(user, span_warning("You are no longer a voice."))
 
 				if("open_keybinds")
 					open_preferences_window(user, "keybinds")

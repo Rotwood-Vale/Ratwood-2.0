@@ -63,12 +63,9 @@
 	for(var/non_voter_ckey in non_voters)
 		var/client/non_voter_client = non_voters[non_voter_ckey]
 
-		var/their_preferred_map = non_voter_client?.prefs?.preferred_map
+		var/their_preferred_map = non_voter_client?.prefs?.read_preference(/datum/preference/choiced/listed/preferred_map)
 
 		// No preferred map = abstain
-		if(isnull(their_preferred_map))
-			continue
-
 		if(their_preferred_map in choices)
 			choices[their_preferred_map] += 1
 			choices_by_ckey[non_voter_ckey] = their_preferred_map

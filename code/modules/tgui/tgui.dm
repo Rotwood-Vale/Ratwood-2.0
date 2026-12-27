@@ -269,8 +269,8 @@
 			"size" = window_size,
 			"fancy" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
 			"locked" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_lock),
-			"theme" = user.client?.prefs?.tgui_theme,
-			"parchment_skin" = user.client?.prefs?.parchment_skin,
+			"theme" = user.client?.prefs?.read_preference(/datum/preference/choiced/tgui_theme),
+			"parchment_skin" = user.client?.prefs?.read_preference(/datum/preference/choiced/parchment_skin),
 			"scale" = TRUE,
 		),
 		"client" = list(

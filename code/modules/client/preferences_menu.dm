@@ -7,7 +7,7 @@ GLOBAL_LIST_INIT(pref_categories, list(
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "preferred_map", "familiar_prefs", "gnoll_prefs", "culinary", "tgui_theme", "parchment_skin", "tgui_ui_prefs", "playerquality", "triumphs", "family_board", "family", "gender_choice", "species_choice"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs", "culinary", "family_board", "family", "gender_choice", "species_choice"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
 	list("Origin", "Customization"),
@@ -153,23 +153,11 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	return "[html]</tr></table><script>restore();</script>"
 
 /datum/preferences/proc/get_top_html(mob/user)
-	var/triumphs = "None"
-	if(user.get_triumphs())
-		triumphs = "\Roman [user.get_triumphs()]"
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity & Voice", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
-	html += "[pref_link("PQ:", "playerquality", "menu")] [get_playerquality(user.ckey, text = TRUE)] | [pref_link("TRIUMPHS:", "triumphs", "menu")] [triumphs]"
-	if(SStriumphs.triumph_buys_enabled)
-		html += " [pref_link("Triumph Buy", "triumph_buy_menu", null)]"
-	html += "<br>[pref_link(get_ui_style_name(), "tgui_ui_prefs", "menu")] | [pref_link("Theme: [get_tgui_theme_display_name()]", "tgui_theme", "")] | [pref_link("Parchment: [get_parchment_skin_display_name()]", "parchment_skin", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Voice & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
-
-/datum/preferences/proc/get_ui_style_name()
-	if(tgui_pref)
-		return "TGUI"
-	return "Legacy"
 
 /datum/preferences/proc/get_preview_html()
 	var/html = ""
@@ -340,7 +328,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 /datum/preferences/proc/page_character_settings(mob/user)
 	var/html = pref_line(list(pref_item("Unrevivable", pref_link(yes_no(dnr_pref), "dnr"))))
 	html += pref_line(list(pref_item("Combat Music", pref_link(combat_music.shortname || combat_music.name || "INVALID", "combat_music"))))
-	html += pref_line(list(pref_item("Map Preferences", pref_link(preferred_map || "No Preference", "preferred_map"))))
 	html += pref_line(list(pref_item("Familiar Preferences", pref_link("Change", "familiar_prefs")), pref_item("Gnoll Preferences", pref_link("Change", "gnoll_prefs"))))
 	return html
 

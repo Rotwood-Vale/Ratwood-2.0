@@ -11,9 +11,11 @@ import {
   PreferenceSearchResults,
   type PreferenceValues,
 } from '../common/preferences';
+import { BottomBar } from './BottomBar';
 import { CharacterTab } from './CharacterTab';
 import { KeybindsTab } from './KeybindsTab';
 import { TabLayout } from './TabLayout';
+import { useInstantChoice } from './useInstantChoice';
 
 type Tab = { id: string; name: string; icon: string };
 
@@ -28,9 +30,8 @@ type SettingsData = {
 type Data = {
   tabs: Tab[];
   current_tab: string;
-  /** The tab that tab_static belongs to. Lags behind current_tab for a moment after a switch. */
-  static_tab: string;
-  tab_static: SettingsStatic;
+  tab_statics: { settings: SettingsStatic };
+  /** Data of current_tab only. */
   tab_data: SettingsData;
 };
 
@@ -40,8 +41,8 @@ const SMALLEST_HEIGHT = 600;
 
 export const PreferencesWindow = () => {
   const { act, data } = useBackend<Data>();
-  const { tabs = [], current_tab, static_tab } = data;
-  const shownTab = static_tab === current_tab ? current_tab : null;
+  const { tabs = [], current_tab } = data;
+  const [selectedTab, selectTab] = useInstantChoice(current_tab);
   const [[width, height]] = useState(() =>
     adaptiveWindowSize(
       [SMALLEST_WIDTH, SMALLEST_HEIGHT],
@@ -60,8 +61,11 @@ export const PreferencesWindow = () => {
                 <Tabs.Tab
                   key={tab.id}
                   icon={tab.icon}
-                  selected={tab.id === current_tab}
-                  onClick={() => act('select_tab', { tab: tab.id })}
+                  selected={tab.id === selectedTab}
+                  onClick={() => {
+                    selectTab(tab.id);
+                    act('select_tab', { tab: tab.id });
+                  }}
                 >
                   {tab.name}
                 </Tabs.Tab>
@@ -69,9 +73,12 @@ export const PreferencesWindow = () => {
             </Tabs>
           </Stack.Item>
           <Stack.Item grow minHeight={0}>
-            {shownTab === 'character' && <CharacterTab />}
-            {shownTab === 'settings' && <SettingsTab />}
-            {shownTab === 'keybinds' && <KeybindsTab />}
+            {current_tab === 'character' && <CharacterTab />}
+            {current_tab === 'settings' && <SettingsTab />}
+            {current_tab === 'keybinds' && <KeybindsTab />}
+          </Stack.Item>
+          <Stack.Item>
+            <BottomBar />
           </Stack.Item>
         </Stack>
       </Window.Content>
@@ -81,8 +88,11 @@ export const PreferencesWindow = () => {
 
 const SettingsTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories } = data.tab_static;
-  const { current_category, values, replace_uploaded_songs } = data.tab_data;
+  const { categories } = data.tab_statics.settings;
+  const { values, replace_uploaded_songs } = data.tab_data;
+  const [current_category, selectCategory] = useInstantChoice(
+    data.tab_data.current_category,
+  );
   const category =
     categories.find((entry) => entry.name === current_category) ??
     categories[0];
@@ -97,6 +107,7 @@ const SettingsTab = () => {
       selected={query ? undefined : category?.name}
       onSelect={(name) => {
         setSearch('');
+        selectCategory(name);
         act('select_category', { category: name });
       }}
       header={

@@ -26,7 +26,7 @@
 		return null
 
 	/// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.tgui_pref && !strict_modern)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_popups) && !strict_modern)
 		return input(user, message, title, default) as null|anything in items
 	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview)
 	if(input.invalid)

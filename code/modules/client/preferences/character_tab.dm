@@ -7,15 +7,20 @@
 /datum/preferences_tab/settings/character/get_categories()
 	return CHARACTER_PREFERENCE_CATEGORIES
 
-/datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
+/datum/preferences_tab/settings/character/before_shown(datum/preferences/prefs)
 	prefs.restore_randomized_slot()
+
+/datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
 	. = ..()
 	.["species"] = prefs.compile_species_options()
 	.["appearance_banned"] = !!(prefs.parent && is_banned_from(prefs.parent.ckey, "Appearance"))
 
 /datum/preferences_tab/settings/character/tab_data(datum/preferences/prefs)
 	. = ..()
-	.["ranges"] = prefs.compile_preference_ranges(current_category)
+	var/list/ranges = list()
+	for(var/category in get_categories())
+		ranges += prefs.compile_preference_ranges(category)
+	.["ranges"] = ranges
 	.["character_name"] = prefs.read_preference(/datum/preference/text/name/character)
 	.["can_save"] = !!prefs.path
 	.["unsaved"] = prefs.has_unsaved_character()
@@ -35,8 +40,9 @@
 			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, change_character_slot), prefs.parent?.mob)
 			return FALSE
 		if("show_character")
-			prefs.window_preview_shown = TRUE
-			prefs.queue_window_preview()
+			if(!prefs.window_preview_shown)
+				prefs.window_preview_shown = TRUE
+				prefs.queue_window_preview()
 			return FALSE
 		if("random_name")
 			var/body_type = prefs.read_preference(/datum/preference/choiced/body_type)

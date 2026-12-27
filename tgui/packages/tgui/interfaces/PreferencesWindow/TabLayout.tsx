@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { Box, Section, Stack, Tabs } from 'tgui-core/components';
+import { classes } from 'tgui-core/react';
 
 import {
   PreferenceDetailContext,
@@ -11,6 +12,8 @@ export const TabLayout = (props: {
   categories: string[];
   selected: string | undefined;
   onSelect: (category: string) => void;
+  /** Sets the last category apart with a line. */
+  lastApart?: boolean;
   /** Shown above the rows, and stays in place when they scroll. */
   header?: ReactNode;
   /** Leaves out the card, for rows that need its width. */
@@ -25,6 +28,7 @@ export const TabLayout = (props: {
     categories,
     selected,
     onSelect,
+    lastApart,
     header,
     hideCard,
     side,
@@ -38,7 +42,13 @@ export const TabLayout = (props: {
   return (
     <PreferenceDetailContext.Provider value={side ? null : setDetail}>
       <Stack fill className="PreferencesWindow">
-        <Stack.Item width={11} className="PreferencesWindow__rail">
+        <Stack.Item
+          width={11}
+          className={classes([
+            'PreferencesWindow__rail',
+            lastApart && 'PreferencesWindow__rail--lastApart',
+          ])}
+        >
           <Tabs vertical>
             {categories.map((category) => (
               <Tabs.Tab

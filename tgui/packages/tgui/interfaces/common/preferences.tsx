@@ -237,6 +237,13 @@ const CheckboxRow = (props: {
 /** Lists longer than this are a dropdown instead of a row of buttons. */
 const MAX_CHOICE_BUTTONS = 5;
 
+/** So are lists whose labels add up to more characters than this, as their buttons would not fit in the smallest window. */
+const MAX_CHOICE_CHARACTERS = 40;
+
+const needsDropdown = (options: ChoicedEntry['options']) =>
+  options.length > MAX_CHOICE_BUTTONS ||
+  options.map((option) => option.name).join('').length > MAX_CHOICE_CHARACTERS;
+
 const ChoicedRow = (props: {
   entry: ChoicedEntry;
   value: string;
@@ -262,7 +269,7 @@ const ChoicedRow = (props: {
           label
         )}
       </Stack.Item>
-      {entry.options.length > MAX_CHOICE_BUTTONS ? (
+      {needsDropdown(entry.options) ? (
         <Stack.Item my={0.25}>
           <Dropdown
             width="18rem"
@@ -296,6 +303,41 @@ const ChoicedRow = (props: {
   );
 };
 
+/** Reports what was typed when the player leaves the box, then goes back to the stored text until that changes. Escape cancels. */
+const DraftInput = (props: {
+  value: string;
+  width: string;
+  maxLength: number;
+  onCommit: (text: string) => void;
+}) => {
+  const { value, width, maxLength, onCommit } = props;
+  const [draft, setDraft] = useState(value);
+  const cancelled = useRef(false);
+
+  useEffect(() => setDraft(value), [value]);
+
+  return (
+    <Input
+      width={width}
+      maxLength={maxLength}
+      alwaysUpdate
+      value={draft}
+      onChange={setDraft}
+      onEscape={() => {
+        cancelled.current = true;
+      }}
+      onBlur={() => {
+        setDraft(value);
+        if (draft !== value && !cancelled.current) {
+          onCommit(draft);
+        }
+        cancelled.current = false;
+      }}
+    />
+  );
+};
+
+/** A box for the hex code, and a tile that opens BYOND's colour picker. */
 const ColorRow = (props: { entry: ColorEntry; value: string }) => {
   const { entry, value } = props;
   const color = value.startsWith('#') ? value : `#${value}`;
@@ -303,14 +345,30 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
     <Stack align="center" onMouseEnter={onMouseEnter}>
-      <Stack.Item grow>{entry.name}</Stack.Item>
-      <Stack.Item>
+      <Stack.Item grow>
+        {hint ? (
+          <Tooltip content={hint} position="bottom">
+            <Box>{entry.name}</Box>
+          </Tooltip>
+        ) : (
+          entry.name
+        )}
+      </Stack.Item>
+      <Stack.Item className="PreferencesWindow__color">
+        <DraftInput
+          width="6rem"
+          maxLength={7}
+          value={color}
+          onCommit={(text) =>
+            setPreference(act, entry.key, `#${text.trim().replace('#', '')}`)
+          }
+        />
         <Button
-          tooltip={hint}
+          className="PreferencesWindow__colorTile"
+          tooltip="Pick a color"
           onClick={() => act('set_preference', { key: entry.key })}
         >
-          <ColorBox color={color} mr={1} />
-          {color}
+          <ColorBox color={color} />
         </Button>
         <Button
           icon="undo"
@@ -323,16 +381,10 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
   );
 };
 
-/** Sends what was typed when the player leaves the box. A refused text goes back to the stored one. */
 const TextRow = (props: { entry: TextEntry; value: string }) => {
   const { entry, value } = props;
   const { act } = useBackend();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
-  const [draft, setDraft] = useState(value);
-  const cancelled = useRef(false);
-
-  useEffect(() => setDraft(value), [value]);
-
   return (
     <Stack align="center" onMouseEnter={onMouseEnter}>
       <Stack.Item grow>
@@ -345,22 +397,11 @@ const TextRow = (props: { entry: TextEntry; value: string }) => {
         )}
       </Stack.Item>
       <Stack.Item my={0.25}>
-        <Input
+        <DraftInput
           width={entry.random_action ? '15.7rem' : '18rem'}
           maxLength={entry.max_length}
-          alwaysUpdate
-          value={draft}
-          onChange={setDraft}
-          onEscape={() => {
-            cancelled.current = true;
-          }}
-          onBlur={() => {
-            setDraft(value);
-            if (draft !== value && !cancelled.current) {
-              setPreference(act, entry.key, draft);
-            }
-            cancelled.current = false;
-          }}
+          value={value}
+          onCommit={(text) => setPreference(act, entry.key, text)}
         />
         {entry.random_action && (
           <Button

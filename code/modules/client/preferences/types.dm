@@ -151,7 +151,10 @@
 /// Without a value, opens BYOND's colour picker instead
 /datum/preference/color/change_from_ui(datum/preferences/prefs, value)
 	if(value)
-		return ..()
+		. = ..()
+		if(!.)
+			to_chat(prefs.parent, span_warning(refusal))
+		return
 	INVOKE_ASYNC(src, PROC_REF(pick_color), prefs)
 	return FALSE
 

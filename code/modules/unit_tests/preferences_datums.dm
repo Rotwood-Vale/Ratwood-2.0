@@ -119,6 +119,9 @@
 	TEST_ASSERT(!prefs.set_preference_from_ui("hear_all", 1), "Players must not be able to change admin settings.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin/hear_all), FALSE, "A refused admin setting must keep its value.")
 	TEST_ASSERT(!prefs.set_preference_from_ui("not_a_setting", 1), "set_preference_from_ui() must refuse unknown keys.")
+	TEST_ASSERT(prefs.set_preference_from_ui("highlight_color", "#C9A96E"), "A typed hex code must be accepted.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/color/bare/nickname), "c9a96e", "A typed hex code must be stored without its #.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("highlight_color", "#c9a9"), "An incomplete hex code must be refused.")
 	TEST_ASSERT(prefs.set_preference_from_ui("musicvol", "35"), "set_preference_from_ui() must accept a shown setting.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/volume/music), 35, "set_preference_from_ui() must write the setting.")
 
@@ -132,7 +135,7 @@
 	savefile.set_character(2, list("hear_barks" = 0))
 	var/list/save_data = list(
 		"default_slot" = 2,
-		"toggles" = SOUND_LOBBY | SOUND_MUTE_ROUNDEND,
+		"toggles" = SOUND_LOBBY | SOUND_MUTE_ROUNDEND | SCHIZO_VOICE,
 		"chat_toggles" = 0,
 		"clientfps" = 60,
 		"floating_text_toggles" = XP_TEXT,
@@ -157,6 +160,7 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/hitzone_text), FALSE, "A clear HITZONE_TEXT bit must hide hitzone text.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/admin_sounds), FALSE, "A clear SOUND_MIDI bit must mute admin sounds.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/numeric/clientfps), 60, "A stored FPS must load from its old key.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/be_voice), TRUE, "A set SCHIZO_VOICE bit must keep a voice a voice.")
 	var/datum/preferences/fresh = new
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/show_ooc), !!(TOGGLES_DEFAULT_CHAT & CHAT_OOC), "Show OOC must default as the old bit did.")
 	TEST_ASSERT_EQUAL(fresh.read_preference(/datum/preference/toggle/hitzone_text), !!(TOGGLES_TEXT_DEFAULT & HITZONE_TEXT), "Hitzone text must default as the old bit did.")
@@ -300,3 +304,29 @@
 		TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/by_species/title), "None", "Choosing [option["value"]] must reset the title.")
 		var/bonus = prefs.read_preference(/datum/preference/choiced/by_species/bonus)
 		TEST_ASSERT(isnull(bonus) || length(prefs.pref_species.custom_selection), "[option["value"]] must not keep a bonus it does not offer.")
+
+/// Old stored values of the Misc settings load, writing them queues a save without marking the character, and themes cycle through every choice
+/datum/unit_test/preference_misc
+
+/datum/unit_test/preference_misc/Run()
+	var/map_type = /datum/preference/choiced/listed/preferred_map
+	var/theme_type = /datum/preference/choiced/tgui_theme
+	var/datum/preferences/prefs = new
+	var/map_name = config.maplist[1]
+	prefs.load_preference_entries(list("preferred_map" = map_name, "tgui_theme" = "not_a_theme", "parchment_skin" = "vellum"), PREFERENCE_PLAYER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(map_type), map_name, "A stored map must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "An unknown theme must fall back to the default.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/parchment_skin), "vellum", "A stored parchment look must load.")
+	prefs.character_unsaved = FALSE
+	TEST_ASSERT(prefs.set_preference_from_ui("preferred_map", "No Preference"), "The preferred map must be clearable.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("preferred_map", "Not A Map"), "An unknown map must be refused.")
+	TEST_ASSERT(PREFERENCE_PLAYER in prefs.pending_saves, "Misc settings must queue a player save.")
+	TEST_ASSERT(!prefs.character_unsaved, "Misc settings must not mark the character as unsaved.")
+	var/datum/preference/choiced/theme = GLOB.preference_entries[theme_type]
+	var/list/seen = list()
+	for(var/i in 1 to length(theme.choices))
+		prefs.cycle_preference(theme_type)
+		seen |= prefs.read_preference(theme_type)
+	TEST_ASSERT_EQUAL(length(seen), length(theme.choices), "Cycling must reach every theme.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "Cycling through every theme must end where it began.")
+	prefs.pending_saves.Cut()

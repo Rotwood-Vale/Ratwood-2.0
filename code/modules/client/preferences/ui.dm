@@ -197,9 +197,10 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		return
 	current_tab = tab_id
 	tab.select_section(section)
+	tab.before_shown(prefs)
 	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
 	if(ui)
-		ui.send_full_update()
+		ui.send_update()
 	else
 		ui_interact(user)
 
@@ -218,19 +219,25 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 
 /datum/preferences_window/ui_static_data(mob/user)
 	var/list/tab_data = list()
+	var/list/tab_statics = list()
 	for(var/tab_id in tabs)
 		var/datum/preferences_tab/tab = tabs[tab_id]
 		tab_data += list(list("id" = tab_id, "name" = tab.name, "icon" = tab.icon))
-	var/datum/preferences_tab/tab = tabs[current_tab]
+		tab_statics[tab_id] = tab.tab_static_data(prefs)
 	return list(
+		"player_quality" = get_playerquality(user.ckey, text = TRUE),
+		"triumph_buys" = SStriumphs.triumph_buys_enabled,
 		"tabs" = tab_data,
-		"static_tab" = current_tab,
-		"tab_static" = tab.tab_static_data(prefs),
+		"tab_statics" = tab_statics,
 	)
 
 /datum/preferences_window/ui_data(mob/user)
 	var/datum/preferences_tab/tab = tabs[current_tab]
+	var/triumphs = user.get_triumphs()
 	return list(
+		"theme" = prefs.get_preference_choice_name(/datum/preference/choiced/tgui_theme),
+		"parchment" = prefs.get_preference_choice_name(/datum/preference/choiced/parchment_skin),
+		"triumphs" = triumphs ? "\Roman [triumphs]" : "None",
 		"current_tab" = current_tab,
 		"tab_data" = tab.tab_data(prefs),
 	)
@@ -239,9 +246,23 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	. = ..()
 	if(. || !prefs)
 		return
-	if(action == "select_tab")
-		open_tab(ui.user, params["tab"])
-		return FALSE
+	switch(action)
+		if("select_tab")
+			open_tab(ui.user, params["tab"])
+			return FALSE
+		if("cycle_theme")
+			return prefs.cycle_preference(/datum/preference/choiced/tgui_theme)
+		if("cycle_parchment")
+			return prefs.cycle_preference(/datum/preference/choiced/parchment_skin)
+		if("show_player_quality")
+			check_pq_menu(ui.user.ckey)
+			return FALSE
+		if("show_triumphs")
+			ui.user.show_triumphs_list()
+			return FALSE
+		if("buy_triumphs")
+			INVOKE_ASYNC(SStriumphs, TYPE_PROC_REF(/datum/controller/subsystem/triumphs, startup_triumphs_menu), ui.user.client)
+			return FALSE
 	var/datum/preferences_tab/tab = tabs[current_tab]
 	return tab.tab_act(action, params, prefs)
 
@@ -257,7 +278,11 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /datum/preferences_tab/proc/select_section(section)
 	return
 
-/// Data sent when the tab is opened or switched to
+/// Called when the window opens on this tab or switches to it, before its data is sent
+/datum/preferences_tab/proc/before_shown(datum/preferences/prefs)
+	return
+
+/// Data sent for every tab when the window opens. Switching tabs does not send it again, as tgui allows only one full update a second
 /datum/preferences_tab/proc/tab_static_data(datum/preferences/prefs)
 	return list()
 

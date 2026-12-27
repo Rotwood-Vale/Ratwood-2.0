@@ -255,8 +255,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	lastchangelog = S["lastchangelog"]
 	UI_style = S["UI_style"]
 	hotkeys = S["hotkeys"]
-	tgui_theme = S["tgui_theme"]
-	parchment_skin = S["parchment_skin"]
 	buttons_locked = S["buttons_locked"]
 	triumphs = S["triumphs"]
 	migrate_legacy_preferences(S, savefile)
@@ -276,7 +274,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	floating_text_toggles = S["floating_text_toggles"]
 	admin_ghost_icon = (S["admin_ghost_icon"] && fexists(admin_ghost_icon_path(path))) ? icon(file(admin_ghost_icon_path(path))) : null
 	admin_ghost_name = S["admin_ghost_name"]
-	preferred_map = S["preferred_map"]
 	uses_glasses_colour = S["uses_glasses_colour"]
 	load_emote_favourites(S)
 	parallax = S["parallax"]
@@ -296,8 +293,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	lastchangelog	= sanitize_text(lastchangelog, initial(lastchangelog))
 	UI_style		= sanitize_inlist(UI_style, GLOB.available_ui_styles, GLOB.available_ui_styles[1])
 	hotkeys			= sanitize_integer(hotkeys, 0, 1, initial(hotkeys))
-	tgui_theme		= sanitize_text(tgui_theme, initial(tgui_theme))
-	parchment_skin	= sanitize_parchment_skin(parchment_skin)
 	buttons_locked	= sanitize_integer(buttons_locked, 0, 1, initial(buttons_locked))
 	default_slot	= sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
 	toggles			= sanitize_integer(toggles, 0, INFINITY, initial(toggles))
@@ -363,8 +358,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["lastchangelog"] = lastchangelog
 	S["UI_style"] = UI_style
 	S["hotkeys"] = hotkeys
-	S["tgui_theme"] = tgui_theme
-	S["parchment_skin"] = parchment_skin
 	S["buttons_locked"] = buttons_locked
 	S["default_slot"] = default_slot
 	S["family_blocks"] = family_blocks
@@ -373,7 +366,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["floating_text_toggles"] = floating_text_toggles
 	S["admin_ghost_icon"] = save_admin_ghost_icon(admin_ghost_icon, path)
 	S["admin_ghost_name"] = admin_ghost_name
-	S["preferred_map"] = preferred_map
 	S["uses_glasses_colour"] = uses_glasses_colour
 	save_emote_favourites(S)
 	S["parallax"] = parallax

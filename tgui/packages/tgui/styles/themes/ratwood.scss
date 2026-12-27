@@ -144,6 +144,13 @@
       100% 100%;
   }
 
+  .PreferencesWindow__bar {
+    --button-color-transparent: #d8c3a5;
+
+    border-top-color: #c9a96e80;
+    background: linear-gradient(#260d0dcc, #140606cc);
+  }
+
   .ProgressBar__fill {
     border-radius: 3px;
   }
