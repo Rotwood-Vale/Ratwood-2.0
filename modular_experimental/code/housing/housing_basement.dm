@@ -164,7 +164,7 @@
 	reward.experimental_property_persistence_override = FALSE
 	to_chat(user, span_notice("The well spits out [reward]."))
 
-// Curated pools: never roll debug, antagonist-exclusive, or uninitialized base types.
+// shoutout yandere dev if u wanna vomit after viewing the below code feel free to let me know
 /proc/experimental_chaos_pool(obj/item/I)
 	var/list/pool
 	if(istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring))
@@ -402,9 +402,9 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus
 	name = "Barkus"
 	icon = 'modular_experimental/sprites/barkus.dmi'
-	icon_state = "markus"
-	icon_living = "markus"
-	icon_dead = "markus_dead"
+	icon_state = "barkus"
+	icon_living = "barkus"
+	icon_dead = "barkus_dead"
 	real_name = "Barkus"
 	desc = "An exceptionally round, exceptionally useless little dog."
 	unique_pet = TRUE
