@@ -19,7 +19,7 @@
 	/// Job types bound automatically, both those already present and those who arrive later
 	var/list/job_targets
 	/// Job types that can use and configure the bell without noble blood
-	var/list/noble_exemptions = list(/datum/job/roguetown/butler, /datum/job/roguetown/headslave)
+	var/list/noble_exemptions = list(/datum/job/roguetown/butler, /datum/job/roguetown/headslave, /datum/job/roguetown/slaver)
 	/// Time between summons when a commoner rings the bell
 	var/summon_cooldown = 3 MINUTES
 	/// Time between summons when a noble or an exempt job rings the bell
@@ -219,6 +219,7 @@
 /obj/item/servant_bell/lord
 	// Six servants and the Seneschal
 	max_servants = 7
+	// Palace staff only. The Slaver keeps their own slaves in town, so those are not bound to the keep
 	job_targets = list(
 		/datum/job/roguetown/servant,
 		/datum/job/roguetown/butler,
