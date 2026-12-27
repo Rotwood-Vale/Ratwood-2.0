@@ -583,10 +583,60 @@
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
 	custom_text = "Grants access to a new 'Memory' tab. It will have the options for setting and changing your voice."
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
+	incompatible_quirks = list(/datum/quirk/multivoice)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
-	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
-	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/second_voice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swap_voice)
+
+/mob/living/carbon/human/proc/second_voice()
+	set name = "Change Second Voice (Can only use Once!)"
+	set category = "IC"
+
+	var/newcolor = input(src, "Choose your character's SECOND voice color:", "VIRTUE","#a0a0a0") as color|null
+	if(newcolor)
+		second_voice = sanitize_hexcolor(newcolor)
+		remove_verb(src, /mob/living/carbon/human/proc/second_voice)
+		return TRUE
+	else
+		return FALSE
+
+/mob/living/carbon/human/proc/swap_voice()
+	set name = "Swap Voice"
+	set category = "IC"
+
+	if(!second_voice)
+		to_chat(src, span_info("I haven't decided on my second voice yet."))
+		return FALSE
+	if(voice_color != second_voice)
+		original_voice = voice_color
+		voice_color = second_voice
+		to_chat(src, span_info("I've changed my voice to the second one."))
+	else
+		voice_color = original_voice
+		to_chat(src, span_info("I've returned to my natural voice."))
+	return TRUE
+
+/datum/quirk/multivoice
+	name = "Many Voiced"
+	desc = "Wether arcyne, divine, or some other bizarre way, you have many voices. You have the ability to switch between any of them at any time."
+	custom_text = "Grants you a new verb in your IC tab. It allows you the option to select a new voice at any time."
+	point_cost = 2
+	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
+	incompatible_quirks = list(/datum/quirk/secondvoice)
+
+/datum/quirk/multivoice/apply_to_human(mob/living/carbon/human/recipient)
+	add_verb(recipient, /mob/living/carbon/human/proc/change_voice)
+
+/mob/living/carbon/human/proc/change_voice()
+	set name = "Change Voice"
+	set category = "IC"
+
+	var/newcolor = input(src, "Choose your character's voice color:", "VOICE COLOR","#a0a0a0") as color|null
+	if(!newcolor)
+		return FALSE
+	voice_color = sanitize_hexcolor(newcolor)
+	return TRUE
 
 /datum/quirk/tolerant
 	name = "Tolerant"

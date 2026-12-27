@@ -309,6 +309,13 @@
 				/obj/item/natural/fibers = 1)
 	craftdiff = 1
 
+/datum/crafting_recipe/roguetown/sewing/windyscarf
+	name = "windy scarf (1 fibers, 1 cloth)"
+	result = list(/obj/item/clothing/head/roguetown/scarf/windy)
+	reqs = list(/obj/item/natural/cloth = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 1
+
 /datum/crafting_recipe/roguetown/sewing/breechclothbelt
 	name = "belt with breechcloth"
 	result = list(/obj/item/storage/belt/rogue/leather/battleskirt/breechcloth)
