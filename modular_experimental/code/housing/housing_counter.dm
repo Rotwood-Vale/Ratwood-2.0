@@ -1,7 +1,7 @@
 // Public machine. It has no balance of its own; rent is credited directly to the registry Jawbank.
 /obj/structure/roguemachine/experimental_housing_counter
 	name = "RENTCLERK"
-	desc = "A clerk of brass and parchment. Insert mammons to pay rent or mortgages, or touch its face to enquire at the Land Registry."
+	desc = "A clerk of brass and parchment. Insert mammons to pay rent, mortgages or retainers, or touch its face to enquire at the Land Registry."
 	icon = 'icons/roguetown/misc/machines.dmi'
 	icon_state = "copperface"
 	density = TRUE
@@ -10,7 +10,7 @@
 
 /obj/structure/roguemachine/experimental_housing_counter/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use mammons on the Rentclerk to pay rent or mortgage installments. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
+	. += span_info("Use mammons on the Rentclerk to pay rent, mortgage installments or agreed retainer wages. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
 
 /obj/structure/roguemachine/experimental_housing_counter/proc/can_use_counter(mob/living/user)
 	return !QDELETED(src) && ishuman(user) && user.client && user.canUseTopic(src, BE_CLOSE) && SSticker.current_state == GAME_STATE_PLAYING
@@ -49,7 +49,21 @@
 /obj/structure/roguemachine/experimental_housing_counter/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/roguecoin))
 		if(can_use_counter(user))
-			SShousing.accept_rent_coins(src, I, user, TRUE)
+			var/list/options = SShousing.retainer_payment_options(user)
+			var/choice = "Housing dues"
+			if(length(options))
+				choice = alert(user, "Where should these mammons go?", name, "Housing dues", "Retainer wages", "Cancel")
+			if(!can_use_counter(user) || QDELETED(I) || !user.is_holding(I))
+				return
+			if(choice == "Housing dues")
+				SShousing.accept_rent_coins(src, I, user, TRUE)
+			else if(choice == "Retainer wages")
+				var/selection = input(user, "Pay which retainer?", name) as null|anything in options
+				if(!selection || !can_use_counter(user) || QDELETED(I) || !user.is_holding(I))
+					return
+				var/list/account = options[selection]
+				if(islist(account))
+					SShousing.pay_retainer_wages(account["property"], account["contract"], I, user)
 		return
 	if(!istype(I, /obj/item/paper/housing_document))
 		return ..()
@@ -110,6 +124,9 @@
 				to_chat(user, span_notice("Keys may be requested after the full deposit is paid."))
 			if(!mortgage["remaining"])
 				SShousing.complete_property_mortgage(property)
+		for(var/contract_id in property.retainer_contracts)
+			var/list/contract = property.retainer_contracts[contract_id]
+			to_chat(user, span_notice("[contract["name"]]: [SShousing.retainer_wage_summary(contract_id, contract)]"))
 		var/notice = SShousing.get_eviction_notice_text(property)
 		if(notice)
 			to_chat(user, span_warning(notice))

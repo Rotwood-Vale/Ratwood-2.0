@@ -15,10 +15,18 @@
 	var/retainer_recent_fight_until = 0
 	var/datum/weakref/retainer_help_target
 	var/retainer_help_until = 0
+	var/datum/weakref/retainer_spar_guard
 
 /datum/controller/subsystem/housing/proc/retainer_report_attack(mob/living/carbon/human/victim, mob/living/attacker)
 	if(!istype(victim) || !istype(attacker) || victim == attacker || QDELETED(victim) || QDELETED(attacker) || !isturf(victim.loc) || !isturf(attacker.loc) || !attacker.alpha)
 		return
+	// A real fight always takes priority over an agreed practice bout.
+	var/mob/living/carbon/human/species/human/northern/household_guard/sparring_guard = victim.retainer_spar_guard?.resolve()
+	if(istype(sparring_guard))
+		sparring_guard.retainer_end_spar("spar_interrupted")
+	var/mob/living/carbon/human/species/human/northern/household_guard/struck_sparrer = victim
+	if(istype(struck_sparrer) && struck_sparrer.retainer_spar_partner)
+		struck_sparrer.retainer_end_spar("spar_interrupted")
 	var/property_id = get_property_id_at_turf(get_turf(victim))
 	if(!property_id)
 		return
@@ -190,6 +198,24 @@
 	var/list/retainer_saved_arrows
 	var/retainer_saved_quiver_type
 	var/retainer_practicing = FALSE
+	var/retainer_morale = 70
+	var/retainer_loyalty = 65
+	var/retainer_wage_missed = 0
+	var/retainer_discontent_rounds = 0
+	var/retainer_wage_balance = 0
+	var/next_retainer_morale = 0
+	var/retainer_desert_at = 0
+	var/datum/weakref/retainer_spar_partner
+	var/retainer_spar_until = 0
+	var/retainer_spar_owner_hits = 0
+	var/retainer_spar_guard_hits = 0
+	var/next_retainer_spar_swing = 0
+	var/next_retainer_spar_owner_swing = 0
+	var/next_retainer_spar_defense = 0
+	var/retainer_spar_original_defense
+	var/retainer_spar_generation = 0
+	var/datum/weakref/retainer_spar_former_partner
+	var/retainer_spar_grace_until = 0
 	var/retainer_ranged = FALSE
 	var/retainer_ranged_range = 7
 	var/retainer_base_strength = 11
@@ -323,6 +349,7 @@
 	if(record?.holder_id == retainer_holder)
 		return
 	// An eviction or sale must not leave the former owner's permissions in place.
+	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
 	retainer_patrolling = FALSE
@@ -367,6 +394,9 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/attack_hand(mob/user)
 	var/mob/living/carbon/human/H = user
+	if(istype(H) && retainer_spar_partner?.resolve() == H && H.used_intent && H.used_intent.type != INTENT_HELP)
+		to_chat(H, span_warning("Only ordinary melee weapon strikes are permitted in this practice bout."))
+		return
 	// The parent human's faction check can treat even a helping hand as an attack.
 	if(istype(H) && H.used_intent?.type == INTENT_HELP)
 		retainer_benign_users |= H
@@ -401,6 +431,7 @@
 		return
 	if(!self_defense && !retainer_is_intruder(L))
 		return
+	retainer_end_spar("spar_interrupted")
 	if(retainer_rest_until)
 		retainer_end_rest()
 	retainer_errand = null
@@ -436,6 +467,8 @@
 	if(world.time < next_retainer_owner_strike)
 		return FALSE
 	next_retainer_owner_strike = world.time + 0.5 SECONDS
+	retainer_morale = max(0, retainer_morale - 8)
+	retainer_loyalty = max(0, retainer_loyalty - 3)
 	if(retainer_owner_strikes >= retainer_owner_strike_limit)
 		return TRUE
 	retainer_owner_strikes++
@@ -460,6 +493,7 @@
 		retainer_answer("owner_apology_wait")
 		return
 	retainer_owner_apologies++
+	retainer_morale = min(100, retainer_morale + 3)
 	retainer_owner_strikes = max(0, retainer_owner_strikes - 1)
 	if(mode == NPC_AI_HUNT && retainer_defending_self && target == H)
 		back_to_idle()
@@ -494,6 +528,12 @@
 	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
 		back_to_idle()
 	retainer_coord_tick()
+	if(retainer_spar_partner)
+		// Still watch for trespass while sparring; an actual threat cancels the lesson.
+		handle_combat()
+		if(retainer_spar_partner && !retainer_warned && retainer_spar_tick())
+			return TRUE
+		retainer_end_spar("spar_interrupted")
 	if(mode == NPC_AI_HUNT)
 		retainer_draw_weapons()
 	. = ..()
@@ -710,6 +750,10 @@
 				retainer_answer("status_hungry")
 			else if(retainer_fatigue >= 60)
 				retainer_answer("status_tired")
+			else if(is_owner && retainer_wage_balance < 0)
+				retainer_answer("wages_overdue")
+			else if(retainer_morale <= 25)
+				retainer_answer("morale_low")
 			else
 				retainer_answer("status_well")
 			return
@@ -724,7 +768,20 @@
 		retainer_answer(category == "apology" ? "apology_other" : "not_owner")
 		return
 
+	if(category == "spar_stop" || (retainer_spar_partner && category in list("stand_down", "return_post")))
+		retainer_end_spar("spar_cancelled")
+		return
+	if(retainer_spar_partner && !(category in list("wages", "apology", "dismiss", "confirm_dismiss")))
+		retainer_answer("assignment_busy")
+		return
+	if(retainer_morale <= 25 && retainer_loyalty <= 35 && (category in list("spar_start", "target_practice", "patrol_point", "patrol_start", "follow", "protect_me", "protect_person")))
+		retainer_answer("morale_refuse")
+		return
 	switch(category)
+		if("wages")
+			retainer_explain_wages(H)
+		if("spar_start")
+			retainer_start_spar(H)
 		if("target_practice")
 			retainer_cancel_patrol_edit()
 			retainer_request_practice(H)
@@ -924,6 +981,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/death(gibbed, nocutscene = FALSE)
 	. = ..()
 	if(stat == DEAD)
+		retainer_end_spar()
 		retainer_cancel_patrol_edit()
 		retainer_clear_escort()
 	if(stat == DEAD && retainer_contract_id)
@@ -953,6 +1011,7 @@
 			retainer_issued_equipment["beltl"] = Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_snapshot_roundend()
+	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
 	retainer_cancel_practice()
@@ -1085,6 +1144,8 @@
 			retainer_dormant_since = null
 		if(mode != NPC_AI_SLEEP || retainer_rest_until)
 			retainer_update_rest()
+			if(retainer_service_tick())
+				return
 	. = ..()
 	if(!client && retainer_ready && retainer_rest_equipment && !retainer_rest_until)
 		retainer_recover_rest_gear()
@@ -1281,12 +1342,18 @@
 			break
 	if(!has_listener)
 		return
-	if(hydration <= HYDRATION_LEVEL_THIRSTY)
+	if(retainer_desert_at)
+		retainer_answer("desert_warning")
+	else if(hydration <= HYDRATION_LEVEL_THIRSTY)
 		retainer_answer("idle_thirsty")
 	else if(nutrition <= NUTRITION_LEVEL_HUNGRY)
 		retainer_answer("idle_hungry")
 	else if(retainer_fatigue >= 60)
 		retainer_answer("idle_tired")
+	else if(retainer_wage_balance < 0)
+		retainer_answer("wages_overdue")
+	else if(retainer_morale <= 25)
+		retainer_answer("morale_low")
 	else
 		retainer_answer("idle")
 
@@ -1390,7 +1457,7 @@
 /mob/living/carbon/human/offer_item(mob/living/offered_to, obj/offered_item)
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = offered_to
 	var/obj/item/I = offered_item
-	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (G.retainer_profile == "huntsman" && (istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))))
+	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/roguecoin) || istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (G.retainer_profile == "huntsman" && (istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))))
 		return ..()
 	if(COOLDOWN_TIMELEFT(src, offer_cooldown))
 		return ..()
@@ -1399,6 +1466,8 @@
 	if(offered_item_ref)
 		stop_offering_item()
 	COOLDOWN_START(src, offer_cooldown, 1 SECONDS)
+	if(istype(I, /obj/item/roguecoin))
+		return G.retainer_offer_wages(src, I)
 	return G.retainer_offer_equipment(src, I)
 
 /proc/experimental_retainer_equipment_slots()
@@ -1602,7 +1671,7 @@
 		if(!QDELETED(src) && retainer_ready && stat == CONSCIOUS)
 			retainer_answer("not_owner")
 		return FALSE
-	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_practicing || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
+	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_practicing || retainer_spar_partner || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
 		retainer_answer("assignment_busy")
 		return FALSE
 	if(retainer_profile == "huntsman" && (istype(I, /obj/item/ammo_casing/caseless/rogue/arrow) || istype(I, /obj/item/quiver)))
@@ -1642,6 +1711,7 @@
 	if(!accepted)
 		retainer_answer(upgrade ? "gear_unfit" : "gear_not_better")
 		return FALSE
+	retainer_morale = min(100, retainer_morale + 3)
 	retainer_answer("gear_accepted")
 	if(retainer_contract_id)
 		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment())
@@ -3168,12 +3238,13 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
 	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_duty_idle()
-	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || retainer_roundend_turf)
+	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_spar_partner || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || retainer_roundend_turf)
 		retainer_answer("assignment_busy")
 		return FALSE
 	return TRUE
@@ -3436,3 +3507,262 @@
 		if(G.mode == NPC_AI_SLEEP)
 			G.mode = NPC_AI_IDLE
 		G.handle_ai()
+
+// Employment conditions are independent of combat AI. Sample only active guards,
+// never charge morale for time the NPC subsystem left them dormant.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_refresh_service(list/contract)
+	retainer_morale = experimental_retainer_service_value(contract, "morale", 70)
+	retainer_loyalty = experimental_retainer_service_value(contract, "loyalty", 65)
+	retainer_wage_balance = experimental_retainer_service_value(contract, "wage_balance")
+	retainer_wage_missed = experimental_retainer_service_value(contract, "wage_missed")
+	retainer_discontent_rounds = experimental_retainer_service_value(contract, "discontent_rounds")
+	if(!retainer_wants_to_leave())
+		retainer_desert_at = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_load_service(list/contract)
+	retainer_refresh_service(contract)
+	// The grace period begins when the guard enters active service, not in the lobby.
+	retainer_desert_at = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_wants_to_leave()
+	return (retainer_wage_missed >= 2 && retainer_wage_balance < 0 && retainer_loyalty <= 35) || (retainer_discontent_rounds >= 3 && retainer_loyalty <= 25 && retainer_morale <= 25)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_service_tick()
+	if(!retainer_contract_id || SShousing.retainer_wages_closed || SSticker.current_state != GAME_STATE_PLAYING || retainer_roundend_turf || world.time < next_retainer_morale)
+		return FALSE
+	next_retainer_morale = world.time + 2 MINUTES
+	var/neglected = hydration <= HYDRATION_LEVEL_THIRSTY || nutrition <= NUTRITION_LEVEL_HUNGRY || retainer_fatigue >= 80
+	if(neglected)
+		retainer_morale = max(0, retainer_morale - 3)
+	else if(retainer_wage_balance >= 0)
+		retainer_morale = min(100, retainer_morale + (retainer_rest_until ? 4 : 2))
+	// Never disappear from a fight, a bed, or while carrying out a timed operation.
+	if(!retainer_wants_to_leave())
+		retainer_desert_at = 0
+		return FALSE
+	if(!retainer_desert_at)
+		retainer_desert_at = world.time + 15 MINUTES
+		retainer_answer("desert_warning")
+		return FALSE
+	if(world.time < retainer_desert_at || mode != NPC_AI_IDLE || target || retainer_warned || retainer_practicing || retainer_spar_partner || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || !retainer_contains(get_turf(src)))
+		return FALSE
+	if(!SShousing.end_retainer_contract(retainer_property_id, retainer_contract_id, "deserted", FALSE))
+		return FALSE
+	retainer_contract_id = null
+	retainer_answer("deserted")
+	retainer_drop_donated_equipment()
+	qdel(src)
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_explain_wages(mob/living/carbon/human/H)
+	var/datum/experimental_property_record/property = SShousing.get_property_record(retainer_property_id)
+	var/list/contract = property ? property.retainer_contracts[retainer_contract_id] : null
+	if(!islist(contract))
+		retainer_answer("not_contracted")
+		return
+	retainer_answer(retainer_wage_balance < 0 ? "wages_overdue" : "wages_current")
+	to_chat(H, span_notice(SShousing.retainer_wage_summary(retainer_contract_id, contract)))
+	if(retainer_desert_at)
+		retainer_answer("desert_warning")
+	else if(retainer_morale <= 25 || retainer_loyalty <= 35)
+		retainer_answer("morale_low")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_wages(mob/living/carbon/human/H, obj/item/roguecoin/coin)
+	if(!retainer_owned_by(H) || !Adjacent(H) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || retainer_practicing || !retainer_duty_idle())
+		return FALSE
+	if(!retainer_contract_id)
+		retainer_answer("not_contracted")
+		return FALSE
+	if(!SShousing.pay_retainer_wages(retainer_property_id, retainer_contract_id, coin, H))
+		return FALSE
+	retainer_answer("wages_received")
+	return TRUE
+
+// A spar is a separate, consensual melee exercise, not an NPC_AI_HUNT target.
+// We pull every practice blow before item hooks can inflict wounds, poison,
+// durability loss, collateral damage, skill XP or an estate alarm.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spar_valid(mob/living/carbon/human/H)
+	return H && !QDELETED(H) && H.retainer_spar_guard?.resolve() == src && retainer_is_holder(H) && stat == CONSCIOUS && !IsDeadOrIncap() && H.stat == CONSCIOUS && !H.incapacitated() && H.client && !client && retainer_ready && !pulledby && !pulling && !H.pulledby && !H.pulling && !on_fire && !H.on_fire && mode == NPC_AI_IDLE && !target && !retainer_warned && !retainer_rest_until && !retainer_gear_busy && !retainer_roundend_turf && SSticker.current_state == GAME_STATE_PLAYING && !SShousing.retainer_wages_closed && SShousing.is_property_holder(retainer_property_id, H.client.ckey) && retainer_contains(get_turf(src)) && retainer_contains(get_turf(H)) && get_dist(src, H) <= 5 && retainer_target_visible(H) && world.time < retainer_spar_until
+
+/proc/experimental_retainer_spar_weapon(obj/item/W)
+	return istype(W, /obj/item/rogueweapon) && !W.obj_broken && !(W.item_flags & (ABSTRACT|NOBLUDGEON)) && W.force > 0 && (!W.twohands_required || W.wielded) && ispath(W.associated_skill, /datum/skill/combat)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_start_spar(mob/living/carbon/human/H)
+	if(!retainer_duty_idle() || SShousing.retainer_wages_closed || SSticker.current_state != GAME_STATE_PLAYING)
+		return
+	if(H.retainer_spar_guard?.resolve() || !retainer_contains(get_turf(H)) || !Adjacent(H) || !experimental_retainer_spar_weapon(H.get_active_held_item()) || !H.cmode)
+		retainer_answer("spar_ready_needed")
+		return
+	if(stamina >= max_stamina * 0.6 || H.stamina >= H.max_stamina * 0.6 || hydration <= HYDRATION_LEVEL_THIRSTY || nutrition <= NUTRITION_LEVEL_HUNGRY || retainer_fatigue >= 80)
+		retainer_answer("spar_tired")
+		return
+	retainer_cancel_patrol_edit()
+	retainer_cancel_practice()
+	retainer_errand = null
+	clear_path()
+	retainer_draw_weapons()
+	var/obj/item/W = retainer_tracked_weapon("r_hand")
+	if(W && get_held_index_of_item(W) && get_active_held_item() != W)
+		swap_hand()
+	if(!experimental_retainer_spar_weapon(get_active_held_item()))
+		retainer_answer("spar_unarmed")
+		return
+	retainer_spar_former_partner = null
+	retainer_spar_grace_until = 0
+	retainer_spar_partner = WEAKREF(H)
+	retainer_spar_generation++
+	retainer_spar_original_defense = d_intent
+	H.retainer_spar_guard = WEAKREF(src)
+	retainer_spar_until = world.time + 60 SECONDS
+	retainer_spar_owner_hits = 0
+	retainer_spar_guard_hits = 0
+	next_retainer_spar_owner_swing = world.time
+	next_retainer_spar_swing = world.time + 2 SECONDS
+	next_retainer_spar_defense = 0
+	cmode = TRUE
+	face_atom(H)
+	retainer_answer("spar_start")
+	to_chat(H, span_notice("Melee practice only. First to five clean touches. Ordinary weapon swings are pulled; spells, kicks, grabs and projectiles are not practice attacks."))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_end_spar(category)
+	if(!retainer_spar_partner)
+		return
+	var/mob/living/carbon/human/H = retainer_spar_partner.resolve()
+	if(H && H.retainer_spar_guard?.resolve() == src)
+		H.retainer_spar_guard = null
+	if(category in list("spar_guard_wins", "spar_owner_wins", "spar_tired", "spar_cancelled"))
+		retainer_spar_former_partner = retainer_spar_partner
+		retainer_spar_grace_until = world.time + 2 SECONDS
+	else
+		retainer_spar_former_partner = null
+		retainer_spar_grace_until = 0
+	retainer_spar_partner = null
+	retainer_spar_until = 0
+	retainer_spar_generation++
+	if(!isnull(retainer_spar_original_defense))
+		d_intent = retainer_spar_original_defense
+	retainer_spar_original_defense = null
+	clear_path()
+	if(category && stat == CONSCIOUS)
+		retainer_answer(category)
+	if(H && category)
+		to_chat(H, span_notice("Practice: [retainer_spar_owner_hits] - [retainer_spar_guard_hits]."))
+	if(mode == NPC_AI_IDLE)
+		cmode = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spar_tick()
+	var/mob/living/carbon/human/H = retainer_spar_partner?.resolve()
+	if(!retainer_spar_valid(H) || !H.cmode)
+		retainer_end_spar("spar_cancelled")
+		return FALSE
+	if(stamina >= max_stamina * 0.6 || H.stamina >= H.max_stamina * 0.6)
+		retainer_end_spar("spar_tired")
+		return FALSE
+	if(!experimental_retainer_spar_weapon(H.get_active_held_item()) || !experimental_retainer_spar_weapon(get_active_held_item()))
+		retainer_end_spar("spar_cancelled")
+		return FALSE
+	cmode = TRUE
+	face_atom(H)
+	if(!Adjacent(H))
+		if(length(myPath))
+			move_along_path()
+		else
+			start_pathing_to(H)
+		return TRUE
+	clear_path()
+	if(world.time < next_retainer_spar_swing)
+		return TRUE
+	// A veteran presses an opening more quickly; a watchman telegraphs slower.
+	var/delay = max(1.5 SECONDS, 4 SECONDS - retainer_tier * 0.6 SECONDS)
+	next_retainer_spar_swing = world.time + delay
+	var/obj/item/W = get_active_held_item()
+	var/datum/intent/best
+	for(var/datum/intent/I as anything in possible_a_intents)
+		if(I.no_attack || I.tranged || I.cleave || I.masteritem != W)
+			continue
+		if(!best || (retainer_tier >= 2 && I.swingdelay < best.swingdelay))
+			best = I
+	if(best)
+		visible_message(span_notice("[src] raises [W] for a practice swing."))
+		addtimer(CALLBACK(src, PROC_REF(retainer_release_spar_swing), H, W, best, retainer_spar_generation, FALSE), clamp(best.swingdelay, 0.6 SECONDS, 1.2 SECONDS))
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_release_spar_swing(mob/living/carbon/human/H, obj/item/W, datum/intent/I, generation, owner_swing)
+	if(generation != retainer_spar_generation || !retainer_spar_valid(H) || !H.cmode || QDELETED(W) || QDELETED(I))
+		return
+	var/mob/living/carbon/human/striker = owner_swing ? H : src
+	var/mob/living/carbon/human/defender = owner_swing ? src : H
+	if(striker.get_active_held_item() != W || !striker.Adjacent(defender) || !experimental_retainer_spar_weapon(W) || (owner_swing && H.used_intent != I))
+		return
+	if(stamina >= max_stamina * 0.6 || H.stamina >= H.max_stamina * 0.6)
+		retainer_end_spar("spar_tired")
+		return
+	retainer_spar_exchange(striker, defender, W, I)
+
+// This uses ordinary weapon skill, stance, facing, defensive timing and stamina,
+// but intentionally does not call real attack/defense procs with their side effects.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spar_exchange(mob/living/carbon/human/striker, mob/living/carbon/human/defender, obj/item/W, datum/intent/I)
+	if(!I || !striker.Adjacent(defender) || !experimental_retainer_spar_weapon(W))
+		return
+	striker.do_attack_animation(defender, I.animname, used_item = W, used_intent = I, simplified = TRUE)
+	striker.stamina_add(min(4, max(1, I.releasedrain)))
+	var/attack_skill = striker.get_skill_level(W.associated_skill)
+	var/obj/item/D = defender.get_active_held_item()
+	var/obj/item/offhand = defender.get_inactive_held_item()
+	if(offhand?.can_parry && (!D?.can_parry || offhand.wdefense_dynamic > D.wdefense_dynamic))
+		D = offhand
+	var/defense_skill = D?.associated_skill ? defender.get_skill_level(D.associated_skill) : 0
+	var/chance = 0
+	if(defender == src && retainer_tier >= 2)
+		d_intent = (I.dodgeable_intent && STASPD > striker.STASPD && (!D?.can_parry || stamina >= max_stamina * 0.35)) ? INTENT_DODGE : INTENT_PARRY
+	if(defender.cmode && defender.can_see_cone(striker) && (defender.mobility_flags & MOBILITY_MOVE) && !defender.is_swinging())
+		if(defender.d_intent == INTENT_DODGE && I.dodgeable_intent && defender.mob_can_dodge && world.time >= defender.last_dodge + defender.dodgetime)
+			chance = clamp(45 + (defender.STASPD - striker.STASPD) * 5 + (defense_skill - attack_skill) * 5, 5, 90)
+			defender.last_dodge = world.time
+		else if(defender.d_intent == INTENT_PARRY && I.parriable_intent && defender.mob_can_parry && D?.can_parry && world.time >= defender.last_parry + defender.parrydelay)
+			chance = clamp(45 + (defense_skill - attack_skill) * 10 + D.wdefense_dynamic * 3, 5, 90)
+			defender.last_parry = world.time
+	if(defender == src && world.time < next_retainer_spar_defense)
+		chance = 0
+	if(prob(chance))
+		defender.stamina_add(3)
+		if(defender.d_intent == INTENT_PARRY && length(D?.parrysound))
+			playsound(get_turf(defender), pick(D.parrysound), 60, FALSE)
+		if(defender == src)
+			next_retainer_spar_defense = world.time + max(1 SECONDS, 3 SECONDS - retainer_tier * 0.5 SECONDS)
+		visible_message(span_notice("[defender] [defender.d_intent == INTENT_DODGE ? "evades" : "parries"] [striker]'s practice blow."))
+		return
+	defender.stamina_add(4)
+	visible_message(span_notice("[striker] lands a light touch on [defender], pulling the blow."))
+	if(striker == src)
+		retainer_spar_guard_hits++
+	else
+		retainer_spar_owner_hits++
+	if(retainer_spar_guard_hits >= 5 || retainer_spar_owner_hits >= 5)
+		retainer_end_spar(retainer_spar_guard_hits >= 5 ? "spar_guard_wins" : "spar_owner_wins")
+
+/proc/experimental_retainer_spar_intercept(obj/item/W, mob/user, atom/victim)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = victim
+	var/mob/living/carbon/human/H = user
+	if(!istype(G) || !istype(H))
+		return FALSE
+	if(!G.retainer_spar_partner)
+		return G.retainer_spar_grace_until > world.time && G.retainer_spar_former_partner?.resolve() == H && G.mode == NPC_AI_IDLE && G.retainer_is_holder(H) && experimental_retainer_spar_weapon(W) && H.used_intent && !H.used_intent.tranged && !H.used_intent.no_attack
+	if(G.retainer_spar_partner.resolve() != H)
+		return FALSE
+	if(!G.retainer_spar_valid(H) || !H.cmode)
+		G.retainer_end_spar("spar_cancelled")
+		return TRUE
+	if(!experimental_retainer_spar_weapon(W) || H.get_active_held_item() != W || !H.used_intent || H.used_intent.no_attack || H.used_intent.tranged || H.used_intent.cleave || !H.Adjacent(G))
+		to_chat(H, span_warning("Only ordinary melee strikes are permitted in this practice bout."))
+		return TRUE
+	if(world.time < G.next_retainer_spar_owner_swing)
+		return TRUE
+	if(G.stamina >= G.max_stamina * 0.6 || H.stamina >= H.max_stamina * 0.6)
+		G.retainer_end_spar("spar_tired")
+		return TRUE
+	var/datum/intent/I = H.used_intent
+	G.next_retainer_spar_owner_swing = world.time + max(1 SECONDS, I.clickcd + I.swingdelay)
+	H.changeNext_move(max(1 SECONDS, I.clickcd))
+	addtimer(CALLBACK(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_release_spar_swing), H, W, I, G.retainer_spar_generation, TRUE), clamp(I.swingdelay, 0.2 SECONDS, 1.2 SECONDS))
+	return TRUE

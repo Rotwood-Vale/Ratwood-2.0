@@ -8,6 +8,8 @@
 	var/list/retainer_offers
 	var/list/live_retainers = list()
 	var/list/retainer_spawn_posts = list()
+	var/list/retainer_hired_this_round = list()
+	var/retainer_wages_closed = FALSE
 
 /obj/effect/landmark/retainer_post
 	name = "retainer post"
@@ -171,6 +173,8 @@
 	for(var/point in list("provisions", "bed"))
 		if(!isnull(contract[point]) && !experimental_retainer_valid_coords(contract[point]))
 			return FALSE
+	if(!experimental_retainer_valid_service(contract))
+		return FALSE
 	var/list/patrol = contract["patrol"]
 	if(!isnull(patrol))
 		if(!islist(patrol) || length(patrol) > 8)
@@ -337,7 +341,13 @@
 		"guests" = list(),
 		"kit" = kit,
 		"equipment" = list(),
-		"appearance" = null
+		"appearance" = null,
+		"wage_balance" = 0,
+		"wage_rounds" = 0,
+		"wage_missed" = 0,
+		"loyalty" = 65,
+		"morale" = 70,
+		"discontent_rounds" = 0
 	)
 	if(offer["profile"] == "huntsman")
 		contract["arrows"] = experimental_retainer_starting_arrows()
@@ -346,6 +356,7 @@
 	if(!write_property_record(property))
 		property.retainer_contracts -= document_id
 		return FALSE
+	retainer_hired_this_round[document_id] = TRUE
 	retainer_offers -= values["offer"]
 	if(!spawn_retainer_contract(property, document_id))
 		to_chat(user, span_warning("The contract is saved, but the retainer could not deploy. Deployment will be attempted when housing is loaded next round."))
@@ -372,6 +383,7 @@
 	G.retainer_property_id = property.property_id
 	G.retainer_holder = property.holder_id
 	G.retainer_name = contract["name"]
+	G.retainer_load_service(contract)
 	var/turf/post = experimental_retainer_turf(contract["post"])
 	if(!is_retainer_turf(property.property_id, post) || !retainer_floor(post))
 		post = T
@@ -505,6 +517,158 @@
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
 		contract["appearance"] = G.retainer_current_appearance()
+		contract["morale"] = G.retainer_morale
+		contract["loyalty"] = G.retainer_loyalty
 		if(G.retainer_profile == "huntsman")
 			contract["arrows"] = G.retainer_current_arrows()
 			contract["quiver_type"] = G.retainer_current_quiver_type()
+
+// The signed wage is due every three completed weeks of actual deployment.
+// Wages belong to the retainer, not the Crown. A payment is consumed only
+// after its credit has been recorded in the same property file as the contract.
+/proc/experimental_retainer_service_value(list/contract, field, fallback = 0)
+	return isnum(contract[field]) ? contract[field] : fallback
+
+/proc/experimental_retainer_valid_service(list/contract)
+	for(var/field in list("wage_rounds", "wage_missed", "loyalty", "morale", "discontent_rounds", "wage_balance"))
+		var/value = contract[field]
+		if(isnull(value))
+			continue // Older contracts start with a clean wage account.
+		if(!isnum(value) || value != round(value))
+			return FALSE
+		switch(field)
+			if("wage_rounds")
+				if(value < 0 || value > 2)
+					return FALSE
+			if("wage_missed", "discontent_rounds", "loyalty", "morale")
+				if(value < 0 || value > 100)
+					return FALSE
+			if("wage_balance")
+				if(abs(value) > EXP_HOUSING_MORTGAGE_MAX_AMOUNT * 4)
+					return FALSE
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/retainer_agreed_wage(contract_id)
+	var/list/agreement = get_housing_document(contract_id)
+	var/list/terms = islist(agreement) ? agreement["fields"] : null
+	if(!islist(terms) || !valid_retainer_amount(terms["wage"]))
+		return null
+	return text2num(terms["wage"])
+
+/datum/controller/subsystem/housing/proc/retainer_wage_status(contract_id, list/contract)
+	var/wage = retainer_agreed_wage(contract_id)
+	if(isnull(wage) || !islist(contract))
+		return null
+	var/balance = experimental_retainer_service_value(contract, "wage_balance")
+	var/rounds = experimental_retainer_service_value(contract, "wage_rounds")
+	return list("wage" = wage, "due" = max(0, -balance), "credit" = max(0, balance), "next_in" = 3 - rounds)
+
+/datum/controller/subsystem/housing/proc/retainer_wage_summary(contract_id, list/contract)
+	var/list/status = retainer_wage_status(contract_id, contract)
+	if(!status)
+		return "Wage agreement unavailable."
+	return "[status["wage"]]m / three weeks; owed [status["due"]]m; prepaid [status["credit"]]m; next wage in [status["next_in"]] weeks."
+
+/datum/controller/subsystem/housing/proc/retainer_payment_options(mob/living/user)
+	var/list/options = list()
+	if(!user?.client)
+		return options
+	for(var/property_id in get_properties_for_holder(user.ckey))
+		var/datum/experimental_property_record/property = get_property_record(property_id)
+		if(!property || blocked_property_saves[property_id])
+			continue
+		for(var/contract_id in property.retainer_contracts)
+			var/list/contract = property.retainer_contracts[contract_id]
+			if(retainer_agreed_wage(contract_id) > 0)
+				options["[property_id] - [contract["name"]] ([contract_id])"] = list("property" = property_id, "contract" = contract_id)
+	return options
+
+/datum/controller/subsystem/housing/proc/pay_retainer_wages(property_id, contract_id, obj/item/roguecoin/coin, mob/living/user)
+	if(!ishuman(user) || !user.client || QDELETED(coin) || coin.loc != user || !user.is_holding(coin) || !istype(coin) || istype(coin, /obj/item/roguecoin/gilbranze) || istype(coin, /obj/item/roguecoin/inqcoin) || retainer_wages_closed || SSticker.current_state != GAME_STATE_PLAYING)
+		return FALSE
+	var/datum/experimental_property_record/property = get_property_record(property_id)
+	var/list/old = property ? property.retainer_contracts[contract_id] : null
+	if(property?.holder_id != user.ckey || blocked_property_saves[property_id] || !valid_retainer_contract(property, contract_id, old))
+		return FALSE
+	var/wage = retainer_agreed_wage(contract_id)
+	var/amount = coin.get_real_price()
+	var/balance = experimental_retainer_service_value(old, "wage_balance")
+	if(!wage || !isnum(amount) || amount <= 0 || amount != round(amount) || balance + amount > EXP_HOUSING_MORTGAGE_MAX_AMOUNT)
+		to_chat(user, span_warning("That payment cannot be applied to this agreement."))
+		return FALSE
+	var/list/updated = old.Copy()
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
+	var/live = G && !QDELETED(G) && G.retainer_ready && G.stat != DEAD
+	updated["wage_balance"] = balance + amount
+	updated["loyalty"] = live ? G.retainer_loyalty : experimental_retainer_service_value(old, "loyalty", 65)
+	updated["morale"] = live ? G.retainer_morale : experimental_retainer_service_value(old, "morale", 70)
+	if(balance < 0 && balance + amount >= 0)
+		updated["wage_missed"] = 0
+		updated["loyalty"] = min(100, updated["loyalty"] + 12)
+		updated["morale"] = min(100, updated["morale"] + 15)
+	if(!valid_retainer_contract(property, contract_id, updated))
+		return FALSE
+	property.retainer_contracts[contract_id] = updated
+	if(!write_property_record(property))
+		property.retainer_contracts[contract_id] = old
+		to_chat(user, span_warning("The payment could not be recorded. My coins have not been taken."))
+		return FALSE
+	qdel(coin)
+	if(live)
+		G.retainer_refresh_service(updated)
+	to_chat(user, span_notice("Paid [amount]m to [updated["name"]]. [retainer_wage_summary(contract_id, updated)]"))
+	log_game("EXPERIMENTAL HOUSING: [key_name(user)] paid [amount]m in wages for [contract_id] at '[property_id]'.")
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/close_retainer_wages()
+	if(retainer_wages_closed)
+		return
+	retainer_wages_closed = TRUE
+	for(var/contract_id in live_retainers.Copy())
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = live_retainers[contract_id]
+		if(!G || QDELETED(G) || G.stat == DEAD || !G.retainer_ready || !G.retainer_outfit_ready || blocked_property_saves[G.retainer_property_id])
+			continue
+		var/datum/experimental_property_record/property = get_property_record(G.retainer_property_id)
+		var/list/old = property ? property.retainer_contracts[contract_id] : null
+		if(!valid_retainer_contract(property, contract_id, old))
+			continue
+		var/wage = retainer_agreed_wage(contract_id)
+		if(isnull(wage))
+			continue
+		var/list/updated = old.Copy()
+		updated["morale"] = G.retainer_morale
+		updated["loyalty"] = G.retainer_loyalty
+		if(!retainer_hired_this_round[contract_id])
+			var/rounds = experimental_retainer_service_value(old, "wage_rounds") + 1
+			var/missed = experimental_retainer_service_value(old, "wage_missed")
+			var/balance = experimental_retainer_service_value(old, "wage_balance")
+			if(rounds >= 3)
+				rounds = 0
+				balance = max(-EXP_HOUSING_MORTGAGE_MAX_AMOUNT * 4, balance - wage)
+				if(balance < 0)
+					missed = min(100, missed + 1)
+					updated["loyalty"] = max(0, updated["loyalty"] - 20)
+					updated["morale"] = max(0, updated["morale"] - 15)
+				else
+					missed = 0
+					updated["loyalty"] = min(100, updated["loyalty"] + 5)
+					updated["morale"] = min(100, updated["morale"] + 6)
+			updated["wage_rounds"] = rounds
+			updated["wage_balance"] = balance
+			updated["wage_missed"] = missed
+			var/bad_rounds = experimental_retainer_service_value(old, "discontent_rounds")
+			if(updated["morale"] <= 25)
+				bad_rounds = min(100, bad_rounds + 1)
+				updated["loyalty"] = max(0, updated["loyalty"] - 12)
+			else if(updated["morale"] >= 65 && balance >= 0)
+				bad_rounds = max(0, bad_rounds - 1)
+				updated["loyalty"] = min(100, updated["loyalty"] + 3)
+			updated["discontent_rounds"] = bad_rounds
+		if(!valid_retainer_contract(property, contract_id, updated))
+			continue
+		property.retainer_contracts[contract_id] = updated
+		if(!write_property_record(property))
+			property.retainer_contracts[contract_id] = old
+			log_world("EXPERIMENTAL HOUSING: Could not close wage period for '[contract_id]'.")
+			continue
+		G.retainer_refresh_service(updated)
