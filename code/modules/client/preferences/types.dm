@@ -135,6 +135,28 @@
 /datum/preference/choiced/listed/get_choice_name(choice)
 	return choice
 
+/// Any number of items of a list. Items that are no longer on it are dropped
+/datum/preference/subset
+	abstract_type = /datum/preference/subset
+
+/// Returns the items that can be picked
+/datum/preference/subset/proc/get_choices()
+	CRASH("get_choices() is not implemented on [type]")
+
+/datum/preference/subset/create_default_value()
+	return list()
+
+/datum/preference/subset/deserialize(input)
+	return islist(input) ? get_choices() & input : input
+
+/datum/preference/subset/is_valid(value)
+	return islist(value)
+
+/datum/preference/subset/compile_constant_data()
+	. = ..()
+	.["kind"] = "subset"
+	.["options"] = get_choices()
+
 /// A colour, stored as "#rrggbb"
 /datum/preference/color
 	abstract_type = /datum/preference/color

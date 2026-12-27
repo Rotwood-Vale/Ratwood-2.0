@@ -75,6 +75,7 @@
 		return FALSE
 	. = ..()
 	if(.)
+		prefs.write_preference(/datum/preference/choiced/listed/match_gender, prefs.read_preference(/datum/preference/choiced/listed/match_gender))
 		prefs.reset_classes_and_tell()
 
 /// A choice whose options come from the chosen species. A value the species lacks becomes its first option

@@ -18,6 +18,10 @@ import {
   OriginPanel,
 } from './OriginPanel';
 import { type PickerOption, PickerPanel } from './PickerPanel';
+import {
+  type RelationshipBoard,
+  RelationshipsPanel,
+} from './RelationshipsPanel';
 import { TabLayout } from './TabLayout';
 import { useCulinaryOptions } from './useCulinaryOptions';
 import { useInstantChoice } from './useInstantChoice';
@@ -32,6 +36,7 @@ type Data = {
       /** Grouped by faith. */
       patrons: PickerOption[];
       appearance_banned: BooleanLike;
+      relation_options: string[];
     };
   };
   tab_data: {
@@ -46,6 +51,8 @@ type Data = {
     patron: string;
     culinary: Record<CulinarySlot, string | null>;
     species_allowed: BooleanLike;
+    /** Only sent while its category is shown. */
+    relationships: RelationshipBoard | null;
     can_save: BooleanLike;
     unsaved: BooleanLike;
   };
@@ -155,6 +162,13 @@ export const CharacterTab = () => {
               onPickCulinary={setPicking}
               onPickOrigin={() => setPicking('origin')}
               onPickPatron={() => setPicking('patron')}
+            />
+          ) : shown?.name === 'Relationships' ? (
+            <RelationshipsPanel
+              category={shown}
+              values={values}
+              board={data.tab_data.relationships}
+              relationOptions={data.tab_statics.character.relation_options}
             />
           ) : (
             shown && (

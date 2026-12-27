@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { resolveAsset } from 'tgui/assets';
-import { useBackend } from 'tgui/backend';
 import { Box, Button, DmIcon, Section, Stack } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
@@ -74,7 +73,6 @@ export const OriginPanel = (props: {
     onPickPatron,
     onPickCulinary,
   } = props;
-  const { act } = useBackend();
   return (
     <>
       <Section
@@ -154,19 +152,6 @@ export const OriginPanel = (props: {
             </Stack>
           );
         })}
-      </Section>
-      <Section
-        title="Relationships"
-        buttons={
-          <Button
-            icon="up-right-from-square"
-            onClick={() => act('show_relationships')}
-          >
-            Open
-          </Button>
-        }
-      >
-        Look for family, friends and lovers among the other characters.
       </Section>
     </>
   );

@@ -146,7 +146,7 @@
 	set category = "IC"
 	if(!client)
 		return
-	client.prefs.show_family_board(src)
+	client.prefs.open_preferences_window(src, "character", "Relationships")
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting

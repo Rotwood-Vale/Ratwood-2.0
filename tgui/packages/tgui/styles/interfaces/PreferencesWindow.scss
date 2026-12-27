@@ -108,6 +108,21 @@
   }
 }
 
+.PreferencesWindow__person {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  overflow-wrap: anywhere;
+
+  img {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+  }
+}
+
 .PreferencesWindow__mapSide {
   width: 62%;
 }

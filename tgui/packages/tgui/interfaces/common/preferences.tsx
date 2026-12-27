@@ -68,13 +68,19 @@ type TextEntry = EntryBase & {
   random_action: string | null;
 };
 
+type SubsetEntry = EntryBase & {
+  kind: 'subset';
+  options: string[];
+};
+
 export type PreferenceEntry =
   | NumericEntry
   | ToggleEntry
   | BitflagsEntry
   | ChoicedEntry
   | ColorEntry
-  | TextEntry;
+  | TextEntry
+  | SubsetEntry;
 
 export type PreferenceGroup = {
   name: string;
@@ -88,8 +94,11 @@ export type PreferenceCategory = {
   groups: PreferenceGroup[];
 };
 
-/** Null for a choice that was never made. */
-export type PreferenceValues = Record<string, number | string | null>;
+/** Null for a choice that was never made, a list for a subset. */
+export type PreferenceValues = Record<
+  string,
+  number | string | string[] | null
+>;
 
 /** The note to show beside a setting while the toggle overriding it is on. */
 export const overrideNote = (
@@ -128,7 +137,7 @@ const useDescribe = (name: string, desc: string | null) => {
 export const setPreference = (
   act: (action: string, params?: object) => void,
   key: string,
-  value: number | string,
+  value: number | string | string[],
 ) => act('set_preference', { key, value });
 
 const Note = (props: { note: string | null }) =>
@@ -416,6 +425,40 @@ const TextRow = (props: { entry: TextEntry; value: string }) => {
   );
 };
 
+/** Any number of items from a list. */
+const SubsetRow = (props: { entry: SubsetEntry; value: string[] }) => {
+  const { entry, value } = props;
+  const { act } = useBackend();
+  const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
+  return (
+    <Box onMouseEnter={onMouseEnter}>
+      <Box mb={0.5}>
+        <RowLabel name={entry.name} hint={hint} note={null} />
+      </Box>
+      {entry.options.map((option) => {
+        const checked = value.includes(option);
+        return (
+          <Button.Checkbox
+            key={option}
+            checked={checked}
+            onClick={() =>
+              setPreference(
+                act,
+                entry.key,
+                checked
+                  ? value.filter((item) => item !== option)
+                  : [...value, option],
+              )
+            }
+          >
+            {option}
+          </Button.Checkbox>
+        );
+      })}
+    </Box>
+  );
+};
+
 /**
  * One control per setting, chosen by its kind. On/off settings are checkboxes,
  * or On/Off switches with the given icons. Bitflags show one per flag.
@@ -462,6 +505,10 @@ export const PreferenceRow = (props: {
       return <ColorRow entry={entry} value={String(value)} />;
     case 'text':
       return <TextRow entry={entry} value={String(value)} />;
+    case 'subset':
+      return (
+        <SubsetRow entry={entry} value={Array.isArray(value) ? value : []} />
+      );
     case 'bitflags': {
       const bits = Number(value);
       return (

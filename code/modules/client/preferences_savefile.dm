@@ -656,12 +656,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	hair_color = S["hair_color"]
 	facial_hair_color = S["facial_hair_color"]
 	eye_color = S["eye_color"]
-	gender_choice = S["gender_choice"]
-	random_match = S["random_match"]
-	random_match_on = S["random_match_on"]
-	take_house_name = S["take_house_name"]
-	species_filter = S["species_filter"]
-	species_blacklist = S["species_blacklist"]
 	family_links = S["family_links"]
 	family_ad = S["family_ad"]
 	skin_tone = S["skin_tone"]
@@ -839,11 +833,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	randomise = SANITIZE_LIST(randomise)
 
 	eye_color		= sanitize_hexcolor(eye_color, 3, 0)
-	gender_choice 	= gender_choice
-	random_match 	= SANITIZE_LIST(random_match)
-	if(isnull(species_blacklist))
-		species_blacklist = TRUE
-	species_filter 	= SANITIZE_LIST(species_filter)
 	family_links = SANITIZE_LIST(family_links)
 	for(var/link in family_links.Copy())
 		if(!islist(link) || length(link) < 5)
@@ -970,12 +959,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["species"] = pref_species?.name
 	S["charflaw"] = preferences_typepath_or_null(charflaw)
 	S["be_special"] = be_special
-	S["gender_choice"] = gender_choice
-	S["random_match"] = random_match
-	S["random_match_on"] = random_match_on
-	S["take_house_name"] = take_house_name
-	S["species_filter"] = species_filter
-	S["species_blacklist"] = species_blacklist
 	S["family_links"] = family_links
 	S["family_ad"] = family_ad
 	// Save new vice system

@@ -73,8 +73,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/features = MANDATORY_FEATURE_LIST
 	var/list/randomise = list(RANDOM_UNDERWEAR = TRUE, RANDOM_UNDERWEAR_COLOR = TRUE, RANDOM_UNDERSHIRT = TRUE, RANDOM_SOCKS = TRUE, RANDOM_BACKPACK = TRUE, RANDOM_JUMPSUIT_STYLE = FALSE, RANDOM_SKIN_TONE = TRUE, RANDOM_EYE_COLOR = TRUE)
 	var/phobia = "spiders"
-	var/list/species_filter = list()
-	var/species_blacklist = TRUE
 
 	var/list/custom_names = list()
 	var/preferred_ai_core_display = "Blue"
@@ -236,14 +234,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/redolent_type = REDOLENT_SMELL_NEUTRAL
 	var/redolent_scent = ""
 
-	var/gender_choice = ANY_GENDER
-	var/list/random_match = list()
-	var/random_match_on = FALSE
-	var/take_house_name = FALSE
 	var/list/family_links = list()
 	var/list/family_ad
 	var/list/family_blocks = list()
-	var/datum/family_board_menu/family_menu
+	/// Time until this player may answer another relationship ad
+	COOLDOWN_DECLARE(relationship_request_cooldown)
 
 	var/static/default_cmusic_type = /datum/combat_music/default
 	var/datum/combat_music/combat_music
@@ -1008,8 +1003,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			to_chat(usr, span_love("- You have been successfully <b>AGE-VERIFIED!</b>"))
 
 	else if(href_list["preference"] == "family_board")
-		family_menu?.handle_topic(user, href_list)
-		show_family_board(user)
+		open_preferences_window(user, "character", "Relationships")
 		return
 	else if(href_list["preference"] == "branding")
 		show_branding_ui(user)
@@ -1515,19 +1509,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 		else
 			switch(href_list["preference"])
-				//Setspouse is part of the family subsystem. It will check existing families for this character and attempt to place you in this family.
-				//Gender_choice is part of the family subsytem. It will check existing families members with the same preference of this character and attempt to place you in this family.
-				if("gender_choice")
-					// If pronouns are neutral, lock to ANY_GENDER
-					var/pronouns = read_preference(/datum/preference/choiced/listed/pronouns)
-					if(pronouns == THEY_THEM || pronouns == IT_ITS)
-						to_chat(user, span_warning("With neutral pronouns, you may only choose [ANY_GENDER]."))
-						gender_choice = ANY_GENDER
-					else
-						var/list/gender_choice_option_list = list(ANY_GENDER, SAME_GENDER, DIFFERENT_GENDER)
-						var/new_gender_choice  = tgui_input_list(user, "SELECT YOUR HERO'S PREFERENCE", "TO LOVE AND TO CHERISH", gender_choice_option_list, gender_choice)
-						if(new_gender_choice)
-							gender_choice = new_gender_choice
 				if("action_buttons")
 					buttons_locked = !buttons_locked
 
@@ -1842,14 +1823,16 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.set_patron(GLOB.patronlist[read_preference(/datum/preference/patron)])
 	character.backpack = backpack
 
-	character.gender_choice_pref = gender_choice
+	character.gender_choice_pref = read_preference(/datum/preference/choiced/listed/match_gender)
 	if(parent)
 		character.family_id = "[parent.ckey]/[default_slot]"
-	if(random_match_on)
+	if(read_preference(/datum/preference/toggle/random_match))
+		var/list/random_match = read_preference(/datum/preference/subset/random_match)
 		character.random_match = random_match.Copy()
+	var/list/species_filter = read_preference(/datum/preference/subset/relationship_species)
 	character.species_filter = species_filter.Copy()
-	character.species_blacklist = species_blacklist
-	character.take_house_name = take_house_name
+	character.species_blacklist = read_preference(/datum/preference/toggle/avoid_species)
+	character.take_house_name = read_preference(/datum/preference/toggle/take_house_name)
 
 	character.jumpsuit_style = jumpsuit_style
 

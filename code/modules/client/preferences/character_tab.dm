@@ -14,6 +14,7 @@
 	. = ..()
 	.["species"] = prefs.compile_species_options()
 	.["origins"] = prefs.compile_origin_options()
+	.["relation_options"] = SSfamilytree.relation_options
 	.["patrons"] = prefs.compile_patron_options()
 	.["appearance_banned"] = !!(prefs.parent && is_banned_from(prefs.parent.ckey, "Appearance"))
 
@@ -29,6 +30,7 @@
 	.["species_name"] = prefs.pref_species.name
 	.["origin"] = prefs.read_preference(/datum/preference/origin)
 	.["culinary"] = prefs.read_preference(/datum/preference/culinary)
+	.["relationships"] = current_category == "Relationships" ? prefs.compile_relationship_board() : null
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
 	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
 
@@ -58,9 +60,8 @@
 			return prefs.choose_origin(params["origin"])
 		if("choose_patron")
 			return prefs.choose_patron(params["patron"])
-		if("show_relationships")
-			prefs.show_family_board(prefs.parent?.mob)
-			return FALSE
+		if("relationship")
+			return prefs.relationship_board_act(params["act"], params)
 		if("choose_culinary")
 			return prefs.choose_culinary(params["slot"], params["option"])
 		if("preview_bark")

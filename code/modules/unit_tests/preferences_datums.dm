@@ -104,7 +104,7 @@
 		for(var/datum/preference/entry as anything in group.entries)
 			var/list/constant_data = entry.compile_constant_data(prefs)
 			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
-			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced", "color", "text"), "[entry.type] has no kind the preferences windows can draw.")
+			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced", "color", "text", "subset"), "[entry.type] has no kind the preferences windows can draw.")
 			if(istype(entry, /datum/preference/bitflags))
 				var/datum/preference/bitflags/bitflags = entry
 				for(var/flag_id in bitflags.flags)
@@ -401,6 +401,120 @@
 		last_group = option["group"]
 		TEST_ASSERT(!(last_group in groups), "[last_group] must be listed in one block, as the picker gives it one heading.")
 		groups += last_group
+
+/// The matchmaking settings load from old saves, refuse what is not offered, and reach the character
+/datum/unit_test/preference_relationships
+
+/datum/unit_test/preference_relationships/Run()
+	var/match_type = /datum/preference/subset/random_match
+	var/gender_type = /datum/preference/choiced/listed/match_gender
+	var/pronouns_type = /datum/preference/choiced/listed/pronouns
+	var/datum/preferences/prefs = new
+	prefs.load_preference_entries(list("random_match" = list("Cousin", "Nemesis", "Lover"), "random_match_on" = 1, "gender_choice" = SAME_GENDER, "species_blacklist" = null, "pronouns" = SHE_HER), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(json_encode(prefs.read_preference(match_type)), json_encode(list("Lover", "Cousin")), "Stored relationships must load without unknown ones.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(gender_type), SAME_GENDER, "The stored gender choice must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/avoid_species), TRUE, "Listed species must be avoided by default.")
+	TEST_ASSERT(prefs.set_preference_from_ui("random_match", list("Spouse", "Nemesis")), "A list of relationships must be accepted.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("random_match", "Spouse"), "Anything but a list must be refused.")
+
+	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	prefs.copy_to(character, FALSE)
+	TEST_ASSERT_EQUAL(json_encode(character.random_match), json_encode(list("Spouse")), "The character must be matched as chosen.")
+	character.random_match -= "Spouse"
+	TEST_ASSERT_EQUAL(length(prefs.read_preference(match_type)), 1, "Matching a character must not change the setting.")
+
+	prefs.set_preference_from_ui("pronouns", THEY_THEM)
+	TEST_ASSERT(prefs.read_preference(pronouns_type) == THEY_THEM && prefs.read_preference(gender_type) == ANY_GENDER, "Neutral pronouns must allow any gender.")
+	prefs.write_preference(gender_type, SAME_GENDER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(gender_type), ANY_GENDER, "Neutral pronouns must keep any gender.")
+
+/// Who may see and answer a relationship ad
+/datum/unit_test/relationship_ads
+
+/datum/unit_test/relationship_ads/Run()
+	var/list/me = list("ckey" = "a", "pronouns" = "he/him", "species" = "Elf", "species_filter" = list(), "blacklist" = TRUE, "age" = AGE_ADULT)
+	var/list/ad = list("ckey" = "b", "pronouns" = "she/her", "species" = "Dwarf", "species_filter" = list(), "blacklist" = TRUE, "age" = AGE_OLD, "relations" = list("Parent", "Offspring", "Nemesis"))
+	TEST_ASSERT_EQUAL(json_encode(SSfamilytree.OfferedRelations(ad, AGE_ADULT)), json_encode(list("Offspring")), "An old character can only be offered as a parent to an adult.")
+	TEST_ASSERT(SSfamilytree.CanRequest(me, ad), "A matching ad must be shown.")
+	TEST_ASSERT(!SSfamilytree.CanRequest(ad + list("relations" = list("Sibling")), ad), "Nobody may answer their own ad.")
+	ad["species_filter"] = list("Elf")
+	TEST_ASSERT(!SSfamilytree.CanRequest(me, ad), "An avoided species must not see the ad.")
+	ad["blacklist"] = FALSE
+	TEST_ASSERT(SSfamilytree.CanRequest(me, ad), "The only species allowed must see the ad.")
+	me["age"] = AGE_OLD
+	TEST_ASSERT(!SSfamilytree.CanRequest(me, ad), "An ad that offers nothing at this age must not be shown.")
+
+/// Stands in for a client on the relationship board
+/datum/relationship_test_client
+	/// Id of the stand-in, which its ads and links are stored under
+	var/ckey
+	/// Looked up when the open preferences windows are refreshed. Never set
+	var/volume_power_menu
+	/// Looked up when the open preferences windows are refreshed. Never set
+	var/toggles_menu
+	/// The preferences of the stand-in
+	var/datum/preferences/prefs
+
+/datum/relationship_test_client/New(ckey)
+	src.ckey = ckey
+	prefs = new
+	prefs.parent = src
+	prefs.path = "data/relationship_test_[ckey].json"
+	fdel(prefs.path)
+	prefs.write_preference(/datum/preference/choiced/by_species/age, AGE_ADULT)
+	prefs.save_preferences_now()
+	prefs.save_character()
+	GLOB.directory[ckey] = src
+
+/datum/relationship_test_client/Destroy()
+	SSfamilytree.RemoveAd("[ckey]/[prefs.default_slot]")
+	fdel(prefs.path)
+	fdel("[prefs.path].bak")
+	prefs.path = null
+	prefs.parent = null
+	prefs = null
+	GLOB.directory -= ckey
+	return ..()
+
+/// One player answers another's ad, and the relationship is saved for both, turned off and removed
+/datum/unit_test/relationship_board
+
+/datum/unit_test/relationship_board/Run()
+	var/datum/relationship_test_client/poster_client = allocate(/datum/relationship_test_client, "relationshipposter")
+	var/datum/relationship_test_client/asker_client = allocate(/datum/relationship_test_client, "relationshipasker")
+	var/datum/preferences/poster = poster_client.prefs
+	var/datum/preferences/asker = asker_client.prefs
+
+	TEST_ASSERT(!poster.relationship_board_act("post", list("relations" = list("Nemesis"), "text" = "")), "An ad for an unknown relationship must be refused.")
+	TEST_ASSERT(poster.relationship_board_act("post", list("relations" = list("Sibling", "Cousin"), "text" = "Kin & <b>kith</b>")), "An ad must be posted.")
+	var/list/board = asker.compile_relationship_board()
+	TEST_ASSERT(!findtext(json_encode(board), "relationshipposter"), "The board must not give away a ckey.")
+	var/list/ad
+	for(var/list/entry in board["ads"])
+		if(entry["name"] == poster.read_preference(/datum/preference/text/name/character))
+			ad = entry
+	TEST_ASSERT(ad, "The ad must be on the board of the other player.")
+	TEST_ASSERT_EQUAL(ad["text"], "Kin & <b>kith</b>", "The ad must read as it was typed.")
+
+	TEST_ASSERT(asker.relationship_board_act("request", list("token" = ad["token"], "relation" = "Sibling", "text" = "Hello")), "The ad must be answered.")
+	var/list/request = poster.compile_relationship_board()["requests"][1]
+	TEST_ASSERT_EQUAL(request["text"], "Hello", "The request must reach the poster.")
+	TEST_ASSERT(!asker.relationship_board_act("accept", list("token" = request["token"])), "Only the poster may accept the request.")
+	TEST_ASSERT(poster.relationship_board_act("accept", list("token" = request["token"])), "The poster must be able to accept the request.")
+
+	for(var/datum/preferences/prefs in list(poster, asker))
+		board = prefs.compile_relationship_board()
+		TEST_ASSERT_EQUAL(length(board["links"]), 1, "Both must see the relationship.")
+		TEST_ASSERT_EQUAL(length(prefs.get_savefile().get_character(1)["family_links"]), 1, "The relationship must be saved for both.")
+	var/token = board["links"][1]["token"]
+	asker.relationship_board_act("toggle_link", list("token" = token))
+	var/list/link = poster.compile_relationship_board()["links"][1]
+	TEST_ASSERT(link["disabled"] && !link["disabled_by_me"], "The poster must see that the other turned it off.")
+	asker.relationship_board_act("toggle_link", list("token" = token))
+	link = poster.compile_relationship_board()["links"][1]
+	TEST_ASSERT(!link["disabled"], "Turning it back on must show for the poster.")
+	poster.relationship_board_act("unlink", list("token" = token))
+	TEST_ASSERT(!length(asker.family_links) && !length(poster.family_links), "Removing the relationship must remove it for both.")
 
 /// Old stored values of the Misc settings load, writing them queues a save without marking the character, and themes cycle through every choice
 /datum/unit_test/preference_misc
