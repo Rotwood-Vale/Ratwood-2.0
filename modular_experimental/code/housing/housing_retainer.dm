@@ -1936,7 +1936,7 @@
 		return FALSE
 	if(!I)
 		var/obj/item/held = H.get_active_held_item()
-		var/head_selected = (H.zone_selected in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_EYES, BODY_ZONE_PRECISE_MOUTH))
+		var/head_selected = (H.zone_selected in list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_L_EYE, BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_MOUTH))
 		if(held && (held.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)))
 			head_selected = TRUE
 		I = head_selected ? head : wear_armor
