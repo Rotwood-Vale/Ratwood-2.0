@@ -363,7 +363,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(observer.client)
 		observer.client.update_ooc_verb_visibility()
 	if(observer.client && observer.client.prefs)
-		observer.real_name = observer.client.prefs.real_name
+		observer.real_name = observer.client.prefs.read_preference(/datum/preference/text/name/character)
 		observer.name = observer.real_name
 	var/mob/dead/observer/admin/admin_observer = observer
 	if(istype(admin_observer))
@@ -477,9 +477,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		if(FEMALE in job.allowed_sexes)
 			allowed_sexes -= FEMALE
 			allowed_sexes += MALE
-	if(length(allowed_sexes) && !(client.prefs.gender in allowed_sexes))
+	if(length(allowed_sexes) && !(client.prefs.read_preference(/datum/preference/choiced/body_type) in allowed_sexes))
 		return JOB_UNAVAILABLE_SEX
-	if(length(job.allowed_ages) && !(client.prefs.age in job.allowed_ages))
+	if(length(job.allowed_ages) && !(client.prefs.read_preference(/datum/preference/choiced/by_species/age) in job.allowed_ages))
 		return JOB_UNAVAILABLE_AGE
 	if(length(job.allowed_patrons) && !(client.prefs.selected_patron.type in job.allowed_patrons))
 		return JOB_UNAVAILABLE_PATRON
@@ -729,7 +729,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					if(job in GLOB.noble_positions)
 						command_bold = TRUE
 					var/used_name = job_datum.display_title || job_datum.title
-					if(client.prefs.pronouns == SHE_HER && job_datum.f_title)
+					if(client.prefs.read_preference(/datum/preference/choiced/listed/pronouns) == SHE_HER && job_datum.f_title)
 						used_name = job_datum.f_title
 					if(job_datum in SSjob.prioritized_jobs)
 						dat += "<a class='job[command_bold]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title]'><span class='priority'>[used_name] ([job_datum.current_positions])</span></a>"

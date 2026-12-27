@@ -2739,11 +2739,6 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	if(!prob(STASPD+skill_modifier+modifier))
 		Paralyze(15)
 
-/client/proc/view_species_info(species_info)
-	var/datum/browser/popup = new(src.mob, "species_info", "<center>BESTIARY</center>", 460, 550)
-	popup.set_content(species_info)
-	popup.open()
-
 /datum/species/dump_harddel_info()
 	if(harddel_deets_dumped)
 		return

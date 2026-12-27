@@ -140,7 +140,7 @@
 	///these persist between logins/logouts during the same round.
 	var/datum/player_details/player_details
 
-	///Should only be a key-value list of north/south/east/west = atom/movable/screen.
+	/// Map control ids, mapped to the list of screen objects show_character_previews() put there
 	var/list/char_render_holders
 
 	///Amount of keydowns in the last keysend checking interval

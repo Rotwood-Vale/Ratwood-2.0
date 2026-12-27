@@ -2,21 +2,25 @@
 /datum/preferences_tab/settings/character
 	name = "Character"
 	icon = "user"
-	current_category = "Voice"
+	current_category = "Identity"
 
 /datum/preferences_tab/settings/character/get_categories()
 	return CHARACTER_PREFERENCE_CATEGORIES
 
 /datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
 	prefs.restore_randomized_slot()
-	return ..()
+	. = ..()
+	.["species"] = prefs.compile_species_options()
+	.["appearance_banned"] = !!(prefs.parent && is_banned_from(prefs.parent.ckey, "Appearance"))
 
 /datum/preferences_tab/settings/character/tab_data(datum/preferences/prefs)
 	. = ..()
 	.["ranges"] = prefs.compile_preference_ranges(current_category)
-	.["character_name"] = prefs.real_name
+	.["character_name"] = prefs.read_preference(/datum/preference/text/name/character)
 	.["can_save"] = !!prefs.path
 	.["unsaved"] = prefs.has_unsaved_character()
+	.["species_name"] = prefs.pref_species.name
+	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
 
 /datum/preferences_tab/settings/character/tab_act(action, list/params, datum/preferences/prefs)
 	prefs.restore_randomized_slot()
@@ -27,6 +31,18 @@
 		if("undo")
 			prefs.undo_character_changes(prefs.parent?.mob)
 			return TRUE
+		if("change_slot")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, change_character_slot), prefs.parent?.mob)
+			return FALSE
+		if("show_character")
+			prefs.window_preview_shown = TRUE
+			prefs.queue_window_preview()
+			return FALSE
+		if("random_name")
+			var/body_type = prefs.read_preference(/datum/preference/choiced/body_type)
+			return prefs.set_preference_from_ui("real_name", prefs.pref_species.random_name(body_type, 1))
+		if("choose_species")
+			return prefs.choose_species(params["species"])
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE
@@ -75,9 +91,36 @@
 /datum/preferences/proc/confirm_slot_switch(mob/user)
 	if(!has_unsaved_character())
 		return TRUE
-	switch(tgui_alert(user, "[real_name] has unsaved changes.", "Unsaved Changes", list("Save", "Discard", "Cancel")))
+	switch(tgui_alert(user, "[read_preference(/datum/preference/text/name/character)] has unsaved changes.", "Unsaved Changes", list("Save", "Discard", "Cancel")))
 		if("Save")
 			return save_character_changes(user)
 		if("Discard")
 			return TRUE
 	return FALSE
+
+/// Asks which character slot to load, then loads it. An empty slot gets a new random character, saved at once
+/datum/preferences/proc/change_character_slot(mob/user)
+	if(!COOLDOWN_FINISHED(src, slot_choice_cooldown))
+		to_chat(user, span_warning("Wait a moment before changing character again."))
+		return
+	COOLDOWN_START(src, slot_choice_cooldown, SAVEFILE_COOLDOWN_TIME)
+	var/list/choices = list()
+	if(path)
+		var/datum/json_savefile/savefile = get_savefile()
+		if(!savefile.broken)
+			for(var/i=1, i<=max_save_slots, i++)
+				var/name = savefile.get_character_name(i)
+				if(!name)
+					name = "Slot[i]"
+				choices[name] = i
+	var/choice = tgui_input_list(user, "CHOOSE A HERO","ROGUETOWN", choices)
+	if(!choice || !confirm_slot_switch(user))
+		return
+	choice = choices[choice]
+	if(!load_character(choice))
+		family_links = list()
+		family_ad = null
+		random_character(null, FALSE, FALSE)
+		save_character()
+	SSfamilytree.RestoreAd(src)
+	ShowChoices(user, TRUE)

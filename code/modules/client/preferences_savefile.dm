@@ -409,8 +409,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			pref_species = new default_species
 	else
 		pref_species = new default_species
-	if(pref_species.custom_selection)
-		race_bonus = S["race_bonus"]
 
 /datum/preferences/proc/_load_flaw(S)
 	var/charflaw_type
@@ -671,11 +669,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
 
 /datum/preferences/proc/_load_appearence(S)
-	real_name = S["real_name"]
-	gender = S["gender"]
-	domhand = S["domhand"]
 //	S["alignment"]			>> alignment
-	age = S["age"]
 	hair_color = S["hair_color"]
 	facial_hair_color = S["facial_hair_color"]
 	eye_color = S["eye_color"]
@@ -689,7 +683,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	family_ad = S["family_ad"]
 	extra_language = S["extra_language"]
 	origin = S["origin"]
-	selected_title = S["selected_title"]
 	skin_tone = S["skin_tone"]
 	mutant_skin = S["mutant_skin"]
 	hairstyle = S["hairstyle_name"]
@@ -704,9 +697,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	features["mcolor2"] = S["feature_mcolor2"]
 	features["mcolor3"] = S["feature_mcolor3"]
 	features["ethcolor"] = S["feature_ethcolor"]
-	pronouns = S["pronouns"]
-	nickname = S["nickname"]
-	highlight_color = S["highlight_color"]
 	taur_type = S["taur_type"]
 	features["standard_penis"] = S["standard_penis"]
 	features["standard_testicles"] = S["standard_testicles"]
@@ -737,7 +727,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
 		return FALSE
-	load_preference_entries(S, PREFERENCE_CHARACTER)
 
 	//Species
 	_load_species(S)
@@ -852,7 +841,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	nsfwflavortext = S["nsfwflavortext"]
 	erpprefs = S["erpprefs"]
 
-	pronouns = S["pronouns"]
 	features["body_size"] = S["body_size"]
 	if (!features["body_size"])
 		features["body_size"] = BODY_SIZE_NORMAL
@@ -860,12 +848,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(needs_update >= 0)
 		update_character(needs_update, S)		//needs_update == savefile_version if we need an update (positive integer)
 
-	//Sanitize
+	load_preference_entries(S, PREFERENCE_CHARACTER)
 
-	real_name = reject_bad_name(real_name)
-	gender = sanitize_gender(gender)
-	if(!real_name)
-		real_name = random_unique_name(gender)
+	//Sanitize
 
 	for(var/custom_name_id in GLOB.preferences_custom_names)
 		var/namedata = GLOB.preferences_custom_names[custom_name_id]
@@ -885,7 +870,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	randomise = SANITIZE_LIST(randomise)
 
-	age				= sanitize_inlist(age, pref_species.possible_ages)
 	eye_color		= sanitize_hexcolor(eye_color, 3, 0)
 	gender_choice 	= gender_choice
 	random_match 	= SANITIZE_LIST(random_match)
@@ -899,12 +883,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(!islist(family_ad))
 		family_ad = null
 	extra_language  = string_to_typepath(extra_language) || "None"
-	selected_title  = selected_title
 	skin_tone		= skin_tone
 	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
 	jumpsuit_style	= sanitize_inlist(jumpsuit_style, GLOB.jumpsuitlist, initial(jumpsuit_style))
 	uplink_spawn_loc = sanitize_inlist(uplink_spawn_loc, GLOB.uplink_spawn_loc_list, initial(uplink_spawn_loc))
-	pronouns = sanitize_text(pronouns, THEY_THEM)
 	features["mcolor"]	= sanitize_hexcolor(features["mcolor"], 6, 0)
 	features["mcolor2"]	= sanitize_hexcolor(features["mcolor2"], 6, 0)
 	features["mcolor3"]	= sanitize_hexcolor(features["mcolor3"], 6, 0)
@@ -970,6 +952,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	finish_gallery_load(gnoll_gallery_loaded)
 	character_unsaved = FALSE
 	update_preference_windows()
+	preferences_window?.update_static_data_for_all_viewers()
+	queue_window_preview()
 	return TRUE
 
 /datum/preferences/proc/save_family_data()
@@ -1002,17 +986,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	save_preference_entries(S, PREFERENCE_CHARACTER)
 
 	//Character
-	S["real_name"] = real_name
-	S["gender"] = gender
-	S["domhand"] = domhand
 //	S["alignment"] = alignment
-	S["age"] = age
 	S["hair_color"] = hair_color
 	S["facial_hair_color"] = facial_hair_color
 	S["eye_color"] = eye_color
 	S["extra_language"] = extra_language
 	S["origin"] = origin
-	S["selected_title"] = selected_title
 	S["skin_tone"] = skin_tone
 	S["mutant_skin"] = mutant_skin
 	S["hairstyle_name"] = hairstyle
@@ -1046,8 +1025,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["feature_mcolor2"] = features["mcolor2"]
 	S["feature_mcolor3"] = features["mcolor3"]
 	S["feature_ethcolor"] = features["ethcolor"]
-	S["nickname"] = nickname
-	S["highlight_color"] = highlight_color
 	S["taur_type"] = taur_type
 	S["standard_penis"] = features["standard_penis"]
 	S["standard_testicles"] = features["standard_testicles"]
@@ -1093,7 +1070,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["noble_gossip"] = html_decode(noble_gossip)
 	S["song_artist"] = song_artist
 	S["song_title"] = song_title
-	S["pronouns"] = pronouns
 	S["statpack"] = preferences_typepath_or_null(statpack)
 	// Save virtues with explicit null-safety
 	var/virtue_typepath = preferences_typepath_or_null(virtue)
@@ -1107,7 +1083,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["virtue_configs"] = get_virtue_configs()
 	S["quirks"] = get_quirk_typepaths()
 	S["quirk_configs"] = get_quirk_configs()
-	S["race_bonus"] = race_bonus
 	S["combat_music"] = preferences_typepath_or_null(combat_music)
 	S["body_size"] = features["body_size"]
 	S["nsfwflavortext"] = html_decode(nsfwflavortext)

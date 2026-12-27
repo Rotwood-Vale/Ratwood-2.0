@@ -1,4 +1,11 @@
-import { createContext, type ReactNode, useContext, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useBackend } from 'tgui/backend';
 import { DragSlider } from 'tgui/components';
 import {
@@ -6,6 +13,7 @@ import {
   Button,
   ColorBox,
   Dropdown,
+  Input,
   Section,
   Stack,
   Table,
@@ -39,7 +47,7 @@ export type ToggleEntry = EntryBase & {
 
 export type ChoicedEntry = EntryBase & {
   kind: 'choiced';
-  options: { value: string; name: string }[];
+  options: { value: string | number; name: string }[];
 };
 
 type BitflagsEntry = EntryBase & {
@@ -53,12 +61,20 @@ type ColorEntry = EntryBase & {
   default: string;
 };
 
+type TextEntry = EntryBase & {
+  kind: 'text';
+  max_length: number;
+  /** The action of a dice button beside the box, which fills it in. */
+  random_action: string | null;
+};
+
 export type PreferenceEntry =
   | NumericEntry
   | ToggleEntry
   | BitflagsEntry
   | ChoicedEntry
-  | ColorEntry;
+  | ColorEntry
+  | TextEntry;
 
 export type PreferenceGroup = {
   name: string;
@@ -72,7 +88,8 @@ export type PreferenceCategory = {
   groups: PreferenceGroup[];
 };
 
-export type PreferenceValues = Record<string, number | string>;
+/** Null for a choice that was never made. */
+export type PreferenceValues = Record<string, number | string | null>;
 
 /** The note to show beside a setting while the toggle overriding it is on. */
 export const overrideNote = (
@@ -251,13 +268,14 @@ const ChoicedRow = (props: {
             width="18rem"
             menuWidth="18rem"
             options={entry.options.map((option) => ({
-              value: option.value,
+              value: String(option.value),
               displayText: option.name,
             }))}
             selected={value}
             displayText={
-              entry.options.find((option) => option.value === value)?.name ??
-              value
+              entry.options.find((option) => String(option.value) === value)
+                ?.name ??
+              (value || 'Not chosen')
             }
             onSelected={(next) => setPreference(act, entry.key, next)}
           />
@@ -266,7 +284,7 @@ const ChoicedRow = (props: {
         entry.options.map((option) => (
           <Stack.Item key={option.value}>
             <Button
-              selected={value === option.value}
+              selected={value === String(option.value)}
               onClick={() => setPreference(act, entry.key, option.value)}
             >
               {option.name}
@@ -300,6 +318,58 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
           disabled={value === entry.default}
           onClick={() => setPreference(act, entry.key, entry.default)}
         />
+      </Stack.Item>
+    </Stack>
+  );
+};
+
+/** Sends what was typed when the player leaves the box. A refused text goes back to the stored one. */
+const TextRow = (props: { entry: TextEntry; value: string }) => {
+  const { entry, value } = props;
+  const { act } = useBackend();
+  const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
+  const [draft, setDraft] = useState(value);
+  const cancelled = useRef(false);
+
+  useEffect(() => setDraft(value), [value]);
+
+  return (
+    <Stack align="center" onMouseEnter={onMouseEnter}>
+      <Stack.Item grow>
+        {hint ? (
+          <Tooltip content={hint} position="bottom">
+            <Box>{entry.name}</Box>
+          </Tooltip>
+        ) : (
+          entry.name
+        )}
+      </Stack.Item>
+      <Stack.Item my={0.25}>
+        <Input
+          width={entry.random_action ? '15.7rem' : '18rem'}
+          maxLength={entry.max_length}
+          alwaysUpdate
+          value={draft}
+          onChange={setDraft}
+          onEscape={() => {
+            cancelled.current = true;
+          }}
+          onBlur={() => {
+            setDraft(value);
+            if (draft !== value && !cancelled.current) {
+              setPreference(act, entry.key, draft);
+            }
+            cancelled.current = false;
+          }}
+        />
+        {entry.random_action && (
+          <Button
+            ml={0.5}
+            icon="dice"
+            tooltip="Random"
+            onClick={() => act(entry.random_action as string)}
+          />
+        )}
       </Stack.Item>
     </Stack>
   );
@@ -344,9 +414,13 @@ export const PreferenceRow = (props: {
       );
     }
     case 'choiced':
-      return <ChoicedRow entry={entry} value={String(value)} note={note} />;
+      return (
+        <ChoicedRow entry={entry} value={String(value ?? '')} note={note} />
+      );
     case 'color':
       return <ColorRow entry={entry} value={String(value)} />;
+    case 'text':
+      return <TextRow entry={entry} value={String(value)} />;
     case 'bitflags': {
       const bits = Number(value);
       return (

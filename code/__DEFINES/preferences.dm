@@ -8,7 +8,7 @@
 /// A /datum/preference stored in the current character slot
 #define PREFERENCE_CHARACTER "character"
 /// Categories shown on the Character tab of the preferences window, in order. Every other category is on the Settings tab
-#define CHARACTER_PREFERENCE_CATEGORIES list("Voice")
+#define CHARACTER_PREFERENCE_CATEGORIES list("Identity", "Voice")
 /// Order of the categories in the preferences windows
 #define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Content", "Admin")
 
@@ -127,8 +127,6 @@
 #define RANDOM_BODY "random_body"
 #define RANDOM_BODY_ANTAG "random_body_antag"
 #define RANDOM_SPECIES "random_species"
-#define RANDOM_GENDER "random_gender"
-#define RANDOM_GENDER_ANTAG "random_gender_antag"
 #define RANDOM_AGE "random_age"
 #define RANDOM_AGE_ANTAG "random_age_antag"
 #define RANDOM_UNDERWEAR "random_underwear"

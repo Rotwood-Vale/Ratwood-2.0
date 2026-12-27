@@ -32,7 +32,7 @@ SUBSYSTEM_DEF(lobbymenu)
 					if (player.ready == PLAYER_READY_TO_PLAY)
 						if (!ready_players_by_job[job_name])
 							ready_players_by_job[job_name] = list()
-						ready_players_by_job[job_name] += player.client.prefs.real_name
+						ready_players_by_job[job_name] += player.client.prefs.read_preference(/datum/preference/text/name/character)
 						break
 
 	var/list/job_list_by_department = list( // Oorah Key value pair

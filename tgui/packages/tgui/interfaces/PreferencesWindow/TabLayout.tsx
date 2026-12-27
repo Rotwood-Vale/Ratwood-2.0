@@ -6,7 +6,7 @@ import {
   usePreferenceDetail,
 } from '../common/preferences';
 
-/** A tab with a category rail on the left and, unless hidden, a card describing the hovered row on the right. */
+/** A tab with a category rail on the left and a card describing the hovered row on the right. Without the card, rows describe themselves in tooltips. */
 export const TabLayout = (props: {
   categories: string[];
   selected: string | undefined;
@@ -15,15 +15,28 @@ export const TabLayout = (props: {
   header?: ReactNode;
   /** Leaves out the card, for rows that need its width. */
   hideCard?: boolean;
+  /** Shown on the right instead of the card. */
+  side?: ReactNode;
+  /** Shown instead of the header and rows while it is set. */
+  panel?: ReactNode;
   children: ReactNode;
 }) => {
-  const { categories, selected, onSelect, header, hideCard, children } = props;
+  const {
+    categories,
+    selected,
+    onSelect,
+    header,
+    hideCard,
+    side,
+    panel,
+    children,
+  } = props;
   const [detail, setDetail] = usePreferenceDetail();
 
   useEffect(() => setDetail(null), [selected, setDetail]);
 
   return (
-    <PreferenceDetailContext.Provider value={setDetail}>
+    <PreferenceDetailContext.Provider value={side ? null : setDetail}>
       <Stack fill className="PreferencesWindow">
         <Stack.Item width={11} className="PreferencesWindow__rail">
           <Tabs vertical>
@@ -39,16 +52,19 @@ export const TabLayout = (props: {
           </Tabs>
         </Stack.Item>
         <Stack.Item grow basis={0}>
-          <Stack fill vertical>
-            {header && <Stack.Item>{header}</Stack.Item>}
-            <Stack.Item grow minHeight={0}>
-              <Section fill scrollable>
-                {children}
-              </Section>
-            </Stack.Item>
-          </Stack>
+          {panel || (
+            <Stack fill vertical>
+              {header && <Stack.Item>{header}</Stack.Item>}
+              <Stack.Item grow minHeight={0}>
+                <Section key={selected} fill scrollable>
+                  {children}
+                </Section>
+              </Stack.Item>
+            </Stack>
+          )}
         </Stack.Item>
-        {!hideCard && (
+        {side && <Stack.Item width={15}>{side}</Stack.Item>}
+        {!hideCard && !side && (
           <Stack.Item width={14}>
             <Section
               fill

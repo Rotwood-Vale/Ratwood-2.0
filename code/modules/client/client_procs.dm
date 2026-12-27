@@ -176,9 +176,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	if(href_list["commandbar_typing"])
 		handle_commandbar_typing(href_list)
 
-	if(href_list["view_species_info"])
-		view_species_info(href_list["view_species_info"])
-
 	switch(href_list["_src_"])
 		if("holder")
 			hsrc = holder
@@ -661,7 +658,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	GLOB.ahelp_tickets.ClientLogout(src)
 	GLOB.directory -= ckey
 	GLOB.clients -= src
-	QDEL_LIST_ASSOC_VAL(char_render_holders)
+	for(var/map_id in char_render_holders)
+		clear_character_previews(map_id)
 	if(movingmob != null)
 		movingmob.client_mobs_in_contents -= mob
 		UNSETEMPTY(movingmob.client_mobs_in_contents)
@@ -1199,48 +1197,37 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(prefs && prefs.chat_toggles & CHAT_PULLR)
 		to_chat(src, announcement)
 
-/client/proc/show_character_previews(mutable_appearance/MA)
-	var/pos = 0
-
-	var/atom/movable/screen/char_preview/background = LAZYACCESS(char_render_holders, "bg")
-	if(background)
-		screen -= background
-		char_render_holders -= background
-		qdel(background)
-	background = new()
-	LAZYSET(char_render_holders, "bg", background)
-	screen += background
-	background.screen_loc = "character_preview_map:0,0 to 3,3"
-
+/**
+ * Shows a character from all four sides on a map control, replacing what it showed before.
+ *
+ * background_loc is the area the control shows. view_locs holds where the north, south, east and west views go.
+ */
+/client/proc/show_character_previews(mutable_appearance/MA, map_id = "character_preview_map", background_loc = "0,0 to 3,3", list/view_locs = list("2,2", "1,2", "1,1", "2,1"))
+	clear_character_previews(map_id)
+	var/list/views = list()
+	var/atom/movable/screen/char_preview/background = new
+	background.icon = 'icons/mob/screen_gen.dmi'
+	background.icon_state = "black"
+	background.screen_loc = "[map_id]:[background_loc]"
+	views += background
 	// not cardinal anymore, makes taurs more clear
-	for(var/D in GLOB.cardinals)
-		pos++
-		var/atom/movable/screen/char_preview/O = LAZYACCESS(char_render_holders, "[D]")
-		if(O)
-			screen -= O
-			char_render_holders -= O
-			qdel(O)
-		O = new
-		LAZYSET(char_render_holders, "[D]", O)
-		screen += O
-		O.appearance = MA
-		O.dir = D
-		switch(pos)
-			if(1)
-				O.screen_loc = "character_preview_map:2,2"
-			if(2)
-				O.screen_loc = "character_preview_map:1,2"
-			if(3)
-				O.screen_loc = "character_preview_map:1,1"
-			if(4)
-				O.screen_loc = "character_preview_map:2,1"
+	for(var/i in 1 to length(GLOB.cardinals))
+		var/atom/movable/screen/char_preview/view = new
+		view.appearance = MA
+		view.dir = GLOB.cardinals[i]
+		view.screen_loc = "[map_id]:[view_locs[i]]"
+		views += view
+	LAZYSET(char_render_holders, map_id, views)
+	screen += views
 
-/client/proc/clear_character_previews()
-	for(var/atom/movable/screen/S in char_render_holders)
-//		var/atom/movable/screen/S = char_render_holders[index]
-		screen -= S
-		qdel(S)
-	char_render_holders = list()
+/// Removes the character views from a map control
+/client/proc/clear_character_previews(map_id = "character_preview_map")
+	var/list/views = LAZYACCESS(char_render_holders, map_id)
+	if(!views)
+		return
+	char_render_holders -= map_id
+	screen -= views
+	QDEL_LIST(views)
 
 /client/proc/fullscreen()
 	winset(src, "mainwindow", "statusbar=false")

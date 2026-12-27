@@ -39,7 +39,7 @@
 	prefs.taur_type = null
 	TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Switching back restores the ordinary catalogue.")
 	prefs.taur_type = /obj/item/bodypart/taur/canine
-	prefs.gender = FEMALE
+	prefs.write_preference(/datum/preference/choiced/body_type, FEMALE)
 	prefs.genderize_customizer_entries()
 	for(var/taur_type in list(/datum/customizer/organ/penis/taur, /datum/customizer/organ/testicles/taur))
 		var/ordinary_type = taur_type == /datum/customizer/organ/penis/taur ? ordinary[1] : ordinary[2]
@@ -73,7 +73,7 @@
 	var/datum/species/species = allocate(/datum/species/human)
 	species.customizers = list(/datum/customizer/organ/penis/anthro, /datum/customizer/organ/testicles/anthro)
 	prefs.pref_species = species
-	prefs.gender = MALE
+	prefs.write_preference(/datum/preference/choiced/body_type, MALE)
 	prefs.validate_customizer_entries()
 	allocated += prefs.customizer_entries
 	var/datum/customizer_entry/organ/penis/ordinary = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/organ/penis/anthro)
@@ -111,7 +111,7 @@
 	allocated += dna
 	allocated += organs[ORGAN_SLOT_TESTICLES]
 	TEST_ASSERT_EQUAL(dna.accessory_type, ordinary.accessory_type, "Ordinary DNA must not be overwritten by inactive taur settings.")
-	prefs.gender = FEMALE
+	prefs.write_preference(/datum/preference/choiced/body_type, FEMALE)
 	prefs.genderize_customizer_entries()
 	TEST_ASSERT(ordinary.disabled && taur.disabled, "Gender defaults must update both catalogues.")
 
@@ -261,7 +261,7 @@
 	var/datum/preferences/prefs = allocate(/datum/preferences/taur_genital_test)
 	var/datum/species/species = allocate(/datum/species/anthromorph)
 	prefs.pref_species = species
-	prefs.gender = MALE
+	prefs.write_preference(/datum/preference/choiced/body_type, MALE)
 	prefs.taur_type = /obj/item/bodypart/taur/canine
 	prefs.validate_customizer_entries()
 	allocated += prefs.customizer_entries

@@ -172,9 +172,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		return
 	if (!player.prefs)
 		return
-	if (!player.prefs.race_bonus || player.prefs.race_bonus == "None")
+	var/bonus = player.prefs.read_preference(/datum/preference/choiced/by_species/bonus)
+	if (!bonus || bonus == "None")
 		return
-	var/bonus = player.prefs.race_bonus
 	if(ispath(bonus))	//The bonus is a real path
 		if(ispath(bonus, /datum/virtue))
 			var/datum/virtue/v = bonus

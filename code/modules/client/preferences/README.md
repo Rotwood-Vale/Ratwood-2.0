@@ -17,7 +17,7 @@ prefs.write_preference(/datum/preference/numeric/volume/music, 40)
 
 ## Load and save
 
-`load_preferences()` and `load_character()` call `load_preference_entries()`. It reads every entry of that savefile identifier from the save data in `priority` order. A missing value gets `create_default_value()`. A stored value that fails `is_valid()` is logged to the game log and replaced by the default. `save_preferences_now()` and `save_character()` call `save_preference_entries()`, which writes every entry back under its `savefile_key`.
+`load_preferences()` and `load_character()` call `load_preference_entries()`. It reads every entry of that savefile identifier from the save data in `priority` order. `load_character()` does so after the species is loaded, because some entries depend on it. A missing value gets `create_default_value()`. A stored value that fails `is_valid()` is logged to the game log and replaced by the default. `save_preferences_now()` and `save_character()` call `save_preference_entries()`, which writes every entry back under its `savefile_key`.
 
 Values are stored through the codec in `preferences_json.dm`, so typepaths stay typepaths.
 
@@ -36,6 +36,7 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 - `savefile_identifier` is `PREFERENCE_PLAYER` (file root, the default) or `PREFERENCE_CHARACTER` (current slot).
 - `default_value`, or override `create_default_value(prefs)` when the default depends on something. A default may read other entries only if they have a lower `priority`, because those load first. No default may read itself or depend on an entry that depends on it.
 - `apply_to_client(client, value)` runs only when the value changes through `write_preference()`, not on load. It runs asynchronously, so it may sleep.
+- `redraws_character` draws the character in the preferences window again when the value changes.
 - `group`, `name` and `desc` put the setting in the preferences windows; see below. Without a `group` it stays out of them.
 - The unit tests in `unit_tests/preferences_datums.dm` check that every key is unique, every default is valid, and every shown setting has a name and a kind the windows can draw.
 
@@ -52,7 +53,11 @@ Values are stored through the codec in `preferences_json.dm`, so typepaths stay 
 | `color` | `"#rrggbb"` | Changed through BYOND's colour picker, which `change_from_ui()` opens when the window sends no value. |
 | `color/bare` | `"rrggbb"` | For the older character colours, which are stored and used without `#`. |
 
-A text type arrives with the first group that uses it. Character colours of 3 digits need their own subtype.
+| `choiced/by_species` | one key of `get_species_choices(species)` | For choices that come from the species (age, title, bonus). A stored value the species lacks becomes its first option. Hidden when there is only one. |
+| `text` | text up to `max_length` | Told `refusal` when it is refused. `random_action` adds a dice button that sends that window action. |
+| `text/name` | text that passes `reject_bad_name()` | |
+
+Character colours of 3 digits need their own subtype.
 
 ## Moved settings
 
@@ -71,7 +76,10 @@ Settings with a `group` are drawn from their datums, so adding one needs no UI c
 - `write_preference()` refreshes every open preferences window of the player (`update_preference_windows()`), so the windows stay in step with each other and with verbs that change a setting.
 - The preferences window (`ui.dm`, `interfaces/PreferencesWindow/`) is one window with tabs. Each tab is a `/datum/preferences_tab` with its own `tab_static_data()`, `tab_data()` and `tab_act()`. Open it with `prefs.open_preferences_window(user, tab_id, section)`, which opens the window on that tab or switches the open window to it. The Settings verb and the Settings link on the character page open the Settings tab, and the Keybindings verb and the Keybinds link open the Keybinds tab.
 - Keybinds (`keybinds.dm`) are one entry, `/datum/preference/keybinds`, mapping each key to the keybindings it triggers. Change them with `set_keybind_keys()`, which leaves other keybindings on the same key alone, and look them up per keybinding with `get_keys_by_keybind()`. The tab turns browser keys into BYOND key names in `keyNames.ts`.
-- The Character tab (`character_tab.dm`, `CharacterTab.tsx`) shows the categories in `CHARACTER_PREFERENCE_CATEGORIES`, with Save and Undo. The Settings tab shows every other category.
+- The Character tab (`character_tab.dm`, `CharacterTab.tsx`) shows the categories in `CHARACTER_PREFERENCE_CATEGORIES`, with Save and Undo, beside a live view of the character. The Settings tab shows every other category. Rows here describe themselves in tooltips, as the view takes the place of the detail card.
+- The species is not an entry. `pref_species` holds a live `/datum/species`, and changing it resets the name, looks and classes, so the window changes it through `choose_species()`, which goes through `set_new_race()`. That and loading a slot resend the window's static data, because the settings on offer depend on the species.
+- The character view (`preview.dm`, `CharacterView.tsx`) is a BYOND map control that BYOND draws on top of the page, so popups, tooltips and dropdowns must not open over it. `queue_window_preview()` redraws it, once for several changes in a row, and does nothing while it is not shown. `update_preview_icon()` draws both this view and the old character page's.
+- `PickerPanel.tsx` is the searchable list with descriptions, for choices too big for a dropdown. It takes the place of the rows, so the character stays in view.
 - Categories appear in `PREFERENCE_CATEGORY_ORDER`, then any others in definition order.
 - The Toggles window (`preferences_toggles.dm`, `ToggleOptionsMenu.tsx`) draws the toggle and choiced settings of its categories as checkboxes, from the same data.
 - In the Settings tab, a category is drawn one section per group (`PreferenceCategoryPanel`) unless it has its own layout. Audio has one (`AudioSettingsPanel` in `interfaces/common/preferences.tsx`), shared with the small Audio Settings window that the chat panel opens.

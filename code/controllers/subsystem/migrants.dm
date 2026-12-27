@@ -378,9 +378,9 @@ SUBSYSTEM_DEF(migrants)
 	var/datum/preferences/prefs = player.prefs
 	if(role.disallowed_races && (prefs.pref_species.type in role.disallowed_races))
 		return FALSE
-	if(role.allowed_sexes && !(prefs.gender in role.allowed_sexes))
+	if(role.allowed_sexes && !(prefs.read_preference(/datum/preference/choiced/body_type) in role.allowed_sexes))
 		return FALSE
-	if(role.allowed_ages && !(prefs.age in role.allowed_ages))
+	if(role.allowed_ages && !(prefs.read_preference(/datum/preference/choiced/by_species/age) in role.allowed_ages))
 		return FALSE
 	return TRUE
 

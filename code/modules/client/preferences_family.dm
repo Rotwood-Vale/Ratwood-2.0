@@ -98,7 +98,7 @@
 	for(var/list/link in SSfamilytree.links)
 		if(link[1] != my_id && link[2] != my_id)
 			continue
-		if((link[1] == my_id && link[4] != prefs.real_name) || (link[2] == my_id && link[5] != prefs.real_name))
+		if((link[1] == my_id && link[4] != prefs.read_preference(/datum/preference/text/name/character)) || (link[2] == my_id && link[5] != prefs.read_preference(/datum/preference/text/name/character)))
 			continue
 		var/other_name = link[5]
 		if(link[2] == my_id)
@@ -134,7 +134,7 @@
 		.cbox { border: 1px solid #7b5353; background: #00000033; padding: 3px 6px; margin: 0 0 6px 0; }
 		.box { border: 1px solid #7b5353; background: #1a0707; padding: 3px 6px; margin: 3px 0; }
 		.cbox a, .box a { background: none; border-color: transparent; padding: 0; margin: 0 8px 0 0; }
-		</style><center><b>[prefs.real_name]</b></center><hr>"}
+		</style><center><b>[prefs.read_preference(/datum/preference/text/name/character)]</b></center><hr>"}
 	for(var/section in sections)
 		var/label = section
 		if(section == "Requests")
@@ -183,7 +183,7 @@
 				return
 			// whole ass flavor text
 			var/datum/preferences/family_snapshot/snap = new
-			snap.real_name = profile["name"]
+			snap.value_cache[/datum/preference/text/name/character] = profile["name"]
 			snap.headshot_link = profile["headshot"]
 			snap.flavortext = profile["flavortext"]
 			snap.nsfwflavortext = profile["nsfwflavortext"]
@@ -301,7 +301,7 @@
 						if(other_req["to"] == my_id && other_req["info"]["ckey"] == from["ckey"])
 							SSfamilytree.requests -= list(other_req)
 				if(act == "accept")
-					var/list/link = list(my_id, req["from"], "spouse", prefs.real_name, from["name"])
+					var/list/link = list(my_id, req["from"], "spouse", prefs.read_preference(/datum/preference/text/name/character), from["name"])
 					if(req["relation"] == "Sibling")
 						link[3] = "sibling"
 					if(req["relation"] == "Lover" || req["relation"] == "Friend" || req["relation"] == "Cousin")
@@ -309,7 +309,7 @@
 					if(req["relation"] == "Offspring")
 						link[3] = "parent"
 					if(req["relation"] == "Parent")
-						link = list(req["from"], my_id, "parent", from["name"], prefs.real_name)
+						link = list(req["from"], my_id, "parent", from["name"], prefs.read_preference(/datum/preference/text/name/character))
 					var/datum/preferences/from_prefs = SSfamilytree.SlotPrefs(req["from"])
 					if(!from_prefs)
 						to_chat(user, span_warning("That character is no longer available."))
@@ -331,7 +331,7 @@
 					var/client/from_client = GLOB.directory[from["ckey"]]
 					if(from_client)
 						SEND_SOUND(from_client.mob, sound('sound/misc/notice (2).ogg'))
-						to_chat(from_client, span_notice("[prefs.real_name] accepted the relationship request from [from["name"]]. <a href='?_src_=prefs;preference=family_board'>Open Relationships</a>"))
+						to_chat(from_client, span_notice("[prefs.read_preference(/datum/preference/text/name/character)] accepted the relationship request from [from["name"]]. <a href='?_src_=prefs;preference=family_board'>Open Relationships</a>"))
 		if("unlink")
 			for(var/list/link in SSfamilytree.links.Copy())
 				if((link[1] == my_id || link[2] == my_id) && SSfamilytree.Token("[link[1]]>[link[2]]") == rid)
@@ -403,7 +403,7 @@
 			save_matching()
 			return
 		if("gender")
-			if(prefs.pronouns == THEY_THEM || prefs.pronouns == THEY_THEM_F || prefs.pronouns == IT_ITS)
+			if(prefs.read_preference(/datum/preference/choiced/listed/pronouns) in list(THEY_THEM, THEY_THEM_F, IT_ITS))
 				to_chat(user, span_warning("THEY / THEMS MAY ONLY CHOOSE 'ANY GENDER'. SORRY!"))
 				prefs.gender_choice = ANY_GENDER
 				return

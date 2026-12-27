@@ -1,6 +1,5 @@
 // categories
 GLOBAL_LIST_INIT(pref_categories, list(
-	"Identity" = /datum/preferences/proc/page_identity,
 	"Origin" = /datum/preferences/proc/page_origin,
 	"Customization" = /datum/preferences/proc/page_loadout,
 	"Character Settings" = /datum/preferences/proc/page_character_settings,
@@ -8,10 +7,10 @@ GLOBAL_LIST_INIT(pref_categories, list(
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "preferred_map", "familiar_prefs", "gnoll_prefs", "nickname", "highlight_color", "pronouns", "culinary", "tgui_theme", "parchment_skin", "tgui_ui_prefs", "playerquality", "triumphs", "family_board", "family", "gender_choice", "species_choice"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "preferred_map", "familiar_prefs", "gnoll_prefs", "culinary", "tgui_theme", "parchment_skin", "tgui_ui_prefs", "playerquality", "triumphs", "family_board", "family", "gender_choice", "species_choice"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
-	list("Identity", "Origin", "Customization"),
+	list("Origin", "Customization"),
 	list("Character Settings", "Body", "Flavor Text"),
 ))
 
@@ -36,7 +35,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 ))
 
 /datum/preferences
-	var/list/open_categories = list("Identity", "Origin", "Body", "Flavor Text")
+	var/list/open_categories = list("Origin", "Body", "Flavor Text")
 	var/scroll_pos = 0
 	/// Thumbnail HTML last sent to the Flavor Text section
 	var/displayed_gallery_headshot
@@ -79,7 +78,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 // da categories get built here
 /datum/preferences/proc/get_character_page(mob/user)
 	validate_background()
-	is_banned_from(user.ckey, "Appearance")
 	var/html = {"<style>
 		body { font-size: 14px; }
 		table { table-layout: fixed; }
@@ -159,7 +157,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	if(user.get_triumphs())
 		triumphs = "\Roman [user.get_triumphs()]"
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Voice", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity & Voice", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += "[pref_link("PQ:", "playerquality", "menu")] [get_playerquality(user.ckey, text = TRUE)] | [pref_link("TRIUMPHS:", "triumphs", "menu")] [triumphs]"
 	if(SStriumphs.triumph_buys_enabled)
 		html += " [pref_link("Triumph Buy", "triumph_buy_menu", null)]"
@@ -223,50 +221,6 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 		if((Q.type in seen_quirks) || istype(Q, /datum/quirk/none))
 			quirks -= Q
 		seen_quirks += Q.type
-
-/datum/preferences/proc/page_identity(mob/user)
-	var/html = ""
-	if(is_banned_from(user.ckey, "Appearance"))
-		html += "<b>Thou are banned from using custom names and appearances. Thou can continue to adjust thy characters, but thee will be randomised once thee joins the game.</b><br>"
-	var/name_link = "[pref_link(real_name, "name")] [pref_link("\[R\]", "name", "random")]"
-	if(check_nameban(user.ckey))
-		name_link = pref_link("NAMEBANNED", "name")
-	html += pref_line(list(pref_item("Name", name_link)))
-	html += pref_line(list(pref_item("Nickname", pref_link(nickname || real_name, "nickname"))))
-	html += pref_line(list(pref_item("Nickname Color", pref_link("Change", "highlight_color"))))
-	html += pref_line(list(pref_item("Pronouns", pref_link(pronouns, "pronouns")), pref_item("Age", pref_link(age, "age"))))
-	var/race_flag = ""
-	if(!spec_check(user))
-		race_flag = " (!)"
-	var/list/race_items = list(pref_item("Race", "[pref_link(pref_species.name, "species")][race_flag]"))
-	if(pref_species.use_titles)
-		race_items += pref_item("Race Title", pref_link(selected_title || "None", "race_title"))
-	if(length(pref_species.custom_selection))
-		var/race_bonus_display = "None"
-		for(var/bonus in pref_species.custom_selection)
-			if(race_bonus && pref_species.custom_selection[bonus] == race_bonus)
-				race_bonus_display = bonus
-				break
-		race_items += pref_item("Race Bonus", pref_link(race_bonus_display, "race_bonus_select"))
-	else
-		race_bonus = null
-	html += pref_line(race_items)
-	var/hand = "Right-handed"
-	if(domhand == 1)
-		hand = "Left-handed"
-	if(!(AGENDER in pref_species.species_traits))
-		var/body_type = "Other"
-		if(gender == MALE)
-			body_type = "Masculine"
-		if(gender == FEMALE)
-			body_type = "Feminine"
-		html += pref_line(list(pref_item("Body Type", pref_link(body_type, "gender", ""))))
-	html += pref_line(list(pref_item("Dominance", pref_link(hand, "domhand", ""))))
-	if(!(AGENDER in pref_species.species_traits))
-		if(randomise[RANDOM_BODY] || randomise[RANDOM_BODY_ANTAG])
-			html += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_GENDER]'>Always Random Bodytype: [yes_no(randomise[RANDOM_GENDER])]</a> "
-			html += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_GENDER_ANTAG]'>When Antagonist: [yes_no(randomise[RANDOM_GENDER_ANTAG])]</a><br>"
-	return html
 
 /datum/preferences/proc/page_origin(mob/user)
 	var/html = ""

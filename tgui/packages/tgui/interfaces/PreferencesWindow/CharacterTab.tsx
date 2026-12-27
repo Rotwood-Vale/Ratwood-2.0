@@ -1,103 +1,206 @@
+import { useEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, Section, Stack } from 'tgui-core/components';
+import { Box, Button, NoticeBox, Section, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import {
   type PreferenceCategory,
   PreferenceCategoryPanel,
+  PreferenceTable,
   type PreferenceValues,
 } from '../common/preferences';
+import { CharacterView } from './CharacterView';
+import { type PickerOption, PickerPanel } from './PickerPanel';
 import { TabLayout } from './TabLayout';
 
 type Data = {
-  tab_static: { categories: PreferenceCategory[] };
+  tab_static: {
+    categories: PreferenceCategory[];
+    /** The species this player may pick. */
+    species: PickerOption[];
+    appearance_banned: BooleanLike;
+  };
   tab_data: {
     current_category: string;
     values: PreferenceValues;
     /** Lowest and highest value by key, for numbers whose range depends on another setting. */
     ranges: Record<string, [number, number]>;
     character_name: string;
+    species_name: string;
+    species_allowed: BooleanLike;
     can_save: BooleanLike;
     unsaved: BooleanLike;
   };
 };
 
-/** Settings of the current character slot, with Save and Undo. */
+/** Settings of the current character slot beside a live view of it, with Save and Undo. */
 export const CharacterTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories } = data.tab_static;
-  const {
-    current_category,
-    values,
-    ranges,
-    character_name,
-    can_save,
-    unsaved,
-  } = data.tab_data;
+  const { categories, species } = data.tab_static;
+  const { current_category, values, ranges, species_name } = data.tab_data;
+  const [pickingSpecies, setPickingSpecies] = useState(false);
   const category =
     categories.find((entry) => entry.name === current_category) ??
     categories[0];
+  const shown = category && withRanges(category, ranges);
+
+  useEffect(() => setPickingSpecies(false), [species_name]);
 
   return (
-    <TabLayout
-      categories={categories.map((entry) => entry.name)}
-      selected={category?.name}
-      onSelect={(name) => act('select_category', { category: name })}
-      header={
-        <Section>
-          <Stack align="center">
-            <Stack.Item grow>
-              <b>{character_name}</b>
-              {!!unsaved && (
-                <Box as="span" color="label" ml={1}>
-                  Unsaved changes
-                </Box>
-              )}
-            </Stack.Item>
-            {can_save ? (
-              <Stack.Item>
-                <Button
-                  icon="save"
-                  selected={!!unsaved}
-                  tooltip="Saves this whole character, including changes made on the character page."
-                  tooltipPosition="bottom"
-                  onClick={() => act('save')}
-                >
-                  Save
-                </Button>
-                <Button
-                  ml={1}
-                  icon="undo"
-                  tooltip="Drops every unsaved change to this character, including those made on the character page."
-                  tooltipPosition="bottom"
-                  onClick={() => act('undo')}
-                >
-                  Undo
-                </Button>
-              </Stack.Item>
-            ) : (
-              <Stack.Item color="label">
-                Guests cannot save characters.
-              </Stack.Item>
-            )}
-          </Stack>
-        </Section>
-      }
-    >
-      {category && (
-        <PreferenceCategoryPanel
-          category={withRanges(category, ranges)}
-          values={values}
-          buttons={{
-            'Vocal Bark': (
-              <Button icon="play" onClick={() => act('preview_bark')}>
-                Preview
-              </Button>
-            ),
+    <Stack fill vertical>
+      <Stack.Item>
+        <CharacterBar />
+      </Stack.Item>
+      <Stack.Item grow minHeight={0}>
+        <TabLayout
+          categories={categories.map((entry) => entry.name)}
+          selected={category?.name}
+          onSelect={(name) => {
+            setPickingSpecies(false);
+            act('select_category', { category: name });
           }}
-        />
+          side={<CharacterView />}
+          panel={
+            pickingSpecies && (
+              <PickerPanel
+                title="Choose a species"
+                options={species}
+                value={species_name}
+                warning="Resets this character's name, looks and classes."
+                onChoose={(name) => act('choose_species', { species: name })}
+                onClose={() => setPickingSpecies(false)}
+              />
+            )
+          }
+        >
+          {shown?.name === 'Identity' ? (
+            <IdentityPanel
+              category={shown}
+              onPickSpecies={() => setPickingSpecies(true)}
+            />
+          ) : (
+            shown && (
+              <PreferenceCategoryPanel
+                category={shown}
+                values={values}
+                buttons={{
+                  'Vocal Bark': (
+                    <Button icon="play" onClick={() => act('preview_bark')}>
+                      Preview
+                    </Button>
+                  ),
+                }}
+              />
+            )
+          )}
+        </TabLayout>
+      </Stack.Item>
+    </Stack>
+  );
+};
+
+const CharacterBar = () => {
+  const { act, data } = useBackend<Data>();
+  const { character_name, can_save, unsaved } = data.tab_data;
+  return (
+    <Section>
+      <Stack align="center">
+        <Stack.Item>
+          <Box as="span" bold fontSize={1.15}>
+            {character_name}
+          </Box>
+        </Stack.Item>
+        <Stack.Item>
+          <Button icon="users" onClick={() => act('change_slot')}>
+            Change Character
+          </Button>
+        </Stack.Item>
+        <Stack.Item grow color="label">
+          {!!unsaved && 'Unsaved changes'}
+        </Stack.Item>
+        {can_save ? (
+          <Stack.Item>
+            <Button
+              icon="save"
+              selected={!!unsaved}
+              tooltip="Saves this whole character, including changes made on the character page."
+              tooltipPosition="left"
+              onClick={() => act('save')}
+            >
+              Save
+            </Button>
+            <Button
+              ml={1}
+              icon="undo"
+              tooltip="Drops every unsaved change to this character, including those made on the character page."
+              tooltipPosition="left"
+              onClick={() => act('undo')}
+            >
+              Undo
+            </Button>
+          </Stack.Item>
+        ) : (
+          <Stack.Item color="label">Guests cannot save characters.</Stack.Item>
+        )}
+      </Stack>
+    </Section>
+  );
+};
+
+/** The Species group gets a card for the species itself, and shows even when that species has no settings of its own. */
+const IdentityPanel = (props: {
+  category: PreferenceCategory;
+  onPickSpecies: () => void;
+}) => {
+  const { category, onPickSpecies } = props;
+  const { data } = useBackend<Data>();
+  const { species, appearance_banned } = data.tab_static;
+  const { values, species_name, species_allowed } = data.tab_data;
+  const speciesGroup = category.groups.find(
+    (group) => group.name === 'Species',
+  );
+  const desc = species.find((entry) => entry.value === species_name)?.desc;
+
+  return (
+    <>
+      {!!appearance_banned && (
+        <NoticeBox>
+          You are banned from custom names and appearances. You can edit your
+          characters, but they are randomized when you join the game.
+        </NoticeBox>
       )}
-    </TabLayout>
+      <PreferenceCategoryPanel
+        category={{
+          ...category,
+          groups: category.groups.filter((group) => group !== speciesGroup),
+        }}
+        values={values}
+      />
+      <Section
+        title="Species"
+        buttons={
+          <Button icon="pen" onClick={onPickSpecies}>
+            Change
+          </Button>
+        }
+      >
+        {!species_allowed && (
+          <NoticeBox>
+            You cannot play {species_name}. Pick another species.
+          </NoticeBox>
+        )}
+        {speciesGroup && (
+          <PreferenceTable entries={speciesGroup.entries} values={values} />
+        )}
+        <Box mt={1} className="PreferencesWindow__pickerDesc">
+          {desc ? (
+            <Box dangerouslySetInnerHTML={{ __html: desc }} />
+          ) : (
+            <b>{species_name}</b>
+          )}
+        </Box>
+      </Section>
+    </>
   );
 };
 

@@ -48,6 +48,8 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/datum/preference/overridden_by
 	/// Shown beside the setting while overridden_by is on
 	var/override_note
+	/// Whether a change shows on the character, so the preferences window draws it again
+	var/redraws_character = FALSE
 
 /// Turns a stored value or tgui input into a value. is_valid() checks the result afterwards
 /datum/preference/proc/deserialize(input)
@@ -114,6 +116,8 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 		character_unsaved = TRUE
 	else
 		queue_save(entry.savefile_identifier)
+	if(entry.redraws_character)
+		queue_window_preview()
 	update_preference_windows()
 	return TRUE
 

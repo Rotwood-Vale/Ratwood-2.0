@@ -611,7 +611,7 @@
 		)
 
 /datum/customizer_choice/bodypart_feature/hair/facial/humanoid/get_random_accessory(datum/customizer_entry/entry, datum/preferences/prefs)
-	if(prefs.gender == MALE)
+	if(prefs.read_preference(/datum/preference/choiced/body_type) == MALE)
 		return pick(sprite_accessories)
 	else
 		return /datum/sprite_accessory/hair/facial/shaved
@@ -1085,7 +1085,7 @@
 		)
 
 /datum/customizer_choice/bodypart_feature/hair/facial/humanoid/get_random_accessory(datum/customizer_entry/entry, datum/preferences/prefs)
-	if(prefs.gender == MALE)
+	if(prefs.read_preference(/datum/preference/choiced/body_type) == MALE)
 		return pick(sprite_accessories)
 	else
 		return /datum/sprite_accessory/hair/facial/shaved

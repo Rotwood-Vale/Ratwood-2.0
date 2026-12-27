@@ -213,6 +213,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /datum/preferences_window/ui_close(mob/user)
 	prefs?.parent?.resend_stale_effect_sounds()
 	prefs?.remind_unsaved_character(user)
+	prefs?.hide_window_preview()
 	return ..()
 
 /datum/preferences_window/ui_static_data(mob/user)

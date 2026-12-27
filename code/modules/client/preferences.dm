@@ -55,15 +55,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	//character preferences
 	var/slot_randomized					//keeps track of round-to-round randomization of the character slot, prevents overwriting
-	var/real_name						//our character's name
-	var/gender = MALE					//gender of character (well duh) (LETHALSTONE EDIT: this no longer references anything but whether the masculine or feminine model is used)
-	var/pronouns = HE_HIM				// LETHALSTONE EDIT: character's pronouns (well duh)
 	var/datum/statpack/statpack	= new /datum/statpack/wildcard/fated // LETHALSTONE EDIT: the statpack we're giving our char instead of racial bonuses
 	var/datum/virtue/virtue = new /datum/virtue/none // LETHALSTONE EDIT: the virtue we get for not picking a statpack
 	var/datum/virtue/virtuetwo = new /datum/virtue/none
 	var/list/quirks = list()
-	var/selected_title = "None"
-	var/age = AGE_ADULT						//age of character
 	var/datum/origin/origin
 	var/accessory = "Nothing"
 	var/detail = "Nothing"
@@ -84,7 +79,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/static/datum/patron/default_patron = /datum/patron/divine/astrata
 	var/list/features = MANDATORY_FEATURE_LIST
 	var/list/randomise = list(RANDOM_UNDERWEAR = TRUE, RANDOM_UNDERWEAR_COLOR = TRUE, RANDOM_UNDERSHIRT = TRUE, RANDOM_SOCKS = TRUE, RANDOM_BACKPACK = TRUE, RANDOM_JUMPSUIT_STYLE = FALSE, RANDOM_SKIN_TONE = TRUE, RANDOM_EYE_COLOR = TRUE)
-	var/list/friendlyGenders = list("male" = "masculine", "female" = "feminine")
 	var/phobia = "spiders"
 	var/list/species_filter = list()
 	var/species_blacklist = TRUE
@@ -238,9 +232,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/action_buttons_screen_locs = list()
 
-	var/domhand = 2
-	var/nickname = "Please Change Me"
-	var/highlight_color = "#FF0000"
 	var/datum/charflaw/charflaw
 	// Multiple vice selection (up to 6, slot 1 falls back to No Flaw if cleared)
 	var/datum/charflaw/vice1
@@ -394,7 +385,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/tgui_pref = TRUE
 
-	var/race_bonus
 
 	/// Whether we can see the feint HUD bar.
 	var/feint_hud = FALSE
@@ -419,10 +409,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(loaded_preferences_successfully)
 		if(load_character())
 			if(check_nameban(C.ckey) || (C.blacklisted() == 1))
-				real_name = pref_species.random_name(gender,1)
+				write_preference(/datum/preference/text/name/character, pref_species.random_name(read_preference(/datum/preference/choiced/body_type), 1))
+				character_unsaved = FALSE
 			return
 	//Set the race to properly run race setter logic
-	set_new_race(pref_species, null)
+	set_new_race(pref_species)
 	if(!charflaw)
 		charflaw = pick(GLOB.character_flaws)
 		charflaw = GLOB.character_flaws[charflaw]
@@ -444,17 +435,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/get_rogueheat_icon()
 	return rogueheat_icon_for_palette(read_preference(/datum/preference/choiced/hud_colorblind_palette))
 
-/datum/preferences/proc/set_new_race(datum/species/new_race, user)
+/datum/preferences/proc/set_new_race(datum/species/new_race)
 	pref_species = new_race
-	real_name = pref_species.random_name(gender,1)
 	ResetJobs()
-	if(user)
-		if(pref_species.desc)
-			to_chat(user, "[pref_species.desc]")
-		if(pref_species.expanded_desc)
-			to_chat(user, "<a href='?src=[REF(user)];view_species_info=[pref_species.expanded_desc]'>Read More</a>")
-		to_chat(user, "<font color='red'>Classes reset.</font>")
-	random_character(gender, FALSE, FALSE)
+	random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 	accessory = "Nothing"
 
 	if(pref_species.forced_taur && pref_species.allowed_taur_types.len)
@@ -462,13 +446,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	else
 		taur_type = null
 
-	selected_title = "None"
+	write_preference(/datum/preference/choiced/by_species/title, "None")
+	write_preference(/datum/preference/choiced/by_species/bonus, read_preference(/datum/preference/choiced/by_species/bonus))
 
 	customizer_entries = list()
 	validate_customizer_entries()
 	reset_all_customizer_accessory_colors()
 	randomize_all_customizer_accessories()
 	reset_descriptors()
+	preferences_window?.update_static_data_for_all_viewers()
+	queue_window_preview()
 
 
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
@@ -507,7 +494,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					dat += "<b>UNREADY</b> <a href='byond://?src=[REF(N)];ready=[PLAYER_READY_TO_PLAY]'>READY</a>"
 				if(PLAYER_READY_TO_PLAY)
 					dat += "<a href='byond://?src=[REF(N)];ready=[PLAYER_NOT_READY]'>UNREADY</a> <b>READY</b>"
-					log_game("([user || "NO KEY"]) readied as ([real_name])")
+					log_game("([user || "NO KEY"]) readied as ([read_preference(/datum/preference/text/name/character)])")
 			dat += "<br><a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 		else
 			if(!is_active_migrant())
@@ -606,7 +593,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			HTML += "<tr bgcolor='#000000'><td width='60%' align='right'>"
 			var/rank = job.title
 			var/used_name = job.display_title || job.title
-			if((pronouns == SHE_HER || pronouns == THEY_THEM_F) && job.f_title)
+			if((read_preference(/datum/preference/choiced/listed/pronouns) in list(SHE_HER, THEY_THEM_F)) && job.f_title)
 				used_name = "[job.f_title]"
 			lastJob = job
 			if(is_banned_from(user.ckey, rank))
@@ -845,7 +832,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			jpval = null
 		else
 			var/used_name = job.display_title || job.title
-			if((pronouns == SHE_HER || pronouns == THEY_THEM_F) && job.f_title)
+			if((read_preference(/datum/preference/choiced/listed/pronouns) in list(SHE_HER, THEY_THEM_F)) && job.f_title)
 				used_name = "[job.f_title]"
 			to_chat(user, "<font color='red'>You have too low PQ for [used_name] (Min PQ: [job.min_pq]), you may only set it to low.</font>")
 			jpval = JP_LOW
@@ -1119,23 +1106,17 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			return
 		if("random")
 			switch(href_list["preference"])
-				if("name")
-					real_name = pref_species.random_name(gender,1)
-				if("age")
-					age = pick(pref_species.possible_ages)
 				if("eyes")
 					eye_color = random_eye_color()
 				if("s_tone")
 					var/list/skins = pref_species.get_skin_list()
 					skin_tone = skins[pick(skins)]
-				if("species")
-					random_species()
 				if("bag")
 					backpack = pick(GLOB.backpacklist)
 				if("suit")
 					jumpsuit_style = PREF_SUIT
 				if("all")
-					random_character(gender, FALSE, FALSE)
+					random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 
 		if("input")
 
@@ -1143,24 +1124,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				ask_for_custom_name(user,href_list["preference"])
 
 			switch(href_list["preference"])
-				if("name")
-					var/new_name = tgui_input_text(user, "The name of this vessel?", "IDENTITY", real_name, encode = FALSE)
-					if(new_name)
-						new_name = reject_bad_name(new_name)
-						if(new_name)
-							real_name = new_name
-						else
-							to_chat(user, "<font color='red'>Invalid name. Your name should be at least 2 and at most [MAX_NAME_LEN] characters long. It may only contain the characters A-Z, a-z, -, ', . and ,.</font>")
-
-				if("nickname")
-					var/new_name = tgui_input_text(user, "Choose your character's nickname (For Highlighting):", "NICKNAME", nickname, encode = FALSE)
-					if(new_name)
-						new_name = reject_bad_name(new_name)
-						if(new_name)
-							nickname = new_name
-						else
-							to_chat(user, "<font color='red'>Invalid name. Your name should be at least 2 and at most [MAX_NAME_LEN] characters long. It may only contain the characters A-Z, a-z, -, ', . and ,.</font>")
-
 				if("subclassoutfit")
 					var/list/choices = list("None")
 					var/datum/job/highest_pref
@@ -1182,34 +1145,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 							preview_subclass = null
 							update_preview_icon(jobOnly = TRUE)
 
-//				if("age")
-//					var/new_age = input(user, "Choose your character's age:\n([AGE_MIN]-[AGE_MAX])", "Years Dead") as num|null
-//					if(new_age)
-//						age = max(min( round(text2num(new_age)), AGE_MAX),AGE_MIN)
-
-				if("age")
-					var/new_age = tgui_input_list(user, "Choose your character's age (18-[pref_species.max_age])", "YILS LIVED", pref_species.possible_ages)
-					if(new_age)
-						age = new_age
-						var/list/hairs
-						if((age == AGE_OLD) && (OLDGREY in pref_species.species_traits))
-							hairs = pref_species.get_oldhc_list()
-						else
-							hairs = pref_species.get_hairc_list()
-						hair_color = hairs[pick(hairs)]
-						facial_hair_color = hair_color
-						// LETHALSTONE EDIT: let players know what this shit does stats-wise
-						switch (age)
-							if (AGE_ADULT)
-								to_chat(user, "You preside in your 'prime', whatever this may be, and gain no bonus nor endure any penalty for your time spent alive.")
-							if (AGE_MIDDLEAGED)
-								to_chat(user, "Muscles ache and joints begin to slow as Aeon's grasp begins to settle upon your shoulders. (-1 SPD, +1 WIL, +1 FOR)")
-							if (AGE_OLD)
-								to_chat(user, "In a place as lethal as PSYDONIA, the elderly are all but marvels... or beneficiaries of the habitually privileged. (-1 STR, -2 SPE, -1 PER, -2 CON, +3 INT, +1 FOR)")
-						// LETHALSTONE EDIT END
-						ResetJobs()
-						to_chat(user, "<font color='red'>Classes reset.</font>")
-
 				if("map_preference")
 					var/list/available_maps = list("Default")
 
@@ -1227,15 +1162,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						to_chat(user, span_notice("Preferred map set to: [new_map]"))
 
 					return
-				// LETHALSTONE EDIT: add pronouns
-				if ("pronouns")
-					var pronouns_input = tgui_input_list(user, "Choose your character's pronouns", "PRONOUNS", GLOB.pronouns_list)
-					if(pronouns_input)
-						pronouns = pronouns_input
-						ResetJobs()
-						to_chat(user, "<font color='red'>Your character's pronouns are now [pronouns].</font>")
-						to_chat(user, "<font color='red'><b>Your classes have been reset.</b></font>")
-
 				if("taur_type")
 					var/list/species_taur_list = pref_species.get_taur_list()
 					if(!LAZYLEN(species_taur_list))
@@ -1362,27 +1288,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						else
 							extra_language = choices[chosen_language]
 
-
-				if("race_title")
-					var/list/titles = pref_species.race_titles
-					var/list/choices = list("None")
-					for(var/A in titles)
-						if(A == pref_species.languages)
-							continue
-						choices += list(A)
-					if(user?.client)
-						var/result = tgui_input_list(user, "What do they call your kind?", "RACE TITLE", choices)
-
-						if(result)
-							if(result == "None")
-								selected_title = "None"
-							else
-								selected_title = result
-
-				if("highlight_color")
-					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference","#"+highlight_color)
-					if(new_color)
-						highlight_color = sanitize_hexcolor(new_color)
 
 				if("legacyhelp")
 					var/list/dat = list()
@@ -1539,14 +1444,14 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						var/rumour_display = rumour
 						rumour_display = html_encode(rumour_display)
 						rumour_display = parsemarkdown_basic(rumour_display, hyperlink = TRUE)
-						msg += "<b>You recall what you heard around Town about [real_name]...</b><br>[rumour_display]"
+						msg += "<b>You recall what you heard around Town about [read_preference(/datum/preference/text/name/character)]...</b><br>[rumour_display]"
 					if(length(noble_gossip))
 						if(msg)
 							msg += "<br><br>"
 						var/gossip_display = noble_gossip
 						gossip_display = html_encode(gossip_display)
 						gossip_display = parsemarkdown_basic(gossip_display, hyperlink = TRUE)
-						msg += "<b>You recall what the other Blue-bloods hushed about [real_name]...</b><br>[gossip_display]"
+						msg += "<b>You recall what the other Blue-bloods hushed about [read_preference(/datum/preference/text/name/character)]...</b><br>[gossip_display]"
 					if(msg)
 						to_chat(user, "<span class='info'>[msg]</span>")
 
@@ -1607,25 +1512,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				if("gnoll_prefs")
 					gnoll_prefs.gnoll_show_ui(user)
 
-				if("species")
-					var/list/species = list()
-					for(var/A in GLOB.roundstart_races)
-						var/datum/species/race = GLOB.species_list[A]
-						race = new race()
-						if(user.client)
-							if(race.patreon_req > user.client.patreonlevel())
-								continue
-						else
-							continue
-						species += race
-
-					species = sortNames(species)
-
-					var/result = tgui_input_list(user, "By what shape are you bound?", "RACE", species)
-
-					if(result)
-						set_new_race(result, user)
-
 				if("update_mutant_colors")
 					update_mutant_colors = !update_mutant_colors
 
@@ -1646,12 +1532,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						charflaw = C
 						if(charflaw.desc)
 							to_chat(user, "<span class='info'>[charflaw.desc]</span>")
-
-				if("race_bonus_select")
-					if(length(pref_species.custom_selection))
-						var/choice = tgui_input_list(user, "What has fate blessed your race with?", "BONUS", pref_species.custom_selection)
-						if(choice)
-							race_bonus = pref_species.custom_selection[choice]
 
 				if("body_size")
 					var/new_body_size = tgui_input_number(user, "Choose your desired sprite size:\n([BODY_SIZE_MIN*100]%-[BODY_SIZE_MAX*100]%), Warning: May make your character look distorted", "Character Preference", features["body_size"]*100)
@@ -1801,24 +1681,11 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 		else
 			switch(href_list["preference"])
-				if("gender")
-					var/pickedGender = "male"
-					if(gender == "male")
-						pickedGender = "female"
-					if(pickedGender && pickedGender != gender)
-						gender = pickedGender
-						to_chat(user, "<font color='red'>Your character will now use a [friendlyGenders[pickedGender]] sprite.</font>")
-						//random_character(gender)
-					genderize_customizer_entries()
-				if("domhand")
-					if(domhand == 1)
-						domhand = 2
-					else
-						domhand = 1
 				//Setspouse is part of the family subsystem. It will check existing families for this character and attempt to place you in this family.
 				//Gender_choice is part of the family subsytem. It will check existing families members with the same preference of this character and attempt to place you in this family.
 				if("gender_choice")
 					// If pronouns are neutral, lock to ANY_GENDER
+					var/pronouns = read_preference(/datum/preference/choiced/listed/pronouns)
 					if(pronouns == THEY_THEM || pronouns == IT_ITS)
 						to_chat(user, span_warning("With neutral pronouns, you may only choose [ANY_GENDER]."))
 						gender_choice = ANY_GENDER
@@ -1833,13 +1700,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					setTguiStyle()
 				if("parchment_skin")
 					cycle_parchment_skin()
-
-				if("toggle_random")
-					var/random_type = href_list["random_type"]
-					if(randomise[random_type])
-						randomise -= random_type
-					else
-						randomise[random_type] = TRUE
 
 				if("hear_midis")
 					flip_preference(/datum/preference/toggle/admin_sounds)
@@ -1954,29 +1814,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						load_character()
 
 				if("changeslot")
-					if(!COOLDOWN_FINISHED(src, slot_choice_cooldown))
-						to_chat(user, span_warning("Wait a moment before changing character again."))
-						ShowChoices(user)
-						return 1
-					COOLDOWN_START(src, slot_choice_cooldown, SAVEFILE_COOLDOWN_TIME)
-					var/list/choices = list()
-					if(path)
-						var/datum/json_savefile/savefile = get_savefile()
-						if(!savefile.broken)
-							for(var/i=1, i<=max_save_slots, i++)
-								var/name = savefile.get_character_name(i)
-								if(!name)
-									name = "Slot[i]"
-								choices[name] = i
-					var/choice = tgui_input_list(user, "CHOOSE A HERO","ROGUETOWN", choices)
-					if(choice && confirm_slot_switch(user))
-						choice = choices[choice]
-						if(!load_character(choice))
-							family_links = list()
-							family_ad = null
-							random_character(null, FALSE, FALSE)
-							save_character()
-						SSfamilytree.RestoreAd(src)
+					change_character_slot(user)
+					return 1
 
 	ShowChoices(user)
 	return 1
@@ -2088,7 +1927,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	if((randomise[RANDOM_BODY] || randomise[RANDOM_BODY_ANTAG] && antagonist) && !character_setup)
 		slot_randomized = TRUE
-		random_character(gender, antagonist)
+		random_character(read_preference(/datum/preference/choiced/body_type), antagonist)
 
 	// Bandaid to undo no arm flaw prosthesis
 	if(charflaw)
@@ -2115,14 +1954,15 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(!(pref_species.name in GLOB.roundstart_races))
 		set_new_race(new /datum/species/human/northern)
 
-		random_character(gender, FALSE, FALSE)
+		random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 	if(parent)
 		if(pref_species.patreon_req > parent.patreonlevel())
 			set_new_race(new /datum/species/human/northern)
-			random_character(gender, FALSE, FALSE)
+			random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 
-	character.age = age
+	character.age = read_preference(/datum/preference/choiced/by_species/age)
 	character.dna.features = features.Copy()
+	var/gender = read_preference(/datum/preference/choiced/body_type)
 	character.set_gender(gender)
 	character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
 	character.dna.update_body_size()
@@ -2132,8 +1972,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(!keep_name)
 		if((randomise[RANDOM_NAME] || randomise[RANDOM_NAME_ANTAG] && antagonist) && !character_setup)
 			slot_randomized = TRUE
-			real_name = pref_species.random_name(gender)
+			write_preference(/datum/preference/text/name/character, pref_species.random_name(gender))
 
+		var/real_name = read_preference(/datum/preference/text/name/character)
 		if(roundstart_checks)
 			if(CONFIG_GET(flag/humans_need_surnames) && ((pref_species.id == "human") || (pref_species.id == "humen")))
 				var/firstspace = findtext(real_name, " ")
@@ -2142,6 +1983,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					real_name += " [pick(GLOB.last_names)]"
 				else if(firstspace == name_length)
 					real_name += "[pick(GLOB.last_names)]"
+				if(!firstspace || firstspace == name_length)
+					write_preference(/datum/preference/text/name/character, real_name)
 
 		if(real_name in GLOB.chosen_names)
 			character.real_name = pref_species.random_name(gender)
@@ -2150,14 +1993,15 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		character.name = character.real_name
 		character.pref_base_name = character.real_name
 
-	if((selected_title != "None" && pref_species.use_titles) && selected_title != null)
+	var/selected_title = read_preference(/datum/preference/choiced/by_species/title)
+	if(selected_title != "None")
 		character.dna.species.name = selected_title
 
-	character.domhand = domhand
+	character.domhand = read_preference(/datum/preference/choiced/listed/dominant_hand)
 	character.cmode_music_override = combat_music.musicpath
 	character.cmode_music_override_name = combat_music.name
-	character.highlight_color = highlight_color
-	character.nickname = nickname
+	character.highlight_color = read_preference(/datum/preference/color/bare/nickname)
+	character.nickname = read_preference(/datum/preference/text/name/nickname)
 
 	if(character.sexcon && read_preference(/datum/preference/toggle/free_use_default))
 		character.sexcon.freeuse = TRUE
@@ -2257,7 +2101,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.song_artist = song_artist
 	// LETHALSTONE ADDITION BEGIN: additional customizations
 
-	character.pronouns = pronouns
+	character.pronouns = read_preference(/datum/preference/choiced/listed/pronouns)
 	character.voice_type = read_preference(/datum/preference/choiced/listed/voice_type)
 
 	// LETHALSTONE ADDITION END

@@ -182,3 +182,27 @@
 
 /datum/preference/color/bare/get_picker_color(datum/preferences/prefs)
 	return "#[..()]"
+
+/// A line of text the player types
+/datum/preference/text
+	abstract_type = /datum/preference/text
+	/// The most characters the windows let the player type
+	var/max_length = MAX_NAME_LEN
+	/// Told to the player when what they typed is refused
+	var/refusal = "That can't be used."
+	/// The window action behind a dice button beside the box, which fills it in. Null leaves the button out
+	var/random_action
+
+/datum/preference/text/is_valid(value)
+	return istext(value) && length(value) <= max_length
+
+/datum/preference/text/change_from_ui(datum/preferences/prefs, value)
+	. = ..()
+	if(!.)
+		to_chat(prefs.parent, span_warning(refusal))
+
+/datum/preference/text/compile_constant_data()
+	. = ..()
+	.["kind"] = "text"
+	.["max_length"] = max_length
+	.["random_action"] = random_action

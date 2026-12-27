@@ -155,7 +155,7 @@
 		to_chat(user, span_warning("You must wait before previewing descriptors again."))
 		return
 	COOLDOWN_START(src, descriptor_preview, 5 SECONDS)
-	to_chat(user, span_notice("-- Preview of [real_name]'s descriptors --"))
+	to_chat(user, span_notice("-- Preview of [read_preference(/datum/preference/text/name/character)]'s descriptors --"))
 
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 	copy_to(mannequin, FALSE, TRUE, TRUE)

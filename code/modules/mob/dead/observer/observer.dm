@@ -1039,16 +1039,16 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return
 	set_ghost_appearance()
 	if(client && client.prefs)
-		deadchat_name = client.prefs.real_name
-		mind?.ghostname = client.prefs.real_name
-		name = client.prefs.real_name
+		deadchat_name = client.prefs.read_preference(/datum/preference/text/name/character)
+		mind?.ghostname = client.prefs.read_preference(/datum/preference/text/name/character)
+		name = client.prefs.read_preference(/datum/preference/text/name/character)
 
 /mob/dead/observer/proc/set_ghost_appearance()
 	if((!client) || (!client.prefs))
 		return
 
 	if(client.prefs.randomise[RANDOM_NAME])
-		client.prefs.real_name = random_unique_name(gender)
+		client.prefs.write_preference(/datum/preference/text/name/character, random_unique_name(gender))
 	if(client.prefs.randomise[RANDOM_BODY])
 		client.prefs.random_character(gender)
 

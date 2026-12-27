@@ -113,7 +113,7 @@
 		feedback = list("message" = save_feedback["message"])
 	// Before gallery_dirty(), since form_data() drops stale sources that change the fingerprint
 	var/list/forms = list(
-		form_data(GALLERY_FORM_CHARACTER, prefs.real_name),
+		form_data(GALLERY_FORM_CHARACTER, prefs.read_preference(/datum/preference/text/name/character)),
 		form_data(GALLERY_FORM_GNOLL, gnoll.gnoll_name),
 	)
 	return list(

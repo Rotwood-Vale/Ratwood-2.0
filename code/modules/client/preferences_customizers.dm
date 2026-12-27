@@ -304,7 +304,7 @@
 		for(var/datum/customizer_entry/entry as anything in customizer_entries)
 			if(entry.customizer_type != customizer_type)
 				continue
-			if(customizer_type.gender_enabled == gender)
+			if(customizer_type.gender_enabled == read_preference(/datum/preference/choiced/body_type))
 				entry.disabled = FALSE
 			else
 				entry.disabled = TRUE

@@ -39,3 +39,20 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+
+.PreferencesWindow__character .Section__content > * {
+  height: 100%;
+}
+
+.PreferencesWindow__pickerScroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.PreferencesWindow__pickerDesc {
+  line-height: 1.5;
+
+  div > b:first-child {
+    font-size: 1.3em;
+  }
+}

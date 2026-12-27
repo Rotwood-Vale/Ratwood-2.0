@@ -120,7 +120,7 @@
 				nsfw_img_gallery = pref.nsfw_img_gallery
 				ooc_extra_image = pref.ooc_extra_img
 				nsfw_ooc_extra_image = pref.nsfw_ooc_extra_img
-				char_name = pref.real_name
+				char_name = pref.read_preference(/datum/preference/text/name/character)
 				song_url = pref.ooc_extra
 				song_title = pref.song_title
 				song_artist = pref.song_artist

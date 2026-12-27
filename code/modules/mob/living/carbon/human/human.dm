@@ -1337,7 +1337,7 @@
 /mob/living/carbon/human/proc/get_saved_name()
 	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
 		return client.prefs.gnoll_prefs.ensure_gnoll_name()
-	return client.prefs.real_name
+	return client.prefs.read_preference(/datum/preference/text/name/character)
 
 /// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,
 /// so "Ser John" becomes "Ser Jon". Null if the name was replaced outright, as by a villain's chosen name or a marriage.

@@ -104,7 +104,7 @@
 		for(var/datum/preference/entry as anything in group.entries)
 			var/list/constant_data = entry.compile_constant_data(prefs)
 			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
-			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced", "color"), "[entry.type] has no kind the preferences windows can draw.")
+			TEST_ASSERT(constant_data["kind"] in list("numeric", "toggle", "bitflags", "choiced", "color", "text"), "[entry.type] has no kind the preferences windows can draw.")
 			if(istype(entry, /datum/preference/bitflags))
 				var/datum/preference/bitflags/bitflags = entry
 				for(var/flag_id in bitflags.flags)
@@ -224,3 +224,79 @@
 		TEST_ASSERT_EQUAL(prefs.read_preference(bark), bark_id, "[bark_type] must be selectable.")
 		var/value = prefs.read_preference(speed)
 		TEST_ASSERT(value >= initial(bark_type.minspeed) && value <= initial(bark_type.maxspeed), "Choosing [bark_type] must move the speed into its range.")
+
+/// Identity settings refuse bad input, keep to what the species allows, and survive saving and loading the slot
+/datum/unit_test/preference_identity
+
+/datum/unit_test/preference_identity/Run()
+	var/name = /datum/preference/text/name/character
+	var/nickname = /datum/preference/text/name/nickname
+	var/age = /datum/preference/choiced/by_species/age
+	var/title = /datum/preference/choiced/by_species/title
+	var/bonus = /datum/preference/choiced/by_species/bonus
+	var/body_type = /datum/preference/choiced/body_type
+	var/hand = /datum/preference/choiced/listed/dominant_hand
+	var/pronouns = /datum/preference/choiced/listed/pronouns
+	var/json_path = "data/preference_identity_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	TEST_ASSERT(prefs.set_preference_from_ui("real_name", "Aldric of Rockhill"), "A good name must be accepted.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("real_name", "4"), "A bad name must be refused.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(name), "Aldric of Rockhill", "A refused name must leave the old one.")
+	prefs.job_preferences = list("Adventurer" = JP_HIGH)
+	TEST_ASSERT(!prefs.set_preference_from_ui("pronouns", prefs.read_preference(pronouns)), "Picking the current pronouns must do nothing.")
+	TEST_ASSERT_EQUAL(length(prefs.job_preferences), 1, "Picking the current pronouns must keep the classes.")
+	TEST_ASSERT(prefs.set_preference_from_ui("pronouns", SHE_HER), "Listed pronouns must be accepted.")
+	TEST_ASSERT(!length(prefs.job_preferences), "New pronouns must reset the classes.")
+	TEST_ASSERT(prefs.set_preference_from_ui("domhand", 1), "The left hand must be accepted.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("age", "Ancient"), "Unknown ages must be refused.")
+	TEST_ASSERT(prefs.set_preference_from_ui("age", AGE_OLD), "A listed age must be accepted.")
+	TEST_ASSERT(prefs.set_preference_from_ui("gender", FEMALE), "A listed body type must be accepted.")
+	TEST_ASSERT(prefs.save_character(), "The character must save.")
+	prefs.write_preference(name, "Someone Else")
+	prefs.write_preference(age, AGE_ADULT)
+	TEST_ASSERT(prefs.load_character(), "The saved character must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(name), "Aldric of Rockhill", "The name must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(age), AGE_OLD, "The age must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(body_type), FEMALE, "The body type must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(hand), 1, "The dominant hand must load back.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(pronouns), SHE_HER, "The pronouns must load back.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+	prefs.pref_species = new /datum/species/aasimar
+	prefs.load_preference_entries(list("real_name" = "<b>", "nickname" = "Al", "highlight_color" = "#FF0000", "gender" = "plural", "age" = "Ancient", "race_bonus" = STATKEY_INT, "selected_title" = "Puppet"), PREFERENCE_CHARACTER)
+	TEST_ASSERT(length(prefs.read_preference(name)) > 1, "A bad stored name must become a random one.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(nickname), "Al", "A stored nickname must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/color/bare/nickname), "ff0000", "A nickname color stored with its # must load without it.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(body_type), MALE, "An unknown body type must fall back to masculine.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(age), AGE_ADULT, "An unknown age must fall back to adult.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(bonus), STATKEY_INT, "A bonus the species offers must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(title), "None", "A title of another species must be dropped.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("race_bonus", "wisdom"), "A bonus the species lacks must be refused.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("selected_title", "Puppet"), "A species without titles must refuse them.")
+
+/// Choosing a species resets what belongs to the old one, and only playable species can be chosen
+/datum/unit_test/preference_species
+
+/datum/unit_test/preference_species/Run()
+	var/datum/preferences/prefs = new
+	var/list/options = prefs.compile_species_options()
+	TEST_ASSERT(length(options), "Players must be offered species.")
+	TEST_ASSERT(!prefs.choose_species("Not A Species"), "Unknown species must be refused.")
+	TEST_ASSERT(!prefs.choose_species(prefs.pref_species.name), "Choosing the current species must do nothing.")
+	for(var/list/option as anything in options)
+		if(option["value"] == prefs.pref_species.name)
+			continue
+		prefs.job_preferences = list("Adventurer" = JP_HIGH)
+		prefs.character_unsaved = FALSE
+		TEST_ASSERT(prefs.choose_species(option["value"]), "[option["value"]] is offered, so it must be selectable.")
+		TEST_ASSERT_EQUAL(prefs.pref_species.name, option["value"], "Choosing [option["value"]] must set it.")
+		TEST_ASSERT(!length(prefs.job_preferences), "Choosing [option["value"]] must reset the classes.")
+		TEST_ASSERT(prefs.character_unsaved, "Choosing [option["value"]] must mark the character as unsaved.")
+		TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/by_species/title), "None", "Choosing [option["value"]] must reset the title.")
+		var/bonus = prefs.read_preference(/datum/preference/choiced/by_species/bonus)
+		TEST_ASSERT(isnull(bonus) || length(prefs.pref_species.custom_selection), "[option["value"]] must not keep a bonus it does not offer.")

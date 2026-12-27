@@ -3,12 +3,10 @@
 /datum/preferences/proc/random_character(gender_override, antag_override = FALSE, ft_reset = TRUE)
 	if(!pref_species)
 		random_species()
-	real_name = pref_species.random_name(gender,1)
-	if(gender_override)
-		gender = gender_override
-	else
-		gender = pick(MALE,FEMALE)
-	age = AGE_ADULT
+	var/gender = gender_override || pick(MALE, FEMALE)
+	write_preference(/datum/preference/choiced/body_type, gender)
+	write_preference(/datum/preference/text/name/character, pref_species.random_name(gender, 1))
+	write_preference(/datum/preference/choiced/by_species/age, AGE_ADULT)
 	var/list/skins = pref_species.get_skin_list()
 	skin_tone = skins[pick(skins)]
 	eye_color = random_eye_color()
@@ -46,9 +44,6 @@
 
 /datum/preferences/proc/random_species()
 	var/random_species_type = GLOB.species_list[pick(get_selectable_species())]
-	pref_species = new random_species_type
-	if(randomise[RANDOM_NAME])
-		real_name = pref_species.random_name(gender,1)
 	set_new_race(new random_species_type)
 
 /datum/preferences/proc/update_preview_icon(jobOnly = FALSE)
@@ -85,7 +80,10 @@
 	mannequin.rebuild_obscured_flags()
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
-	parent.show_character_previews(new /mutable_appearance(mannequin))
+	var/mutable_appearance/preview = new(mannequin)
+	parent?.show_character_previews(preview)
+	if(window_preview_shown)
+		show_window_preview(preview)
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 
 /datum/preferences/proc/apply_preview_erect_state_to_mannequin(mob/living/carbon/human/mannequin)
