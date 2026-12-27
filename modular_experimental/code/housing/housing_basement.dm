@@ -153,9 +153,20 @@
 		return
 	var/outcome = pick(pool)
 	var/exceptional_chance = 1
-	// An explicit list of known holy and heretical equipment, rather than a name check.
-	if(istype(I, /obj/item/rogueweapon/sword/psy) || istype(I, /obj/item/rogueweapon/sword/long/church) || istype(I, /obj/item/rogueweapon/sword/long/holysee_lesser) || istype(I, /obj/item/rogueweapon/sword/long/zizo) || istype(I, /obj/item/rogueweapon/sword/long/matthios) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/graggar) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/zizo) || istype(I, /obj/item/clothing/suit/roguetown/armor/plate/full/matthios))
-		exceptional_chance = 4
+	var/static/list/exceptional_offerings = list(
+		/obj/item/rogueweapon/sword/psy,
+		/obj/item/rogueweapon/sword/long/church,
+		/obj/item/rogueweapon/sword/long/holysee_lesser,
+		/obj/item/rogueweapon/sword/long/zizo,
+		/obj/item/rogueweapon/sword/long/matthios,
+		/obj/item/clothing/suit/roguetown/armor/plate/full/graggar,
+		/obj/item/clothing/suit/roguetown/armor/plate/full/zizo,
+		/obj/item/clothing/suit/roguetown/armor/plate/full/matthios
+	)
+	for(var/item_type in exceptional_offerings)
+		if(istype(I, item_type))
+			exceptional_chance = 4
+			break
 	if(prob(exceptional_chance))
 		outcome = pick(/obj/item/rogueweapon/sword/long/judgement, /obj/item/clothing/suit/roguetown/armor/plate/cuirass/fluted/gold/heroic, /obj/item/rogueweapon/sword/long/heirloom)
 	state.chaos_potential = FALSE
@@ -164,52 +175,138 @@
 	reward.experimental_property_persistence_override = FALSE
 	to_chat(user, span_notice("The well spits out [reward]."))
 
-// shoutout yandere dev if u wanna vomit after viewing the below code feel free to let me know
+// Curated pools, ordered from specific types to broader families.
+// Keep restricted and unfinished gear out of the reward table.
 /proc/experimental_chaos_pool(obj/item/I)
-	var/list/pool
 	if(istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring))
 		var/obj/item/clothing/C = I
 		if(C.armor_class == ARMOR_CLASS_NONE)
 			return null
-	if(istype(I, /obj/item/clothing/suit/roguetown/armor))
-		pool = list(/obj/item/clothing/suit/roguetown/armor/leather, /obj/item/clothing/suit/roguetown/armor/leather/studded, /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat, /obj/item/clothing/suit/roguetown/armor/plate/iron, /obj/item/clothing/suit/roguetown/armor/plate/full/iron, /obj/item/clothing/suit/roguetown/armor/plate/full/fluted, /obj/item/clothing/suit/roguetown/armor/plate/blacksteel_full_plate)
-	else if(istype(I, /obj/item/clothing/head/roguetown/helmet))
-		pool = list(/obj/item/clothing/head/roguetown/helmet/leather, /obj/item/clothing/head/roguetown/helmet/heavy/barbute, /obj/item/clothing/head/roguetown/helmet/heavy/guard, /obj/item/clothing/head/roguetown/helmet/heavy/knight)
-	else if(istype(I, /obj/item/rogueweapon/sword/long))
-		pool = list(/obj/item/rogueweapon/sword/long, /obj/item/rogueweapon/sword/long/broadsword, /obj/item/rogueweapon/sword/long/broadsword/steel, /obj/item/rogueweapon/sword/long/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/sword))
-		pool = list(/obj/item/rogueweapon/sword/iron, /obj/item/rogueweapon/sword/bronze, /obj/item/rogueweapon/sword, /obj/item/rogueweapon/sword/decorated)
-	else if(istype(I, /obj/item/clothing/under/roguetown))
-		pool = list(/obj/item/clothing/under/roguetown/trou/leather, /obj/item/clothing/under/roguetown/trou/leathertights/kneelpads, /obj/item/clothing/under/roguetown/platelegs/iron, /obj/item/clothing/under/roguetown/platelegs)
-	else if(istype(I, /obj/item/clothing/shoes/roguetown))
-		pool = list(/obj/item/clothing/shoes/roguetown/boots/leather, /obj/item/clothing/shoes/roguetown/boots/leather/reinforced, /obj/item/clothing/shoes/roguetown/boots/armor/iron, /obj/item/clothing/shoes/roguetown/boots/armor, /obj/item/clothing/shoes/roguetown/boots/blacksteel/plateboots)
-	else if(istype(I, /obj/item/clothing/gloves/roguetown))
-		pool = list(/obj/item/clothing/gloves/roguetown/fingerless_leather, /obj/item/clothing/gloves/roguetown/leather, /obj/item/clothing/gloves/roguetown/plate/iron, /obj/item/clothing/gloves/roguetown/plate)
-	else if(istype(I, /obj/item/clothing/wrists/roguetown))
-		pool = list(/obj/item/clothing/wrists/roguetown/bracers/leather, /obj/item/clothing/wrists/roguetown/bracers/leather/heavy, /obj/item/clothing/wrists/roguetown/bracers/iron, /obj/item/clothing/wrists/roguetown/bracers)
-	else if(istype(I, /obj/item/clothing/neck/roguetown))
-		pool = list(/obj/item/clothing/neck/roguetown/coif/padded, /obj/item/clothing/neck/roguetown/chaincoif/iron, /obj/item/clothing/neck/roguetown/gorget/steel, /obj/item/clothing/neck/roguetown/bevor)
-	else if(istype(I, /obj/item/clothing/ring))
-		pool = list(/obj/item/clothing/ring/silver, /obj/item/clothing/ring/gold, /obj/item/clothing/ring/emerald, /obj/item/clothing/ring/ruby, /obj/item/clothing/ring/sapphire, /obj/item/clothing/ring/diamond)
-	else if(istype(I, /obj/item/rogueweapon/shield))
-		pool = list(/obj/item/rogueweapon/shield/wood, /obj/item/rogueweapon/shield/iron, /obj/item/rogueweapon/shield/heater, /obj/item/rogueweapon/shield/tower/metal, /obj/item/rogueweapon/shield/tower/metal/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/huntingknife))
-		pool = list(/obj/item/rogueweapon/huntingknife/idagger, /obj/item/rogueweapon/huntingknife/idagger/steel, /obj/item/rogueweapon/huntingknife/idagger/steel/rondel, /obj/item/rogueweapon/huntingknife/idagger/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/greatsword))
-		pool = list(/obj/item/rogueweapon/greatsword/iron, /obj/item/rogueweapon/greatsword, /obj/item/rogueweapon/greatsword/grenz/flamberge, /obj/item/rogueweapon/greatsword/grenz/flamberge/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/mace))
-		pool = list(/obj/item/rogueweapon/mace/bronze, /obj/item/rogueweapon/mace, /obj/item/rogueweapon/mace/steel, /obj/item/rogueweapon/mace/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/stoneaxe))
-		pool = list(/obj/item/rogueweapon/stoneaxe, /obj/item/rogueweapon/stoneaxe/woodcut/bronze, /obj/item/rogueweapon/stoneaxe/battle, /obj/item/rogueweapon/stoneaxe/battle/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/greataxe))
-		pool = list(/obj/item/rogueweapon/greataxe/bronze, /obj/item/rogueweapon/greataxe/steel, /obj/item/rogueweapon/greataxe/blacksteel)
-	else if(istype(I, /obj/item/rogueweapon/spear))
-		pool = list(/obj/item/rogueweapon/spear/stone, /obj/item/rogueweapon/spear/bronze, /obj/item/rogueweapon/spear, /obj/item/rogueweapon/spear/silver)
-	else if(istype(I, /obj/item/rogueweapon/halberd))
-		pool = list(/obj/item/rogueweapon/halberd, /obj/item/rogueweapon/halberd/bardiche, /obj/item/rogueweapon/halberd/glaive, /obj/item/rogueweapon/halberd/blacksteel)
-	if(pool)
-		pool -= I.type
-	return pool
+
+	var/static/list/pools = list(
+		/obj/item/clothing/suit/roguetown/armor = list(
+			/obj/item/clothing/suit/roguetown/armor/leather,
+			/obj/item/clothing/suit/roguetown/armor/leather/studded,
+			/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat,
+			/obj/item/clothing/suit/roguetown/armor/plate/iron,
+			/obj/item/clothing/suit/roguetown/armor/plate/full/iron,
+			/obj/item/clothing/suit/roguetown/armor/plate/full/fluted,
+			/obj/item/clothing/suit/roguetown/armor/plate/blacksteel_full_plate
+		),
+		/obj/item/clothing/head/roguetown/helmet = list(
+			/obj/item/clothing/head/roguetown/helmet/leather,
+			/obj/item/clothing/head/roguetown/helmet/heavy/barbute,
+			/obj/item/clothing/head/roguetown/helmet/heavy/guard,
+			/obj/item/clothing/head/roguetown/helmet/heavy/knight
+		),
+		/obj/item/rogueweapon/sword/long = list(
+			/obj/item/rogueweapon/sword/long,
+			/obj/item/rogueweapon/sword/long/broadsword,
+			/obj/item/rogueweapon/sword/long/broadsword/steel,
+			/obj/item/rogueweapon/sword/long/blacksteel
+		),
+		/obj/item/rogueweapon/sword = list(
+			/obj/item/rogueweapon/sword/iron,
+			/obj/item/rogueweapon/sword/bronze,
+			/obj/item/rogueweapon/sword,
+			/obj/item/rogueweapon/sword/decorated
+		),
+		/obj/item/clothing/under/roguetown = list(
+			/obj/item/clothing/under/roguetown/trou/leather,
+			/obj/item/clothing/under/roguetown/trou/leathertights/kneelpads,
+			/obj/item/clothing/under/roguetown/platelegs/iron,
+			/obj/item/clothing/under/roguetown/platelegs
+		),
+		/obj/item/clothing/shoes/roguetown = list(
+			/obj/item/clothing/shoes/roguetown/boots/leather,
+			/obj/item/clothing/shoes/roguetown/boots/leather/reinforced,
+			/obj/item/clothing/shoes/roguetown/boots/armor/iron,
+			/obj/item/clothing/shoes/roguetown/boots/armor,
+			/obj/item/clothing/shoes/roguetown/boots/blacksteel/plateboots
+		),
+		/obj/item/clothing/gloves/roguetown = list(
+			/obj/item/clothing/gloves/roguetown/fingerless_leather,
+			/obj/item/clothing/gloves/roguetown/leather,
+			/obj/item/clothing/gloves/roguetown/plate/iron,
+			/obj/item/clothing/gloves/roguetown/plate
+		),
+		/obj/item/clothing/wrists/roguetown = list(
+			/obj/item/clothing/wrists/roguetown/bracers/leather,
+			/obj/item/clothing/wrists/roguetown/bracers/leather/heavy,
+			/obj/item/clothing/wrists/roguetown/bracers/iron,
+			/obj/item/clothing/wrists/roguetown/bracers
+		),
+		/obj/item/clothing/neck/roguetown = list(
+			/obj/item/clothing/neck/roguetown/coif/padded,
+			/obj/item/clothing/neck/roguetown/chaincoif/iron,
+			/obj/item/clothing/neck/roguetown/gorget/steel,
+			/obj/item/clothing/neck/roguetown/bevor
+		),
+		/obj/item/clothing/ring = list(
+			/obj/item/clothing/ring/silver,
+			/obj/item/clothing/ring/gold,
+			/obj/item/clothing/ring/emerald,
+			/obj/item/clothing/ring/ruby,
+			/obj/item/clothing/ring/sapphire,
+			/obj/item/clothing/ring/diamond
+		),
+		/obj/item/rogueweapon/shield = list(
+			/obj/item/rogueweapon/shield/wood,
+			/obj/item/rogueweapon/shield/iron,
+			/obj/item/rogueweapon/shield/heater,
+			/obj/item/rogueweapon/shield/tower/metal,
+			/obj/item/rogueweapon/shield/tower/metal/blacksteel
+		),
+		/obj/item/rogueweapon/huntingknife = list(
+			/obj/item/rogueweapon/huntingknife/idagger,
+			/obj/item/rogueweapon/huntingknife/idagger/steel,
+			/obj/item/rogueweapon/huntingknife/idagger/steel/rondel,
+			/obj/item/rogueweapon/huntingknife/idagger/blacksteel
+		),
+		/obj/item/rogueweapon/greatsword = list(
+			/obj/item/rogueweapon/greatsword/iron,
+			/obj/item/rogueweapon/greatsword,
+			/obj/item/rogueweapon/greatsword/grenz/flamberge,
+			/obj/item/rogueweapon/greatsword/grenz/flamberge/blacksteel
+		),
+		/obj/item/rogueweapon/mace = list(
+			/obj/item/rogueweapon/mace/bronze,
+			/obj/item/rogueweapon/mace,
+			/obj/item/rogueweapon/mace/steel,
+			/obj/item/rogueweapon/mace/blacksteel
+		),
+		/obj/item/rogueweapon/stoneaxe = list(
+			/obj/item/rogueweapon/stoneaxe,
+			/obj/item/rogueweapon/stoneaxe/woodcut/bronze,
+			/obj/item/rogueweapon/stoneaxe/battle,
+			/obj/item/rogueweapon/stoneaxe/battle/blacksteel
+		),
+		/obj/item/rogueweapon/greataxe = list(
+			/obj/item/rogueweapon/greataxe/bronze,
+			/obj/item/rogueweapon/greataxe/steel,
+			/obj/item/rogueweapon/greataxe/blacksteel
+		),
+		/obj/item/rogueweapon/spear = list(
+			/obj/item/rogueweapon/spear/stone,
+			/obj/item/rogueweapon/spear/bronze,
+			/obj/item/rogueweapon/spear,
+			/obj/item/rogueweapon/spear/silver
+		),
+		/obj/item/rogueweapon/halberd = list(
+			/obj/item/rogueweapon/halberd,
+			/obj/item/rogueweapon/halberd/bardiche,
+			/obj/item/rogueweapon/halberd/glaive,
+			/obj/item/rogueweapon/halberd/blacksteel
+		)
+	)
+
+	for(var/item_type in pools)
+		if(!istype(I, item_type))
+			continue
+		var/list/pool = pools[item_type]
+		// Never remove the offered type from the shared table.
+		return pool - list(I.type)
+	return null
 
 /obj/structure/estate_basement/vein
 	name = "arcyne vein"
