@@ -12,8 +12,8 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
-"af" = (
-/obj/machinery/light/rogue/firebowl/stump,
+"ar" = (
+/obj/structure/fluff/statue/tdummy,
 /obj/effect/landmark/property_region{
 	property_id = "guardtest"
 	},
@@ -165,6 +165,13 @@
 "ej" = (
 /turf/closed/mineral/random/rogue/med,
 /area/rogue/outdoors/rtfield)
+"eo" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors)
 "eC" = (
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -245,6 +252,12 @@
 /obj/effect/landmark/quest_spawner/medium,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/bog/north)
+"hW" = (
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/indoors)
 "ia" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -351,6 +364,10 @@
 "lb" = (
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
+"le" = (
+/obj/effect/landmark/retainer_teleport_destination,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors)
 "lg" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/blocks/stonered/tiny,
@@ -510,12 +527,6 @@
 /obj/item/needle,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
-"pi" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors)
 "pk" = (
 /obj/structure/rack/rogue/shelf/big{
 	icon_state = "shelf_biggest";
@@ -690,10 +701,6 @@
 /obj/structure/roguewindow,
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/indoors)
-"sT" = (
-/obj/structure/roguerock,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors)
 "tc" = (
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/tile/harem,
@@ -835,13 +842,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
-"vo" = (
-/obj/structure/fluff/statue/tdummy,
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors)
 "vq" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
@@ -860,6 +860,12 @@
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
+"we" = (
+/obj/effect/landmark/property_region{
+	property_id = "guardtest"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors)
 "wi" = (
 /obj/effect/landmark/latejoin,
 /obj/effect/landmark/start,
@@ -1047,6 +1053,10 @@
 "AX" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors)
+"AY" = (
+/obj/effect/landmark/start/landwarden,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors)
 "Bh" = (
 /obj/structure/stairs{
 	dir = 1
@@ -1211,6 +1221,10 @@
 /obj/item/storage/roguebag,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
+"Ep" = (
+/obj/structure/roguerock,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors)
 "Eu" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
@@ -1278,6 +1292,14 @@
 /obj/structure/fluff/ceramicswheel,
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
+"Hl" = (
+/obj/structure/roguemachine/experimental_housing,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
+"HB" = (
+/obj/structure/roguerock,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "HO" = (
 /turf/open/floor/rogue/rooftop/green/corner1/dirten,
 /area/rogue/outdoors)
@@ -1533,9 +1555,9 @@
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
 "NT" = (
-/obj/machinery/light/roguestreet/orange/midlamp,
+/obj/structure/roguemachine/experimental_housing_counter,
 /turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors)
+/area/rogue/indoors)
 "Of" = (
 /obj/structure/fluff/railing/corner/north_east,
 /turf/closed/mineral/random/rogue,
@@ -1680,6 +1702,10 @@
 /obj/item/canvas/random_painting,
 /turf/closed/wall/mineral/rogue/decowood/vert,
 /area/rogue/indoors)
+"SV" = (
+/obj/structure/roguemachine/vaultbank/housing,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors)
 "Tj" = (
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/dirt/road,
@@ -1723,12 +1749,6 @@
 /obj/item/rogueweapon/huntingknife/chefknife,
 /obj/item/kitchen/rollingpin,
 /turf/open/floor/rogue/blocks/stonered/tiny,
-/area/rogue/indoors)
-"UF" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
 /area/rogue/indoors)
 "UJ" = (
 /obj/machinery/light/roguestreet/orange/midlamp,
@@ -1890,10 +1910,6 @@
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
-"ZK" = (
-/obj/structure/roguerock,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors)
 "ZN" = (
 /obj/structure/roguemachine/potionseller,
 /obj/structure/roguewindow,
@@ -3270,14 +3286,14 @@ yK
 rT
 vq
 eg
-ZK
+HB
 rT
 rT
 rT
 rT
 rT
 rT
-ZK
+HB
 rT
 vq
 vq
@@ -3370,7 +3386,7 @@ xy
 xy
 CZ
 yK
-yK
+le
 rT
 vq
 rT
@@ -3424,7 +3440,7 @@ UJ
 yK
 yK
 yK
-NT
+rT
 rT
 sG
 sG
@@ -3474,7 +3490,7 @@ mL
 Ns
 xy
 yK
-yK
+AY
 yK
 yK
 rT
@@ -3524,9 +3540,9 @@ wi
 uL
 xy
 xy
-xy
+SV
 rT
-rT
+Hl
 yK
 yK
 rT
@@ -3578,9 +3594,9 @@ xy
 xy
 CZ
 CZ
-CZ
-rT
 NT
+rT
+rT
 rT
 sG
 sG
@@ -3738,7 +3754,7 @@ MW
 CZ
 AX
 vq
-pi
+we
 sG
 sG
 sG
@@ -3790,14 +3806,14 @@ CZ
 wV
 XM
 AX
-UF
-vo
+hW
+ar
 sG
 sG
 sG
 sG
 sG
-af
+eo
 vq
 vq
 vq
@@ -3842,7 +3858,7 @@ CZ
 CZ
 CZ
 CZ
-sT
+Ep
 vq
 vq
 rT
