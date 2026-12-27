@@ -17,6 +17,10 @@
 	var/retainer_help_until = 0
 	var/datum/weakref/retainer_spar_guard
 
+// A hostile, AI-controlled humanoid is not a player starting a private quarrel.
+/proc/experimental_retainer_hostile_npc(mob/living/carbon/human/H)
+	return istype(H) && !H.client && !H.mind?.key && H.mode != NPC_AI_OFF && H.aggressive && !istype(H, /mob/living/carbon/human/species/human/northern/household_guard)
+
 /datum/controller/subsystem/housing/proc/retainer_report_attack(mob/living/carbon/human/victim, mob/living/attacker)
 	if(!istype(victim) || !istype(attacker) || victim == attacker || QDELETED(victim) || QDELETED(attacker) || !isturf(victim.loc) || !isturf(attacker.loc) || !attacker.alpha)
 		return
@@ -41,7 +45,13 @@
 		if(is_property_turf(property_id, get_turf(attacker)) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
 			attacker.retainer_recent_opponent = WEAKREF(victim)
 			attacker.retainer_recent_fight_until = world.time + 30 SECONDS
-			if(world.time >= attacker.retainer_help_until || attacker.retainer_help_target?.resolve() != victim)
+			if(experimental_retainer_hostile_npc(victim))
+				victim.retainer_provoked_by = null
+				victim.retainer_provoked_until = 0
+				for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, attacker))
+					if(G.retainer_property_id == property_id)
+						INVOKE_ASYNC(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_protect_household), attacker, victim, property_id)
+			else if(world.time >= attacker.retainer_help_until || attacker.retainer_help_target?.resolve() != victim)
 				victim.retainer_provoked_by = WEAKREF(attacker)
 				victim.retainer_provoked_until = world.time + 15 SECONDS
 		return
@@ -59,7 +69,7 @@
 			return
 		victim.retainer_recent_opponent = WEAKREF(attacker)
 		victim.retainer_recent_fight_until = world.time + 30 SECONDS
-		if(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim)
+		if(!experimental_retainer_hostile_npc(attacker) && world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim)
 			return
 	// Only check nearby guards after an attack on a member of the household.
 	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, victim))
@@ -254,6 +264,10 @@
 	var/next_retainer_banter = 0
 	var/next_retainer_path = 0
 	var/next_retainer_attack = 0
+	var/next_retainer_combat_step = 0
+	var/retainer_pursuit_until = 0
+	var/turf/retainer_pursuit_turf
+	var/next_retainer_gear_search = 0
 	var/retainer_dialogue_file = "strings/rt/retainers/watchman.json"
 	var/list/retainer_last_lines = list()
 	var/retainer_ready = FALSE
@@ -446,6 +460,11 @@
 	var/new_attacker = target != L || mode != NPC_AI_HUNT
 	..(L)
 	if(target == L)
+		if(new_attacker)
+			frustration = 0
+			next_retainer_path = 0
+			retainer_pursuit_until = world.time + 18 SECONDS
+			retainer_pursuit_turf = get_turf(src)
 		retainer_cancel_patrol_edit()
 		retainer_cancel_practice()
 		retainer_warned = null
@@ -557,9 +576,11 @@
 		if(!should_target(target) || (!retainer_defending_self && !retainer_is_intruder(target)))
 			back_to_idle()
 			return TRUE
+		if(retainer_recover_combat_gear())
+			return TRUE
 		if(retainer_ranged && retainer_handle_ranged(target))
 			return TRUE
-		return ..()
+		return retainer_press_melee(target)
 	// No default faction-wide aggression. A guard only watches the leased premises.
 	if(mode != NPC_AI_IDLE || !retainer_watch_entry || !retainer_holder || !retainer_property_id)
 		return FALSE
@@ -590,6 +611,71 @@
 		retainer_draw_weapons()
 		break
 	return FALSE
+
+// Frost Challenger-style footwork: move directly on safe flooring, then use
+// the normal door-aware route finder for obstacles. Keep normal attack cooldowns.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_step(direction)
+	if(world.time < next_retainer_combat_step || steps_moved_this_turn >= maxStepsTick || !(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
+		return FALSE
+	var/turf/T = get_step(src, direction)
+	if(!T || !retainer_contains(T) || !SShousing.retainer_floor(T) || !check_dodge_turf(T))
+		return FALSE
+	next_retainer_combat_step = world.time + max(4, cached_multiplicative_slowdown)
+	if(step(src, direction, cached_multiplicative_slowdown))
+		steps_moved_this_turn++
+		return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_footwork(mob/living/L, retreat = FALSE)
+	if(!L || L.z != z || !Adjacent(L) || world.time < next_retainer_combat_step)
+		return FALSE
+	// Step around the opponent during a recovery instead of freezing in place.
+	var/direction = get_dir(src, L)
+	for(var/angle in shuffle(list(90, -90, 45, -45)))
+		var/side = turn(direction, angle)
+		var/turf/T = get_step(src, side)
+		if(!T || (!retreat && get_dist(T, L) > 1))
+			continue
+		if(retainer_combat_step(side))
+			face_atom(L)
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_press_melee(mob/living/L)
+	if(!should_target(L) || L.z != z)
+		back_to_idle()
+		return TRUE
+	if(IsDeadOrIncap() || is_swinging())
+		return TRUE
+	m_intent = MOVE_INTENT_RUN
+	if(Adjacent(L))
+		clear_path()
+		retainer_pursuit_until = world.time + 18 SECONDS
+		retainer_pursuit_turf = get_turf(src)
+		face_atom(L)
+		if(monkey_attack(L))
+			steps_moved_this_turn++
+		else if(retainer_tier >= 3 && next_move > world.time && prob(45))
+			retainer_combat_footwork(L)
+		return TRUE
+	// Give up only after genuinely failing to make progress, not after 15 AI ticks.
+	if(get_turf(src) != retainer_pursuit_turf)
+		retainer_pursuit_turf = get_turf(src)
+		retainer_pursuit_until = world.time + 18 SECONDS
+	if(world.time >= retainer_pursuit_until)
+		back_to_idle()
+		return TRUE
+	if(length(myPath) && pathfinding_target != L)
+		clear_path()
+	if(!length(myPath) && retainer_target_visible(L))
+		if(world.time < next_retainer_combat_step)
+			return TRUE
+		if(retainer_combat_step(get_dir(src, L)))
+			return TRUE
+	validate_path()
+	if(!length(myPath))
+		start_pathing_to(L)
+	return TRUE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_is_intruder(mob/living/carbon/human/H)
 	// A ghosted or disconnected body can retain a key without an active player.
@@ -1050,6 +1136,7 @@
 	return I && !QDELETED(I) && retainer_roundend_turf && (I in retainer_roundend_equipment) && I.loc == retainer_roundend_turf && !I.experimental_can_persist_in_property()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_kit()
+	retainer_record_worn_clothing()
 	var/list/remaining = list()
 	for(var/slot in retainer_issued_equipment)
 		var/obj/item/I = retainer_issued_equipment[slot]
@@ -1069,7 +1156,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/start_pathing_to(new_target)
 	if(world.time < next_retainer_path || !retainer_contains(get_turf(new_target)))
 		return FALSE
-	next_retainer_path = world.time + 3 SECONDS
+	next_retainer_path = world.time + (mode == NPC_AI_HUNT ? 1 SECONDS : 3 SECONDS)
 	. = ..()
 	if(.)
 		for(var/turf/T as anything in myPath)
@@ -1385,6 +1472,8 @@
 	if(retainer_rest_equipment)
 		// Give ourselves a chance to stand and collect our kit before leaving the bed.
 		return
+	if(retainer_recover_combat_gear())
+		return
 	if(retainer_warned)
 		retainer_draw_weapons()
 		if(!QDELETED(retainer_warned))
@@ -1538,6 +1627,8 @@
 	var/static/list/slots = list(
 		"shirt" = SLOT_SHIRT,
 		"armor" = SLOT_ARMOR,
+		"shirt" = SLOT_SHIRT,
+		"glasses" = SLOT_GLASSES,
 		"pants" = SLOT_PANTS,
 		"head" = SLOT_HEAD,
 		"neck" = SLOT_NECK,
@@ -1719,6 +1810,10 @@
 		var/hand = slot == "r_hand" ? 2 : 1
 		if(I && !get_item_for_held_index(hand) && putItemFromInventoryInHandIfPossible(I, hand))
 			visible_message(span_notice("[src] draws [I]."))
+	if(!retainer_ranged && mode == NPC_AI_HUNT && !is_swinging())
+		var/obj/item/W = retainer_tracked_weapon("r_hand")
+		if(W && get_held_index_of_item(W) && get_active_held_item() != W)
+			swap_hand()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_equip_in_slot(obj/item/I, slot)
 	var/list/slots = experimental_retainer_equipment_slots()
@@ -1731,7 +1826,65 @@
 		return FALSE
 	return !QDELETED(I) && retainer_equipment_at(slot) == I
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_equipment(mob/living/carbon/human/H, obj/item/I)
+// Recover only the actual issued or donated item, never a replacement copy or loot.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_recover_combat_gear()
+	if(retainer_gear_busy || retainer_rest_equipment || retainer_roundend_turf || IsDeadOrIncap() || is_swinging() || !(mobility_flags & MOBILITY_PICKUP))
+		return FALSE
+	for(var/slot in list("r_hand", "l_hand", "backr"))
+		var/obj/item/I = retainer_donated_equipment[slot]
+		if(!I)
+			I = retainer_issued_equipment[slot]
+		if(!I || QDELETED(I) || I.obj_destroyed || !isturf(I.loc) || I.anchored || I.z != z || !retainer_contains(get_turf(I)) || retainer_equipment_at(slot))
+			continue
+		if(get_dist(src, I) > 5 || !(I in view(5, src)))
+			continue
+		if(Adjacent(I) || I.loc == loc)
+			if(retainer_equip_in_slot(I, slot))
+				clear_path()
+				visible_message(span_notice("[src] retrieves [I]."))
+				return TRUE
+			continue
+		// Don't abandon a close opponent to retrieve a shield or spare weapon.
+		if(mode == NPC_AI_HUNT && Adjacent(target))
+			continue
+		if(length(myPath) && pathfinding_target == I)
+			return TRUE
+		if(world.time >= next_retainer_gear_search)
+			next_retainer_gear_search = world.time + 3 SECONDS
+			clear_path()
+			next_retainer_path = 0
+			if(start_pathing_to(I))
+				return TRUE
+	return FALSE
+
+// Shift-click the retainer with a garment in your active hand to intentionally
+// replace clothing. Ordinary offers still reject inferior protective gear.
+/mob/living/carbon/human/species/human/northern/household_guard/ShiftClick(mob/user)
+	var/mob/living/carbon/human/H = user
+	if(istype(H) && !H.cmode && Adjacent(H) && retainer_owned_by(H))
+		var/obj/item/I = H.get_active_held_item()
+		if(istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring))
+			retainer_offer_equipment(H, I, TRUE)
+			return
+	return ..()
+
+// Normal inventory dressing also works. Capture the garments actually worn
+// before serializing the issued kit so removed garments cannot respawn.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_record_worn_clothing()
+	for(var/slot in experimental_retainer_equipment_slots())
+		if(slot in list("r_hand", "l_hand", "backr"))
+			continue
+		var/obj/item/I = retainer_equipment_at(slot)
+		if(I && (retainer_issued_equipment[slot] == I || retainer_donated_equipment[slot] == I))
+			continue
+		retainer_issued_equipment -= slot
+		retainer_donated_equipment -= slot
+		if(!istype(I, /obj/item/clothing) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot))
+			continue
+		if(experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
+			retainer_donated_equipment[slot] = I
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_equipment(mob/living/carbon/human/H, obj/item/I, dress_override = FALSE)
 	if(!retainer_owned_by(H))
 		if(!QDELETED(src) && retainer_ready && stat == CONSCIOUS)
 			retainer_answer("not_owner")
@@ -1746,7 +1899,8 @@
 		retainer_answer(rejection)
 		return FALSE
 	var/value = experimental_retainer_equipment_value(I, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile))
-	if(value <= 0)
+	var/is_garment = istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring)
+	if(value <= 0 && !is_garment)
 		retainer_answer("gear_unfit")
 		return FALSE
 	var/list/slots = experimental_retainer_equipment_slots()
@@ -1764,8 +1918,10 @@
 			if(old)
 				continue
 			old = holstered
-		if(old && value <= experimental_retainer_equipment_value(old, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile)))
-			continue
+		if(old && !(is_garment && dress_override))
+			var/old_value = experimental_retainer_equipment_value(old, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile))
+			if(value <= old_value && !(is_garment && value <= 0 && old_value <= 0))
+				continue
 		upgrade = TRUE
 		if(retainer_swap_equipment(H, I, old, slot))
 			accepted = TRUE
@@ -1776,7 +1932,8 @@
 	if(!accepted)
 		retainer_answer(upgrade ? "gear_unfit" : "gear_not_better")
 		return FALSE
-	retainer_morale = min(100, retainer_morale + 3)
+	if(value > 0 && !dress_override)
+		retainer_morale = min(100, retainer_morale + 3)
 	retainer_answer("gear_accepted")
 	if(retainer_contract_id)
 		var/list/changes = list("kit" = retainer_current_kit(), "equipment" = retainer_current_donated_equipment())
@@ -2622,7 +2779,7 @@
 	var/fatigue = max_stamina ? stamina / max_stamina : 0
 	var/recovery_threshold = retainer_tactics() == 1 ? 0.75 : (retainer_tactics() == -1 ? 0.5 : 0.65)
 	if(fatigue >= recovery_threshold && world.time >= next_knight_recovery)
-		knight_recover_until = world.time + 4 SECONDS
+		knight_recover_until = world.time + (retainer_tier == 4 ? 1 SECONDS : 2 SECONDS)
 		next_knight_recovery = world.time + 8 SECONDS
 	if(fatigue <= 0.35)
 		knight_recover_until = 0
@@ -2636,9 +2793,10 @@
 			swap_rmb_intent(/datum/rmb_intent/riposte)
 			try_special_attack(target)
 			return TRUE
-	if(world.time < knight_recover_until)
+	if(world.time < knight_recover_until && Adjacent(target) && !retainer_enemy_open(target) && !retainer_defending_household)
 		clear_path()
 		face_atom(target)
+		retainer_combat_footwork(target, TRUE)
 		return TRUE
 	return ..()
 
@@ -3112,6 +3270,12 @@
 	var/datum/retainer_combat_group/group = retainer_combat_group()
 	if(!group || !length(group.threats))
 		return
+	// Keep an already reported threat active while an ally is visibly engaging it.
+	// Never seed a new threat from proximity or idle wandering.
+	if(mode == NPC_AI_HUNT && retainer_shared_enemy(target))
+		var/datum/weakref/current = WEAKREF(target)
+		if(current in group.threats)
+			group.threats[current] = world.time + 18 SECONDS
 	group.prune()
 	if(!length(group.threats))
 		return
@@ -3998,7 +4162,7 @@
 	var/retainer_spell_busy = FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_available(spell, cost = 0)
-	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && !IsDeadOrIncap() && !retainer_rest_until && !retainer_spar_partner && !retainer_gear_busy && !retainer_practicing && !retainer_spell_busy && !is_swinging() && can_speak_vocal() && !HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) && !HAS_TRAIT(src, TRAIT_SPELLBLOCK) && !anti_magic_check() && retainer_contains(get_turf(src)) && (!retainer_spell_cooldowns || !(spell in retainer_spell_cooldowns) || world.time >= retainer_spell_cooldowns[spell]) && stamina + cost < max_stamina
+	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && !IsDeadOrIncap() && !retainer_rest_until && !retainer_spar_partner && !retainer_gear_busy && !retainer_practicing && !retainer_spell_busy && !is_swinging() && can_speak_vocal() && !HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) && !HAS_TRAIT(src, TRAIT_SPELLBLOCK) && (retainer_profile == "paladin" || !anti_magic_check()) && retainer_contains(get_turf(src)) && (!retainer_spell_cooldowns || !(spell in retainer_spell_cooldowns) || world.time >= retainer_spell_cooldowns[spell]) && stamina + cost < max_stamina
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_spend(spell, cooldown, cost)
 	LAZYINITLIST(retainer_spell_cooldowns)
@@ -4091,8 +4255,9 @@
 		apply_status_effect(/datum/status_effect/buff/retainer_divine_shield)
 		return TRUE
 	var/mob/living/carbon/human/wounded
-	var/worst = 0.75
-	for(var/mob/living/carbon/human/H in view(5, src))
+	var/worst = 0
+	var/urgent = FALSE
+	for(var/mob/living/carbon/human/H in view(6, src))
 		if(!retainer_spell_ally(H, TRUE))
 			continue
 		if(H.stat == DEAD)
@@ -4110,10 +4275,19 @@
 			continue
 		if(H.mob_biotypes & MOB_UNDEAD || H.construct)
 			continue
-		var/fraction = H.health / max(1, H.maxHealth)
-		if(fraction < worst)
-			worst = fraction
+		var/damage = H.getBruteLoss() + H.getFireLoss() + H.getOxyLoss()
+		var/wounds = length(H.get_wounds())
+		var/blood_loss = max(0, BLOOD_VOLUME_NORMAL - H.get_blood_volume())
+		if(damage < 5 && !wounds && blood_loss < 20)
+			continue
+		var/severity = damage + wounds * 6 + blood_loss / 5
+		// Tend the employer first unless they are already receiving Renew.
+		if(retainer_is_holder(H) && !H.has_status_effect(/datum/status_effect/buff/retainer_renew))
+			severity += 25
+		if(severity > worst)
+			worst = severity
 			wounded = H
+			urgent = damage >= 12 || wounds >= 2 || blood_loss >= 45 || H.health < H.maxHealth * 0.85
 	if(!wounded)
 		if(retainer_spell_available("holy_light", 12) && retainer_spell_enemy(target) && (target.mob_biotypes & MOB_UNDEAD))
 			retainer_spell_spend("holy_light", 25 SECONDS, 12)
@@ -4121,13 +4295,14 @@
 			target.adjustFireLoss(20)
 			return TRUE
 		return FALSE
-	if(worst < 0.55 && retainer_spell_available("holy_light", 12))
+	if(urgent && retainer_spell_available("holy_light", 12))
 		retainer_spell_spend("holy_light", 25 SECONDS, 12)
 		say("By the light, stand firm!")
 		playsound(wounded, 'modular_experimental/sounds/spells/holybolt.ogg', 75, FALSE)
 		experimental_retainer_heal(wounded, 18)
 		return TRUE
 	if(!wounded.has_status_effect(/datum/status_effect/buff/retainer_renew) && retainer_spell_available("renew", 8))
+		say("Let the light mend your wounds.")
 		retainer_spell_spend("renew", 30 SECONDS, 8)
 		playsound(wounded, 'modular_experimental/sounds/spells/basicheal.ogg', 65, FALSE)
 		wounded.apply_status_effect(/datum/status_effect/buff/retainer_renew)
