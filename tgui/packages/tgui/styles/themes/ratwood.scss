@@ -1,0 +1,192 @@
+@font-face {
+  font-family: 'Pterra';
+  src: url('~roguefont/pterra.ttf');
+}
+
+@font-face {
+  font-family: 'New Rocker';
+  src: url('~roguefont/newrocker.ttf');
+}
+
+@font-face {
+  font-family: 'Nosfer';
+  src: url('~roguefont/nosfer.ttf');
+}
+
+.theme-ratwood:root {
+  --color-base: #100000;
+  --color-base-start: #100000;
+  --color-base-end: #100000;
+  --color-section: #00000066;
+  --panel-border-radius: 6px;
+  --color-border: #7b5353;
+  --color-primary: #7b5353;
+  --color-text: #c4b0a4;
+  --color-label: #c9a96e;
+  --color-scrollbar-thumb: #7b5353;
+
+  --color-hyperlink: #c06060;
+  --color-hyperlink-visited: #c4b0a4;
+
+  --font-size: 14px;
+  --font-family: 'New Rocker';
+  --line-height: 170%;
+  font-synthesis-weight: none;
+
+  --titlebar-background: #000000;
+  --titlebar-text: #cf4a3f;
+
+  --section-title-color: #cf4a3f;
+  --section-separator-color: #7b535366;
+  --section-separator-thickness: 1px;
+
+  --button-color: #c4b0a4;
+  --button-color-transparent: #c4b0a4bf;
+  --button-background-default: #240d0d;
+  --button-background-selected: #511111;
+  --button-border-radius: 4px;
+
+  --input-background: #00000080;
+  --input-border-color: #7b535399;
+  --input-border-color-focus: #c9a96e;
+  --input-border-radius: 4px;
+  --input-font-family: 'Pterra';
+
+  --tab-color: #c4b0a4;
+  --tab-color-selected: #c9a96e;
+  --tab-background-hover: #00000080;
+
+  --progress-bar-fill: #7b2a2a;
+  --progress-bar-border-radius: 4px;
+
+  --tooltip-background: #000000f2;
+  --tooltip-border-radius: 6px;
+  --dropdown-menu-background: #0a0000f2;
+  --dropdown-menu-border-radius: 6px;
+
+  .Window {
+    background: #100000 url('../assets/ratwood/flowers.png') repeat;
+  }
+
+  .Layout__content {
+    background-image: none;
+  }
+
+  .Window__contentPadding {
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+
+  .TitleBar {
+    border-bottom: 1px solid #7b535366;
+    box-shadow: none;
+  }
+
+  .TitleBar__title {
+    padding-left: 12px;
+    font-family: 'Nosfer';
+    font-size: 18px;
+  }
+
+  .Section {
+    border: 1px solid #7b535366;
+    border-radius: var(--panel-border-radius);
+    box-shadow: 0 2px 8px #00000080;
+  }
+
+  .Section .Section {
+    border: none;
+    box-shadow: none;
+  }
+
+  .Button,
+  .Tab,
+  .Dropdown__control {
+    font-family: 'Pterra';
+  }
+
+  .Tabs {
+    background-color: transparent;
+  }
+
+  .Tab {
+    --tab-indicator-size: 0px;
+    --tab-background: transparent;
+    --tab-background-selected: transparent;
+    border: none;
+    border-radius: 4px;
+
+    &:not(.Tab--selected):hover {
+      color: #f0dcc0;
+    }
+  }
+
+  .Tabs--horizontal .Tab--selected {
+    border-radius: 0;
+    background-image:
+      linear-gradient(90deg, transparent, #c9a96e 30% 70%, transparent),
+      radial-gradient(ellipse at bottom, #c9a96e2e, transparent 70%);
+    background-position: bottom;
+    background-repeat: no-repeat;
+    background-size:
+      100% 2px,
+      100% 100%;
+  }
+
+  .Tabs--vertical .Tab--selected {
+    border-radius: 0;
+    background-image:
+      linear-gradient(transparent, #c9a96e 30% 70%, transparent),
+      linear-gradient(90deg, #c9a96e2e, transparent 80%);
+    background-repeat: no-repeat;
+    background-size:
+      2px 100%,
+      100% 100%;
+  }
+
+  .ProgressBar__fill {
+    border-radius: 3px;
+  }
+
+  .Button--color--default,
+  .Dropdown__control {
+    border: 1px solid #7b535366;
+
+    &:hover {
+      color: #f0dcc0;
+      background-color: #351515;
+    }
+  }
+
+  .Button--color--default.Button--selected {
+    color: #f0dcc0;
+    border-color: #7b5353;
+  }
+
+  .Button--color--transparent.Button--selected {
+    --button-color: #f0dcc0;
+  }
+
+  .Tooltip {
+    border: 1px solid #7b535399;
+  }
+
+  .Divider {
+    border-color: #7b535366;
+  }
+
+  .input-button {
+    &__submit,
+    &__cancel {
+      color: #cf4a3f;
+    }
+
+    &__submit:hover {
+      background: rgba(74, 140, 74, 0.3);
+    }
+
+    &__cancel:hover {
+      background: rgba(140, 74, 74, 0.3);
+    }
+  }
+}

@@ -72,7 +72,15 @@ export default defineConfig({
       },
       {
         test: /\.(png|jpg)$/,
-        type: 'asset/resource',
+        oneOf: [
+          {
+            issuer: /\.(s)?css$/,
+            type: 'asset/inline',
+          },
+          {
+            type: 'asset/resource',
+          },
+        ],
         generator: {
           filename: '[name][ext]',
         },
