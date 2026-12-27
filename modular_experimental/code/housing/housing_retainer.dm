@@ -3375,6 +3375,10 @@
 /datum/retainer_combat_group/proc/prune()
 	for(var/datum/weakref/threat_ref as anything in threats)
 		var/mob/living/L = threat_ref.resolve()
+		// Magical sleep is not a defeated foe. Allow time for the mob's
+		// consciousness to update after the enchantment ends.
+		if(L && !QDELETED(L) && L.stat != DEAD && world.time < L.retainer_control_until && (experimental_retainer_controlled(L) || L.stat != CONSCIOUS))
+			continue
 		if(!L || QDELETED(L) || L.stat != CONSCIOUS || world.time >= threats[threat_ref])
 			threats -= threat_ref
 			threat_victims -= threat_ref
@@ -3481,7 +3485,7 @@
 		if(score > best_score)
 			best = L
 			best_score = score
-	if(best && best != target)
+	if(best && (mode != NPC_AI_HUNT || best != target))
 		// Native retaliation handles weapons, path cancellation and defended-household flags.
 		retaliate(best, TRUE, TRUE, TRUE)
 
@@ -4393,7 +4397,7 @@
 /datum/status_effect/buff/retainer_bloodlust
 	id = "retainer_bloodlust"
 	duration = 15 SECONDS
-	alert_type = null
+	alert_type = /atom/movable/screen/alert/status_effect/buff/retainer_bloodlust
 	examine_text = "SUBJECTPRONOUN surges with martial fervor!"
 	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 3)
 
@@ -4412,17 +4416,69 @@
 /datum/status_effect/debuff/retainer_curse
 	id = "retainer_curse"
 	duration = 20 SECONDS
-	alert_type = null
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/retainer_curse
 	examine_text = "SUBJECTPRONOUN bears a curse of ill fortune."
 	effectedstats = list(STATKEY_LCK = -5)
 
 // Paladin miracles are reserved for the employer and contracted household.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_shield_recipient()
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	group?.prune()
+	var/list/enemies = list()
+	if(group)
+		for(var/datum/weakref/threat_ref as anything in group.threats)
+			var/mob/living/L = threat_ref.resolve()
+			if(retainer_shared_enemy(L) && L.z == z)
+				enemies |= L
+	if(mode == NPC_AI_HUNT && retainer_shared_enemy(target) && target.z == z)
+		enemies |= target
+	if(!length(enemies))
+		return null
+	var/list/candidates = list(src)
+	for(var/mob/living/carbon/human/H in view(6, src))
+		candidates |= H
+	var/mob/living/carbon/human/best
+	var/best_score = 0
+	for(var/mob/living/carbon/human/H as anything in candidates)
+		if(H.stat == DEAD || !retainer_spell_ally(H) || (H.status_flags & GODMODE) || H.has_status_effect(/datum/status_effect/buff/retainer_divine_shield))
+			continue
+		if(H.construct || (H.mob_biotypes & MOB_UNDEAD))
+			continue
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = H
+		var/pressure = 0
+		for(var/mob/living/L as anything in enemies)
+			var/distance = get_dist(H, L)
+			var/datum/weakref/victim_ref
+			if(group)
+				victim_ref = group.threat_victims[WEAKREF(L)]
+			var/engaged = victim_ref?.resolve() == H || (istype(G) && G.mode == NPC_AI_HUNT && G.target == L) || (H.retainer_recent_opponent?.resolve() == L && world.time < H.retainer_recent_fight_until)
+			// Shield an ally in a real fight before damage arrives, not merely
+			// because a stranger happens to be standing within spell range.
+			if(distance <= 2 && engaged)
+				pressure += 3
+			else if(distance <= 6 && victim_ref?.resolve() == H)
+				pressure += 2
+			else if(distance <= 2 && L.is_swinging())
+				pressure++
+		if(!pressure)
+			continue
+		var/score = pressure * 10 + (1 - clamp(H.health / max(H.maxHealth, 1), 0, 1)) * 30
+		if(retainer_is_holder(H))
+			score += 25
+		if(H.stat != CONSCIOUS || H.health < H.maxHealth * 0.35)
+			score += 20
+		if(score > best_score)
+			best = H
+			best_score = score
+	return best
+
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_paladin_magic()
-	if(mode == NPC_AI_HUNT && health < maxHealth * 0.35 && !(status_flags & GODMODE) && retainer_spell_available("shield", 15))
-		retainer_spell_spend("shield", 90 SECONDS, 15)
-		say("Astrata, shelter me!")
-		apply_status_effect(/datum/status_effect/buff/retainer_divine_shield)
-		return TRUE
+	if(retainer_spell_available("shield", 15))
+		var/mob/living/carbon/human/shielded = retainer_shield_recipient()
+		if(shielded && shielded.apply_status_effect(/datum/status_effect/buff/retainer_divine_shield))
+			retainer_spell_spend("shield", 90 SECONDS, 15)
+			say(shielded == src ? "Astrata, shelter me!" : "Astrata, shield [shielded.real_name]!")
+			return TRUE
 	var/mob/living/carbon/human/wounded
 	var/worst = 0
 	var/urgent = FALSE
@@ -4496,16 +4552,24 @@
 	id = "retainer_renew"
 	duration = 20 SECONDS
 	tick_interval = 2 SECONDS
-	alert_type = null
+	alert_type = /atom/movable/screen/alert/status_effect/buff/retainer_renew
 	examine_text = "SUBJECTPRONOUN is surrounded by a gentle golden light."
 
 /datum/status_effect/buff/retainer_renew/tick()
+	if(!owner || QDELETED(owner) || owner.stat == DEAD || owner.construct || (owner.mob_biotypes & MOB_UNDEAD))
+		return
 	experimental_retainer_heal(owner, 2)
+	playsound(owner, 'modular_experimental/sounds/spells/basicheal.ogg', 65, FALSE)
 
 /datum/status_effect/buff/retainer_divine_shield
 	id = "retainer_divine_shield"
 	duration = 6 SECONDS
-	alert_type = null
+	status_type = STATUS_EFFECT_UNIQUE
+	alert_type = /atom/movable/screen/alert/status_effect/buff/retainer_divine_shield
+	// Same flame animation as the Keeper's Black Rot, on its own effect.
+	mob_effect_icon = 'icons/mob/onfireNEW.dmi'
+	mob_effect_icon_state = "human_big_fire_long_pause"
+	mob_effect_layer = ABOVE_MOB_LAYER + 0.02
 	examine_text = "SUBJECTPRONOUN is enveloped by a brilliant divine shield."
 	var/raised = FALSE
 
@@ -4515,6 +4579,9 @@
 	raised = TRUE
 	owner.status_flags |= GODMODE
 	owner.add_filter("retainer_divine_shield", 2, list("type" = "outline", "color" = "#FFD75A", "size" = 2))
+	if(mob_effect)
+		mob_effect.color = "#FFD75A"
+		mob_effect.appearance_flags |= RESET_COLOR
 	playsound(owner, 'modular_experimental/sounds/spells/divineshield.ogg', 75, FALSE)
 	return TRUE
 
@@ -4646,6 +4713,7 @@
 /datum/status_effect/debuff/retainer_sleep
 	parent_type = /datum/status_effect/debuff/retainer_control
 	id = "retainer_sleep"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/retainer_sleep
 	examine_text = "SUBJECTPRONOUN slumbers under an Arcyne enchantment."
 
 /datum/status_effect/debuff/retainer_sleep/on_apply()
@@ -4661,6 +4729,7 @@
 /datum/status_effect/debuff/retainer_polymorph
 	parent_type = /datum/status_effect/debuff/retainer_control
 	id = "retainer_polymorph"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/retainer_polymorph
 	examine_text = "SUBJECTPRONOUN has been transfigured into a chicken."
 	var/animal_form = "chicken"
 	var/animal_facing
@@ -4741,7 +4810,7 @@
 /datum/status_effect/debuff/retainer_slow
 	id = "retainer_slow"
 	duration = 6 SECONDS
-	alert_type = null
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/retainer_slow
 	examine_text = "SUBJECTPRONOUN moves as though wading through mud."
 	effectedstats = list(STATKEY_SPD = -4)
 
@@ -4824,6 +4893,20 @@
 		qdel(ward)
 	return TRUE
 
+// Retain the actual hostile's combat record across a deliberate control spell.
+// Never grant a new target from proximity alone.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_remember_control_target(mob/living/L)
+	if(!retainer_shared_enemy(L))
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
+	if(!group)
+		return
+	var/datum/weakref/threat_ref = WEAKREF(L)
+	if(!(threat_ref in group.threats))
+		retainer_coord_report(L)
+	if(threat_ref in group.threats)
+		group.threats[threat_ref] = max(group.threats[threat_ref], world.time + 35 SECONDS)
+
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_archmage_magic()
 	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/M = src
 	if(!istype(M) || M.mage_casting)
@@ -4851,6 +4934,7 @@
 	if(world.time >= control_target.retainer_control_until && !experimental_retainer_controlled(control_target) && !control_target.IsSleeping())
 		if(ishuman(control_target) && retainer_spell_available("polymorph", 12))
 			retainer_spell_spend("polymorph", 60 SECONDS, 12)
+			retainer_remember_control_target(control_target)
 			control_target.retainer_control_until = world.time + 25 SECONDS
 			say("Feathers suit you better.")
 			control_target.remove_status_effect(/datum/status_effect/debuff/retainer_polymorph/recreational)
@@ -4858,6 +4942,7 @@
 			return TRUE
 		if(!control_target.IsSleeping() && retainer_spell_available("slumber", 12))
 			retainer_spell_spend("slumber", 45 SECONDS, 12)
+			retainer_remember_control_target(control_target)
 			control_target.retainer_control_until = world.time + 25 SECONDS
 			control_target.apply_status_effect(/datum/status_effect/debuff/retainer_sleep)
 			return TRUE
@@ -5116,3 +5201,40 @@
 	P.retainer_poly_inviter = WEAKREF(src)
 	say("[P.name], would you care to become a [form]? Say 'I accept' or 'I decline'.")
 	return TRUE
+
+// Elite spell HUD alerts use the native buff/debuff groups and countdowns.
+
+/atom/movable/screen/alert/status_effect/buff/retainer_bloodlust
+	name = "Bloodlust"
+	desc = "Martial fervor grants increased strength, speed and faster attacks."
+	icon_state = "buff"
+
+/atom/movable/screen/alert/status_effect/debuff/retainer_curse
+	name = "Curse"
+	desc = "Ill fortune lowers my luck."
+	icon_state = "debuff"
+
+/atom/movable/screen/alert/status_effect/buff/retainer_renew
+	name = "Renew"
+	desc = "Divine light mends wounds and restores blood every two seconds."
+	icon_state = "lesser_heal"
+
+/atom/movable/screen/alert/status_effect/buff/retainer_divine_shield
+	name = "Divine Shield"
+	desc = "Divine protection prevents damage while the golden flames endure."
+	icon_state = "buff"
+
+/atom/movable/screen/alert/status_effect/debuff/retainer_sleep
+	name = "Deep Slumber"
+	desc = "An Arcyne enchantment holds me asleep until it expires or I take damage."
+	icon_state = "sleeping"
+
+/atom/movable/screen/alert/status_effect/debuff/retainer_polymorph
+	name = "Polymorph"
+	desc = "I cannot attack or cast spells in this animal form. Taking damage breaks the enchantment."
+	icon_state = "debuff"
+
+/atom/movable/screen/alert/status_effect/debuff/retainer_slow
+	name = "Slow"
+	desc = "My movement and attacks are greatly slowed."
+	icon_state = "debuff"
