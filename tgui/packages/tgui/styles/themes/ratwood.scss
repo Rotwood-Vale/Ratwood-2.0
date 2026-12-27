@@ -42,8 +42,8 @@
 
   --button-color: #c4b0a4;
   --button-color-transparent: #c4b0a4bf;
-  --button-background-default: #240d0d;
-  --button-background-selected: #511111;
+  --button-background-default: #3e1717;
+  --button-background-selected: #7f2525;
   --button-border-radius: 4px;
 
   --input-background: #00000080;
@@ -92,6 +92,10 @@
     border: 1px solid #7b535366;
     border-radius: var(--panel-border-radius);
     box-shadow: 0 2px 8px #00000080;
+  }
+
+  .Section__content:focus-visible {
+    outline: none;
   }
 
   .Section .Section {
@@ -155,19 +159,85 @@
     border-radius: 3px;
   }
 
-  .Button--color--default,
-  .Dropdown__control {
-    border: 1px solid #7b535366;
+  .DragSlider {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+
+      .Slider__cursor {
+        border-color: #c4b0a4;
+      }
+    }
+
+    .ProgressBar {
+      display: block;
+      border-color: transparent;
+      background: linear-gradient(#00000099, #00000099) center / 100% 0.4rem
+        no-repeat;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: calc(50% - 0.2rem) 0;
+        border: 1px solid #7b535366;
+        border-radius: 0.2rem;
+      }
+    }
+
+    .ProgressBar__fill {
+      inset: calc(50% - 0.2rem) auto calc(50% - 0.2rem) 0;
+      border-radius: 0.2rem;
+      background: linear-gradient(90deg, #451212, #7b2a2a);
+    }
+
+    .Slider__cursor {
+      inset: calc(50% - 0.4rem) -0.4rem auto auto;
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 1px solid #1a0707;
+      border-radius: 50%;
+      background: #a88d5c;
+      transition: background 0.15s;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    &:hover .Slider__cursor,
+    &:focus-visible .Slider__cursor {
+      background: #c9a96e;
+    }
+  }
+
+  .Button--color--default {
+    background-image: url('../assets/ratwood/worn.svg');
+    text-shadow: 0 1px 2px #000000b3;
 
     &:hover {
       color: #f0dcc0;
-      background-color: #351515;
+      background-color: #3d1717;
     }
   }
 
   .Button--color--default.Button--selected {
     color: #f0dcc0;
-    border-color: #7b5353;
+
+    &:hover {
+      background-color: #7d2727;
+    }
+  }
+
+  .Dropdown__control {
+    border: 1px solid var(--input-border-color);
+    background: var(--input-background);
+    text-shadow: none;
+
+    &:hover {
+      color: #f0dcc0;
+      background-color: #240d0d;
+    }
   }
 
   .Button--color--transparent.Button--selected {
