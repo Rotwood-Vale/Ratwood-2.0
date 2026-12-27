@@ -160,8 +160,8 @@
 
 /obj/effect/landmark/retainer_provisions
 	name = "retainer provisions"
-	icon = 'modular_experimental/sprites/landmarks.dmi'
-	icon_state = "property"
+	icon = 'modular_experimental/sprites/source.dmi'
+	icon_state = "info"
 
 /obj/effect/landmark/retainer_provisions/Initialize(mapload)
 	. = ..()
@@ -4319,6 +4319,12 @@
 	id = "retainer_polymorph"
 	examine_text = "SUBJECTPRONOUN has been transfigured into a chicken."
 	var/animal_form = "chicken"
+	var/animal_facing
+	var/animal_frame = -1
+	var/animal_bob = -1
+	var/animal_walk_started = 0
+	var/animal_walk_until = 0
+	tick_interval = 0.2 SECONDS
 
 /datum/status_effect/debuff/retainer_polymorph/on_apply()
 	. = ..()
@@ -4331,11 +4337,53 @@
 	// Render the animal over a transparent copy of the owner's normal appearance.
 	// Filters are removed without touching the actual body's inventory or species.
 	owner.add_filter("retainer_poly_hide", 98, list("type" = "color", "color" = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0)))
-	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = experimental_retainer_animal_icon(animal_form), "flags" = FILTER_OVERLAY))
+	retainer_update_poly_facing(owner.dir)
+	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(retainer_poly_on_dir_change))
+	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(retainer_poly_on_move))
 	playsound(owner, 'modular_experimental/sounds/spells/polymorph.ogg', 70, FALSE)
+
+/datum/status_effect/debuff/retainer_polymorph/proc/retainer_update_poly_facing(facing)
+	if(!owner || QDELETED(owner))
+		return
+	var/frame = 0
+	var/bob = 0
+	if(world.time < animal_walk_until)
+		var/phase = floor((world.time - animal_walk_started) / 2) % 3
+		if(animal_form == "frog")
+			// The native frog DMI has three moving frames, each 2 deciseconds.
+			frame = phase + 1
+		else
+			// The other animals only have idle sprites. Mimic a small step
+			// without moving the underlying mob or its held items.
+			bob = phase == 1 ? 2 : 0
+	if(animal_facing == facing && animal_frame == frame && animal_bob == bob)
+		return
+	animal_facing = facing
+	animal_frame = frame
+	animal_bob = bob
+	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = experimental_retainer_animal_icon(animal_form, facing, frame), "y" = bob, "flags" = FILTER_OVERLAY))
+
+/datum/status_effect/debuff/retainer_polymorph/proc/retainer_poly_on_dir_change(datum/source, old_dir, new_dir)
+	SIGNAL_HANDLER
+	retainer_update_poly_facing(new_dir)
+
+/datum/status_effect/debuff/retainer_polymorph/proc/retainer_poly_on_move(datum/source, atom/old_loc, direction, forced)
+	SIGNAL_HANDLER
+	if(!owner || QDELETED(owner) || forced || !isturf(old_loc) || !isturf(owner.loc) || old_loc.z != owner.z || old_loc == owner.loc)
+		return
+	if(world.time >= animal_walk_until)
+		animal_walk_started = world.time
+	animal_walk_until = world.time + 0.6 SECONDS
+	retainer_update_poly_facing(owner.dir)
+
+// Direct dir assignments and BYOND movement need not go through setDir().
+// Ticking also advances the walk cycle and settles the sprite when idle.
+/datum/status_effect/debuff/retainer_polymorph/tick(wait, delta_time)
+	retainer_update_poly_facing(owner.dir)
 
 /datum/status_effect/debuff/retainer_polymorph/on_remove()
 	. = ..()
+	UnregisterSignal(owner, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_MOVABLE_MOVED))
 	REMOVE_TRAIT(owner, TRAIT_PACIFISM, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_HANDS_BLOCKED, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
@@ -4370,11 +4418,14 @@
 /proc/experimental_retainer_dispellable(datum/status_effect/E, ally)
 	if(!E || QDELETED(E))
 		return FALSE
+	// A willing transformation isn't a harmful spell. The explicit subtype
+	// check is necessary because the hostile polymorph entry matches children.
+	if(istype(E, /datum/status_effect/debuff/retainer_polymorph/recreational))
+		return FALSE
 	var/static/list/negative = list(
 		"/datum/status_effect/debuff/retainer_curse",
 		"/datum/status_effect/debuff/retainer_sleep",
 		"/datum/status_effect/debuff/retainer_polymorph",
-		"/datum/status_effect/debuff/retainer_polymorph/recreational",
 		"/datum/status_effect/debuff/retainer_slow",
 		"/datum/status_effect/buff/witherd",
 		"/datum/status_effect/buff/frostbite",
@@ -4485,8 +4536,8 @@
 // unique destination_name. Only landmarks on the running map enter the registry.
 /obj/effect/landmark/retainer_teleport_destination
 	name = "archmage teleport destination"
-	icon = 'modular_experimental/sprites/landmarks.dmi'
-	icon_state = "property"
+	icon = 'modular_experimental/sprites/source.dmi'
+	icon_state = "landmark"
 	var/destination_name = "market"
 
 /obj/effect/landmark/retainer_teleport_destination/Initialize(mapload)
@@ -4554,7 +4605,7 @@
 
 // Social polymorph uses the familiar animal appearances, not a second mob.
 // No mind transfer, gear drop, inventory reset or combat crowd-control immunity.
-/proc/experimental_retainer_animal_icon(animal)
+/proc/experimental_retainer_animal_icon(animal, facing = SOUTH, frame = 0)
 	var/static/list/forms = list(
 		"chicken" = /mob/living/simple_animal/hostile/retaliate/rogue/chicken,
 		"rat" = /mob/living/simple_animal/hostile/retaliate/smallrat,
@@ -4565,8 +4616,25 @@
 	)
 	var/mob/living/simple_animal/form = forms[animal]
 	if(!form)
-		form = forms["chicken"]
-	return icon(initial(form.icon), initial(form.icon_state))
+		animal = "chicken"
+		form = forms[animal]
+	// Most of these animals use four-direction sprites.
+	if(facing & (NORTH|SOUTH))
+		facing = (facing & NORTH) ? NORTH : SOUTH
+	else if(facing & (EAST|WEST))
+		facing = (facing & EAST) ? EAST : WEST
+	else
+		facing = SOUTH
+	var/static/list/directional_icons = list()
+	// Only the frog has a separate movement state in the current asset set.
+	frame = animal == "frog" ? clamp(frame, 0, 3) : 0
+	var/cache_key = "[animal]-[facing]-[frame]"
+	if(!directional_icons[cache_key])
+		if(frame)
+			directional_icons[cache_key] = icon(initial(form.icon), initial(form.icon_state), facing, frame, TRUE)
+		else
+			directional_icons[cache_key] = icon(initial(form.icon), initial(form.icon_state), facing, 1, FALSE)
+	return directional_icons[cache_key]
 
 /datum/status_effect/debuff/retainer_polymorph/recreational
 	id = "retainer_polymorph_recreational"
