@@ -63,7 +63,7 @@
 	if(!path || !fexists(path))
 		return null
 	var/list/data = safe_json_decode(file2text(path))
-	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || !experimental_nexus_tier(data["plan"]))
+	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || (!experimental_nexus_tier(data["plan"]) && !experimental_estate_pylon_color(data["plan"])))
 		return null
 	for(var/value in list(data["x"], data["y"], data["z"]))
 		if(!isnum(value) || value < 1 || value != round(value))
@@ -76,7 +76,7 @@
 	for(var/atom/movable/A in T)
 		if(QDELETED(A))
 			continue
-		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/fluff/traveltile))
+		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/estate_pylon) || istype(A, /obj/structure/fluff/traveltile))
 			return FALSE
 	return TRUE
 
@@ -99,9 +99,14 @@
 				var/list/fields = order["fields"]
 				if(experimental_nexus_tier(fields["plan"]) && !estate_nexus_orders[fields["property_id"]])
 					estate_nexus_orders[fields["property_id"]] = serial
+				else if(experimental_estate_pylon_color(fields["plan"]))
+					reserve_estate_pylon(fields["property_id"], fields["plan"], serial)
 			log_world("EXPERIMENTAL HOUSING: Invalid construction receipt '[serial]'.")
 			continue
 		var/property_id = data["property_id"]
+		if(experimental_estate_pylon_color(data["plan"]))
+			load_estate_pylon(data)
+			continue
 		if(estate_nexus_orders[property_id])
 			log_world("EXPERIMENTAL HOUSING: Multiple active Nexus receipts for '[property_id]'. Skipping '[serial]'.")
 			continue
@@ -166,7 +171,8 @@
 	. += span_notice("Its grade is [nexus_tier].")
 	if(nexus_property_id)
 		. += span_notice("It is bound to the estate of [nexus_property_id].")
-	. += span_notice("It is dormant. No linked pylons are drawing from it.")
+	var/list/pylons = SShousing && nexus_property_id ? SShousing.estate_pylon_orders[nexus_property_id] : null
+	. += span_notice("Linked pylons: [length(pylons)]. The Nexus is dormant.")
 
 /obj/structure/estate_nexus/deconstruct(disassembled = TRUE)
 	if(nexus_order_id && !SShousing.demolish_estate_nexus(src))
@@ -234,6 +240,8 @@
 		return FALSE
 	var/list/fields = order["fields"]
 	var/plan_id = fields["plan"]
+	if(experimental_estate_pylon_color(plan_id))
+		return build_estate_pylon(T, user, fields["property_id"], plan_id)
 	if(!experimental_nexus_tier(plan_id))
 		return FALSE
 	var/property_id = fields["property_id"]

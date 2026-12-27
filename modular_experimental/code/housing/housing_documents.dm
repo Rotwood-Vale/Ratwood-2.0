@@ -931,6 +931,8 @@
 	info = "<center><b>[html_encode(plan["name"])]</b></center><hr>Estate: [html_encode(fields["property_id"])]<br>Serial: [html_encode(blueprint_order_id)]<br>Paid in full.<br>Issued to [html_encode(fields["buyer"])] by the Land Registry."
 	if(experimental_nexus_tier(fields["plan"]))
 		info += "<hr>Master Masonry required. Place ten loose stones, four obsidian fragments, a magical confluence and an elemental relic on the intended estate tile. Use this unfolded plan on that tile to begin construction. Only one Nexus may stand on an estate."
+	else if(experimental_estate_pylon_color(fields["plan"]))
+		info += "<hr>Must be painted by a Painter or Inkbearer. Hold the appropriate brush in the other hand and use this unfolded plan on an empty estate tile. A completed Power Nexus is required. Only one pylon of each kind may stand on an estate."
 	update_icon_state()
 	name = "[plan["name"]] blueprint"
 	return TRUE
