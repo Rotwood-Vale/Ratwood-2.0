@@ -4261,7 +4261,7 @@
 	var/turf/T = experimental_retainer_turf(retainer_patrol_route[retainer_patrol_index])
 	if(get_turf(src) == T)
 		retainer_patrol_index = retainer_patrol_index % length(retainer_patrol_route) + 1
-		retainer_patrol_pause = world.time + 4 SECONDS
+		retainer_patrol_pause = world.time + (rand(25, 40) SECONDS)
 		clear_path()
 		return TRUE
 	if(!retainer_walk_to_duty(T))
