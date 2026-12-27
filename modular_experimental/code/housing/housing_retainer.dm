@@ -4319,6 +4319,8 @@
 	id = "retainer_polymorph"
 	examine_text = "SUBJECTPRONOUN has been transfigured into a chicken."
 	var/animal_form = "chicken"
+	var/animal_facing
+	tick_interval = 0.2 SECONDS
 
 /datum/status_effect/debuff/retainer_polymorph/on_apply()
 	. = ..()
@@ -4331,11 +4333,27 @@
 	// Render the animal over a transparent copy of the owner's normal appearance.
 	// Filters are removed without touching the actual body's inventory or species.
 	owner.add_filter("retainer_poly_hide", 98, list("type" = "color", "color" = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0)))
-	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = experimental_retainer_animal_icon(animal_form), "flags" = FILTER_OVERLAY))
+	retainer_update_poly_facing(owner.dir)
+	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(retainer_poly_on_dir_change))
 	playsound(owner, 'modular_experimental/sounds/spells/polymorph.ogg', 70, FALSE)
+
+/datum/status_effect/debuff/retainer_polymorph/proc/retainer_update_poly_facing(facing)
+	if(!owner || QDELETED(owner) || animal_facing == facing)
+		return
+	animal_facing = facing
+	owner.add_filter("retainer_poly_chicken", 99, list("type" = "layer", "icon" = experimental_retainer_animal_icon(animal_form, facing), "flags" = FILTER_OVERLAY))
+
+/datum/status_effect/debuff/retainer_polymorph/proc/retainer_poly_on_dir_change(datum/source, old_dir, new_dir)
+	SIGNAL_HANDLER
+	retainer_update_poly_facing(new_dir)
+
+// Direct dir assignments and BYOND movement need not go through setDir().
+/datum/status_effect/debuff/retainer_polymorph/tick(wait, delta_time)
+	retainer_update_poly_facing(owner.dir)
 
 /datum/status_effect/debuff/retainer_polymorph/on_remove()
 	. = ..()
+	UnregisterSignal(owner, COMSIG_ATOM_DIR_CHANGE)
 	REMOVE_TRAIT(owner, TRAIT_PACIFISM, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_HANDS_BLOCKED, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
@@ -4370,11 +4388,14 @@
 /proc/experimental_retainer_dispellable(datum/status_effect/E, ally)
 	if(!E || QDELETED(E))
 		return FALSE
+	// A willing transformation isn't a harmful spell. The explicit subtype
+	// check is necessary because the hostile polymorph entry matches children.
+	if(istype(E, /datum/status_effect/debuff/retainer_polymorph/recreational))
+		return FALSE
 	var/static/list/negative = list(
 		"/datum/status_effect/debuff/retainer_curse",
 		"/datum/status_effect/debuff/retainer_sleep",
 		"/datum/status_effect/debuff/retainer_polymorph",
-		"/datum/status_effect/debuff/retainer_polymorph/recreational",
 		"/datum/status_effect/debuff/retainer_slow",
 		"/datum/status_effect/buff/witherd",
 		"/datum/status_effect/buff/frostbite",
@@ -4554,7 +4575,7 @@
 
 // Social polymorph uses the familiar animal appearances, not a second mob.
 // No mind transfer, gear drop, inventory reset or combat crowd-control immunity.
-/proc/experimental_retainer_animal_icon(animal)
+/proc/experimental_retainer_animal_icon(animal, facing = SOUTH)
 	var/static/list/forms = list(
 		"chicken" = /mob/living/simple_animal/hostile/retaliate/rogue/chicken,
 		"rat" = /mob/living/simple_animal/hostile/retaliate/smallrat,
@@ -4565,8 +4586,20 @@
 	)
 	var/mob/living/simple_animal/form = forms[animal]
 	if(!form)
-		form = forms["chicken"]
-	return icon(initial(form.icon), initial(form.icon_state))
+		animal = "chicken"
+		form = forms[animal]
+	// Most of these animals use four-direction sprites.
+	if(facing & (NORTH|SOUTH))
+		facing = (facing & NORTH) ? NORTH : SOUTH
+	else if(facing & (EAST|WEST))
+		facing = (facing & EAST) ? EAST : WEST
+	else
+		facing = SOUTH
+	var/static/list/directional_icons = list()
+	var/cache_key = "[animal]-[facing]"
+	if(!directional_icons[cache_key])
+		directional_icons[cache_key] = icon(initial(form.icon), initial(form.icon_state), facing)
+	return directional_icons[cache_key]
 
 /datum/status_effect/debuff/retainer_polymorph/recreational
 	id = "retainer_polymorph_recreational"
