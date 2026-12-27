@@ -132,6 +132,7 @@ const NumericRow = (props: { entry: NumericEntry; value: number }) => {
         value={value}
         minValue={entry.minimum}
         maxValue={entry.maximum}
+        step={entry.step}
         unit={entry.unit}
         onChange={(next) => setPreference(act, entry.key, next)}
       />

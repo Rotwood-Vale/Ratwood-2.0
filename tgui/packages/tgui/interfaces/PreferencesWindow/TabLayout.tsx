@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Box, Section, Stack, Tabs } from 'tgui-core/components';
 
 import {
@@ -19,6 +19,8 @@ export const TabLayout = (props: {
 }) => {
   const { categories, selected, onSelect, header, hideCard, children } = props;
   const [detail, setDetail] = usePreferenceDetail();
+
+  useEffect(() => setDetail(null), [selected, setDetail]);
 
   return (
     <PreferenceDetailContext.Provider value={setDetail}>

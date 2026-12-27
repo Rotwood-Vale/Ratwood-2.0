@@ -11,6 +11,8 @@ type DragSliderProps = {
   value: number;
   minValue?: number;
   maxValue?: number;
+  /** Values are rounded to a multiple of this. */
+  step?: number;
   unit?: string;
   hint?: string;
   /** Every change while the pointer is down, for anything that should follow the drag live. */
@@ -30,6 +32,7 @@ export const DragSlider = (props: DragSliderProps) => {
     value,
     minValue = 0,
     maxValue = 100,
+    step = 1,
     unit = '%',
     hint,
     onDrag,
@@ -44,7 +47,7 @@ export const DragSlider = (props: DragSliderProps) => {
 
   const span = Math.max(1, maxValue - minValue);
   const clamp = (next: number) =>
-    Math.max(minValue, Math.min(maxValue, Math.round(next)));
+    Math.max(minValue, Math.min(maxValue, Math.round(next / step) * step));
   const valueAtPointer = (event: PointerEvent<HTMLDivElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
     return clamp(minValue + ((event.clientX - left) / width) * span);
@@ -60,12 +63,12 @@ export const DragSlider = (props: DragSliderProps) => {
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const nextValue = {
-      ArrowLeft: displayedValue - 1,
-      ArrowDown: displayedValue - 1,
-      ArrowRight: displayedValue + 1,
-      ArrowUp: displayedValue + 1,
-      PageDown: displayedValue - 10,
-      PageUp: displayedValue + 10,
+      ArrowLeft: displayedValue - step,
+      ArrowDown: displayedValue - step,
+      ArrowRight: displayedValue + step,
+      ArrowUp: displayedValue + step,
+      PageDown: displayedValue - 10 * step,
+      PageUp: displayedValue + 10 * step,
       Home: minValue,
       End: maxValue,
     }[event.key];
@@ -125,7 +128,10 @@ export const DragSlider = (props: DragSliderProps) => {
             maxValue={maxValue}
             empty
           />
-          <div className="Slider__cursorOffset" style={{ width: `${percent}%` }}>
+          <div
+            className="Slider__cursorOffset"
+            style={{ width: `${percent}%` }}
+          >
             <div className="Slider__cursor" />
           </div>
         </div>

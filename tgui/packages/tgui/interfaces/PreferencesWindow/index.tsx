@@ -69,7 +69,9 @@ const SettingsTab = () => {
   const { act, data } = useBackend<Data>();
   const { categories } = data.tab_static;
   const { current_category, values, replace_uploaded_songs } = data.tab_data;
-  const category = categories.find((entry) => entry.name === current_category);
+  const category =
+    categories.find((entry) => entry.name === current_category) ??
+    categories[0];
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
 
@@ -78,7 +80,7 @@ const SettingsTab = () => {
   return (
     <TabLayout
       categories={categories.map((entry) => entry.name)}
-      selected={query ? undefined : current_category}
+      selected={query ? undefined : category?.name}
       onSelect={(name) => {
         setSearch('');
         act('select_category', { category: name });
