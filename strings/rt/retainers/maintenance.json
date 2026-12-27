@@ -1,0 +1,23 @@
+{
+	"repair_accepted": [
+		"Aye. I'll see to the kit.",
+		"Good. I'll keep our equipment in order.",
+		"That'll save us a visit to the smith."
+	],
+	"repair_full": [
+		"I've enough repair supplies for now."
+	],
+	"repair_table": [
+		"Could use a worktable on the grounds. I've gear to mend.",
+		"I need a table to lay the tools out on."
+	],
+	"repair_busy": [
+		"Not just now. Give me a moment of peace."
+	],
+	"repair_bad": [
+		"There's nothing useful left in that kit."
+	],
+	"repair_hold": [
+		"Hold the damaged piece in your hand and ask me again."
+	]
+}

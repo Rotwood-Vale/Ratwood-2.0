@@ -209,6 +209,19 @@
 	var/list/retainer_issued_equipment = list()
 	var/list/retainer_donated_equipment = list()
 	var/list/retainer_saved_equipment
+	var/list/retainer_repair_supplies = list()
+	var/list/retainer_saved_repair_supplies
+	var/next_retainer_maintenance = 0
+	var/next_retainer_table_request = 0
+	var/retainer_repair_running = FALSE
+	var/retainer_repair_until = 0
+	var/obj/item/retainer_repair_item
+	var/obj/item/repair_kit/retainer_repair_kit
+	var/obj/structure/table/retainer_repair_table
+	var/turf/retainer_repair_seat
+	var/turf/retainer_repair_guest_seat
+	var/mob/living/carbon/human/species/human/northern/household_guard/retainer_repair_recipient
+	var/mob/living/carbon/human/species/human/northern/household_guard/retainer_repair_worker
 	var/list/retainer_saved_decorations
 	var/list/retainer_saved_arrows
 	var/retainer_saved_quiver_type
@@ -354,6 +367,7 @@
 	retainer_base_strength = STASTR
 	retainer_track_issued_kit()
 	retainer_restore_equipment()
+	retainer_restore_repair_supplies()
 	retainer_restore_decorations()
 	if(experimental_retainer_marksman(retainer_profile))
 		retainer_restore_arrows()
@@ -484,6 +498,8 @@
 	..(L)
 	if(target == L)
 		if(new_attacker)
+			retainer_repair_interrupt()
+			retainer_cancel_mending()
 			retainer_cancel_special()
 			if(retainer_contains(get_turf(src)))
 				retainer_chase_anchor = null
@@ -974,7 +990,8 @@
 	retainer_protect_household(H, L, retainer_property_id)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_answer(category, subject = null)
-	var/list/lines = SShousing.get_retainer_dialogue(retainer_dialogue_file, category)
+	var/dialogue_file = (category in list("repair_accepted", "repair_full", "repair_table", "repair_busy", "repair_bad", "repair_hold")) ? "strings/rt/retainers/maintenance.json" : retainer_dialogue_file
+	var/list/lines = SShousing.get_retainer_dialogue(dialogue_file, category)
 	if(!length(lines))
 		return FALSE
 	var/list/choices = lines.Copy()
@@ -995,7 +1012,7 @@
 	var/static/regex/polite_start = regex(@"^(?:(?:can|could|would|will) you(?: please)? |please )", "i")
 	var/static/regex/polite_end = regex(@"(?: please| for me| if you please)$", "i")
 	command = retainer_normalize(replacetext(replacetext(command, polite_start, ""), polite_end, ""))
-	if(retainer_profile == "archmage" && (retainer_poly_command(H, command) || retainer_travel_command(H, command)))
+	if(retainer_profile == "archmage" && (retainer_mending_command(H, command) || retainer_poly_command(H, command) || retainer_travel_command(H, command)))
 		return
 	if(command in list("help", "help me"))
 		if(retainer_owned_by(H))
@@ -1291,6 +1308,8 @@
 /mob/living/carbon/human/species/human/northern/household_guard/death(gibbed, nocutscene = FALSE)
 	. = ..()
 	if(stat == DEAD)
+		retainer_repair_interrupt()
+		retainer_drop_repair_supplies()
 		retainer_end_spar()
 		retainer_cancel_patrol_edit()
 		retainer_clear_escort()
@@ -1326,6 +1345,7 @@
 			retainer_issued_equipment["beltl"] = Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_snapshot_roundend()
+	retainer_repair_interrupt()
 	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
@@ -1800,6 +1820,8 @@
 				if(retainer_do_errand())
 					return
 		retainer_holster_weapons()
+		if(retainer_maintenance_tick())
+			return
 	if(retainer_duty_move())
 		retainer_banter()
 		return
@@ -1911,7 +1933,7 @@
 /mob/living/carbon/human/offer_item(mob/living/offered_to, obj/offered_item)
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = offered_to
 	var/obj/item/I = offered_item
-	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/roguecoin) || istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (experimental_retainer_marksman(G.retainer_profile) && ((istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest)) || istype(I, /obj/item/ammo_casing/caseless/rogue) || istype(I, /obj/item/quiver)))))
+	if(!istype(G) || G.client || !istype(I) || !(istype(I, /obj/item/roguecoin) || istype(I, /obj/item/repair_kit) || istype(I, /obj/item/clothing) || istype(I, /obj/item/rogueweapon) || (experimental_retainer_marksman(G.retainer_profile) && ((istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) || istype(I, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest)) || istype(I, /obj/item/ammo_casing/caseless/rogue) || istype(I, /obj/item/quiver)))))
 		return ..()
 	if(COOLDOWN_TIMELEFT(src, offer_cooldown))
 		return ..()
@@ -1922,6 +1944,8 @@
 	COOLDOWN_START(src, offer_cooldown, 1 SECONDS)
 	if(istype(I, /obj/item/roguecoin))
 		return G.retainer_offer_wages(src, I)
+	if(istype(I, /obj/item/repair_kit))
+		return G.retainer_offer_repair_kit(src, I)
 	return G.retainer_offer_equipment(src, I)
 
 /proc/experimental_retainer_equipment_slots()
@@ -3414,6 +3438,11 @@
 		S.Grant(src)
 		if(!QDELETED(S) && S.owner == src)
 			mage_spells[spell_id] = S
+	if(retainer_profile == "archmage")
+		var/datum/action/cooldown/spell/mending/household/M = new(src)
+		M.Grant(src)
+		if(!QDELETED(M) && M.owner == src)
+			mage_spells["mending"] = M
 
 /mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/Destroy()
 	retainer_cancel_aim()
@@ -4029,6 +4058,7 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_repair_interrupt()
 	retainer_poly_clear_request()
 	retainer_destroy_orders()
 	retainer_spell_busy = FALSE
@@ -5880,3 +5910,301 @@
 				best = distance
 	if(destination)
 		retainer_walk_to_duty(destination)
+
+// Maintenance is downtime work. Physical kits are carried as contract supplies,
+// separate from equipped items, and are never regenerated from the issued outfit.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_current_repair_supplies()
+	var/list/saved = list()
+	for(var/obj/item/repair_kit/K in retainer_repair_supplies.Copy())
+		if(QDELETED(K) || K.loc != src || K.obj_integrity <= 0 || !experimental_retainer_repair_kit_capacity(K.type))
+			retainer_repair_supplies -= K
+			continue
+		saved += list(list("type" = "[K.type]", "integrity" = K.obj_integrity))
+	return saved
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_restore_repair_supplies()
+	if(!experimental_retainer_valid_repair_supplies(retainer_saved_repair_supplies))
+		return
+	for(var/list/data as anything in retainer_saved_repair_supplies)
+		var/kit_type = text2path(data["type"])
+		var/obj/item/repair_kit/K = new kit_type(src)
+		K.obj_integrity = data["integrity"]
+		retainer_repair_supplies += K
+	retainer_saved_repair_supplies = null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_drop_repair_supplies()
+	for(var/obj/item/repair_kit/K in retainer_repair_supplies)
+		if(!QDELETED(K) && K.loc == src)
+			K.forceMove(get_turf(src))
+	retainer_repair_supplies.Cut()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_maintenance_safe()
+	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && mode == NPC_AI_IDLE && !target && !retainer_warned && !cmode && world.time >= retainer_alert_until && !IsDeadOrIncap() && !retainer_rest_until && !retainer_rest_equipment && !retainer_errand && !retainer_spar_partner && !retainer_practicing && !retainer_gear_busy && !retainer_spell_busy && !retainer_escort_target && !retainer_hold_turf && !is_swinging() && retainer_contains(get_turf(src))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_repair_kit(mob/living/carbon/human/H, obj/item/repair_kit/K)
+	if(!retainer_owned_by(H))
+		retainer_answer("not_owner")
+		return FALSE
+	if(!retainer_maintenance_safe() || !Adjacent(H) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || K.loc != H)
+		retainer_answer("repair_busy")
+		return FALSE
+	if(!experimental_retainer_repair_kit_capacity(K.type) || !K.can_repair || K.obj_integrity <= 0 || K.obj_integrity > experimental_retainer_repair_kit_capacity(K.type))
+		retainer_answer("repair_bad")
+		return FALSE
+	retainer_current_repair_supplies()
+	if(length(retainer_repair_supplies) >= 4)
+		retainer_answer("repair_full")
+		return FALSE
+	if(!H.transferItemToLoc(K, src))
+		return FALSE
+	retainer_repair_supplies += K
+	if(!SShousing.update_retainer_contract(src, list("repair_supplies" = retainer_current_repair_supplies())))
+		retainer_repair_supplies -= K
+		K.forceMove(get_turf(H))
+		H.put_in_hands(K)
+		return FALSE
+	SEND_SIGNAL(K, COMSIG_OBJ_HANDED_OVER, src, H)
+	visible_message(span_notice("[src] accepts [K] from [H]."))
+	retainer_answer("repair_accepted")
+	next_retainer_maintenance = 0
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repairable(obj/item/I, threshold = 0.75)
+	return !QDELETED(I) && !I.obj_destroyed && I.max_integrity > 0 && (I.anvilrepair || I.sewrepair) && (I.obj_integrity < I.max_integrity * threshold || (threshold >= 1 && I.body_parts_covered != I.body_parts_covered_dynamic))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_gear()
+	var/list/gear = list()
+	for(var/slot in experimental_retainer_equipment_slots())
+		var/obj/item/I = retainer_equipment_at(slot)
+		if(I && I.loc == src && retainer_repairable(I))
+			gear |= I
+		I = retainer_holstered_weapon(slot)
+		if(I && I.loc == src && retainer_repairable(I))
+			gear |= I
+	return gear
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_kit_for(obj/item/I)
+	for(var/obj/item/repair_kit/K in retainer_repair_supplies)
+		if(QDELETED(K) || K.loc != src || !K.can_repair || K.obj_integrity <= 0)
+			continue
+		if((I.sewrepair && !I.anvilrepair && K.repair_type == 0) || (I.anvilrepair && !I.sewrepair && K.repair_type == 1))
+			return K
+	return null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_clear()
+	if(!QDELETED(retainer_repair_recipient) && retainer_repair_recipient != src && retainer_repair_recipient.retainer_repair_worker == src)
+		retainer_repair_recipient.retainer_repair_worker = null
+		retainer_repair_recipient.clear_path()
+	retainer_repair_recipient = null
+	retainer_repair_item = null
+	retainer_repair_kit = null
+	retainer_repair_table = null
+	retainer_repair_seat = null
+	retainer_repair_guest_seat = null
+	retainer_repair_until = 0
+	if(mode == NPC_AI_IDLE)
+		clear_path()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_interrupt()
+	if(retainer_repair_worker && !QDELETED(retainer_repair_worker))
+		retainer_repair_worker.retainer_repair_clear()
+	retainer_repair_worker = null
+	if(retainer_repair_item)
+		retainer_repair_clear()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_table_valid()
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = retainer_repair_recipient
+	return retainer_maintenance_safe() && !QDELETED(G) && G.retainer_maintenance_safe() && (G == src || (retainer_combat_ally(G) && G.retainer_repair_worker == src)) && world.time < retainer_repair_until && !QDELETED(retainer_repair_table) && retainer_contains(get_turf(retainer_repair_table)) && !QDELETED(retainer_repair_kit) && retainer_repair_kit.loc == src && retainer_repair_kit.obj_integrity > 0 && retainer_repairable(retainer_repair_item, 1) && retainer_repair_item.obj_integrity < retainer_repair_item.max_integrity && retainer_repair_item.loc == G
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_at_table()
+	return retainer_repair_table_valid() && get_turf(src) == retainer_repair_seat && get_dist(src, retainer_repair_table) <= 1 && get_dist(retainer_repair_recipient, retainer_repair_table) <= 1 && (retainer_repair_recipient == src || Adjacent(retainer_repair_recipient))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_find_repair_table(mob/living/carbon/human/species/human/northern/household_guard/G)
+	var/best = INFINITY
+	for(var/turf/T as anything in SShousing.get_property_turfs(retainer_property_id))
+		if(!retainer_contains(T) || get_dist(src, T) > best)
+			continue
+		for(var/obj/structure/table/B in T)
+			for(var/turf/seat in range(1, T))
+				if(seat == T || !retainer_contains(seat) || !SShousing.retainer_floor(seat) || (seat != get_turf(src) && !SShousing.retainer_spawnable(seat, retainer_property_id)))
+					continue
+				var/turf/guest_seat
+				if(G != src)
+					for(var/turf/other in range(1, T))
+						if(other == T || other == seat || get_dist(other, seat) > 1 || !retainer_contains(other) || !SShousing.retainer_floor(other) || (other != get_turf(G) && !SShousing.retainer_spawnable(other, retainer_property_id)))
+							continue
+						if(!guest_seat || get_dist(G, other) < get_dist(G, guest_seat))
+							guest_seat = other
+					if(!guest_seat)
+						continue
+				var/score = get_dist(src, seat) + (guest_seat ? get_dist(G, guest_seat) : 0)
+				if(score >= best)
+					continue
+				best = score
+				retainer_repair_table = B
+				retainer_repair_seat = seat
+				retainer_repair_guest_seat = guest_seat
+	return !!retainer_repair_table
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_repair_step()
+	var/obj/item/repair_kit/K = retainer_repair_kit
+	var/obj/item/I = retainer_repair_item
+	if(QDELETED(K) || !retainer_repair_at_table())
+		retainer_repair_running = FALSE
+		return
+	var/datum/callback/check = CALLBACK(src, PROC_REF(retainer_repair_at_table))
+	var/completed = K.repair_item_step(I, src, check)
+	qdel(check)
+	if(QDELETED(src))
+		return
+	retainer_repair_running = FALSE
+	if(completed && !QDELETED(K) && K.obj_integrity <= 0)
+		retainer_repair_supplies -= K
+		K.self_del()
+	// The round-end snapshot records spent charges, just like fired arrows.
+	if(retainer_repair_item == I && (!completed || !retainer_repair_table_valid()))
+		retainer_repair_clear()
+		next_retainer_maintenance = world.time + 5 SECONDS
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_maintenance_tick()
+	if(!retainer_maintenance_safe())
+		retainer_repair_interrupt()
+		return FALSE
+	if(retainer_repair_worker)
+		var/mob/living/carbon/human/species/human/northern/household_guard/W = retainer_repair_worker
+		if(QDELETED(W) || !W.retainer_repair_table_valid())
+			retainer_repair_interrupt()
+			return FALSE
+		if(get_turf(src) != W.retainer_repair_guest_seat)
+			if(!retainer_walk_to_duty(W.retainer_repair_guest_seat))
+				retainer_repair_interrupt()
+				return FALSE
+		else
+			clear_path()
+		return TRUE
+	if(retainer_repair_running)
+		clear_path()
+		return TRUE
+	if(retainer_repair_item)
+		if(!retainer_repair_table_valid())
+			retainer_repair_clear()
+			return FALSE
+		if(get_turf(src) != retainer_repair_seat)
+			if(!retainer_walk_to_duty(retainer_repair_seat))
+				retainer_repair_clear()
+				return FALSE
+			return TRUE
+		clear_path()
+		if(retainer_repair_at_table())
+			retainer_repair_running = TRUE
+			INVOKE_ASYNC(src, PROC_REF(retainer_repair_step))
+		return TRUE
+	if(retainer_mending_in_progress())
+		clear_path()
+		return TRUE
+	if(world.time < next_retainer_maintenance)
+		return FALSE
+	next_retainer_maintenance = world.time + rand(10, 15) SECONDS
+	if(!length(retainer_repair_supplies) && retainer_profile != "archmage")
+		return FALSE
+	var/list/recipients = list(src)
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, src))
+		if(retainer_combat_ally(G) && G.retainer_maintenance_safe() && !G.retainer_repair_worker && !G.retainer_repair_item && !G.retainer_repair_running && !G.retainer_mending_in_progress())
+			recipients += G
+	var/obj/item/best_item
+	var/obj/item/repair_kit/best_kit
+	var/mob/living/carbon/human/species/human/northern/household_guard/best_guard
+	var/worst = 1
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in recipients)
+		for(var/obj/item/I as anything in G.retainer_repair_gear())
+			var/ratio = I.obj_integrity / I.max_integrity
+			if(ratio >= worst)
+				continue
+			var/obj/item/repair_kit/K = retainer_kit_for(I)
+			if(!K && retainer_profile != "archmage")
+				continue
+			worst = ratio
+			best_item = I
+			best_kit = K
+			best_guard = G
+	if(!best_item)
+		return FALSE
+	if(retainer_profile == "archmage" && retainer_try_mending(best_item))
+		return TRUE
+	if(!best_kit)
+		return FALSE
+	if(!retainer_find_repair_table(best_guard))
+		if(world.time >= next_retainer_table_request)
+			next_retainer_table_request = world.time + 3 MINUTES
+			retainer_answer("repair_table")
+		return FALSE
+	retainer_repair_item = best_item
+	retainer_repair_kit = best_kit
+	retainer_repair_recipient = best_guard
+	retainer_repair_until = world.time + 45 SECONDS
+	if(best_guard != src)
+		best_guard.retainer_repair_worker = src
+		best_guard.clear_path()
+	clear_path()
+	return TRUE
+
+// Only archmages receive the native Mending action; normal battlemages keep
+// their existing combat spellbook.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_mending_in_progress()
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_cancel_mending()
+	return
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_try_mending(obj/item/I)
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/retainer_mending_in_progress()
+	return mage_casting && mage_casting == mage_spells["mending"]
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/retainer_cancel_mending()
+	if(retainer_mending_in_progress())
+		retainer_cancel_aim()
+
+/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/retainer_try_mending(obj/item/I)
+	if(retainer_profile != "archmage" || mage_casting || retainer_repair_item || retainer_repair_worker || retainer_repair_running || world.time < next_mage_cast || !retainer_maintenance_safe() || !retainer_spell_available("mending"))
+		return FALSE
+	return mage_try_cast("mending", I)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_mending_command(mob/living/carbon/human/H, command)
+	if(!(command in list("repair this", "mend this", "fix this", "repair my item", "mend my item")))
+		return FALSE
+	if(!retainer_owned_by(H))
+		retainer_answer("not_owner")
+		return TRUE
+	var/obj/item/I = H.get_active_held_item()
+	if(!retainer_repairable(I, 1))
+		retainer_answer("repair_hold")
+		return TRUE
+	if(!retainer_travel_safe(H) || !retainer_try_mending(I))
+		retainer_answer("repair_busy")
+	return TRUE
+
+/datum/action/cooldown/spell/mending/household/is_valid_target(atom/cast_on)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
+	var/obj/item/I = cast_on
+	if(!istype(G) || !istype(I) || !G.retainer_maintenance_safe() || !G.retainer_repairable(I, 1))
+		return FALSE
+	var/mob/living/carbon/human/H = I.loc
+	if(!istype(H) || H.z != G.z || !G.retainer_contains(get_turf(H)) || get_dist(G, H) > cast_range)
+		return FALSE
+	if(H != G)
+		if(!G.retainer_target_visible(H))
+			return FALSE
+		if(G.retainer_is_holder(H))
+			if(!G.retainer_travel_safe(H) || H.get_active_held_item() != I)
+				return FALSE
+		else
+			var/mob/living/carbon/human/species/human/northern/household_guard/R = H
+			if(!G.retainer_combat_ally(R) || !R.retainer_maintenance_safe())
+				return FALSE
+	return ..()
+
+/datum/action/cooldown/spell/mending/household/can_finish_item_mending(obj/item/I)
+	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
+	return istype(G) && G.mage_casting == src && G.mage_cast_target == I && !G.mage_cast_cancelled && is_valid_target(I)

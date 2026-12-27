@@ -278,6 +278,8 @@
 				var/list/staff_data = equipment[slot]
 				if(!ispath(text2path(staff_data["type"]), /obj/item/rogueweapon/woodstaff/implement))
 					return FALSE
+	if(!experimental_retainer_valid_repair_supplies(contract["repair_supplies"]))
+		return FALSE
 	if(!experimental_retainer_valid_decorations(contract["decorations"]))
 		return FALSE
 	if(experimental_retainer_marksman(contract["profile"]))
@@ -519,6 +521,8 @@
 	G.retainer_kit = kit.Copy()
 	var/list/equipment = contract["equipment"]
 	G.retainer_saved_equipment = islist(equipment) ? equipment.Copy() : null
+	var/list/supplies = contract["repair_supplies"]
+	G.retainer_saved_repair_supplies = islist(supplies) ? supplies.Copy() : null
 	var/list/decorations = contract["decorations"]
 	G.retainer_saved_decorations = islist(decorations) ? decorations.Copy() : null
 	if(experimental_retainer_marksman(contract["profile"]))
@@ -597,7 +601,7 @@
 		return FALSE
 	var/list/updated = old.Copy()
 	for(var/key in changes)
-		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "decorations", "appearance", "arrows", "quiver_type", "patrol", "patrolling", "pending_death")))
+		if(!(key in list("post", "bed", "provisions", "watch", "guests", "kit", "equipment", "decorations", "appearance", "arrows", "quiver_type", "patrol", "patrolling", "pending_death", "repair_supplies")))
 			return FALSE
 		updated[key] = changes[key]
 	if(!valid_retainer_contract(property, contract_id, updated))
@@ -616,6 +620,7 @@
 		return
 	G.retainer_contract_id = null
 	G.retainer_drop_donated_equipment()
+	G.retainer_drop_repair_supplies()
 	qdel(G)
 
 /datum/controller/subsystem/housing/proc/end_retainer_contract(property_id, contract_id, reason, remove_mob = TRUE)
@@ -664,6 +669,7 @@
 		contract["pending_death"] = FALSE
 		contract["kit"] = G.retainer_current_kit()
 		contract["equipment"] = G.retainer_current_donated_equipment()
+		contract["repair_supplies"] = G.retainer_current_repair_supplies()
 		contract["decorations"] = G.retainer_current_decorations()
 		contract["appearance"] = G.retainer_current_appearance()
 		contract["morale"] = G.retainer_morale
@@ -821,3 +827,27 @@
 			log_world("EXPERIMENTAL HOUSING: Could not close wage period for '[contract_id]'.")
 			continue
 		G.retainer_refresh_service(updated)
+
+/proc/experimental_retainer_repair_kit_capacity(kit_type)
+	switch(kit_type)
+		if(/obj/item/repair_kit)
+			return 700
+		if(/obj/item/repair_kit/metal)
+			return 600
+		if(/obj/item/repair_kit/bad, /obj/item/repair_kit/metal/bad)
+			return 300
+	return 0
+
+/proc/experimental_retainer_valid_repair_supplies(list/supplies)
+	if(isnull(supplies))
+		return TRUE
+	if(!islist(supplies) || length(supplies) > 4)
+		return FALSE
+	for(var/entry in supplies)
+		var/list/data = entry
+		if(!islist(data) || !istext(data["type"]) || !isnum(data["integrity"]))
+			return FALSE
+		var/capacity = experimental_retainer_repair_kit_capacity(text2path(data["type"]))
+		if(data["integrity"] <= 0 || data["integrity"] > capacity)
+			return FALSE
+	return TRUE

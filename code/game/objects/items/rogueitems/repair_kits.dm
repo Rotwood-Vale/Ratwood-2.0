@@ -50,51 +50,57 @@
 			playsound(loc,'sound/items/bsmithfail.ogg', 100, TRUE, -2)
 		self_del()
 		return
-	if(can_repair)
-		if(I.sewrepair && repair_type == 1)
-			return
-		if(I.anvilrepair && repair_type == 0)
-			return
-		if(I.max_integrity)
-			if(I.obj_integrity == I.max_integrity)
-				to_chat(user, span_warning("This is not broken."))
-				return
-			if(!I.ontable() && table_need == TRUE)
-				to_chat(user, span_warning("I should put this on a table first."))
-				return
-			if(I.sewrepair)
-				playsound(loc, 'sound/foley/sewflesh.ogg', 100, TRUE, -2)
-			if(I.anvilrepair)
-				playsound(loc,'sound/items/bsmith3.ogg', 100, TRUE, -2)
-			var/const/XP_ON_SUCCESS = 0.7
-			var/const/AUTO_SEW_DELAY = CLICK_CD_MELEE
-			if(!do_after(user, 2 SECONDS, target = I))
-				return
-			else
-				if(I.sewrepair)
-					playsound(loc, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
-				if(I.anvilrepair)
-					playsound(loc,'sound/items/bsmith3.ogg', 100, TRUE, -2)
-
-				user.visible_message(span_info("[user] repairs [I]!"))
-				if(I.body_parts_covered != I.body_parts_covered_dynamic)
-					user.visible_message(span_info("[user] repairs [I]'s coverage!"))
-					I.repair_coverage()
-				if(XP_ON_SUCCESS > 0)
-					if(I.anvilrepair)
-						user.mind.add_sleep_experience(I.anvilrepair, user.STAINT * XP_ON_SUCCESS)
-					else
-						user.mind.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT * XP_ON_SUCCESS)
-				I.obj_integrity = min(I.obj_integrity + (max_integrity/10), I.max_integrity) //10%
-				src.obj_integrity = min(src.obj_integrity - 10, src.max_integrity) //can restore 700% for good cloth kits, and 300% for bad cloth, 400% for bad metal,	1000% for good metal kit.
-				if(I.obj_broken && I.obj_integrity >= I.max_integrity)
-					var/obj/item/T = I
-					T.obj_fix()
-					return
-				if(do_after(user, AUTO_SEW_DELAY, target = I))
-					attack_obj(I, user)
+	if(!can_repair)
+		return ..()
+	if(I.sewrepair && repair_type == 1 || I.anvilrepair && repair_type == 0 || !I.max_integrity)
 		return
-	return ..()
+	if(I.obj_integrity == I.max_integrity)
+		to_chat(user, span_warning("This is not broken."))
+		return
+	if(!I.ontable() && table_need)
+		to_chat(user, span_warning("I should put this on a table first."))
+		return
+	var/was_broken = I.obj_broken
+	if(repair_item_step(I, user) && !(was_broken && I.obj_integrity >= I.max_integrity) && do_after(user, CLICK_CD_MELEE, target = I))
+		attack_obj(I, user)
+
+// One ordinary repair tick. A household worker can work on worn gear beside
+// a table; its callback also checks that the gear and supplies have not moved.
+/obj/item/repair_kit/proc/repair_item_step(obj/item/I, mob/living/user, datum/callback/household_check = null)
+	if(QDELETED(I) || QDELETED(user) || !can_repair || obj_integrity <= 0 || !I.max_integrity || I.obj_integrity >= I.max_integrity)
+		return FALSE
+	if(I.sewrepair && repair_type == 1 || I.anvilrepair && repair_type == 0)
+		return FALSE
+	if(household_check ? !household_check.Invoke() : (table_need && !I.ontable()))
+		return FALSE
+	if(I.sewrepair)
+		playsound(loc, 'sound/foley/sewflesh.ogg', 100, TRUE, -2)
+	if(I.anvilrepair)
+		playsound(loc, 'sound/items/bsmith3.ogg', 100, TRUE, -2)
+	if(!do_after(user, 2 SECONDS, target = I))
+		return FALSE
+	if(QDELETED(src) || QDELETED(I) || QDELETED(user) || obj_integrity <= 0 || I.obj_integrity >= I.max_integrity)
+		return FALSE
+	if(household_check ? !household_check.Invoke() : (table_need && !I.ontable()))
+		return FALSE
+	if(I.sewrepair)
+		playsound(loc, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
+	if(I.anvilrepair)
+		playsound(loc, 'sound/items/bsmith3.ogg', 100, TRUE, -2)
+	user.visible_message(span_info("[user] repairs [I]!"))
+	if(I.body_parts_covered != I.body_parts_covered_dynamic)
+		user.visible_message(span_info("[user] repairs [I]'s coverage!"))
+		I.repair_coverage()
+	if(user.mind)
+		if(I.anvilrepair)
+			user.mind.add_sleep_experience(I.anvilrepair, user.STAINT * 0.7)
+		else
+			user.mind.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT * 0.7)
+	I.obj_integrity = min(I.obj_integrity + (max_integrity / 10), I.max_integrity)
+	obj_integrity = max(0, obj_integrity - 10)
+	if(I.obj_broken && I.obj_integrity >= I.max_integrity)
+		I.obj_fix()
+	return TRUE
 
 /obj/item/repair_kit/bad
 	name = "fabric patch"
