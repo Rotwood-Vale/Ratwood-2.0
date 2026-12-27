@@ -1407,16 +1407,16 @@
 /// Drops everything worn or held, except for the wearer's own hide, which is destroyed for good when dropped.
 /mob/living/carbon/human/proc/strip_worn_gear()
 	for(var/obj/item/worn_item as anything in get_equipped_items(TRUE))
-		if(worn_item.is_skin_armor())
+		if(worn_item.item_flags & SKIN_ARMOR)
 			continue
 		dropItemToGround(worn_item, TRUE)
 	drop_all_held_items()
 
 /// Clears the armor and shirt this outfit would grant if the wearer's own hide already fills those slots.
 /datum/outfit/job/roguetown/proc/skip_skin_armor_slots(mob/living/carbon/human/wearer)
-	if(wearer.wear_armor?.is_skin_armor())
+	if(wearer.wear_armor?.item_flags & SKIN_ARMOR)
 		armor = null
-	if(wearer.wear_shirt?.is_skin_armor())
+	if(wearer.wear_shirt?.item_flags & SKIN_ARMOR)
 		shirt = null
 
 /datum/outfit/job/roguetown/darksteelrite/pre_equip(mob/living/carbon/human/wearer)

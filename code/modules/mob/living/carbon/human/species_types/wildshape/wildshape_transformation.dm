@@ -21,7 +21,7 @@
 
 /mob/living/carbon/human/proc/wildshape_transformation(shapepath)
 	if(!mind)
-		log_runtime("NO MIND ON [src.name] WHEN TRANSFORMING")
+		log_runtime("NO MIND ON [name] WHEN TRANSFORMING")
 	Paralyze(1, ignore_canstun = TRUE)
 
 	//before we shed our items, save our neck and ring, if we have any, so we can quickly rewear them
@@ -38,7 +38,7 @@
 
 	var/mob/living/carbon/human/species/wildshape/beast_form = new shapepath(loc) //We crate a new mob for the wildshaping player to inhabit
 
-	beast_form.set_patron(src.patron)
+	beast_form.set_patron(patron)
 	beast_form.set_gender(gender)
 	beast_form.regenerate_icons()
 	beast_form.stored_mob = src
@@ -48,10 +48,10 @@
 		beast_form.spawn_gibs(FALSE)
 
 	playsound(beast_form.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
-	src.forceMove(beast_form)
+	forceMove(beast_form)
 
 	if (stored_neck)
-		src.transferItemToLoc(stored_neck, beast_form, force = TRUE)
+		transferItemToLoc(stored_neck, beast_form, force = TRUE)
 
 	// re-equip our stored neck and ring items, if we have them
 	if (stored_ring)
@@ -78,9 +78,9 @@
 	beast_form.set_nutrition(nutrition)
 	beast_form.set_hydration(hydration)
 
-	src.adjustBruteLoss(-src.getBruteLoss())
-	src.adjustFireLoss(-src.getFireLoss())
-	src.adjustOxyLoss(-src.getOxyLoss())
+	adjustBruteLoss(-getBruteLoss())
+	adjustFireLoss(-getFireLoss())
+	adjustOxyLoss(-getOxyLoss())
 
 	beast_form.set_blood_volume(blood_volume)
 	beast_form.bleed_rate = bleed_rate
@@ -113,7 +113,7 @@
 	if(!stored_mob)
 		return
 	if(!mind)
-		log_runtime("NO MIND ON [src.name] WHEN UNTRANSFORMING")
+		log_runtime("NO MIND ON [name] WHEN UNTRANSFORMING")
 	Paralyze(1, ignore_canstun = TRUE)
 
 	// as before, save our worn stuff and prepare to move it back to the mob
@@ -148,9 +148,9 @@
 	human_form.set_nutrition(nutrition)
 	human_form.set_hydration(hydration)
 
-	src.adjustBruteLoss(-src.getBruteLoss())
-	src.adjustFireLoss(-src.getFireLoss())
-	src.adjustOxyLoss(-src.getOxyLoss())
+	adjustBruteLoss(-getBruteLoss())
+	adjustFireLoss(-getFireLoss())
+	adjustOxyLoss(-getOxyLoss())
 
 	if(!HAS_TRAIT(human_form, TRAIT_BLOODLOSS_IMMUNE))
 		human_form.set_blood_volume(blood_volume)
