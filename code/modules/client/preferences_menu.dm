@@ -51,9 +51,6 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		footer = "<div><a href='?_src_=prefs;preference=category;name=[url_encode(key)]'>\[[label]\]</a></div>"
 	return "<div class='box'>[header]<div>[body]</div>[footer]</div>"
 
-/datum/preferences/proc/pref_color_row(label, hex, preference)
-	return pref_line(list(pref_item(label, "<span style='border: 1px solid #161616; background-color: #[hex];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> [pref_link("Change", preference)]")))
-
 // da categories get built here
 /datum/preferences/proc/get_character_page(mob/user)
 	validate_background()
@@ -133,7 +130,7 @@ GLOBAL_LIST_INIT(pref_columns, list(
 
 /datum/preferences/proc/get_top_html(mob/user)
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Voice, Relationships & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Body, Voice, Relationships & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
@@ -283,29 +280,8 @@ GLOBAL_LIST_INIT(pref_columns, list(
 
 /datum/preferences/proc/page_features(mob/user)
 	var/html = ""
-	var/list/appearance_items = list()
-	if(pref_species.use_skintones)
-		appearance_items += pref_item(pref_species.skin_tone_wording, pref_link("Change", "s_tone"))
-		if(pref_species.mutant_skin_option)
-			appearance_items += pref_item("Mutant Skintone", pref_link(yes_no(mutant_skin), "mutant_skin"))
-	appearance_items += pref_item("Sprite Scale", pref_link("[features["body_size"] * 100]%", "body_size"))
-	html += pref_line(appearance_items)
-	if((MUTCOLORS in pref_species.species_traits) || (MUTCOLORS_PARTSONLY in pref_species.species_traits))
-		html += pref_color_row("Mutant Color #1", features["mcolor"], "mutant_color")
-		html += pref_color_row("Mutant Color #2", features["mcolor2"], "mutant_color2")
-		html += pref_color_row("Mutant Color #3", features["mcolor3"], "mutant_color3")
-	if(LAZYLEN(pref_species.allowed_taur_types))
-		var/obj/item/bodypart/taur/T = taur_type
-		var/taur_name = "None"
-		if(ispath(T))
-			taur_name = T::name
-		html += pref_line(list(pref_item("Taur Body Type", pref_link(taur_name, "taur_type"))))
-		html += pref_color_row("Taur Color", taur_color, "taur_color")
-		html += pref_color_row("Taur Markings", taur_markings, "taur_markings")
-		html += pref_color_row("Taur Tertiary", taur_tertiary, "taur_tertiary")
 	html += pref_line(list(pref_item("Features", pref_link("Change", "customizers", "menu")), pref_item("Markings", pref_link("Change", "markings", "menu"))))
 	html += pref_line(list(pref_item("Descriptors", pref_link("Change", "descriptors", "menu")), pref_item("Branding", pref_link("Change", "branding", "menu"))))
-	html += pref_line(list(pref_item("Update feature colors with change", pref_link(yes_no(update_mutant_colors), "update_mutant_colors"))))
 	return html
 
 /datum/preferences/proc/flavor_text_label()

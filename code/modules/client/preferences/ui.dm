@@ -1,4 +1,4 @@
-/// Every concrete /datum/preference_group by type, in definition order, each holding its entries in definition order
+/// Every concrete /datum/preference_group by type, in definition order, each holding its entries
 GLOBAL_LIST_INIT(preference_groups, init_preference_groups())
 /// Category names, mapped to their groups, both in definition order
 GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
@@ -18,6 +18,12 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 			stack_trace("[entry_type] names [entry.group], which is not a concrete preference group")
 			continue
 		group.entries += entry
+	for(var/group_type in groups)
+		var/datum/preference_group/group = groups[group_type]
+		var/list/ordered = list()
+		for(var/entry_type in group.entry_order)
+			ordered += GLOB.preference_entries[entry_type]
+		group.entries = ordered | group.entries
 	return groups
 
 /// Builds GLOB.preference_categories. Categories follow PREFERENCE_CATEGORY_ORDER, then any others in definition order
@@ -44,7 +50,9 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	var/desc
 	/// Font Awesome icon name for the heading or tab
 	var/icon
-	/// The /datum/preference entries in this group, in definition order
+	/// Every /datum/preference type in this group, in the order they are shown. Without it they follow the type tree, which puts for example all colors before all texts
+	var/list/entry_order
+	/// The /datum/preference entries in this group, in the order they are shown
 	var/list/entries = list()
 
 /// Returns this group and the constant data of the entries this player may see, or null if there are none

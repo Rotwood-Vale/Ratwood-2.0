@@ -10,9 +10,9 @@
 /// On the first load of a pre-taur save, seed the new catalogue from the worn body's settings.
 /datum/customizer/organ/penis/taur/make_default_customizer_entry(datum/preferences/prefs, changed_entry = TRUE)
 	var/datum/customizer_entry/organ/penis/previous = locate() in prefs.customizer_entries
-	if(!previous || !uses_taur_genital_sprites(prefs.taur_type))
+	if(!previous || !uses_taur_genital_sprites(prefs.read_preference(/datum/preference/choiced/by_species/taur)))
 		return ..()
-	var/accessory_type = resolve_taur_genital_accessory(previous.accessory_type, prefs.taur_type)
+	var/accessory_type = resolve_taur_genital_accessory(previous.accessory_type, prefs.read_preference(/datum/preference/choiced/by_species/taur))
 	var/selected = default_choice
 	for(var/choice_type in customizer_choices)
 		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(choice_type)
@@ -73,7 +73,7 @@
 /datum/customizer/organ/testicles/taur/make_default_customizer_entry(datum/preferences/prefs, changed_entry = TRUE)
 	var/datum/customizer_entry/organ/testicles/created = ..()
 	var/datum/customizer_entry/organ/testicles/previous = locate() in prefs.customizer_entries
-	if(previous && uses_taur_genital_sprites(prefs.taur_type))
+	if(previous && uses_taur_genital_sprites(prefs.read_preference(/datum/preference/choiced/by_species/taur)))
 		created.ball_size = previous.ball_size
 		created.virility = previous.virility
 		created.disabled = previous.disabled

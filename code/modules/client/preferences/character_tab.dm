@@ -47,9 +47,7 @@
 			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, change_character_slot), prefs.parent?.mob)
 			return FALSE
 		if("show_character")
-			if(!prefs.window_preview_shown)
-				prefs.window_preview_shown = TRUE
-				prefs.queue_window_preview()
+			prefs.start_window_preview()
 			return FALSE
 		if("random_name")
 			var/body_type = prefs.read_preference(/datum/preference/choiced/body_type)

@@ -183,8 +183,8 @@
 /// Asks the player for a colour and stores it
 /datum/preference/color/proc/pick_color(datum/preferences/prefs)
 	var/new_color = input(prefs.parent, "Choose a color.", name, get_picker_color(prefs)) as color|null
-	if(new_color && !prefs.write_preference(type, new_color))
-		to_chat(prefs.parent, span_warning(refusal))
+	if(new_color)
+		prefs.set_preference_from_ui(savefile_key, new_color)
 
 /// Returns the current value as "#rrggbb", which the colour picker opens on
 /datum/preference/color/proc/get_picker_color(datum/preferences/prefs)

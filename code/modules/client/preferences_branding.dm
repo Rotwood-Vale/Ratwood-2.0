@@ -35,7 +35,7 @@ GLOBAL_LIST_INIT(pref_brand_slots, list(
 /// The slots this character's current setup can hold. Missing ones keep their saved text, they just aren't shown.
 /datum/preferences/proc/get_available_pref_brand_slots()
 	var/list/slots = GLOB.pref_brand_slots.Copy()
-	if(taur_type)
+	if(read_preference(/datum/preference/choiced/by_species/taur))
 		slots -= list("Left Leg", "Right Leg")
 	else
 		slots -= "Tauric Half"

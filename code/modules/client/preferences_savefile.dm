@@ -658,8 +658,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	eye_color = S["eye_color"]
 	family_links = S["family_links"]
 	family_ad = S["family_ad"]
-	skin_tone = S["skin_tone"]
-	mutant_skin = S["mutant_skin"]
 	hairstyle = S["hairstyle_name"]
 	facial_hairstyle = S["facial_style_name"]
 	accessory = S["accessory"]
@@ -668,16 +666,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	jumpsuit_style = S["jumpsuit_style"]
 	uplink_spawn_loc = S["uplink_loc"]
 	randomise = S["randomise"]
-	features["mcolor"] = S["feature_mcolor"]
-	features["mcolor2"] = S["feature_mcolor2"]
-	features["mcolor3"] = S["feature_mcolor3"]
 	features["ethcolor"] = S["feature_ethcolor"]
-	taur_type = S["taur_type"]
 	features["standard_penis"] = S["standard_penis"]
 	features["standard_testicles"] = S["standard_testicles"]
-	taur_color = S["taur_color"]
-	taur_markings = S["taur_markings"]
-	taur_tertiary = S["taur_tertiary"]
 
 
 /datum/preferences/proc/load_character(slot)
@@ -737,13 +728,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	_load_combat_music(S)
 
 	// These are stored under the "feature_*" keys (see save_character + _load_appearence).
-	if(!S["feature_mcolor"] || S["feature_mcolor"] == "#000")
-		S["feature_mcolor"] = "#FFF"
-	if(!S["feature_mcolor2"] || S["feature_mcolor2"] == "#000")
-		S["feature_mcolor2"] = "#FFF"
-	if(!S["feature_mcolor3"] || S["feature_mcolor3"] == "#000")
-		S["feature_mcolor3"] = "#FFF"
-
 	if(!S["feature_ethcolor"] || S["feature_ethcolor"] == "#000")
 		S["feature_ethcolor"] = "9c3030"
 
@@ -786,9 +770,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	dnr_pref = S["dnr"]
 
-	update_mutant_colors = S["update_mutant_colors"]
-	update_mutant_colors = sanitize_integer(update_mutant_colors, FALSE, TRUE, initial(update_mutant_colors))
-
 	load_gallery_images(S, src, "")
 	headshot_frame_chat = S["headshot_frame_chat"]
 	headshot_frame_chat = sanitize_integer(headshot_frame_chat, FALSE, TRUE, FALSE)
@@ -803,9 +784,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	nsfwflavortext = S["nsfwflavortext"]
 	erpprefs = S["erpprefs"]
 
-	features["body_size"] = S["body_size"]
-	if (!features["body_size"])
-		features["body_size"] = BODY_SIZE_NORMAL
 	//try to fix any outdated data if necessary
 	if(needs_update >= 0)
 		update_character(needs_update, S)		//needs_update == savefile_version if we need an update (positive integer)
@@ -820,13 +798,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(!custom_names[custom_name_id])
 			custom_names[custom_name_id] = get_default_name(custom_name_id)
 
-	if(!features["mcolor"] || features["mcolor"] == "#000")
-		features["mcolor"] = pick("FFFFFF","7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F")
-	if(!features["mcolor2"] || features["mcolor2"] == "#000")
-		features["mcolor2"] = pick("FFFFFF","7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F")
-	if(!features["mcolor3"] || features["mcolor3"] == "#000")
-		features["mcolor3"] = pick("FFFFFF","7F7F7F", "7FFF7F", "7F7FFF", "FF7F7F", "7FFFFF", "FF7FFF", "FFFF7F")
-
 	if(!features["ethcolor"] || features["ethcolor"] == "#000")
 		features["ethcolor"] = GLOB.color_list_ethereal[pick(GLOB.color_list_ethereal)]
 
@@ -839,21 +810,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			family_links -= list(link)
 	if(!islist(family_ad))
 		family_ad = null
-	skin_tone		= skin_tone
 	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
 	jumpsuit_style	= sanitize_inlist(jumpsuit_style, GLOB.jumpsuitlist, initial(jumpsuit_style))
 	uplink_spawn_loc = sanitize_inlist(uplink_spawn_loc, GLOB.uplink_spawn_loc_list, initial(uplink_spawn_loc))
-	features["mcolor"]	= sanitize_hexcolor(features["mcolor"], 6, 0)
-	features["mcolor2"]	= sanitize_hexcolor(features["mcolor2"], 6, 0)
-	features["mcolor3"]	= sanitize_hexcolor(features["mcolor3"], 6, 0)
 	features["ethcolor"]	= copytext(features["ethcolor"],1,7)
 	features["feature_lizard_legs"]	= sanitize_inlist(features["legs"], GLOB.legs_list, "Normal Legs")
-	var/list/valid_taur_types = pref_species.get_taur_list()
-	if(!(taur_type in valid_taur_types))
-		taur_type = null
-	taur_color = sanitize_hexcolor(taur_color, 6, 0)
-	taur_markings = sanitize_hexcolor(taur_markings, 6, 0)
-	taur_tertiary = sanitize_hexcolor(taur_tertiary, 6, 0)
 	features["standard_penis"] = sanitize_integer(features["standard_penis"], FALSE, TRUE, FALSE)
 	features["standard_testicles"] = sanitize_integer(features["standard_testicles"], FALSE, TRUE, FALSE)
 
@@ -866,13 +827,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	custom_descriptors = S["custom_descriptors"]
 	custom_descriptors = SANITIZE_LIST(custom_descriptors)
 	validate_descriptors()
-
-	var/list/valid_skin_tones = pref_species.get_skin_list()
-	var/list/valid_skin_colors = list()
-	for(var/skin_tone in pref_species.get_skin_list())
-		valid_skin_colors += valid_skin_tones[skin_tone]
-	skin_tone = sanitize_inlist(skin_tone, valid_skin_colors, valid_skin_colors[1])
-	mutant_skin = pref_species.mutant_skin_option && sanitize_integer(mutant_skin, FALSE, TRUE, FALSE)
 
 	joblessrole	= sanitize_integer(joblessrole, 1, 3, initial(joblessrole))
 	//Validate job prefs
@@ -946,8 +900,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hair_color"] = hair_color
 	S["facial_hair_color"] = facial_hair_color
 	S["eye_color"] = eye_color
-	S["skin_tone"] = skin_tone
-	S["mutant_skin"] = mutant_skin
 	S["hairstyle_name"] = hairstyle
 	S["facial_style_name"] = facial_hairstyle
 	S["accessory"] = accessory
@@ -969,16 +921,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["vice5"] = preferences_typepath_or_null(vice5)
 	S["vice6"] = preferences_typepath_or_null(vice6)
 	S["vice_configs"] = get_vice_configs()
-	S["feature_mcolor"] = features["mcolor"]
-	S["feature_mcolor2"] = features["mcolor2"]
-	S["feature_mcolor3"] = features["mcolor3"]
 	S["feature_ethcolor"] = features["ethcolor"]
-	S["taur_type"] = taur_type
 	S["standard_penis"] = features["standard_penis"]
 	S["standard_testicles"] = features["standard_testicles"]
-	S["taur_color"] = taur_color
-	S["taur_markings"] = taur_markings
-	S["taur_tertiary"] = taur_tertiary
 	S["pref_brands"] = pref_brands
 
 	//Custom names
@@ -1004,7 +949,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["custom_descriptors"] = custom_descriptors
 
 	S["dnr"] = dnr_pref
-	S["update_mutant_colors"] = update_mutant_colors
 	save_gallery_images(S, src, "")
 	S["headshot_frame_chat"] = headshot_frame_chat
 	S["flavortext"] = html_decode(flavortext)
@@ -1028,7 +972,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["quirks"] = get_quirk_typepaths()
 	S["quirk_configs"] = get_quirk_configs()
 	S["combat_music"] = preferences_typepath_or_null(combat_music)
-	S["body_size"] = features["body_size"]
 	S["nsfwflavortext"] = html_decode(nsfwflavortext)
 	S["erpprefs"] = html_decode(erpprefs)
 	S["loadout"] = preferences_typepath_or_null(loadout)

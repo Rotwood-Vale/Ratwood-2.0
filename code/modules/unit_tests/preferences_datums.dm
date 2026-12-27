@@ -101,6 +101,11 @@
 		var/datum/preference_group/group = GLOB.preference_groups[group_type]
 		TEST_ASSERT(istext(group.category) && istext(group.name), "[group_type] needs a category and a name.")
 		TEST_ASSERT(length(group.entries), "[group_type] holds no settings.")
+		for(var/entry_type in group.entry_order)
+			var/datum/preference/entry = GLOB.preference_entries[entry_type]
+			TEST_ASSERT(entry?.group == group_type, "[group_type] orders [entry_type], which is not in it.")
+		if(group.entry_order)
+			TEST_ASSERT_EQUAL(length(group.entry_order), length(group.entries), "[group_type] must order all of its settings.")
 		for(var/datum/preference/entry as anything in group.entries)
 			var/list/constant_data = entry.compile_constant_data(prefs)
 			TEST_ASSERT(istext(entry.name), "[entry.type] is shown in [group_type] but has no name.")
@@ -541,3 +546,57 @@
 	TEST_ASSERT_EQUAL(length(seen), length(theme.choices), "Cycling must reach every theme.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "Cycling through every theme must end where it began.")
 	prefs.pending_saves.Cut()
+
+/// The body settings load from old saves, follow the species and reach the character
+/datum/unit_test/preference_body
+
+/datum/unit_test/preference_body/Run()
+	var/tone_type = /datum/preference/choiced/by_species/skin_tone
+	var/taur_type = /datum/preference/choiced/by_species/taur
+	var/first_type = /datum/preference/color/bare/body/mutant/first
+	var/datum/preferences/prefs = new
+	prefs.set_new_race(new /datum/species/demihuman)
+	var/list/tones = prefs.pref_species.get_skin_list()
+	var/tone = tones[tones[length(tones)]]
+	var/list/bodies = prefs.pref_species.get_taur_list()
+	var/list/stored = list("skin_tone" = tone, "mutant_skin" = 1, "body_size" = 1.1, "taur_type" = bodies[1], "taur_color" = "abc", "feature_mcolor" = "#A1B2C3", "update_mutant_colors" = 0)
+	prefs.load_preference_entries(stored, PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(tone_type), tone, "The stored skin tone must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(taur_type), bodies[1], "The stored taur body must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/color/bare/body/taur/base), "aabbcc", "A color of 3 digits must be widened.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(first_type), "a1b2c3", "A stored mutant color must load without its #.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/update_mutant_colors), FALSE, "The stored toggle must load.")
+
+	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	prefs.copy_to(character, FALSE)
+	TEST_ASSERT_EQUAL(character.skin_tone, tone, "The character must get the skin tone.")
+	TEST_ASSERT_EQUAL(character.mutant_skin, TRUE, "The character must get the mutant skin.")
+	TEST_ASSERT_EQUAL(character.dna.features["mcolor"], "a1b2c3", "The character must get the mutant color.")
+	TEST_ASSERT(abs(character.dna.features["body_size"] - 1.1) < 0.001, "The character must get the sprite scale.")
+	TEST_ASSERT(locate(bodies[1]) in character.bodyparts, "The character must get the taur body.")
+
+	TEST_ASSERT(prefs.set_preference_from_ui("taur_type", "[bodies[2]]"), "The window must be able to pick a taur body.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(taur_type), bodies[2], "The picked taur body must be kept as a typepath.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("taur_type", "/obj/item/bodypart/taur"), "A body the species lacks must be refused.")
+	TEST_ASSERT(prefs.set_preference_from_ui("taur_type", "None"), "The window must be able to remove the taur body.")
+	TEST_ASSERT_NULL(prefs.read_preference(taur_type), "None must read as no taur body.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("feature_mcolor", "#010101"), "A color that is too dark must be refused.")
+
+	var/marking = GLOB.body_markings_per_limb[BODY_ZONE_CHEST][1]
+	prefs.body_markings = list(BODY_ZONE_CHEST = list())
+	prefs.body_markings[BODY_ZONE_CHEST][marking] = "123456"
+	prefs.set_preference_from_ui("feature_mcolor", "#445566")
+	TEST_ASSERT_EQUAL(prefs.body_markings[BODY_ZONE_CHEST][marking], "123456", "Marking colors must stay when updating them is off.")
+	prefs.write_preference(/datum/preference/toggle/update_mutant_colors, TRUE)
+	prefs.set_preference_from_ui("feature_mcolor", "#556677")
+	TEST_ASSERT(prefs.body_markings[BODY_ZONE_CHEST][marking] != "123456", "Marking colors must be reset when updating them is on.")
+
+	prefs.set_new_race(new /datum/species/lamia)
+	TEST_ASSERT(prefs.read_preference(taur_type) in prefs.pref_species.get_taur_list(), "A species that is always a taur must get a taur body.")
+	prefs.write_preference(taur_type, null)
+	TEST_ASSERT_NOTNULL(prefs.read_preference(taur_type), "A species that is always a taur must keep a taur body.")
+	prefs.set_new_race(new /datum/species/human/northern)
+	TEST_ASSERT_NULL(prefs.read_preference(taur_type), "A species without taur bodies must lose it.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/mutant_skin), FALSE, "A species without mutant skin must lose it.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("feature_mcolor", "#445566"), "A species without mutant colors must not offer them.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("update_mutant_colors", 0), "A species without mutant colors must not offer to update them.")

@@ -2,11 +2,21 @@
 /datum/preference_group/relationships
 	category = "Relationships"
 	name = "Preferences"
+	entry_order = list(
+		/datum/preference/toggle/take_house_name,
+		/datum/preference/toggle/avoid_species,
+		/datum/preference/subset/relationship_species,
+	)
 
 /// Being given relatives and partners at random when you spawn
 /datum/preference_group/random_matches
 	category = "Relationships"
 	name = "Random Matches"
+	entry_order = list(
+		/datum/preference/toggle/random_match,
+		/datum/preference/subset/random_match,
+		/datum/preference/choiced/listed/match_gender,
+	)
 
 /// Your character's family uses the house name of whoever they are related to
 /datum/preference/toggle/take_house_name

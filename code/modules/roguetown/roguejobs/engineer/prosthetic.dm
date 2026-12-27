@@ -615,7 +615,7 @@
 /datum/preferences/proc/can_fit_prosthetics(legs = FALSE)
 	if(pref_species.construct || istype(pref_species, /datum/species/ooze))
 		return FALSE
-	return !legs || (!istype(pref_species, /datum/species/harpy) && !taur_type)
+	return !legs || (!istype(pref_species, /datum/species/harpy) && !read_preference(/datum/preference/choiced/by_species/taur))
 
 /// Whether this limb type is a leg.
 /proc/is_leg_bodypart(obj/item/bodypart/limb_type)

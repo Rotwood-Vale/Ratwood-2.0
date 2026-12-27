@@ -3,6 +3,14 @@
 	category = "Voice"
 	name = "Voice"
 	icon = "comment"
+	entry_order = list(
+		/datum/preference/choiced/listed/voice_type,
+		/datum/preference/choiced/listed/voice_pack,
+		/datum/preference/color/bare/voice,
+		/datum/preference/numeric/clamped/voice_pitch,
+		/datum/preference/choiced/listed/accent,
+		/datum/preference/choiced/listed/mannerism,
+	)
 
 /// The blips played while your character talks
 /datum/preference_group/vocal_bark
@@ -10,6 +18,13 @@
 	name = "Vocal Bark"
 	desc = "The short sounds others hear while your character talks."
 	icon = "volume-up"
+	entry_order = list(
+		/datum/preference/choiced/listed/bark,
+		/datum/preference/numeric/clamped/bark/speed,
+		/datum/preference/numeric/clamped/bark/pitch,
+		/datum/preference/numeric/clamped/bark/variance,
+		/datum/preference/numeric/clamped/bark/volume,
+	)
 
 /// Whether emotes use the masculine, feminine or androgynous sounds
 /datum/preference/choiced/listed/voice_type

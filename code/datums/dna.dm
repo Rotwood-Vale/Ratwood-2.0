@@ -177,15 +177,15 @@
 		dna.species = new_race
 		//BODYPARTS AND FEATURES
 		if(pref_load)
-			dna.features = pref_load.features.Copy()
+			dna.features = pref_load.get_dna_features()
 			dna.body_markings = deepCopyList(pref_load.body_markings)
 			dna.real_name = pref_load.read_preference(/datum/preference/text/name/character)
 		dna.species.on_species_gain(src, old_species, pref_load)
 
 /mob/living/carbon/human/set_species(datum/species/mrace, icon_update = TRUE, datum/preferences/pref_load = null)
 	if(pref_load)
-		set_skin_tone(pref_load.skin_tone)
-		set_mutant_skin(pref_load.mutant_skin)
+		set_skin_tone(pref_load.read_preference(/datum/preference/choiced/by_species/skin_tone))
+		set_mutant_skin(pref_load.read_preference(/datum/preference/toggle/mutant_skin))
 	..()
 	if(icon_update)
 		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)

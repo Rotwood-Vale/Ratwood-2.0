@@ -1843,6 +1843,7 @@
 #include "code\modules\client\preferences\_preference.dm"
 #include "code\modules\client\preferences\admin.dm"
 #include "code\modules\client\preferences\audio.dm"
+#include "code\modules\client\preferences\body.dm"
 #include "code\modules\client\preferences\character.dm"
 #include "code\modules\client\preferences\character_tab.dm"
 #include "code\modules\client\preferences\chat.dm"

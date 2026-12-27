@@ -3,6 +3,11 @@
 	category = "Misc"
 	name = "Misc"
 	desc = "These apply to all of your characters and are saved without pressing Save."
+	entry_order = list(
+		/datum/preference/choiced/listed/preferred_map,
+		/datum/preference/toggle/be_voice,
+		/datum/preference/toggle/tgui_popups,
+	)
 
 /// The map a player who does not vote is counted for. Stored as its map_name
 /datum/preference/choiced/listed/preferred_map

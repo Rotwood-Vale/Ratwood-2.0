@@ -8,7 +8,7 @@
 	write_preference(/datum/preference/text/name/character, pref_species.random_name(gender, 1))
 	write_preference(/datum/preference/choiced/by_species/age, AGE_ADULT)
 	var/list/skins = pref_species.get_skin_list()
-	skin_tone = skins[pick(skins)]
+	write_preference(/datum/preference/choiced/by_species/skin_tone, skins[pick(skins)])
 	eye_color = random_eye_color()
 	if(ft_reset)
 		slot_randomized = TRUE
@@ -33,6 +33,10 @@
 		img_gallery = null
 		nsfw_img_gallery = null
 	features = pref_species.get_random_features()
+	write_preference(/datum/preference/color/bare/body/mutant/first, features["mcolor"])
+	write_preference(/datum/preference/color/bare/body/mutant/second, features["mcolor2"])
+	write_preference(/datum/preference/color/bare/body/mutant/third, features["mcolor3"])
+	write_preference(/datum/preference/numeric/clamped/body_size, features["body_size"])
 	body_markings = pref_species.get_random_body_markings(features)
 	accessory = "Nothing"
 	set_bark_id(pick(GLOB.bark_random_list))

@@ -3,12 +3,25 @@
 	category = "Identity"
 	name = "Identity"
 	icon = "user"
+	entry_order = list(
+		/datum/preference/text/name/character,
+		/datum/preference/text/name/nickname,
+		/datum/preference/color/bare/nickname,
+		/datum/preference/choiced/listed/pronouns,
+		/datum/preference/choiced/by_species/age,
+		/datum/preference/choiced/body_type,
+		/datum/preference/choiced/listed/dominant_hand,
+	)
 
 /// What the chosen species lets you pick. The species itself is /datum/preferences/var/pref_species, changed through choose_species()
 /datum/preference_group/species
 	category = "Identity"
 	name = "Species"
 	icon = "paw"
+	entry_order = list(
+		/datum/preference/choiced/by_species/title,
+		/datum/preference/choiced/by_species/bonus,
+	)
 
 /// A name that passes reject_bad_name()
 /datum/preference/text/name

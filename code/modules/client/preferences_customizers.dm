@@ -14,14 +14,14 @@
 			customizers += customizer_type
 			if(taur_customizer)
 				customizers += taur_customizer
-		else if(taur_customizer && uses_taur_genital_sprites(taur_type, standard_sprites))
+		else if(taur_customizer && uses_taur_genital_sprites(read_preference(/datum/preference/choiced/by_species/taur), standard_sprites))
 			customizers += taur_customizer
 		else
 			customizers += customizer_type
 	return customizers
 
 /datum/preferences/proc/toggle_genital_sprites(slot, datum/customizer_entry/entry)
-	if(!uses_taur_genital_sprites(taur_type))
+	if(!uses_taur_genital_sprites(read_preference(/datum/preference/choiced/by_species/taur)))
 		return
 	var/preference = "standard_[slot]"
 	features[preference] = !features[preference]

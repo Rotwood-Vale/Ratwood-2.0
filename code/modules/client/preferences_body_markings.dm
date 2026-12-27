@@ -16,14 +16,14 @@
 				var/desired_set = input(user, "Choose your new body markings:", "Character Preference") as null|anything in candidates
 				if(desired_set)
 					var/datum/body_marking_set/BMS = GLOB.body_marking_sets[desired_set]
-					body_markings = assemble_body_markings_from_set(BMS, features, pref_species)
+					body_markings = assemble_body_markings_from_set(BMS, get_dna_features(), pref_species)
 		if("reset_color")
 			var/zone = href_list["key"]
 			var/name = href_list["name"]
 			if(!body_markings[zone] || !body_markings[zone][name])
 				return
 			var/datum/body_marking/BM = GLOB.body_markings[name]
-			body_markings[zone][name] = BM.get_default_color(features, pref_species)
+			body_markings[zone][name] = BM.get_default_color(get_dna_features(), pref_species)
 		if("change_color")
 			var/zone = href_list["key"]
 			var/name = href_list["name"]
@@ -76,7 +76,7 @@
 				var/datum/body_marking/BD = GLOB.body_markings[desired_marking]
 				if(!body_markings[zone])
 					body_markings[zone] = list()
-				body_markings[zone][BD.name] = BD.get_default_color(features, pref_species)
+				body_markings[zone][BD.name] = BD.get_default_color(get_dna_features(), pref_species)
 		if("remove_marking")
 			var/zone = href_list["key"]
 			var/name = href_list["name"]
@@ -102,7 +102,7 @@
 				var/held_index = LAZYFIND(body_markings[zone], changing_name)
 				var/datum/body_marking/BD = GLOB.body_markings[desired_marking]
 				var/marking_content
-				marking_content = BD.get_default_color(features, pref_species)
+				marking_content = BD.get_default_color(get_dna_features(), pref_species)
 				body_markings[zone] -= changing_name
 				body_markings[zone].Insert(held_index, desired_marking)
 				body_markings[zone][desired_marking] = marking_content
@@ -112,13 +112,6 @@
 /datum/preferences/proc/print_body_markings_page()
 	var/list/dat = list()
 	dat += "Use a <b>markings preset</b>: <a href='?_src_=prefs;preference=use_preset;task=change_marking'>Choose</a>  | <a href='?_src_=prefs;preference=reset_all_colors;task=change_marking'>Reset marking colors</a>"
-	/*
-	dat += "<table width='100%' align='center'>"
-	dat += " Mutant color #1:<span style='border: 1px solid #161616; background-color: #[features["mcolor"]];'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=mutant_color;task=input'>Change</a>"
-	dat += " Mutant color #2:<span style='border: 1px solid #161616; background-color: #[features["mcolor2"]];'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=mutant_color2;task=input'>Change</a>"
-	dat += " Mutant color #3:<span style='border: 1px solid #161616; background-color: #[features["mcolor3"]];'>&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=mutant_color3;task=input'>Change</a>"
-	dat += "</table>"
-	*/
 	dat += "<table width='100%'>"
 	dat += "<td valign='top' width='50%'>"
 	var/iterated_markings = 0
@@ -204,4 +197,4 @@
 		var/list/bml = body_markings[zone]
 		for(var/key in bml)
 			var/datum/body_marking/BM = GLOB.body_markings[key]
-			bml[key] = BM.get_default_color(features, pref_species)
+			bml[key] = BM.get_default_color(get_dna_features(), pref_species)

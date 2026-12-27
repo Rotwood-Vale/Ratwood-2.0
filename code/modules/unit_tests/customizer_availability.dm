@@ -5,7 +5,7 @@
 	prefs.pref_species = species
 	var/list/ordinary = species.customizers.Copy()
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers()), 2, "Ordinary bodies retain the species catalogue.")
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	var/list/active = prefs.get_customizers()
 	TEST_ASSERT(/datum/customizer/organ/penis/taur in active, "A taur must receive the separate taur catalogue.")
 	TEST_ASSERT(/datum/customizer/organ/testicles/taur in active, "Both organs need separate taur settings.")
@@ -31,14 +31,14 @@
 	TEST_ASSERT(findtext(menu, "customizer=/datum/customizer/organ/testicles/anthro;customizer_task=sprite_type"), "The testicle customizer must offer its own sprite toggle.")
 	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/testicles/anthro", "customizer_task" = "sprite_type"))
 	for(var/body in list(/obj/item/bodypart/taur/goat, /obj/item/bodypart/taur/lamia, /obj/item/bodypart/taur/spider/weaver, /obj/item/bodypart/taur/centipede, /obj/item/bodypart/taur/insect))
-		prefs.taur_type = body
+		prefs.value_cache[/datum/preference/choiced/by_species/taur] = body
 		TEST_ASSERT(/datum/customizer/organ/penis/taur in prefs.get_customizers(), "Previously excluded bodies must offer the taur catalogue.")
 		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/taur", "customizer_task" = "sprite_type"))
 		TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Previously excluded bodies must allow switching to Standard mode.")
 		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/human", "customizer_task" = "sprite_type"))
-	prefs.taur_type = null
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Switching back restores the ordinary catalogue.")
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	prefs.write_preference(/datum/preference/choiced/body_type, FEMALE)
 	prefs.genderize_customizer_entries()
 	for(var/taur_type in list(/datum/customizer/organ/penis/taur, /datum/customizer/organ/testicles/taur))
@@ -65,7 +65,7 @@
 		menu = jointext(prefs.print_customizers_page(), "")
 		TEST_ASSERT(findtext(menu, "customizer=[taur_type];customizer_task=sprite_type"), "The Taur sprite toggle must remain visible.")
 	species.customizers = list()
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 0, "A taur body must not add organ slots absent from the species.")
 
 /datum/unit_test/taur_customizer_saved_entries/Run()
@@ -84,7 +84,7 @@
 	taur.penis_size = MAX_PENIS_SIZE
 	taur.set_massive(TRUE)
 	taur.accessory_colors = "#654321#FEDCBA"
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	prefs.validate_customizer_entries()
 	TEST_ASSERT(prefs.wants_massive_pintle(), "Purchase the active taur selection.")
 	var/list/organs = prefs.get_organ_dna_list()
@@ -97,7 +97,7 @@
 	saved["entries"] << prefs.customizer_entries
 	saved["entries"] >> prefs.customizer_entries
 	allocated += prefs.customizer_entries
-	prefs.taur_type = null
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	prefs.validate_customizer_entries()
 	ordinary = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/organ/penis/anthro)
 	taur = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/organ/penis/taur)
@@ -120,7 +120,7 @@
 	var/datum/species/species = allocate(/datum/species/human)
 	prefs.pref_species = species
 	species.customizers = list(/datum/customizer/organ/penis/anthro, /datum/customizer/organ/testicles/anthro)
-	prefs.taur_type = /obj/item/bodypart/taur/deer
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/deer
 	var/datum/customizer/member = CUSTOMIZER(/datum/customizer/organ/penis/anthro)
 	var/datum/customizer_entry/organ/penis/old = member.create_customizer_entry(prefs, /datum/customizer_choice/organ/penis/equine)
 	old.set_penis_size(MAX_PENIS_SIZE)
@@ -151,9 +151,9 @@
 	allocated += entry
 	prefs.customizer_entries = list(entry)
 	TEST_ASSERT(prefs.can_edit_customizer_entry(customizer, entry), "An active entry should be editable.")
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	TEST_ASSERT(!prefs.can_edit_customizer_entry(customizer, entry), "Switching bodies must invalidate a pending ordinary dialog.")
-	prefs.taur_type = null
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	prefs.customizer_entries = list()
 	TEST_ASSERT(!prefs.can_edit_customizer_entry(customizer, entry), "Switching characters must invalidate the old entry.")
 	prefs.customizer_entries = list(entry)
@@ -166,7 +166,7 @@
 	var/datum/species/species = allocate(/datum/species/human)
 	species.customizers = list(/datum/customizer/organ/penis/anthro)
 	prefs.pref_species = species
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	var/datum/customizer_entry/organ/penis/old = new
 	old.customizer_type = /datum/customizer/organ/penis/taur
 	old.customizer_choice_type = /datum/customizer_choice/organ/penis/taur
@@ -262,7 +262,7 @@
 	var/datum/species/species = allocate(/datum/species/anthromorph)
 	prefs.pref_species = species
 	prefs.write_preference(/datum/preference/choiced/body_type, MALE)
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	prefs.validate_customizer_entries()
 	allocated += prefs.customizer_entries
 	var/datum/customizer_entry/organ/testicles/entry = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/organ/testicles/taur)
@@ -280,7 +280,7 @@
 	TEST_ASSERT_EQUAL(dna.accessory_colors, "#ABCDEF", "Hiding the sprite must preserve its color.")
 
 	var/mob/living/carbon/human/person = allocate(/mob/living/carbon/human/consistent)
-	person.Taurize(prefs.taur_type)
+	person.Taurize(prefs.value_cache[/datum/preference/choiced/by_species/taur])
 	person.sexcon.bottom_exposed = TRUE
 	var/obj/item/organ/testicles/pair = dna.create_organ()
 	allocated += pair
@@ -288,7 +288,7 @@
 	var/obj/item/bodypart/chest = person.get_bodypart(BODY_ZONE_CHEST)
 	TEST_ASSERT_NULL(pair.get_bodypart_overlay(chest), "Hidden does not produce a sprite while exposed.")
 
-	var/list/options = get_mirror_genital_options(ORGAN_SLOT_TESTICLES, prefs.taur_type)
+	var/list/options = get_mirror_genital_options(ORGAN_SLOT_TESTICLES, prefs.value_cache[/datum/preference/choiced/by_species/taur])
 	var/list/option = get_mirror_genital_option(options, /datum/sprite_accessory/testicles/taur)
 	TEST_ASSERT(option, "Mirror must offer Taur Pair.")
 	if(!option)

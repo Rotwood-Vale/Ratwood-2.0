@@ -64,8 +64,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hair_color = "000"				//Hair color
 	var/facial_hairstyle = "Shaved"	//Face hair type
 	var/facial_hair_color = "000"		//Facial hair color
-	var/skin_tone = "caucasian1"		//Skin color
-	var/mutant_skin = FALSE			//Use mutant color as skin color instead of skin_tone
 	var/eye_color = "000"				//Eye color
 	var/detail_color = "000"
 	var/datum/species/pref_species = new /datum/species/human/northern()	//Mutant race
@@ -249,7 +247,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/list/customizer_entries = list()
 	var/list/list/body_markings = list()
-	var/update_mutant_colors = TRUE
 
 	var/headshot_link
 	var/list/gallery_alternates = list()
@@ -356,10 +353,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/familiar_prefs/familiar_prefs
 	var/datum/gnoll_prefs/gnoll_prefs
 
-	var/taur_type = null
-	var/taur_color = "ffffff"
-	var/taur_markings = "ffffff"
-	var/taur_tertiary = "ffffff"
 
 
 	/// Assoc list of brand slot label to html-encoded brand text, applied as healed brands on spawn
@@ -423,10 +416,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 	accessory = "Nothing"
 
-	if(pref_species.forced_taur && pref_species.allowed_taur_types.len)
-		taur_type = pick(pref_species.allowed_taur_types)
-	else
-		taur_type = null
+	var/list/taur_types = pref_species.get_taur_list()
+	write_preference(/datum/preference/toggle/mutant_skin, read_preference(/datum/preference/toggle/mutant_skin))
+	write_preference(/datum/preference/choiced/by_species/taur, pref_species.forced_taur ? pick(taur_types) : null)
 
 	write_preference(/datum/preference/choiced/by_species/title, "None")
 	write_preference(/datum/preference/choiced/by_species/bonus, read_preference(/datum/preference/choiced/by_species/bonus))
@@ -1042,9 +1034,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			switch(href_list["preference"])
 				if("eyes")
 					eye_color = random_eye_color()
-				if("s_tone")
-					var/list/skins = pref_species.get_skin_list()
-					skin_tone = skins[pick(skins)]
 				if("bag")
 					backpack = pick(GLOB.backpacklist)
 				if("suit")
@@ -1078,34 +1067,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						else
 							preview_subclass = null
 							update_preview_icon(jobOnly = TRUE)
-
-				if("taur_type")
-					var/list/species_taur_list = pref_species.get_taur_list()
-					if(!LAZYLEN(species_taur_list))
-						taur_type = null
-						to_chat(user, span_bad("There are no available taur bodies for this species."))
-						return
-
-					var/list/taur_selection
-					if(pref_species.forced_taur)
-						taur_selection = list()
-					else
-						taur_selection = list("None")
-
-					for(var/obj/item/bodypart/taur/tt as anything in pref_species.get_taur_list())
-						taur_selection[tt::name] = tt
-
-					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body", "TAUR BODY", taur_selection)
-					if(!new_taur_type)
-						return
-
-					if(new_taur_type == "None")
-						taur_type = null
-					else
-						taur_type = taur_selection[new_taur_type]
-
-					var/obj/item/bodypart/taur/tt = taur_type
-					to_chat(user, span_red("Your character now has [tt ? tt::name : "no taurtype."]."))
 
 				if("combat_music") // if u change shit here look at /client/verb/combat_music() too
 					if(!combat_music_helptext_shown)
@@ -1162,15 +1123,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					dat += "Minimum Flavortext: <b>[MINIMUM_FLAVOR_TEXT]</b> characters.<br>"
 					dat += "Minimum OOC Notes: <b>[MINIMUM_OOC_NOTES]</b> characters."
 					var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 350)
-					popup.set_content(dat.Join())
-					popup.open(FALSE)
-				if("skin_color_ref_list")
-					var/list/dat = list()
-					dat +="Skin color codes reference list<br>"
-					dat += "<br>"
-					for(var/tone in pref_species.get_skin_list_tooltip())
-						dat += "[tone]<br>"
-					var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 450)
 					popup.set_content(dat.Join())
 					popup.open(FALSE)
 				if("flavortext")
@@ -1358,14 +1310,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				if("gnoll_prefs")
 					gnoll_prefs.gnoll_show_ui(user)
 
-				if("update_mutant_colors")
-					update_mutant_colors = !update_mutant_colors
-
-				if("mutant_skin")
-					if(pref_species.mutant_skin_option)
-						mutant_skin = !mutant_skin
-						try_update_mutant_colors()
-
 				if("dnr")
 					dnr_pref = !dnr_pref
 
@@ -1379,60 +1323,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						if(charflaw.desc)
 							to_chat(user, "<span class='info'>[charflaw.desc]</span>")
 
-				if("body_size")
-					var/new_body_size = tgui_input_number(user, "Choose your desired sprite size:\n([BODY_SIZE_MIN*100]%-[BODY_SIZE_MAX*100]%), Warning: May make your character look distorted", "Character Preference", features["body_size"]*100)
-					if(new_body_size)
-						new_body_size = clamp(new_body_size * 0.01, BODY_SIZE_MIN, BODY_SIZE_MAX)
-						features["body_size"] = new_body_size
-
-				if("taur_color")
-					var/new_taur_color = color_pick_sanitized(user, "Choose your character's taur color:", "Character Preference", "#"+taur_color)
-					if(new_taur_color)
-						taur_color = sanitize_hexcolor(new_taur_color)
-
-				if("taur_markings")
-					var/new_taur_markings = color_pick_sanitized(user, "Choose your character's taur markings color:", "Character Preference", "#"+taur_markings)
-					if(new_taur_markings)
-						taur_markings = sanitize_hexcolor(new_taur_markings)
-
-				if("taur_tertiary")
-					var/new_taur_tertiary = color_pick_sanitized(user, "Choose your character's taur tertiary markings color:", "Character Preference", "#"+taur_tertiary)
-					if(new_taur_tertiary)
-						taur_tertiary = sanitize_hexcolor(new_taur_tertiary)
-
-				if("mutant_color")
-					var/new_mutantcolor = color_pick_sanitized(user, "Choose your character's mutant #1 color:", "Character Preference","#"+features["mcolor"])
-					if(new_mutantcolor)
-
-						features["mcolor"] = sanitize_hexcolor(new_mutantcolor)
-						try_update_mutant_colors()
-
-				if("mutant_color2")
-					var/new_mutantcolor = color_pick_sanitized(user, "Choose your character's mutant #2 color:", "Character Preference","#"+features["mcolor2"])
-					if(new_mutantcolor)
-						features["mcolor2"] = sanitize_hexcolor(new_mutantcolor)
-						try_update_mutant_colors()
-
-				if("mutant_color3")
-					var/new_mutantcolor = color_pick_sanitized(user, "Choose your character's mutant #3 color:", "Character Preference","#"+features["mcolor3"])
-					if(new_mutantcolor)
-						features["mcolor3"] = sanitize_hexcolor(new_mutantcolor)
-						try_update_mutant_colors()
-
-				if("skin_choice_pick")
-					var/prompt = alert(user, "Choose skin/scales color",, "Custom", "Predefined")
-					if(prompt == "Custom")
-						var/new_mutantcolor = color_pick_sanitized(user, "Choose your character's skin/scale color:", "Character Preference","#"+features["mcolor"])
-						if(new_mutantcolor)
-							features["mcolor"] = sanitize_hexcolor(new_mutantcolor)
-							try_update_mutant_colors()
-					if(prompt == "Predefined")
-						var/listy = pref_species.get_skin_list()
-						var/new_mutantcolor = input(user, "Choose your character's skin tone:", "Sun")  as null|anything in listy
-						if(new_mutantcolor)
-							features["mcolor"] = listy[new_mutantcolor]
-							try_update_mutant_colors()
-
 /*
 				if("color_ethereal")
 					var/new_etherealcolor = input(user, "Choose your ethereal color", "Character Preference") as null|anything in GLOB.color_list_ethereal
@@ -1445,13 +1335,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(new_legs)
 						features["legs"] = new_legs
 */
-				if("s_tone")
-					var/listy = pref_species.get_skin_list()
-					var/new_s_tone = tgui_input_list(user, "Choose your character's skin tone:", "SKINTONE", listy)
-					if(new_s_tone)
-						skin_tone = listy[new_s_tone]
-						try_update_mutant_colors()
-
 				if("charflaw")
 					var/selectedflaw
 					selectedflaw = tgui_input_list(user, "Choose your character's flaw:", "FLAWS", GLOB.character_flaws)
@@ -1757,7 +1640,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
 
 	character.age = read_preference(/datum/preference/choiced/by_species/age)
-	character.dna.features = features.Copy()
+	character.dna.features = get_dna_features()
 	var/gender = read_preference(/datum/preference/choiced/body_type)
 	character.set_gender(gender)
 	character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
@@ -1815,8 +1698,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			organ_eyes.eye_color = eye_color
 	character.hair_color = hair_color
 	character.facial_hair_color = facial_hair_color
-	character.set_skin_tone(skin_tone)
-	character.set_mutant_skin(mutant_skin)
+	character.set_skin_tone(read_preference(/datum/preference/choiced/by_species/skin_tone))
+	character.set_mutant_skin(read_preference(/datum/preference/toggle/mutant_skin))
 	character.hairstyle = hairstyle
 	character.facial_hairstyle = facial_hairstyle
 	character.detail = detail
@@ -1915,7 +1798,11 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	//		for(var/X in L)
 	//			ADD_TRAIT(character, curse2trait(X), TRAIT_GENERIC)
 
+	var/taur_type = read_preference(/datum/preference/choiced/by_species/taur)
 	if(taur_type)
+		var/taur_color = read_preference(/datum/preference/color/bare/body/taur/base)
+		var/taur_markings = read_preference(/datum/preference/color/bare/body/taur/markings)
+		var/taur_tertiary = read_preference(/datum/preference/color/bare/body/taur/tertiary)
 		character.Taurize(taur_type, "#[taur_color]", "#[taur_markings]", "#[taur_tertiary]")
 	else if(character_setup)
 		// This should only ever ~do~ anything for previews
@@ -1993,8 +1880,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	write_preference(/datum/preference/keybinds, keybinds)
 	parent?.ensure_keys_set(src)
 
+/// Resets the colours of markings and features to follow the skin and mutant colours, unless the player turned that off
 /datum/preferences/proc/try_update_mutant_colors()
-	if(update_mutant_colors)
+	if(read_preference(/datum/preference/toggle/update_mutant_colors))
 		reset_body_marking_colors()
 		reset_all_customizer_accessory_colors()
 

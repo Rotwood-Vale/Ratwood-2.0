@@ -136,7 +136,7 @@
 	entry.functional = FALSE
 	entry.accessory_type = /datum/sprite_accessory/penis/taur/flared
 	entry.accessory_colors = "#FFFFFF#777777"
-	prefs.taur_type = /obj/item/bodypart/taur/canine
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	var/list/menu = choice.show_pref_choices(prefs, entry, /datum/customizer/organ/penis/anthro)
 	TEST_ASSERT(!findtext(jointext(menu, ""), "customizer_task=functional"), "Taur UI must not offer Functional.")
 	choice.handle_topic(null, list("customizer_task" = "functional"), prefs, entry, /datum/customizer/organ/penis/anthro)
@@ -145,7 +145,7 @@
 	allocated += taur_dna
 	TEST_ASSERT_EQUAL(taur_dna.functional, TRUE, "Legacy FALSE must not remain as an inaccessible taur setting.")
 	TEST_ASSERT_EQUAL(entry.functional, FALSE, "Taur defaults must not erase the saved normal-body preference.")
-	prefs.taur_type = null
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/organ/penis/equine)
 	entry.accessory_type = /datum/sprite_accessory/penis/flared
 	menu = choice.show_pref_choices(prefs, entry, /datum/customizer/organ/penis/anthro)

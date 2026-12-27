@@ -39,7 +39,7 @@
 /datum/customizer_choice/organ/penis/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
 	var/datum/customizer_entry/organ/penis/penis_entry = entry
-	if(uses_taur_genital_sprites(prefs.taur_type))
+	if(uses_taur_genital_sprites(prefs.read_preference(/datum/preference/choiced/by_species/taur)))
 		dat += "<br>Sprites: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=sprite_type'>[prefs.features["standard_penis"] ? "Standard" : "Taur"]</a>"
 	dat += "<br>Penis size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=penis_size''>[find_key_by_value(GLOB.named_penis_sizes, penis_entry.penis_size)]</a>"
 	if(penis_entry.can_be_massive())
@@ -320,7 +320,7 @@
 /datum/customizer_choice/organ/testicles/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
 	var/datum/customizer_entry/organ/testicles/testicles_entry = entry
-	if(uses_taur_genital_sprites(prefs.taur_type))
+	if(uses_taur_genital_sprites(prefs.read_preference(/datum/preference/choiced/by_species/taur)))
 		dat += "<br>Sprites: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=sprite_type'>[prefs.features["standard_testicles"] ? "Standard" : "Taur"]</a>"
 	if(can_customize_size)
 		dat += "<br>Ball size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ball_size''>[find_key_by_value(GLOB.named_ball_sizes, testicles_entry.ball_size)]</a>"
