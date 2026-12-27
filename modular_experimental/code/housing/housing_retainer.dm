@@ -555,6 +555,7 @@
 		retainer_alert_until = max(retainer_alert_until, world.time + 45 SECONDS)
 	retainer_cancel_special()
 	retainer_clear_encircle()
+	retainer_walk_intent()
 	retainer_chase_until = 0
 	if(retainer_contains(get_turf(src)))
 		retainer_chase_anchor = null
@@ -654,12 +655,47 @@
 
 // Frost Challenger-style footwork: move directly on safe flooring, then use
 // the normal door-aware route finder for obstacles. Keep normal attack cooldowns.
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_step(direction)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_walk_intent()
+	if(m_intent != MOVE_INTENT_WALK)
+		toggle_rogmove_intent(MOVE_INTENT_WALK, TRUE)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_corner(direction)
+	if(!NSCOMPONENT(direction) || !EWCOMPONENT(direction))
+		return TRUE
+	var/turf/vertical = get_step(src, NSCOMPONENT(direction))
+	var/turf/horizontal = get_step(src, EWCOMPONENT(direction))
+	return vertical && horizontal && vertical.can_traverse_safely(src) && horizontal.can_traverse_safely(src) && check_dodge_turf(vertical) && check_dodge_turf(horizontal)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_can_sprint(direction)
+	// Running into someone is a native charge, even if they are friendly.
+	// Only run on a straight, empty approach, never while circling or retreating.
+	if(mode != NPC_AI_HUNT || !target || target.z != z || get_dist(src, target) < 5 || !direction || dir != direction || (NSCOMPONENT(direction) && EWCOMPONENT(direction)))
+		return FALSE
+	if(max_stamina && stamina >= max_stamina * 0.6)
+		return FALSE
+	var/turf/T = get_turf(src)
+	for(var/i in 1 to 3)
+		T = get_step(T, direction)
+		if(!T || !retainer_combat_turf(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T))
+			return FALSE
+		for(var/mob/living/L in T)
+			return FALSE
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_set_stride(direction, pursuit = FALSE)
+	if(pursuit && retainer_can_sprint(direction))
+		if(m_intent != MOVE_INTENT_RUN)
+			toggle_rogmove_intent(MOVE_INTENT_RUN, TRUE)
+	else
+		retainer_walk_intent()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_step(direction, pursuit = FALSE)
 	if(world.time < next_retainer_combat_step || steps_moved_this_turn >= maxStepsTick || !(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
 		return FALSE
 	var/turf/T = get_step(src, direction)
-	if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T))
+	if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T) || !retainer_clear_corner(direction))
 		return FALSE
+	retainer_set_stride(direction, pursuit)
 	next_retainer_combat_step = world.time + max(4, cached_multiplicative_slowdown)
 	if(step(src, direction, cached_multiplicative_slowdown))
 		steps_moved_this_turn++
@@ -697,8 +733,8 @@
 		return TRUE
 	if(IsDeadOrIncap() || is_swinging())
 		return TRUE
-	m_intent = MOVE_INTENT_RUN
 	if(Adjacent(L))
+		retainer_walk_intent()
 		clear_path()
 		retainer_pursuit_until = world.time + 18 SECONDS
 		retainer_pursuit_turf = get_turf(src)
@@ -720,7 +756,7 @@
 	if(!length(myPath) && retainer_target_visible(L))
 		if(world.time < next_retainer_combat_step)
 			return TRUE
-		if(retainer_combat_step(get_dir(src, L)))
+		if(retainer_combat_step(get_dir(src, L), TRUE))
 			return TRUE
 	validate_path()
 	if(!length(myPath))
@@ -1224,19 +1260,95 @@
 		if(!retainer_combat_turf(T))
 			clear_path()
 			return 0
-	return ..()
+	var/old_target = pathfinding_target
+	var/moved = 0
+	var/steps_to_take = maxStepsTick - steps_moved_this_turn
+	for(var/i in 1 to steps_to_take)
+		if(!length(myPath) || pathfinding_target != old_target || !validate_path())
+			break
+		if(mode == NPC_AI_HUNT && !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household))
+			back_to_idle()
+			break
+		if(ismovable(pathfinding_target) && z == pathfinding_target.z && Adjacent(pathfinding_target))
+			clear_path()
+			break
+		if(!(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
+			break
+		var/turf/T = myPath[1]
+		if(T == get_turf(src))
+			myPath.Cut(1, 2)
+			continue
+		var/direction = get_dir(src, T)
+		var/turf/next_step = get_step(src, direction)
+		// Keep normal staircase travel, but don't jump gaps or climb furniture.
+		if(T.z != z)
+			var/obj/structure/stairs/stairs = locate() in get_turf(src)
+			if(!stairs)
+				clear_path()
+				break
+			direction = T.z > z ? stairs.dir : GLOB.reverse_dir[stairs.dir]
+			next_step = stairs.get_target_loc(direction)
+		if(!next_step || next_step != T || !T.can_traverse_safely(src))
+			clear_path()
+			break
+		retainer_set_stride(direction, mode == NPC_AI_HUNT && pathfinding_target == target && T.z == z)
+		var/delay = cached_multiplicative_slowdown
+		step(src, direction, delay)
+		if(get_turf(src) != T)
+			retainer_walk_intent()
+			// A diagonal around a corner may need to be two cardinal steps.
+			if(T.z == z && NSCOMPONENT(direction) && EWCOMPONENT(direction))
+				var/turf/before_step = get_turf(src)
+				for(var/side in shuffle(list(NSCOMPONENT(direction), EWCOMPONENT(direction))))
+					var/turf/side_turf = get_step(src, side)
+					if(!side_turf || !retainer_combat_turf(side_turf) || !side_turf.can_traverse_safely(src) || !check_dodge_turf(side_turf))
+						continue
+					step(src, side, cached_multiplicative_slowdown)
+					if(get_turf(src) != before_step)
+						break
+				if(get_turf(src) != before_step)
+					pathing_frustration = 0
+					moved++
+					sleep(max(world.tick_lag, cached_multiplicative_slowdown))
+					continue
+			pathing_frustration++
+			// A door may still be opening, or an ally might be moving out of the way.
+			if(pathing_frustration >= 3)
+				clear_path()
+				next_retainer_path = max(next_retainer_path, world.time + 0.5 SECONDS)
+			break
+		if(length(myPath) && myPath[1] == T)
+			myPath.Cut(1, 2)
+		pathing_frustration = 0
+		moved++
+		sleep(max(world.tick_lag, delay))
+	return moved
 
-/mob/living/carbon/human/species/human/northern/household_guard/Move(NewLoc, direct)
-	if(ai_currently_active && !client && retainer_ready)
+/mob/living/carbon/human/species/human/northern/household_guard/Move(NewLoc, direct, glide_size_override)
+	if(ai_currently_active && !client && retainer_ready && !throwing && !force_moving)
 		var/turf/destination = get_turf(NewLoc)
 		if(!retainer_combat_turf(destination))
 			return FALSE
 		if(mode == NPC_AI_HUNT && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
 			return FALSE
-		if(isturf(NewLoc) && get_dist(src, destination) == 1 && (mobility_flags & MOBILITY_MOVE) && !IsDeadOrIncap() && !is_move_blocked_by_grab())
+		if(m_intent == MOVE_INTENT_RUN && !retainer_can_sprint(direct ? direct : get_dir(src, destination)))
+			retainer_walk_intent()
+		if(isturf(NewLoc) && destination.z == z && get_dist(src, destination) == 1 && (mobility_flags & MOBILITY_MOVE) && !IsDeadOrIncap() && !is_move_blocked_by_grab())
+			if(!destination.can_traverse_safely(src) || !retainer_clear_corner(get_dir(src, destination)))
+				return FALSE
 			for(var/obj/structure/mineral_door/D in destination)
 				if(D.density)
+					retainer_walk_intent()
 					D.retainer_open_for(src)
+			if(!check_dodge_turf(destination))
+				return FALSE
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/MobBump(mob/M)
+	// Someone can step into our path after it was checked. Don't charge them.
+	if(!client && retainer_ready && ai_currently_active && !throwing && !force_moving && isliving(M))
+		retainer_walk_intent()
+		return TRUE
 	return ..()
 
 // Do not arm ourselves with somebody else's belongings when disarmed.
@@ -1253,6 +1365,9 @@
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/npc_try_jump(force = FALSE)
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/npc_try_jump_to(atom/jump_destination)
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/npc_try_backstep()
@@ -2604,7 +2719,7 @@
 		if(!retainer_clear_shot(L, T))
 			continue
 		retainer_cancel_aim()
-		if(step(src, direction))
+		if(retainer_combat_step(direction))
 			return TRUE
 	return FALSE
 
@@ -3202,7 +3317,7 @@
 		if(!retainer_clear_shot(L, T))
 			continue
 		clear_path()
-		if(step(src, direction))
+		if(retainer_combat_step(direction))
 			return TRUE
 	return FALSE
 
