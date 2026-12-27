@@ -136,6 +136,14 @@
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX //wide brim AND made out of silk
 
+/obj/item/clothing/head/roguetown/helmet/leather/advanced/renegadetricorn
+	name = "gunslinger's tricorn"
+	desc = "A waterproof black leather hat with a shaped brim that has been folded to form three points, fitted with a hidden steel skull cap. It serves as a reminder that fashion comes and goes, but style lasts forever. </br>'Shield your eyes from HIS sorrowful downpour, and see the truth for yourself.'"
+	icon = 'icons/roguetown/clothing/head.dmi'
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
+	icon_state = "renegade"
+	item_state = "renegade"
+
 // Grenzel unique drip head. Pretend it is a secrete (A type of hat with a hidden helmet underneath). Same stats as kettle
 /obj/item/clothing/head/roguetown/grenzelhofthat
 	name = "grenzelhoft plume hat"

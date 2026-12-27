@@ -1851,6 +1851,26 @@
 		added_def = 2,\
 	)
 
+/obj/item/rogueweapon/sword/rapier/renegade
+	name = "'Matrimony'"
+	desc = "This world could not have been the work of an all-loving being, but that of a devil, who had brought creatures into existence in order to delight in the sight of their sufferings. \
+	</br>In Otava's darkest recesses lies a sect without names, rules or boundaries. Therein was this profane interweave of silver and darksteel forged, vilified by heretic, heathen and clergy alike. \
+	Its existence puts into question all there is, was Psydon truly what the Inquisition makes him to be, is The Archnemesis' means not able to be put to more... Righteous use? \
+	</br><font color='#A50021'>Should a metal scream like this one does in its quiet moments?</font>"
+	icon_state = "matrimony"
+	sheathe_icon = "evilrapier"
+	max_integrity = 333 
+	max_blade_int = 333
+	force = 25 // On par with avantyne rapier
+	force_wielded = 25
+	minstr = 8
+	wdefense = 8
+	smeltresult = /obj/item/ingot/aaslag // You ruined it!
+
+/obj/item/rogueweapon/sword/rapier/renegade/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_RENEGADE, "SWORD")
+
 /obj/item/rogueweapon/sword/rapier/lord
 	name = "sword of the Mad Duke"
 	desc = "A royal heirloom whose spiraling basket hilt is inlaid with fine cut gems. It bears the burnish of \
