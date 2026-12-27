@@ -95,6 +95,10 @@
 		updated_guests -= H.client.ckey
 		if(!retainer_contract_id || SShousing.update_retainer_contract(src, list("guests" = updated_guests)))
 			retainer_guests = updated_guests
+	// A landed blow gives us a limb to watch for a later bait.
+	if(istype(H))
+		retainer_observed_foe = WEAKREF(H)
+		retainer_observed_zone = check_zone(H.zone_selected)
 	// Remember the attack even when already occupied with another opponent.
 	retainer_coord_report(attacker, victim)
 	// The struck guard handles its own retaliation, and an ongoing fight takes priority.
@@ -268,6 +272,17 @@
 	var/next_retainer_combat_step = 0
 	var/retainer_pursuit_until = 0
 	var/turf/retainer_pursuit_turf
+	var/turf/retainer_chase_anchor
+	var/retainer_chase_until = 0
+	var/turf/retainer_encircle_turf
+	var/datum/weakref/retainer_encircle_target
+	var/next_retainer_footwork = 0
+	var/next_retainer_tactic = 0
+	var/next_retainer_evade = 0
+	var/datum/weakref/retainer_observed_foe
+	var/retainer_observed_zone
+	var/datum/special_intent/retainer_special_cast
+	var/retainer_special_until = 0
 	var/next_retainer_gear_search = 0
 	var/retainer_dialogue_file = "strings/rt/retainers/watchman.json"
 	var/list/retainer_last_lines = list()
@@ -404,8 +419,11 @@
 		return retainer_ranged && retainer_above_target(L)
 	if(retainer_contains(get_turf(L)) && retainer_contains(get_turf(src)))
 		return TRUE
-	// An attacker at the fence can still be struck, but the guard may not pursue them off the premises.
-	return self_defense && Adjacent(L)
+	// Only the already-engaged attacker can be pursued beyond the boundary.
+	if(mode == NPC_AI_HUNT && L == target && retainer_chase_until > world.time && retainer_chase_anchor && retainer_combat_turf(get_turf(L)) && retainer_combat_turf(get_turf(src)))
+		return TRUE
+	// A blow from the fence can still be answered without starting a chase.
+	return self_defense && retainer_contains(get_turf(src)) && Adjacent(L) && !SShousing.get_property_id_at_turf(get_turf(L))
 
 /mob/living/carbon/human/species/human/northern/household_guard/should_target(mob/living/L)
 	return L == target && retainer_valid_target(L, retainer_defending_self && !retainer_defending_household) && !(L.alpha == 0 && L.rogue_sneaking) && !HAS_TRAIT(src, TRAIT_PACIFISM)
@@ -463,6 +481,11 @@
 	..(L)
 	if(target == L)
 		if(new_attacker)
+			retainer_cancel_special()
+			if(retainer_contains(get_turf(src)))
+				retainer_chase_anchor = null
+				retainer_chase_until = 0
+			retainer_clear_encircle()
 			frustration = 0
 			next_retainer_path = 0
 			retainer_pursuit_until = world.time + 18 SECONDS
@@ -529,7 +552,12 @@
 	veteran_pending_order = null
 	veteran_order_target = null
 	if(mode == NPC_AI_HUNT)
-		retainer_alert_until = world.time + 15 SECONDS
+		retainer_alert_until = max(retainer_alert_until, world.time + 45 SECONDS)
+	retainer_cancel_special()
+	retainer_clear_encircle()
+	retainer_chase_until = 0
+	if(retainer_contains(get_turf(src)))
+		retainer_chase_anchor = null
 	retainer_cancel_aim()
 	..()
 	retainer_defending_self = FALSE
@@ -555,12 +583,18 @@
 	if(retainer_elite_tick())
 		return TRUE
 	retainer_check_escort()
-	if(mode == NPC_AI_HUNT && (!retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target))))
-		back_to_idle()
+	if(mode == NPC_AI_HUNT)
+		retainer_update_chase(target)
+		if(experimental_retainer_controlled(target) || !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target)))
+			back_to_idle()
 	retainer_coord_tick()
-	if(mode == NPC_AI_HUNT && experimental_retainer_controlled(target))
-		clear_path()
-		return TRUE
+	if(mode == NPC_AI_HUNT)
+		retainer_clear_encircle()
+	if(retainer_special_cast)
+		if(world.time < retainer_special_until && mode == NPC_AI_HUNT && should_target(target))
+			clear_path()
+			return TRUE
+		retainer_cancel_special()
 	if(retainer_spar_partner)
 		// Still watch for trespass while sparring; an actual threat cancels the lesson.
 		handle_combat()
@@ -578,11 +612,15 @@
 		if(!should_target(target) || (!retainer_defending_self && !retainer_is_intruder(target)))
 			back_to_idle()
 			return TRUE
+		if(retainer_try_evade_special())
+			return TRUE
 		if(retainer_recover_combat_gear())
 			return TRUE
 		if(retainer_ranged && retainer_handle_ranged(target))
 			return TRUE
 		return retainer_press_melee(target)
+	if(mode == NPC_AI_IDLE && retainer_encircle_controlled())
+		return TRUE
 	// No default faction-wide aggression. A guard only watches the leased premises.
 	if(mode != NPC_AI_IDLE || !retainer_watch_entry || !retainer_holder || !retainer_property_id)
 		return FALSE
@@ -620,7 +658,7 @@
 	if(world.time < next_retainer_combat_step || steps_moved_this_turn >= maxStepsTick || !(mobility_flags & MOBILITY_MOVE) || IsDeadOrIncap() || IsStandingStill() || is_move_blocked_by_grab() || is_swinging())
 		return FALSE
 	var/turf/T = get_step(src, direction)
-	if(!T || !retainer_contains(T) || !SShousing.retainer_floor(T) || !check_dodge_turf(T))
+	if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T))
 		return FALSE
 	next_retainer_combat_step = world.time + max(4, cached_multiplicative_slowdown)
 	if(step(src, direction, cached_multiplicative_slowdown))
@@ -631,16 +669,26 @@
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_footwork(mob/living/L, retreat = FALSE)
 	if(!L || L.z != z || !Adjacent(L) || world.time < next_retainer_combat_step)
 		return FALSE
-	// Step around the opponent during a recovery instead of freezing in place.
-	var/direction = get_dir(src, L)
-	for(var/angle in shuffle(list(90, -90, 45, -45)))
-		var/side = turn(direction, angle)
-		var/turf/T = get_step(src, side)
-		if(!T || (!retreat && get_dist(T, L) > 1))
+	// Step around the target's flanks, leaving room for other household fighters.
+	if(world.time < next_retainer_footwork)
+		return FALSE
+	next_retainer_footwork = world.time + (retainer_tier >= 3 ? 0.8 SECONDS : 1.3 SECONDS)
+	var/turf/best
+	var/best_score = -INFINITY
+	for(var/direction in shuffle(list(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)))
+		var/turf/T = get_step(src, direction)
+		if(!T || T == get_turf(L) || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T) || retainer_special_warning(T))
 			continue
-		if(retainer_combat_step(side))
-			face_atom(L)
-			return TRUE
+		var/distance = get_dist(T, L)
+		if((!retreat && distance > 1) || (retreat && distance <= 1))
+			continue
+		var/score = retainer_flank_score(T, L)
+		if(score > best_score)
+			best = T
+			best_score = score
+	if(best && retainer_combat_step(get_dir(src, best)))
+		face_atom(L)
+		return TRUE
 	return FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_press_melee(mob/living/L)
@@ -657,7 +705,7 @@
 		face_atom(L)
 		if(monkey_attack(L))
 			steps_moved_this_turn++
-		else if(retainer_tier >= 3 && next_move > world.time && prob(45))
+		else if(prob(40 + retainer_tier * 12))
 			retainer_combat_footwork(L)
 		return TRUE
 	// Give up only after genuinely failing to make progress, not after 15 AI ticks.
@@ -681,7 +729,7 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_is_intruder(mob/living/carbon/human/H)
 	// A ghosted or disconnected body can retain a key without an active player.
-	if(!istype(H) || !H.client?.ckey || !retainer_valid_target(H) || H.alpha == 0)
+	if(!istype(H) || !H.client?.ckey || !retainer_contains(get_turf(H)) || !retainer_valid_target(H) || H.alpha == 0)
 		return FALSE
 	return H.client.ckey != retainer_holder && !retainer_guest_allowed(H)
 
@@ -953,6 +1001,8 @@
 			retainer_cancel_practice()
 			if(mode == NPC_AI_HUNT)
 				back_to_idle()
+			retainer_clear_encircle()
+			retainer_alert_until = 0
 			retainer_answer("stand_down")
 		if("forget_guests")
 			if(length(retainer_guests) && !retainer_save_changes(list("guests" = list())))
@@ -1156,13 +1206,13 @@
 	return appearance
 
 /mob/living/carbon/human/species/human/northern/household_guard/start_pathing_to(new_target)
-	if(world.time < next_retainer_path || !retainer_contains(get_turf(new_target)))
+	if(world.time < next_retainer_path || !retainer_combat_turf(get_turf(new_target)))
 		return FALSE
 	next_retainer_path = world.time + (mode == NPC_AI_HUNT ? 1 SECONDS : 3 SECONDS)
 	. = ..()
 	if(.)
 		for(var/turf/T as anything in myPath)
-			if(!retainer_contains(T))
+			if(!retainer_combat_turf(T))
 				clear_path()
 				return FALSE
 
@@ -1171,7 +1221,7 @@
 		back_to_idle()
 		return 0
 	for(var/turf/T as anything in myPath)
-		if(!retainer_contains(T))
+		if(!retainer_combat_turf(T))
 			clear_path()
 			return 0
 	return ..()
@@ -1179,7 +1229,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/Move(NewLoc, direct)
 	if(ai_currently_active && !client && retainer_ready)
 		var/turf/destination = get_turf(NewLoc)
-		if(!retainer_contains(destination))
+		if(!retainer_combat_turf(destination))
 			return FALSE
 		if(mode == NPC_AI_HUNT && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
 			return FALSE
@@ -1220,6 +1270,8 @@
 		next_retainer_attack = world.time + 2 SECONDS
 
 /mob/living/carbon/human/species/human/northern/household_guard/do_best_melee_attack(mob/living/victim)
+	if(retainer_try_tactical_attack(victim))
+		return TRUE
 	// Exploit the opening using ordinary weapon intents and the ordinary attack chain.
 	if(retainer_tactics() == 1 && should_target(victim) && Adjacent(victim) && retainer_target_visible(victim) && retainer_enemy_open(victim) && !IsDeadOrIncap() && !is_swinging() && !has_status_effect(/datum/status_effect/debuff/clickcd) && !HAS_TRAIT(src, TRAIT_PACIFISM))
 		var/obj/item/rogueweapon/W = get_active_held_item()
@@ -1481,8 +1533,19 @@
 		if(!QDELETED(retainer_warned))
 			face_atom(retainer_warned)
 		return
+	if(!retainer_contains(get_turf(src)) && retainer_chase_anchor)
+		retainer_draw_weapons()
+		retainer_return_from_chase()
+		return
+	if(retainer_chase_anchor && retainer_contains(get_turf(src)))
+		retainer_chase_anchor = null
 	if(world.time < retainer_alert_until)
 		retainer_draw_weapons()
+		if(retainer_escort_target || retainer_hold_turf)
+			retainer_duty_move()
+		else
+			clear_path()
+		return
 	else
 		if(retainer_errand)
 			if(retainer_do_errand())
@@ -1883,7 +1946,7 @@
 		var/obj/item/I = retainer_donated_equipment[slot]
 		if(!I)
 			I = retainer_issued_equipment[slot]
-		if(!I || QDELETED(I) || I.obj_destroyed || !isturf(I.loc) || I.anchored || I.z != z || !retainer_contains(get_turf(I)) || retainer_equipment_at(slot))
+		if(!I || QDELETED(I) || I.obj_destroyed || !isturf(I.loc) || I.anchored || I.z != z || !retainer_combat_turf(get_turf(I)) || retainer_equipment_at(slot))
 			continue
 		if(get_dist(src, I) > 5 || !(I in view(5, src)))
 			continue
@@ -1893,8 +1956,8 @@
 				visible_message(span_notice("[src] retrieves [I]."))
 				return TRUE
 			continue
-		// Don't abandon a close opponent to retrieve a shield or spare weapon.
-		if(mode == NPC_AI_HUNT && Adjacent(target))
+		// Don't abandon a close opponent or delay returning home for distant gear.
+		if((mode == NPC_AI_HUNT && Adjacent(target)) || (mode != NPC_AI_HUNT && !retainer_contains(get_turf(src))))
 			continue
 		if(length(myPath) && pathfinding_target == I)
 			return TRUE
@@ -2942,6 +3005,8 @@
 		return ..()
 	if(!retainer_target_visible(target) || IsDeadOrIncap() || is_swinging())
 		return ..()
+	if(retainer_try_evade_special())
+		return TRUE
 	var/obj/item/W = get_active_held_item()
 	if(!istype(W, /obj/item/rogueweapon) || !W.can_parry || W.obj_broken)
 		return ..()
@@ -2959,9 +3024,10 @@
 		next_knight_defense = world.time + 2 SECONDS
 		if(prob(70))
 			face_atom(target)
+			d_intent = INTENT_PARRY
 			swap_rmb_intent(/datum/rmb_intent/riposte)
-			try_special_attack(target)
-			return TRUE
+			if(try_special_attack(target) && has_status_effect(/datum/status_effect/buff/clash))
+				return TRUE
 	if(world.time < knight_recover_until && Adjacent(target) && !retainer_enemy_open(target) && !retainer_defending_household)
 		clear_path()
 		face_atom(target)
@@ -2979,10 +3045,8 @@
 	if(W.obj_broken || (W.twohands_required && !W.wielded))
 		return FALSE
 	var/fatigue = max_stamina ? stamina / max_stamina : 0
-	if(fatigue < 0.65 && victim.has_status_effect(/datum/status_effect/buff/clash) && !has_status_effect(/datum/status_effect/debuff/feintcd))
-		swap_rmb_intent(/datum/rmb_intent/feint)
-		if(try_special_attack(victim))
-			return TRUE
+	if(retainer_try_tactical_attack(victim))
+		return TRUE
 	// Aimed strikes punish an opening. Otherwise use the normal attack cadence.
 	var/opening = victim.IsOffBalanced() || !(victim.mobility_flags & MOBILITY_STAND) || victim.has_status_effect(/datum/status_effect/debuff/exposed) || victim.has_status_effect(/datum/status_effect/debuff/vulnerable)
 	swap_rmb_intent(opening ? /datum/rmb_intent/aimed : /datum/rmb_intent/feint)
@@ -3909,7 +3973,7 @@
 	for(var/mob/living/carbon/human/species/human/northern/household_guard/G as anything in recipients)
 		if(QDELETED(G) || G.client || !G.retainer_ready || G.retainer_roundend_turf || G.stat == DEAD || G.mode == NPC_AI_OFF || G.retainer_holder != retainer_holder || !G.retainer_contains(get_turf(G)) || world.time < G.retainer_coord_standdown_until)
 			continue
-		G.retainer_alert_until = max(G.retainer_alert_until, world.time + 25 SECONDS)
+		G.retainer_alert_until = max(G.retainer_alert_until, world.time + 45 SECONDS)
 		G.retainer_cancel_patrol_edit()
 		G.retainer_cancel_practice()
 		G.retainer_errand = null
@@ -4335,7 +4399,7 @@
 	var/retainer_spell_busy = FALSE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_available(spell, cost = 0)
-	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && !IsDeadOrIncap() && !retainer_rest_until && !retainer_spar_partner && !retainer_gear_busy && !retainer_practicing && !retainer_spell_busy && !is_swinging() && can_speak_vocal() && !HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) && !HAS_TRAIT(src, TRAIT_SPELLBLOCK) && (retainer_profile == "paladin" || !anti_magic_check()) && retainer_contains(get_turf(src)) && (!retainer_spell_cooldowns || !(spell in retainer_spell_cooldowns) || world.time >= retainer_spell_cooldowns[spell]) && stamina + cost < max_stamina
+	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && !IsDeadOrIncap() && !retainer_rest_until && !retainer_spar_partner && !retainer_gear_busy && !retainer_practicing && !retainer_spell_busy && !retainer_special_cast && !is_swinging() && can_speak_vocal() && !HAS_TRAIT(src, TRAIT_SPELLCOCKBLOCK) && !HAS_TRAIT(src, TRAIT_SPELLBLOCK) && (retainer_profile == "paladin" || !anti_magic_check()) && retainer_contains(get_turf(src)) && (!retainer_spell_cooldowns || !(spell in retainer_spell_cooldowns) || world.time >= retainer_spell_cooldowns[spell]) && stamina + cost < max_stamina
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spell_spend(spell, cooldown, cost)
 	LAZYINITLIST(retainer_spell_cooldowns)
@@ -5238,3 +5302,251 @@
 	name = "Slow"
 	desc = "My movement and attacks are greatly slowed."
 	icon_state = "debuff"
+
+
+// A single brief pursuit of an actual attacker. Other registered holdings are
+// never part of our leash; provisions, spells, patrols and permissions stay local.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_update_chase(mob/living/L)
+	if(!retainer_property_id || !retainer_holder || !retainer_defending_self || retainer_hold_turf || !L || QDELETED(L) || L.z != z || retainer_is_holder(L) || retainer_chase_anchor || !retainer_contains(get_turf(src)) || retainer_contains(get_turf(L)) || !retainer_target_visible(L))
+		return
+	if(SShousing.get_property_id_at_turf(get_turf(L)))
+		return
+	var/turf/best
+	var/best_distance = 5
+	for(var/turf/T in range(4, L))
+		if(!retainer_contains(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src))
+			continue
+		var/distance = get_dist(T, L)
+		if(distance < best_distance || (distance == best_distance && best && get_dist(src, T) < get_dist(src, best)))
+			best = T
+			best_distance = distance
+	if(best)
+		retainer_chase_anchor = best
+		retainer_chase_until = world.time + 10 SECONDS
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_turf(turf/T)
+	if(retainer_contains(T))
+		return TRUE
+	if(!T || !retainer_chase_anchor || T.z != retainer_chase_anchor.z || get_dist(T, retainer_chase_anchor) > 4 || !istype(T, /turf/open/floor) || SShousing.get_property_id_at_turf(T))
+		return FALSE
+	if(mode == NPC_AI_HUNT)
+		return world.time < retainer_chase_until
+	// Once the pursuit is over, permit a path home but never a new outing.
+	return mode == NPC_AI_IDLE && !retainer_contains(get_turf(src))
+
+/mob/living/carbon/human/species/human/northern/household_guard/check_dodge_turf(turf/T)
+	if(retainer_ready && !client && !retainer_combat_turf(T))
+		return FALSE
+	return ..()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_flank_score(turf/T, mob/living/L)
+	var/score = rand(0, 3)
+	var/relative = get_dir(L, T)
+	if(relative == turn(L.dir, 180))
+		score += 8
+	else if(relative != L.dir)
+		score += 4
+	for(var/mob/living/carbon/human/species/human/northern/household_guard/G in range(2, L))
+		if(!retainer_combat_ally(G))
+			continue
+		var/turf/position = G.retainer_encircle_turf ? G.retainer_encircle_turf : get_turf(G)
+		if(position == T)
+			score -= 100
+		else if(get_dir(L, position) == turn(relative, 180))
+			score += 10
+		else if(get_dist(position, T) <= 1)
+			score -= 4
+	return score
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_encircle()
+	if(retainer_encircle_turf && pathfinding_target == retainer_encircle_turf)
+		clear_path()
+	retainer_encircle_turf = null
+	retainer_encircle_target = null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_encircle_controlled()
+	if(retainer_ranged || retainer_hold_turf || retainer_rest_until || retainer_practicing || retainer_spar_partner || IsDeadOrIncap() || HAS_TRAIT(src, TRAIT_PACIFISM) || world.time < retainer_coord_standdown_until || !retainer_contains(get_turf(src)))
+		retainer_clear_encircle()
+		return FALSE
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	group?.prune()
+	// Don't crowd around a sleeping foe when there are others to fight.
+	if(!group || length(group.threats) != 1)
+		retainer_clear_encircle()
+		return FALSE
+	var/datum/weakref/ref = group.threats[1]
+	var/mob/living/L = ref.resolve()
+	if(!L || QDELETED(L) || L.stat == DEAD || !experimental_retainer_controlled(L) || !retainer_contains(get_turf(L)) || !retainer_target_visible(L) || retainer_is_holder(L))
+		retainer_clear_encircle()
+		return FALSE
+	if(retainer_encircle_target?.resolve() != L || !retainer_encircle_turf || get_dist(retainer_encircle_turf, L) != 1 || (retainer_encircle_turf != get_turf(src) && !check_dodge_turf(retainer_encircle_turf)))
+		retainer_clear_encircle()
+		var/best_score = -INFINITY
+		for(var/turf/T in range(1, L))
+			if(T == get_turf(L) || !retainer_contains(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || (T != get_turf(src) && !check_dodge_turf(T)))
+				continue
+			var/score = retainer_flank_score(T, L) - get_dist(src, T) * 2
+			if(score > best_score)
+				retainer_encircle_turf = T
+				best_score = score
+		retainer_encircle_target = WEAKREF(L)
+		if(best_score < -90)
+			retainer_encircle_turf = null
+	retainer_draw_weapons()
+	cmode = TRUE
+	if(retainer_encircle_turf)
+		retainer_walk_to_duty(retainer_encircle_turf)
+	face_atom(L)
+	return TRUE
+
+// Specials are telegraphed on the ground. React to the actual warning, not
+// hidden player inputs. Ordinary stamina, movement and armor restrictions apply.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_special_warning(turf/T)
+	for(var/obj/effect/temp_visual/special_intent/F in T)
+		if(F.icon_state in list("trap", "blip", "fx_trap_long", "warning"))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_try_evade_special(list/threatened_turfs = null)
+	if(world.time < next_retainer_evade || IsDeadOrIncap() || is_swinging() || retainer_special_cast || !max_stamina || stamina / max_stamina > 0.65)
+		return FALSE
+	if(threatened_turfs ? !(get_turf(src) in threatened_turfs) : !retainer_special_warning(get_turf(src)))
+		return FALSE
+	next_retainer_evade = world.time + 0.6 SECONDS
+	if(!prob(40 + retainer_tier * 14))
+		return FALSE
+	var/turf/best
+	var/best_score = -INFINITY
+	for(var/direction in shuffle(list(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST)))
+		var/turf/T = get_step(src, direction)
+		if(!T || !retainer_combat_turf(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src) || !check_dodge_turf(T) || retainer_special_warning(T) || (threatened_turfs && (T in threatened_turfs)))
+			continue
+		var/score = target ? retainer_flank_score(T, target) : 0
+		if(score > best_score)
+			best = T
+			best_score = score
+	if(best && retainer_combat_step(get_dir(src, best)))
+		clear_path()
+		if(target)
+			face_atom(target)
+		return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_try_tactical_attack(mob/living/L)
+	if(!should_target(L) || !Adjacent(L) || !retainer_target_visible(L) || experimental_retainer_controlled(L) || IsDeadOrIncap() || is_swinging() || next_move > world.time || has_status_effect(/datum/status_effect/debuff/clickcd) || world.time < next_retainer_tactic || !max_stamina || stamina / max_stamina >= 0.65)
+		return FALSE
+	var/obj/item/rogueweapon/W = get_active_held_item()
+	if(!istype(W) || W.obj_broken || (W.twohands_required && !W.wielded))
+		return FALSE
+	next_retainer_tactic = world.time + 1.5 SECONDS
+	face_atom(L)
+	if(!has_status_effect(/datum/status_effect/debuff/feintcd) && (L.has_status_effect(/datum/status_effect/buff/clash) || (L.cmode && prob(12 + retainer_tier * 9))))
+		swap_rmb_intent(/datum/rmb_intent/feint)
+		if(try_special_attack(L))
+			return TRUE
+	if(retainer_tier >= 2 && ishuman(L) && !has_status_effect(/datum/status_effect/debuff/baitcd) && !L.has_status_effect(/datum/status_effect/debuff/baited) && !retainer_enemy_open(L) && prob(12 + retainer_tier * 10))
+		var/zone = retainer_observed_foe?.resolve() == L && prob(35 + retainer_tier * 12) ? retainer_observed_zone : null
+		if(!zone || zone == BODY_ZONE_CHEST)
+			zone = pick(BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+		zone_selected = zone
+		swap_rmb_intent(/datum/rmb_intent/aimed)
+		if(try_special_attack(L))
+			return TRUE
+	if(retainer_tier >= 2 && !has_status_effect(/datum/status_effect/debuff/specialcd) && prob(retainer_enemy_open(L) ? 75 : 15 + retainer_tier * 10))
+		if(retainer_try_weapon_special(W, L))
+			return TRUE
+	return FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_cancel_special()
+	if(retainer_special_cast && !QDELETED(retainer_special_cast))
+		retainer_special_cast.cancelled = TRUE
+	retainer_special_cast = null
+	retainer_special_until = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_try_weapon_special(obj/item/rogueweapon/W, mob/living/L)
+	if(!W.special || retainer_roundend_turf || retainer_special_cast || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(L)))
+		return FALSE
+	// Only known native weapon specials with guarded per-tile impact handling.
+	var/static/list/special_types = list(
+		/datum/special_intent/side_sweep = /datum/special_intent/side_sweep/household,
+		/datum/special_intent/shin_swipe = /datum/special_intent/shin_swipe/household,
+		/datum/special_intent/piercing_lunge = /datum/special_intent/piercing_lunge/household,
+		/datum/special_intent/axe_swing = /datum/special_intent/axe_swing/household,
+		/datum/special_intent/greatsword_swing = /datum/special_intent/greatsword_swing/household
+	)
+	var/special_type = special_types[W.special.type]
+	if(!special_type || !(get_dir(src, L) in list(NORTH, SOUTH, EAST, WEST)))
+		return FALSE
+	var/skill = W.special.custom_skill ? W.special.custom_skill : W.associated_skill
+	if((skill && get_skill_level(skill) < SKILL_LEVEL_JOURNEYMAN) || (W.special.requires_wielding && !W.wielded))
+		return FALSE
+	var/datum/special_intent/S = new special_type
+	if(!S.check_range(src, L) || !S.apply_cost(src))
+		qdel(S)
+		return FALSE
+	retainer_special_cast = S
+	retainer_special_until = world.time + (istype(S, /datum/special_intent/greatsword_swing) ? 3 SECONDS : 1.5 SECONDS)
+	clear_path()
+	S.deploy(src, W, L)
+	QDEL_IN(S, 5 SECONDS)
+	return TRUE
+
+// The native specials retain their existing visuals, windups, damage and cost.
+// An impact is skipped if its tile contains any non-target living mob.
+/proc/experimental_retainer_special_hit(datum/special_intent/S, turf/T)
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = S.howner
+	if(!istype(G) || QDELETED(G) || G.client || G.retainer_roundend_turf || G.retainer_special_cast != S || G.mode != NPC_AI_HUNT || G.IsDeadOrIncap() || G.get_active_held_item() != S.iparent || !G.should_target(G.target) || experimental_retainer_controlled(G.target) || !G.retainer_contains(T) || !G.retainer_target_visible(G.target))
+		return FALSE
+	var/found = FALSE
+	for(var/mob/living/L in get_hearers_in_view(0, T))
+		if(L == G)
+			continue
+		if(L != G.target)
+			return FALSE
+		found = TRUE
+	return found
+
+/datum/special_intent/side_sweep/household/apply_hit(turf/T)
+	if(experimental_retainer_special_hit(src, T))
+		return ..()
+
+/datum/special_intent/shin_swipe/household/apply_hit(turf/T)
+	if(experimental_retainer_special_hit(src, T))
+		return ..()
+
+/datum/special_intent/piercing_lunge/household/apply_hit(turf/T)
+	if(experimental_retainer_special_hit(src, T))
+		return ..()
+
+/datum/special_intent/axe_swing/household/apply_hit(turf/T)
+	if(experimental_retainer_special_hit(src, T))
+		return ..()
+
+/datum/special_intent/greatsword_swing/household/apply_hit(turf/T)
+	if(experimental_retainer_special_hit(src, T))
+		return ..()
+
+
+// Called from the native special telegraph so even short windups can be read.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_react_to_special(mob/living/attacker, list/threatened_turfs)
+	if(client || !retainer_ready || retainer_roundend_turf || mode != NPC_AI_HUNT || !attacker || QDELETED(attacker) || attacker == src || !retainer_target_visible(attacker))
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = attacker
+	if(istype(G) && G.retainer_property_id == retainer_property_id)
+		return
+	retainer_try_evade_special(threatened_turfs)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_return_from_chase()
+	var/turf/destination = retainer_chase_anchor
+	if(!destination || !SShousing.retainer_floor(destination) || !destination.can_traverse_safely(src))
+		destination = null
+		var/best = INFINITY
+		for(var/turf/T in range(4, src))
+			if(!retainer_contains(T) || !SShousing.retainer_floor(T) || !T.can_traverse_safely(src))
+				continue
+			var/distance = get_dist(src, T)
+			if(distance < best)
+				destination = T
+				best = distance
+	if(destination)
+		retainer_walk_to_duty(destination)
