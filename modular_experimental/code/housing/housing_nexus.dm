@@ -353,7 +353,7 @@
 		return FALSE
 	next_bell_ring = world.time + 1 MINUTES
 	visible_message(span_warning("[src] rings out a loud warning!"))
-	playsound(src, 'sound/misc/bell.ogg', 100, extrarange = 40, ignore_walls = TRUE)
+	playsound(src, 'modular_experimental/sounds/spells/calltoarms.ogg', 100, extrarange = 120, ignore_walls = TRUE)
 	return TRUE
 
 /obj/structure/estate_alarm_bell/attack_hand(mob/living/user)
