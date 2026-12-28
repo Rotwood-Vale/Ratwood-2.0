@@ -572,21 +572,36 @@
 					should_update = TRUE
 
 		if("Penis Size")
-			var/list/penis_sizes = list("small", "average", "large")
+			var/list/penis_sizes = list("tiny", "small", "average", "large", "massive")
 			var/new_size = input(user, "Choose your penis size", "Penis Size") as null|anything in penis_sizes
 			if(new_size)
 				var/obj/item/organ/penis/penis = user.getorganslot(ORGAN_SLOT_PENIS)
 				if(penis)
+					if(new_size == "massive" && !HAS_TRAIT(user, TRAIT_MASSIVE_PINTLE))
+						if(alert(user, "Become massive for [MASSIVE_PENIS_TRIUMPH_COST] TRIUMPHS? This can be undone and reapplied without cost.", "Penis Size", "Yes", "No") != "Yes")
+							return
+						if(penis.owner != user || HAS_TRAIT(user, TRAIT_MASSIVE_PINTLE))
+							return
+						if(user.get_triumphs() < MASSIVE_PENIS_TRIUMPH_COST)
+							to_chat(user, span_warning("I don't have enough TRIUMPH ([MASSIVE_PENIS_TRIUMPH_COST] TRI) to support such a great endowment."))
+							return
+						user.adjust_triumphs(-MASSIVE_PENIS_TRIUMPH_COST, FALSE)
+						SStriumphs.record_triumph_sink(TRIUMPH_SINK_MASSIVE_PINTLE, MASSIVE_PENIS_TRIUMPH_COST)
+						ADD_TRAIT(user, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
+
 					var/size_num
 					switch(new_size)
+						if("tiny")
+							size_num = 0
 						if("small")
 							size_num = 1
 						if("average")
 							size_num = 2
-						if("large")
+						if("large", "massive")
 							size_num = 3
 
 					penis.set_penis_size(size_num)
+					penis.set_massive(new_size == "massive")
 					user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 					should_update = TRUE
 
