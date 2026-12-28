@@ -177,7 +177,11 @@
 		return FALSE
 	if(G.handcuffed || G.has_status_effect(/datum/status_effect/debuff/zizo_knock) || !anchored || brokenstate || (locked && (!keylock || lockbroken)))
 		return FALSE
-	if(!G.retainer_contains(get_turf(src)) || !G.retainer_contains(get_turf(G)))
+	if(!G.retainer_contains(get_turf(src)))
+		return FALSE
+	// Only the specific exit used to eject a defeated intruder may be opened
+	// from outside, and only while that same guard is returning home.
+	if(!G.retainer_contains(get_turf(G)) && (G.retainer_eject_return != get_turf(src) || G.retainer_eject_return_outside != get_turf(G) || world.time >= G.retainer_eject_return_until || G.mode != NPC_AI_IDLE))
 		return FALSE
 	var/datum/experimental_property_record/record = SShousing.get_property_record(property_id)
 	return record?.holder_id == G.retainer_holder && lockhash && lockhash == SShousing.get_property_lockhash(property_id)

@@ -50,3 +50,12 @@ Use a disposable local roguetest save and a registered property (including a cle
 - Wait five minutes after the last actual reported attack or sustained engagement: a surviving available retainer should close and lock the designated entrance. A blocked or broken gate must not be magically repaired or closed on an occupant.
 - Try `[name], open the gates`, `[name], leave the gates open`, `[name], secure the gates`, and `[name], resume gatekeeping`. Only the household can give these orders. Securing cannot override the active siege relief interval.
 - Try `[name], remove front gate` and point at the designated gate. Automatic gatekeeping should cease on that door. Try multiple guards and entrances; a single guard claims each task, and inaccessible gates should time out rather than permanently interrupt combat or normal duties.
+
+
+## Ejecting defeated intruders
+- Fight a retainer inside its estate until the hostile player enters critical condition. The guard should stop attacking, grab the player normally, drag them through a reachable exit, release them fully outside the registered property, and return inside.
+- Test a locked registered gate, a large estate with multiple exits, and a blocked exit. No dragging through walls, no entering a neighbouring property, and no indefinite ejection duty if an exit cannot be reached.
+- Test two guards attacking the same intruder: only one should claim and drag the defeated player. The remaining defenders continue fighting.
+- Test a new attack midway through dragging, the victim recovering from crit or dying, the guard being incapacitated, and the victim being grabbed by another player. Ejection must stop rather than override combat or other grabs.
+- Test a critical household member, an unrelated sleeping/unconscious guest and a practice opponent. They should never be ejected by this duty.
+- Check normal gate locking and siege relief after the guard returns, and ensure the guard's issued weapons remain in its possession.

@@ -74,12 +74,14 @@ SUBSYSTEM_DEF(housing)
 
 	pending_property_doors.Cut()
 	load_housing_retainers()
+	load_estate_barkuses()
 
 	return SS_INIT_SUCCESS
 
 
 
 /datum/controller/subsystem/housing/Shutdown()
+	save_estate_barkus_deaths()
 	save_housing_retainers()
 	save_persistent_properties()
 	save_property_records()

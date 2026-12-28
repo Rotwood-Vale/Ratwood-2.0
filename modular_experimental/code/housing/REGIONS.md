@@ -9,7 +9,11 @@ Use one `/obj/effect/landmark/property_definition` per estate. Put a
   rooms distinct region IDs, especially on the same Z. Only main tiles
   are eligible for retainer posts and patrols.
 * Map the paired travel tiles with their normal links. They remain part of
-  the base map. Keep guard beds and provisions on the guard's own floor.
+  the base map. Put the surface estate basement ladder on a registered main
+  turf and its exit on a registered basement turf of the same property.
+  The surface ladder blocks descent until a holder has met the entry-payment
+  requirement; the basement exit remains usable even after repossession.
+  Keep guard beds and provisions on the guard's own floor.
 * Keep the property ID, region labels and existing world coordinates stable.
   Extending a footprint in any direction is fine. Removing or relabelling
   saved tiles blocks restoration. Leave a tile of margin at the north and
@@ -128,3 +132,61 @@ before application, and never write older financial or item records.
   ordered or redeemed while the first is active. Trigger a real combat
   alert; test audible range, cooldown, hand activation by a member, restart
   and destruction persistence. No Nexus or fuel is required.
+
+
+## Basement ladder smoke test
+
+- Use linked estate basement ladders on main and basement regions with the
+  same property ID. Test both clicking and stepping onto the surface ladder
+  while vacant: neither should allow descent. Peering through should also fail.
+- File a mortgage or deed without making the required deposit/full purchase
+  payment. Descent must remain blocked. Pay the entry amount (the down
+  payment for a mortgage or the whole price for a deed) and test again.
+- Sign a valid lease. The ladder should open according to the existing lease
+  entry-payment rules; guests and other visitors can use an occupied estate's
+  unlocked ladder without holding a property key.
+- While a player is downstairs, repossess the estate. They must still be
+  able to ascend, but not descend again. Repeat repossession during the climb
+  delay on the surface: the player and any pulled object must remain outside.
+- Test disconnected surface and cellar rooms on the same Z-level, as well
+  as different Z-levels. The region label, not world height, controls access.
+
+
+## Barkus: unique basement discovery
+
+Map exactly one `/mob/living/simple_animal/pet/dog/corgi/estate_barkus`
+inside a holding's registered `basement` region. Use the existing
+`/obj/structure/fluff/traveltile/estate_basement/barkus` on the surface
+if you want the barking clue. No new landmarks are required.
+
+- Start an unclaimed estate: Barkus stays in its cellar and cannot be
+  coaxed out, grabbed or made incorporeal before adoption. Normal local
+  wandering, food and banter remain available.
+- Acquire the estate and meet its entry-payment requirement. A household
+  member entering Barkus's line of sight within four tiles should adopt
+  him once. A guest or intruder cannot adopt him. The discovery is written
+  immediately to the map-scoped housing documents directory.
+- Leave the cellar normally or carry Barkus upstairs. Once the family
+  leaves, the discovered dog moves to a free main-region tile near the
+  entrance. On subsequent rounds the mapped dog starts upstairs after
+  restoration. A blocked main region is retried rather than spawning
+  him inside furniture or another property.
+- Verify that the holder, household members and guests authorized in
+  retainer contracts can say 'Barkus, walkies?' or receive fortune rolls;
+  outsiders cannot. Revoke a guest while Barkus is following: he should
+  cease following. All ordinary dog behavior continues after adoption.
+- Let him follow a family member outside. After losing interest he walks
+  home if nearby, or uses the archmage teleport at 25+ tiles from a safe
+  home tile, on another Z-level, or after three failed nearby routes.
+  Both ends play the teleport sound. Test a locked gate, a blocked estate,
+  a carried/pulled dog, and an active walkies order: no occupied landing,
+  passenger teleport or interruption of an ongoing walk should occur.
+- Kill the original Barkus (before or after adoption), including while
+  away from the property, and restart: no Barkus should spawn from that
+  map placement again. Mirror images do not affect the estate record.
+  Repossession, sale and snapshot restoration do not reset either marker.
+- Admin-spawned test dogs outside a basement remain nonpersistent. Two
+  mapped Barkus mobs in the same basement must not produce two companions.
+  Retain both Barkus marker files with housing records when migrating
+  or backing up the map. A deliberate staff reset requires removing the
+  relevant map-scoped marker files while the server is stopped.
