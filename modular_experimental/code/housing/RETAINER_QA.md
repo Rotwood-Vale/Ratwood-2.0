@@ -37,3 +37,16 @@ Use a disposable local roguetest save and a registered property (including a cle
 
 ## Performance
 - At least four retainers on one property; repeat with several properties. Exercise patrols, alarms, combat, sleep, sparring and multiple round saves. Monitor NPC subsystem and world tick, runtimes, duplicate contracts, gear, and arrows.
+
+## Front gates and siege relief
+
+- With a leased or owned estate and a sound registered door, say `[name], this is the front gate` and point at the door within 15 seconds. Repeat for additional entrances. An unregistered, foreign, broken or basement door must not be accepted.
+- Save/reload the estate: the designation follows the physical saved door and its tenure revision. A replacement door or new tenure must not inherit the designation.
+- As a registered guest or household member, approach an adjacent tile. An available guard should walk to the gate, unlock/open it, then secure it around six seconds later, provided nobody occupies its turf. An unknown visitor cannot trigger admission. The existing per-retainer guest list remains authoritative.
+- Previously admitted guests lingering beside the entrance should not trigger fresh open/close cycles. Step away and return or ask the guard for entry again to test re-entry.
+- During peace, a Knight or Man at Arms without guest authorization should not get automatic admission. Strike a household member with a separate hostile character to start a genuine siege; an eligible garrison character now should be recognized and not warned as an intruder.
+- During siege, request entry as a garrison character at the gate. A guard should physically travel there, unlock/open the gate, leave it unlocked, and return to existing combat duties. No other door should be unlocked by this admission and no keys should be issued.
+- Have the garrison character attack the household: hostility must override role and guest status for the siege; guards must not treat that character as relief.
+- Wait five minutes after the last actual reported attack or sustained engagement: a surviving available retainer should close and lock the designated entrance. A blocked or broken gate must not be magically repaired or closed on an occupant.
+- Try `[name], open the gates`, `[name], leave the gates open`, `[name], secure the gates`, and `[name], resume gatekeeping`. Only the household can give these orders. Securing cannot override the active siege relief interval.
+- Try `[name], remove front gate` and point at the designated gate. Automatic gatekeeping should cease on that door. Try multiple guards and entrances; a single guard claims each task, and inaccessible gates should time out rather than permanently interrupt combat or normal duties.

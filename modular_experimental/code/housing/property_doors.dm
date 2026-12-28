@@ -7,6 +7,18 @@
 	var/tmp/retainer_door_pending = FALSE
 	var/tmp/retainer_door_relock = FALSE
 	var/tmp/retainer_door_lockhash
+	// The designation belongs to this door and tenure, not to an arbitrary coordinate.
+	var/retainer_gate_revision = -1
+	var/tmp/retainer_gate_hold = FALSE
+	var/tmp/retainer_gate_open_order = FALSE
+	var/tmp/retainer_gate_close_at = 0
+	var/tmp/retainer_gate_after_siege = FALSE
+	var/tmp/retainer_gate_retry_at = 0
+	var/tmp/datum/weakref/retainer_gate_claim
+	var/tmp/retainer_gate_claim_until = 0
+	var/tmp/datum/weakref/retainer_gate_visitor
+	var/tmp/retainer_gate_visitor_until = 0
+	var/tmp/list/retainer_gate_seen = list()
 
 // These are the lockable doors from the existing construction menu.
 /obj/structure/mineral_door/proc/can_register_property_door()
@@ -67,6 +79,8 @@
 		update_icon()
 	air_update_turf(TRUE)
 	if(bind_property_lock())
+		if(retainer_is_front_gate() && (door_opened || !locked))
+			retainer_gate_close_at = world.time + 5 SECONDS
 		return
 	if(SShousing && !SShousing.initialized)
 		SShousing.pending_property_doors |= src
@@ -78,6 +92,8 @@
 		SShousing.pending_property_doors -= src
 		SShousing.registered_property_doors -= src
 	property_id = null
+	retainer_gate_revision = -1
+	retainer_reset_gate_state()
 	keylock = FALSE
 	locked = FALSE
 	lockid = null
@@ -106,6 +122,9 @@
 
 	var/datum/experimental_property_record/record = SShousing.get_property_record(property_id)
 
+	if(retainer_gate_revision != record.lock_revision || !record.holder_id)
+		retainer_gate_revision = -1
+		retainer_reset_gate_state()
 	lockid = record.lock_id
 	lockhash = property_lockhash
 	keylock = TRUE
@@ -130,7 +149,7 @@
 	if(!property_id)
 		return
 	. -= list("icon_state", "density", "opacity", "keylock")
-	. |= list("property_id", "base_state", "locked", "door_opened", "brokenstate", "lockbroken", "obj_broken", "obj_integrity", "max_integrity", "repair_state", "kickthresh", "desc", "doorname")
+	. |= list("retainer_gate_revision", "property_id", "base_state", "locked", "door_opened", "brokenstate", "lockbroken", "obj_broken", "obj_integrity", "max_integrity", "repair_state", "kickthresh", "desc", "doorname")
 	if(istype(src, /obj/structure/mineral_door/wood/donjon))
 		. |= "window_closed"
 
@@ -168,6 +187,15 @@
 		return FALSE
 	if(door_opened || isSwitchingStates || !density)
 		return FALSE
+	if(retainer_is_front_gate() && retainer_gate_hold)
+		if(locked)
+			lock_toggle(G)
+		if(locked)
+			return FALSE
+		playsound(src, openSound, 100)
+		force_open()
+		add_forensic_action(G, "opened", routine = TRUE)
+		return TRUE
 	if(!retainer_door_pending)
 		retainer_door_relock = locked
 		retainer_door_lockhash = lockhash
@@ -185,6 +213,11 @@
 
 /obj/structure/mineral_door/proc/retainer_shut_after_passage()
 	if(!retainer_door_pending)
+		return
+	if(retainer_is_front_gate() && retainer_gate_hold)
+		retainer_door_pending = FALSE
+		retainer_door_relock = FALSE
+		retainer_door_lockhash = null
 		return
 	if(!anchored || brokenstate)
 		retainer_door_pending = FALSE
@@ -208,3 +241,68 @@
 	retainer_door_pending = FALSE
 	retainer_door_relock = FALSE
 	retainer_door_lockhash = null
+
+/obj/structure/mineral_door/proc/retainer_reset_gate_state()
+	retainer_gate_hold = FALSE
+	retainer_gate_open_order = FALSE
+	retainer_gate_close_at = 0
+	retainer_gate_after_siege = FALSE
+	retainer_gate_retry_at = 0
+	retainer_gate_claim = null
+	retainer_gate_claim_until = 0
+	retainer_gate_visitor = null
+	retainer_gate_visitor_until = 0
+	retainer_gate_seen.Cut()
+
+/obj/structure/mineral_door/proc/retainer_is_front_gate()
+	if(!property_id || retainer_gate_revision < 0 || !SShousing || !SShousing.is_retainer_turf(property_id, get_turf(src)))
+		return FALSE
+	var/datum/experimental_property_record/R = SShousing.get_property_record(property_id)
+	return R?.holder_id && retainer_gate_revision == R.lock_revision
+
+/obj/structure/mineral_door/proc/retainer_gate_usable(mob/living/carbon/human/species/human/northern/household_guard/G)
+	return retainer_is_front_gate() && anchored && keylock && !brokenstate && !obj_broken && !obj_destroyed && !lockbroken && retainer_has_access(G)
+
+/obj/structure/mineral_door/proc/retainer_gate_operate(mob/living/carbon/human/species/human/northern/household_guard/G, opening, hold_open = FALSE)
+	if(!retainer_gate_usable(G) || !Adjacent(G) || G.IsDeadOrIncap() || !(G.mobility_flags & MOBILITY_MOVE) || isSwitchingStates)
+		return FALSE
+	if(opening)
+		// Cancel ordinary passage relocking before deliberately releasing the entrance.
+		retainer_door_pending = FALSE
+		retainer_door_relock = FALSE
+		retainer_door_lockhash = null
+		if(locked && !door_opened)
+			lock_toggle(G)
+		if(locked)
+			return FALSE
+		if(!door_opened)
+			playsound(src, openSound, 100)
+			force_open()
+			add_forensic_action(G, "opened", routine = TRUE)
+		retainer_gate_hold = hold_open
+		retainer_gate_open_order = FALSE
+		retainer_gate_close_at = hold_open ? 0 : world.time + 6 SECONDS
+		retainer_gate_visitor = null
+		retainer_gate_visitor_until = 0
+		for(var/mob/living/carbon/human/H in range(1, src))
+			if(H.client)
+				retainer_gate_seen |= WEAKREF(H)
+		return TRUE
+	// A living occupant always wins over a closing order.
+	if(door_opened)
+		for(var/mob/living/L in get_turf(src))
+			return FALSE
+		playsound(src, closeSound, 100)
+		force_closed()
+		add_forensic_action(G, "closed", routine = TRUE)
+	if(!locked)
+		lock_toggle(G)
+	if(!locked)
+		return FALSE
+	retainer_gate_hold = FALSE
+	retainer_gate_open_order = FALSE
+	retainer_gate_close_at = 0
+	retainer_door_pending = FALSE
+	retainer_door_relock = FALSE
+	retainer_door_lockhash = null
+	return TRUE

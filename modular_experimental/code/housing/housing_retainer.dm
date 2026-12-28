@@ -398,6 +398,8 @@
 	if(record?.holder_id == retainer_holder)
 		return
 	// An eviction or sale must not leave the former owner's permissions in place.
+	retainer_cancel_gate_edit()
+	retainer_release_gate()
 	retainer_end_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
@@ -429,7 +431,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_valid_target(mob/living/L, self_defense = FALSE)
 	if(!L || L == src || QDELETED(L) || L.stat != CONSCIOUS || L.looks_dead() || L.InFullCritical() || !isturf(L.loc) || !isturf(loc))
 		return FALSE
-	if(retainer_hold_turf && !retainer_ranged && !Adjacent(L) && retainer_horizontal_distance(retainer_hold_turf, L) > 2)
+	if(retainer_hold_turf && !retainer_gate_task && !retainer_ranged && !Adjacent(L) && retainer_horizontal_distance(retainer_hold_turf, L) > 2)
 		return FALSE
 	if(L.z != z)
 		return retainer_ranged && retainer_above_target(L)
@@ -508,6 +510,7 @@
 			next_retainer_path = 0
 			retainer_pursuit_until = world.time + 18 SECONDS
 			retainer_pursuit_turf = get_turf(src)
+		retainer_cancel_gate_edit()
 		retainer_cancel_patrol_edit()
 		retainer_cancel_practice()
 		retainer_warned = null
@@ -620,6 +623,8 @@
 		if(experimental_retainer_controlled(target) || !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target)))
 			back_to_idle()
 	retainer_coord_tick()
+	if(retainer_gate_tick())
+		return TRUE
 	if(mode == NPC_AI_HUNT)
 		retainer_clear_encircle()
 	if(retainer_special_cast)
@@ -802,7 +807,12 @@
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_can_sprint(direction)
 	// Running into someone is a native charge, even if they are friendly.
 	// Only run on a straight, empty approach, never while circling or retreating.
-	if(is_wallpressed() || mode != NPC_AI_HUNT || !target || target.z != z || get_dist(src, target) < 5 || !direction || dir != direction || (NSCOMPONENT(direction) && EWCOMPONENT(direction)))
+	var/atom/destination = target
+	var/datum/retainer_combat_group/group = retainer_gate_task ? retainer_combat_group() : null
+	var/gate_rush = retainer_gate_task && group && world.time < group.gate_siege_until
+	if(gate_rush)
+		destination = retainer_gate_task.resolve()
+	if(is_wallpressed() || (mode != NPC_AI_HUNT && !gate_rush) || !destination || destination.z != z || get_dist(src, destination) < 5 || !direction || dir != direction || (NSCOMPONENT(direction) && EWCOMPONENT(direction)))
 		return FALSE
 	if(max_stamina && stamina >= max_stamina * 0.6)
 		return FALSE
@@ -909,7 +919,11 @@
 	// A ghosted or disconnected body can retain a key without an active player.
 	if(!istype(H) || !H.client?.ckey || !retainer_contains(get_turf(H)) || !retainer_valid_target(H) || H.alpha == 0)
 		return FALSE
-	return !retainer_is_holder(H) && !retainer_guest_allowed(H)
+	if(retainer_is_holder(H))
+		return FALSE
+	if(retainer_gate_hostile(H))
+		return TRUE
+	return !retainer_guest_allowed(H) && !retainer_gate_relief(H)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_guest_allowed(mob/living/carbon/human/H)
 	var/guest_key = H.client?.ckey
@@ -1090,7 +1104,9 @@
 				retainer_answer("status_well")
 			return
 		if("entry_request")
-			if(is_owner || retainer_guest_allowed(H) || !retainer_watch_entry)
+			if(!retainer_gate_hostile(H) && (is_owner || retainer_guest_allowed(H) || retainer_gate_relief(H) || !retainer_watch_entry))
+				if(is_owner || retainer_guest_allowed(H) || retainer_gate_relief(H))
+					retainer_gate_request_entry(H)
 				retainer_answer("entry_allowed")
 			else
 				retainer_answer("entry_denied")
@@ -1100,6 +1116,7 @@
 		retainer_answer(category == "apology" ? "apology_other" : "not_owner")
 		return
 
+	retainer_cancel_gate_edit()
 	if(category in list("dismiss", "confirm_dismiss") && H.client?.ckey != retainer_holder)
 		retainer_answer("not_owner")
 		return
@@ -1114,6 +1131,10 @@
 		retainer_answer("morale_refuse")
 		return
 	switch(category)
+		if("gate_designate", "gate_remove")
+			retainer_request_gate_edit(H, category == "gate_remove")
+		if("gate_open", "gate_secure", "gate_resume")
+			retainer_gate_order(category)
 		if("wages")
 			retainer_explain_wages(H)
 		if("spar_start")
@@ -1443,7 +1464,7 @@
 			clear_path()
 			break
 		retainer_update_wall(T)
-		retainer_set_stride(direction, mode == NPC_AI_HUNT && pathfinding_target == target && T.z == z)
+		retainer_set_stride(direction, ((mode == NPC_AI_HUNT && pathfinding_target == target) || retainer_gate_task) && T.z == z)
 		var/delay = cached_multiplicative_slowdown
 		step(src, direction, delay)
 		if(get_turf(src) != T)
@@ -1482,7 +1503,7 @@
 		var/turf/destination = get_turf(NewLoc)
 		if(!retainer_combat_turf(destination))
 			return FALSE
-		if(mode == NPC_AI_HUNT && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
+		if(mode == NPC_AI_HUNT && !retainer_gate_task && retainer_hold_turf && retainer_horizontal_distance(retainer_hold_turf, destination) > 2 && retainer_horizontal_distance(retainer_hold_turf, destination) >= retainer_horizontal_distance(retainer_hold_turf, src))
 			return FALSE
 		if(m_intent == MOVE_INTENT_RUN && !retainer_can_sprint(direct ? direct : get_dir(src, destination)))
 			retainer_walk_intent()
@@ -3795,6 +3816,8 @@
 	var/next_knight_call = 0
 	var/next_veteran_call = 0
 	var/next_alarm = 0
+	var/gate_siege_until = 0
+	var/list/gate_hostiles = list()
 
 /datum/retainer_combat_group/proc/prune()
 	for(var/datum/weakref/threat_ref as anything in threats)
@@ -3831,15 +3854,19 @@
 	if(!retainer_valid_target(L) || !retainer_target_visible(L) || retainer_is_holder(L) || experimental_retainer_controlled(L))
 		return FALSE
 	var/mob/living/carbon/human/H = L
-	if(istype(H) && retainer_guest_allowed(H))
+	if(istype(H) && (retainer_guest_allowed(H) || retainer_gate_relief(H)) && !retainer_gate_hostile(H))
 		return FALSE
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = L
 	if(istype(G) && G.retainer_property_id == retainer_property_id)
 		return FALSE
 	return TRUE
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_coord_report(mob/living/L, mob/living/victim = null)
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_coord_report(mob/living/L, mob/living/victim = null, genuine_attack = TRUE)
+	if(genuine_attack && !retainer_roundend_turf && !retainer_is_holder(L))
+		retainer_gate_record_attack(L)
 	if(!retainer_shared_enemy(L) || retainer_roundend_turf)
+		if(genuine_attack && !retainer_roundend_turf && retainer_gate_hostile(L))
+			retainer_raise_alarm(retainer_combat_group())
 		return
 	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
 	if(!group)
@@ -3873,6 +3900,8 @@
 		var/datum/weakref/current = WEAKREF(target)
 		if(current in group.threats)
 			group.threats[current] = world.time + 18 SECONDS
+			if(current in group.gate_hostiles)
+				group.gate_siege_until = world.time + 5 MINUTES
 	group.prune()
 	if(!length(group.threats))
 		return
@@ -4071,6 +4100,8 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_cancel_gate_edit()
+	retainer_release_gate()
 	retainer_clear_nexus()
 	retainer_repair_interrupt()
 	retainer_poly_clear_request()
@@ -5343,7 +5374,7 @@
 		return
 	var/datum/weakref/threat_ref = WEAKREF(L)
 	if(!(threat_ref in group.threats))
-		retainer_coord_report(L)
+		retainer_coord_report(L, null, FALSE)
 	if(threat_ref in group.threats)
 		group.threats[threat_ref] = max(group.threats[threat_ref], world.time + 35 SECONDS)
 
@@ -6224,3 +6255,297 @@
 /datum/action/cooldown/spell/mending/household/can_finish_item_mending(obj/item/I)
 	var/mob/living/carbon/human/species/human/northern/household_guard/tier_three/battlemage/G = owner
 	return istype(G) && G.mage_casting == src && G.mage_cast_target == I && !G.mage_cast_cancelled && is_valid_target(I)
+
+// Front-gate duty uses actual assigned jobs and real combat reports. No visitor
+// receives a key, a household identity or command permissions.
+/mob/living/carbon/human/species/human/northern/household_guard
+	var/tmp/datum/weakref/retainer_gate_editor
+	var/tmp/retainer_gate_edit_until = 0
+	var/tmp/retainer_gate_edit_remove = FALSE
+	var/tmp/datum/weakref/retainer_gate_task
+	var/tmp/retainer_gate_task_until = 0
+	var/tmp/next_retainer_gate_scan = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_record_attack(mob/living/L)
+	if(!L || QDELETED(L) || retainer_is_holder(L))
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = L
+	if(istype(G) && G.retainer_property_id == retainer_property_id)
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group(TRUE)
+	if(!group)
+		return
+	var/new_siege = world.time >= group.gate_siege_until
+	if(new_siege)
+		group.gate_hostiles.Cut()
+	group.gate_hostiles[WEAKREF(L)] = TRUE
+	group.gate_siege_until = world.time + 5 MINUTES
+	if(!new_siege)
+		return
+	for(var/obj/structure/mineral_door/D as anything in SShousing.registered_property_doors)
+		if(!QDELETED(D) && D.property_id == retainer_property_id && D.retainer_is_front_gate())
+			D.retainer_gate_after_siege = TRUE
+			if(!D.locked && (D.retainer_gate_close_at || D.retainer_door_pending))
+				D.retainer_gate_hold = TRUE
+			D.retainer_gate_close_at = 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_hostile(mob/living/L)
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	return L && group && world.time < group.gate_siege_until && (WEAKREF(L) in group.gate_hostiles)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_relief(mob/living/carbon/human/H)
+	if(!istype(H) || !H.client || H.stat != CONSCIOUS || !H.alpha)
+		return FALSE
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	if(!group || world.time >= group.gate_siege_until || retainer_gate_hostile(H))
+		return FALSE
+	var/datum/job/J = H.mind?.assigned_role
+	if(!istype(J))
+		return FALSE
+	// Knight and its commanders are in the noble list, not garrison_positions.
+	// Keep non-military roles, including Slave Master and Dungeoneer, excluded.
+	var/static/list/relief_jobs = list("Knight", "Knight Captain", "Marshal", "Man at Arms", "City Guard", "Rookie", "Sergeant", "Veteran", "Squire", "Retainer", "Warden", "Master Warden", "Vanguard", "Watch Captain", "Cataphract", "Janissary", "Janissary Sergeant", "Azeb", "Azeb Agha")
+	return J.title in relief_jobs
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_visitor_allowed(mob/living/carbon/human/H, siege)
+	if(!istype(H) || !H.client || H.stat != CONSCIOUS || !H.alpha || !isturf(H.loc) || retainer_gate_hostile(H))
+		return FALSE
+	return retainer_is_holder(H) || retainer_gate_relief(H) || (!siege && retainer_guest_allowed(H))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_cancel_gate_edit()
+	var/mob/living/carbon/human/H = retainer_gate_editor?.resolve()
+	if(H)
+		UnregisterSignal(H, COMSIG_MOB_POINTED)
+	retainer_gate_editor = null
+	retainer_gate_edit_until = 0
+	retainer_gate_edit_remove = FALSE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_request_gate_edit(mob/living/carbon/human/H, removing)
+	if(!retainer_duty_idle() || !retainer_contains(get_turf(H)))
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	if(group && world.time < group.gate_siege_until)
+		say("The gates cannot be reassigned during an attack.")
+		return
+	retainer_cancel_patrol_edit()
+	retainer_cancel_practice()
+	retainer_cancel_gate_edit()
+	retainer_gate_editor = WEAKREF(H)
+	retainer_gate_edit_until = world.time + 15 SECONDS
+	retainer_gate_edit_remove = removing
+	RegisterSignal(H, COMSIG_MOB_POINTED, PROC_REF(retainer_gate_pointed))
+	addtimer(CALLBACK(src, PROC_REF(retainer_gate_edit_expire), retainer_gate_edit_until), 15 SECONDS)
+	say(removing ? "Point to the entrance you want me to forget." : "Point to the estate gate I should keep watch over.")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_edit_expire(deadline)
+	if(deadline == retainer_gate_edit_until)
+		retainer_cancel_gate_edit()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_pointed(datum/source, atom/pointed_atom)
+	SIGNAL_HANDLER
+	if(source == retainer_gate_editor?.resolve())
+		INVOKE_ASYNC(src, PROC_REF(retainer_gate_designate), source, pointed_atom)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_designate(mob/living/carbon/human/H, atom/A)
+	if(H != retainer_gate_editor?.resolve())
+		return
+	if(world.time > retainer_gate_edit_until || !retainer_owned_by(H) || !retainer_duty_idle() || !retainer_contains(get_turf(H)))
+		retainer_cancel_gate_edit()
+		return
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	if(group && world.time < group.gate_siege_until)
+		retainer_cancel_gate_edit()
+		return
+	var/obj/structure/mineral_door/D = A
+	if(!istype(D) || QDELETED(D) || D.property_id != retainer_property_id || !D.retainer_has_access(src) || !D.keylock || D.lockbroken || D.obj_broken || D.obj_destroyed || !(D in view(6, H)) || !(D in view(6, src)))
+		say("That is not a sound estate entrance I can keep.")
+		return
+	var/datum/experimental_property_record/R = SShousing.get_property_record(retainer_property_id)
+	if(!R || !retainer_contains(get_turf(D)) || !(D in SShousing.registered_property_doors))
+		return
+	var/removing = retainer_gate_edit_remove
+	D.retainer_gate_revision = removing ? -1 : R.lock_revision
+	D.retainer_reset_gate_state()
+	if(!removing && (D.door_opened || !D.locked))
+		D.retainer_gate_close_at = world.time + 1 SECONDS
+	SShousing.persistent_properties[retainer_property_id] = TRUE
+	retainer_cancel_gate_edit()
+	say(removing ? "I shall no longer keep this gate." : "This shall be a front gate of our estate.")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_order(category)
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	var/siege = group && world.time < group.gate_siege_until
+	if(siege && category != "gate_open")
+		say("The estate is still under attack. I must leave the relief passage available.")
+		return
+	var/found = FALSE
+	for(var/obj/structure/mineral_door/D as anything in SShousing.registered_property_doors)
+		if(QDELETED(D) || D.property_id != retainer_property_id || !D.retainer_is_front_gate())
+			continue
+		found = TRUE
+		D.retainer_gate_retry_at = 0
+		if(category == "gate_open")
+			D.retainer_gate_open_order = TRUE
+			D.retainer_gate_close_at = 0
+		else
+			D.retainer_gate_open_order = FALSE
+			D.retainer_gate_hold = FALSE
+			D.retainer_gate_close_at = world.time + 1
+			D.retainer_gate_visitor = null
+			D.retainer_gate_visitor_until = 0
+	if(!found)
+		say("We have no designated front gate.")
+	else if(category == "gate_open")
+		say("I shall see the gates opened and left unlocked.")
+	else
+		say("I shall see the gates secured.")
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_request_entry(mob/living/carbon/human/H)
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	var/siege = group && world.time < group.gate_siege_until
+	if(!retainer_gate_visitor_allowed(H, siege))
+		return
+	for(var/obj/structure/mineral_door/D as anything in SShousing.registered_property_doors)
+		if(QDELETED(D) || D.property_id != retainer_property_id || !D.retainer_gate_usable(src) || D.z != H.z || get_dist(D,H) > 1)
+			continue
+		D.retainer_gate_visitor = WEAKREF(H)
+		D.retainer_gate_visitor_until = world.time + 12 SECONDS
+		break
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_release_gate()
+	var/obj/structure/mineral_door/D = retainer_gate_task?.resolve()
+	if(D && D.retainer_gate_claim?.resolve() == src)
+		D.retainer_gate_claim = null
+		D.retainer_gate_claim_until = 0
+	if(retainer_gate_task)
+		clear_path()
+		next_retainer_path = 0
+		retainer_walk_intent()
+	retainer_gate_task = null
+	retainer_gate_task_until = 0
+
+// 1 is ordinary passage, 2 is deliberately left unlocked, 3 is secure.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_action(obj/structure/mineral_door/D, siege)
+	if(!D.retainer_gate_usable(src))
+		return 0
+	if(siege)
+		D.retainer_gate_after_siege = TRUE
+		if(D.retainer_gate_close_at && !D.locked)
+			D.retainer_gate_hold = TRUE
+		D.retainer_gate_close_at = 0
+	else if(D.retainer_gate_after_siege)
+		D.retainer_gate_after_siege = FALSE
+		D.retainer_gate_open_order = FALSE
+		D.retainer_gate_hold = FALSE
+		D.retainer_gate_close_at = world.time + 1
+	if(D.retainer_gate_open_order)
+		return 2
+	if(D.retainer_gate_hold)
+		if(!D.locked)
+			return 0
+		D.retainer_gate_hold = FALSE
+	if(D.retainer_gate_close_at)
+		return !siege && world.time >= D.retainer_gate_close_at ? 3 : 0
+	if(D.door_opened && !D.locked)
+		return 0
+	// A request must be made next to this gate, not shouted from across town.
+	var/mob/living/carbon/human/P = D.retainer_gate_visitor?.resolve()
+	if(P && world.time < D.retainer_gate_visitor_until && P.z == D.z && get_dist(P,D) <= 1 && retainer_gate_visitor_allowed(P, siege))
+		return siege ? 2 : 1
+	// Inspect only people immediately beside a nearby entrance. The closed
+	// opaque door itself must not prevent a guard from noticing a caller there.
+	// The owner's designation also supports gates set back within the estate.
+	if(get_dist(src,D) > 12)
+		return 0
+	for(var/datum/weakref/visitor_ref as anything in D.retainer_gate_seen.Copy())
+		var/mob/living/L = visitor_ref.resolve()
+		if(!L || L.z != D.z || get_dist(L,D) > 1)
+			D.retainer_gate_seen -= visitor_ref
+	for(var/mob/living/carbon/human/H in range(1, D))
+		if(!(WEAKREF(H) in D.retainer_gate_seen) && retainer_gate_visitor_allowed(H, siege))
+			return siege ? 2 : 1
+	return 0
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_tick()
+	if(!retainer_holder || !retainer_property_id || !retainer_contains(get_turf(src)) || retainer_roundend_turf || IsDeadOrIncap() || !(mobility_flags & MOBILITY_MOVE) || retainer_spar_partner || retainer_practicing || retainer_special_cast || retainer_spell_busy || retainer_rest_until || retainer_gear_busy || handcuffed || is_move_blocked_by_grab() || is_swinging())
+		retainer_release_gate()
+		return FALSE
+	var/datum/retainer_combat_group/group = retainer_combat_group()
+	var/siege = group && world.time < group.gate_siege_until
+	// Normal guest duty must not interrupt combat. The siege relief task may.
+	if(mode == NPC_AI_HUNT && (!siege || (retainer_defending_self && retainer_is_holder(target))))
+		retainer_release_gate()
+		return FALSE
+	var/obj/structure/mineral_door/D = retainer_gate_task?.resolve()
+	if(!D && retainer_gate_task)
+		retainer_release_gate()
+	var/action = 0
+	if(D)
+		action = retainer_gate_action(D, siege)
+		if(!action || D.retainer_gate_claim?.resolve() != src || world.time >= retainer_gate_task_until)
+			if(action && D.retainer_gate_claim?.resolve() == src)
+				D.retainer_gate_retry_at = world.time + 5 SECONDS
+			retainer_release_gate()
+			D = null
+	if(!D)
+		if(world.time < next_retainer_gate_scan)
+			return FALSE
+		next_retainer_gate_scan = world.time + 2 SECONDS
+		var/best = INFINITY
+		for(var/obj/structure/mineral_door/candidate as anything in SShousing.registered_property_doors)
+			if(QDELETED(candidate) || candidate.property_id != retainer_property_id || !candidate.retainer_is_front_gate())
+				continue
+			var/wanted = retainer_gate_action(candidate, siege)
+			if(!wanted || world.time < candidate.retainer_gate_retry_at)
+				continue
+			var/mob/living/carbon/human/species/human/northern/household_guard/other = candidate.retainer_gate_claim?.resolve()
+			if(other && other != src && world.time < candidate.retainer_gate_claim_until && !other.IsDeadOrIncap() && !other.client)
+				continue
+			var/distance = get_dist(src,candidate)
+			if(distance < best)
+				best = distance
+				D = candidate
+				action = wanted
+		if(!D)
+			return FALSE
+		D.retainer_gate_claim = WEAKREF(src)
+		D.retainer_gate_claim_until = world.time + 20 SECONDS
+		retainer_gate_task = WEAKREF(D)
+		retainer_gate_task_until = D.retainer_gate_claim_until
+		retainer_errand = null
+		retainer_leave_wall()
+		retainer_cancel_aim()
+		clear_path()
+		next_retainer_path = 0
+	if(Adjacent(D))
+		face_atom(D)
+		var/success = D.retainer_gate_operate(src, action != 3, action == 2)
+		if(!success)
+			D.retainer_gate_retry_at = world.time + 2 SECONDS
+		retainer_release_gate()
+		return TRUE
+	if(length(myPath))
+		move_along_path()
+		return TRUE
+	if(world.time < next_retainer_path)
+		return TRUE
+	// Try interior tiles beside the gate, never path to the outsider.
+	var/list/approaches = list()
+	for(var/turf/T in range(1, D))
+		if(T != get_turf(D) && retainer_contains(T) && SShousing.retainer_spawnable(T, retainer_property_id))
+			approaches += T
+	while(length(approaches))
+		var/turf/nearest
+		var/distance = INFINITY
+		for(var/turf/T as anything in approaches)
+			if(get_dist(src,T) < distance)
+				nearest = T
+				distance = get_dist(src,T)
+		approaches -= nearest
+		next_retainer_path = 0
+		if(start_pathing_to(nearest))
+			move_along_path()
+			return TRUE
+	D.retainer_gate_retry_at = world.time + 5 SECONDS
+	retainer_release_gate()
+	return FALSE

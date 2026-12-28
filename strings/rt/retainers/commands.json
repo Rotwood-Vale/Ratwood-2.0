@@ -1,14 +1,73 @@
 {
-	"spar_start": ["spar with me", "let's spar", "lets spar", "practice with me", "train with me", "practice swordplay", "a practice duel"],
-	"spar_stop": ["stop sparring", "end sparring", "end the duel", "enough practice", "stop the duel"],
-	"wages": ["how much do i owe you", "what do i owe you", "how much is your pay", "how are your wages", "what are your wages", "wages", "pay", "have you been paid"],
-	"patrol_point": ["add patrol point", "add waypoint", "mark patrol point", "add a patrol point"],
-	"patrol_start": ["patrol", "start patrol", "patrol the grounds", "walk your patrol"],
-	"patrol_clear": ["clear patrol", "clear patrol route", "forget patrol route"],
-	"follow": ["follow me", "come with me", "walk with me", "stay with me"],
-	"protect_me": ["protect me", "escort me", "watch over me", "be my bodyguard"],
-	"hold_position": ["hold position", "stay put", "hold your ground", "stay where you are"],
-	"return_post": ["return to post", "return to your post", "back to your post", "stop patrol", "stop following me", "stop escorting"],
+	"spar_start": [
+		"spar with me",
+		"let's spar",
+		"lets spar",
+		"practice with me",
+		"train with me",
+		"practice swordplay",
+		"a practice duel"
+	],
+	"spar_stop": [
+		"stop sparring",
+		"end sparring",
+		"end the duel",
+		"enough practice",
+		"stop the duel"
+	],
+	"wages": [
+		"how much do i owe you",
+		"what do i owe you",
+		"how much is your pay",
+		"how are your wages",
+		"what are your wages",
+		"wages",
+		"pay",
+		"have you been paid"
+	],
+	"patrol_point": [
+		"add patrol point",
+		"add waypoint",
+		"mark patrol point",
+		"add a patrol point"
+	],
+	"patrol_start": [
+		"patrol",
+		"start patrol",
+		"patrol the grounds",
+		"walk your patrol"
+	],
+	"patrol_clear": [
+		"clear patrol",
+		"clear patrol route",
+		"forget patrol route"
+	],
+	"follow": [
+		"follow me",
+		"come with me",
+		"walk with me",
+		"stay with me"
+	],
+	"protect_me": [
+		"protect me",
+		"escort me",
+		"watch over me",
+		"be my bodyguard"
+	],
+	"hold_position": [
+		"hold position",
+		"stay put",
+		"hold your ground",
+		"stay where you are"
+	],
+	"return_post": [
+		"return to post",
+		"return to your post",
+		"back to your post",
+		"stop patrol",
+		"stop following me",
+		"stop escorting"
+	],
 	"greeting": [
 		"hello",
 		"hi",
@@ -325,5 +384,32 @@
 		"hold your fire",
 		"hold fire",
 		"cancel shot"
+	],
+	"gate_designate": [
+		"this is the front gate",
+		"designate entrance",
+		"designate front gate",
+		"mark front gate"
+	],
+	"gate_remove": [
+		"remove front gate",
+		"forget front gate",
+		"unmark front gate"
+	],
+	"gate_open": [
+		"open the gates",
+		"leave the gates open",
+		"open the front gate",
+		"unlock the gates"
+	],
+	"gate_secure": [
+		"secure the gates",
+		"lock the gates",
+		"close the gates",
+		"secure the front gate"
+	],
+	"gate_resume": [
+		"resume gatekeeping",
+		"resume gate duty"
 	]
 }
