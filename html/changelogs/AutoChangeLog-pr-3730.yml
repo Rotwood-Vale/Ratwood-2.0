@@ -1,0 +1,4 @@
+author: "IronDragoon"
+delete-after: True
+changes:
+  - rscadd: "Tool for mappers to block access through a tile to the one below via digging/explosions. Still allows tile to be dug, but not to completion."
