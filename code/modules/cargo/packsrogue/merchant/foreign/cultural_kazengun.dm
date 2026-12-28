@@ -14,7 +14,7 @@
 /datum/supply_pack/rogue/kazengun/ssangsudo
 	name = "Ssangsudo"
 	cost = 240
-	contains = list(/obj/item/rogueweapon/sword/long/kriegmesser)
+	contains = list(/obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
@@ -28,7 +28,7 @@
 /datum/supply_pack/rogue/kazengun/haraate
 	name = "Haraate Brigandine"
 	cost = 200
-	contains = list(/obj/item/clothing/suit/roguetown/armor/basiceast/crafteast)
+	contains = list(/obj/item/clothing/suit/roguetown/armor/brigandine/haraate)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
@@ -63,7 +63,7 @@
 /datum/supply_pack/rogue/kazengun/cloak
 	name = "Silk Cloak"
 	cost = 80
-	contains = list(/obj/item/clothing/cloak/eastcloak1)
+	contains = list(/obj/item/clothing/cloak/kazengun)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
@@ -91,21 +91,21 @@
 /datum/supply_pack/rogue/kazengun/kote
 	name = "Jjajeungna Kote"
 	cost = 90
-	contains = list(/obj/item/clothing/gloves/roguetown/eastgloves2)
+	contains = list(/obj/item/clothing/gloves/roguetown/plate/kote)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/kazengun/boots
 	name = "Reinforced Tabi"
 	cost = 35
-	contains = list(/obj/item/clothing/shoes/roguetown/armor/rumaclan)
+	contains = list(/obj/item/clothing/shoes/roguetown/boots/leather/reinforced/kazengun)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/kazengun/trousers
 	name = "Gambeson Hakama"
 	cost = 30
-	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants/eastpants1)
+	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants/kazengun)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
