@@ -33,6 +33,9 @@
 		LIPS,
 		HAIR,
 	)
+	allowed_taur_types = list(
+		/obj/item/bodypart/taur/biglegsstanced
+	)
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID
 	use_skintones = 1
 	attack_verb = "slash"

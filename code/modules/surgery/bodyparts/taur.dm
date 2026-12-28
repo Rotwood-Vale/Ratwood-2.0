@@ -25,6 +25,10 @@
 	var/taur_icon_state = "naga_s"
 	var/taur_markings_state = null
 	var/taur_tertiary_state = null
+	// Icon state for a male body, when it has its own
+	var/taur_icon_state_male = null
+	// TRUE if the last render drew the male state
+	var/tmp/drawn_male = FALSE
 
 	// We can Blend() a color with the base greyscale color, only some tails support this
 	var/has_taur_color = FALSE
@@ -103,6 +107,12 @@
 		barding.overlays += detail
 	return barding
 
+/// TRUE if this body should draw its male state
+/obj/item/bodypart/taur/proc/wants_male_state()
+	if(!taur_icon_state_male || !owner)
+		return FALSE
+	return owner.gender != FEMALE
+
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
 	// List of overlays
 	. = list()
@@ -111,8 +121,14 @@
 	if(dropped)
 		image_dir = SOUTH
 
+	var/body_state = taur_icon_state
+	if(!dropped)
+		drawn_male = wants_male_state()
+		if(drawn_male)
+			body_state = taur_icon_state_male
+
 	// This section is based on Virgo's human rendering, there may be better ways to do this now
-	var/icon/tail_s = new/icon("icon" = icon, "icon_state" = taur_icon_state, "dir" = image_dir)
+	var/icon/tail_s = new/icon("icon" = icon, "icon_state" = body_state, "dir" = image_dir)
 	if(has_taur_color)
 		tail_s.Blend(taur_color, color_blend_mode)
 
@@ -291,6 +307,17 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_markings_state = "goat_markings"
 	clip_mask_state = null
 	clip_mask_legs_state = "clip_mask_goat"
+
+	has_taur_color = TRUE
+
+/obj/item/bodypart/taur/biglegsstanced
+	name = "Digitigrade Big Legs"
+	icon = 'icons/mob/taurs/big_legs.dmi'
+
+	offset_x = -16
+	taur_icon_state = "biglegsstanced_s"
+	taur_icon_state_male = "biglegsstanced_male"
+	taur_markings_state = "biglegs_stanced"
 
 	has_taur_color = TRUE
 

@@ -1453,7 +1453,7 @@ There are several things that need to be remembered:
 			var/racecustom
 			var/legsindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
 			var/mutable_appearance/pants_overlay
-			if(isharpy(src))
+			if(!taur && isharpy(src))
 				clip_mask_init = icon(icon = 'icons/roguetown/mob/bodies/f/harpy.dmi', icon_state = "harpy_clipmask")
 				c_mask = clip_mask_init
 			if(dna.species.custom_clothes) // should prolly make it a separate limb or just use clipmask then
@@ -2021,6 +2021,10 @@ generate/load female uniform sprites matching all previously decided variables
 			aux_hidden = !!hide_chest
 		else if(BP.body_part == ARM_LEFT || BP.body_part == ARM_RIGHT)
 			aux_hidden = !!hide_arms
+		else if(BP.body_zone == BODY_ZONE_TAUR)
+			var/obj/item/bodypart/taur/taur = BP
+			if(taur.drawn_male != taur.wants_male_state())
+				BP.render_dirty = TRUE
 		if(BP.aux_hidden != aux_hidden)
 			BP.aux_hidden = aux_hidden
 			BP.render_dirty = TRUE

@@ -19,6 +19,9 @@
 	skin_tone_wording = "Craft"
 
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY)
+	allowed_taur_types = list(
+		/obj/item/bodypart/taur/biglegsstanced
+	)
 	inherent_traits = list(TRAIT_NOHUNGER)
 	default_features = MANDATORY_FEATURE_LIST
 	use_skintones = 1
