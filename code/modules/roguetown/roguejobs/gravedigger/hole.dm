@@ -193,7 +193,7 @@
 	else
 		if(stage == 3)
 			var/turf/underT = get_step_multiz(src, DOWN)
-			if(underT && isopenturf(underT) && mastert)
+			if(underT && isopenturf(underT) && mastert && !mastert.has_breach_blocker())
 				var/area/rogue/underA = underT.loc
 				if((underA && !underA.ceiling_protected) || !underA)
 					attacking_shovel.heldclod = new(attacking_shovel)

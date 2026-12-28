@@ -1,0 +1,10 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - rscadd: "Added new Tennite weapons to Church Templars' arsenal."
+  - rscadd: "Added Patron-Based daggers for the Tennites to the Templars and Heretics' loadouts."
+  - rscadd: "Added new, iron/silver unarmed weapons - for the more humbler unarmed builds."
+  - rscadd: "Added Graggarite-based unarmed weapons for Heretic Monk."
+  - rscadd: "Added a new longsword and helmet for Zizite Heretic Spellsword."
+  - rscadd: "Adds a recipe for the silver stake."
+  - bugfix: "fixed a bug that caused the Necran Greataxe to look like the big pink placeholder dildo."
