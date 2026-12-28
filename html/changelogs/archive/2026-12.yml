@@ -600,3 +600,52 @@
   - code_imp: removed unused code for placing listeners directly on people
   zVineatic:
   - rscadd: Added kanabo and ssangsudo to eastern warrior
+2026-12-22:
+  AlucardHellsingChapel:
+  - bugfix: fixed the description of Shieldmaiden's Mead
+  - bugfix: adds dreamer/abyssor cultist roles to the stewardry so they can be fined
+  IronDragoon:
+  - map: Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed
+      crates to DW and RH
+  SirSwagmeyer:
+  - rscadd: Added a lesser version of the Arbiter's sheathed bracers to Confessor
+      and Inquisitor Inspector loadouts.
+  - balance: Gave Confessors knife-fighting skills by default, and now spawn with
+      a parrying dagger.
+  - balance: Gave Confessors the option to pick expert knife-fighting and a psydonic
+      dagger as their main weapon choice.
+2026-12-23:
+  IronDragoon:
+  - map: fixed on dunworld atm tag I forgot as I suck
+  - map: Fixed ATM tags on DW, added bathhouse travel tile, added apothecary seed
+      crates to DW and RH
+  Plaguewalker:
+  - rscadd: Adds Volf-Face helmet to sarge and knight
+  Xander3359:
+  - rscadd: Added Many Voiced quirk, allowing you to change your voice whenever you
+      desire
+  ophaq:
+  - balance: Buffed iron, steel, and blacksteel quarterstaff defense and durability.
+      Silver ones got a bit extra durability as well.
+  - qol: Bathwater can now be boiled like any other water type.
+  - qol: Cloth now supports bathwater, salt water and orison waters as something to
+      dip in for cleaning.
+2026-12-25:
+  AlucardHellsingChapel:
+  - bugfix: fixes horsey recipes
+2026-12-26:
+  Xander3359:
+  - bugfix: Wielding a weapon no longer hides how much damage it does on examine
+  vlcsnap-2025-11-28-20h18m12s398:
+  - rscadd: Brand new Windy Scarf.
+2026-12-27:
+  WitchLilly:
+  - rscadd: Added obsidian, velvet, sable and maroon hats to match the rosa dresses.
+      They can be crafted at the tailors or picked in the loadout menu.
+  - rscadd: Heirs can now retrieve a gem-encrusted crown from their stash.
+  - balance: The Huntmaster now carries the same keyring as the other Councillor classes.
+  - balance: Updated the starting outfits of Councillors, Huntmasters and Aristocrat
+      advents.
+  - balance: All heirs now start with a golden belt instead of a tied cloth one
+  Xander3359:
+  - qol: You can now "hide genitals" to toggle off breasts via the ERP panel
