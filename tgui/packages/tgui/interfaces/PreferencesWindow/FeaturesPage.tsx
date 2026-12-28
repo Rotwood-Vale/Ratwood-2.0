@@ -1,21 +1,31 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, Section, Stack, Table, Tabs } from 'tgui-core/components';
+import {
+  Box,
+  Button,
+  Icon,
+  Section,
+  Stack,
+  Table,
+  Tabs,
+  Tooltip,
+} from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import {
   type PreferenceEntry,
   PreferenceRow,
-  PreferenceTable,
-  type PreferenceValues,
   SetPreferenceContext,
 } from '../common/preferences';
+import type { SearchTopic } from './CharacterSearch';
+import { AccessoryTile, type MarkingPicture, MarkingTile } from './FeatureTile';
 import {
   type HairDetails,
   HairEditor,
   HairTile,
-  HairTint,
-  useHairGuide,
+  TILE_COLORS,
+  Tint,
+  useFeatureGuide,
 } from './HairPages';
 import { LoadingNote } from './LoadingNote';
 import { type PickerOption, PickerPanel } from './PickerPanel';
@@ -82,9 +92,13 @@ export type MarkingZone = {
 
 /** Both by type. */
 type FeatureOptions = {
-  /** Hairstyles come with their image. */
+  /** Hairstyles come with their image, and ears, tails and the like with a picture. */
   styles: Record<string, PickerOption[]>;
   descriptors: Record<string, Option[]>;
+  /** By name. */
+  markings: Record<string, MarkingPicture>;
+  /** The names of the markings in each preset. */
+  marking_sets: Record<string, string[]>;
 };
 
 /** What a preference has and a control leaves out. */
@@ -346,12 +360,8 @@ const Situation = (props: { label: string; children: ReactNode }) => (
 );
 
 /** What others see and hear of the character, with the face hidden or shown. */
-const SeenByOthers = (props: {
-  preview: DescriptorPreview;
-  name: string;
-  children: ReactNode;
-}) => {
-  const { preview, name, children } = props;
+const SeenByOthers = (props: { preview: DescriptorPreview; name: string }) => {
+  const { preview, name } = props;
   const [hidden, setHidden] = useState(true);
   const seenName = hidden ? preview.hidden_name : name;
   const speech = (speaker: string) => (
@@ -389,9 +399,11 @@ const SeenByOthers = (props: {
       </Situation>
       <Situation label="Speaking">
         {speech(hidden ? preview.voice_name : name)}
+        <Tooltip content="You can change the color of the name in the Voice category.">
+          <Icon name="circle-info" color="label" ml={1} />
+        </Tooltip>
       </Situation>
       <Situation label="Out of sight">{speech(preview.voice_name)}</Situation>
-      {children}
     </Section>
   );
 };
@@ -402,11 +414,8 @@ export const DescriptionPage = (props: {
   data: DescriptionData | null;
   /** The character's own name. */
   name: string;
-  /** The settings shown under the preview. */
-  entries: PreferenceEntry[];
-  values: PreferenceValues;
 }) => {
-  const { data, name, entries, values } = props;
+  const { data, name } = props;
   const { act } = useBackend();
   const options = useJsonAsset<FeatureOptions>(
     'feature_options.json',
@@ -417,9 +426,7 @@ export const DescriptionPage = (props: {
   const { descriptors, brands, preview } = data;
   return (
     <>
-      <SeenByOthers preview={preview} name={name}>
-        <PreferenceTable entries={entries} values={values} />
-      </SeenByOthers>
+      <SeenByOthers preview={preview} name={name} />
       <Section title="Descriptors">
         <Box mb={1}>
           Descriptors can vary based on gender. Some do not appear if you do not
@@ -462,17 +469,25 @@ export const DescriptionPage = (props: {
   );
 };
 
-/** South, as BYOND numbers it. */
+/** South and north, as BYOND numbers them. */
 const FRONT = 2;
+const BACK = 1;
+
+/** Markings are drawn in red, as their own color is often that of the skin. */
+const MARKING_COLOR = '#d03030';
 
 const findValue = (feature: Feature, key: string) =>
   feature.controls.find((control) => control.key === key)?.value as
     | string
     | undefined;
 
+const MARKING_NOTE = (
+  <Box>Shown in red. Their colors can be changed afterwards.</Box>
+);
+
 const PARTS = ['Features', 'Markings'] as const;
 
-const toOption = (name: string) => ({ value: name, name });
+const toOption = (name: string): PickerOption => ({ value: name, name });
 
 /** The looks a species leaves to the player: features and markings. */
 export const FeaturesPage = (props: {
@@ -482,16 +497,20 @@ export const FeaturesPage = (props: {
   /** Names of the marking presets. */
   sets: string[];
   maxMarkings: number;
+  /** What to scroll to once the page is there. */
+  target?: SearchTopic | null;
 }) => {
-  const { data, zones, sets, maxMarkings } = props;
+  const { data, zones, sets, maxMarkings, target } = props;
   const { act } = useBackend();
   const options = useJsonAsset<FeatureOptions>('feature_options.json');
-  const [part, setPart] = useState<(typeof PARTS)[number]>('Features');
+  const [part, setPart] = useState<(typeof PARTS)[number]>(
+    target?.zone ? 'Markings' : 'Features',
+  );
   const [styledType, setStyledType] = useState<string | null>(null);
   const [detailedType, setDetailedType] = useState<string | null>(null);
   const [markingPick, setMarkingPick] = useState<MarkingPick | null>(null);
   const [pickingSet, setPickingSet] = useState(false);
-  const returnTo = useRef<string | undefined>(undefined);
+  const returnTo = useRef<string | undefined>(target?.feature ?? target?.zone);
   const pickingFor = styledType ?? detailedType ?? markingPick?.zone.zone;
 
   /** Closing a list scrolls back to the heading it was opened from. */
@@ -501,14 +520,31 @@ export const FeaturesPage = (props: {
         .getElementById(returnTo.current)
         ?.scrollIntoView({ block: 'center' });
     }
-    returnTo.current = pickingFor;
-  }, [pickingFor]);
+    if (data) {
+      returnTo.current = pickingFor;
+    }
+  }, [pickingFor, !data]);
 
   const styled = data?.features.find((feature) => feature.type === styledType);
   const style = styled?.controls.find((control) => control.kind === 'style');
   const styles = (styled && options?.styles[styled.choice]) || [];
-  const hasPictures = styles.some((option) => option.image);
-  const guide = useHairGuide(hasPictures ? styledType : null, FRONT);
+  const isHair = styles.some((option) => option.image);
+  const area = styles.find((option) => option.picture)?.picture?.area;
+  const dir = area && area !== 'head' ? BACK : FRONT;
+  const guide = useFeatureGuide(
+    markingPick || pickingSet ? 'markings' : isHair || area ? styledType : null,
+    dir,
+  );
+
+  const markingTile = (names: string[], zone?: string) => (
+    <MarkingTile
+      pictures={guide ? names.map((name) => options?.markings[name]) : []}
+      zone={zone}
+      bare={guide?.bare}
+      gender={guide?.gender ?? 'm'}
+      dir={FRONT}
+    />
+  );
 
   if (!data) {
     return <LoadingNote>The features are loading.</LoadingNote>;
@@ -517,17 +553,37 @@ export const FeaturesPage = (props: {
   if (styled && style) {
     return (
       <>
-        {hasPictures && (
-          <HairTint color={findValue(styled, 'hair_color') ?? '#ffffff'} />
+        {isHair && (
+          <Tint color={findValue(styled, 'hair_color') ?? '#ffffff'} />
         )}
+        {area &&
+          Array.from({ length: TILE_COLORS }, (_, index) => (
+            <Tint
+              key={index}
+              index={index + 1}
+              color={
+                findValue(styled, `accessory_color_${index + 1}`) ??
+                findValue(styled, 'accessory_color_1') ??
+                '#ffffff'
+              }
+            />
+          ))}
         <PickerPanel
           instant
           title={styled.name}
           options={styles}
           tile={
-            hasPictures
+            isHair
               ? (option) => <HairTile image={option.image} bare={guide?.bare} />
-              : undefined
+              : area
+                ? (option) => (
+                    <AccessoryTile
+                      picture={option.picture}
+                      bare={guide?.bare}
+                      dir={dir}
+                    />
+                  )
+                : undefined
           }
           value={String(style.value)}
           onChoose={(value) =>
@@ -573,40 +629,52 @@ export const FeaturesPage = (props: {
     const { zone, replaced } = markingPick;
     const present = data.markings[zone.zone] ?? [];
     return (
-      <PickerPanel
-        instant
-        title={`${zone.name} marking`}
-        options={zone.options
-          .filter((name) => !present.some((marking) => marking.name === name))
-          .map(toOption)}
-        value={null}
-        onChoose={(value) => {
-          act('change_marking', {
-            zone: zone.zone,
-            task: replaced ? 'replace' : 'add',
-            name: replaced,
-            value,
-          });
-          setMarkingPick(null);
-        }}
-        onClose={() => setMarkingPick(null)}
-      />
+      <>
+        <Tint color={MARKING_COLOR} />
+        <PickerPanel
+          instant
+          title={`${zone.name} marking`}
+          status={MARKING_NOTE}
+          tile={(option) => markingTile([option.value], zone.zone)}
+          options={zone.options
+            .filter((name) => !present.some((marking) => marking.name === name))
+            .map(toOption)}
+          value={null}
+          onChoose={(value) => {
+            act('change_marking', {
+              zone: zone.zone,
+              task: replaced ? 'replace' : 'add',
+              name: replaced,
+              value,
+            });
+            setMarkingPick(null);
+          }}
+          onClose={() => setMarkingPick(null)}
+        />
+      </>
     );
   }
 
   if (pickingSet) {
     return (
-      <PickerPanel
-        title="Marking presets"
-        options={sets.map(toOption)}
-        value={null}
-        warning="Replaces every marking this character has."
-        onChoose={(name) => {
-          act('use_marking_set', { name });
-          setPickingSet(false);
-        }}
-        onClose={() => setPickingSet(false)}
-      />
+      <>
+        <Tint color={MARKING_COLOR} />
+        <PickerPanel
+          title="Marking presets"
+          status={MARKING_NOTE}
+          tile={(option) =>
+            markingTile(options?.marking_sets[option.value] ?? [])
+          }
+          options={sets.map(toOption)}
+          value={null}
+          warning="Replaces every marking this character has."
+          onChoose={(name) => {
+            act('use_marking_set', { name });
+            setPickingSet(false);
+          }}
+          onClose={() => setPickingSet(false)}
+        />
+      </>
     );
   }
 

@@ -9,6 +9,7 @@
 	organ_dna_type = /datum/organ_dna/tail
 	customizer_entry_type = /datum/customizer_entry/organ/tail
 	abstract_type = /datum/customizer_choice/organ/tail
+	tile_area = FEATURE_TILE_TAIL
 
 /datum/customizer_choice/organ/tail/imprint_organ_dna(datum/organ_dna/organ_dna, datum/customizer_entry/entry, datum/preferences/prefs)
 	..()

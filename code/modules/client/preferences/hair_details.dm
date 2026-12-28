@@ -1,14 +1,17 @@
 /datum/preferences
-	/// The pictures of the character the hair pages of the preferences window draw on, null while none of them is open
-	var/list/hair_guide
+	/// The pictures of the character that the pages for hair, feature styles and markings draw on, null while none of them is open
+	var/list/feature_guide
 
-/// Draws the character from one side without its hair, and with_hair also with it but without details, and sends that to the preferences window. feature is the customizer whose hair is left out
-/datum/preferences/proc/draw_hair_guide(feature, dir, with_hair)
+/// Draws the character from one side without its hair, or for other features with draw_body_guide(), and with_hair also with it but without details, and sends that to the preferences window. feature is the customizer whose hair is left out
+/datum/preferences/proc/draw_feature_guide(feature, dir, with_hair)
 	set waitfor = FALSE
 	var/customizer_type = text2path("[feature]")
 	var/datum/customizer_entry/entry = get_customizer_entry_for_customizer_type(customizer_type)
 	var/datum/customizer_choice/bodypart_feature/hair/choice = CUSTOMIZER_CHOICE(entry?.customizer_choice_type)
-	if(!istype(choice) || !(dir in GLOB.cardinals))
+	if(!(dir in GLOB.cardinals))
+		return
+	if(!istype(choice))
+		draw_body_guide(feature, dir, choice)
 		return
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 	copy_to(mannequin, FALSE, TRUE, TRUE)
@@ -24,7 +27,7 @@
 		head.remove_bodypart_feature(worn)
 	guide["bare"] = photograph_hair_area(mannequin, dir)
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
-	hair_guide = guide
+	feature_guide = guide
 	update_preference_windows()
 
 /// Returns a base64 picture of the part of a character that hair details can be on

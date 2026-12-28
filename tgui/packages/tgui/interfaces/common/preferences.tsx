@@ -671,17 +671,14 @@ const searchEntry = (
     : null;
 };
 
-/** Every setting whose name, description or group matches a lowercase query, one section per group. */
-export const PreferenceSearchResults = (props: {
-  categories: PreferenceCategory[];
-  query: string;
-  values: PreferenceValues;
-  replaceUploadedSongs: boolean;
-}) => {
-  const { categories, query, values, replaceUploadedSongs } = props;
+/** The groups with only the settings whose name, description or group matches a lowercase query. */
+export const searchPreferences = (
+  categories: PreferenceCategory[],
+  query: string,
+) => {
   const matches = (text: string | null) =>
     !!text?.toLowerCase().includes(query);
-  const results = categories.flatMap((category) =>
+  return categories.flatMap((category) =>
     category.groups
       .map((group) => ({
         category: category.name,
@@ -696,6 +693,17 @@ export const PreferenceSearchResults = (props: {
       }))
       .filter(({ group }) => group.entries.length),
   );
+};
+
+/** The settings found by searchPreferences(), one section per group. */
+export const PreferenceSearchResults = (props: {
+  categories: PreferenceCategory[];
+  query: string;
+  values: PreferenceValues;
+  replaceUploadedSongs: boolean;
+}) => {
+  const { categories, query, values, replaceUploadedSongs } = props;
+  const results = searchPreferences(categories, query);
 
   if (!results.length) {
     return <Box color="label">Nothing found.</Box>;

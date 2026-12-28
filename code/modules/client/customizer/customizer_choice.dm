@@ -196,6 +196,8 @@
 	var/organ_slot
 	/// Typepath of the organ DNA.
 	var/organ_dna_type = /datum/organ_dna
+	/// The FEATURE_TILE_ part of the character its styles are shown on when picking one. Null lists them by name only
+	var/tile_area
 
 /// When you want to customize an organ but not through DNA (hair dye for example)
 /datum/customizer_choice/organ/get_organ_slot(obj/item/organ/organ, datum/customizer_entry/entry)

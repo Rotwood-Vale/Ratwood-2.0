@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/tail_feature
 	abstract_type = /datum/customizer_choice/organ/tail_feature
+	tile_area = FEATURE_TILE_TAIL
 	name = "Tail Feature"
 	organ_type = /obj/item/organ/tail_feature
 	organ_slot = ORGAN_SLOT_TAIL_FEATURE

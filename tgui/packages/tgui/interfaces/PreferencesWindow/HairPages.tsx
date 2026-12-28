@@ -13,54 +13,61 @@ const ICON = 32;
 const UNTOUCHED = '0';
 const CUT = 'x';
 
-/** From draw_hair_guide(). Pictures of the paintable area, as base64. */
-type HairGuide = {
+/** From draw_feature_guide(). Pictures as base64: of the paintable area for hair, of the whole character for anything else. */
+type FeatureGuide = {
   feature: string;
   dir: number;
   bare: string;
   /** With the hairstyle, before any details. */
   full?: string;
+  /** The body shape. Not sent for hair. */
+  gender?: 'm' | 'f';
 };
 
-/** Asks the server for pictures of the character to draw hair on, and again when redraw changes. Null until they have arrived. */
-export const useHairGuide = (
+/** Asks the server for pictures of the character to draw a feature on, and again when redraw changes. Null until they have arrived. */
+export const useFeatureGuide = (
   feature: string | null,
   dir: number,
   withHair?: boolean,
   redraw?: string,
 ) => {
   const { act, data } = useBackend<{
-    tab_data: { hair_guide: HairGuide | null };
+    tab_data: { feature_guide: FeatureGuide | null };
   }>();
-  const guide = data.tab_data.hair_guide;
+  const guide = data.tab_data.feature_guide;
 
   useEffect(() => {
     if (feature) {
-      act('show_hair_guide', { feature, dir, with_hair: withHair ? 1 : 0 });
+      act('show_feature_guide', { feature, dir, with_hair: withHair ? 1 : 0 });
     }
   }, [feature, dir, withHair, redraw]);
 
   useEffect(() => {
     if (feature) {
-      return () => act('hide_hair_guide');
+      return () => act('hide_feature_guide');
     }
   }, [feature]);
 
   return guide?.feature === feature && guide.dir === dir ? guide : null;
 };
 
-const asPicture = (base64: string) => `data:image/png;base64,${base64}`;
+export const asPicture = (base64: string) => `data:image/png;base64,${base64}`;
 
-const TINT_ID = 'hair-tint';
+/** The most colors a style of a feature can have. */
+export const TILE_COLORS = 3;
 
-/** Lets tiles color their grey hairstyles the way the game does. One is enough for every tile on the page. */
-export const HairTint = (props: { color: string }) => {
+/** The filter that a Tint with this number provides. */
+export const tintUrl = (index: number) => `url(#feature-tint-${index})`;
+
+/** Lets tiles color their grey icons the way the game does. One for each color is enough for every tile on the page. */
+export const Tint = (props: { color: string; index?: number }) => {
+  const { color, index = 1 } = props;
   const [red, green, blue] = [1, 3, 5].map(
-    (start) => Number.parseInt(props.color.slice(start, start + 2), 16) / 255,
+    (start) => Number.parseInt(color.slice(start, start + 2), 16) / 255,
   );
   return (
     <svg width={0} height={0} style={{ position: 'absolute' }}>
-      <filter id={TINT_ID} colorInterpolationFilters="sRGB">
+      <filter id={`feature-tint-${index}`} colorInterpolationFilters="sRGB">
         <feColorMatrix
           values={`${red} 0 0 0 0  0 ${green} 0 0 0  0 0 ${blue} 0 0  0 0 0 1 0`}
         />
@@ -81,7 +88,7 @@ const tileStyle = (size: number, left: number) => ({
 });
 
 /** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
-const LAZY = { loading: 'lazy' };
+export const LAZY = { loading: 'lazy' };
 
 /** A hairstyle on the head of the character. */
 export const HairTile = (props: {
@@ -100,7 +107,7 @@ export const HairTile = (props: {
           {...LAZY}
           style={{
             ...tileStyle(ICON, AREA_LEFT + TILE_TRIM),
-            filter: `url(#${TINT_ID})`,
+            filter: tintUrl(1),
           }}
         />
       )}
@@ -121,6 +128,8 @@ const SHADES = [
   { offset: 0, name: 'normal' },
   { offset: 2, name: 'lighter' },
 ];
+
+const NO_DETAILS = UNTOUCHED.repeat(AREA * AREA);
 
 /** One character per pixel, from left to right and from the top row down, by direction. */
 export type HairDetails = Record<string, string>;
@@ -184,10 +193,10 @@ export const HairEditor = (props: {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const colors = Object.values(shades).join();
-  const guide = useHairGuide(feature, dir, true, `${style} ${colors}`);
+  const guide = useFeatureGuide(feature, dir, true, `${style} ${colors}`);
   const bare = useImage(guide ? asPicture(guide.bare) : undefined);
   const full = useImage(guide?.full && asPicture(guide.full));
-  const saved = details?.[dir] ?? UNTOUCHED.repeat(AREA * AREA);
+  const saved = details?.[dir] ?? NO_DETAILS;
   const pixels = draft ?? saved;
 
   /** What the server sends back replaces the drawn stroke, unless another one is being drawn. */
@@ -280,39 +289,52 @@ export const HairEditor = (props: {
       buttons={
         <>
           <Button.Confirm
+            key={dir}
+            icon="eraser"
+            disabled={!details?.[dir]}
+            confirmContent="Clear this side?"
+            onClick={() => onPaint({ [dir]: NO_DETAILS })}
+          >
+            {`Clear ${SIDES.find((side) => side.dir === dir)?.name}`}
+          </Button.Confirm>
+          <Button.Confirm
             icon="trash"
             disabled={!details}
             confirmContent="Clear every side?"
             onClick={() => onPaint(null)}
           >
-            Clear
+            Clear All
           </Button.Confirm>
-          <Button icon="arrow-left" onClick={onClose}>
-            Back
+          <Button icon="check" onClick={onClose}>
+            Done
           </Button>
         </>
       }
     >
       <Stack fill>
         <Stack.Item grow basis={0} minWidth={0}>
-          <canvas
-            ref={canvasRef}
-            width={AREA}
-            height={AREA}
-            className="PreferencesWindow__hairCanvas"
-            onPointerDown={onPointerDown}
-            onPointerMove={(event) => paintTo(pointOf(event))}
-            onPointerUp={onPointerEnd}
-            onPointerCancel={onPointerEnd}
-            onContextMenu={(event) => event.preventDefault()}
-          />
-          <Box color="label" mt={0.5}>
-            {full
-              ? 'Right-click puts a pixel back.'
-              : 'Your character is being drawn.'}
-          </Box>
+          <Stack fill vertical>
+            <Stack.Item color="label">
+              {full
+                ? 'Right-click puts a pixel back.'
+                : 'Your character is being drawn.'}
+            </Stack.Item>
+            <Stack.Item grow className="PreferencesWindow__hairArea">
+              <canvas
+                ref={canvasRef}
+                width={AREA}
+                height={AREA}
+                className="PreferencesWindow__hairCanvas"
+                onPointerDown={onPointerDown}
+                onPointerMove={(event) => paintTo(pointOf(event))}
+                onPointerUp={onPointerEnd}
+                onPointerCancel={onPointerEnd}
+                onContextMenu={(event) => event.preventDefault()}
+              />
+            </Stack.Item>
+          </Stack>
         </Stack.Item>
-        <Stack.Item width={8}>
+        <Stack.Item width={8} className="PreferencesWindow__pickerScroll">
           {SIDES.map((side) => (
             <Button
               key={side.dir}

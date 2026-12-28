@@ -9,6 +9,7 @@
 
 /datum/customizer_choice/organ/wings
 	abstract_type = /datum/customizer_choice/organ/wings
+	tile_area = FEATURE_TILE_BACK
 	name = "Wings"
 	organ_type = /obj/item/organ/wings
 	organ_slot = ORGAN_SLOT_WINGS

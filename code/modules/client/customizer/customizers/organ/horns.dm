@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/horns
 	abstract_type = /datum/customizer_choice/organ/horns
+	tile_area = FEATURE_TILE_HEAD
 	name = "Horns"
 	organ_type = /obj/item/organ/horns
 	organ_slot = ORGAN_SLOT_HORNS

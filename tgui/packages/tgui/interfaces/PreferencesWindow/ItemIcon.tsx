@@ -1,11 +1,15 @@
 import { useId } from 'react';
 import { DmIcon } from 'tgui-core/components';
 
+import type { Control } from './FeaturesPage';
+
 /** One picture of an item. The first is the item itself, the others are its details. */
 export type ItemLayer = {
   icon: string;
   icon_state: string;
   color: string | null;
+  /** Which color setting of a loadout item changes it. */
+  dye_key: string;
 };
 
 /** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
@@ -59,12 +63,12 @@ const Layer = (props: { layer: ItemLayer; size: number }) => {
 /** An item as it looks on the ground, in its colors. */
 export const ItemIcon = (props: {
   layers: ItemLayer[];
-  /** Replaces the color of the item, but not of its details, as dyeing it does. */
-  dye?: string | null;
+  /** The settings of the item in the loadout, whose colors replace its own. */
+  controls?: Control[];
   /** Width and height in rem. */
   size: number;
 }) => {
-  const { layers, dye, size } = props;
+  const { layers, controls, size } = props;
   return (
     <div
       style={{
@@ -74,13 +78,16 @@ export const ItemIcon = (props: {
         height: `${size}rem`,
       }}
     >
-      {layers.map((layer, index) => (
-        <Layer
-          key={layer.icon_state}
-          layer={!index && dye ? { ...layer, color: dye } : layer}
-          size={size}
-        />
-      ))}
+      {layers.map((layer) => {
+        const dye = controls?.find(({ key }) => key === layer.dye_key)?.value;
+        return (
+          <Layer
+            key={layer.icon_state}
+            layer={dye ? { ...layer, color: String(dye) } : layer}
+            size={size}
+          />
+        );
+      })}
     </div>
   );
 };

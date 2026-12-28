@@ -17,6 +17,8 @@ import {
   Tabs,
 } from 'tgui-core/components';
 
+import type { AccessoryPicture } from './FeatureTile';
+
 export type PickerOption = {
   value: string;
   name: string;
@@ -24,6 +26,8 @@ export type PickerOption = {
   group?: string;
   /** The state of an icon file to show beside the name. */
   image?: { icon: string; icon_state: string };
+  /** For features. */
+  picture?: AccessoryPicture | null;
   /** HTML written by the game, never by a player. */
   desc?: string | null;
   /** More HTML, shown on request. */
@@ -52,6 +56,8 @@ export const PickerPanel = (props: {
   /** The options taken so far. The panel is then for taking several: it stays open, and lists what `onChoose` and `onRemove` add and remove. */
   held?: string[];
   onRemove?: (value: string) => void;
+  /** A button at the right of an option in the list. Clicking it also selects the option. */
+  optionButton?: (option: PickerOption) => ReactNode;
   /** Shown above the options, such as the points left. */
   status?: ReactNode;
   onChoose: (value: string) => void;
@@ -66,6 +72,7 @@ export const PickerPanel = (props: {
     tile,
     held,
     onRemove,
+    optionButton,
     status,
     onChoose,
     onClose,
@@ -135,7 +142,12 @@ export const PickerPanel = (props: {
       }
     >
       <Stack fill onKeyDown={onKeyDown}>
-        <Stack.Item width={instant ? undefined : held ? 15 : 11} grow={instant}>
+        <Stack.Item
+          width={
+            instant ? undefined : tile ? 29 : held || optionButton ? 15 : 11
+          }
+          grow={instant}
+        >
           <Stack fill vertical>
             {status && <Stack.Item>{status}</Stack.Item>}
             <Stack.Item>
@@ -193,7 +205,7 @@ export const PickerPanel = (props: {
                                 {quickButton(entry)}
                               </>
                             ) : (
-                              entry.note
+                              (optionButton?.(entry) ?? entry.note)
                             )
                           }
                           style={{
@@ -215,7 +227,7 @@ export const PickerPanel = (props: {
                               <Stack.Item grow>{entry.name}</Stack.Item>
                             </Stack>
                           ) : (
-                            entry.name
+                            entry.name.replaceAll('/', '/\u200b')
                           )}
                         </Tabs.Tab>
                       </Fragment>
@@ -228,7 +240,7 @@ export const PickerPanel = (props: {
           </Stack>
         </Stack.Item>
         {!instant && (
-          <Stack.Item grow basis={0} ml={1.5}>
+          <Stack.Item grow basis={0} minWidth={0} ml={1.5}>
             {option && (
               <Stack fill vertical>
                 <Stack.Item
@@ -263,11 +275,12 @@ export const PickerPanel = (props: {
                   <Stack.Item>
                     <Button
                       fluid
+                      ellipsis
                       textAlign="center"
                       icon="minus"
                       onClick={() => onRemove?.(option.value)}
                     >
-                      Remove {option.name}
+                      {`Remove ${option.name}`}
                     </Button>
                   </Stack.Item>
                 )}
@@ -284,6 +297,7 @@ export const PickerPanel = (props: {
                     <ChooseButton
                       key={option.value}
                       fluid
+                      ellipsis
                       textAlign="center"
                       icon={held ? 'plus' : 'check'}
                       confirmContent={
@@ -291,7 +305,7 @@ export const PickerPanel = (props: {
                       }
                       onClick={() => onChoose(option.value)}
                     >
-                      {held ? 'Add' : 'Choose'} {option.name}
+                      {`${held ? 'Add' : 'Choose'} ${option.name}`}
                     </ChooseButton>
                   </Stack.Item>
                 )}
