@@ -183,9 +183,7 @@ export const LoadoutCard = (props: {
               </Button>
             ))}
             {shown !== current && selected !== null && (
-              <Button.Confirm
-                confirmContent="Sure?"
-                confirmIcon="check"
+              <Button
                 icon="upload"
                 ml="auto"
                 tooltip="Replaces the current traits and loadout with this preset. Save the character to keep them."
@@ -196,7 +194,7 @@ export const LoadoutCard = (props: {
                 }}
               >
                 Use
-              </Button.Confirm>
+              </Button>
             )}
           </div>
           <Box mt={1} className="PreferencesWindow__pickerDesc">
@@ -272,40 +270,27 @@ const Presets = (props: {
         </Stack.Item>
       ))}
       <Stack.Item className="PreferencesWindow__actions">
-        <Button.Confirm
-          key={`load${selected}`}
+        <Button
           icon="upload"
           disabled={!preset}
           tooltip="Replaces the current traits and loadout with this preset. Save the character to keep them."
           tooltipPosition="bottom-end"
-          confirmContent="Sure?"
-          confirmIcon="check"
           onClick={() => change('load')}
         >
           Load
-        </Button.Confirm>
-        {preset ? (
-          <Button.Confirm
-            key={`save${selected}`}
-            icon="save"
-            tooltip="Overwrites this preset with the current traits and loadout."
-            tooltipPosition="bottom-end"
-            confirmContent="Sure?"
-            confirmIcon="check"
-            onClick={() => change('save')}
-          >
-            Save
-          </Button.Confirm>
-        ) : (
-          <Button
-            icon="save"
-            tooltip="Keeps the current traits and loadout here."
-            tooltipPosition="bottom-end"
-            onClick={() => change('save')}
-          >
-            Save
-          </Button>
-        )}
+        </Button>
+        <Button
+          icon="save"
+          tooltip={
+            preset
+              ? 'Overwrites this preset with the current traits and loadout, at once.'
+              : 'Keeps the current traits and loadout here, at once.'
+          }
+          tooltipPosition="bottom-end"
+          onClick={() => change('save')}
+        >
+          Save
+        </Button>
         <Button.Input
           key={`rename${selected}`}
           icon="pen"

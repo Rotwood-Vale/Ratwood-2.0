@@ -204,6 +204,7 @@
 	if(!load_character(choice))
 		family_links = list()
 		family_ad = null
+		trait_presets = new /list(PRESET_SLOTS)
 		random_character(null, FALSE, FALSE)
 		save_character()
 	SSfamilytree.RestoreAd(src)

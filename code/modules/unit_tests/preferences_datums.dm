@@ -210,6 +210,17 @@
 	TEST_ASSERT_EQUAL(prefs.compile_trait_presets()[1]["name"], "Kept", "A preset must be stored without saving the character.")
 	TEST_ASSERT(prefs.trait_presets[2], "A preset must be stored next to unsaved changes.")
 	TEST_ASSERT_EQUAL(json_encode(prefs.read_preference(pitch)), json_encode(saved_pitch), "Saving a preset must not store other unsaved changes.")
+	var/preset_statpack = prefs.statpack.type
+	prefs.choose_trait("statpack", preset_statpack == /datum/statpack/agile/swift ? "/datum/statpack/wildcard/fated" : "/datum/statpack/agile/swift")
+	prefs.save_character()
+	var/saved_statpack = prefs.statpack.type
+	TEST_ASSERT(prefs.change_trait_preset("load", 1), "A stored preset must load.")
+	TEST_ASSERT_EQUAL(prefs.statpack.type, preset_statpack, "Saving the character must not change its presets.")
+	TEST_ASSERT(prefs.has_unsaved_character(), "Loading a preset must wait for Save.")
+	prefs.change_trait_preset("clear", 2)
+	prefs.load_character()
+	TEST_ASSERT_EQUAL(prefs.statpack.type, saved_statpack, "Undo must bring back what a loaded preset replaced.")
+	TEST_ASSERT(prefs.trait_presets[1] && !prefs.trait_presets[2], "Undo must not touch the presets.")
 	prefs.write_preference(pitch, 1.2)
 	prefs.load_character(2)
 	TEST_ASSERT_EQUAL(json_encode(prefs.get_savefile().get_character(1)["voice_pitch"]), json_encode(saved_pitch), "Switching slots must not write the old slot.")
