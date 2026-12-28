@@ -38,6 +38,12 @@
 		"Knight Captain",
 		"Man at Arms",
 		"Sergeant",
+		"City Guard",
+		"Rookie",
+		"Watch Captain",
+		"Vanguard",
+		"Warden",
+		"Master Warden",
 	)
 
 	typepath = /datum/round_event/antagonist/solo/zizo_cult
