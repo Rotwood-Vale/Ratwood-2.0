@@ -24,9 +24,6 @@
 		return
 	modifiers_rolled = TRUE
 
-	if(istype(SSvote.current_vote, /datum/vote/chaos))
-		SSvote.end_vote()
-
 	switch(level)
 		if(0)
 			active_modifiers += new /datum/round_modifier/adventure

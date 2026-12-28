@@ -423,6 +423,8 @@ SUBSYSTEM_DEF(ticker)
 /datum/controller/subsystem/ticker/proc/PostSetup()
 	set waitfor = FALSE
 
+	if(istype(SSvote.current_vote, /datum/vote/chaos))
+		SSvote.end_vote()
 	SSgamemode.roll_round_modifiers()
 	SSgamemode.open_villain_signups()
 	SSgamemode.current_storyteller?.process(STORYTELLER_WAIT_TIME * 0.1) // we want this asap
