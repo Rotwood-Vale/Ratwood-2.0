@@ -21,7 +21,8 @@
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY,MUTCOLORS_PARTSONLY)
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/biglegsstanced,
-		/obj/item/bodypart/taur/biglegsplantigrade
+		/obj/item/bodypart/taur/biglegsplantigrade,
+		/obj/item/bodypart/taur/goat
 	)
 	default_features = MANDATORY_FEATURE_LIST
 	use_skintones = 1

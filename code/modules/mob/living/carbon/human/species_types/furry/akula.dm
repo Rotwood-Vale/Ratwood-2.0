@@ -29,7 +29,8 @@
 	species_traits = list(EYECOLOR,LIPS,STUBBLE,MUTCOLORS)
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/biglegsstanced,
-		/obj/item/bodypart/taur/biglegsplantigrade
+		/obj/item/bodypart/taur/biglegsplantigrade,
+		/obj/item/bodypart/taur/goat
 	)
 	inherent_traits = list(TRAIT_WATERBREATHING, TRAIT_SEA_DRINKER, TRAIT_WATERLOVING)
 	possible_ages = ALL_AGES_LIST

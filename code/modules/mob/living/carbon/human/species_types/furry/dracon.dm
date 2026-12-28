@@ -32,7 +32,8 @@
 	species_traits = list(EYECOLOR,LIPS,STUBBLE,MUTCOLORS)
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/biglegsstanced,
-		/obj/item/bodypart/taur/biglegsplantigrade
+		/obj/item/bodypart/taur/biglegsplantigrade,
+		/obj/item/bodypart/taur/goat
 	)
 	possible_ages = ALL_AGES_LIST
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | RACE_SWAP | SLIME_EXTRACT
