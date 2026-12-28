@@ -562,6 +562,12 @@
 
 	if((document.form_id in list("application", "leave_request")) && !can_file_public_housing_request(document, user))
 		return null
+	if(document.form_id == "deed")
+		var/datum/experimental_property_record/deed_property = get_property_record(document.form_values["property_id"])
+		var/deed_price = text2num(document.form_values["price"])
+		if(!deed_property || !isnum(deed_price) || deed_price != round(deed_price) || deed_price < experimental_housing_minimum_purchase_price(deed_property.property_type))
+			to_chat(user, span_warning("The deed must specify at least the minimum purchase price for this property."))
+			return null
 	if(document.form_id == "mortgage" && !can_file_property_mortgage(document, user))
 		return null
 	if(document.form_id == "eviction" && !can_file_property_eviction(document, user))
@@ -669,6 +675,10 @@
 		to_chat(user, span_warning("That property is no longer vacant."))
 		return FALSE
 	var/rent = text2num(values["rent"])
+	var/minimum_rent = round(experimental_housing_minimum_purchase_price(property.property_type) * 0.05)
+	if(!isnum(rent) || rent < minimum_rent)
+		to_chat(user, span_warning("The minimum rent for this property is [minimum_rent] mammons."))
+		return FALSE
 	if(!isnum(rent) || rent <= 0 || rent > EXP_HOUSING_LEASE_MAX_RENT || rent != round(rent) || values["interval"] != EXP_HOUSING_LEASE_INTERVAL)
 		to_chat(user, span_warning("The lease must specify a valid rent for every third week."))
 		return FALSE
