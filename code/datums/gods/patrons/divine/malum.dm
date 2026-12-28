@@ -1,5 +1,6 @@
 /datum/patron/divine/malum
 	name = "Malum"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/kris/malum
 	domain = "Craft, Fire, Destruction, Ingenuity"
 	desc = "The Opinionless God teaches that tools for killing or saving are tools, either way. The well-oiled guillotine and the well-sharpened axe are merely tools, and there is no good and evil to their craft."
 	worshippers = "Smiths, Miners, Engineers, Dwarves"

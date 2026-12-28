@@ -1,6 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - rscadd: "Added a lesser version of the Arbiter's sheathed bracers to Confessor and Inquisitor Inspector loadouts."
-  - balance: "Gave Confessors knife-fighting skills by default, and now spawn with a parrying dagger."
-  - balance: "Gave Confessors the option to pick expert knife-fighting and a psydonic dagger as their main weapon choice."
