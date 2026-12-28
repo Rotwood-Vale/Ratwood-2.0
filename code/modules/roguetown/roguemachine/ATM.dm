@@ -9,6 +9,7 @@
 	var/mammonsiphoned = 0
 	var/drilling = FALSE
 	var/drilled = FALSE
+	var/can_be_drilled = TRUE
 	var/has_reported = FALSE
 	var/location_tag
 
