@@ -89,8 +89,7 @@
 	resistance_flags = FIRE_PROOF
 	body_parts_covered = EYES
 	anvilrepair = /datum/skill/craft/armorsmithing
-	adjustable = CAN_CADJUST
 	var/active_item = FALSE
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
-/obj/item/clothing/mask/rogue/spectacles/golden_lesser_summoned/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask

@@ -110,8 +110,9 @@
 	resistance_flags = FIRE_PROOF
 	body_parts_covered = EYES
 	anvilrepair = /datum/skill/craft/armorsmithing
-	adjustable = CAN_CADJUST
 	var/active_item = FALSE
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/spectacles/golden/equipped(mob/user, slot)
 	..()
@@ -130,9 +131,6 @@
 			return
 	else
 		return
-
-/obj/item/clothing/mask/rogue/spectacles/golden/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
 
 /obj/item/clothing/mask/rogue/spectacles/golden/dropped(mob/user, slot)
 	..()
@@ -566,14 +564,12 @@
 	flags_inv = HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
 	block2add = null
 	slot_flags = ITEM_SLOT_MASK|ITEM_SLOT_HIP
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	experimental_onhip = TRUE
 	sewrepair = TRUE
 	nudist_approved = TRUE
-
-/obj/item/clothing/mask/rogue/shepherd/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/shepherd/shadowmask
 	name = "purple halfmask"
@@ -636,14 +632,12 @@
 	icon_state = "ragmask"
 	flags_inv = HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
 	slot_flags = ITEM_SLOT_MASK|ITEM_SLOT_HIP
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	experimental_onhip = TRUE
 	sewrepair = TRUE
 	nudist_approved = TRUE
-
-/obj/item/clothing/mask/rogue/ragmask/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/ragmask/red //predyed mask for NPCs
 	color = CLOTHING_RED
@@ -717,14 +711,12 @@
 	flags_inv = HIDEFACE|HIDEFACIALHAIR
 	slot_flags = ITEM_SLOT_MASK|ITEM_SLOT_HIP
 	sewrepair = TRUE
-	adjustable = CAN_CADJUST
 	toggle_icon_state = FALSE
 	nudist_approved = TRUE
 	salvage_result = /obj/item/natural/silk
 	salvage_amount = 2
-
-/obj/item/clothing/mask/rogue/exoticsilkmask/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/blindfold
 	name = "blindfold"
@@ -961,13 +953,11 @@
 	max_integrity = ARMOR_INT_MASK_IRON_MAILLE
 	body_parts_inherent = EYES//no peeling these
 	armor = ARMOR_PLATE
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	anvilrepair = /datum/skill/craft/armorsmithing
 	smeltresult = /obj/item/ash
-
-/obj/item/clothing/mask/rogue/spectacles/duelist/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/spectacles/duelist/steel
 	name = "steel duelist goggles"
@@ -993,14 +983,15 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	max_integrity = ARMOR_INT_MASK_CLOTH
 	armor = ARMOR_PADDED
-	adjustable = CAN_CADJUST
 	sewrepair = TRUE
 	salvage_result = /obj/item/natural/fibers
 	salvage_amount = 1
 	smeltresult = /obj/item/ash
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/facemask/padded/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	return
 
 /obj/item/clothing/mask/rogue/facemask/leather
 	name = "padded leather mask"
@@ -1011,14 +1002,15 @@
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	max_integrity = ARMOR_INT_MASK_LEATHER //slightly more durable than the padded mask
 	armor = ARMOR_LEATHER
-	adjustable = CAN_CADJUST
 	sewrepair = TRUE
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
 	smeltresult = /obj/item/ash
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/facemask/leather/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	return
 
 //chainmaille masks = pretty much like a normal mask except is made to protect against cutting damage instead of blunt damage.
 
@@ -1032,11 +1024,12 @@
 	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'
 	max_integrity = ARMOR_INT_MASK_IRON_MAILLE
 	armor = ARMOR_MAILLE
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/mask/rogue/facemask/maille/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/chain_equip.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	return
 
 /obj/item/clothing/mask/rogue/facemask/steel/maille
 	name = "steel chainmaille mask"
@@ -1048,27 +1041,26 @@
 	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'
 	max_integrity = ARMOR_INT_MASK_STEEL_MAILLE //maille's get less defense but more durability than fullplate masks
 	armor = ARMOR_MAILLE
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/mask/rogue/facemask/steel/maille/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/chain_equip.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	return
 
 /obj/item/clothing/mask/rogue/facemask/steel/maille/fluted
 	name = "steel fluted chainmaille mask"
 	desc = "A padded chainmaille mask that will protect against some damage and can be rolled down to show your identity. The fluted design is meant to deflect blows and increase durability."
 	icon_state = "sflutedmask"
-
-/obj/item/clothing/mask/rogue/facemask/steel/maille/fluted/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/chain_equip.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/mask/rogue/facemask/maille/fluted
 	name = "iron fluted chainmaille mask"
 	desc = "A padded chainmaille mask that will protect against some damage and can be rolled down to show your identity. The fluted design is meant to deflect blows and increase durability."
 	icon_state = "iflutedmask"
-
-/obj/item/clothing/mask/rogue/facemask/maille/fluted/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/chain_equip.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/mask/rogue/spectacles/fancy/dark
 	name = "fancy tinted spectacles"
@@ -1149,15 +1141,13 @@
 	desc = "A remarkably plain veil meant to conceal ones face... if you wore this, a gust of wind would be all it takes to reveal your identity."
 	icon_state = "faceveil"
 	flags_inv = HIDEFACE|HIDESNOUT
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	grid_width = 32
 	grid_height = 32
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
-
-/obj/item/clothing/mask/rogue/faceveil/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))
+	adjust_states = /datum/clothing_adjust_state/pulled_down
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/mask/rogue/physician/feld
 	name = "feldsher's mask"

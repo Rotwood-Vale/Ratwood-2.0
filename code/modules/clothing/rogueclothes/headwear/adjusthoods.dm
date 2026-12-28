@@ -17,7 +17,6 @@
 	sleeved = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 100
 	sewrepair = TRUE
@@ -30,10 +29,8 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
-
-/obj/item/clothing/head/roguetown/roguehood/ComponentInitialize()
-	. = ..()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))	//Standard hood
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard hood
+	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
 /obj/item/clothing/head/roguetown/roguehood/MiddleClick(mob/user)
 	..()
@@ -105,7 +102,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = SOFTHIT
 	mask_override = TRUE
@@ -182,7 +178,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 200
 
@@ -206,7 +201,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 100
 	resistance_flags = FIRE_PROOF
@@ -222,7 +216,6 @@
 	armor = ARMOR_MAILLE
 	icon_state = "astratahoodmasked"
 	item_state = "astratahoodmasked"
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	worn_x_dimension = 64
@@ -241,7 +234,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 100
 	salvage_result = /obj/item/natural/cloth
@@ -331,7 +323,6 @@
 	armor = ARMOR_LEATHER
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 200
 	nudist_approved = FALSE // armored
@@ -348,7 +339,6 @@
 	armor = ARMOR_LEATHER
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 200
 	salvage_result = /obj/item/natural/cloth
@@ -410,7 +400,6 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	resistance_flags = FIRE_PROOF
@@ -434,7 +423,6 @@
 	detail_tag = "_detail"
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	color = "#de5013"
 	detail_color = "#e3ab12"
 	toggle_icon_state = TRUE
@@ -456,7 +444,6 @@
 	resistance_flags = FIRE_PROOF
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	salvage_result = /obj/item/natural/cloth
@@ -475,7 +462,6 @@
 	block2add = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	salvage_result = /obj/item/natural/cloth
@@ -495,7 +481,6 @@
 	block2add = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	max_integrity = 180
 	salvage_result = /obj/item/natural/cloth

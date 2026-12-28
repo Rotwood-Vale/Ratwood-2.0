@@ -102,7 +102,6 @@
 	var/on = FALSE
 	var/lux_consumed = FALSE
 	var/lux_color = LIGHT_COLOR_CYAN
-	adjustable = CAN_CADJUST
 	light_color = LIGHT_COLOR_ORANGE
 	light_system = MOVABLE_LIGHT
 	light_outer_range = 3
@@ -110,6 +109,12 @@
 	toggle_icon_state = TRUE
 	min_cold_protection_temperature = 100
 	max_heat_protection_temperature = 800
+	adjust_states = /datum/clothing_adjust_state/shaman_hood_down
+	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
+
+/datum/clothing_adjust_state/shaman_hood_down
+	icon_state = "hammerholdfurhood_down"
+	sound = 'sound/foley/equip/rummaging-03.ogg'
 
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/equipped(mob/user, slot)
 	. = ..()
@@ -133,7 +138,7 @@
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/MiddleClick(mob/user)
 	if(.)
 		return
-	if(adjustable == CADJUSTED)
+	if(is_adjusted())
 		return
 	user.changeNext_move(CLICK_CD_MELEE)
 	toggle_helmet_light(user)
@@ -150,7 +155,8 @@
 	update_icon()
 
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/update_icon()
-	if(adjustable == CADJUSTED)
+	if(is_adjusted())
+		item_state = "hammerholdfurhood_down"
 		..()
 		return
 	if(on)
@@ -166,7 +172,7 @@
 
 /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/reagent_containers/lux))
-		if(adjustable == CADJUSTED)
+		if(is_adjusted())
 			to_chat(user, span_warning("The hood must be up for this to work!"))
 			return
 		if(lux_consumed)
@@ -183,32 +189,9 @@
 	. = ..()
 
 
-/obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/AdjustClothes(mob/user)
-	if(loc == user)
-		if(adjustable == CAN_CADJUST)
-			playsound(src, 'sound/foley/equip/rummaging-03.ogg', 50, TRUE)
-			if(on)
-				toggle_helmet_light(user)
-			if(toggle_icon_state)
-				icon_state = "hammerholdfurhood_down"
-				item_state = "hammerholdfurhood_down"
-			adjustable = CADJUSTED
-			flags_inv = null
-			body_parts_covered = null
-		else if(adjustable == CADJUSTED)
-			playsound(src, 'sound/foley/equip/cloak (3).ogg', 50, TRUE)
-			ResetAdjust(user)
-		if(ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_neck()
-			H.update_inv_head()
-
-/obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/ResetAdjust(mob/user)
-	. = ..()
-	if(on)
-		set_light_on(FALSE)
-	update_icon()
-
+/obj/item/clothing/head/roguetown/helmet/leather/shaman_hood/on_adjusted(state_type)
+	if(state_type == /datum/clothing_adjust_state/shaman_hood_down && on)
+		toggle_helmet_light(loc)
 
 // MEDIUM ARMOR -- Iron reskins
 

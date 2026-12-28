@@ -282,6 +282,9 @@
 /datum/particle_weather/proc/try_weather_act(mob/living/L)
 	if(!L.mind)
 		return
+	if(isnull(messagedMobs[L]))
+		messagedMobs[L] = 0
+		RegisterSignal(L, COMSIG_QDELETING, PROC_REF(forget_mob), override = TRUE)
 	if(!can_weather(L))
 		weather_sound_effect(L, FALSE)
 		messagedMobs[L] = 0 //resend a message next time they go outside
@@ -341,6 +344,11 @@
 	if(currentSound)
 		currentSounds -= L // Remove the key as well as deleting the loop, so the map retains no dead listener entry
 		qdel(currentSound)
+
+/datum/particle_weather/proc/forget_mob(mob/living/source)
+	SIGNAL_HANDLER
+	stop_weather_sound_effect(source)
+	messagedMobs -= source
 
 /datum/particle_weather/proc/weather_message(mob/living/L)
 	messagedMobs[L] = world.time + 30 SECONDS //Chunky delay - this spams otherwise - Severity changes and going indoors resets this timer

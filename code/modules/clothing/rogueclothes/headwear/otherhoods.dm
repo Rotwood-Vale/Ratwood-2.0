@@ -34,7 +34,7 @@
 	sleeved = null
 	dynamic_hair_suffix = ""
 	edelay_type = 1
-	adjustable = CANT_CADJUST
+	adjust_states = null
 	toggle_icon_state = FALSE
 	max_integrity = 100
 	cold_protection = HEAD

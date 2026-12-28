@@ -23,3 +23,24 @@
 	base_price = SELLPRICE_RICE
 	source_region_id = TRADE_REGION_KINGSFIELD
 	item_type = /obj/item/reagent_containers/food/snacks/grown/rice
+
+/datum/trade_good/grain/beans
+	id = TRADE_GOOD_BEANS
+	name = "Beans"
+	base_price = SELLPRICE_BEANS
+	source_region_id = TRADE_REGION_KINGSFIELD
+	item_type = /obj/item/reagent_containers/food/snacks/grown/beans
+
+/datum/trade_good/grain/lentils
+	id = TRADE_GOOD_LENTILS
+	name = "Lentils"
+	base_price = SELLPRICE_LENTILS
+	source_region_id = TRADE_REGION_KINGSFIELD
+	item_type = /obj/item/reagent_containers/food/snacks/grown/lentils
+
+/datum/trade_good/grain/maize
+	id = TRADE_GOOD_MAIZE
+	name = "Maize"
+	base_price = SELLPRICE_MAIZE
+	source_region_id = TRADE_REGION_KINGSFIELD
+	item_type = /obj/item/reagent_containers/food/snacks/grown/maize

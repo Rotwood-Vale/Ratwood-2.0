@@ -4,21 +4,22 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
+import { useAtomValue } from 'jotai';
 import { Section, Stack, Tabs } from 'tgui-core/components';
 
-import { ChatPageSettings } from '../chat';
+import { ChatPageSettings } from '../chat/ChatPageSettings';
 import { changeSettingsTab, updateSettings } from './actions';
+import { settingsAtom } from './atoms';
 import { SETTINGS_TABS } from './constants';
-import { selectActiveTab, selectSettings } from './selectors';
 import { SettingsGeneral } from './SettingsGeneral';
 import { SettingsStatPanel } from './SettingsStatPanel';
 import { TextHighlightSettings } from './TextHighlight';
 
 export function SettingsPanel(props) {
-  const activeTab = useSelector(selectActiveTab);
-  const { statTabSeen } = useSelector(selectSettings);
-  const dispatch = useDispatch();
+  const {
+    statTabSeen,
+    view: { activeTab },
+  } = useAtomValue(settingsAtom);
 
   return (
     <Stack fill>
@@ -36,13 +37,9 @@ export function SettingsPanel(props) {
                 selected={tab.id === activeTab}
                 onClick={() => {
                   if (tab.id === 'statPanel' && !statTabSeen) {
-                    dispatch(updateSettings({ statTabSeen: true }));
+                    updateSettings({ statTabSeen: true });
                   }
-                  dispatch(
-                    changeSettingsTab({
-                      tabId: tab.id,
-                    }),
-                  );
+                  changeSettingsTab(tab.id);
                 }}
               >
                 {tab.name}

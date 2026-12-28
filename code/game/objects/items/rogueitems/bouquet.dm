@@ -17,6 +17,22 @@
 	item_state = "bouquet_rosa"
 	icon_state = "bouquet_rosa"
 
+/obj/item/bouquet/rosa/alt
+	icon = 'icons/roguetown/misc/domotan/misc.dmi'
+	icon_state = "bouquet_rosa2"
+
+/obj/item/bouquet/rosa/blue
+	name = "azurosa bouquet"
+	desc = "A lavish bouquet of azurosas, a surefire sign of wealth and lustrous appeal."
+	icon = 'icons/roguetown/misc/domotan/misc.dmi'
+	icon_state = "bouquet_bluerosa"
+
+/obj/item/bouquet/azurosa
+	name = "azurosa bouquet"
+	desc = "Blue rosas bundled together in string. A rare and costly token of devotion."
+	item_state = "bouquet_azurosa"
+	icon_state = "bouquet_azurosa"
+
 /obj/item/bouquet/salvia
 	name = "salvia bouquet"
 	desc = ""
@@ -78,6 +94,27 @@
 	name = "crown of salvia"
 	item_state = "salvia_crown"
 	icon_state = "salvia_crown"
+
+/obj/item/flowercrown/azurosa
+	name = "crown of azurosa"
+	item_state = "azurosa_crown"
+	icon_state = "azurosa_crown"
+
+/obj/item/flowercrown/azalea_blue
+	name = "crown of blue azalea"
+	item_state = "azalea_blue_crown"
+	icon_state = "azalea_blue_crown"
+
+/obj/item/flowercrown/azalea_pink
+	name = "crown of pink azalea"
+	item_state = "azalea_pink_crown"
+	icon_state = "azalea_pink_crown"
+
+/obj/item/flowercrown/azalea_mixed
+	name = "crown of azaleas"
+	desc = "A crown woven from blue and pink azaleas."
+	item_state = "azalea_mixed_crown"
+	icon_state = "azalea_mixed_crown"
 
 /obj/item/flowercrown/rosa/thorns
 	name = "crown of rosas with thorns"

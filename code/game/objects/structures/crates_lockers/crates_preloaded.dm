@@ -20,6 +20,9 @@
 	new /obj/item/herbseed/valeriana(src)
 	new /obj/item/herbseed/artemisia(src)
 	new /obj/item/herbseed/rosa(src)
+	new /obj/item/herbseed/azurosa(src)
+	new /obj/item/herbseed/azalea_blue(src)
+	new /obj/item/herbseed/azalea_pink(src)
 	new /obj/item/seeds/swampweed(src)
 	new /obj/item/seeds/pipeweed(src)
 

@@ -38,7 +38,7 @@
 	/// This is mostly used for either active penetration OR for things that can't be done through chastity.
 	var/target_needs_functional = FALSE
 	/// Set what spell the user needs to know, ie orison or presdigitation
-	var/obj/effect/proc_holder/spell/user_required_spell_type
+	var/user_required_spell_type
 	/// If solo is TRUE, user must equal target.
 	var/solo = FALSE
 	/// TRUE for acts that use both cocks of a double pintle. Only used for wording.
@@ -119,8 +119,11 @@
 	if(parts_to_check & SEX_PART_FOOT) // this was added JUST to support single-foot foot licking actions. ugh
 		if(self && !is_part_self_accessible(actor, SEX_PART_FOOT))
 			return FALSE
-	if((parts_to_check & SEX_PART_BREASTS) && !actor.getorganslot(ORGAN_SLOT_BREASTS))
-		return FALSE
+	if((parts_to_check & SEX_PART_BREASTS))
+		if(ORGAN_SLOT_BREASTS in actor.sexcon.hidden_genitals)
+			return FALSE
+		if(!actor.getorganslot(ORGAN_SLOT_BREASTS))
+			return FALSE
 	if(parts_to_check & SEX_PART_JAWS)
 		if(self && !is_part_self_accessible(actor, SEX_PART_JAWS))
 			return FALSE

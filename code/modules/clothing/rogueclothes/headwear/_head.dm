@@ -26,11 +26,15 @@
 /obj/item/clothing/head/roguetown/equipped(mob/user, slot)
 	. = ..()
 	user.update_fov_angles()
-	if(slot != SLOT_HEAD && !mask_override)
-		flags_inv = null
-	else
-		flags_inv = adjust_inv_flags(initial(flags_inv))
+	flags_inv = adjust_inv_flags(initial(flags_inv))
 	restore_snout()
+
+/obj/item/clothing/head/roguetown/adjust_inv_flags(base)
+	if(!mask_override && ishuman(loc))
+		var/mob/living/carbon/human/H = loc
+		if(H.head != src)
+			return NONE
+	return ..()
 
 /obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
@@ -38,6 +42,9 @@
 
 /obj/item/clothing/head/roguetown/MiddleClick(mob/user)
 	if(!ishuman(user) || loc != user)
+		return
+	var/mob/living/carbon/human/H = user
+	if(H.head != src && !mask_override)
 		return
 	cycle_headtop(user)
 

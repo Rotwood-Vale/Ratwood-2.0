@@ -6,6 +6,8 @@
 
 import { createLogger } from 'tgui/logging';
 
+import { defaultSettings } from '../settings/atoms';
+
 const logger = createLogger('AudioPlayer');
 
 type AudioOptions = {
@@ -33,6 +35,7 @@ export class AudioPlayer {
 
   constructor() {
     this.element = null;
+    this.volume = defaultSettings.adminMusicVolume;
 
     this.onPlaySubscribers = [];
     this.onStopSubscribers = [];

@@ -100,7 +100,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	C.current_ticket = CKey2ActiveTicket(C.ckey)
 	if(C.current_ticket)
 		C.current_ticket.initiator = C
-		C.current_ticket.initiator_mob = C.mob
+		C.current_ticket.initiator_mob = WEAKREF(C.mob)
 		C.current_ticket.AddInteraction("Client reconnected.")
 
 //Dissasociate ticket
@@ -313,7 +313,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
 			if(!ticket || !user.client?.holder)
 				return FALSE
-			var/mob/pp_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob
+			var/mob/pp_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob?.resolve()
 			if(!pp_target)
 				return FALSE
 			// Let the ticket know the admin is opening the player panel
@@ -326,7 +326,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
 			if(!ticket || !user.client)
 				return FALSE
-			var/mob/vv_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob
+			var/mob/vv_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob?.resolve()
 			if(!vv_target)
 				return FALSE
 			// Transparency: viewing variables for this ticket's initiator
@@ -347,7 +347,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
 			if(!ticket || !user.client)
 				return FALSE
-			var/mob/flw_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob
+			var/mob/flw_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob?.resolve()
 			if(!flw_target)
 				return FALSE
 			// Only allow non-observers with proper admin rights to follow
@@ -386,7 +386,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
 			if(!ticket || !user.client)
 				return FALSE
-			var/mob/log_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob
+			var/mob/log_target = ticket.initiator ? ticket.initiator.mob : ticket.initiator_mob?.resolve()
 			if(!log_target)
 				return FALSE
 			admin_ticket_log(log_target, "<font color='green'>[key_name_admin(user)] is reviewing your logs in relation to this ticket.</font>")
@@ -539,7 +539,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/closed_at
 
 	var/client/initiator	//semi-misnomer, it's the person who ahelped/was bwoinked
-	var/mob/initiator_mob	//stored separately so tools still work when player is DC'd
+	var/datum/weakref/initiator_mob	//stored separately so tools still work when player is DC'd
 	var/initiator_ckey
 	var/initiator_key_name
 	var/heard_by_no_admins = FALSE
@@ -566,7 +566,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	name = copytext_char(msg, 1, 100)
 
 	initiator = C
-	initiator_mob = C.mob
+	initiator_mob = WEAKREF(C.mob)
 	initiator_ckey = initiator.ckey
 	initiator_key_name = key_name(initiator, FALSE, TRUE)
 	if(initiator.current_ticket)	//This is a bug

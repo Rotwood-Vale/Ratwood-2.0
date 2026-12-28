@@ -1,5 +1,6 @@
 /datum/patron/divine/abyssor
 	name = "Abyssor"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/abyssor
 	domain = "The Seas, Dreams, Purity, Cleansing"
 	desc = "The Pure Tide disappeared into a slumber, without considering that His dreams would inspire followers of His Divine Absence. The twisted minds and bodies of the Dreamers have corrupted His realm, though through His waters may we be cleansed. If He awakens, the world will be cleansed in full."
 	worshippers = "Fishermen, Axians, Lamia, Dreamers, Madmen"
@@ -18,6 +19,20 @@
 					/obj/effect/proc_holder/spell/invoked/call_dreamfiend		= CLERIC_T3,
 					/obj/effect/proc_holder/spell/invoked/abyssal_infusion		= CLERIC_T4,
 					/obj/effect/proc_holder/spell/invoked/resurrect/abyssor		= CLERIC_T4,
+	)
+	var/paint_miracles = list(
+		/obj/effect/proc_holder/spell/targeted/touch/orison			= CLERIC_ORI,
+		/obj/effect/proc_holder/spell/invoked/aquatic_compulsion	= CLERIC_T0,
+		/obj/effect/proc_holder/spell/self/abyssor_wind				= CLERIC_T0,
+		/obj/effect/proc_holder/spell/invoked/lesser_heal			= CLERIC_T1,
+		/obj/effect/proc_holder/spell/invoked/blood_heal				= CLERIC_T1,
+		/datum/action/cooldown/spell/ink_presence					= CLERIC_T1,
+		/datum/action/cooldown/spell/paint_attunement				= CLERIC_T1,
+		/datum/action/cooldown/spell/dreamwakers_bow				= CLERIC_T2,
+		/datum/action/cooldown/spell/ink_blessing					= CLERIC_T3,
+		/datum/action/cooldown/spell/wake_dreamfiend				= CLERIC_T3,
+		/datum/action/cooldown/spell/undine_projection				= CLERIC_T4,
+		/obj/effect/proc_holder/spell/invoked/resurrect/dream		= CLERIC_T4,
 	)
 	energy_color = COLOR_PATRON_ABYSSOR
 	confess_lines = list(

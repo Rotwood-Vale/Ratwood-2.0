@@ -55,6 +55,33 @@
 	item_state = "fancyhat"
 	nudist_approved = TRUE
 
+// Rosa hats, matching the rosa dresses. Yall forgot these.
+/obj/item/clothing/head/roguetown/rosa
+	name = "obsidian hat"
+	desc = "A finely crafted hat of silk adorned with rosas, made to match a noble's dress."
+	icon_state = "rosahat4"
+	item_state = "rosahat4"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/rosewood.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/onmob/rosewood.dmi'
+	salvage_result = /obj/item/natural/silk
+	salvage_amount = 1
+	nudist_approved = TRUE
+
+/obj/item/clothing/head/roguetown/rosa/three
+	name = "velvet hat"
+	icon_state = "rosahat3"
+	item_state = "rosahat3"
+
+/obj/item/clothing/head/roguetown/rosa/five
+	name = "sable hat"
+	icon_state = "rosahat5"
+	item_state = "rosahat5"
+
+/obj/item/clothing/head/roguetown/rosa/six
+	name = "maroon hat"
+	icon_state = "rosahat6"
+	item_state = "rosahat6"
+
 /obj/item/clothing/head/roguetown/fedora
 	name = "archeologist's hat"
 	desc = "A strangely-shaped hat with dust caked onto its aged leather."
@@ -541,11 +568,12 @@
 	flags_cover = HEADCOVERSEYES
 	body_parts_covered = HEAD|HAIR|EARS|NECK|MOUTH|NOSE|EYES
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = SOFTHIT
 	max_integrity = 100
 	nudist_approved = TRUE
+	adjust_states = /datum/clothing_adjust_state/veil_lifted
+	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
 /obj/item/clothing/head/roguetown/veiled/update_icon()
 	cut_overlays()
@@ -555,10 +583,6 @@
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
-
-/obj/item/clothing/head/roguetown/veiled/ComponentInitialize()
-	..()
-	AddComponent(/datum/component/adjustable_clothing, (NECK|HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))
 
 /obj/item/clothing/head/roguetown/veiled/loudmouth
 	name = "loudmouth's headcover"
@@ -594,6 +618,12 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+
+/obj/item/clothing/head/roguetown/scarf/windy
+	name = "windy scarf"
+	desc = "It doesn't seem to be windy here, but the scarf continues to squirm like a snake."
+	icon_state = "windyscarf"
+	item_state = "windyscarf"
 
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()

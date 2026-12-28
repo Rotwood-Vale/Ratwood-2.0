@@ -94,6 +94,13 @@
 	for(var/obj/O in src)
 		if(!O.density)
 			continue
+		if(istype(O, /obj/structure/fluff/railing/fence) && ismob(target_atom) && isliving(mover))
+			var/mob/living/attacker = mover
+			var/blade_class = attacker.used_intent?.blade_class
+			var/obj/item/weapon = attacker.used_intent?.masteritem
+			var/is_whip_or_flail = istype(weapon, /obj/item/rogueweapon/whip) || istype(weapon, /obj/item/rogueweapon/flail)
+			if((blade_class == BCLASS_STAB || blade_class == BCLASS_PICK || is_whip_or_flail) && (O.dir & target_dir))
+				continue
 		if((mover && O.CanPass(mover,get_step(src,target_dir))) || (!mover && !O.density))
 			continue
 		if(O == target_atom || O == mover || (O.pass_flags & LETPASSTHROW)) //check if there's a dense object present on the turf

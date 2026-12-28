@@ -325,8 +325,11 @@
 						return
 */
 
+	// Food in a pan on a hearth sits one level deeper than a box on the ground, so it needs its own exception
+	var/in_hearth_pan = istype(A.loc, /obj/item/cooking/pan) && istype(A.loc.loc, /obj/machinery/light/rogue/hearth)
+
 	// Allows you to click on a box's contents, if that box is on the ground, but no deeper than that
-	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)))
+	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)) || in_hearth_pan)
 		if(CanReach(A) || CanReach(A, W))
 			if(isopenturf(A))
 				var/turf/T = A
