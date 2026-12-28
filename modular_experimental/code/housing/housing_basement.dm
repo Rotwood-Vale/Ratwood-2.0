@@ -901,6 +901,13 @@
 		if(barkus_supply_valid(I, home_id) && get_dist(src, I) < nearest)
 			closest = I
 			nearest = get_dist(src, I)
+	// Barkus can smell loose food through fences and walls, even when he
+	// cannot see it. Water still uses line of sight and normal movement.
+	if(home_id)
+		for(var/obj/item/reagent_containers/food/snacks/F in range(7, src))
+			if(F.z == z && barkus_supply_valid(F, home_id) && get_dist(src, F) < nearest)
+				closest = F
+				nearest = get_dist(src, F)
 	return closest
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_eat_or_drink()
@@ -1051,10 +1058,14 @@
 				barkus_supply_progress_at = world.time
 				barkus_supply_last_turf = get_turf(src)
 			if(world.time >= barkus_supply_deadline || world.time >= barkus_supply_progress_at + 3 SECONDS)
+				if(barkus_try_phase_supply(supply, home_id))
+					return
 				barkus_debug_state = "abandoned unreachable [supply]"
 				barkus_abandon_supply()
 				return
 			if(!barkus_travel(supply, 1, home_id) && barkus_supply == supply)
+				if(barkus_try_phase_supply(supply, home_id))
+					return
 				barkus_debug_state = "abandoned unreachable [supply]"
 				barkus_abandon_supply()
 		return
@@ -1322,6 +1333,17 @@
 			nearest = distance
 	return closest
 
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_try_phase_supply(obj/item/I, home_id)
+	// Failed ordinary navigation is a reason to cast, not to give up on food.
+	// Only phase from a known home turf so we can return safely afterward.
+	if(!home_id || !SShousing?.is_property_turf(home_id, get_turf(src)) || !barkus_can_act() || barkus_phasing)
+		return FALSE
+	if(QDELETED(I) || !istype(I, /obj/item/reagent_containers/food/snacks) || !isturf(I.loc) || I.z != z || get_dist(src, I) > 7 || barkus_is_provision(get_turf(I)))
+		return FALSE
+	barkus_debug_state = "phasing to inaccessible [I]"
+	barkus_begin_phase(I)
+	return TRUE
+
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_begin_phase(obj/item/reagent_containers/food/snacks/F)
 	barkus_phase_origin = get_turf(src)
 	barkus_phase_food = WEAKREF(F)
@@ -1364,7 +1386,7 @@
 		return
 	if(!barkus_phase_returning)
 		var/obj/item/reagent_containers/food/snacks/F = barkus_phase_food?.resolve()
-		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_is_provision(get_turf(F)) || SShousing.is_property_turf(barkus_home_id, get_turf(F)) || get_dist(src, F) > 10)
+		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_is_provision(get_turf(F)) || get_dist(src, F) > 10)
 			barkus_phase_returning = TRUE
 		else if(barkus_phase_step(get_turf(F)))
 			// A regular dog needs five bites; take all five in about a second.
