@@ -152,22 +152,7 @@
 		to_chat(user, span_warning("The well cannot reshape this kind of equipment."))
 		return
 	var/outcome = pick(pool)
-	var/exceptional_chance = 1
-	var/static/list/exceptional_offerings = list(
-		/obj/item/rogueweapon/sword/psy,
-		/obj/item/rogueweapon/sword/long/church,
-		/obj/item/rogueweapon/sword/long/holysee_lesser,
-		/obj/item/rogueweapon/sword/long/zizo,
-		/obj/item/rogueweapon/sword/long/matthios,
-		/obj/item/clothing/suit/roguetown/armor/plate/full/graggar,
-		/obj/item/clothing/suit/roguetown/armor/plate/full/zizo,
-		/obj/item/clothing/suit/roguetown/armor/plate/full/matthios
-	)
-	for(var/item_type in exceptional_offerings)
-		if(istype(I, item_type))
-			exceptional_chance = 4
-			break
-	if(prob(exceptional_chance))
+	if(prob(I.experimental_chaos_exceptional_chance))
 		outcome = pick(/obj/item/rogueweapon/sword/long/judgement, /obj/item/clothing/suit/roguetown/armor/plate/cuirass/fluted/gold/heroic, /obj/item/rogueweapon/sword/long/heirloom)
 	state.chaos_potential = FALSE
 	qdel(I)
@@ -175,9 +160,92 @@
 	reward.experimental_property_persistence_override = FALSE
 	to_chat(user, span_notice("The well spits out [reward]."))
 
-// Curated pools, ordered from specific types to broader families.
-// Keep restricted and unfinished gear out of the reward table.
+/obj/item
+	var/experimental_chaos_category = null
+	var/experimental_chaos_exceptional_chance = 1
+
+/obj/item/clothing/suit/roguetown/armor
+	experimental_chaos_category = /obj/item/clothing/suit/roguetown/armor
+
+/obj/item/clothing/head/roguetown/helmet
+	experimental_chaos_category = /obj/item/clothing/head/roguetown/helmet
+
+/obj/item/rogueweapon/sword
+	experimental_chaos_category = /obj/item/rogueweapon/sword
+
+/obj/item/rogueweapon/sword/long
+	experimental_chaos_category = /obj/item/rogueweapon/sword/long
+
+/obj/item/clothing/under/roguetown
+	experimental_chaos_category = /obj/item/clothing/under/roguetown
+
+/obj/item/clothing/shoes/roguetown
+	experimental_chaos_category = /obj/item/clothing/shoes/roguetown
+
+/obj/item/clothing/gloves/roguetown
+	experimental_chaos_category = /obj/item/clothing/gloves/roguetown
+
+/obj/item/clothing/wrists/roguetown
+	experimental_chaos_category = /obj/item/clothing/wrists/roguetown
+
+/obj/item/clothing/neck/roguetown
+	experimental_chaos_category = /obj/item/clothing/neck/roguetown
+
+/obj/item/clothing/ring
+	experimental_chaos_category = /obj/item/clothing/ring
+
+/obj/item/rogueweapon/shield
+	experimental_chaos_category = /obj/item/rogueweapon/shield
+
+/obj/item/rogueweapon/huntingknife
+	experimental_chaos_category = /obj/item/rogueweapon/huntingknife
+
+/obj/item/rogueweapon/greatsword
+	experimental_chaos_category = /obj/item/rogueweapon/greatsword
+
+/obj/item/rogueweapon/mace
+	experimental_chaos_category = /obj/item/rogueweapon/mace
+
+/obj/item/rogueweapon/stoneaxe
+	experimental_chaos_category = /obj/item/rogueweapon/stoneaxe
+
+/obj/item/rogueweapon/greataxe
+	experimental_chaos_category = /obj/item/rogueweapon/greataxe
+
+/obj/item/rogueweapon/spear
+	experimental_chaos_category = /obj/item/rogueweapon/spear
+
+/obj/item/rogueweapon/halberd
+	experimental_chaos_category = /obj/item/rogueweapon/halberd
+
+/obj/item/rogueweapon/sword/psy
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/rogueweapon/sword/long/church
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/rogueweapon/sword/long/holysee_lesser
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/rogueweapon/sword/long/zizo
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/rogueweapon/sword/long/matthios
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/clothing/suit/roguetown/armor/plate/full/graggar
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/clothing/suit/roguetown/armor/plate/full/zizo
+	experimental_chaos_exceptional_chance = 4
+
+/obj/item/clothing/suit/roguetown/armor/plate/full/matthios
+	experimental_chaos_exceptional_chance = 4
+
+// Only explicitly curated equipment may be produced by the well.
 /proc/experimental_chaos_pool(obj/item/I)
+	if(!I || !I.experimental_chaos_category)
+		return null
 	if(istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring))
 		var/obj/item/clothing/C = I
 		if(C.armor_class == ARMOR_CLASS_NONE)
@@ -300,13 +368,10 @@
 		)
 	)
 
-	for(var/item_type in pools)
-		if(!istype(I, item_type))
-			continue
-		var/list/pool = pools[item_type]
-		// Never remove the offered type from the shared table.
-		return pool - list(I.type)
-	return null
+	var/list/pool = pools[I.experimental_chaos_category]
+	if(!length(pool))
+		return null
+	return pool - list(I.type)
 
 /obj/structure/estate_basement/vein
 	name = "arcyne vein"
