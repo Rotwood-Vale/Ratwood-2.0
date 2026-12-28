@@ -353,7 +353,15 @@
 		return FALSE
 	next_bell_ring = world.time + 1 MINUTES
 	visible_message(span_warning("[src] rings out a loud warning!"))
-	playsound(src, 'modular_experimental/sounds/spells/calltoarms.ogg', 100, extrarange = 120, ignore_walls = TRUE)
+	loud_message("The [src] rings, sounding a call to arms", hearing_distance = 120)
+	var/turf/origin_turf = get_turf(src)
+	var/ring_frequency = get_rand_frequency()
+	for(var/mob/player in GLOB.player_list)
+		if(!isobserver(player))
+			if(player.stat == DEAD || isbrain(player))
+				continue
+		if(get_dist(player, origin_turf) <= 120)
+			player.playsound_local(origin_turf, 'modular_experimental/sounds/spells/calltoarms.ogg', 100, TRUE, ring_frequency, max_distance = 120, pressure_affected = FALSE)
 	return TRUE
 
 /obj/structure/estate_alarm_bell/attack_hand(mob/living/user)
