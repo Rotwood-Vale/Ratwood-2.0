@@ -340,7 +340,7 @@
 	name = "estate alarm bell"
 	desc = "An arcyne-linked iron alarm bell. The household may ring it by hand, and retainers can sound it when danger arises."
 	icon = 'icons/roguetown/misc/structure.dmi'
-	icon_state = "bell_common"
+	icon_state = "bell"
 	anchored = TRUE
 	density = FALSE
 	max_integrity = 300
