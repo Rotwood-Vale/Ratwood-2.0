@@ -206,12 +206,14 @@
 	desc = "Whether by natural means or other means, my skin is strong enough to resist being pierced and cut."
 	custom_text = "This will replace your SHIRT slot with a regenerating, unremoveable armor."
 	added_traits = list(TRAIT_NATURALARMOR)
-	configurable = TRUE
 	var/hide_name
 	var/hide_desc
 
-/datum/virtue/combat/tough_hide/config_summary()
-	return "<b>Name</b>: [hide_name || "Default"]<br><b>Description</b>: [hide_desc || "Default"]"
+/datum/virtue/combat/tough_hide/get_controls(datum/preferences/prefs)
+	return list(
+		feature_control("hide_name", "Name", "text", html_decode(hide_name || ""), list("max_length" = 200, "desc" = "What your hide is called. Leave empty for the default.")),
+		feature_control("hide_desc", "Description", "text", html_decode(hide_desc || ""), list("max_length" = 200, "desc" = "How your hide looks. Leave empty for the default.")),
+	)
 
 /datum/virtue/combat/tough_hide/save_config()
 	return list("hide_name" = hide_name, "hide_desc" = hide_desc)
@@ -221,14 +223,6 @@
 		return
 	hide_name = data["hide_name"]
 	hide_desc = data["hide_desc"]
-
-/datum/virtue/combat/tough_hide/configure(mob/user)
-	var/new_name = tgui_input_text(user, "What would you like to name your hide?", "Natural Armor", hide_name, 200)
-	if(!isnull(new_name))
-		hide_name = new_name
-	var/new_desc = tgui_input_text(user, "How would you describe your hide?", "Natural Armor", hide_desc, 200)
-	if(!isnull(new_desc))
-		hide_desc = new_desc
 
 /datum/virtue/combat/tough_hide/apply_to_human(mob/living/carbon/human/recipient)
 	. = ..()

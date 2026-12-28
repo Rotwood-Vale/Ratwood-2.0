@@ -37,6 +37,49 @@
 /datum/customization_trait/proc/apply_to_human(mob/living/carbon/human/recipient)
 	return
 
+/// Returns this pick's own choices as settings for the preferences window, made with feature_control(). Only "choiced" and "text" settings are supported, and only what is listed here can be changed
+/datum/customization_trait/proc/get_controls(datum/preferences/prefs)
+	return list()
+
+/// Stores a choice that was checked against get_controls(), by default in the variable of the same name
+/datum/customization_trait/proc/set_control(key, value)
+	vars[key] = value
+
+/// Returns this pick's own choices as they are saved, or nothing if it has none
+/datum/customization_trait/proc/save_config()
+	return
+
+/// Restores what save_config() returned. data is null if nothing was saved. save_data is the save it came from, for choices once stored elsewhere
+/datum/customization_trait/proc/load_config(list/data, list/save_data)
+	return
+
+/// Returns this type and those it brings along, for the lists of incompatible virtues
+/datum/customization_trait/proc/get_granted_types()
+	return list(type)
+
+/// Returns whether our lists rule out having the other pick as well. The other pick has lists of its own to check
+/datum/customization_trait/proc/conflicts_with(datum/customization_trait/other)
+	return length(incompatible_virtues & other.get_granted_types()) || (other.type in incompatible_quirks)
+
+/// Returns everything players should know before picking this, for the preferences window
+/datum/customization_trait/proc/get_description_html()
+	var/list/lines = list("<b>[name]</b>", desc)
+	if(custom_text)
+		lines += "<br>[replacetext(custom_text, "\n", "<br>")]"
+	if(length(added_traits))
+		lines += "<br><b>Traits</b>"
+		for(var/trait in added_traits)
+			lines += "[trait]: [GLOB.roguetraits[trait]]"
+	if(length(added_skills))
+		lines += "<br><b>Skills</b>"
+		for(var/skill in added_skills)
+			var/list/skill_block = skill
+			var/datum/skill/skill_type = islist(skill) ? skill_block[1] : skill
+			lines += "[initial(skill_type.name)] +[islist(skill) ? "[skill_block[2]], up to [SSskills.level_names_plain[skill_block[3]]]" : added_skills[skill]]"
+	if(length(added_stashed_items))
+		lines += "<br><b>Stashed items</b><br>[added_stashed_items.Join(", ")]"
+	return lines.Join("<br>")
+
 /datum/customization_trait/proc/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
 	for(var/trait in incompatible_traits)
 		if(HAS_TRAIT(recipient, trait))

@@ -3,10 +3,7 @@
 	customizer_choices = list(/datum/customizer_choice/organ/belly)
 
 /datum/customizer/organ/belly/is_allowed(datum/preferences/prefs)
-	for(var/datum/charflaw/vice in list(prefs.vice1, prefs.vice2, prefs.vice3, prefs.vice4, prefs.vice5, prefs.vice6, prefs.charflaw))
-		if(istype(vice, /datum/charflaw/addiction/corpulent))
-			return TRUE
-	return FALSE
+	return !!prefs.get_vice(/datum/charflaw/addiction/corpulent)
 
 /datum/customizer_choice/organ/belly
 	name = "Belly"

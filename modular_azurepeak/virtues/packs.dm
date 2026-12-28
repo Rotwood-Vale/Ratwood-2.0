@@ -4,6 +4,9 @@
 	/// List of virtue types that this pack grants
 	var/list/granted_virtues = list()
 
+/datum/virtue/pack/get_granted_types()
+	return ..() + granted_virtues
+
 /datum/virtue/pack/apply_to_human(mob/living/carbon/human/recipient)
 	. = ..()
 	// Apply all virtues in the pack without checking triumphs (pack already cost triumphs)

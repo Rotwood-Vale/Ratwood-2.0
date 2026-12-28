@@ -384,6 +384,7 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
         <Button
           className="PreferencesWindow__colorTile"
           tooltip="Pick a color"
+          tooltipPosition="bottom-end"
           onClick={() => setPreference(entry.key)}
         >
           <ColorBox color={color} />
@@ -392,6 +393,7 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
           <Button
             icon="undo"
             tooltip="Reset to default"
+            tooltipPosition="bottom-end"
             disabled={value === entry.default}
             onClick={() => setPreference(entry.key, entry.default as string)}
           />
@@ -429,6 +431,7 @@ const TextRow = (props: { entry: TextEntry; value: string }) => {
             ml={0.5}
             icon="dice"
             tooltip="Random"
+            tooltipPosition="bottom-end"
             onClick={() => act(entry.random_action as string)}
           />
         )}
@@ -611,7 +614,11 @@ export const PreferenceCategoryPanel = (props: {
           title={group.name}
           buttons={buttons?.[group.name]}
         >
-          {group.desc && <Box mb={1}>{group.desc}</Box>}
+          {group.desc && (
+            <Box mb={1} fontSize="0.85em">
+              {group.desc}
+            </Box>
+          )}
           <PreferenceTable entries={group.entries} values={values} />
         </Section>
       ))}
@@ -778,7 +785,11 @@ export const AudioSettingsPanel = (props: {
         </Tabs>
         {shown && (
           <Box mt={1}>
-            {shown.desc && <Box mb={1}>{shown.desc}</Box>}
+            {shown.desc && (
+              <Box mb={1} fontSize="0.85em">
+                {shown.desc}
+              </Box>
+            )}
             <GroupRows
               group={shown}
               values={values}

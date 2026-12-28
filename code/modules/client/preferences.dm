@@ -22,10 +22,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/triumphs = 0
 	// Commend variable on prefs instead of client to prevent reconnect abuse (is persistant on prefs, opposed to not on client)
 	var/commendedsomeone = FALSE
-	// Loadout preset storage - 3 slots for saving/loading character customization
-	var/list/loadout_preset_1
-	var/list/loadout_preset_2
-	var/list/loadout_preset_3
+	/// Saved sets of traits and loadout of this character, in the form save_traits() writes. Null for an empty one
+	var/list/trait_presets[PRESET_SLOTS]
 
 	//Antag preferences
 	var/list/be_special = list()		//Special role selection
@@ -93,44 +91,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/get_base_points()
 	return 10
 
-// quirks save config modularly per quirk
-/datum/preferences/proc/get_quirk_configs()
-	var/list/configs = list()
-	for(var/datum/quirk/Q in quirks)
-		if(Q.configurable)
-			configs["[Q.type]"] = Q.save_config()
-	return configs
-
-/datum/preferences/proc/get_vice_configs()
-	var/list/configs = list()
-	for(var/i = 1 to VICE_SLOTS)
-		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice?.configurable)
-			configs["[vice.type]"] = vice.save_config()
-	return configs
-
-/datum/preferences/proc/get_virtue_configs()
-	var/list/configs = list()
-	for(var/datum/virtue/V in list(virtue, virtuetwo))
-		if(V.configurable)
-			configs["[V.type]"] = V.save_config()
-	return configs
-
 // Points gained from additional selected vices (+1 per vice after slot one)
 /datum/preferences/proc/get_vice_points()
-	var/points = 0
-	for(var/i = 1 to 6)
-		if(vars["vice[i]"])
-			points++
-	return points
+	return length(vices)
 
 // Quirk points gained from selected vices.
 /datum/preferences/proc/get_quirk_points_earned()
 	var/points = 0
 	var/lowest = 1
-	for(var/i = 1 to 6)
-		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && vice.fits_preferences(src))
+	for(var/datum/charflaw/vice as anything in vices)
+		if(vice.fits_preferences(src))
 			points += vice.point_value
 			lowest = min(lowest, vice.point_value)
 	return max(points - lowest, 0)
@@ -168,10 +138,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Points spent on selected loadout items (uses triumph_cost as point cost)
 /datum/preferences/proc/get_loadout_points_spent()
 	var/spent = 0
-	for(var/i = 1 to 10)
-		var/datum/loadout_item/L = vars[i == 1 ? "loadout" : "loadout[i]"]
-		if(L && L.triumph_cost)
-			spent += L.triumph_cost
+	for(var/list/entry as anything in loadout)
+		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
+		spent += item.triumph_cost
 	return spent
 
 // Total points available = base + points from vices
@@ -203,6 +172,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/character_unsaved = FALSE
 	/// The tabbed preferences window, created when first opened
 	var/datum/preferences_window/preferences_window
+	/// The window for choosing loadout items, made when first opened
+	var/datum/loadout_window/loadout_window
 
 	var/gallery_artwork_preview_layout = "popup"
 	var/runmode = FALSE
@@ -214,23 +185,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/exp = list()
 	var/list/menuoptions
 
-	var/datum/loadout_menu/loadout_menu
-
 	var/datum/migrant_pref/migrant
 	var/next_special_trait = null
 
 	var/action_buttons_screen_locs = list()
 
-	var/datum/charflaw/charflaw
-	// Multiple vice selection (up to 6, slot 1 falls back to No Flaw if cleared)
-	var/datum/charflaw/vice1
-	var/datum/charflaw/vice2
-	var/datum/charflaw/vice3
-	var/datum/charflaw/vice4
-	var/datum/charflaw/vice5
-	var/datum/charflaw/vice6
-	var/redolent_type = REDOLENT_SMELL_NEUTRAL
-	var/redolent_scent = ""
+	/// The vices of this character, VICE_SLOTS at most. Always at least one once loaded
+	var/list/datum/charflaw/vices = list()
+	/// The loadout of this character, LOADOUT_SLOTS items at most. See find_loadout_entry() for what each entry holds
+	var/list/loadout = list()
 
 	var/list/family_links = list()
 	var/list/family_ad
@@ -282,52 +245,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/patreon_say_color_enabled = FALSE
 	// END PATREON
 
-
-	var/datum/loadout_item/loadout
-	var/datum/loadout_item/loadout2
-	var/datum/loadout_item/loadout3
-	var/datum/loadout_item/loadout4
-	var/datum/loadout_item/loadout5
-	var/datum/loadout_item/loadout6
-	var/datum/loadout_item/loadout7
-	var/datum/loadout_item/loadout8
-	var/datum/loadout_item/loadout9
-	var/datum/loadout_item/loadout10
-
-	var/loadout_1_hex
-	var/loadout_2_hex
-	var/loadout_3_hex
-	var/loadout_4_hex
-	var/loadout_5_hex
-	var/loadout_6_hex
-	var/loadout_7_hex
-	var/loadout_8_hex
-	var/loadout_9_hex
-	var/loadout_10_hex
-
-	// Custom names for loadout items
-	var/loadout_1_name
-	var/loadout_2_name
-	var/loadout_3_name
-	var/loadout_4_name
-	var/loadout_5_name
-	var/loadout_6_name
-	var/loadout_7_name
-	var/loadout_8_name
-	var/loadout_9_name
-	var/loadout_10_name
-
-	// Custom descriptions for loadout items
-	var/loadout_1_desc
-	var/loadout_2_desc
-	var/loadout_3_desc
-	var/loadout_4_desc
-	var/loadout_5_desc
-	var/loadout_6_desc
-	var/loadout_7_desc
-	var/loadout_8_desc
-	var/loadout_9_desc
-	var/loadout_10_desc
 
 	var/flavortext
 	var/flavortext_display
@@ -391,10 +308,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			return
 	//Set the race to properly run race setter logic
 	set_new_race(pref_species)
-	if(!charflaw)
-		charflaw = pick(GLOB.character_flaws)
-		charflaw = GLOB.character_flaws[charflaw]
-		charflaw = new charflaw()
+	if(!length(vices))
+		vices += create_random_vice()
 	if(!combat_music)
 		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
 	C?.update_movement_keys()
@@ -425,6 +340,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	write_preference(/datum/preference/choiced/by_species/language, read_preference(/datum/preference/choiced/by_species/language))
 
 	customizer_entries = list()
+	validate_traits()
 	validate_customizer_entries()
 	reset_all_customizer_accessory_colors()
 	randomize_all_customizer_accessories()
@@ -598,7 +514,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					else
 						name = virtuetwo.name
 				// Check all vices
-				for(var/datum/charflaw/vice in list(vice1, vice2, vice3, vice4, vice5, vice6, charflaw))
+				for(var/datum/charflaw/vice as anything in vices)
 					if(vice?.type in job.vice_restrictions)
 						if(name)
 							name += ", "
@@ -623,7 +539,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			if(length(job.vice_restrictions))
 				var/list/restricted_vices = list()
 				// Check all vices
-				for(var/datum/charflaw/vice in list(vice1, vice2, vice3, vice4, vice5, vice6, charflaw))
+				for(var/datum/charflaw/vice as anything in vices)
 					if(vice?.type in job.vice_restrictions)
 						restricted_vices += vice.name
 				if(length(restricted_vices))
@@ -977,17 +893,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			var/expanded = (category in open_categories)
 			send_byjax(user, "preferences_browser", "preferences_flavor_content", expanded ? page_flavor_text() : " ", "syncFlavorTextToggle")
 			return 1
-	else if(href_list["preference"] == "background")
-		process_background_link(user, href_list)
-		validate_background()
-	else if(href_list["preference"] == "loadout")
-		if(href_list["task"] == "menu")
-			open_loadout_slots(user)
-		else if(href_list["task"] == "presets")
-			open_preset_menu(user)
-		else
-			process_loadout_link(user, href_list)
-		return
 	else if(href_list["preference"] == "agevet")
 		if(!user.check_agevet())
 			to_chat(usr, span_info("- You are a whitelisted player with full access to the server's features. If you'd also like to show others that you've been <b>AGE-VERIFIED</b> with a censored ID, you can open a ticket in Azure Peak's <b>#vet-here</b> channel. Note that this is a purely optional process, and - besides awarding a special header for your flavortext - doesn't affect you in any other way."))
@@ -1282,16 +1187,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 				if("dnr")
 					dnr_pref = !dnr_pref
 
-				if("charflaw")
-					var/list/coom = GLOB.character_flaws.Copy()
-					var/result = tgui_input_list(user, "What burden will you bear?", "FLAWS",coom)
-					if(result)
-						result = coom[result]
-						var/datum/charflaw/C = new result()
-						charflaw = C
-						if(charflaw.desc)
-							to_chat(user, "<span class='info'>[charflaw.desc]</span>")
-
 /*
 				if("color_ethereal")
 					var/new_etherealcolor = input(user, "Choose your ethereal color", "Character Preference") as null|anything in GLOB.color_list_ethereal
@@ -1304,15 +1199,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(new_legs)
 						features["legs"] = new_legs
 */
-				if("charflaw")
-					var/selectedflaw
-					selectedflaw = tgui_input_list(user, "Choose your character's flaw:", "FLAWS", GLOB.character_flaws)
-					if(selectedflaw)
-						charflaw = GLOB.character_flaws[selectedflaw]
-						charflaw = new charflaw()
-						if(charflaw.desc)
-							to_chat(user, span_info("[charflaw.desc]"))
-
 				if("bag")
 					var/new_backpack = input(user, "Choose your character's style of bag:", "Character Preference")  as null|anything in GLOB.backpacklist
 					if(new_backpack)
@@ -1470,79 +1356,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	to_chat(user, span_warning("Wait a moment before [action_text] again."))
 	return FALSE
 
-/datum/preferences/proc/resolve_loadout_to_color(item_path)
-	if (loadout && (item_path == loadout.path) && loadout_1_hex && length(loadout_1_hex))
-		return loadout_1_hex
-	if (loadout2 && (item_path == loadout2.path) && loadout_2_hex && length(loadout_2_hex))
-		return loadout_2_hex
-	if (loadout3 && (item_path == loadout3.path) && loadout_3_hex && length(loadout_3_hex))
-		return loadout_3_hex
-	if (loadout4 && (item_path == loadout4.path) && loadout_4_hex && length(loadout_4_hex))
-		return loadout_4_hex
-	if (loadout5 && (item_path == loadout5.path) && loadout_5_hex && length(loadout_5_hex))
-		return loadout_5_hex
-	if (loadout6 && (item_path == loadout6.path) && loadout_6_hex && length(loadout_6_hex))
-		return loadout_6_hex
-	if (loadout7 && (item_path == loadout7.path) && loadout_7_hex && length(loadout_7_hex))
-		return loadout_7_hex
-	if (loadout8 && (item_path == loadout8.path) && loadout_8_hex && length(loadout_8_hex))
-		return loadout_8_hex
-	if (loadout9 && (item_path == loadout9.path) && loadout_9_hex && length(loadout_9_hex))
-		return loadout_9_hex
-	if (loadout10 && (item_path == loadout10.path) && loadout_10_hex && length(loadout_10_hex))
-		return loadout_10_hex
-
-	return FALSE
-
-/datum/preferences/proc/resolve_loadout_to_name(item_path)
-	if (loadout && (item_path == loadout.path) && loadout_1_name)
-		return loadout_1_name
-	if (loadout2 && (item_path == loadout2.path) && loadout_2_name)
-		return loadout_2_name
-	if (loadout3 && (item_path == loadout3.path) && loadout_3_name)
-		return loadout_3_name
-	if (loadout4 && (item_path == loadout4.path) && loadout_4_name)
-		return loadout_4_name
-	if (loadout5 && (item_path == loadout5.path) && loadout_5_name)
-		return loadout_5_name
-	if (loadout6 && (item_path == loadout6.path) && loadout_6_name)
-		return loadout_6_name
-	if (loadout7 && (item_path == loadout7.path) && loadout_7_name)
-		return loadout_7_name
-	if (loadout8 && (item_path == loadout8.path) && loadout_8_name)
-		return loadout_8_name
-	if (loadout9 && (item_path == loadout9.path) && loadout_9_name)
-		return loadout_9_name
-	if (loadout10 && (item_path == loadout10.path) && loadout_10_name)
-		return loadout_10_name
-
-	return FALSE
-
-/datum/preferences/proc/resolve_loadout_to_desc(item_path)
-	if (loadout && (item_path == loadout.path) && loadout_1_desc)
-		return loadout_1_desc
-	if (loadout2 && (item_path == loadout2.path) && loadout_2_desc)
-		return loadout_2_desc
-	if (loadout3 && (item_path == loadout3.path) && loadout_3_desc)
-		return loadout_3_desc
-	if (loadout4 && (item_path == loadout4.path) && loadout_4_desc)
-		return loadout_4_desc
-	if (loadout5 && (item_path == loadout5.path) && loadout_5_desc)
-		return loadout_5_desc
-	if (loadout6 && (item_path == loadout6.path) && loadout_6_desc)
-		return loadout_6_desc
-	if (loadout7 && (item_path == loadout7.path) && loadout_7_desc)
-		return loadout_7_desc
-	if (loadout8 && (item_path == loadout8.path) && loadout_8_desc)
-		return loadout_8_desc
-	if (loadout9 && (item_path == loadout9.path) && loadout_9_desc)
-		return loadout_9_desc
-	if (loadout10 && (item_path == loadout10.path) && loadout_10_desc)
-		return loadout_10_desc
-
-	return FALSE
-
-
 /datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, keep_name = FALSE)
 	if(!character_setup)
 		log_headshot_framing("spawned")
@@ -1569,7 +1382,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		random_character(read_preference(/datum/preference/choiced/body_type), antagonist)
 
 	// Bandaid to undo no arm flaw prosthesis
-	if(charflaw)
+	if(length(vices))
 		var/obj/item/bodypart/O = character.get_bodypart(BODY_ZONE_R_ARM)
 		if(O)
 			O.drop_limb(TRUE)
@@ -1681,22 +1494,14 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	// Apply multiple vices system
 	character.vices = list()
-	for(var/i = 1 to 6)
-		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice)
-			var/datum/charflaw/new_vice = new vice.type()
-			new_vice.load_config(vice.save_config())
-			character.vices += new_vice
-			new_vice.on_mob_creation(character)
-			// Set first vice as the legacy charflaw for compatibility
-			if(i == 1)
-				character.charflaw = new_vice
-
-	// Legacy single vice support (if new system not used)
-	if(!length(character.vices) && charflaw)
-		character.charflaw = new charflaw.type()
-		character.charflaw.on_mob_creation(character)
-		character.vices += character.charflaw
+	for(var/datum/charflaw/vice as anything in vices)
+		var/datum/charflaw/new_vice = new vice.type()
+		new_vice.load_config(vice.save_config())
+		character.vices += new_vice
+		new_vice.on_mob_creation(character)
+		// Set first vice as the legacy charflaw for compatibility
+		if(length(character.vices) == 1)
+			character.charflaw = new_vice
 
 	character.dna.real_name = character.real_name
 
@@ -1891,34 +1696,5 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(!migrant.queued_wave)
 		return FALSE
 	return TRUE
-
-/datum/preferences/proc/process_virtue_text(datum/virtue/V)
-	var/dat
-	if(V.desc)
-		dat += "<font size = 3>[span_purple(V.desc)]</font><br>"
-	if(length(V.added_skills))
-		dat += "<font color = '#a3e2ff'><font size = 3>This Virtue adds the following skills: <br>"
-		for(var/list/L in V.added_skills)
-			var/name
-			if(ispath(L[1],/datum/skill))
-				var/datum/skill/S = L[1]
-				name = initial(S.name)
-			dat += "["\Roman[L[2]]"] level[L[2] > 1 ? "s" : ""] of <b>[name]</b>[L[3] ? ", up to <b>[SSskills.level_names_plain[L[3]]]</b>" : ""] <br>"
-		dat += "</font>"
-	if(length(V.added_traits))
-		dat += "<font color = '#a3ffe0'><font size = 3>This Virtue grants the following traits: <br>"
-		for(var/TR in V.added_traits)
-			dat += "[TR] — <font size = 2>[GLOB.roguetraits[TR]]</font><br>"
-		dat += "</font>"
-	if(length(V.added_stashed_items))
-		dat += "<font color = '#eeffa3'><font size = 3>This Virtue adds the following items to your stash: <br>"
-		for(var/I in V.added_stashed_items)
-			dat += "<i>[I]</i> <br>"
-		dat += "</font>"
-	if(V.custom_text)
-		dat += "<font color = '#ffffff'><font size = 3>This Virtue has this special behaviour: <br>"
-		dat += "[V.custom_text]"
-		dat += "</font>"
-	return dat
 
 #undef MAX_SONG_TITLE_LENGTH

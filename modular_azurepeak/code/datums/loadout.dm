@@ -1,4 +1,4 @@
-GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
+GLOBAL_LIST_INIT(loadout_items, init_subtypes_assoc(/datum/loadout_item))
 
 /datum/loadout_item
 	var/name = "Parent loadout datum"
@@ -21,27 +21,6 @@ GLOBAL_LIST_INIT(loadout_items, init_subtypes(/datum/loadout_item))
 	if(ckeywhitelist && ckeywhitelist.Find(key))
 		return TRUE
 	return
-
-/datum/loadout_item/proc/nobility_check(client/character)
-	if(!requires_nobility)
-		return TRUE
-	var/datum/preferences/player = character.prefs
-	if(!player)
-		return FALSE
-	// Check if user has the Nobility quirk
-	if(player.has_quirk(/datum/quirk/noble))
-		return TRUE
-	// Check if user has high priority for any noble, courtier, or yeoman job
-	for(var/job_title in GLOB.noble_positions)
-		if(player.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.courtier_positions)
-		if(player.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	for(var/job_title in GLOB.yeoman_positions)
-		if(player.job_preferences[job_title] == JP_HIGH)
-			return TRUE
-	return FALSE
 
 //Miscellaneous
 

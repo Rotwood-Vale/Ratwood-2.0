@@ -43,6 +43,9 @@
 	.["relationships"] = current_category == "Relationships" ? prefs.compile_relationship_board() : null
 	.["features"] = current_category == "Features" ? prefs.compile_feature_page() : null
 	.["description"] = current_category == "Description" ? prefs.compile_description_page() : null
+	.["traits"] = current_category == "Loadout" ? prefs.compile_traits() : null
+	.["loadout"] = current_category == "Loadout" ? prefs.compile_loadout() : null
+	.["trait_presets"] = current_category == "Loadout" ? prefs.compile_trait_presets() : null
 	.["headshot"] = prefs.compile_headshot()
 	.["hair_guide"] = prefs.hair_guide
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
@@ -105,6 +108,19 @@
 			return FALSE
 		if("change_brand")
 			return prefs.change_pref_brand(params["key"], params["value"])
+		if("choose_trait")
+			return prefs.choose_trait(params["kind"], params["trait"])
+		if("remove_trait")
+			return prefs.remove_trait(params["kind"], params["trait"])
+		if("configure_trait")
+			return prefs.configure_trait(params["kind"], params["trait"], params["key"], params["value"])
+		if("open_loadout")
+			prefs.open_loadout_window(prefs.parent?.mob)
+			return FALSE
+		if("change_loadout_item")
+			return prefs.change_loadout_item(params["item"], params["key"], params["value"])
+		if("trait_preset")
+			return prefs.change_trait_preset(params["task"], params["slot"], params["name"])
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE

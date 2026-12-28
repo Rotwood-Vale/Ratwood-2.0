@@ -144,7 +144,10 @@ export const DragSlider = (props: DragSliderProps) => {
         </div>
       </Stack.Item>
       <Stack.Item shrink={0}>
-        <Tooltip content={`Click the number to type a value.`}>
+        <Tooltip
+          position="bottom-end"
+          content={`Click the number to type a value.`}
+        >
           <Box width={5}>
             <input
               key={displayedValue}

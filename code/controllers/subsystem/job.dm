@@ -626,7 +626,7 @@ SUBSYSTEM_DEF(job)
 				if(length(job.virtue_restrictions) && ((player.client.prefs.virtue.type in job.virtue_restrictions) || (player.client.prefs.virtuetwo?.type in job.virtue_restrictions)))
 					continue
 
-				if(length(job.vice_restrictions) && (player.client.prefs.charflaw.type in job.vice_restrictions))
+				if(has_restricted_vice(player.client.prefs, job))
 					continue
 
 				if(job.plevel_req > player.client.patreonlevel())
@@ -987,23 +987,9 @@ SUBSYSTEM_DEF(job)
 	if(!length(job.vice_restrictions))
 		return FALSE
 
-	// Check new vice system (vice1-vice6)
-	if(prefs.vice1?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice2?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice3?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice4?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice5?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice6?.type in job.vice_restrictions)
-		return TRUE
-
-	// Legacy charflaw check
-	if(prefs.charflaw?.type in job.vice_restrictions)
-		return TRUE
+	for(var/datum/charflaw/vice as anything in prefs.vices)
+		if(vice.type in job.vice_restrictions)
+			return TRUE
 
 	return FALSE
 

@@ -1,6 +1,7 @@
 import {
   Fragment,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useEffect,
   useRef,
@@ -27,6 +28,10 @@ export type PickerOption = {
   desc?: string | null;
   /** More HTML, shown on request. */
   details?: string | null;
+  /** Shown at the right of the name, such as a cost. */
+  note?: string | null;
+  /** Why it can't be chosen now. */
+  blocked?: string;
 };
 
 /** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
@@ -44,11 +49,27 @@ export const PickerPanel = (props: {
   instant?: boolean;
   /** Draws the picture of an option. The options are then a grid of pictures instead of a list. */
   tile?: (option: PickerOption) => ReactNode;
+  /** The options taken so far. The panel is then for taking several: it stays open, and lists what `onChoose` and `onRemove` add and remove. */
+  held?: string[];
+  onRemove?: (value: string) => void;
+  /** Shown above the options, such as the points left. */
+  status?: ReactNode;
   onChoose: (value: string) => void;
   onClose: () => void;
 }) => {
-  const { title, options, value, warning, instant, tile, onChoose, onClose } =
-    props;
+  const {
+    title,
+    options,
+    value,
+    warning,
+    instant,
+    tile,
+    held,
+    onRemove,
+    status,
+    onChoose,
+    onClose,
+  } = props;
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(value);
   const [showDetails, setShowDetails] = useState(false);
@@ -59,6 +80,23 @@ export const PickerPanel = (props: {
   );
   const option = options.find((entry) => entry.value === selected);
   const ChooseButton = warning ? Button.Confirm : Button;
+  const isHeld = (entry: PickerOption) =>
+    held ? held.includes(entry.value) : entry.value === value;
+
+  /** A small button that takes or drops an option without reading about it first. */
+  const quickButton = (entry: PickerOption) => (
+    <Button
+      ml={0.5}
+      color="transparent"
+      icon={isHeld(entry) ? 'minus' : 'plus'}
+      disabled={!isHeld(entry) && !!entry.blocked}
+      onClick={(event: MouseEvent) => {
+        event.stopPropagation();
+        setSelected(entry.value);
+        (isHeld(entry) ? onRemove : onChoose)?.(entry.value);
+      }}
+    />
+  );
 
   useEffect(() => {
     setShowDetails(false);
@@ -97,8 +135,9 @@ export const PickerPanel = (props: {
       }
     >
       <Stack fill onKeyDown={onKeyDown}>
-        <Stack.Item width={instant ? undefined : 11} grow={instant}>
+        <Stack.Item width={instant ? undefined : held ? 15 : 11} grow={instant}>
           <Stack fill vertical>
+            {status && <Stack.Item>{status}</Stack.Item>}
             <Stack.Item>
               <Input
                 fluid
@@ -145,8 +184,22 @@ export const PickerPanel = (props: {
                             </Box>
                           )}
                         <Tabs.Tab
-                          icon={entry.value === value ? 'check' : undefined}
+                          icon={isHeld(entry) ? 'check' : undefined}
                           selected={entry.value === selected}
+                          rightSlot={
+                            held ? (
+                              <>
+                                {entry.note}
+                                {quickButton(entry)}
+                              </>
+                            ) : (
+                              entry.note
+                            )
+                          }
+                          style={{
+                            opacity:
+                              entry.blocked && !isHeld(entry) ? 0.5 : undefined,
+                          }}
                           onClick={() => select(entry.value)}
                         >
                           {entry.image ? (
@@ -206,7 +259,22 @@ export const PickerPanel = (props: {
                       </Button>
                     ))}
                 </Stack.Item>
-                {option.value !== value && (
+                {held && isHeld(option) && (
+                  <Stack.Item>
+                    <Button
+                      fluid
+                      textAlign="center"
+                      icon="minus"
+                      onClick={() => onRemove?.(option.value)}
+                    >
+                      Remove {option.name}
+                    </Button>
+                  </Stack.Item>
+                )}
+                {option.blocked && !isHeld(option) && (
+                  <Stack.Item color="label">{option.blocked}</Stack.Item>
+                )}
+                {!option.blocked && !isHeld(option) && (
                   <Stack.Item>
                     {warning && (
                       <Box color="label" mb={0.5}>
@@ -217,13 +285,13 @@ export const PickerPanel = (props: {
                       key={option.value}
                       fluid
                       textAlign="center"
-                      icon="check"
+                      icon={held ? 'plus' : 'check'}
                       confirmContent={
                         warning && `Really choose ${option.name}?`
                       }
                       onClick={() => onChoose(option.value)}
                     >
-                      Choose {option.name}
+                      {held ? 'Add' : 'Choose'} {option.name}
                     </ChooseButton>
                   </Stack.Item>
                 )}

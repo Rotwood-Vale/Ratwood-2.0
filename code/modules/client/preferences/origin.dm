@@ -77,10 +77,10 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 /datum/preference/choiced/by_species/language/change_from_ui(datum/preferences/prefs, value)
 	return ..(prefs, deserialize(value))
 
-/// Returns the languages the species does not already know, by name, for the virtues and quirks that teach one
-/datum/preferences/proc/get_language_choices()
-	var/list/choices = list("None")
-	for(var/language in GLOB.selectable_languages)
+/// Returns the languages the species does not already know, by name, for the virtues and quirks that teach one. Leaves out those already chosen
+/datum/preferences/proc/get_language_choices(list/chosen)
+	var/list/choices = list()
+	for(var/language in GLOB.selectable_languages - chosen)
 		if(language in pref_species.languages)
 			continue
 		var/datum/language/a_language = language

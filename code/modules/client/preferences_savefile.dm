@@ -402,240 +402,17 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		pref_species = new default_species
 
-/datum/preferences/proc/_load_flaw(S)
-	var/charflaw_type
-	charflaw_type = S["charflaw"]
-	if(charflaw_type && ispath(charflaw_type))
-		charflaw = new charflaw_type()
-	else
-		charflaw = pick(GLOB.character_flaws)
-		charflaw = GLOB.character_flaws[charflaw]
-		charflaw = new charflaw()
+/// Reads the presets, each stored as JSON text
+/datum/preferences/proc/load_trait_presets(list/save_data)
+	for(var/i in 1 to PRESET_SLOTS)
+		var/stored = save_data["loadout_preset_[i]"]
+		var/list/preset = stored && safe_json_decode(stored)
+		trait_presets[i] = length(preset) ? preset : null
 
-	// Load new vice system
-	var/vice1_type, vice2_type, vice3_type, vice4_type, vice5_type, vice6_type
-	vice1_type = S["vice1"]
-	vice2_type = S["vice2"]
-	vice3_type = S["vice3"]
-	vice4_type = S["vice4"]
-	vice5_type = S["vice5"]
-	vice6_type = S["vice6"]
-
-	// Vice1 is required - use charflaw as fallback for old characters, only randomize if both are missing
-	if(vice1_type && ispath(vice1_type))
-		vice1 = new vice1_type()
-	else if(charflaw_type && ispath(charflaw_type))
-		// Old character without vice1 saved - use their charflaw
-		vice1 = new charflaw_type()
-	else
-		// Truly new/corrupted save - pick random
-		var/random_vice = pick(GLOB.character_flaws)
-		var/random_vice_path = GLOB.character_flaws[random_vice]
-		vice1 = new random_vice_path()
-
-	// Other vices are optional
-	vice2 = (vice2_type && ispath(vice2_type)) ? new vice2_type() : null
-	vice3 = (vice3_type && ispath(vice3_type)) ? new vice3_type() : null
-	vice4 = (vice4_type && ispath(vice4_type)) ? new vice4_type() : null
-	vice5 = (vice5_type && ispath(vice5_type)) ? new vice5_type() : null
-	vice6 = (vice6_type && ispath(vice6_type)) ? new vice6_type() : null
-	var/list/vice_configs
-	vice_configs = S["vice_configs"]
-	if(islist(vice_configs))
-		for(var/i = 1 to VICE_SLOTS)
-			var/datum/charflaw/vice = vars["vice[i]"]
-			if(vice)
-				vice.load_config(vice_configs["[vice.type]"])
-
-/datum/preferences/proc/_load_statpack(S)
-	var/statpack_type
-	statpack_type = S["statpack"]
-	if (statpack_type && ispath(statpack_type))
-		statpack = new statpack_type()
-	else
-		statpack = new /datum/statpack/wildcard/fated()
-
-/datum/preferences/proc/_load_virtue(S)
-	var/virtue_type
-	var/virtuetwo_type
-	virtue_type = S["virtue"]
-	virtuetwo_type = S["virtuetwo"]
-
-	// Only instantiate if valid type path exists, otherwise use none
-	if (virtue_type && ispath(virtue_type))
-		virtue = new virtue_type()
-	else
-		virtue = new /datum/virtue/none
-
-	if(virtuetwo_type && ispath(virtuetwo_type))
-		virtuetwo = new virtuetwo_type()
-	else
-		virtuetwo = new /datum/virtue/none
-
-	var/list/virtue_configs
-	virtue_configs = S["virtue_configs"]
-	if(islist(virtue_configs))
-		for(var/datum/virtue/V in list(virtue, virtuetwo))
-			V.load_config(virtue_configs["[V.type]"])
-
-/datum/preferences/proc/_load_quirks(S)
-	var/list/quirk_types
-	quirk_types = S["quirks"]
-
-	quirks = list()
-	if(!islist(quirk_types))
-		return
-	for(var/quirk_type in quirk_types)
-		if(ispath(quirk_type, /datum/quirk))
-			quirks += new quirk_type()
-	// passing S so redolent shit don't get lost
-	var/list/configs
-	configs = S["quirk_configs"]
-	if(!islist(configs))
-		configs = list()
-	for(var/datum/quirk/Q in quirks)
-		Q.load_config(configs["[Q.type]"], S)
-
-/datum/preferences/proc/_load_loadout(S)
-	var/loadout_type
-	loadout_type = S["loadout"]
-	loadout = (loadout_type && ispath(loadout_type)) ? new loadout_type() : null
-
-/datum/preferences/proc/_load_loadout2(S)
-	var/loadout_type2
-	loadout_type2 = S["loadout2"]
-	loadout2 = (loadout_type2 && ispath(loadout_type2)) ? new loadout_type2() : null
-
-/datum/preferences/proc/_load_loadout3(S)
-	var/loadout_type3
-	loadout_type3 = S["loadout3"]
-	loadout3 = (loadout_type3 && ispath(loadout_type3)) ? new loadout_type3() : null
-
-/datum/preferences/proc/_load_loadout4(S)
-	var/loadout_type4
-	loadout_type4 = S["loadout4"]
-	loadout4 = (loadout_type4 && ispath(loadout_type4)) ? new loadout_type4() : null
-
-/datum/preferences/proc/_load_loadout5(S)
-	var/loadout_type5
-	loadout_type5 = S["loadout5"]
-	loadout5 = (loadout_type5 && ispath(loadout_type5)) ? new loadout_type5() : null
-
-/datum/preferences/proc/_load_loadout6(S)
-	var/loadout_type6
-	loadout_type6 = S["loadout6"]
-	loadout6 = (loadout_type6 && ispath(loadout_type6)) ? new loadout_type6() : null
-
-/datum/preferences/proc/_load_loadout7(S)
-	var/loadout_type7
-	loadout_type7 = S["loadout7"]
-	loadout7 = (loadout_type7 && ispath(loadout_type7)) ? new loadout_type7() : null
-
-/datum/preferences/proc/_load_loadout8(S)
-	var/loadout_type8
-	loadout_type8 = S["loadout8"]
-	loadout8 = (loadout_type8 && ispath(loadout_type8)) ? new loadout_type8() : null
-
-/datum/preferences/proc/_load_loadout9(S)
-	var/loadout_type9
-	loadout_type9 = S["loadout9"]
-	loadout9 = (loadout_type9 && ispath(loadout_type9)) ? new loadout_type9() : null
-
-/datum/preferences/proc/_load_loadout10(S)
-	var/loadout_type10
-	loadout_type10 = S["loadout10"]
-	loadout10 = (loadout_type10 && ispath(loadout_type10)) ? new loadout_type10() : null
-
-/datum/preferences/proc/_load_loadout_presets(S)
-	var/preset1_json
-	var/preset2_json
-	var/preset3_json
-	preset1_json = S["loadout_preset_1"]
-	preset2_json = S["loadout_preset_2"]
-	preset3_json = S["loadout_preset_3"]
-
-	// Load and validate preset 1
-	if(preset1_json)
-		var/decoded = json_decode(preset1_json)
-		if(decoded && istype(decoded, /list))
-			loadout_preset_1 = decoded
-		else
-			loadout_preset_1 = null
-	else
-		loadout_preset_1 = null
-
-	// Load and validate preset 2
-	if(preset2_json)
-		var/decoded = json_decode(preset2_json)
-		if(decoded && istype(decoded, /list))
-			loadout_preset_2 = decoded
-		else
-			loadout_preset_2 = null
-	else
-		loadout_preset_2 = null
-
-	// Load and validate preset 3
-	if(preset3_json)
-		var/decoded = json_decode(preset3_json)
-		if(decoded && istype(decoded, /list))
-			loadout_preset_3 = decoded
-		else
-			loadout_preset_3 = null
-	else
-		loadout_preset_3 = null
-
-/datum/preferences/proc/_save_loadout_presets(S)
-	// Save loadout presets as JSON
-	if(loadout_preset_1)
-		S["loadout_preset_1"] = json_encode(loadout_preset_1)
-	else
-		S["loadout_preset_1"] = null
-
-	if(loadout_preset_2)
-		S["loadout_preset_2"] = json_encode(loadout_preset_2)
-	else
-		S["loadout_preset_2"] = null
-
-	if(loadout_preset_3)
-		S["loadout_preset_3"] = json_encode(loadout_preset_3)
-	else
-		S["loadout_preset_3"] = null
-
-
-/datum/preferences/proc/_load_loadout_colours(S)
-	loadout_1_hex = S["loadout_1_hex"]
-	loadout_2_hex = S["loadout_2_hex"]
-	loadout_3_hex = S["loadout_3_hex"]
-	loadout_4_hex = S["loadout_4_hex"]
-	loadout_5_hex = S["loadout_5_hex"]
-	loadout_6_hex = S["loadout_6_hex"]
-	loadout_7_hex = S["loadout_7_hex"]
-	loadout_8_hex = S["loadout_8_hex"]
-	loadout_9_hex = S["loadout_9_hex"]
-	loadout_10_hex = S["loadout_10_hex"]
-	// Load custom names
-	loadout_1_name = S["loadout_1_name"]
-	loadout_2_name = S["loadout_2_name"]
-	loadout_3_name = S["loadout_3_name"]
-	loadout_4_name = S["loadout_4_name"]
-	loadout_5_name = S["loadout_5_name"]
-	loadout_6_name = S["loadout_6_name"]
-	loadout_7_name = S["loadout_7_name"]
-	loadout_8_name = S["loadout_8_name"]
-	loadout_9_name = S["loadout_9_name"]
-	loadout_10_name = S["loadout_10_name"]
-	// Load custom descriptions
-	loadout_1_desc = S["loadout_1_desc"]
-	loadout_2_desc = S["loadout_2_desc"]
-	loadout_3_desc = S["loadout_3_desc"]
-	loadout_4_desc = S["loadout_4_desc"]
-	loadout_5_desc = S["loadout_5_desc"]
-	loadout_6_desc = S["loadout_6_desc"]
-	loadout_7_desc = S["loadout_7_desc"]
-	loadout_8_desc = S["loadout_8_desc"]
-	loadout_9_desc = S["loadout_9_desc"]
-	loadout_10_desc = S["loadout_10_desc"]
-
+/// Writes the presets, each as JSON text
+/datum/preferences/proc/save_trait_presets(list/save_data)
+	for(var/i in 1 to PRESET_SLOTS)
+		save_data["loadout_preset_[i]"] = trait_presets[i] && json_encode(trait_presets[i])
 
 /datum/preferences/proc/_load_height(S)
 	var/preview_height
@@ -697,9 +474,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//Species
 	_load_species(S)
 
-	_load_virtue(S)
-	_load_quirks(S)
-	_load_flaw(S)
+	load_traits(S)
+	if(!length(vices))
+		var/old_vice_type = S["charflaw"]
+		vices += ispath(old_vice_type, /datum/charflaw) ? new old_vice_type : create_random_vice()
+	load_trait_presets(S)
 
 	be_special = S["be_special"]
 	be_special = SANITIZE_LIST(be_special)
@@ -708,22 +487,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/list/loaded_pref_brands
 	loaded_pref_brands = S["pref_brands"]
 	pref_brands = sanitize_pref_brands(loaded_pref_brands)
-
-	// LETHALSTONE edit: jank-ass load our statpack choice
-	_load_statpack(S)
-
-	_load_loadout(S)
-	_load_loadout2(S)
-	_load_loadout3(S)
-	_load_loadout4(S)
-	_load_loadout5(S)
-	_load_loadout6(S)
-	_load_loadout7(S)
-	_load_loadout8(S)
-	_load_loadout9(S)
-	_load_loadout10(S)
-	_load_loadout_colours(S)
-	_load_loadout_presets(S)
 
 	_load_combat_music(S)
 
@@ -857,6 +620,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			new_wing_entry.wings_color = old_selected_color
 			new_wing_entry.accessory_type = old_accessory_type
 
+	validate_traits()
 	validate_customizer_entries()
 
 	finish_gallery_load(gnoll_gallery_loaded)
@@ -881,6 +645,21 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["family_ad"] = family_ad
 	savefile.set_character(default_slot, S)
 	return savefile.save()
+
+/// Writes only the presets to the current character slot, so they don't wait for Save or bring other changes along. They do wait if the slot was never saved
+/datum/preferences/proc/save_trait_presets_now()
+	var/datum/json_savefile/savefile = path && get_savefile()
+	if(!savefile || savefile.broken || !savefile.has_character(default_slot))
+		character_unsaved = TRUE
+		to_chat(parent, span_warning("Your presets will be saved once you save this character."))
+		return FALSE
+	var/list/save_data = savefile.get_character(default_slot)
+	save_trait_presets(save_data)
+	savefile.set_character(default_slot, save_data)
+	if(savefile.save())
+		return TRUE
+	to_chat(parent, span_warning("Couldn't save your presets!"))
+	return FALSE
 
 /datum/preferences/proc/save_character()
 	if(!path)
@@ -909,18 +688,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["uplink_loc"] = uplink_spawn_loc
 	S["randomise"] = randomise
 	S["species"] = pref_species?.name
-	S["charflaw"] = preferences_typepath_or_null(charflaw)
 	S["be_special"] = be_special
 	S["family_links"] = family_links
 	S["family_ad"] = family_ad
-	// Save new vice system
-	S["vice1"] = preferences_typepath_or_null(vice1)
-	S["vice2"] = preferences_typepath_or_null(vice2)
-	S["vice3"] = preferences_typepath_or_null(vice3)
-	S["vice4"] = preferences_typepath_or_null(vice4)
-	S["vice5"] = preferences_typepath_or_null(vice5)
-	S["vice6"] = preferences_typepath_or_null(vice6)
-	S["vice_configs"] = get_vice_configs()
 	S["feature_ethcolor"] = features["ethcolor"]
 	S["standard_penis"] = features["standard_penis"]
 	S["standard_testicles"] = features["standard_testicles"]
@@ -958,69 +728,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["noble_gossip"] = html_decode(noble_gossip)
 	S["song_artist"] = song_artist
 	S["song_title"] = song_title
-	S["statpack"] = preferences_typepath_or_null(statpack)
-	// Save virtues with explicit null-safety
-	var/virtue_typepath = preferences_typepath_or_null(virtue)
-	if(!virtue_typepath)
-		virtue_typepath = /datum/virtue/none
-	S["virtue"] = virtue_typepath
-	var/virtue2_typepath = preferences_typepath_or_null(virtuetwo)
-	if(!virtue2_typepath)
-		virtue2_typepath = /datum/virtue/none
-	S["virtuetwo"] = virtue2_typepath
-	S["virtue_configs"] = get_virtue_configs()
-	S["quirks"] = get_quirk_typepaths()
-	S["quirk_configs"] = get_quirk_configs()
+	save_traits(S)
+	save_trait_presets(S)
 	S["combat_music"] = preferences_typepath_or_null(combat_music)
 	S["nsfwflavortext"] = html_decode(nsfwflavortext)
 	S["erpprefs"] = html_decode(erpprefs)
-	S["loadout"] = preferences_typepath_or_null(loadout)
-	S["loadout2"] = preferences_typepath_or_null(loadout2)
-	S["loadout3"] = preferences_typepath_or_null(loadout3)
-	S["loadout4"] = preferences_typepath_or_null(loadout4)
-	S["loadout5"] = preferences_typepath_or_null(loadout5)
-	S["loadout6"] = preferences_typepath_or_null(loadout6)
-	S["loadout7"] = preferences_typepath_or_null(loadout7)
-	S["loadout8"] = preferences_typepath_or_null(loadout8)
-	S["loadout9"] = preferences_typepath_or_null(loadout9)
-	S["loadout10"] = preferences_typepath_or_null(loadout10)
-
-	_save_loadout_presets(S)
-
-
-	S["loadout_1_hex"] = loadout_1_hex
-	S["loadout_2_hex"] = loadout_2_hex
-	S["loadout_3_hex"] = loadout_3_hex
-	S["loadout_4_hex"] = loadout_4_hex
-	S["loadout_5_hex"] = loadout_5_hex
-	S["loadout_6_hex"] = loadout_6_hex
-	S["loadout_7_hex"] = loadout_7_hex
-	S["loadout_8_hex"] = loadout_8_hex
-	S["loadout_9_hex"] = loadout_9_hex
-	S["loadout_10_hex"] = loadout_10_hex
-	// Save custom names
-	S["loadout_1_name"] = loadout_1_name
-	S["loadout_2_name"] = loadout_2_name
-	S["loadout_3_name"] = loadout_3_name
-	S["loadout_4_name"] = loadout_4_name
-	S["loadout_5_name"] = loadout_5_name
-	S["loadout_6_name"] = loadout_6_name
-	S["loadout_7_name"] = loadout_7_name
-	S["loadout_8_name"] = loadout_8_name
-	S["loadout_9_name"] = loadout_9_name
-	S["loadout_10_name"] = loadout_10_name
-	// Save custom descriptions
-	S["loadout_1_desc"] = loadout_1_desc
-	S["loadout_2_desc"] = loadout_2_desc
-	S["loadout_3_desc"] = loadout_3_desc
-	S["loadout_4_desc"] = loadout_4_desc
-	S["loadout_5_desc"] = loadout_5_desc
-	S["loadout_6_desc"] = loadout_6_desc
-	S["loadout_7_desc"] = loadout_7_desc
-	S["loadout_8_desc"] = loadout_8_desc
-	S["loadout_9_desc"] = loadout_9_desc
-	S["loadout_10_desc"] = loadout_10_desc
-
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
 	var/external_prefs_saved = TRUE

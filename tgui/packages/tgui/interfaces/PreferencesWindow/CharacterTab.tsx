@@ -30,6 +30,12 @@ import {
   RelationshipsPanel,
 } from './RelationshipsPanel';
 import { TabLayout } from './TabLayout';
+import {
+  type LoadoutData,
+  LoadoutPage,
+  type TraitPreset,
+  type TraitsData,
+} from './TraitsPage';
 import { useInstantChoice } from './useInstantChoice';
 import { useJsonAsset } from './useJsonAsset';
 
@@ -73,6 +79,12 @@ type Data = {
     features: FeatureData | null;
     /** Only sent while its category is shown. */
     description: DescriptionData | null;
+    /** Only sent while its category is shown. */
+    traits: TraitsData | null;
+    /** Only sent while its category is shown. */
+    loadout: LoadoutData | null;
+    /** Null for an empty one. Only sent with the traits and the loadout. */
+    trait_presets: (TraitPreset | null)[] | null;
     headshot: Headshot | null;
     can_save: BooleanLike;
     unsaved: BooleanLike;
@@ -178,6 +190,13 @@ export const CharacterTab = () => {
                 zones={data.tab_statics.character.marking_zones}
                 sets={data.tab_statics.character.marking_sets}
                 maxMarkings={data.tab_statics.character.max_markings}
+              />
+            )) ||
+            (shown?.name === 'Loadout' && (
+              <LoadoutPage
+                traits={data.tab_data.traits}
+                loadout={data.tab_data.loadout}
+                presets={data.tab_data.trait_presets}
               />
             ))
           }

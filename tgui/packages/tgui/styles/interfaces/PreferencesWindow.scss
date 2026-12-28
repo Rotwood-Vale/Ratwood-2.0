@@ -85,7 +85,8 @@
 }
 
 .PreferencesWindow__desc {
-  line-height: 1.5;
+  font-size: 0.85em;
+  line-height: 1.4;
   white-space: pre-line;
 }
 
@@ -108,10 +109,11 @@
 }
 
 .PreferencesWindow__pickerDesc {
-  line-height: 1.5;
+  font-size: 0.85em;
+  line-height: 1.4;
 
   div > b:first-child {
-    font-size: 1.3em;
+    font-size: 1.2em;
   }
 }
 
@@ -164,6 +166,122 @@
   width: 1rem;
   height: 1rem;
   margin: 0.25rem 0;
+}
+
+.LoadoutMenu__tabs {
+  flex-wrap: wrap;
+}
+
+.LoadoutMenu__picture {
+  display: flex;
+  justify-content: center;
+}
+
+.PreferencesWindow__points {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  color: var(--color-label);
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.5rem;
+
+  > b {
+    color: var(--color-text);
+  }
+}
+
+.PreferencesWindow__heldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-auto-flow: row dense;
+  gap: 0.2rem 0.35rem;
+}
+
+.PreferencesWindow__heldGrid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.PreferencesWindow__held {
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+}
+
+.PreferencesWindow__held--wide {
+  grid-column: 1 / -1;
+}
+
+.PreferencesWindow__heldSummary {
+  color: var(--color-label);
+  font-size: 0.75em;
+
+  > div:last-child {
+    display: inline;
+  }
+}
+
+.PreferencesWindow__heldEdits {
+  margin-right: 0.4rem;
+  color: var(--color-text);
+
+  .Icon + .Icon {
+    margin-left: 0.25rem;
+  }
+}
+
+.PreferencesWindow__loading {
+  padding: 1.5rem;
+  color: var(--color-label);
+  text-align: center;
+  animation: PreferencesWindow__loading 0.3s 0.2s both;
+}
+
+@keyframes PreferencesWindow__loading {
+  from {
+    opacity: 0;
+  }
+}
+
+.PreferencesWindow__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.PreferencesWindow__actions .fa-trash,
+.PreferencesWindow__heldRemove .fa-trash {
+  font-size: 0.75em;
+}
+
+.PreferencesWindow__heldRemove {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  margin: 0;
+}
+
+.PreferencesWindow__cost {
+  margin-left: auto;
+  color: var(--color-label);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.PreferencesWindow__heldName,
+.PreferencesWindow__heldSummary,
+.PreferencesWindow__heldSummary > div {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .PreferencesWindow__person {

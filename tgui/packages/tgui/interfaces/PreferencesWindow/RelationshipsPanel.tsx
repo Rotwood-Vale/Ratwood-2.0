@@ -1,13 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import {
-  Box,
-  Button,
-  NoticeBox,
-  Section,
-  Stack,
-  TextArea,
-} from 'tgui-core/components';
+import { Box, Button, Section, Stack, TextArea } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import {
@@ -15,6 +8,7 @@ import {
   PreferenceCategoryPanel,
   type PreferenceValues,
 } from '../common/preferences';
+import { LoadingNote } from './LoadingNote';
 
 /** Match the limits in relationship_board.dm. */
 const MAX_AD_LENGTH = 300;
@@ -393,7 +387,7 @@ export const RelationshipsPanel = (props: {
       {board ? (
         <Board ads={board.ads} />
       ) : (
-        <NoticeBox info>The board is loading.</NoticeBox>
+        <LoadingNote>The board is loading.</LoadingNote>
       )}
     </>
   );

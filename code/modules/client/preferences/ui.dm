@@ -147,6 +147,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /// Refreshes every open preferences window of this player, so a change made in one shows in the others
 /datum/preferences/proc/update_preference_windows()
 	SStgui.update_uis(preferences_window)
+	SStgui.update_uis(loadout_window)
 	SStgui.update_uis(parent?.volume_power_menu)
 	SStgui.update_uis(parent?.toggles_menu)
 
@@ -224,6 +225,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		get_asset_datum(/datum/asset/simple/origin_map),
 		get_asset_datum(/datum/asset/json/culinary_options),
 		get_asset_datum(/datum/asset/json/feature_options),
+		get_asset_datum(/datum/asset/json/trait_options),
 	)
 
 /datum/preferences_window/ui_close(mob/user)

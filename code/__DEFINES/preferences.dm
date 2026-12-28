@@ -8,7 +8,7 @@
 /// A /datum/preference stored in the current character slot
 #define PREFERENCE_CHARACTER "character"
 /// Categories shown on the Character tab of the preferences window, in order, with the heading each is listed under. Every other category is on the Settings tab
-#define CHARACTER_PREFERENCE_CATEGORIES list("Identity" = "Character", "Origin" = "Character", "Relationships" = "Character", "Body" = "Appearance", "Features" = "Appearance", "Voice" = "Appearance", "Description" = "Profile", "Misc")
+#define CHARACTER_PREFERENCE_CATEGORIES list("Identity" = "Character", "Origin" = "Character", "Loadout" = "Character", "Relationships" = "Character", "Body" = "Appearance", "Features" = "Appearance", "Voice" = "Appearance", "Description" = "Profile", "Misc")
 /// Order of the categories in the preferences windows
 #define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Content", "Admin")
 
@@ -214,3 +214,5 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 #define VICE_SLOTS 6
 #define LOADOUT_SLOTS 10
 #define PRESET_SLOTS 3
+/// Longest name a preset can have
+#define MAX_PRESET_NAME_LEN 24

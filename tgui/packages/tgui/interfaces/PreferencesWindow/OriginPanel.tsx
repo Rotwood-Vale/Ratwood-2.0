@@ -97,7 +97,9 @@ export const OriginPanel = (props: {
       </Section>
       {origin?.language ? (
         <Section title="Language">
-          You speak {origin.language}, the language of your homeland.
+          <Box fontSize="0.85em">
+            You speak {origin.language}, the language of your homeland.
+          </Box>
         </Section>
       ) : (
         <PreferenceCategoryPanel category={category} values={values} />
@@ -112,7 +114,9 @@ export const OriginPanel = (props: {
       >
         {patron ? (
           <>
-            <Box color="label">{patron.group}</Box>
+            <Box color="label" fontSize="0.85em">
+              {patron.group}
+            </Box>
             <Box
               className="PreferencesWindow__pickerDesc"
               dangerouslySetInnerHTML={{

@@ -1,14 +1,13 @@
 // categories
 GLOBAL_LIST_INIT(pref_categories, list(
-	"Customization" = /datum/preferences/proc/page_loadout,
 	"Character Settings" = /datum/preferences/proc/page_character_settings,
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
-	list("Customization", "Character Settings"),
+	list("Character Settings"),
 	list("Flavor Text"),
 ))
 
@@ -29,30 +28,14 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		href += ";task=[task]"
 	return "<a href='[href]'>[label]</a>"
 
-/datum/preferences/proc/bg_link(label, bg, slot)
-	return "<a href='?_src_=prefs;preference=background;bg=[bg];slot=[slot]'>[label]</a>"
-
 /datum/preferences/proc/pref_item(label, value)
 	return "<b>[label]:</b> [value]"
 
 /datum/preferences/proc/pref_line(list/items)
 	return "<div class='r'>[items.Join("<br>")]</div>"
 
-/datum/preferences/proc/pref_box(header, body, details, key)
-	var/footer = ""
-	if(details)
-		var/label = "Expand Details"
-		if(key in open_categories)
-			label = "Shrink Details"
-			if(body)
-				body += "<br>"
-			body += details
-		footer = "<div><a href='?_src_=prefs;preference=category;name=[url_encode(key)]'>\[[label]\]</a></div>"
-	return "<div class='box'>[header]<div>[body]</div>[footer]</div>"
-
 // da categories get built here
 /datum/preferences/proc/get_character_page(mob/user)
-	validate_background()
 	var/html = {"<style>
 		body { font-size: 14px; }
 		table { table-layout: fixed; }
@@ -61,8 +44,7 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		.lab { font-weight: bold; color: #c9a96e; margin: 4px 0 1px 2px; }
 		.lab a { background: none; border-color: transparent; padding: 0; color: #c9a96e; }
 		.cbox { border: 1px solid #7b5353; background: #00000033; padding: 3px 6px; margin: 0 0 6px 0; }
-		.box { border: 1px solid #7b5353; background: #1a0707; padding: 3px 6px; margin: 3px 0; }
-		.cbox a, .box a { background: none; border-color: transparent; padding: 0; margin: 0 8px 0 0; }
+		.cbox a { background: none; border-color: transparent; padding: 0; margin: 0 8px 0 0; }
 		</style>
 		<script>
 		[js_byjax]
@@ -129,7 +111,7 @@ GLOBAL_LIST_INIT(pref_columns, list(
 
 /datum/preferences/proc/get_top_html(mob/user)
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Body, Features, Voice, Relationships & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Traits, Body, Features, Voice, Relationships, Loadout & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
@@ -148,122 +130,6 @@ GLOBAL_LIST_INIT(pref_columns, list(
 	else
 		preview_subclass = null
 	return html
-
-/datum/preferences/proc/second_virtue_allowed()
-	return statpack.name == "Virtuous"
-
-// annoying shit that makes sure u ain't cheating, runs on like every refresh (IDK might change it to be more selective)
-/datum/preferences/proc/validate_background()
-	if(length(pref_species.restricted_virtues))
-		if(virtue.type in pref_species.restricted_virtues)
-			virtue = GLOB.virtues[/datum/virtue/none]
-		if(virtuetwo.type in pref_species.restricted_virtues)
-			virtuetwo = GLOB.virtues[/datum/virtue/none]
-	if(length(pref_species.restricted_quirks))
-		for(var/datum/quirk/Q in quirks.Copy())
-			if(Q.type in pref_species.restricted_quirks)
-				quirks -= Q
-	// Picks that no longer suit the body, e.g. prosthetics or species-locked quirks after a species change.
-	if(virtue && !virtue.fits_preferences(src))
-		virtue = GLOB.virtues[/datum/virtue/none]
-	if(virtuetwo && !virtuetwo.fits_preferences(src))
-		virtuetwo = GLOB.virtues[/datum/virtue/none]
-	for(var/datum/quirk/Q in quirks.Copy())
-		if(!Q.fits_preferences(src))
-			quirks -= Q
-	if(!second_virtue_allowed() || virtuetwo.type == virtue.type)
-		virtuetwo = GLOB.virtues[/datum/virtue/none]
-	var/list/seen_quirks = list()
-	for(var/datum/quirk/Q in quirks.Copy())
-		if((Q.type in seen_quirks) || istype(Q, /datum/quirk/none))
-			quirks -= Q
-		seen_quirks += Q.type
-
-/datum/preferences/proc/page_loadout(mob/user)
-	var/html = pref_line(list(pref_item("Loadout Menu", pref_link("Change", "loadout", "menu"))))
-	html += pref_line(list(pref_item("Presets", pref_link("Change", "loadout", "presets"))))
-	html += page_stats(user)
-	return html
-
-/datum/preferences/proc/page_stats(mob/user)
-	var/html = ""
-	html += pref_box(pref_item("Statpack", bg_link(statpack.name, "statpack")), statpack.generate_modifier_string() || "")
-	html += get_virtue_html("Primary Virtue", virtue, 1)
-	if(second_virtue_allowed())
-		html += get_virtue_html("Second Virtue", virtuetwo, 2)
-	html += "<div class='lab'>Quirks</div>"
-	var/triumph_gain = get_quirk_points_remaining()
-	var/gain_color = "#e3c06f"
-	var/gain_text = "[triumph_gain]"
-	if(triumph_gain > 0)
-		gain_color = "#91cf68"
-		gain_text = "+[triumph_gain]"
-	if(triumph_gain < 0)
-		triumph_gain = -get_triumph_collateral()
-		gain_color = "#cf2a2a"
-		gain_text = "[triumph_gain]"
-	html += "<div class='r'><font color='#c9a96e'><b>Triumph Gain: <font color='[gain_color]'>[gain_text]</font></b></font></div>"
-	for(var/i in 1 to length(quirks))
-		var/datum/quirk/current_quirk = quirks[i]
-		var/quirk_header = "<b>[current_quirk.name]</b> ([current_quirk.point_cost]) [bg_link("\[Remove\]", "quirk_remove", i)]"
-		if(current_quirk.configurable)
-			quirk_header += " [bg_link("\[Configure\]", "quirk_config", i)]<br>[current_quirk.config_summary()]"
-		var/list/quirk_lines = list()
-		if(current_quirk.desc)
-			quirk_lines += current_quirk.desc
-		var/trait_details = get_trait_details_html(current_quirk)
-		if(trait_details)
-			quirk_lines += trait_details
-		if(current_quirk.warning_text)
-			quirk_lines += "<font color='#f44336'>[current_quirk.warning_text]</font>"
-		html += pref_box(quirk_header, null, quirk_lines.Join("<br>"), current_quirk.name)
-	html += pref_line(list(bg_link("Add Quirk", "quirk_add")))
-	html += "<div class='lab'>Vices</div>"
-	var/vice_count = 0
-	for(var/i in 1 to VICE_SLOTS)
-		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice)
-			vice_count++
-			var/vice_fits = vice.fits_preferences(src)
-			var/vice_header = "<b>[vice.name]</b> (+[vice_fits ? vice.point_value : 0]) [bg_link("\[Remove\]", "vice_remove", i)]"
-			if(vice.configurable)
-				vice_header += " [bg_link("\[Configure\]", "vice_config", i)]<br>[vice.config_summary()]"
-			var/vice_body = vice.desc
-			if(!vice_fits)
-				vice_body += "<br><font color='#f44336'>This vice doesn't fit your current body. It has no effect and gives no Q-Points.</font>"
-			html += pref_box(vice_header, null, vice_body, vice.name)
-	if(vice_count < VICE_SLOTS)
-		html += pref_line(list(bg_link("Add Vice", "vice_add")))
-	return html
-
-/datum/preferences/proc/get_virtue_html(label, datum/virtue/V, slot)
-	var/html = "<b>[label]:</b> [bg_link(V.name, "virtue", slot)]"
-	if(!istype(V, /datum/virtue/none))
-		html += " [bg_link("\[Clear\]", "virtue_clear", slot)]"
-	if(V.configurable)
-		html += " [bg_link("\[Configure\]", "virtue_config", slot)]<br>[V.config_summary()]"
-	return pref_box(html, V.desc, get_trait_details_html(V), "[label]")
-
-/datum/preferences/proc/get_trait_details_html(datum/customization_trait/T)
-	var/list/lines = list()
-	if(T.custom_text)
-		lines += "<i>[T.custom_text]</i>"
-	if(LAZYLEN(T.added_traits))
-		lines += "<b>Traits granted:</b> [T.added_traits.Join(", ")]"
-	var/list/skill_lines = list()
-	for(var/skill in T.added_skills)
-		if(islist(skill))
-			var/list/skill_block = skill
-			var/datum/skill/S = skill_block[1]
-			skill_lines += "[initial(S.name)] +[skill_block[2]] (max [skill_block[3]])"
-		else
-			var/datum/skill/S = skill
-			skill_lines += "[initial(S.name)] +[T.added_skills[skill]]"
-	if(length(skill_lines))
-		lines += "<b>Skills granted:</b> [skill_lines.Join(", ")]"
-	if(LAZYLEN(T.added_stashed_items))
-		lines += "<b>Stashed items:</b> [T.added_stashed_items.Join(", ")]"
-	return lines.Join("<br>")
 
 /datum/preferences/proc/page_character_settings(mob/user)
 	var/html = pref_line(list(pref_item("Unrevivable", pref_link(yes_no(dnr_pref), "dnr"))))
@@ -292,268 +158,3 @@ GLOBAL_LIST_INIT(pref_columns, list(
 	html += pref_line(list(pref_item("Song", ""), "[pref_link("Change URL", "ooc_extra")] [pref_link("Title", "change_title")] [pref_link("Artist", "change_artist")]"))
 	html += pref_line(list(pref_link("<b>Preview Examine</b>", "ooc_preview")))
 	return "<div class='cbox'>[html]</div>"
-
-// this controls all the mechanical customization shit. Nasty nasty code!
-// handles background options w bg_link
-/datum/preferences/proc/process_background_link(mob/user, list/href_list)
-	var/slot = text2num(href_list["slot"])
-	switch(href_list["bg"])
-		if("statpack")
-			var/list/statpacks_available = list()
-			for(var/path as anything in GLOB.statpacks)
-				var/datum/statpack/SP = GLOB.statpacks[path]
-				if(!SP.name)
-					continue
-				var/display_name = SP.name
-				var/stats = SP.generate_modifier_string()
-				if(stats)
-					display_name = "[SP.name] [stats]"
-				statpacks_available[display_name] = SP
-			statpacks_available = sort_list(statpacks_available)
-			var/choice = tgui_input_list(user, "Choose your statpack:", "Statpack Selection", statpacks_available)
-			if(choice)
-				var/datum/statpack/selected = statpacks_available[choice]
-				statpack = selected
-				to_chat(user, span_notice("Selected [choice] statpack."))
-				to_chat(user, "<span class='info'>[selected.description_string()]</span>")
-		if("virtue")
-			if(slot == 2 && !second_virtue_allowed())
-				to_chat(user, span_warning("Second virtue is not available!"))
-				return
-			var/datum/virtue/other = virtuetwo
-			if(slot == 2)
-				other = virtue
-			var/list/available = list()
-			for(var/path as anything in GLOB.virtues)
-				var/datum/virtue/V = GLOB.virtues[path]
-				if(!V.name)
-					continue
-				if(V.type in pref_species.restricted_virtues)
-					continue
-				if(!V.fits_preferences(src))
-					continue
-				if(other && V.type == other.type)
-					continue
-				if(check_pick_vice_conflict(V.type, TRUE, user))
-					continue
-				if(other && check_pick_virtue_conflict(V.type, other.type, TRUE, user))
-					continue
-				if(check_virtue_quirk_conflict(V.type, TRUE, user))
-					continue
-				available[V.name] = V
-			available = sort_list(available)
-			var/choice = tgui_input_list(user, "Choose your virtue:", "Virtue Selection", available)
-			if(choice)
-				var/datum/virtue/selected = available[choice]
-				if(slot == 2)
-					virtuetwo = new selected.type()
-				else
-					virtue = new selected.type()
-				to_chat(user, span_notice("Selected [selected.name] as virtue."))
-				to_chat(user, "<span class='info'>[selected.desc]</span>")
-		if("virtue_config")
-			var/datum/virtue/V = virtue
-			if(slot == 2)
-				V = virtuetwo
-			if(V?.configurable)
-				V.configure(user)
-		if("virtue_clear")
-			if(slot == 2)
-				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			else
-				virtue = GLOB.virtues[/datum/virtue/none]
-		if("quirk_add")
-			var/list/available = list()
-			for(var/path as anything in GLOB.quirks)
-				var/datum/quirk/Q = GLOB.quirks[path]
-				if(!Q.name || istype(Q, /datum/quirk/none) || has_quirk(Q.type))
-					continue
-				if(Q.type in pref_species.restricted_quirks)
-					continue
-				if(!Q.fits_preferences(src))
-					continue
-				if(check_quirk_virtue_conflict(Q.type, TRUE, user) || check_pick_vice_conflict(Q.type, TRUE, user) || check_pick_quirk_conflict(Q.type, TRUE, user))
-					continue
-				available["[Q.name] ([Q.point_cost] point\s)"] = Q
-			if(!length(available))
-				to_chat(user, span_warning("No quirks available to add - you already have everything that doesn't conflict with your virtues or vices."))
-				return
-			available = sort_list(available)
-			var/prompt_text = "Choose a quirk to add ([get_quirk_points_remaining()] point\s left)"
-			var/triumph_collateral = get_triumph_collateral()
-			if(triumph_collateral)
-				prompt_text += "\n(Costs [triumph_collateral] TRIUMPHS)"
-			var/choice = tgui_input_list(user, prompt_text, "Quirk Selection", available)
-			if(choice)
-				var/datum/quirk/selected = available[choice]
-				if(has_quirk(selected.type))
-					return
-				quirks += new selected.type()
-				to_chat(user, span_notice("Added [selected.name] as a quirk."))
-		if("quirk_remove")
-			if(slot && slot <= length(quirks))
-				quirks.Cut(slot, slot + 1)
-		// quirks run their own procs 4 this, it's Less hardcoded for quirk options
-		if("quirk_config")
-			if(slot && slot <= length(quirks))
-				var/datum/quirk/Q = quirks[slot]
-				if(Q.configurable)
-					Q.configure(user)
-		if("vice_add")
-			var/list/current_types = list()
-			for(var/i in 1 to VICE_SLOTS)
-				var/datum/charflaw/existing_vice = vars["vice[i]"]
-				if(existing_vice)
-					current_types += existing_vice.type
-			if((/datum/charflaw/noflaw in current_types) || (/datum/charflaw/randflaw in current_types))
-				current_types = list()
-			var/list/all_vices = GLOB.character_flaws.Copy()
-			all_vices["No Flaw (-3 TRI)"] = /datum/charflaw/noflaw
-			var/list/available = list()
-			for(var/vice_name in all_vices)
-				var/vice_type = all_vices[vice_name]
-				if((vice_type in current_types) || check_vice_pick_conflict(vice_type) || check_vice_vice_conflict(vice_type, current_types))
-					continue
-				var/datum/charflaw/vice_singleton = GLOB.charflaw_singletons[vice_type]
-				if(vice_singleton && !vice_singleton.fits_preferences(src))
-					continue
-				if(length(current_types) && (vice_type == /datum/charflaw/noflaw || vice_type == /datum/charflaw/randflaw))
-					continue
-				available[vice_name] = vice_type
-			if(length(current_types) >= VICE_SLOTS || !length(available))
-				to_chat(user, span_warning("No vices available to add."))
-				return
-			available = sort_list(available)
-			var/choice = tgui_input_list(user, "Choose a vice to add.", "Vice Selection", available)
-			if(choice)
-				var/new_vice_type = available[choice]
-				if(!length(current_types))
-					for(var/i in 1 to VICE_SLOTS)
-						vars["vice[i]"] = null
-				for(var/i in 1 to VICE_SLOTS)
-					if(!vars["vice[i]"])
-						vars["vice[i]"] = new new_vice_type()
-						break
-				charflaw = null
-				to_chat(user, span_notice("Added [choice] as a vice."))
-		if("vice_config")
-			if(slot && slot <= VICE_SLOTS)
-				var/datum/charflaw/vice = vars["vice[slot]"]
-				if(vice?.configurable)
-					vice.configure(user)
-		if("vice_remove")
-			if(slot && slot <= VICE_SLOTS)
-				for(var/i in slot to VICE_SLOTS - 1)
-					vars["vice[i]"] = vars["vice[i + 1]"]
-				vars["vice[VICE_SLOTS]"] = null
-				if(!vice1)
-					vice1 = new /datum/charflaw/noflaw()
-				charflaw = null
-
-// this shit sucks !
-/datum/preferences/proc/get_customization_pick(typepath)
-	if(!typepath)
-		return null
-	return GLOB.virtues[typepath] || GLOB.quirks[typepath]
-
-/datum/preferences/proc/get_virtue_effective_types(virtue_typepath)
-	var/list/types = list()
-	if(!virtue_typepath)
-		return types
-	types += virtue_typepath
-	if(ispath(virtue_typepath, /datum/virtue/pack))
-		var/datum/virtue/pack/P = GLOB.virtues[virtue_typepath]
-		if(P)
-			types += P.granted_virtues
-	return types
-
-/datum/preferences/proc/check_pick_virtue_conflict(pick_type, existing_type, show_message = FALSE, mob/user = null)
-	if(!pick_type || !existing_type)
-		return FALSE
-	var/datum/customization_trait/pick = get_customization_pick(pick_type)
-	var/datum/customization_trait/existing = get_customization_pick(existing_type)
-	if(!pick || !existing)
-		return FALSE
-	var/list/pick_effective = get_virtue_effective_types(pick_type)
-	var/list/existing_effective = get_virtue_effective_types(existing_type)
-	if(length(pick.incompatible_virtues))
-		for(var/t in existing_effective)
-			if(t in pick.incompatible_virtues)
-				if(show_message && user)
-					to_chat(user, span_warning("[pick.name] conflicts with [existing.name]!"))
-				return TRUE
-	if(length(existing.incompatible_virtues))
-		for(var/t in pick_effective)
-			if(t in existing.incompatible_virtues)
-				if(show_message && user)
-					to_chat(user, span_warning("[pick.name] conflicts with [existing.name]!"))
-				return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_pick_vice_conflict(pick_type, show_message = FALSE, mob/user = null)
-	var/datum/customization_trait/pick = get_customization_pick(pick_type)
-	if(!pick || !length(pick.incompatible_vices))
-		return FALSE
-	for(var/i = 1 to 6)
-		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && (vice.type in pick.incompatible_vices))
-			if(show_message && user)
-				to_chat(user, span_warning("[pick.name] conflicts with [vice.name] vice!"))
-			return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_pick_quirk_conflict(pick_type, show_message = FALSE, mob/user = null)
-	var/datum/customization_trait/pick = get_customization_pick(pick_type)
-	if(!pick)
-		return FALSE
-	for(var/datum/quirk/Q in quirks)
-		if(!Q || Q.type == pick_type)
-			continue
-		if(length(pick.incompatible_quirks) && (Q.type in pick.incompatible_quirks))
-			if(show_message && user)
-				to_chat(user, span_warning("[pick.name] conflicts with [Q.name]!"))
-			return TRUE
-		if(length(Q.incompatible_quirks) && (pick_type in Q.incompatible_quirks))
-			if(show_message && user)
-				to_chat(user, span_warning("[pick.name] conflicts with [Q.name]!"))
-			return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_vice_pick_conflict(vice_type, show_message = FALSE, mob/user = null)
-	if(!vice_type)
-		return FALSE
-	var/list/held = list()
-	if(virtue)
-		held += virtue
-	if(virtuetwo)
-		held += virtuetwo
-	held += quirks
-	for(var/datum/customization_trait/pick in held)
-		if(length(pick.incompatible_vices) && (vice_type in pick.incompatible_vices))
-			if(show_message && user)
-				var/datum/charflaw/vice = GLOB.charflaw_singletons[vice_type]
-				to_chat(user, span_warning("[vice?.name || "This vice"] conflicts with [pick.name]!"))
-			return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_quirk_virtue_conflict(quirk_type, show_message = FALSE, mob/user = null)
-	for(var/datum/virtue/virt in list(virtue, virtuetwo))
-		if(virt && check_pick_virtue_conflict(quirk_type, virt.type, show_message, user))
-			return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_virtue_quirk_conflict(virtue_type, show_message = FALSE, mob/user = null)
-	for(var/datum/quirk/Q in quirks)
-		if(Q && check_pick_virtue_conflict(virtue_type, Q.type, show_message, user))
-			return TRUE
-	return FALSE
-
-/datum/preferences/proc/check_vice_vice_conflict(vice_type, list/selected_vices, show_message = FALSE, mob/user = null)
-	var/datum/charflaw/vice = GLOB.charflaw_singletons[vice_type]
-	for(var/other in selected_vices)
-		if(vice && (other in vice.incompatible_vices))
-			if(show_message && user)
-				var/datum/charflaw/other_vice = GLOB.charflaw_singletons[other]
-				to_chat(user, span_warning("[vice.name] vice conflicts with [other_vice?.name] vice!"))
-			return TRUE
-	return FALSE

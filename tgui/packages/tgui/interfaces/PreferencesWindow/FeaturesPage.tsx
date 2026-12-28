@@ -1,14 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import {
-  Box,
-  Button,
-  NoticeBox,
-  Section,
-  Stack,
-  Table,
-  Tabs,
-} from 'tgui-core/components';
+import { Box, Button, Section, Stack, Table, Tabs } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import {
@@ -23,15 +15,17 @@ import {
   HairTint,
   useHairGuide,
 } from './HairPages';
+import { LoadingNote } from './LoadingNote';
 import { type PickerOption, PickerPanel } from './PickerPanel';
 import { useJsonAsset } from './useJsonAsset';
 
 type Option = { value: string | number; name: string };
 
 /** From feature_control() in features.dm. A preference with its value, a style picked from the options file, or hair details. */
-type Control = {
+export type Control = {
   key: string;
   name: string;
+  desc?: string;
   kind: PreferenceEntry['kind'] | 'style' | 'details';
   value: string | number | HairDetails | null;
   /** The name of the chosen style. */
@@ -91,7 +85,7 @@ const CONTROL_DEFAULTS = {
   random_action: null,
 };
 
-const ControlRow = (props: { control: Control }) => {
+export const ControlRow = (props: { control: Control }) => {
   const { control } = props;
   return (
     <PreferenceRow
@@ -101,7 +95,7 @@ const ControlRow = (props: { control: Control }) => {
   );
 };
 
-const StripedRow = (props: { children: ReactNode }) => (
+export const StripedRow = (props: { children: ReactNode }) => (
   <Table.Row className="candystripe">
     <Table.Cell>{props.children}</Table.Cell>
   </Table.Row>
@@ -202,6 +196,7 @@ const Features = (props: {
                             <Button
                               icon="paintbrush"
                               tooltip="Paint or cut single pixels of the hairstyle."
+                              tooltipPosition="bottom-end"
                               onClick={() => onEditDetails(type)}
                             >
                               {control.value ? 'Edit' : 'Add'}
@@ -312,6 +307,7 @@ const Markings = (props: {
                     <Button
                       icon="trash"
                       tooltip="Remove"
+                      tooltipPosition="bottom-end"
                       onClick={() => change('remove')}
                     />
                   </Stack.Item>
@@ -336,7 +332,7 @@ export const DescriptionPage = (props: {
     'feature_options.json',
   )?.descriptors;
   if (!data) {
-    return <NoticeBox info>The description is loading.</NoticeBox>;
+    return <LoadingNote>The description is loading.</LoadingNote>;
   }
   const { descriptors, brands } = data;
   return (
@@ -444,7 +440,7 @@ export const FeaturesPage = (props: {
   const guide = useHairGuide(hasPictures ? styledType : null, FRONT);
 
   if (!data) {
-    return <NoticeBox info>The features are loading.</NoticeBox>;
+    return <LoadingNote>The features are loading.</LoadingNote>;
   }
 
   if (styled && style) {
