@@ -60,3 +60,25 @@
 		return FALSE
 	var/mob/client_mob = mob
 	client_mob.display_typing_indicator()
+
+/**
+ * Asks the player to type something their character says or does, or an OOC message. Returns the raw text, or null if there is none.
+ * The TGUI Speech Input setting picks the kind of box.
+ *
+ * Arguments:
+ * * title - Title of the box
+ * * message - Text above the input
+ * * multiline - Whether the text may have line breaks
+ * * max_length - The longest text the tgui box takes
+ */
+/client/proc/input_speech(title, message = "", multiline = FALSE, max_length = MAX_MESSAGE_LEN)
+	if(!prefs?.read_preference(/datum/preference/toggle/tgui_speech))
+		if(multiline)
+			return input(src, message, title) as message|null
+		return input(src, message, title) as text|null
+
+	var/mob/speaker = mob
+	var/text = tgui_input_text(speaker, message, capitalize(title), max_length = max_length, multiline = multiline, encode = FALSE, strict_modern = TRUE)
+	if(!text || !src || mob != speaker)
+		return null
+	return multiline ? text : replacetext(text, regex("\[\\r\\n]+", "g"), " ")

@@ -16,7 +16,7 @@
 		to_chat(src, span_danger("I need to be a ghost to use dead-chat!"))
 		return
 
-	var/msg = input(src, null, "dsay \"text\"") as text|null
+	var/msg = input_speech("dsay")
 
 	if (isnull(msg))
 		return

@@ -11,7 +11,7 @@
 	return TRUE
 
 /client/proc/get_looc()
-	var/msg = input(src, "", "looc") as text|null
+	var/msg = input_speech("looc")
 	do_looc(msg, FALSE)
 
 

@@ -7,6 +7,7 @@
 		/datum/preference/choiced/listed/preferred_map,
 		/datum/preference/toggle/be_voice,
 		/datum/preference/toggle/tgui_popups,
+		/datum/preference/toggle/tgui_speech,
 	)
 
 /// The map a player who does not vote is counted for. Stored as its map_name
@@ -45,6 +46,14 @@
 	group = /datum/preference_group/misc
 	name = "TGUI Popups"
 	desc = "Use TGUI for popups that ask you to choose or type something. Turn off for the old BYOND ones."
+
+/// Speech and emotes are typed into a tgui window instead of BYOND's own, see /client/proc/input_speech()
+/datum/preference/toggle/tgui_speech
+	savefile_key = "tgui_speech"
+	default_value = FALSE
+	group = /datum/preference_group/misc
+	name = "TGUI Speech Input"
+	desc = "Use TGUI for typing speech, emotes, prayers and LOOC. It grows with long messages. Enter sends, Shift+Enter starts a new line in big emotes. Turn off for the old BYOND boxes."
 
 /// Look of the tgui windows. Changed from the bar of the preferences window
 /datum/preference/choiced/tgui_theme

@@ -8,7 +8,7 @@
 	set hidden = TRUE
 	
 	display_typing_indicator()
-	var/message = input(usr, "", "say") as text|null
+	var/message = client?.input_speech("say")
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -50,7 +50,7 @@
 	set hidden = TRUE
 
 	display_typing_indicator()
-	var/message = input(usr, "", "me") as text|null
+	var/message = client?.input_speech("me")
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")		// clear it immediately!
 	if(!length(message))
@@ -83,7 +83,7 @@
 	set hidden = 1
 
 	display_typing_indicator()
-	var/message = input(usr, "", "me") as message|null
+	var/message = client?.input_speech("me", multiline = TRUE, max_length = MAX_MESSAGE_BIGME)
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -120,7 +120,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as text|null
+	var/message = client?.input_speech("subtle")
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return
@@ -141,7 +141,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as message|null
+	var/message = client?.input_speech("subtle", multiline = TRUE)
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return
