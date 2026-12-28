@@ -15255,6 +15255,10 @@
 /obj/effect/decal/shadow_floor{
 	dir = 8
 	},
+/obj/machinery/light/rogue/candle{
+	pixel_y = 0;
+	pixel_x = 32
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "cOP" = (
@@ -54631,24 +54635,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woodsrat/safe)
 "knA" = (
-/obj/effect/decal/edge/desert_gray{
-	dir = 1
-	},
-/obj/effect/decal/edge/desert_gray{
-	dir = 4
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 8
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 8
-	},
-/obj/effect/decal/shadow_floor,
-/obj/effect/decal/shadow_floor,
-/obj/structure/bars/passage/steel{
-	redstone_id = "lowtownguild";
-	name = "Lowtown Guild"
-	},
+/obj/structure/mineral_door/wood/window,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/dwarfin/rockhill)
 "knE" = (
@@ -66298,8 +66285,11 @@
 /obj/effect/decal/shadow_floor{
 	dir = 8
 	},
-/obj/machinery/light/rogue/candle{
+/obj/structure/roguemachine/atm{
+	location_tag = "Guild - Lowtown Workshop Storefront";
 	pixel_y = 0;
+	can_be_drilled = 0;
+	desc = "Stores and withdraws currency for accounts managed by the Grand Duchy of the realm, this one looks reinforced!";
 	pixel_x = 32
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -85812,7 +85802,9 @@
 	},
 /obj/structure/roguemachine/atm{
 	location_tag = "Guild - Engineer's Workshop Storefront";
-	pixel_y = -32
+	pixel_y = -32;
+	can_be_drilled = 0;
+	desc = "Stores and withdraws currency for accounts managed by the Grand Duchy of the realm, this one looks reinforced!"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/engineerworkshop)
@@ -85916,29 +85908,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
-"qjt" = (
-/obj/effect/decal/edge/desert_gray{
-	dir = 4
-	},
-/obj/effect/decal/edge/desert_gray,
-/obj/effect/decal/shadow_floor{
-	dir = 1
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 1
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 8
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 8
-	},
-/obj/structure/bars/passage/steel{
-	redstone_id = "lowtownguild";
-	name = "Lowtown Guild"
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/dwarfin/rockhill)
 "qjx" = (
 /turf/closed/wall/mineral/rogue/roofwall/innercorner/dir8{
 	dir = 1
@@ -306229,7 +306198,7 @@ cmi
 xJt
 sco
 knA
-qjt
+knA
 sco
 ikV
 htE
