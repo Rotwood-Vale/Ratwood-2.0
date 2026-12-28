@@ -18,6 +18,7 @@ import { type Control, ControlRow, StripedRow } from './FeaturesPage';
 import { ItemIcon, type ItemLayer } from './ItemIcon';
 import { LoadingNote } from './LoadingNote';
 import { type PickerOption, PickerPanel } from './PickerPanel';
+import { Statline } from './Statline';
 import { useInstantChoice } from './useInstantChoice';
 import { useJsonAsset } from './useJsonAsset';
 
@@ -559,7 +560,7 @@ const EDIT_MARKS = [
 ];
 
 /** The items the character has, one line each. */
-export const HeldItems = (props: { items: LoadoutData['items'] }) => {
+const HeldItems = (props: { items: LoadoutData['items'] }) => {
   const { act } = useBackend();
   const options = useTraitOptions();
   return (
@@ -756,7 +757,7 @@ const Traits = (props: {
           <HeldCard
             label="Statpack"
             name={pack?.name}
-            note={pack?.desc?.match(/<i>\(([^)]*)\)/)?.[1]}
+            note={pack?.stats && <Statline stats={pack.stats} />}
             option={pack}
             buttons={pickButton('statpack')}
           />

@@ -19,6 +19,7 @@ import {
 
 import type { AccessoryPicture } from './FeatureTile';
 import { LAZY } from './HairPages';
+import { type StatChange, Statline, statSearchText } from './Statline';
 
 export type PickerOption = {
   value: string;
@@ -37,6 +38,8 @@ export type PickerOption = {
   note?: string | null;
   /** Why it can't be chosen now. */
   blocked?: string;
+  /** For statpacks. The list then takes the whole width to show them, with the description below it. */
+  stats?: StatChange[];
 };
 
 /** A searchable list with the description of the selected option, for choices too big for a dropdown. Up and Down move through the list. */
@@ -80,9 +83,12 @@ export const PickerPanel = (props: {
   const [showDetails, setShowDetails] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const query = search.trim().toLowerCase();
-  const shown = options.filter((option) =>
-    `${option.name} ${option.group ?? ''}`.toLowerCase().includes(query),
-  );
+  const wide = options.some((option) => option.stats);
+  const shown = options.filter((option) => {
+    const text =
+      `${option.name} ${option.group ?? ''} ${statSearchText(option.stats ?? [])}`.toLowerCase();
+    return query.split(',').every((part) => text.includes(part.trim()));
+  });
   const option = options.find((entry) => entry.value === selected);
   const ChooseButton = warning ? Button.Confirm : Button;
   const isHeld = (entry: PickerOption) =>
@@ -139,12 +145,19 @@ export const PickerPanel = (props: {
         </Button>
       }
     >
-      <Stack fill onKeyDown={onKeyDown}>
+      <Stack fill vertical={wide} onKeyDown={onKeyDown}>
         <Stack.Item
           width={
-            instant ? undefined : tile ? 29 : held || optionButton ? 15 : 11
+            instant || wide
+              ? undefined
+              : tile
+                ? 29
+                : held || optionButton
+                  ? 15
+                  : 11
           }
-          grow={instant}
+          grow={instant || wide}
+          minHeight={0}
         >
           <Stack fill vertical>
             {status && <Stack.Item>{status}</Stack.Item>}
@@ -152,7 +165,9 @@ export const PickerPanel = (props: {
               <Input
                 fluid
                 autoFocus
-                placeholder="Search"
+                placeholder={
+                  wide ? 'Search by name or stat, such as "+2 str"' : 'Search'
+                }
                 value={search}
                 onChange={setSearch}
               />
@@ -224,6 +239,17 @@ export const PickerPanel = (props: {
                               </Stack.Item>
                               <Stack.Item grow>{entry.name}</Stack.Item>
                             </Stack>
+                          ) : entry.stats ? (
+                            <Stack>
+                              <Stack.Item width={8}>{entry.name}</Stack.Item>
+                              <Stack.Item
+                                grow
+                                basis={0}
+                                className="PreferencesWindow__pickerDesc"
+                              >
+                                <Statline stats={entry.stats} />
+                              </Stack.Item>
+                            </Stack>
                           ) : (
                             entry.name.replaceAll('/', '/\u200b')
                           )}
@@ -238,7 +264,11 @@ export const PickerPanel = (props: {
           </Stack>
         </Stack.Item>
         {!instant && (
-          <Stack.Item grow basis={0} minWidth={0} ml={1.5}>
+          <Stack.Item
+            {...(wide
+              ? { height: 8.5 }
+              : { grow: true, basis: 0, minWidth: 0, ml: 1.5 })}
+          >
             {option && (
               <Stack fill vertical>
                 <Stack.Item

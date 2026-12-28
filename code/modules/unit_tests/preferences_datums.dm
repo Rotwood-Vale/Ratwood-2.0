@@ -840,6 +840,10 @@
 		if(kind == "vices")
 			TEST_ASSERT_EQUAL(length(names), length(options[kind]), "No two vices may share a name.")
 
+	var/datum/statpack/fated = GLOB.statpacks[/datum/statpack/wildcard/fated]
+	var/list/first_stat = fated.compile_stats()[1]
+	TEST_ASSERT(first_stat["name"] == STAT_STRENGTH && first_stat["low"] == -2 && first_stat["high"] == 2, "A random change must show its range.")
+
 	TEST_ASSERT(!prefs.choose_trait("virtuetwo", "/datum/virtue/utility/performer"), "A second virtue must need its statpack.")
 	TEST_ASSERT(prefs.choose_trait("statpack", "/datum/statpack/wildcard/virtuous"), "A statpack must be accepted.")
 	TEST_ASSERT(prefs.choose_trait("virtue", "/datum/virtue/utility/linguist"), "A virtue must be accepted.")
@@ -1156,6 +1160,13 @@
 	TEST_ASSERT(!window.is_offered("Grand Duke"), "A class that is not listed must be refused.")
 	qdel(window)
 	TEST_ASSERT(islist(SSlobbymenu.compile_ready_departments()), "The lobby window must work with nobody ready.")
+	SSlobbymenu.check_window_changes()
+	var/revision = SSlobbymenu.window_revision
+	SSlobbymenu.check_window_changes()
+	TEST_ASSERT_EQUAL(SSlobbymenu.window_revision, revision, "The lobby window must not be sent again while nothing changes.")
+	SSlobbymenu.sent_start += 5 SECONDS
+	SSlobbymenu.check_window_changes()
+	TEST_ASSERT_EQUAL(SSlobbymenu.window_revision, revision + 1, "The lobby window must be sent again when the start moves.")
 	for(var/datum/job/job as anything in SSjob.occupations)
 		TEST_ASSERT(istext(get_department_color(SSjob.bitflag_to_department(job.department_flag))), "[job.title] must have a department color.")
 

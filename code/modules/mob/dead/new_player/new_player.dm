@@ -20,6 +20,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	/// The window for joining a round in progress. Null until it is first opened
 	var/datum/late_join/late_join
+	/// What the lobby window of this player was last sent, see SSlobbymenu.update_window(). Null until it has loaded
+	var/lobby_window_shown
 
 /mob/dead/new_player/Initialize(mapload)
 //	if(client && SSticker.state == GAME_STATE_STARTUP)

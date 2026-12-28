@@ -8,11 +8,18 @@ SUBSYSTEM_DEF(lobbymenu)
 	var/list/currentrun = list()
 	/// The classes readied players want most, by department, for the lobby window. The same for every player, so it is made once per run
 	var/list/ready_departments = list()
+	/// Goes up whenever what the lobby window shows to everyone changes, see check_window_changes()
+	var/window_revision = 0
+	/// The ready players as last sent, to notice a change
+	var/sent_ready
+	/// When the round starts by the real clock, as last sent. Negative while the start is delayed
+	var/sent_start = 0
 
 /datum/controller/subsystem/lobbymenu/fire(resumed = 0)
 	if(!resumed)
 		currentrun = GLOB.new_player_list.Copy()
 		ready_departments = compile_ready_departments()
+		check_window_changes()
 
 	while(currentrun.len)
 		var/mob/dead/new_player/player = currentrun[currentrun.len]
@@ -20,9 +27,29 @@ SUBSYSTEM_DEF(lobbymenu)
 		if(player?.client)
 			player.update_lobby_buttons()
 			if(is_counting_down())
-				ui_interact(player)
+				update_window(player)
 		if (MC_TICK_CHECK)
 			return
+
+/// Raises window_revision if the ready players or the start of the round changed. The window counts down by itself, so the time only counts as changed when it is off by over 2 seconds, by lag or an admin
+/datum/controller/subsystem/lobbymenu/proc/check_window_changes()
+	var/ready = "[SSticker.totalPlayersReady][json_encode(ready_departments)]"
+	var/time_left = SSticker.GetTimeLeft()
+	var/start = time_left < 0 ? time_left : REALTIMEOFDAY + time_left
+	if(ready == sent_ready && abs(start - sent_start) <= 2 SECONDS)
+		return
+	sent_ready = ready
+	sent_start = start
+	window_revision++
+
+/// Opens the lobby window of a player, or refreshes it if it shows something old
+/datum/controller/subsystem/lobbymenu/proc/update_window(mob/dead/new_player/player)
+	var/datum/tgui/ui = SStgui.get_open_ui(player, src)
+	var/shown = "[window_revision]-[player.ready]"
+	if(ui?.initialized && player.lobby_window_shown == shown)
+		return
+	ui_interact(player, ui)
+	player.lobby_window_shown = ui?.initialized ? shown : null
 
 /// Returns whether the round has yet to start, so the lobby window has something to show. The time left is negative while the start is delayed
 /datum/controller/subsystem/lobbymenu/proc/is_counting_down()

@@ -1,6 +1,12 @@
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
-import { Box, Button, Divider, Section } from 'tgui-core/components';
+import {
+  Box,
+  Button,
+  Divider,
+  Section,
+  TimeDisplay,
+} from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 type Department = {
@@ -11,7 +17,7 @@ type Department = {
 };
 
 type Data = {
-  /** Seconds until the round starts, negative while the start is delayed. */
+  /** Seconds until the round starts, negative while the start is delayed. Only sent when something changes, the window counts down by itself. */
   time_left: number;
   total_ready: number;
   ready: BooleanLike;
@@ -36,7 +42,16 @@ export const LobbyStatus = () => {
         <Section fill scrollable>
           <Box textAlign="center">
             <Box>
-              Time To Start: {time_left < 0 ? 'DELAYED' : `${time_left}s`}
+              Time To Start:{' '}
+              {time_left < 0 ? (
+                'DELAYED'
+              ) : (
+                <TimeDisplay
+                  auto="down"
+                  value={time_left * 10}
+                  format={(left) => `${left / 10}s`}
+                />
+              )}
             </Box>
             <Box>Total players ready: {total_ready}</Box>
             <Box color={ready ? 'good' : 'label'}>

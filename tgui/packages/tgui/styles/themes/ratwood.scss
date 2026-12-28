@@ -251,6 +251,25 @@
     }
   }
 
+  .PreferencesWindow__tiles .Button {
+    --button-background-disabled: #00000066;
+    background-color: #00000066;
+    box-shadow: inset 0 0 0 1px #c4b0a426;
+
+    &:hover {
+      background-color: #c9a96e1a;
+    }
+
+    &.Button--selected {
+      background-color: #c9a96e26;
+      box-shadow: inset 0 0 0 1px #c9a96e99;
+
+      &:hover {
+        background-color: #c9a96e40;
+      }
+    }
+  }
+
   .Dropdown__control {
     border: 1px solid var(--input-border-color);
     background: var(--input-background);

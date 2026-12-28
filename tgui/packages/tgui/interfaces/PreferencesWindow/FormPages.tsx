@@ -5,6 +5,7 @@ import { Box, Button, DmIcon, Section, Stack } from 'tgui-core/components';
 import type { PreferenceGroup, PreferenceValues } from '../common/preferences';
 import { FlavorTextPage } from './FlavorTextPage';
 import { type PickerOption, PickerPanel } from './PickerPanel';
+import { Statline } from './Statline';
 import { useJsonAsset } from './useJsonAsset';
 
 type FormProps = {
@@ -85,6 +86,7 @@ const ChoiceCard = (props: {
           ) : (
             <Box color="label">Not chosen yet.</Box>
           )}
+          {option?.stats && <Statline stats={option.stats} />}
         </Section>
         {children}
       </Stack.Item>

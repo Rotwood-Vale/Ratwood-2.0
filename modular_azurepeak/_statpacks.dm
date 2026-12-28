@@ -21,42 +21,11 @@ GLOBAL_LIST_INIT(statpacks, init_statpacks())
 		return TRUE
 	return FALSE
 
-/datum/statpack/proc/description_string()
-	var/blurb = generate_modifier_string()
-	if (blurb)
-		return "[desc]<br> <i>[blurb]</i>"
-	else
-		return "[desc]"
-
-/datum/statpack/proc/generate_modifier_string()
-	/// Generates a blurb string for use in preferences, programatically, based on our desc and stat alterations.
-	var/result
-	var/list/concat = list()
-	if (!LAZYLEN(stat_array))
-		return FALSE
-	for (var/stat in stat_array)
-		if (!islist(stat_array[stat]))
-			var/value = stat_array[stat]
-			var/modifier = ""
-
-			if (value >= 1)
-				modifier = "+"
-
-			var/statlabel = uppertext(copytext(stat, 1, 4))
-			var/blockstring = "[modifier][value] [statlabel]"
-			concat += blockstring
-		else
-			var/list/stat_range = stat_array[stat]
-			var/list/chunk_string = list()
-			for (var/sub_range in stat_range)
-				var/modifier = ""
-				if (sub_range >= 1)
-					modifier = "+"
-
-				chunk_string += "[modifier][sub_range]"
-
-			var/statlabel = uppertext(copytext(stat, 1, 4))
-			concat += "[chunk_string.Join(" to ")] [statlabel]"
-
-	result = "([concat.Join(", ")])"
-	return result
+/// Returns the stats this changes for the preferences window, each with the lowest and highest change it can give
+/datum/statpack/proc/compile_stats()
+	var/list/stats = list()
+	for(var/stat in stat_array)
+		var/change = stat_array[stat]
+		var/list/range = islist(change) ? change : list(change, change)
+		stats += list(list("name" = stat, "low" = range[1], "high" = range[2]))
+	return stats

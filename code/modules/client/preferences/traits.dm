@@ -41,7 +41,8 @@
 		options += list(list(
 			"value" = statpack_type,
 			"name" = statpack.name,
-			"desc" = "<b>[statpack.name]</b><br>[statpack.description_string()]",
+			"desc" = "<b>[statpack.name]</b><br>[statpack.desc]",
+			"stats" = statpack.compile_stats(),
 		))
 	return sortTim(options, GLOBAL_PROC_REF(cmp_picker_options))
 

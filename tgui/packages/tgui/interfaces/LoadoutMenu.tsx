@@ -15,16 +15,12 @@ import { IncrementalList } from './common/IncrementalList';
 import { ItemIcon } from './PreferencesWindow/ItemIcon';
 import { LoadingNote } from './PreferencesWindow/LoadingNote';
 import {
-  HeldItems,
   type LoadoutData,
   type LoadoutOption,
   LoadoutPoints,
   ShortDescription,
   useTraitOptions,
 } from './PreferencesWindow/TraitsPage';
-
-/** The tab with the items picked so far. */
-const CHOSEN = 'Chosen';
 
 export const LoadoutMenu = () => (
   <Window width={820} height={640}>
@@ -36,7 +32,7 @@ export const LoadoutMenu = () => (
 
 const LoadoutPicker = () => {
   const { act, data } = useBackend<LoadoutData>();
-  const { items: chosen, points, max_items, noble, donator_items } = data;
+  const { items, points, max_items, noble, donator_items } = data;
   const options = useTraitOptions();
   const [tab, setTab] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -47,7 +43,7 @@ const LoadoutPicker = () => {
   const offered = options.items.filter(
     (option) => !option.donator_only || donator_items.includes(option.value),
   );
-  const held = new Map(chosen.map((item) => [item.value, item]));
+  const held = new Map(items.map((item) => [item.value, item]));
   const categories = options.item_categories;
   const countHeld = (category: string) =>
     offered.filter(
@@ -59,16 +55,14 @@ const LoadoutPicker = () => {
     if (query) {
       return option.name.toLowerCase().includes(query);
     }
-    return current === CHOSEN
-      ? held.has(option.value)
-      : option.group === current;
+    return option.group === current;
   });
 
   const getRefusal = (option: LoadoutOption) => {
     if (option.needs_nobility && !noble) {
       return 'Needs the Nobility quirk, or a noble, courtier or yeoman class set to high.';
     }
-    if (chosen.length >= max_items) {
+    if (items.length >= max_items) {
       return `You can't take more than ${max_items} items.`;
     }
     if (option.cost > Math.max(points, 0)) {
@@ -79,80 +73,71 @@ const LoadoutPicker = () => {
 
   return (
     <Stack fill vertical>
-      <Stack.Item>
-        <Tabs className="LoadoutMenu__tabs">
-          <Tabs.Tab
-            selected={!query && current === CHOSEN}
-            onClick={() => {
-              setSearch('');
-              setTab(CHOSEN);
-            }}
-          >
-            {CHOSEN} ({chosen.length}/{max_items})
-          </Tabs.Tab>
-          {categories.map((category) => {
-            const amount = countHeld(category);
-            return (
-              <Tabs.Tab
-                key={category}
-                selected={!query && current === category}
-                onClick={() => {
-                  setSearch('');
-                  setTab(category);
-                }}
-              >
-                {category}
-                {amount > 0 && ` (${amount})`}
-              </Tabs.Tab>
-            );
-          })}
-        </Tabs>
-      </Stack.Item>
-      <Stack.Item>
-        <Input
-          fluid
-          autoFocus
-          placeholder="Search all items"
-          value={search}
-          onChange={setSearch}
-        />
-      </Stack.Item>
-      <Stack.Item grow>
-        <Section fill scrollable>
-          {!shown.length && (
-            <Box color="label">
-              {query ? 'Nothing found.' : 'Nothing chosen yet.'}
-            </Box>
-          )}
-          {!query && current === CHOSEN ? (
-            <HeldItems items={chosen} />
-          ) : (
-            <div className="PreferencesWindow__tiles">
-              <IncrementalList key={`${current}|${query}`}>
-                {shown.map((option) => (
-                  <ItemTile
-                    key={option.value}
-                    option={option}
-                    held={held.get(option.value)}
-                    refusal={getRefusal(option)}
-                  />
-                ))}
-              </IncrementalList>
-            </div>
-          )}
-        </Section>
+      <Stack.Item grow minHeight={0}>
+        <Stack fill>
+          <Stack.Item width={11} className="PreferencesWindow__rail">
+            <Tabs vertical>
+              {categories.map((category) => (
+                <Tabs.Tab
+                  key={category}
+                  selected={!query && current === category}
+                  rightSlot={countHeld(category) || undefined}
+                  onClick={() => {
+                    setSearch('');
+                    setTab(category);
+                  }}
+                >
+                  {category}
+                </Tabs.Tab>
+              ))}
+            </Tabs>
+          </Stack.Item>
+          <Stack.Item grow basis={0} minWidth={0}>
+            <Stack fill vertical>
+              <Stack.Item>
+                <Input
+                  fluid
+                  autoFocus
+                  placeholder="Search all items"
+                  value={search}
+                  onChange={setSearch}
+                />
+              </Stack.Item>
+              <Stack.Item grow minHeight={0}>
+                <Section fill scrollable>
+                  {!shown.length && <Box color="label">Nothing found.</Box>}
+                  <div className="PreferencesWindow__tiles">
+                    <IncrementalList key={`${current}|${query}`}>
+                      {shown.map((option) => (
+                        <ItemTile
+                          key={option.value}
+                          option={option}
+                          held={held.get(option.value)}
+                          refusal={getRefusal(option)}
+                        />
+                      ))}
+                    </IncrementalList>
+                  </div>
+                </Section>
+              </Stack.Item>
+            </Stack>
+          </Stack.Item>
+        </Stack>
       </Stack.Item>
       <Stack.Item>
         <Stack align="center">
           <Stack.Item>
             <Button.Confirm
               icon="trash"
-              disabled={!chosen.length}
+              disabled={!items.length}
               confirmContent="Remove everything?"
               onClick={() => act('clear_loadout')}
             >
               Clear All
             </Button.Confirm>
+          </Stack.Item>
+          <Stack.Item bold>
+            Items {items.length} / {max_items}
           </Stack.Item>
           <Stack.Item bold>
             <LoadoutPoints data={data} />
