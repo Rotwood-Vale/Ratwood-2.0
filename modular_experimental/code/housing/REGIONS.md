@@ -9,7 +9,11 @@ Use one `/obj/effect/landmark/property_definition` per estate. Put a
   rooms distinct region IDs, especially on the same Z. Only main tiles
   are eligible for retainer posts and patrols.
 * Map the paired travel tiles with their normal links. They remain part of
-  the base map. Keep guard beds and provisions on the guard's own floor.
+  the base map. Put the surface estate basement ladder on a registered main
+  turf and its exit on a registered basement turf of the same property.
+  The surface ladder blocks descent until a holder has met the entry-payment
+  requirement; the basement exit remains usable even after repossession.
+  Keep guard beds and provisions on the guard's own floor.
 * Keep the property ID, region labels and existing world coordinates stable.
   Extending a footprint in any direction is fine. Removing or relabelling
   saved tiles blocks restoration. Leave a tile of margin at the north and
@@ -128,3 +132,21 @@ before application, and never write older financial or item records.
   ordered or redeemed while the first is active. Trigger a real combat
   alert; test audible range, cooldown, hand activation by a member, restart
   and destruction persistence. No Nexus or fuel is required.
+
+
+## Basement ladder smoke test
+
+- Use linked estate basement ladders on main and basement regions with the
+  same property ID. Test both clicking and stepping onto the surface ladder
+  while vacant: neither should allow descent. Peering through should also fail.
+- File a mortgage or deed without making the required deposit/full purchase
+  payment. Descent must remain blocked. Pay the entry amount (the down
+  payment for a mortgage or the whole price for a deed) and test again.
+- Sign a valid lease. The ladder should open according to the existing lease
+  entry-payment rules; guests and other visitors can use an occupied estate's
+  unlocked ladder without holding a property key.
+- While a player is downstairs, repossess the estate. They must still be
+  able to ascend, but not descend again. Repeat repossession during the climb
+  delay on the surface: the player and any pulled object must remain outside.
+- Test disconnected surface and cellar rooms on the same Z-level, as well
+  as different Z-levels. The region label, not world height, controls access.

@@ -39,7 +39,34 @@
 	watchable = FALSE
 	craftblock = FALSE
 	travel_message = "I begin to climb the cellar ladder..."
+	travel_deny_message = "The cellar is sealed until the holding has been claimed and its entry payment made."
 	var/quirk_id = "normal"
+
+// The map's saved region identifies which end of the ladder is underground,
+// even when the cellar and surface are on the same Z-level. Exits must remain
+// usable after repossession or a failed property restore.
+/obj/structure/fluff/traveltile/estate_basement/proc/estate_ladder_open()
+	var/turf/T = get_turf(src)
+	if(!SShousing || !T)
+		return FALSE
+	if(SShousing.property_regions["[T.x],[T.y],[T.z]"] == "basement")
+		return TRUE
+	var/property_id = SShousing.get_property_id_at_turf(T)
+	var/datum/experimental_property_record/record = SShousing.get_property_record(property_id)
+	return record?.holder_id && record.tenure_type != EXP_PROPERTY_TENURE_VACANT && !SShousing.blocked_property_saves[property_id] && SShousing.property_entry_paid(record)
+
+// Both hand interaction and walking over the ladder use the native
+// can_go/has_access path, including the attempt to peer through it.
+/obj/structure/fluff/traveltile/estate_basement/has_access(atom/movable/AM)
+	return estate_ladder_open() && ..()
+
+// The native climb sleeps before performing travel: a holding may have
+// changed hands during that delay. Recheck before moving anyone or anything.
+/obj/structure/fluff/traveltile/estate_basement/perform_travel(obj/structure/fluff/traveltile/T, mob/living/L)
+	if(!estate_ladder_open())
+		to_chat(L, span_warning(travel_deny_message))
+		return
+	return ..()
 
 /obj/structure/fluff/traveltile/estate_basement/examine(mob/user)
 	. = ..()
