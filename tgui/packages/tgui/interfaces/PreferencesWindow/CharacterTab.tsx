@@ -438,7 +438,7 @@ const CharacterBar = (props: {
         <Stack.Item width={14}>
           <Input
             fluid
-            placeholder="Search this character"
+            placeholder="Search preferences"
             value={search}
             onChange={onSearch}
           />

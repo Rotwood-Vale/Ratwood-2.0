@@ -70,7 +70,8 @@ export type TraitPreset = {
   virtues: (string | null)[];
   quirks: string[];
   vices: string[];
-  items: string[];
+  /** Each with only the settings that change its colors. */
+  items: { value: string; controls: Pick<Control, 'key' | 'value'>[] }[];
 };
 
 export type LoadoutOption = PickerOption & {
@@ -132,7 +133,13 @@ const summarizePreset = (preset: TraitPreset, options: TraitOptions) => {
     ['Virtues', names(preset.virtues, options.virtues)],
     ['Quirks', names(preset.quirks, options.quirks)],
     ['Vices', names(preset.vices, options.vices)],
-    ['Loadout', names(preset.items, options.items)],
+    [
+      'Loadout',
+      names(
+        preset.items.map(({ value }) => value),
+        options.items,
+      ),
+    ],
   ];
 };
 
@@ -215,14 +222,18 @@ export const LoadoutCard = (props: {
               ))}
           </Box>
           <Stack wrap mt={0.5}>
-            {shown.items.map((value) => {
+            {shown.items.map(({ value, controls }) => {
               const item = options.items.find((entry) => entry.value === value);
               return (
                 item && (
                   <Stack.Item key={value}>
                     <Tooltip content={item.name}>
                       <div>
-                        <ItemIcon layers={item.layers} size={2.5} />
+                        <ItemIcon
+                          layers={item.layers}
+                          controls={controls}
+                          size={2.5}
+                        />
                       </div>
                     </Tooltip>
                   </Stack.Item>

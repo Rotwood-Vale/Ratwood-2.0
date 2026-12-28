@@ -185,18 +185,24 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	var/list/vice_types = list()
 	for(var/i in 1 to VICE_SLOTS)
 		vice_types += preset["vice[i]"]
-	var/list/item_types = list()
-	for(var/i in 1 to LOADOUT_SLOTS)
-		item_types += preset[loadout_key(i)]
 	listclearnulls(vice_types)
-	listclearnulls(item_types)
+	var/list/items = list()
+	for(var/i in 1 to LOADOUT_SLOTS)
+		var/item_type = preset[loadout_key(i)]
+		if(!item_type)
+			continue
+		items += list(list("value" = item_type, "controls" = list(
+			list("key" = "color", "value" = preset["loadout_[i]_hex"]),
+			list("key" = "detail_color", "value" = preset["loadout_[i]_detail_hex"]),
+			list("key" = "altdetail_color", "value" = preset["loadout_[i]_altdetail_hex"]),
+		)))
 	return list(
 		"name" = preset["preset_name"] && html_decode(preset["preset_name"]),
 		"statpack" = preset["statpack"],
 		"virtues" = list(preset["virtue"], preset["virtuetwo"]),
 		"quirks" = SANITIZE_LIST(preset["quirks"]),
 		"vices" = vice_types,
-		"items" = item_types,
+		"items" = items,
 	)
 
 /// Saves, loads, renames or clears a preset: the traits, loadout and extra language, kept in the character's slot. Only loading one waits for Save, as it changes the character. Returns whether it did

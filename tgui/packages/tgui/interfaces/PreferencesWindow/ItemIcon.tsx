@@ -64,7 +64,7 @@ const Layer = (props: { layer: ItemLayer; size: number }) => {
 export const ItemIcon = (props: {
   layers: ItemLayer[];
   /** The settings of the item in the loadout, whose colors replace its own. */
-  controls?: Control[];
+  controls?: Pick<Control, 'key' | 'value'>[];
   /** Width and height in rem. */
   size: number;
 }) => {
