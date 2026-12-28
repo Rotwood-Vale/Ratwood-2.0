@@ -4,13 +4,21 @@
 /datum/experimental_property_record/proc/has_rent_account()
 	return tenure_type == EXP_PROPERTY_TENURE_RENTED && holder_id && active_lease_id && rent_amount > 0 && rent_interval_rounds > 0
 
+/datum/experimental_property_record/proc/has_land_tax_account()
+	return tenure_type == EXP_PROPERTY_TENURE_OWNED && holder_id
+
+/datum/experimental_property_record/proc/get_land_tax_account_id()
+	// Separate credit per ownership tenure; repossession increments the lock revision.
+	return "TAX-[uppertext(md5(property_id))]-[lock_revision]"
+
 /datum/controller/subsystem/housing/proc/get_property_rent_status(datum/experimental_property_record/record)
-	if(!record?.has_rent_account() || !SStreasury?.housing_fund)
+	if(!record || !(record.has_rent_account() || record.has_land_tax_account()) || !SStreasury?.housing_fund)
 		return null
-	var/paid = SStreasury.get_housing_rent_paid(record.active_lease_id)
-	var/assessed = floor(record.rent_rounds_elapsed / record.rent_interval_rounds) * record.rent_amount
+	var/amount = record.get_recurring_payment_amount()
+	var/paid = SStreasury.get_housing_rent_paid(record.get_payment_account_id())
+	var/assessed = floor(record.rent_rounds_elapsed / record.rent_interval_rounds) * amount
 	var/due = max(0, assessed - paid)
-	var/paid_periods = floor(paid / record.rent_amount)
+	var/paid_periods = floor(paid / amount)
 	var/delinquency = due ? max(1, record.rent_rounds_elapsed - ((paid_periods + 1) * record.rent_interval_rounds) + 1) : 0
 	return list(
 		"paid" = paid,
@@ -53,7 +61,7 @@
 		return FALSE
 	var/list/properties = get_payable_rent_properties(user, holder_only)
 	if(!length(properties))
-		to_chat(user, span_warning("I have no tenancy to pay for."))
+		to_chat(user, span_warning("I have no property account to pay for."))
 		return FALSE
 	var/list/lease_ids = list()
 	for(var/eligible_id in properties)
@@ -74,7 +82,7 @@
 		to_chat(user, span_warning("Only [status["payable"]]m can be paid towards this tenancy presently. Split the coins if necessary."))
 		return FALSE
 	var/is_mortgage = record.has_mortgage_account()
-	var/payment_kind = is_mortgage ? "Mortgage" : "Rent"
+	var/payment_kind = record.get_payment_kind()
 	if(!SStreasury.credit_housing_rent(record.get_payment_account_id(), property_id, amount, user, payment_kind))
 		to_chat(user, span_warning("The payment could not be recorded. My coins have not been taken."))
 		return FALSE
@@ -84,14 +92,14 @@
 	status = get_property_payment_status(record)
 	record.delinquent_rounds = status["delinquent_rounds"]
 	if(is_mortgage)
-		user.visible_message(span_notice("[user] makes a mortgage payment at [machine]."), span_notice("Paid [amount]m towards [property_id]. Remaining purchase balance: [status["remaining"]]m. Deposit outstanding: [status["deposit_due"]]m."))
+		user.visible_message(span_notice("[user] makes a [lowertext(payment_kind)] payment at [machine]."), span_notice("Paid [amount]m towards [property_id]. Remaining purchase balance: [status["remaining"]]m. Deposit outstanding: [status["deposit_due"]]m."))
 		if(status["remaining"] <= 0)
 			if(complete_property_mortgage(record))
 				to_chat(user, span_notice("The property is now owned outright."))
 			else
 				to_chat(user, span_warning("Payment is recorded in full; title conveyance will retry."))
 	else
-		user.visible_message(span_notice("[user] pays rent at [machine]."), span_notice("Paid [amount]m towards [property_id]. Arrears: [status["due"]]m. Prepaid: [status["credit"]]m."))
+		user.visible_message(span_notice("[user] pays [lowertext(payment_kind)] at [machine]."), span_notice("Paid [amount]m towards [property_id]. Arrears: [status["due"]]m. Prepaid: [status["credit"]]m."))
 	return TRUE
 
 // Only completed game rounds count. Let the tenant have the full term after signing.

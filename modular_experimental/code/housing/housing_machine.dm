@@ -43,7 +43,7 @@
 			if(length(arguments))
 				popup.invalid_syntax(command)
 				return TRUE
-		if("VIEW", "KEY", "RENT", "MORTGAGE", "RETAINERS")
+		if("VIEW", "KEY", "RENT", "TAX", "MORTGAGE", "PURCHASE", "RETAINERS")
 			if(length(arguments) != 1)
 				popup.invalid_syntax("[command] <property_id>")
 				return TRUE
@@ -56,7 +56,7 @@
 
 	switch(command)
 		if("HELP")
-			popup.add_history("AVAILABLE COMMANDS:\n\nHELP\nLIST\nVIEW <property_id>\nKEY <property_id>\nRENT <property_id>\nMORTGAGE <property_id>\nRETAINERS <property_id>\nOFFERS\nDISMISS <property_id> <contract_id>\nEVICT <order_id>\nFORMS\nPRINT <form>\nREQUESTS \[page\]\nPREPARELEAVE <request_id>\nARCHIVE \[page\]\nFILES <property_id> \[page\]\nRECORD <document_id>\nCOPY <document_id>\nNOTES\nWRITENOTE (optional property_id)\nREADNOTE <document_id>\nARCHIVENOTE <document_id>\nBLUEPRINTS\nBLUEPRINTORDER <property_id> <plan_id>\nBLUEPRINTORDERS <property_id>\nBLUEPRINT <order_id>\nLOGIN\nLOGOUT\nCLS\nSHUTDOWN")
+			popup.add_history("AVAILABLE COMMANDS:\n\nHELP\nLIST\nVIEW <property_id>\nKEY <property_id>\nRENT <property_id>\nTAX <property_id>\nMORTGAGE <property_id>\nPURCHASE <property_id>\nRETAINERS <property_id>\nOFFERS\nDISMISS <property_id> <contract_id>\nEVICT <order_id>\nFORMS\nPRINT <form>\nREQUESTS \[page\]\nPREPARELEAVE <request_id>\nARCHIVE \[page\]\nFILES <property_id> \[page\]\nRECORD <document_id>\nCOPY <document_id>\nNOTES\nWRITENOTE (optional property_id)\nREADNOTE <document_id>\nARCHIVENOTE <document_id>\nBLUEPRINTS\nBLUEPRINTORDER <property_id> <plan_id>\nBLUEPRINTORDERS <property_id>\nBLUEPRINT <order_id>\nLOGIN\nLOGOUT\nCLS\nSHUTDOWN")
 		if("OFFERS")
 			var/list/offers = SShousing.get_retainer_offers()
 			var/list/rows = list("AVAILABLE HOUSEHOLD RETAINERS:")
@@ -105,7 +105,8 @@
 				var/number = add_zero("[index]", 2)
 				var/status = property["is_vacant"] ? "VACANT" : uppertext(property["tenure_type"])
 				var/holder = property["is_vacant"] || !property["holder_name"] ? "NONE" : property["holder_name"]
-				output += "\[[number]\] [property["property_id"]]\n     TYPE ........ [uppertext(property["property_type"])]\n     STATUS ...... [status]\n     HOLDER ...... [holder]\n     [property["payment_kind"]] ........ [property["rent_amount"]] / [property["rent_interval_rounds"]] ROUND(S)\n     DELINQUENCY . [property["delinquent_rounds"]]\n"
+				var/payment_term = property["payment_kind"] == "PURCHASE" ? "TOTAL" : " / [property["rent_interval_rounds"]] ROUND(S)"
+				output += "\[[number]\] [property["property_id"]]\n     TYPE ........ [uppertext(property["property_type"])]\n     STATUS ...... [status]\n     HOLDER ...... [holder]\n     [property["payment_kind"]] ........ [property["rent_amount"]]m [payment_term]\n     DELINQUENCY . [property["delinquent_rounds"]]\n"
 			popup.add_history(output.Join("\n"))
 		if("VIEW")
 			var/datum/experimental_property_record/record = SShousing.get_property_record(arguments[1])
@@ -115,7 +116,8 @@
 				var/holder = record.tenure_type == EXP_PROPERTY_TENURE_VACANT || !record.holder_name ? "NONE" : record.holder_name
 				var/list/rent = SShousing.get_property_payment_status(record)
 				var/delinquency = rent ? rent["delinquent_rounds"] : record.delinquent_rounds
-				var/output = "PROPERTY RECORD\n\nID .............. [record.property_id]\nTYPE ............ [record.property_type]\nSTATUS .......... [record.tenure_type]\nHOLDER .......... [holder]\nPAYMENT ......... [record.has_mortgage_account() ? record.mortgage_installment : (record.tenure_type == EXP_PROPERTY_TENURE_OWNED ? 0 : record.rent_amount)] / [record.rent_interval_rounds] ROUND(S)\nDELINQUENCY ..... [delinquency] / [record.max_delinquent_rounds]"
+				var/payment_term = record.has_mortgage_account() && !record.mortgage_principal ? "TOTAL" : " / [record.rent_interval_rounds] ROUND(S)"
+				var/output = "PROPERTY RECORD\n\nID .............. [record.property_id]\nTYPE ............ [record.property_type]\nSTATUS .......... [record.tenure_type]\nHOLDER .......... [holder]\nPAYMENT ......... [record.get_recurring_payment_amount()]m [payment_term]\nDELINQUENCY ..... [delinquency] / [record.get_delinquency_limit()]"
 				if(rent && SShousing.can_pay_property_rent(record, popup.user))
 					output += "\nPAYMENT DUE ..... [rent["due"]]m\nPREPAID ......... [rent["credit"]]m"
 					var/notice = SShousing.get_eviction_notice_text(record)
@@ -125,7 +127,9 @@
 					if(record.active_lease_id)
 						output += "\nACTIVE LEASE .... [record.active_lease_id]"
 					if(record.active_mortgage_id)
-						output += "\nMORTGAGE ........ [record.active_mortgage_id]"
+						output += "\nPURCHASE REF .... [record.active_mortgage_id]"
+					if(record.has_land_tax_account())
+						output += "\nTAX ACCOUNT ..... [record.get_land_tax_account_id()]"
 					if(record.completed_mortgage_id)
 						output += "\nCONVEYED BY ..... [record.completed_mortgage_id]"
 					var/list/leave = SShousing.get_active_property_leave(record.property_id)
@@ -134,33 +138,35 @@
 					if(leave)
 						output += "\nLEAVE ........... [leave["id"]] UNTIL [time2text(leave["expires_at"], "YYYY-MM-DD hh:mm")]"
 				popup.add_history(output)
-		if("RENT")
+		if("RENT", "TAX")
 			var/datum/experimental_property_record/property = SShousing.get_property_record(arguments[1])
-			if(!property?.has_rent_account() || !SShousing.can_pay_property_rent(property, popup.user))
-				popup.add_history("RENT RECORD NOT AVAILABLE.")
+			if(!property || !(property.has_rent_account() || property.has_land_tax_account()) || !SShousing.can_pay_property_rent(property, popup.user))
+				popup.add_history("RECURRING PAYMENT RECORD NOT AVAILABLE.")
 				return TRUE
 			var/list/rent = SShousing.get_property_rent_status(property)
 			if(!rent)
-				popup.add_history("THE RENT LEDGER IS UNAVAILABLE.")
+				popup.add_history("THE PAYMENT LEDGER IS UNAVAILABLE.")
 				return TRUE
-			var/output = "RENT RECORD [property.property_id] ([property.active_lease_id])\n\nRENT ............ [property.rent_amount]m PER [property.rent_interval_rounds] ROUND(S)\nPAID TOTAL ...... [rent["paid"]]m\nARREARS ......... [rent["due"]]m\nPREPAID ......... [rent["credit"]]m\nNEXT RENT IN .... [rent["next_in"]] ROUND(S)\nMAY PAY ......... [rent["payable"]]m"
+			var/output = "[uppertext(property.get_payment_kind())] RECORD [property.property_id] ([property.get_payment_account_id()])\n\nPAYMENT ......... [property.get_recurring_payment_amount()]m PER [property.rent_interval_rounds] ROUND(S)\nPAID TOTAL ...... [rent["paid"]]m\nARREARS ......... [rent["due"]]m\nPREPAID ......... [rent["credit"]]m\nNEXT PAYMENT .... [rent["next_in"]] ROUND(S)\nPREPAYMENT ...... UNLIMITED"
 			if(SShousing.is_property_on_leave(property.property_id))
-				output += "\nRENT CLOCK PAUSED: APPROVED LEAVE."
-			output += "\n\nUSE COINS ON THIS REGISTRY TO PAY RENT."
+				output += "\nPAYMENT CLOCK PAUSED: APPROVED LEAVE."
+			output += "\n\nUSE COINS ON THIS REGISTRY TO PAY DUES."
 			popup.add_history(output)
-		if("MORTGAGE")
+		if("MORTGAGE", "PURCHASE")
 			var/datum/experimental_property_record/property = SShousing.get_property_record(arguments[1])
 			if(!property?.holder_id || (property.holder_id != popup.user.ckey && !experimental_housing_document_official(popup.user)))
 				popup.add_history("MORTGAGE RECORD NOT AVAILABLE.")
 				return TRUE
 			if(property.completed_mortgage_id && property.tenure_type == EXP_PROPERTY_TENURE_OWNED)
-				popup.add_history("MORTGAGE [property.completed_mortgage_id] PAID IN FULL. PROPERTY CONVEYED.")
+				popup.add_history("PURCHASE [property.completed_mortgage_id] PAID IN FULL. PROPERTY CONVEYED.")
 				return TRUE
 			var/list/status = SShousing.get_property_mortgage_status(property)
 			if(!status)
 				popup.add_history("NO AVAILABLE MORTGAGE LEDGER.")
 				return TRUE
-			var/output = "MORTGAGE [property.active_mortgage_id] - [property.property_id]\n\nTOTAL PRICE ..... [status["total"]]m\nPAID TOTAL ...... [status["paid"]]m\nDEPOSIT DUE ..... [status["deposit_due"]]m\nDUE NOW ......... [status["due"]]m\nBALANCE ......... [status["remaining"]]m\nINSTALLMENT ..... [property.mortgage_installment]m EVERY THREE ROUNDS\nNEXT PAYMENT .... [status["next_in"]] ROUND(S)"
+			var/output = "[uppertext(property.get_payment_kind())] [property.active_mortgage_id] - [property.property_id]\n\nTOTAL PRICE ..... [status["total"]]m\nPAID TOTAL ...... [status["paid"]]m\nDEPOSIT DUE ..... [status["deposit_due"]]m\nDUE NOW ......... [status["due"]]m\nBALANCE ......... [status["remaining"]]m"
+			if(property.mortgage_principal)
+				output += "\nINSTALLMENT ..... [property.mortgage_installment]m EVERY THREE ROUNDS\nNEXT PAYMENT .... [status["next_in"]] ROUND(S)"
 			if(SShousing.is_property_on_leave(property.property_id))
 				output += "\nPAYMENT CLOCK PAUSED: APPROVED LEAVE."
 			var/notice = SShousing.get_eviction_notice_text(property)
@@ -346,14 +352,14 @@
 					var/datum/experimental_property_record/property = SShousing.get_property_record(values["property_id"])
 					var/active = property && property.active_lease_id == record["id"] && property.tenure_type == EXP_PROPERTY_TENURE_RENTED
 					output += "LEASE STATUS: [active ? "ACTIVE" : "NOT ACTIVE"]"
-				if(record["form"] == "mortgage")
+				if(record["form"] in list("mortgage", "deed"))
 					var/datum/experimental_property_record/property = SShousing.get_property_record(values["property_id"])
 					var/title_status = "NOT ACTIVE"
 					if(property?.active_mortgage_id == record["id"])
 						title_status = "ACTIVE"
 					else if(property?.completed_mortgage_id == record["id"] && property.tenure_type == EXP_PROPERTY_TENURE_OWNED)
 						title_status = "CONVEYED"
-					output += "MORTGAGE STATUS: [title_status]"
+					output += "PURCHASE STATUS: [title_status]"
 				if(record["form"] == "eviction")
 					var/datum/experimental_property_record/property = SShousing.get_property_record(values["property_id"])
 					var/list/status = SShousing.get_property_payment_status(property)
