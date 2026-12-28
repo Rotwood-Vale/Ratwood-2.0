@@ -16,7 +16,7 @@
 		SSblackbox.record_feedback("tally", "admin_verb", 1, "Delete") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 		if(isturf(D))
 			var/turf/T = D
-			T.ScrapeAway()
+			T.ScrapeAway(flags = CHANGETURF_FORCE_BREACH)
 		else
 			vv_update_display(D, "deleted", VV_MSG_DELETED)
 			qdel(D)
