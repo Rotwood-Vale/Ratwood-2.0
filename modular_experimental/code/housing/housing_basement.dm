@@ -601,11 +601,35 @@
 	icon_living = "barkus"
 	icon_dead = "barkus_dead"
 	real_name = "Barkus"
+	gender = MALE
 	desc = "An exceptionally round, exceptionally useless little dog."
 	unique_pet = TRUE
 	speak_chance = 1
 	turns_per_move = 15
 	can_be_held = TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/show_inv(mob/user)
+	return
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Topic(href, href_list)
+	if(href_list["add_inv"] || href_list["remove_inv"])
+		return
+	return ..()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/MouseDrop(mob/over)
+	if(over != usr || !ishuman(over))
+		return ..()
+	var/mob/living/carbon/human/user = over
+	if(QDELETED(src) || !isturf(loc) || buckled || user.incapacitated() || !user.Adjacent(src))
+		return
+	if(user.get_active_held_item())
+		to_chat(user, span_warning("My hands are full!"))
+		return
+	var/obj/item/clothing/head/mob_holder/holder = new(get_turf(src), src, null, null, null, null, FALSE)
+	if(!user.put_in_active_hand(holder))
+		qdel(holder)
+		return
+	user.visible_message(span_notice("[user] scoops up [src]."), span_notice("I scoop up [src]."))
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/attackby(obj/item/O, mob/user, params)
 	. = ..()
