@@ -92,11 +92,8 @@
 	close_url_editor()
 	artwork_feedback = list()
 	prefs.gallery_changed()
-	if(user?.client)
-		INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, refresh_gallery_preferences_menu), user)
 
 /datum/character_gallery/ui_data(mob/user)
-	var/datum/gnoll_prefs/gnoll = prefs.gnoll_prefs
 	if(undo_generation != prefs.character_gallery_generation)
 		undo_generation = prefs.character_gallery_generation
 		reset_undo()
@@ -114,7 +111,7 @@
 	// Before gallery_dirty(), since form_data() drops stale sources that change the fingerprint
 	var/list/forms = list(
 		form_data(GALLERY_FORM_CHARACTER, prefs.read_preference(/datum/preference/text/name/character)),
-		form_data(GALLERY_FORM_GNOLL, gnoll.gnoll_name),
+		form_data(GALLERY_FORM_GNOLL, prefs.read_preference(/datum/preference/text/name/gnoll)),
 	)
 	return list(
 		"url_editor" = editor_data,

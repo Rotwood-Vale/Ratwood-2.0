@@ -6,15 +6,11 @@
 	entry_order = list(
 		/datum/preference/choiced/listed/voice_type,
 		/datum/preference/choiced/listed/voice_pack,
+		/datum/preference/color/bare/voice,
 		/datum/preference/numeric/clamped/voice_pitch,
 		/datum/preference/choiced/listed/accent,
 		/datum/preference/choiced/listed/mannerism,
 	)
-
-/// Shown with the preview of how others see the character
-/datum/preference_group/seen_by_others
-	category = "Description"
-	name = "Seen by Others"
 
 /// The blips played while your character talks
 /datum/preference_group/vocal_bark
@@ -59,7 +55,7 @@
 	savefile_key = "voice_color"
 	savefile_identifier = PREFERENCE_CHARACTER
 	default_value = "a0a0a0"
-	group = /datum/preference_group/seen_by_others
+	group = /datum/preference_group/voice
 	name = "Voice Color"
 	desc = "The color of your character's name when they speak, and of your name in OOC. Dark colors are refused."
 	refusal = "This voice color is too dark for mortals."

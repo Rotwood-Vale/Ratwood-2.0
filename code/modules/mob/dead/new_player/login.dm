@@ -15,7 +15,7 @@
 	sight |= SEE_TURFS
 
 	addtimer(CALLBACK(src, PROC_REF(do_after_login)), 4 SECONDS)
-	new_player_panel()
+	update_lobby_buttons()
 
 	if(client)
 		client.playtitlemusic()

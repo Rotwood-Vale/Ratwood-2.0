@@ -24,13 +24,25 @@
 
 .PreferencesWindow__colorTile {
   padding: 0;
+}
 
+.PreferencesWindow__colorTile,
+.PreferencesWindow
+  .Button--empty.Button--hasIcon:not(
+    .Button--fluid,
+    .PreferencesWindow__class > .Button
+  ) {
   .Button__content {
     display: flex;
     align-items: center;
     justify-content: center;
     width: var(--button-height);
     height: var(--button-height);
+  }
+
+  .Button--icon {
+    min-width: 0;
+    margin: 0;
   }
 }
 
@@ -67,7 +79,7 @@
   }
 
   ~ .Tab {
-    min-height: 1.75rem;
+    min-height: 1.6rem;
   }
 }
 
@@ -106,6 +118,11 @@
 .PreferencesWindow__pickerScroll {
   overflow-x: hidden;
   overflow-y: auto;
+  overflow-wrap: anywhere;
+
+  .Tab__text {
+    min-width: 0;
+  }
 }
 
 .PreferencesWindow__pickerDesc {
@@ -137,7 +154,8 @@
 }
 
 /* The part of the area in HairPages.tsx that a tile shows. */
-.PreferencesWindow__hairTile {
+.PreferencesWindow__hairTile,
+.PreferencesWindow__featureTile {
   position: relative;
   width: 80px;
   height: 80px;
@@ -152,9 +170,24 @@
   }
 }
 
+.PreferencesWindow__tiles:has(.PreferencesWindow__featureTile) {
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+}
+
+/* The size in FeatureTile.tsx. */
+.PreferencesWindow__featureTile {
+  width: 96px;
+  height: 96px;
+}
+
+.PreferencesWindow__hairArea {
+  container-type: size;
+}
+
 .PreferencesWindow__hairCanvas {
   display: block;
-  width: 100%;
+  box-sizing: border-box;
+  width: min(100cqw, 100cqh);
   border: 1px solid var(--section-separator-color);
   background-color: hsl(0, 0%, 18%);
   image-rendering: pixelated;
@@ -254,6 +287,15 @@
   .Button {
     margin: 0;
   }
+
+  .Button:has(> .Icon) {
+    padding: 0;
+
+    > .Icon {
+      width: var(--button-height);
+      text-align: center;
+    }
+  }
 }
 
 .PreferencesWindow__actions .fa-trash,
@@ -262,6 +304,8 @@
 }
 
 .PreferencesWindow__heldRemove {
+  --button-height: 1.333em;
+
   position: absolute;
   top: 0.15rem;
   right: 0.15rem;
@@ -374,4 +418,56 @@
     min-width: 7.5rem;
     white-space: pre;
   }
+}
+
+.PreferencesWindow__classColumns {
+  columns: 11.5rem;
+  column-gap: 1.25rem;
+  font-size: 0.95em;
+}
+
+.PreferencesWindow__classGroup {
+  break-inside: avoid;
+  margin-bottom: 0.5rem;
+}
+
+.PreferencesWindow__classHeading {
+  margin-bottom: 0.15rem;
+  border-bottom: 1px solid;
+}
+
+.PreferencesWindow__class {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1.15;
+
+  > .Button {
+    flex: 0 0 3.7rem;
+    min-height: 0;
+    line-height: inherit;
+    margin: 0 0 1px;
+    padding: 0;
+    text-align: center;
+  }
+}
+
+.PreferencesWindow__className {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .Button {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.PreferencesWindow__className--blocked {
+  opacity: 0.55;
 }

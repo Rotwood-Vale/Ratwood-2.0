@@ -22,6 +22,10 @@
 	round_contrib_points = 2
 	social_rank = SOCIAL_RANK_MINOR_NOBLE
 
+/datum/job/roguetown/jester/ui_static_data(mob/user)
+	. = ..()
+	.["riddle"] = "<font color = '#d151ab'>Come one, come all, where Psydon Lies! <br>Let Xylix roll the dice, <br>unto our untimely demise! <br>Ahahaha!<br><br><b>STR: ???<br>WIL: ???<br>CON: ???<br>PER: ???<br>INT: ???<br>FOR: ???</b></font>"
+
 /datum/outfit/job/roguetown/jester/pre_equip(mob/living/carbon/human/H)
 	..()
 	shoes = /obj/item/clothing/shoes/roguetown/jester

@@ -29,39 +29,34 @@
 /mob/living/simple_animal/pet/familiar/Topic(href, href_list)
 	. = ..()
 	if(href_list["task"] == "view_fam_headshot")
-		if(!ismob(usr))
+		var/datum/preferences/prefs = client?.prefs
+		if(!ismob(usr) || !prefs)
 			return
 		var/mob/user = usr
 		var/list/dat = list()
-		var/datum/familiar_prefs/prefy = src.client.prefs.familiar_prefs
-
-
-		dat += "<div align='center'><font size = 5; font color = '#dddddd'><b>[prefy.familiar_name]</b></font></div>"
+		dat += "<div align='center'><font size = 5; font color = '#dddddd'><b>[html_encode(prefs.read_preference(/datum/preference/text/name/familiar))]</b></font></div>"
 
 		// Add species name below the title, centered
-		var/specie_type = GLOB.familiar_display_names[prefy.familiar_specie]
+		var/specie_type = GLOB.familiar_display_names[prefs.read_preference(/datum/preference/familiar_type)]
 		dat += "<div align='center'><font size=4 color='#bbbbbb'>[specie_type]</font></div>"
 
 		// Add pronouns below species name
-		var/list/pronoun_display = list(
-			HE_HIM = "he/him",
-			SHE_HER = "she/her",
-			THEY_THEM = "they/them",
-			IT_ITS = "it/its"
-		)
-		var/selected_pronoun = pronoun_display[prefy.familiar_pronouns] ? pronoun_display[prefy.familiar_pronouns] : "they/them"
-		dat += "<div align='center'><font size=3 color='#bbbbbb'>[selected_pronoun]</font></div>"
+		var/datum/preference/choiced/pronouns_entry = GLOB.preference_entries[/datum/preference/choiced/form_pronouns/familiar]
+		dat += "<div align='center'><font size=3 color='#bbbbbb'>[pronouns_entry.get_choice_name(prefs.read_preference(pronouns_entry.type))]</font></div>"
 
-		if(valid_headshot_link(null, prefy.familiar_headshot_link, TRUE))
-			dat += ("<div align='center'><img src='[prefy.familiar_headshot_link]' width='325px' height='325px'></div>")
-		if(prefy.familiar_flavortext_display)
-			dat += "<div align='left'>[prefy.familiar_flavortext_display]</div>"
-		if(prefy.familiar_ooc_notes_display)
+		var/headshot = prefs.read_preference(/datum/preference/text/profile/familiar_link/headshot)
+		if(valid_headshot_link(null, headshot, TRUE))
+			dat += ("<div align='center'><img src='[headshot]' width='325px' height='325px'></div>")
+		var/flavor_text = prefs.read_preference(/datum/preference/text/profile/long/flavor_text/familiar)
+		if(flavor_text)
+			dat += "<div align='left'>[parsemarkdown_basic(html_encode(flavor_text), hyperlink = TRUE)]</div>"
+		var/ooc_notes = prefs.read_preference(/datum/preference/text/profile/long/ooc_notes/familiar)
+		if(ooc_notes)
 			dat += "<br>"
 			dat += "<div align='center'><b>OOC notes</b></div>"
-			dat += "<div align='left'>[prefy.familiar_ooc_notes_display]</div>"
-		if(prefy.familiar_ooc_extra)
-			dat += "[prefy.familiar_ooc_extra]"
+			dat += "<div align='left'>[parsemarkdown_basic(html_encode(ooc_notes), hyperlink = TRUE)]</div>"
+		var/datum/preference/text/profile/familiar_link/extra/extra_entry = GLOB.preference_entries[/datum/preference/text/profile/familiar_link/extra]
+		dat += extra_entry.get_html(prefs.read_preference(extra_entry.type))
 		var/datum/browser/popup = new(user, "[src]", nwidth = 600, nheight = 800)
 		popup.set_content(dat.Join())
 		popup.open(FALSE)

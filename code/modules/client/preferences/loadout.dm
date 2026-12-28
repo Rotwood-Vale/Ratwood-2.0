@@ -26,19 +26,19 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 				return category
 	return "Misc"
 
-/// Returns the pictures that make up an item, bottom first: its own and those of its details, each with its color
+/// Returns the pictures that make up an item, bottom first: its own and those of its details, each with its color and the key of a loadout entry that changes it
 /proc/get_item_layers(obj/item/item_path)
 	var/icon_file = initial(item_path.icon)
 	var/icon_state = initial(item_path.icon_state)
-	var/list/layers = list(list("icon" = "[icon_file]", "icon_state" = icon_state, "color" = initial(item_path.color)))
+	var/list/layers = list(list("icon" = "[icon_file]", "icon_state" = icon_state, "color" = initial(item_path.color), "dye_key" = "color"))
 	var/list/details = list(
-		list(initial(item_path.detail_tag), initial(item_path.detail_color)),
-		list(initial(item_path.altdetail_tag), initial(item_path.altdetail_color)),
+		list(initial(item_path.detail_tag), initial(item_path.detail_color), "detail_color"),
+		list(initial(item_path.altdetail_tag), initial(item_path.altdetail_color), "altdetail_color"),
 	)
 	for(var/list/detail as anything in details)
 		var/detail_state = "[icon_state][detail[1]]"
 		if(detail[1] && icon_exists(icon_file, detail_state))
-			layers += list(list("icon" = "[icon_file]", "icon_state" = detail_state, "color" = detail[2]))
+			layers += list(list("icon" = "[icon_file]", "icon_state" = detail_state, "color" = detail[2], "dye_key" = detail[3]))
 	return layers
 
 /// Returns the loadout items for the loadout window
@@ -62,7 +62,7 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 		))
 	return sortTim(options, GLOBAL_PROC_REF(cmp_picker_options))
 
-/// Returns the loadout entry that brings this item, or null: list("item" = its /datum/loadout_item type, "name", "desc", "color", "wear" = whether to start with it on)
+/// Returns the loadout entry that brings this item, or null: list("item" = its /datum/loadout_item type, "name", "desc", "color", "detail_color", "altdetail_color", "wear" = whether to start with it on)
 /datum/preferences/proc/find_loadout_entry(item_path)
 	for(var/list/entry as anything in loadout)
 		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
@@ -93,9 +93,12 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	var/list/controls = list(
 		feature_control("name", "Name", "text", html_decode(entry["name"] || ""), list("max_length" = MAX_NAME_LEN, "desc" = "Leave empty for the item's own name.")),
 		feature_control("desc", "Description", "text", html_decode(entry["desc"] || ""), list("max_length" = 500, "desc" = "Leave empty for the item's own description.")),
-		feature_control("color", "Color", "choiced", entry["color"]),
 	)
 	var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
+	var/static/list/color_names = list("color" = "Color", "detail_color" = "Detail Color", "altdetail_color" = "Second Detail Color")
+	for(var/list/layer as anything in get_item_layers(item.path))
+		var/dye_key = layer["dye_key"]
+		controls += list(feature_control(dye_key, color_names[dye_key], "choiced", entry[dye_key]))
 	if(length(get_loadout_wear_slots(item.path)))
 		controls += list(feature_control("wear", "Wear at Spawn", "toggle", !!entry["wear"], list("desc" = "You start with it on. What your role wears there moves into your bags or hands. If there is no room for that, the item waits in your stash.")))
 	return controls
@@ -122,7 +125,7 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	on_character_changed(FALSE)
 	return TRUE
 
-/// Changes the name, description, color or place at spawn of a loadout item from the preferences window, or removes it with the key "remove". Returns whether anything changed
+/// Changes the name, description, colors or place at spawn of a loadout item from the preferences window, or removes it with the key "remove". Returns whether anything changed
 /datum/preferences/proc/change_loadout_item(item_name, key, value)
 	for(var/list/entry as anything in loadout)
 		if("[entry["item"]]" != item_name)
@@ -131,20 +134,20 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 			loadout -= list(entry)
 			on_character_changed(FALSE)
 			return TRUE
-		if(key == "color")
-			var/known = value == ""
-			for(var/color_name in GLOB.colorlist)
-				known ||= GLOB.colorlist[color_name] == value
-			if(!known)
-				return FALSE
-			entry["color"] = value || null
-			on_character_changed(FALSE)
-			return TRUE
 		for(var/list/control as anything in get_loadout_controls(entry))
 			if(control["key"] != key)
 				continue
 			if(key == "wear")
 				entry["wear"] = !!value
+				on_character_changed(FALSE)
+				return TRUE
+			if(control["kind"] == "choiced")
+				var/known = value == ""
+				for(var/color_name in GLOB.colorlist)
+					known ||= GLOB.colorlist[color_name] == value
+				if(!known)
+					return FALSE
+				entry[key] = value || null
 				on_character_changed(FALSE)
 				return TRUE
 			var/list/checked = check_control_value(control, value)
@@ -333,6 +336,15 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	var/dye = entry["color"]
 	if (dye)
 		I.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
+	if(entry["detail_color"])
+		I.detail_color = entry["detail_color"]
+		I.ducal_detail = FALSE
+		I.barony_detail = FALSE
+	if(entry["altdetail_color"])
+		I.altdetail_color = entry["altdetail_color"]
+		I.ducal_altdetail = FALSE
+		I.barony_altdetail = FALSE
+	if(dye || entry["detail_color"] || entry["altdetail_color"])
 		I.update_icon()
 
 	// Apply custom name if set

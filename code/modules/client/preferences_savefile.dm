@@ -420,14 +420,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if (preview_height)
 		preview_height = new preview_height()
 
-/datum/preferences/proc/_load_combat_music(S)
-	var/combat_music_type
-	combat_music_type = S["combat_music"]
-	if (GLOB.cmode_tracks_by_type[combat_music_type])
-		combat_music = GLOB.cmode_tracks_by_type[combat_music_type]
-	else
-		combat_music = GLOB.cmode_tracks_by_type[default_cmusic_type]
-
 /datum/preferences/proc/_load_appearence(S)
 //	S["alignment"]			>> alignment
 	hair_color = S["hair_color"]
@@ -488,8 +480,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	loaded_pref_brands = S["pref_brands"]
 	pref_brands = sanitize_pref_brands(loaded_pref_brands)
 
-	_load_combat_music(S)
-
 	// These are stored under the "feature_*" keys (see save_character + _load_appearence).
 	if(!S["feature_ethcolor"] || S["feature_ethcolor"] == "#000")
 		S["feature_ethcolor"] = "9c3030"
@@ -498,22 +488,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	_load_appearence(S)
 	_load_height(S)
 
-	// External pref datums have their save/load moved to local procs, to avoid constant reference access
-
-	if(istype(familiar_prefs))
-		if(!familiar_prefs.load_familiar_prefs(S))
-			to_chat(parent, span_warning("Couldn't load familiar prefs!"))
-	else
-		to_chat(parent, span_warning("Couldn't load familiar prefs!"))
-
-	var/gnoll_gallery_loaded = FALSE
-	if(istype(gnoll_prefs))
-		if(!gnoll_prefs.load_gnoll_prefs(S))
-			to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
-		else
-			gnoll_gallery_loaded = TRUE
-	else
-		to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
+	load_gallery_images(S, gnoll_prefs, "gnoll_")
 
 	//Custom names
 	for(var/custom_name_id in GLOB.preferences_custom_names)
@@ -530,8 +505,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Quirks
 	all_quirks = S["all_quirks"]
-
-	dnr_pref = S["dnr"]
 
 	load_gallery_images(S, src, "")
 	headshot_frame_chat = S["headshot_frame_chat"]
@@ -582,7 +555,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	custom_descriptors = SANITIZE_LIST(custom_descriptors)
 	validate_descriptors()
 
-	joblessrole	= sanitize_integer(joblessrole, 1, 3, initial(joblessrole))
+	joblessrole	= sanitize_inlist(joblessrole, list(RETURNTOLOBBY, BERANDOMJOB), initial(joblessrole))
+	class_page = null
 	//Validate job prefs
 	for(var/j in job_preferences)
 		if(job_preferences[j] != JP_LOW && job_preferences[j] != JP_MEDIUM && job_preferences[j] != JP_HIGH)
@@ -614,7 +588,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	validate_traits()
 	validate_customizer_entries()
 
-	finish_gallery_load(gnoll_gallery_loaded)
+	finish_gallery_load()
 	character_unsaved = FALSE
 	update_preference_windows()
 	preferences_window?.update_static_data_for_all_viewers()
@@ -709,33 +683,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["descriptor_entries"] = descriptor_entries
 	S["custom_descriptors"] = custom_descriptors
 
-	S["dnr"] = dnr_pref
 	save_gallery_images(S, src, "")
 	S["headshot_frame_chat"] = headshot_frame_chat
 	save_traits(S)
 	save_trait_presets(S)
-	S["combat_music"] = preferences_typepath_or_null(combat_music)
-	// External pref datums have their save/load moved to local procs, to avoid constant reference access
-
-	var/external_prefs_saved = TRUE
 	saved_character_gallery = character_gallery_state()
-	if(istype(familiar_prefs))
-		if(!familiar_prefs.save_familiar_prefs(S))
-			external_prefs_saved = FALSE
-			to_chat(parent, span_warning("Couldn't save familiar prefs!"))
-	else
-		external_prefs_saved = FALSE
-		to_chat(parent, span_warning("Couldn't save familiar prefs!"))
-
-	if(istype(gnoll_prefs))
-		if(!gnoll_prefs.save_gnoll_prefs(S))
-			external_prefs_saved = FALSE
-			to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
-		else
-			saved_gnoll_gallery = gnoll_gallery_state()
-	else
-		external_prefs_saved = FALSE
-		to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
+	save_gallery_images(S, gnoll_prefs, "gnoll_")
+	saved_gnoll_gallery = gnoll_gallery_state()
 
 	// save_gallery_images() runs sync_gallery_alternates(), which can drop stale sources, so gallery_fingerprints taken
 	// before this save no longer match the values. Dropping them here stops the window showing unsaved changes right
@@ -747,7 +701,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return FALSE
 	character_unsaved = FALSE
 	update_preference_windows()
-	return external_prefs_saved
+	return TRUE
 
 
 #undef SAVEFILE_VERSION_MAX

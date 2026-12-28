@@ -57,8 +57,12 @@ export const FlavorTextPage = (props: {
   values: PreferenceValues;
   /** Told whether a typed text still has to reach the server. */
   onSending: (sending: boolean) => void;
+  /** Whose texts they are, if not the character's. */
+  form?: string;
+  /** Shown above the settings of a group, by its name. */
+  top?: Record<string, ReactNode>;
 }) => {
-  const { groups, values, onSending } = props;
+  const { groups, values, onSending, form, top } = props;
   const { act } = useBackend();
   const [groupName, setGroupName] = useState(groups[0]?.name);
   const [showFormats, setShowFormats] = useState(false);
@@ -104,7 +108,10 @@ export const FlavorTextPage = (props: {
             longTexts.length > 0 && (
               <Box className="PreferencesWindow__actions">
                 {group.name === 'Rumours' && (
-                  <Button icon="eye" onClick={() => act('preview_rumours')}>
+                  <Button
+                    icon="eye"
+                    onClick={() => act('preview_rumours', { form })}
+                  >
                     Preview in Chat
                   </Button>
                 )}
@@ -124,6 +131,7 @@ export const FlavorTextPage = (props: {
               {group.desc}
             </Box>
           )}
+          {top?.[group.name]}
           {rows.length > 0 && (
             <PreferenceTable entries={rows} values={values} />
           )}

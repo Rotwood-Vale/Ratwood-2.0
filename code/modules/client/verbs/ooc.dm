@@ -441,11 +441,11 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	set category = "Preferences.Options"
 	set desc = ""
 	if(!isliving(mob))
-		to_chat(src, span_warning("You're not alive yet. Set this in your Game Preferences instead."))
+		to_chat(src, span_warning("You're not alive yet. Set this under Voice in your character preferences instead."))
 		return
 	var/mob/living/L = mob
 	var/datum/combat_music/combat_music = pick_combat_music_with_listen(
-		"Choose a combat music track to use TEMPORARILY.\nYou can set this permanently in Game Preferences.",
+		"Choose a combat music track to use TEMPORARILY.\nYou can set this permanently under Voice in your character preferences.",
 		"Combat Music",
 		L.cmode_music_override_name,
 	)

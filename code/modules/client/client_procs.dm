@@ -190,20 +190,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			return
 		if("vars")
 			return view_var_Topic(href,href_list,hsrc)
-		if("familiar_prefs")
-			if (inprefs)
-				return
-			inprefs = TRUE
-			. = prefs.familiar_prefs.fam_process_link(usr,href_list)
-			inprefs = FALSE
-			return
-		if("gnoll_prefs")
-			if (inprefs)
-				return
-			inprefs = TRUE
-			. = prefs.gnoll_prefs.gnoll_process_link(usr,href_list)
-			inprefs = FALSE
-			return
 
 	switch(href_list["action"])
 		if("openLink")
@@ -1202,12 +1188,12 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
  *
  * background_loc is the area the control shows. view_locs holds where the north, south, east and west views go.
  */
-/client/proc/show_character_previews(mutable_appearance/MA, map_id = "character_preview_map", background_loc = "0,0 to 3,3", list/view_locs = list("2,2", "1,2", "1,1", "2,1"))
+/client/proc/show_character_previews(mutable_appearance/MA, map_id, background_loc, list/view_locs, background_icon, background_state)
 	clear_character_previews(map_id)
 	var/list/views = list()
 	var/atom/movable/screen/char_preview/background = new
-	background.icon = 'icons/mob/screen_gen.dmi'
-	background.icon_state = "black"
+	background.icon = background_icon
+	background.icon_state = background_state
 	background.plane = PLANE_SPACE
 	background.screen_loc = "[map_id]:[background_loc]"
 	views += background
@@ -1222,7 +1208,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	screen += views
 
 /// Removes the character views from a map control
-/client/proc/clear_character_previews(map_id = "character_preview_map")
+/client/proc/clear_character_previews(map_id)
 	var/list/views = LAZYACCESS(char_render_holders, map_id)
 	if(!views)
 		return

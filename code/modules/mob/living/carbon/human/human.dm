@@ -1327,8 +1327,8 @@
 
 /// The name this character's player has saved for them: their gnoll name as a gnoll, otherwise their slot's name.
 /mob/living/carbon/human/proc/get_saved_name()
-	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
-		return client.prefs.gnoll_prefs.ensure_gnoll_name()
+	if(dna?.species?.id == "gnoll")
+		return client.prefs.read_preference(/datum/preference/text/name/gnoll)
 	return client.prefs.read_preference(/datum/preference/text/name/character)
 
 /// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,

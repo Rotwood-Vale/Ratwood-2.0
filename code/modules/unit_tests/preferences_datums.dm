@@ -704,6 +704,9 @@
 	TEST_ASSERT(prefs.change_feature(hair_type, "details", list("[SOUTH]" = drawn)), "The window must be able to paint on the hair.")
 	TEST_ASSERT(prefs.change_feature(hair_type, "details", list("[NORTH]" = drawn, "[EAST]" = "bad", "3" = drawn)), "The window must be able to paint another side.")
 	TEST_ASSERT_EQUAL(json_encode(entry.details), json_encode(list("[NORTH]" = drawn, "[SOUTH]" = drawn)), "Sides must be kept, and invalid ones dropped.")
+	prefs.change_feature(hair_type, "details", list("[NORTH]" = empty))
+	TEST_ASSERT_EQUAL(json_encode(entry.details), json_encode(list("[SOUTH]" = drawn)), "Clearing one side must leave the others.")
+	prefs.change_feature(hair_type, "details", list("[NORTH]" = drawn))
 
 	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human/dummy)
 	prefs.copy_to(human, FALSE, TRUE, TRUE)
@@ -999,3 +1002,340 @@
 	data = tab.tab_data(prefs)
 	TEST_ASSERT("flavortext" in data["values"], "The texts must be sent while their category is shown.")
 	fdel(json_path)
+
+/// Combat music and Unrevivable load from old saves, count as unsaved changes and reach the character
+/datum/unit_test/preference_other
+
+/datum/unit_test/preference_other/Run()
+	var/music = /datum/preference/combat_music
+	var/unrevivable = /datum/preference/toggle/unrevivable
+	var/json_path = "data/preference_other_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	prefs.load_preference_entries(list("combat_music" = /datum/combat_music/acolyte, "dnr" = 1), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(music), /datum/combat_music/acolyte, "A stored track must load.")
+	TEST_ASSERT(prefs.read_preference(unrevivable), "A stored Unrevivable must load.")
+	prefs.load_preference_entries(list("combat_music" = /datum/combat_music), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(music), /datum/combat_music/default, "An unknown track must fall back to the default.")
+	TEST_ASSERT(!prefs.read_preference(unrevivable), "A save without Unrevivable must load as revivable.")
+
+	TEST_ASSERT(!prefs.write_preference(music, "/datum/combat_music"), "A track that is not on the list must be refused.")
+	TEST_ASSERT(prefs.write_preference(music, "/datum/combat_music/acolyte"), "A picked track must be accepted.")
+	TEST_ASSERT(prefs.set_preference_from_ui("dnr", 1), "Unrevivable must be changeable from the window.")
+	prefs.save_character()
+	prefs.write_preference(music, /datum/combat_music/default)
+	prefs.load_character()
+	TEST_ASSERT_EQUAL(prefs.read_preference(music), /datum/combat_music/acolyte, "A saved track must survive a reload.")
+	TEST_ASSERT(prefs.read_preference(unrevivable), "A saved Unrevivable must survive a reload.")
+
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	prefs.copy_to(human, FALSE, TRUE, TRUE)
+	var/datum/combat_music/track = GLOB.cmode_tracks_by_type[/datum/combat_music/acolyte]
+	TEST_ASSERT_EQUAL(human.cmode_music_override_name, track.name, "The character must spawn with the picked track.")
+
+	var/datum/asset/json/combat_music_options/asset = new
+	TEST_ASSERT_EQUAL(length(asset.generate()), length(GLOB.cmode_tracks_by_type), "Every track must be offered.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+/// Class levels, the choice for taken classes and special roles change through the window's procs and survive a reload
+/datum/unit_test/preference_classes
+
+/datum/unit_test/preference_classes/Run()
+	var/json_path = "data/preference_classes_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	prefs.ResetJobs()
+	prefs.be_special = list()
+	var/list/titles = assoc_to_keys(prefs.compile_class_page()["classes"])
+	var/first = "Knight"
+	var/second = "Squire"
+	var/villain = GLOB.villain_positions[1]
+	TEST_ASSERT(!length(list(first, second, villain) - titles), "Classes of this map and villain classes must be offered.")
+	for(var/unused_type in SSmapping.map_adjustment?.blacklist)
+		var/datum/job/unused = SSjob.GetJobType(unused_type)
+		TEST_ASSERT(!(unused.title in titles), "[unused.title] is not on this map, so it must not be offered.")
+		TEST_ASSERT(!prefs.choose_class_level(unused.title, JP_LOW), "[unused.title] is not on this map, so it must be refused.")
+
+	TEST_ASSERT(prefs.choose_class_level(first, JP_HIGH), "A class must be settable to high.")
+	TEST_ASSERT(prefs.choose_class_level(second, JP_HIGH), "Another class must be settable to high.")
+	TEST_ASSERT_EQUAL(prefs.job_preferences[first], JP_MEDIUM, "A new high class must move the old one to medium.")
+	TEST_ASSERT_EQUAL(prefs.get_top_class(), SSjob.GetJob(second), "The high class must be the top class.")
+	TEST_ASSERT(prefs.choose_class_level(first, 0), "A class must be removable.")
+	TEST_ASSERT(!(first in prefs.job_preferences), "A class set to never must not stay on the list.")
+	TEST_ASSERT(!prefs.choose_class_level(first, 7), "An unknown level must be refused.")
+	TEST_ASSERT(!prefs.choose_class_level("No Such Class", JP_LOW), "An unknown class must be refused.")
+	TEST_ASSERT(prefs.choose_class_level(villain, JP_LOW), "A villain class must be settable.")
+
+	TEST_ASSERT(prefs.toggle_villain_role(ROLE_MANIAC), "A special role must be settable.")
+	TEST_ASSERT(!prefs.toggle_villain_role("no such role"), "An unknown role must be refused.")
+	prefs.joblessrole = BERANDOMJOB
+	prefs.save_character()
+	prefs.ResetJobs()
+	prefs.toggle_villain_role(ROLE_MANIAC)
+	prefs.joblessrole = RETURNTOLOBBY
+	prefs.load_character()
+	TEST_ASSERT_EQUAL(prefs.job_preferences[second], JP_HIGH, "A saved class must survive a reload.")
+	TEST_ASSERT(ROLE_MANIAC in prefs.be_special, "A saved special role must survive a reload.")
+	TEST_ASSERT_EQUAL(prefs.joblessrole, BERANDOMJOB, "The choice for taken classes must survive a reload.")
+
+	TEST_ASSERT_EQUAL(length(prefs.compile_class_page()["roles"]), length(GLOB.special_roles_rogue), "Every special role must be sent.")
+	prefs.choose_class_level("Knight", JP_HIGH)
+	var/outfit = "[/datum/job/roguetown/knight]"
+	TEST_ASSERT(prefs.choose_preview_outfit(outfit), "The top class must be wearable by the character view.")
+	TEST_ASSERT(!prefs.choose_preview_outfit("no such outfit"), "An unknown outfit must be refused.")
+	prefs.choose_class_level("Knight", 0)
+	TEST_ASSERT_NULL(prefs.preview_outfit, "Removing the class must take its outfit off.")
+
+	var/datum/asset/json/class_options/asset = new
+	var/list/described = list()
+	for(var/list/option as anything in asset.generate())
+		described += option["title"]
+	TEST_ASSERT(!length(titles - described), "Every class must have a description entry.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+/// Every look of every lobby button has an icon state, before and during the round
+/datum/unit_test/lobby_buttons
+
+/datum/unit_test/lobby_buttons/Run()
+	var/old_state = SSticker.current_state
+	for(var/button_type in subtypesof(/atom/movable/screen/lobby/button))
+		var/atom/movable/screen/lobby/button/button = allocate(button_type)
+		for(var/state in list(GAME_STATE_PREGAME, GAME_STATE_PLAYING))
+			SSticker.current_state = state
+			button.update_button()
+			for(var/look in list("", "_highlighted", "_pressed"))
+				if(!icon_exists(button.icon, "[button.button_state][look]"))
+					TEST_FAIL("[button_type] has no icon state [button.button_state][look].")
+	SSticker.current_state = old_state
+
+/// A class says everything about a character that rules it out, with what it allows instead
+/datum/unit_test/preference_class_requirements
+
+/datum/unit_test/preference_class_requirements/Run()
+	var/datum/preferences/prefs = new
+	var/datum/job/roguetown/job = new
+	job.allowed_races = list(prefs.pref_species.type)
+	job.allowed_sexes = list(MALE, FEMALE)
+	job.allowed_ages = list(AGE_ADULT)
+	job.allowed_patrons = null
+	prefs.write_preference(/datum/preference/choiced/by_species/age, AGE_ADULT)
+	TEST_ASSERT_EQUAL(length(prefs.get_character_mismatches(job)), 0, "A fitting character must have nothing to fix.")
+	job.allowed_races = null
+	job.disallowed_races = list(prefs.pref_species.type)
+	job.allowed_ages = list(AGE_OLD)
+	job.allowed_patrons = list(/datum/patron/divine/noc)
+	prefs.write_preference(/datum/preference/patron, /datum/patron/divine/astrata)
+	var/list/lines = prefs.get_character_mismatches(job)
+	TEST_ASSERT_EQUAL(length(lines), 3, "The species, age and patron must all be listed: [lines.Join(" ")]")
+	TEST_ASSERT(findtext(lines[1], "any but [prefs.pref_species.name]"), "A class that refuses one species must name it: [lines[1]]")
+	TEST_ASSERT(findtext(lines[2], AGE_OLD), "The allowed age must be named: [lines[2]]")
+	TEST_ASSERT(findtext(lines[3], "Noc"), "The allowed patron must be named: [lines[3]]")
+	job.allowed_patrons = GLOB.patrons_by_faith[/datum/faith/divine]
+	TEST_ASSERT(findtext(describe_allowed_patrons(job), "any of the"), "A whole faith must be named as one: [describe_allowed_patrons(job)]")
+	for(var/datum/job/real_job as anything in SSjob.occupations)
+		describe_allowed_species(real_job)
+		describe_allowed_patrons(real_job)
+		real_job.get_limited_subclasses()
+
+/// The late join and lobby windows list what they should
+/datum/unit_test/lobby_windows
+
+/datum/unit_test/lobby_windows/Run()
+	var/mob/dead/new_player/player = allocate(/mob/dead/new_player)
+	player.LateChoices()
+	TEST_ASSERT_NULL(player.late_join, "Nobody can pick a class without a client.")
+	var/datum/late_join/window = new(player)
+	window.groups = list(window.compile_siege_group("Goblin", "BECOME A GOBLIN"))
+	TEST_ASSERT(window.is_offered("Goblin"), "A listed class must be joinable.")
+	TEST_ASSERT(!window.is_offered("Grand Duke"), "A class that is not listed must be refused.")
+	qdel(window)
+	TEST_ASSERT(islist(SSlobbymenu.compile_ready_departments()), "The lobby window must work with nobody ready.")
+	for(var/datum/job/job as anything in SSjob.occupations)
+		TEST_ASSERT(istext(get_department_color(SSjob.bitflag_to_department(job.department_flag))), "[job.title] must have a department color.")
+
+/// The gnoll and familiar settings load from old saves, refuse what is not on offer, survive a reload and reach the gnoll
+/datum/unit_test/preference_forms
+
+/datum/unit_test/preference_forms/Run()
+	var/json_path = "data/preference_forms_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	TEST_ASSERT(prefs.save_preferences_now(), "The test savefile must be written.")
+	TEST_ASSERT(prefs.set_preference_from_ui("gnoll_name", random_gnoll_name()), "A random gnoll name must be valid.")
+	for(var/prefix in GLOB.wolf_prefixes)
+		for(var/suffix in GLOB.wolf_suffixes)
+			if(!reject_bad_name("[prefix] [suffix]"))
+				TEST_FAIL("[prefix] [suffix] must be a valid name.")
+
+	prefs.load_preference_entries(list(
+		"gnoll_name" = "Bloody Maw",
+		"gnoll_pelt_type" = "nightpelt",
+		"gnoll_genitals_breasts" = 1,
+		"gnoll_descriptor_fur" = /datum/mob_descriptor/fur/mangy,
+		"gnoll_statpack" = /datum/statpack/wildcard/virtuous,
+		"gnoll_flavortext" = "Smells of blood.",
+		"familiar_name" = null,
+		"familiar_specie" = /mob/living/simple_animal/pet/familiar/rune_rat,
+		"familiar_flavortext" = "Glows.",
+	), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/gnoll_statpack), /datum/statpack/wildcard/fated, "Gnolls must not get the statpack for a second virtue.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/familiar_type), /mob/living/simple_animal/pet/familiar/rune_rat, "A stored familiar must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/profile/long/flavor_text/familiar), "Glows.", "A stored familiar text must load.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/profile/long/flavor_text), "", "The texts of the forms must not reach the character.")
+
+	TEST_ASSERT(prefs.set_preference_from_ui("gnoll_descriptor_height", "/datum/mob_descriptor/height/giant"), "A listed height must be accepted.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("gnoll_descriptor_height", "/datum/mob_descriptor/body/lean"), "A build must be refused as a height.")
+	TEST_ASSERT(!prefs.write_preference(/datum/preference/familiar_type, "/mob/living/carbon/human"), "Only familiars must be accepted.")
+	TEST_ASSERT(!prefs.set_preference_from_ui("familiar_headshot_link", "https://files.catbox.moe/song.mp3"), "A song must be refused as a headshot.")
+	TEST_ASSERT(prefs.set_preference_from_ui("familiar_ooc_extra_link", "https://files.catbox.moe/song.mp3"), "A song must be accepted as the extra.")
+	TEST_ASSERT(prefs.write_preference(/datum/preference/gnoll_statpack, /datum/statpack/wildcard/fated), "A statpack must be accepted.")
+	prefs.clear_profile_texts()
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/profile/long/flavor_text/gnoll), "Smells of blood.", "Clearing the character's texts must leave the gnoll's.")
+
+	prefs.save_character()
+	prefs.write_preference(/datum/preference/text/name/gnoll, "Other Name")
+	prefs.write_preference(/datum/preference/choiced/gnoll_descriptor/height, /datum/mob_descriptor/height/tiny)
+	prefs.load_character()
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/name/gnoll), "Bloody Maw", "The gnoll's name must survive a reload.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/height), /datum/mob_descriptor/height/giant, "The gnoll's height must survive a reload.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/name/familiar), "", "A familiar without a name must stay without one.")
+
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	prefs.copy_to(human, FALSE, TRUE, skip_normal_prefs = TRUE)
+	TEST_ASSERT_EQUAL(human.real_name, "Bloody Maw", "A gnoll must spawn with its own name.")
+
+	var/datum/preferences_tab/settings/character/tab = new
+	TEST_ASSERT(!("gnoll_flavortext" in tab.tab_data(prefs)["values"]), "The gnoll's texts must not be sent while another category is shown.")
+	tab.select_section("Gnoll")
+	TEST_ASSERT("gnoll_flavortext" in tab.tab_data(prefs)["values"], "The gnoll's texts must be sent while it is shown.")
+	var/datum/asset/json/familiar_options/asset = new
+	TEST_ASSERT_EQUAL(length(asset.generate()), length(GLOB.familiar_display_names), "Every familiar must be offered.")
+	prefs.path = null
+	fdel(json_path)
+	fdel("[json_path].bak")
+
+/// Every background of the character view exists, and the button goes through them both ways
+/datum/unit_test/preference_preview_background
+
+/datum/unit_test/preference_preview_background/Run()
+	var/background = /datum/preference/choiced/preview_background
+	var/datum/preference/choiced/entry = GLOB.preference_entries[background]
+	var/list/states = icon_states('icons/turf/roguefloor.dmi') + icon_states('icons/turf/floors.dmi')
+	for(var/state in entry.get_choices())
+		TEST_ASSERT(state in states, "[state] must be a floor.")
+	var/datum/preferences/prefs = new
+	prefs.write_preference(background, "black")
+	prefs.cycle_preference(background, -1)
+	TEST_ASSERT_EQUAL(prefs.read_preference(background), "snow", "Going back from the first must give the last.")
+	prefs.cycle_preference(background)
+	TEST_ASSERT_EQUAL(prefs.read_preference(background), "black", "Going on from the last must give the first.")
+
+/// The Actors window lists people under their department
+/datum/unit_test/actors_window
+
+/datum/unit_test/actors_window/Run()
+	var/list/old_actors = GLOB.actors_list
+	GLOB.actors_list = list("Church" = list("mob1" = "Aldric as the Humen Bishop"), "Noblemen" = list())
+	var/list/departments = GLOB.actors_window.ui_data()["departments"]
+	GLOB.actors_list = old_actors
+	TEST_ASSERT_EQUAL(length(departments), 1, "Empty departments must be left out.")
+	TEST_ASSERT_EQUAL(departments[1]["actors"][1], "Aldric as the Humen Bishop", "The actor must be listed.")
+
+/// The class details window can show every class, and none has stats that would add up with those of its subclasses
+/datum/unit_test/class_details
+
+/datum/unit_test/class_details/Run()
+	for(var/datum/job/job as anything in SSjob.occupations)
+		if(length(job.job_subclasses) && length(job.job_stats))
+			TEST_FAIL("[job.type] has both class and subclass stats, which add up.")
+		var/list/details = job.ui_static_data()
+		if(length(details["subclasses"]) != length(job.get_all_subclass_types()))
+			TEST_FAIL("[job.type] must show every subclass.")
+		var/list/all_perks = list(details["shared"])
+		for(var/list/subclass as anything in details["subclasses"])
+			all_perks += list(subclass["perks"])
+			for(var/list/skill as anything in subclass["skills"])
+				if(!skill["name"] || !skill["level"])
+					TEST_FAIL("[job.type], [subclass["name"]]: a skill has no name or level.")
+		for(var/list/perks as anything in all_perks)
+			for(var/list/stat as anything in perks["stats"] + perks["stat_limits"])
+				if(!isnum(stat["value"]))
+					TEST_FAIL("[job.type]: [stat["name"]] has no number.")
+
+/// Loadout items offer a color for each detail that shows, and spawn with the chosen ones instead of those of the realm
+/datum/unit_test/loadout_detail_colors
+
+/datum/unit_test/loadout_detail_colors/Run()
+	var/datum/preferences/prefs = new
+	var/dye = GLOB.colorlist[GLOB.colorlist[length(GLOB.colorlist)]]
+	var/detailed_items = 0
+	for(var/item_type in GLOB.loadout_items)
+		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
+		if(!item.path)
+			continue
+		var/list/entry = list("item" = item_type)
+		prefs.loadout = list(entry)
+		var/list/dye_keys = list()
+		for(var/list/layer as anything in get_item_layers(item.path))
+			dye_keys += layer["dye_key"]
+		for(var/key in list("detail_color", "altdetail_color"))
+			if(prefs.change_loadout_item("[item_type]", key, dye) != (key in dye_keys))
+				TEST_FAIL("[item_type] must take [key] only if it has that detail.")
+		if(length(dye_keys) == 1)
+			continue
+		detailed_items++
+		var/obj/item/spawned = allocate(item.path)
+		customize_loadout_item(spawned, entry)
+		for(var/key in dye_keys - "color")
+			if(spawned.vars[key] != dye)
+				TEST_FAIL("[item_type] must spawn with its [key].")
+	TEST_ASSERT(detailed_items, "Some items must have details.")
+
+	prefs.loadout = list(list("item" = GLOB.loadout_items[1], "color" = dye, "detail_color" = dye, "altdetail_color" = dye))
+	var/list/save_data = list()
+	prefs.save_traits(save_data)
+	prefs.load_traits(save_data)
+	TEST_ASSERT_EQUAL(prefs.loadout[1]["detail_color"], dye, "The detail color must survive a save.")
+	TEST_ASSERT_EQUAL(prefs.loadout[1]["altdetail_color"], dye, "The second detail color must survive a save.")
+	TEST_ASSERT(!prefs.change_loadout_item("[GLOB.loadout_items[1]]", "detail_color", "purple"), "An unknown color must be refused.")
+
+/// Every style of a feature with a tile area, and every marking, must have a picture that exists, and the character must be drawn for them.
+/datum/unit_test/feature_pictures
+
+/datum/unit_test/feature_pictures/Run()
+	var/datum/asset/json/feature_options/asset = get_asset_datum(/datum/asset/json/feature_options)
+	var/list/options = asset.generate()
+	for(var/choice_type in options["styles"])
+		var/datum/customizer_choice/organ/choice = CUSTOMIZER_CHOICE(text2path(choice_type))
+		var/expects_picture = istype(choice) && choice.tile_area
+		for(var/list/option as anything in options["styles"][choice_type])
+			var/list/picture = option["picture"]
+			if(!expects_picture)
+				TEST_ASSERT_NULL(picture, "[choice_type] must have no pictures without a tile area.")
+				continue
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(option["value"])
+			if(accessory.icon_state && !length(picture["layers"]))
+				TEST_FAIL("[accessory.type] has no icon state to show.")
+	for(var/name in options["markings"])
+		var/list/picture = options["markings"][name]
+		var/datum/body_marking/marking = GLOB.body_markings[name]
+		for(var/zone in picture["zones"])
+			for(var/gender in list("m", "f"))
+				if(!icon_exists(marking.icon, picture["zones"][zone][gender]))
+					TEST_FAIL("[name] has no icon state [picture["zones"][zone][gender]].")
+	for(var/set_name in options["marking_sets"])
+		for(var/name in options["marking_sets"][set_name])
+			TEST_ASSERT(name in options["markings"], "[set_name] has the unknown marking [name].")
+
+	var/datum/preferences/prefs = new
+	prefs.draw_feature_guide("markings", SOUTH)
+	TEST_ASSERT(length(prefs.feature_guide?["bare"]), "The character must be drawn for markings.")

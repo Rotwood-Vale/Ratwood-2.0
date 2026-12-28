@@ -9,10 +9,10 @@
 
 /datum/preferences_tab/settings/character/get_sent_categories()
 	. = ..()
-	if(current_category != "Flavor Text")
-		. -= "Flavor Text"
+	. -= list("Flavor Text", "Gnoll", "Familiar") - current_category
 
 /datum/preferences_tab/settings/character/before_shown(datum/preferences/prefs)
+	prefs.class_page = null
 	prefs.restore_randomized_slot()
 
 /datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
@@ -25,6 +25,7 @@
 		categories += list(compiled_category)
 	.["categories"] = categories
 	.["marking_zones"] = prefs.compile_marking_zones()
+	.["feature_names"] = prefs.compile_feature_names()
 	.["marking_sets"] = assoc_to_keys(marking_sets_for_species(prefs.pref_species))
 	.["max_markings"] = MAXIMUM_MARKINGS_PER_LIMB
 	.["species"] = prefs.compile_species_options()
@@ -52,14 +53,26 @@
 	.["loadout"] = current_category == "Loadout" ? prefs.compile_loadout() : null
 	.["trait_presets"] = (current_category in list("Loadout", "Identity")) ? prefs.compile_trait_presets() : null
 	.["loadout_summary"] = current_category == "Identity" ? prefs.compile_loadout_summary() : null
+	.["classes"] = current_category == "Classes" ? prefs.compile_class_page() : null
+	.["outfits"] = prefs.compile_preview_outfits()
+	.["background"] = prefs.get_preference_choice_name(/datum/preference/choiced/preview_background)
+	.["outfit"] = prefs.preview_outfit
 	.["headshot"] = prefs.compile_headshot()
-	.["hair_guide"] = prefs.hair_guide
+	.["feature_guide"] = prefs.feature_guide
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
+	.["combat_music"] = prefs.read_preference(/datum/preference/combat_music)
+	.["gnoll_statpack"] = prefs.read_preference(/datum/preference/gnoll_statpack)
+	.["familiar_type"] = prefs.read_preference(/datum/preference/familiar_type)
+	.["playing_music"] = prefs.parent?.combat_music_preview_track_key
 	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
 
 /datum/preferences_tab/settings/character/tab_act(action, list/params, datum/preferences/prefs)
 	prefs.restore_randomized_slot()
+	prefs.class_page = null
+	var/form = params["form"] == GALLERY_FORM_GNOLL ? GALLERY_FORM_GNOLL : GALLERY_FORM_CHARACTER
 	switch(action)
+		if("select_category")
+			prefs.parent?.stop_combat_music_preview()
 		if("save")
 			prefs.save_character_changes(prefs.parent?.mob)
 			return TRUE
@@ -73,14 +86,20 @@
 			prefs.start_window_preview()
 			return FALSE
 		if("open_gallery")
-			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_character_gallery), prefs.parent?.mob, GALLERY_FORM_CHARACTER)
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_character_gallery), prefs.parent?.mob, form)
 			return FALSE
 		if("preview_examine")
-			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_examine_preview), prefs.parent?.mob, GALLERY_FORM_CHARACTER)
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_examine_preview), prefs.parent?.mob, form)
 			return FALSE
 		if("random_name")
 			var/body_type = prefs.read_preference(/datum/preference/choiced/body_type)
 			return prefs.set_preference_from_ui("real_name", prefs.pref_species.random_name(body_type, 1))
+		if("random_gnoll_name")
+			return prefs.set_preference_from_ui("gnoll_name", random_gnoll_name())
+		if("choose_gnoll_statpack")
+			return prefs.write_preference(/datum/preference/gnoll_statpack, params["statpack"])
+		if("choose_familiar_type")
+			return prefs.write_preference(/datum/preference/familiar_type, params["type"])
 		if("choose_species")
 			return prefs.choose_species(params["species"])
 		if("choose_origin")
@@ -93,11 +112,11 @@
 			return prefs.choose_culinary(params["slot"], params["option"])
 		if("change_feature")
 			return prefs.change_feature(params["feature"], params["key"], params["value"])
-		if("show_hair_guide")
-			prefs.draw_hair_guide(params["feature"], params["dir"], params["with_hair"])
+		if("show_feature_guide")
+			prefs.draw_feature_guide(params["feature"], params["dir"], params["with_hair"])
 			return FALSE
-		if("hide_hair_guide")
-			prefs.hair_guide = null
+		if("hide_feature_guide")
+			prefs.feature_guide = null
 			return FALSE
 		if("change_marking")
 			return prefs.change_marking(params["zone"], params["task"], params["name"], params["value"])
@@ -124,15 +143,49 @@
 			return prefs.change_loadout_item(params["item"], params["key"], params["value"])
 		if("trait_preset")
 			return prefs.change_trait_preset(params["task"], params["slot"], params["name"])
+		if("choose_combat_music")
+			return prefs.write_preference(/datum/preference/combat_music, params["track"])
+		if("preview_combat_music")
+			prefs.preview_combat_music(params["track"])
+			return TRUE
+		if("choose_class_level")
+			return prefs.choose_class_level(params["title"], params["level"])
+		if("choose_jobless_role")
+			prefs.joblessrole = params["random"] ? BERANDOMJOB : RETURNTOLOBBY
+			prefs.on_character_changed(FALSE)
+			return TRUE
+		if("reset_classes")
+			if(SSticker.job_change_locked)
+				return FALSE
+			prefs.ResetJobs()
+			prefs.on_character_changed()
+			return TRUE
+		if("reset_last_class")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, ResetLastClass), prefs.parent?.mob)
+			return FALSE
+		if("show_class_details")
+			var/datum/job/job = SSjob.GetJob(params["title"])
+			if(job?.class_setup_examine)
+				job.ui_interact(prefs.parent?.mob)
+			return FALSE
+		if("show_ban")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, show_ban_details), prefs.parent?.mob, params["role"])
+			return FALSE
+		if("cycle_background")
+			return prefs.cycle_preference(/datum/preference/choiced/preview_background, params["back"] ? -1 : 1)
+		if("choose_preview_outfit")
+			return prefs.choose_preview_outfit(params["outfit"])
+		if("toggle_villain_role")
+			return prefs.toggle_villain_role(params["role"])
 		if("preview_rumours")
-			prefs.preview_rumours()
+			prefs.preview_rumours(form == GALLERY_FORM_GNOLL)
 			return FALSE
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE
 	return ..()
 
-/// Returns whether a character setting was changed through write_preference() since the slot was last loaded or saved. The old character page does not report its own changes here
+/// Returns whether a character setting was changed through write_preference() since the slot was last loaded or saved.
 /datum/preferences/proc/has_unsaved_character()
 	return path && character_unsaved && !slot_randomized
 
@@ -158,18 +211,17 @@
 	to_chat(user, span_notice("CHARACTER SAVED."))
 	return TRUE
 
-/// Reloads the character slot, dropping every unsaved change to it, and refreshes the old character page if it is open
+/// Reloads the character slot, dropping every unsaved change to it
 /datum/preferences/proc/undo_character_changes(mob/user)
 	if(!path || !savefile_ready(user, "undoing"))
 		return
 	COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
 	load_character()
-	INVOKE_ASYNC(src, PROC_REF(ShowChoices), user, TRUE)
 
 /// Tells the player in chat that character changes are not saved yet, with a link that saves them
 /datum/preferences/proc/remind_unsaved_character(mob/user)
 	if(has_unsaved_character())
-		to_chat(user, span_warning("Your character has unsaved changes. <a href='byond://?_src_=prefs;preference=save_changes'>Save</a>"))
+		to_chat(user, examine_block("[span_big(span_boldwarning("[html_encode(read_preference(/datum/preference/text/name/character))] has unsaved changes!"))]<br>They are lost when the server restarts. [span_big("<a href='byond://?_src_=prefs;preference=save_changes'>Save now</a>")]"))
 
 /// Asks what to do with unsaved character changes before the slot is switched. Returns FALSE if the switch should not go ahead
 /datum/preferences/proc/confirm_slot_switch(mob/user)
@@ -208,4 +260,4 @@
 		random_character(null, FALSE, FALSE)
 		save_character()
 	SSfamilytree.RestoreAd(src)
-	ShowChoices(user, TRUE)
+	update_preference_windows()

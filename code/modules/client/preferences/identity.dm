@@ -11,6 +11,7 @@
 		/datum/preference/choiced/by_species/age,
 		/datum/preference/choiced/body_type,
 		/datum/preference/choiced/listed/dominant_hand,
+		/datum/preference/toggle/unrevivable,
 	)
 
 /// What the chosen species lets you pick. The species itself is /datum/preferences/var/pref_species, changed through choose_species()
@@ -260,6 +261,13 @@
 		return FALSE
 	set_new_race(species)
 	to_chat(parent, span_warning("Classes reset."))
-	if(parent)
-		INVOKE_ASYNC(src, PROC_REF(ShowChoices), parent.mob, TRUE)
 	return TRUE
+
+/// Gives the character TRAIT_DNR at spawn
+/datum/preference/toggle/unrevivable
+	savefile_key = "dnr"
+	savefile_identifier = PREFERENCE_CHARACTER
+	default_value = FALSE
+	group = /datum/preference_group/identity
+	name = "Unrevivable"
+	desc = "Your character can't be brought back to life after dying."

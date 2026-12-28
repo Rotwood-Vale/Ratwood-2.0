@@ -492,7 +492,7 @@ SUBSYSTEM_DEF(ticker)
 			GLOB.joined_player_list += player.ckey
 			player.create_character(FALSE)
 		else
-			player.new_player_panel()
+			player.update_lobby_buttons()
 		CHECK_TICK
 
 /datum/controller/subsystem/ticker/proc/collect_minds()

@@ -41,7 +41,6 @@
 		options += list(list(
 			"value" = statpack_type,
 			"name" = statpack.name,
-			"group" = type_group_name(statpack_type, 4),
 			"desc" = "<b>[statpack.name]</b><br>[statpack.description_string()]",
 		))
 	return sortTim(options, GLOBAL_PROC_REF(cmp_picker_options))
@@ -154,6 +153,8 @@
 		save_data["loadout_[i]_name"] = entry["name"]
 		save_data["loadout_[i]_desc"] = entry["desc"]
 		save_data["loadout_[i]_hex"] = entry["color"]
+		save_data["loadout_[i]_detail_hex"] = entry["detail_color"]
+		save_data["loadout_[i]_altdetail_hex"] = entry["altdetail_color"]
 		save_data["loadout_[i]_wear"] = entry["wear"]
 
 /// Reads what save_traits() wrote. Anything that no longer exists is left out, so the vices may end up empty until validate_traits() runs
@@ -192,6 +193,8 @@
 			"name" = save_data["loadout_[i]_name"],
 			"desc" = save_data["loadout_[i]_desc"],
 			"color" = save_data["loadout_[i]_hex"],
+			"detail_color" = save_data["loadout_[i]_detail_hex"],
+			"altdetail_color" = save_data["loadout_[i]_altdetail_hex"],
 			"wear" = save_data["loadout_[i]_wear"],
 		))
 

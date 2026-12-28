@@ -135,18 +135,23 @@
 	name = "Artist"
 
 /// Empties the given texts, or every text of the Flavor Text category
-/datum/preferences/proc/clear_profile_texts(list/text_types = subtypesof(/datum/preference/text/profile) - /datum/preference/text/profile/long)
+/datum/preferences/proc/clear_profile_texts(list/text_types)
+	if(!text_types)
+		text_types = list()
+		for(var/datum/preference_group/group as anything in GLOB.preference_categories["Flavor Text"])
+			for(var/datum/preference/entry as anything in group.entries)
+				text_types += entry.type
 	for(var/text_type in text_types)
 		write_preference(text_type, "")
 
-/// Shows the player their rumours and gossip in chat, as others recall them
-/datum/preferences/proc/preview_rumours()
-	var/character_name = read_preference(/datum/preference/text/name/character)
+/// Shows the player the rumours and gossip about their character or gnoll in chat, as others recall them
+/datum/preferences/proc/preview_rumours(gnoll = FALSE)
+	var/character_name = read_preference(gnoll ? /datum/preference/text/name/gnoll : /datum/preference/text/name/character)
 	var/list/sections = list()
-	var/rumours = read_preference(/datum/preference/text/profile/long/rumours)
+	var/rumours = read_preference(gnoll ? /datum/preference/text/profile/long/rumours/gnoll : /datum/preference/text/profile/long/rumours)
 	if(rumours)
 		sections += "<b>You recall what you heard around Town about [character_name]...</b><br>[parsemarkdown_basic(html_encode(rumours), hyperlink = TRUE)]"
-	var/gossip = read_preference(/datum/preference/text/profile/long/noble_gossip)
+	var/gossip = read_preference(gnoll ? /datum/preference/text/profile/long/noble_gossip/gnoll : /datum/preference/text/profile/long/noble_gossip)
 	if(gossip)
 		sections += "<b>You recall what the other Blue-bloods hushed about [character_name]...</b><br>[parsemarkdown_basic(html_encode(gossip), hyperlink = TRUE)]"
 	to_chat(parent, span_info(length(sections) ? sections.Join("<br><br>") : "There are no rumours or gossip about [character_name] yet."))

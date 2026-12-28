@@ -1,4 +1,4 @@
-/// Player settings kept on the Character tab, as they were on the old character page
+/// Player settings kept on the Character tab
 /datum/preference_group/misc
 	category = "Misc"
 	name = "Misc"
@@ -8,6 +8,7 @@
 		/datum/preference/toggle/be_voice,
 		/datum/preference/toggle/tgui_popups,
 		/datum/preference/toggle/tgui_speech,
+		/datum/preference/choiced/preview_background,
 	)
 
 /// The map a player who does not vote is counted for. Stored as its map_name
@@ -78,11 +79,11 @@
 		"leatherbound" = "Leatherbound",
 	)
 
-/// Moves a setting to its next choice, or back to the first
-/datum/preferences/proc/cycle_preference(preference_type)
+/// Moves a setting to its next choice, or to the previous one with a step of -1. Goes around at the ends
+/datum/preferences/proc/cycle_preference(preference_type, step = 1)
 	var/datum/preference/choiced/entry = GLOB.preference_entries[preference_type]
 	var/list/choices = entry.get_choices()
-	return write_preference(preference_type, choices[choices.Find(read_preference(preference_type)) % length(choices) + 1])
+	return write_preference(preference_type, choices[(choices.Find(read_preference(preference_type)) - 1 + step + length(choices)) % length(choices) + 1])
 
 /// Returns the label of a setting's current choice
 /datum/preferences/proc/get_preference_choice_name(preference_type)

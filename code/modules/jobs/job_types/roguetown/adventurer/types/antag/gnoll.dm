@@ -47,7 +47,7 @@
 
 
 /mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)
-	if(!client?.prefs?.gnoll_prefs)
+	if(!client?.prefs)
 		return FALSE
 
 	// Species swaps do not always clear extra body zones from prior forms.
@@ -101,30 +101,30 @@
 	REMOVE_TRAIT(src, TRAIT_LAMIAN_TAIL, TRAIT_VIRTUE)
 	REMOVE_TRAIT(src, TRAIT_LAMIAN_TAIL, TRAIT_GENERIC)
 
-	var/datum/gnoll_prefs/prefs = client.prefs.gnoll_prefs
+	var/datum/preferences/prefs = client.prefs
+	var/datum/gnoll_prefs/images = prefs.gnoll_prefs
 
 	// We will be ignoring the slot's statpack in favor of what's set in our Gnoll Preferences.
-	statpack = prefs.gnoll_statpack
+	statpack = GLOB.statpacks[prefs.read_preference(/datum/preference/gnoll_statpack)]
 
 	if(initial_setup)
 		roll_stats()
 	refresh_live_vocal_preferences()
 
 	if(!keep_name)
-		fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+		fully_replace_character_name(real_name, prefs.read_preference(/datum/preference/text/name/gnoll))
 		pref_base_name = real_name
 
-	if(prefs.gnoll_pronouns)
-		pronouns = prefs.gnoll_pronouns
+	pronouns = prefs.read_preference(/datum/preference/choiced/form_pronouns/gnoll)
 
-	voice_color = prefs.gnoll_voice_color
+	voice_color = prefs.read_preference(/datum/preference/color/bare/voice/gnoll)
 
-	icon_state = prefs.pelt_type || "firepelt"
-	dna?.species?.custom_base_icon = prefs.pelt_type || "firepelt"
+	icon_state = prefs.read_preference(/datum/preference/choiced/gnoll_pelt)
+	dna?.species?.custom_base_icon = icon_state
 
-	var/wants_penis = !!prefs.genitals["penis"]
-	var/wants_vagina = !!prefs.genitals["vagina"]
-	var/wants_breasts = !!prefs.genitals["breasts"]
+	var/wants_penis = prefs.read_preference(/datum/preference/toggle/gnoll_genitals/penis)
+	var/wants_vagina = prefs.read_preference(/datum/preference/toggle/gnoll_genitals/vagina)
+	var/wants_breasts = prefs.read_preference(/datum/preference/toggle/gnoll_genitals/breasts)
 
 	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
 	if(wants_penis)
@@ -174,31 +174,31 @@
 	ambushable = FALSE
 	clear_mob_descriptors()
 	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)
-	add_mob_descriptor(prefs.descriptor_height || /datum/mob_descriptor/height/moderate)
-	add_mob_descriptor(prefs.descriptor_body || /datum/mob_descriptor/body/muscular)
-	add_mob_descriptor(prefs.descriptor_fur || /datum/mob_descriptor/fur/coarse)
-	add_mob_descriptor(prefs.descriptor_voice || /datum/mob_descriptor/voice/growly)
-	add_mob_descriptor(prefs.descriptor_muzzle || /datum/mob_descriptor/face/gnoll/long_muzzle)
-	add_mob_descriptor(prefs.descriptor_expression || /datum/mob_descriptor/face_exp/gnoll/alert)
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/height))
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/body))
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/fur))
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/voice))
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/muzzle))
+	add_mob_descriptor(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/expression))
 
 	// Copy gnoll flavortext to gnoll mob
-	headshot_link = prefs.headshot_link
-	COPY_GALLERY_PRESENTATION(src, prefs)
-	flavortext = prefs.flavortext
-	ooc_notes = prefs.ooc_notes
-	rumour = prefs.rumour
-	noble_gossip = prefs.noble_gossip
-	nsfwflavortext = prefs.nsfwflavortext
-	nsfw_ooc_extra_img = prefs.nsfw_ooc_extra_img
-	nsfw_ooc_extra_img_link = prefs.nsfw_ooc_extra_img_link
-	song_artist = prefs.song_artist
-	song_title = prefs.song_title
-	erpprefs = prefs.erpprefs
-	img_gallery = prefs.img_gallery
-	nsfw_img_gallery = prefs.nsfw_img_gallery
-	ooc_extra = prefs.ooc_extra
-	ooc_extra_img = prefs.ooc_extra_img
-	ooc_extra_img_link = prefs.ooc_extra_img_link
+	headshot_link = images.headshot_link
+	COPY_GALLERY_PRESENTATION(src, images)
+	flavortext = prefs.read_preference(/datum/preference/text/profile/long/flavor_text/gnoll)
+	ooc_notes = prefs.read_preference(/datum/preference/text/profile/long/ooc_notes/gnoll)
+	rumour = prefs.read_preference(/datum/preference/text/profile/long/rumours/gnoll)
+	noble_gossip = prefs.read_preference(/datum/preference/text/profile/long/noble_gossip/gnoll)
+	nsfwflavortext = prefs.read_preference(/datum/preference/text/profile/long/nsfw_flavor_text/gnoll)
+	nsfw_ooc_extra_img = images.nsfw_ooc_extra_img
+	nsfw_ooc_extra_img_link = images.nsfw_ooc_extra_img_link
+	song_artist = prefs.read_preference(/datum/preference/text/profile/song_artist/gnoll)
+	song_title = prefs.read_preference(/datum/preference/text/profile/song_title/gnoll)
+	erpprefs = prefs.read_preference(/datum/preference/text/profile/long/erp_preferences/gnoll)
+	img_gallery = images.img_gallery
+	nsfw_img_gallery = images.nsfw_img_gallery
+	ooc_extra = prefs.read_preference(/datum/preference/text/profile/song_link/gnoll)
+	ooc_extra_img = images.ooc_extra_img
+	ooc_extra_img_link = images.ooc_extra_img_link
 
 	return TRUE
 

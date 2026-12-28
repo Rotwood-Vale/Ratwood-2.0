@@ -291,18 +291,11 @@
 			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
-	if (!hidden_job)
-		var/mob/living/carbon/human/Hu = H
-		if (istype(H, /mob/living/carbon/human))
-			if (obsfuscated_job) // WANDERER
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] Adventurer<BR>")
-			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] [H.mind.assigned_role]<BR>")
-		else
-			if (obsfuscated_job)
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as Adventurer<BR>")
-			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as [H.mind.assigned_role]<BR>")
+	if(!hidden_job)
+		var/mob/living/carbon/human/human = H
+		var/species = istype(human) ? "the [human.dna.species.name] " : ""
+		var/actor = "[H.real_name] as [species][obsfuscated_job ? "Adventurer" : H.mind.assigned_role]"
+		GLOB.actors_list[department] += list("[H.mobid]" = actor)
 
 	if(islist(advclass_cat_rolls))
 		hugboxify_for_class_selection(H)
@@ -472,164 +465,6 @@
 
 	return display_title || title
 
-/datum/job/Topic(href, list/href_list)
-	if(href_list["explainjob"])
-		var/list/dat = list()
-		var/show_job_traits = TRUE
-		var/sclass_count = 0
-		var/list/subclasses_to_show = job_subclasses
-		if(!length(subclasses_to_show) && length(advclass_cat_rolls))
-			subclasses_to_show = list()
-			for(var/ctag in advclass_cat_rolls)
-				for(var/datum/advclass/ctag_class as anything in SSrole_class_handler.sorted_class_categories[ctag])
-					subclasses_to_show += ctag_class.type
-		if(length(job_subclasses) && length(job_stats))
-			CRASH("[REF(src)] has definitions for both class and subclass stats. Likely not intended, and they will stack!")
-		if(length(subclasses_to_show))
-			dat += "This class has the following subclasses: "
-			for(var/sclass in subclasses_to_show)
-				sclass_count++
-				var/datum/advclass/adv_ref = SSrole_class_handler.classes_by_type[sclass] // By type, as some subclasses share a name
-				dat += "<details><summary><b><font color ='#ece9e9'>[adv_ref.name]</font></b></summary>"
-				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
-				dat += "<tr style='vertical-align:top'>"
-				dat += "<td width = 70%><i><font color ='#ece9e9'>[adv_ref.tutorial]</font></i></td>"
-				dat += "<td width = 30%; style='text-align:right'>"
-				if(length(adv_ref.subclass_stats))
-					dat += "<font color ='#7a4d0a'>Stat Bonuses:</font><font color ='#d4b164'>"
-					for(var/stat in adv_ref.subclass_stats)
-						dat += "<br>[capitalize(stat)]: <b>[adv_ref.subclass_stats[stat] < 0 ? "<font color = '#cf2a2a'>" : "<font color = '#91cf68'>"]\Roman[adv_ref.subclass_stats[stat]]</font></b>"
-				dat += "<br></td></tr></table></font>"
-				if(length(adv_ref.adv_stat_ceiling))
-					dat += "["<font color = '#cf2a2a'><b>This subclass has the following stat limits: "]</b></font><br>"
-					dat += " | "
-					for(var/stat in adv_ref.adv_stat_ceiling)
-						dat += "["[capitalize(stat)]: <b>\Roman[adv_ref.adv_stat_ceiling[stat]]</b>"] | "
-					dat += "<i><br>Regardless of your statpacks or race choice, you will not be able to exceed these stats on spawn.</i></font>"
-				if(length(adv_ref.subclass_languages))
-					dat += "<details><summary><i>Known Languages</i></summary>"
-					for(var/i in 1 to length(adv_ref.subclass_languages))
-						var/datum/language/lang = adv_ref.subclass_languages[i]
-						dat += "<i>[initial(lang.name)][i == length(adv_ref.subclass_languages) ? "" : ", "]</i>"
-					dat += "</details>"
-				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
-				dat += "<tr style='vertical-align:top'>"
-				dat += "<td width = 50%>"	//Table for SubClass Traits | Class Skills
-				if(length(adv_ref.traits_applied) || (!length(adv_ref.traits_applied) && length(job_traits)))
-					var/list/traitlist
-					if(length(adv_ref.traits_applied))
-						traitlist = adv_ref.traits_applied
-						dat += "<font color ='#7a4d0a'><b>Sub</b>class Traits:</font> "
-					else if(!length(adv_ref.traits_applied) && length(job_traits))
-						traitlist = job_traits
-						show_job_traits = FALSE
-						dat += "<font color ='#7a4d0a'><b>Class</b> Traits:</font> "
-					for(var/trait in traitlist)
-						dat += "<details><summary><i><font color ='#ccbb82'>[trait]</font></i></summary>"
-						dat += "<i><font color = '#a3ffe0'>[GLOB.roguetraits[trait]]</font></i></details>"
-					dat += "</font>"
-					dat += "<br>"
-				if(length(adv_ref.subclass_stashed_items))
-					dat += "<br><font color ='#7a4d0a'>Stashed Items:</font><font color ='#d4b164'>"
-					for(var/stashed_item in adv_ref.subclass_stashed_items)
-						dat += "<br> - <i>[stashed_item]</i>"
-					dat += "</font>"
-				dat += "</td>"	//Trait Table end
-				if(length(adv_ref.subclass_skills))
-					dat += "<td width = 50%; style='text-align:right'>"
-					var/list/notable_skills = list()
-					for(var/sk in adv_ref.subclass_skills)
-						if(adv_ref.subclass_skills[sk] >= SKILL_LEVEL_JOURNEYMAN)
-							notable_skills[sk] = adv_ref.subclass_skills[sk]
-						else if(ispath(sk, /datum/skill/combat))
-							notable_skills[sk] = adv_ref.subclass_skills[sk]
-					if(!length(notable_skills))	//Nothing above Jman AND no Combat skills.
-						dat += "<i>This subclass has no notable skills.</i>"
-					else
-						notable_skills = sortTim(notable_skills,/proc/cmp_numeric_dsc, TRUE)
-						var/max_skills = 5	//We don't want to print out /all/ of them, as it messes up the formatting.
-						dat += "<font color ='#7a4d0a'>Notable Skills: </font>"
-						for(var/sk in notable_skills)
-							if(max_skills > 0)
-								var/datum/skill/skill = sk
-								dat += "<font color ='#d4b164'><br>[initial(skill.name)] — [SSskills.level_names[notable_skills[sk]]]</font>"
-								max_skills--
-						LAZYCLEARLIST(notable_skills)
-				dat += "</td></tr></table>"//Skill table end
-				if(adv_ref.extra_context)
-					dat += "<font color ='#a06c1e'>[adv_ref.extra_context]"
-					dat += "</font>"
-				dat += "</details>"
-		dat += "<hr>"
-		if(length(job_stats))
-			dat += "Starting Stats:<font color ='#d4b164'>"
-			for(var/stat in job_stats)
-				dat += "<br>[capitalize(stat)]: <b>[job_stats[stat] < 0 ? "<font color = '#cf2a2a'>" : "<font color = '#91cf68'>"]\Roman[job_stats[stat]]</font></b>"
-			dat += "</font>"	//Ends the stats colors
-			if(length(stat_ceilings))
-				dat += "["<br><font color = '#cf2a2a'><b>This class has the following stat limits:</b> "]<br>"
-				dat += " | "
-				for(var/stat in stat_ceilings)
-					dat += "["[capitalize(stat)]: <b>\Roman[stat_ceilings[stat]]</b>"] | "
-				dat += "<br><i>Regardless of your statpacks or race choice, you will not be able to exceed these stats on spawn.</i></font>"
-				dat += "</font>"	//Ends the stat limit colors
-		if(length(job_traits) && (show_job_traits || sclass_count > 1))
-			dat += "<b>Class</b></font> Traits: "
-			for(var/trait in job_traits)
-				dat += "<details><summary><i><font color ='#ccbb82'>[trait]</font></i></summary>"
-				dat += "<i><font color = '#a3ffe0'>[GLOB.roguetraits[trait]]</font></i></details>"
-			dat += "</font>"
-		dat += "<br><i>This information is not all-encompassing. Many classes have other quirks and skills that define them.</i>"
-		if(istype(src,/datum/job/roguetown/jester))
-			LAZYCLEARLIST(dat)
-			dat = list("<font color = '#d151ab'><center>Come one, come all, where Psydon Lies! <br>Let Xylix roll the dice, <br>unto our untimely demise! <br>Ahahaha!</center>")
-			dat += "<center><b><font size = 4>STR: ???</b><br>"
-			dat += "<b>WIL: ???</b><br>"
-			dat += "<b>CON: ???</b><br>"
-			dat += "<b>PER: ???</b><br>"
-			dat += "<b>INT: ???</b><br>"
-			dat += "<b>FOR: ???</b><br></center></font>"
-		var/height = 550
-		if(sclass_count >= 10)
-			height = 925
-		var/datum/browser/popup = new(usr, "classhelp", "<div style='text-align: center'>[title]</div>", nwidth = 475, nheight = height)
-		popup.set_content(dat.Join())
-		popup.open(FALSE)
-		if(winexists(usr, "classhelp"))
-			winset(usr, "classhelp", "focus=true")
-	if(href_list["jobsubclassinfo"])
-		var/list/dat = list()
-		for(var/adv in get_all_subclass_types())
-			var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[adv]
-			if(subclass.maximum_possible_slots != -1)
-				dat += "[subclass.name] — <b>"
-				if(subclass.total_slots_occupied >= subclass.maximum_possible_slots)
-					dat += "FULL!"
-				else
-					dat += "[subclass.total_slots_occupied] / [subclass.maximum_possible_slots]"
-				dat += "</b><br>"
-		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>[title]</div>", nwidth = 200, nheight = 300)
-		popup.set_content(dat.Join())
-		popup.open(FALSE)
-		if(winexists(usr, "subclassslots"))
-			winset(usr, "subclassslots", "focus=true")
-	if(href_list["jobadvincomp"])
-		var/mob/dead/D = usr
-		if(!isdead(D) || !D.client)
-			return
-		var/list/dat = list()
-		var/list/blocked = get_blocked_subclasses(D.client)
-		for(var/subname in blocked)
-			dat += "<font color = '#e4e1e1'><b>[subname]</b></font><br>"
-			for(var/pick in blocked[subname])
-				dat += "[pick]<br>"
-		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>Subclass Incompatibilities</div>", nwidth = 200, nheight = 300)
-		popup.set_content(dat.Join())
-		popup.open(FALSE)
-		if(winexists(usr, "subclassslots"))
-			winset(usr, "subclassslots", "focus=true")
-	. = ..()
-
 /datum/job/proc/get_blocked_subclasses(client/player)
 	. = list()
 	var/datum/preferences/prefs = player?.prefs
@@ -656,9 +491,23 @@
 		for(var/datum/advclass/ctag_class as anything in SSrole_class_handler.sorted_class_categories[ctag])
 			. += ctag_class.type
 
-/datum/job/proc/has_limited_subclasses()
-	for(var/adv in get_all_subclass_types())
-		var/datum/advclass/subclass = adv
-		if(initial(subclass.maximum_possible_slots) != -1)
-			return TRUE
-	return FALSE
+/// Returns the subclasses that only so many can play, each as a line of text with how many of its slots are taken
+/datum/job/proc/get_limited_subclasses()
+	. = list()
+	for(var/subclass_type in get_all_subclass_types())
+		var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[subclass_type]
+		if(subclass && subclass.maximum_possible_slots != -1)
+			. += "[subclass.name]: [subclass.total_slots_occupied]/[subclass.maximum_possible_slots]"
+
+/// Returns the body types that can play this class with a species, as some species swap them. Empty if any can
+/datum/job/proc/get_allowed_body_types(datum/species/species)
+	var/list/body_types = allowed_sexes?.Copy() || list()
+	if(immune_to_genderswap || !species?.gender_swapping)
+		return body_types
+	if(MALE in allowed_sexes)
+		body_types -= MALE
+		body_types += FEMALE
+	if(FEMALE in allowed_sexes)
+		body_types -= FEMALE
+		body_types += MALE
+	return body_types

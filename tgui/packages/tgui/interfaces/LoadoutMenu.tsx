@@ -196,15 +196,7 @@ const ItemTile = (props: {
       }
     >
       <div className="LoadoutMenu__picture">
-        <ItemIcon
-          layers={option.layers}
-          dye={
-            held?.controls.find(({ key }) => key === 'color')?.value as
-              | string
-              | undefined
-          }
-          size={4}
-        />
+        <ItemIcon layers={option.layers} controls={held?.controls} size={4} />
       </div>
       <div className="PreferencesWindow__tileName">
         {option.name}

@@ -64,7 +64,7 @@ export const TabLayout = (props: {
             ))}
           </Tabs>
         </Stack.Item>
-        <Stack.Item grow basis={0}>
+        <Stack.Item grow basis={0} minWidth={0}>
           {panel || (
             <Stack fill vertical>
               {header && <Stack.Item>{header}</Stack.Item>}

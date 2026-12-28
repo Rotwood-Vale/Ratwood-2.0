@@ -205,6 +205,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	if(!tab)
 		return
 	current_tab = tab_id
+	prefs.parent?.stop_combat_music_preview()
 	tab.select_section(section)
 	tab.before_shown(prefs)
 	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
@@ -221,15 +222,20 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		ui.open()
 
 /datum/preferences_window/ui_assets(mob/user)
-	return list(
+	. = list(
 		get_asset_datum(/datum/asset/simple/origin_map),
+		get_asset_datum(/datum/asset/json/combat_music_options),
+		get_asset_datum(/datum/asset/json/familiar_options),
 		get_asset_datum(/datum/asset/json/culinary_options),
 		get_asset_datum(/datum/asset/json/feature_options),
 		get_asset_datum(/datum/asset/json/trait_options),
 	)
+	if(SSjob.initialized)
+		. += get_asset_datum(/datum/asset/json/class_options)
 
 /datum/preferences_window/ui_close(mob/user)
 	prefs?.parent?.resend_stale_effect_sounds()
+	prefs?.parent?.stop_combat_music_preview()
 	prefs?.remind_unsaved_character(user)
 	prefs?.hide_window_preview()
 	return ..()

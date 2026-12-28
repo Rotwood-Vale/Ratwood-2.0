@@ -109,8 +109,8 @@
 	var/mob/living/carbon/human/H = C
 	H.reset_gnoll_sprite_scale()
 	var/pelt_type = "firepelt" // default
-	if(H.client?.prefs?.gnoll_prefs)
-		pelt_type = H.client.prefs.gnoll_prefs.pelt_type || "firepelt"
+	if(H.client?.prefs)
+		pelt_type = H.client.prefs.read_preference(/datum/preference/choiced/gnoll_pelt)
 	C.icon_state = pelt_type
 	C.base_pixel_x = -8
 	C.pixel_x = -8

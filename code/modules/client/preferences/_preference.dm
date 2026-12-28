@@ -97,7 +97,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
  *
  * Rejects values that fail is_valid(). Otherwise stores the value and starts applying it to the client
  * without waiting for that to finish. Player settings queue a save (see flush_preferences()). Character
- * settings only mark the character as unsaved, as save_character() also writes the old character page's changes.
+ * settings only mark the character as unsaved, as save_character() writes the whole slot at once.
  * Returns whether the value was accepted.
  */
 /datum/preferences/proc/write_preference(preference_type, input)

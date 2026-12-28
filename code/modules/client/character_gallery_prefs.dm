@@ -13,11 +13,6 @@
 		return null
 	return list("src" = headshot_link, "zoom" = headshot_zoom, "x" = headshot_x, "y" = headshot_y)
 
-/// Updates the open character sheet when closing the gallery changes what it shows
-/datum/preferences/proc/refresh_gallery_preferences_menu(mob/user)
-	if(slot_randomized)
-		ShowChoices(user, refresh_only = TRUE)
-
 /// Loads which side the gallery artwork preview opens on, converting the old bottom setting
 /datum/preferences/proc/load_gallery_preview_layout(list/S)
 	var/saved_preview_layout
@@ -97,10 +92,10 @@
 	artwork_defaults = null
 	blocked_links = list()
 
-/datum/preferences/proc/finish_gallery_load(gnoll_loaded)
+/datum/preferences/proc/finish_gallery_load()
 	gallery_changed()
 	saved_character_gallery = character_gallery_state()
-	saved_gnoll_gallery = gnoll_loaded ? gnoll_gallery_state() : null
+	saved_gnoll_gallery = gnoll_gallery_state()
 
 /datum/preferences/proc/log_headshot_framing(action)
 	var/datum/gnoll_prefs/gnoll = gnoll_prefs

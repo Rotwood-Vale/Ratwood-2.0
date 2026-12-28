@@ -44,34 +44,27 @@
 	var/random_species_type = GLOB.species_list[pick(get_selectable_species())]
 	set_new_race(new random_species_type)
 
-/datum/preferences/proc/update_preview_icon(jobOnly = FALSE)
+/datum/preferences/proc/update_preview_icon()
 	set waitfor = 0
 	if(!parent)
 		return
-	if(parent.is_new_player())
-		return
 //	last_preview_update = world.time
 	// Set up the dummy for its photoshoot
-	var/datum/job/previewJob
-	var/highest_pref = 0
-	for(var/job in job_preferences)
-		if(job_preferences[job] > highest_pref)
-			previewJob = SSjob.GetJob(job)
-			highest_pref = job_preferences[job]
+	var/datum/job/preview_job = get_top_class()
+	var/datum/outfit_source = preview_outfit ? get_preview_outfits()[preview_outfit] : null
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 	copy_to(mannequin, FALSE, TRUE, TRUE)
 	if(mannequin.resting)
 		mannequin.set_resting(FALSE)
 
-	if(jobOnly)
-		mannequin.job = previewJob.title
-		previewJob.equip(mannequin, TRUE, preference_source = parent)
-
-	if(preview_subclass && !jobOnly)
-		testing("previewjob")
-		mannequin.job = previewJob.title
+	if(outfit_source)
+		mannequin.job = preview_job.title
+	if(istype(outfit_source, /datum/advclass))
+		var/datum/advclass/preview_subclass = outfit_source
 		mannequin.patron = GLOB.patronlist[read_preference(/datum/preference/patron)]
 		preview_subclass.equipme(mannequin, dummy = TRUE)
+	else if(outfit_source)
+		preview_job.equip(mannequin, TRUE, preference_source = parent)
 
 	mannequin.regenerate_clothes()
 	apply_preview_erect_state_to_mannequin(mannequin)
@@ -79,7 +72,6 @@
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
 	var/mutable_appearance/preview = new(mannequin)
-	parent?.show_character_previews(preview)
 	if(window_preview_shown)
 		show_window_preview(preview)
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)

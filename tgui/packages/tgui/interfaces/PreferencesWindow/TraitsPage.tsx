@@ -18,6 +18,7 @@ import { type Control, ControlRow, StripedRow } from './FeaturesPage';
 import { ItemIcon, type ItemLayer } from './ItemIcon';
 import { LoadingNote } from './LoadingNote';
 import { type PickerOption, PickerPanel } from './PickerPanel';
+import { useInstantChoice } from './useInstantChoice';
 import { useJsonAsset } from './useJsonAsset';
 
 /** A virtue, quirk or vice the character has. */
@@ -143,9 +144,10 @@ export const LoadoutCard = (props: {
   /** Opens the Loadout category. */
   onEdit: () => void;
 }) => {
-  const { current, presets, onEdit } = props;
+  const { presets, onEdit } = props;
   const { act } = useBackend();
   const options = useTraitOptions();
+  const [current, setCurrent] = useInstantChoice(props.current);
   const [selected, setSelected] = useState<number | null>(null);
   const shown = (selected !== null && presets?.[selected]) || current;
   return (
@@ -190,6 +192,7 @@ export const LoadoutCard = (props: {
                 tooltipPosition="bottom-end"
                 onClick={() => {
                   act('trait_preset', { task: 'load', slot: selected + 1 });
+                  setCurrent({ ...shown });
                   setSelected(null);
                 }}
               >
@@ -291,17 +294,20 @@ const Presets = (props: {
         >
           Save
         </Button>
-        <Button.Input
+        <Tooltip
           key={`rename${selected}`}
-          icon="pen"
-          disabled={!preset}
-          tooltip="Rename"
-          tooltipPosition="bottom-end"
-          buttonText=" "
-          maxLength={24}
-          value={preset?.name ?? ''}
-          onCommit={(name) => change('rename', name)}
-        />
+          content="Rename"
+          position="bottom-end"
+        >
+          <Button.Input
+            icon="pen"
+            disabled={!preset}
+            buttonText=" "
+            maxLength={24}
+            value={preset?.name ?? ''}
+            onCommit={(name) => change('rename', name)}
+          />
+        </Tooltip>
         <Button.Confirm
           key={`clear${selected}`}
           icon="trash"
@@ -534,7 +540,7 @@ export const LoadoutPoints = (props: { data: LoadoutData }) => {
   );
 };
 
-/** The marks of an item with a changed name, description or color. */
+/** The marks of an item with a changed name, description or color. The keys of all its colors end the same. */
 const EDIT_MARKS = [
   { key: 'name', icon: 'tag', name: 'name' },
   { key: 'desc', icon: 'align-left', name: 'description' },
@@ -565,13 +571,17 @@ export const HeldItems = (props: { items: LoadoutData['items'] }) => {
             summary={
               name ? option?.name : desc || <ShortDescription option={option} />
             }
-            edits={EDIT_MARKS.filter(({ key }) => find(key)?.value)}
+            edits={EDIT_MARKS.filter(({ key }) =>
+              item.controls.some(
+                (control) => control.key.endsWith(key) && control.value,
+              ),
+            )}
             option={option}
             icon={
               option && (
                 <ItemIcon
                   layers={option.layers}
-                  dye={find('color')?.value as string | null}
+                  controls={item.controls}
                   size={3.25}
                 />
               )
@@ -579,7 +589,7 @@ export const HeldItems = (props: { items: LoadoutData['items'] }) => {
             controls={item.controls
               .filter((control) => control !== wear)
               .map((control) =>
-                control.key === 'color'
+                control.key.endsWith('color')
                   ? {
                       ...control,
                       options: [

@@ -17,15 +17,14 @@
 	set category = "Preferences.Options"
 	set desc = ""
 	set hidden = 1
-	usr.client.prefs.ShowChoices(usr)
+	usr.client.prefs.open_preferences_window(usr, "character")
 #endif
 
 /client/verb/setup_character()
 	set name = "Character Preferences"
 	set category = "Preferences.Options"
 	set desc = ""
-	if(prefs)
-		usr.client.prefs.ShowChoices(usr)
+	prefs?.open_preferences_window(mob, "character")
 
 /client/verb/toggle_options_menu()
 	set name = "Toggles"

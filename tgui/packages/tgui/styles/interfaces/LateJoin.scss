@@ -1,0 +1,35 @@
+.LateJoin__columns {
+  columns: 12.5rem;
+  column-gap: 0.75rem;
+}
+
+.LateJoin__group {
+  min-width: 0;
+  break-inside: avoid;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+  border: 2px solid;
+
+  legend {
+    margin: 0 auto;
+    padding: 0 0.4rem;
+    font-weight: bold;
+  }
+}
+
+.LateJoin__class {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: 0.2rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.LateJoin__join {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}

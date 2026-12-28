@@ -46,7 +46,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	apply_prefs_race_bonus(character, player)
 	if(!HAS_TRAIT(character, TRAIT_NO_VOICEPACK_OVERRIDE)) //Only roundstart roles that jobload in, should use this. Prevents prefloaded voicepacks overriding yours.
 		apply_voicepacks(character, player)
-	if(player.prefs.dnr_pref)
+	if(player.prefs.read_preference(/datum/preference/toggle/unrevivable))
 		apply_dnr_trait(character, player)
 	player.prefs.apply_loadout(character)
 	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
