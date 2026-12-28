@@ -18,7 +18,7 @@
 		"due" = due,
 		"credit" = max(0, paid - assessed),
 		"next_in" = record.rent_interval_rounds - (record.rent_rounds_elapsed % record.rent_interval_rounds),
-		"payable" = max(0, assessed + record.rent_amount - paid),
+		"payable" = "Unlimited",
 		"delinquent_rounds" = delinquency
 	)
 
@@ -70,7 +70,7 @@
 	if(!status || !bank || !bank.get_linked_fund())
 		to_chat(user, span_warning("The registry's Jawbank is unavailable."))
 		return FALSE
-	if(amount > status["payable"])
+	if(record.has_mortgage_account() && amount > status["payable"])
 		to_chat(user, span_warning("Only [status["payable"]]m can be paid towards this tenancy presently. Split the coins if necessary."))
 		return FALSE
 	var/is_mortgage = record.has_mortgage_account()
