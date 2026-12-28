@@ -1,9 +1,25 @@
 //intent datums ฅ^•ﻌ•^ฅ
 
+/// Seconds at full draw before holding starts to drain stamina.
+#define BOW_HOLD_GRACE (1 SECONDS)
+/// Fraction of the hold drain removed per bow skill level.
+#define BOW_HOLD_DRAIN_SKILL_REDUCTION 0.1
+
+/// Shared hold drain for bow intents: free for a moment after reaching full draw, then reduced by bow skill.
+/proc/bow_hold_drain(datum/intent/bow_intent, held_for)
+	if(held_for < BOW_HOLD_GRACE)
+		return 0
+	var/skill = bow_intent.mastermob ? bow_intent.mastermob.get_skill_level(/datum/skill/combat/bows) : 0
+	return max(0, bow_intent.chargedrain * (1 - (BOW_HOLD_DRAIN_SKILL_REDUCTION * skill)))
+
 /datum/intent/shoot/bow
 	chargetime = 1 //used for edge cases only, /datum/intent/shoot/bow/get_chargetime handles the actual number
 	chargedrain = 2
 	charging_slowdown = 3
+	ease_off_on_exhaust = TRUE
+
+/datum/intent/shoot/bow/get_chargedrain(held_for = 0)
+	return bow_hold_drain(src, held_for)
 
 /datum/intent/shoot/bow/can_charge(atom/clicked_object)
 	if(mastermob?.get_num_arms(FALSE) < 2 || mastermob.get_inactive_held_item())
@@ -42,6 +58,10 @@
 	chargetime = 1
 	chargedrain = 2
 	charging_slowdown = 3
+	ease_off_on_exhaust = TRUE
+
+/datum/intent/arc/bow/get_chargedrain(held_for = 0)
+	return bow_hold_drain(src, held_for)
 
 /datum/intent/arc/bow/can_charge(atom/clicked_object)
 	if(mastermob?.get_num_arms(FALSE) < 2 || mastermob.get_inactive_held_item())
@@ -198,6 +218,14 @@
 					)
 
 
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Bow damage scales with <b>PERCEPTION</b>, with diminishing returns past [RANGED_STAT_SOFTCAP]. \
+	Bow skill shortens the draw and lets me hold a full draw for longer.")
+	. += span_info("Holding a full draw drains stamina. If I run out, I ease the string off instead of loosing.")
+	if(penfactor > 0)
+		. += span_info("This bow <b>increases</b> arrow penetration by <b>[penfactor]</b> tier(s) on a full draw.")
+
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/shoot_with_empty_chamber()
 	return
 
@@ -217,28 +245,25 @@
 	if(user.get_inactive_held_item() || user.get_num_arms(FALSE) < 2)
 		to_chat(user, span_warning("I need a free hand to fire \the [src]!"))
 		return FALSE
-	if(user.client)
-		if(user.client.chargedprog >= 100)
-			spread = 0
-		else
-			spread = 150 - (150 * (user.client.chargedprog / 100))
-	else
+	// Clientless shooters count as fully drawn.
+	var/draw_progress = user.client ? user.client.chargedprog : 100
+	var/full_draw = draw_progress >= 100
+	if(full_draw)
 		spread = 0
+	else
+		spread = 150 - (150 * (draw_progress / 100))
 	for(var/obj/item/ammo_casing/CB in get_ammo_list(FALSE, TRUE))
 		var/obj/projectile/BB = CB.BB
 		BB.accuracy += accfactor * (user.STAPER - 9) * 4 // 9+ PER gives +4 per level. Exponential.
 		BB.bonus_accuracy += (user.STAPER - 8) * 3 // 8+ PER gives +3 per level. Does not decrease over range.
 		BB.bonus_accuracy += (user.get_skill_level(/datum/skill/combat/bows) * 5) // +5 per Bow level.
 
-		if(user.client.chargedprog < 100)
-			BB.damage -= (BB.damage * (user.client.chargedprog / 100))
+		if(full_draw)
+			BB.armor_penetration = clamp(BB.armor_penetration + penfactor, PEN_NONE, PEN_BSTEEL)
+		else
+			BB.damage *= (draw_progress / 100) // A partial draw hits for that share of full damage.
 			BB.embedchance /= 2
 			BB.accuracy -= 15
-		var/perception_modifier = user.STAPER
-		if(perception_modifier > 15) // Bow damage hardcapped at 15 PER
-			perception_modifier = 15
-		if(perception_modifier < 10)
-			perception_modifier = 10
 		var/per_scaling = 1 + (min(user.STAPER, RANGED_STAT_SOFTCAP) * RANGED_STAT_MULT) + (max(0, user.STAPER - RANGED_STAT_SOFTCAP) * RANGED_STAT_CAPPEDMULT)
 		BB.damage *= damfactor * per_scaling
 	return ..()
@@ -265,6 +290,102 @@
 	caliber = "arrow"
 	max_ammo = 1
 	start_empty = TRUE
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short
+	name = "short bow"
+	icon_state = "bow"
+	item_state = "bow"
+	possible_item_intents = list(
+		/datum/intent/shoot/bow,
+		/datum/intent/arc/bow,
+		INTENT_GENERIC
+	)
+	randomspread = 1
+	spread = 1
+	force = 9
+	damfactor = 0.9
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint
+	name = "painted bow"
+	desc = "A strange painted bow, volatile enough to dissolve into liquid paint."
+	icon_state = "paintbow"
+	item_state = "paintbow"
+	color = "#b04cff"
+	item_flags = DROPDEL
+	var/dust_timer_id
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/coat
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint/coat
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/grasp
+	mag_type = /obj/item/ammo_box/magazine/internal/shot/bow/paint/grasp
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/Initialize(mapload)
+	. = ..()
+	start_dust_timer(30 SECONDS)
+	if(magazine)
+		chamber_round()
+	update_icon()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/Destroy()
+	if(dust_timer_id)
+		deltimer(dust_timer_id)
+	return ..()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/proc/start_dust_timer(duration)
+	if(dust_timer_id)
+		deltimer(dust_timer_id)
+	dust_timer_id = addtimer(CALLBACK(src, PROC_REF(check_and_dust)), duration, TIMER_STOPPABLE)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/proc/check_and_dust()
+	dust_timer_id = null
+	if(ismob(loc))
+		var/mob/living/L = loc
+		if(L.get_active_held_item() == src)
+			start_dust_timer(5 SECONDS)
+			return
+	visible_message(span_warning("\The [src] dissolves into shimmering paint dust and vanishes!"))
+	qdel(src)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/process_fire(atom/target, mob/living/user, message = TRUE, params = null, zone_override = "", bonus_spread = 0)
+	var/obj/item/ammo_casing/C = chambered
+	if(istype(C, /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint) && C.BB)
+		var/obj/projectile/bullet/reusable/arrow/iron/paint/paint_arrow = C.BB
+		paint_arrow.primed = TRUE
+	. = ..()
+	if(.)
+		var/turf/T = get_turf(src)
+		if(T)
+			T.visible_message(span_danger("\The [src] turns to paint dust from the shot's force!"))
+		qdel(src)
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attack_hand(mob/user)
+	if(loc == user && user.is_holding(src))
+		to_chat(user, span_warning("\The [src]'s arrow is tightly bound to the string by magical paint!"))
+		return FALSE
+	return ..()
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attack_self(mob/living/user)
+	to_chat(user, span_warning("\The [src]'s arrow is permanently fused to the frame!"))
+	return FALSE
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/bow/short/paint/attackby(obj/item/A, mob/user, params)
+	if(istype(A, /obj/item/ammo_box/magazine) || istype(A, /obj/item/ammo_casing) || istype(A, /obj/item/ammo_box))
+		to_chat(user, span_warning("\The [src] cannot be loaded with any other ammunition!"))
+		return FALSE
+	return ..()
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint
+	start_empty = FALSE
+	max_ammo = 1
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint/coat
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/coat
+
+/obj/item/ammo_box/magazine/internal/shot/bow/paint/grasp
+	ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow/iron/paint/grasp
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 	name = "recurve bow"
@@ -387,6 +508,7 @@
 	force = 12
 	damfactor = 1.3
 	accfactor = 0.9
+	penfactor = 1
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/getonmobprop(tag)
 	. = ..()
@@ -542,3 +664,6 @@
 		/datum/intent/arc/bow/short,
 		INTENT_GENERIC,
 		)
+
+#undef BOW_HOLD_GRACE
+#undef BOW_HOLD_DRAIN_SKILL_REDUCTION

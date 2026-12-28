@@ -1,8 +1,5 @@
 #define MIN_STEW_TEMPERATURE 374 // For cooking
-#define VOLUME_PER_STEW_COOK 29 // Volume to cook per ingredient
-#define VOLUME_PER_STEW_COOK_AFTER 1 // Volume to deduct after the sleep is over
 #define DEEP_FRY_TIME 5 SECONDS // Default deep fry time
-#define OIL_CONSUMED 5 // Amount of oil consumed per deep fry (1 fat = 4 fry)
 
 /obj/machinery/light/rogue/firebowl
 	name = "brazier"
@@ -211,6 +208,16 @@
 	desc = "A curious cool fire dances upon a bed of mysteriously glowing embers."
 	icon = 'icons/roguetown/misc/wallfireblue.dmi'
 	bulb_colour = "#6e90ff"
+
+/// A fireplace two tiles wide. Map it on the left of the two wall tiles; the sprite covers the tile to its east.
+/obj/machinery/light/rogue/campfire/fireplace/wide
+	name = "great fireplace"
+	desc = "A broad stone hearth, wide enough to roast a whole boar. A warm fire dances across its bed of embers."
+	icon = 'icons/roguetown/misc/fireplace64.dmi'
+	icon_state = "fireplace1"
+	base_state = "fireplace"
+	light_outer_range = 5
+	healing_range = 3
 
 /obj/machinery/light/rogue/candle
 	name = "candles"
@@ -534,7 +541,7 @@
 	point_ambience_category = /datum/point_ambience_category/fire
 	heat_level = 3
 	var/obj/item/attachment = null
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
 /obj/machinery/light/rogue/hearth/Initialize(mapload)
@@ -575,8 +582,8 @@
 		try_cook(cooktime_divisor)
 
 /obj/machinery/light/rogue/hearth/attackby(obj/item/attacking_item, mob/living/user, params)
-	lastuser = user // For processing food
-	var/datum/skill/craft/cooking/cooking_skill = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	lastuser = WEAKREF(user) // For processing food
+	var/datum/skill/craft/cooking/cooking_skill = user?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cooking_skill)
 
 	if(!attachment)
@@ -616,7 +623,12 @@
 				return
 // Stew + Deep Frying code - refactored!!
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			var/obj/item/reagent_containers/glass/bucket/pot = attachment
+			var/obj/item/reagent_containers/glass/bucket/pot/pot = attachment
+			// Over a lit fire, fruit goes through the stew recipes instead
+			if(!on && pot.reagents.chem_temp < MIN_STEW_TEMPERATURE && pot.try_make_juice(attacking_item, user))
+				return
+			if(pot.try_make_lemonade(attacking_item, user))
+				return
 			if(istype(attacking_item, /obj/item/reagent_containers/food/snacks))
 				var/obj/item/reagent_containers/food/snacks/snack = attacking_item
 				if(snack.fat_yield)
@@ -629,7 +641,7 @@
 						pot.reagents.add_reagent(/datum/reagent/consumable/oil/tallow, snack.fat_yield)
 						return
 				if(pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow) && snack.deep_fried_type)
-					if(!pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED))
+					if(!pot.reagents.has_reagent(/datum/reagent/consumable/oil/tallow, TALLOW_PER_DEEP_FRY))
 						to_chat(user, span_notice("Not enough tallow."))
 						return
 					if(pot.reagents.has_reagent(/datum/reagent/water))
@@ -640,7 +652,7 @@
 						add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
 						new snack.deep_fried_type(src.loc)
 						qdel(snack)
-						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED)
+						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, TALLOW_PER_DEEP_FRY)
 						return
 				if(snack.boiled_type)
 					if(!pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
@@ -734,7 +746,8 @@
 
 /obj/machinery/light/rogue/hearth/process()
 	// Edge case is that this depends on the last person to put the pan on the hearth and not the last person to put the food on the pan
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	var/mob/living/carbon/human/cook = lastuser?.resolve()
+	var/datum/skill/craft/cooking/cs = cook?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 
 	if(isopenturf(loc))
@@ -1039,8 +1052,6 @@
 	fueluse = 180 MINUTES
 
 #undef MIN_STEW_TEMPERATURE
-#undef VOLUME_PER_STEW_COOK
-#undef VOLUME_PER_STEW_COOK_AFTER
 
 //Prestidigitation wisps are fun to decorate with!
 

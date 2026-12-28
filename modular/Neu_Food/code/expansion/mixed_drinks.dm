@@ -102,8 +102,8 @@
 	name = "Lemonade"
 	mix_sound = 'sound/items/fillbottle.ogg'
 	id = /datum/reagent/consumable/virgin_drink/lemonade
-	results = list(/datum/reagent/consumable/virgin_drink/lemonade = 3)
-	required_reagents = list(/datum/reagent/water = 1, /datum/reagent/consumable/juice/lemon = 1, /datum/reagent/consumable/sugar = 1)
+	results = list(/datum/reagent/consumable/virgin_drink/lemonade = 4)
+	required_reagents = list(/datum/reagent/water = 2, /datum/reagent/consumable/juice/lemon = 2, /datum/reagent/consumable/sugar = 1)
 
 /datum/reagent/consumable/virgin_drink/strawberry_lemonade
 	name = "Strawberry Lemonade"

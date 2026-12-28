@@ -4,7 +4,7 @@
 	gender = PLURAL
 	icon_state = "tights"
 	item_state = "tights"
-//	adjustable = CAN_CADJUST
+	adjust_states = /datum/clothing_adjust_state/pants_down
 
 /obj/item/clothing/under/roguetown/tights/random/Initialize(mapload)
 	color = pick("#544236", "#435436", "#543836", "#79763f")
@@ -43,12 +43,14 @@
 	name = "sailor's pants"
 	icon_state = "sailorpants"
 	salvage_amount = 1
+	adjust_states = null
 
 /obj/item/clothing/under/roguetown/tights/puritan
 	name = "formal breeches"
 	icon_state = "monkpants"
 	item_state = "monkpants"
 	color = CLOTHING_BLACK
+	adjust_states = null
 
 /obj/item/clothing/under/roguetown/webs
 	name = "webbing"
@@ -66,7 +68,6 @@
 	desc = ""
 	icon_state = "loincloth"
 	item_state = "loincloth"
-//	adjustable = CAN_CADJUST
 	r_sleeve_status = SLEEVE_NOMOD
 	l_sleeve_status = SLEEVE_NOMOD
 	dropshrink = null
@@ -96,6 +97,7 @@
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
+	adjust_states = null
 
 /obj/item/clothing/under/roguetown/tights/hose
 	name = "cloth hosen"
@@ -113,6 +115,7 @@
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/pants.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/pants.dmi'
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
+	adjust_states = null
 
 /obj/item/clothing/under/roguetown/tights/hose/Initialize(mapload)
 	. = ..()
@@ -150,6 +153,12 @@
 	body_parts_covered = GROIN|LEGS
 	cold_protection = 10
 	detail_color = CLOTHING_WHITE
+	adjust_states = null
+	altdetail_color = CLOTHING_WHITE
+
+/obj/item/clothing/under/roguetown/tights/clothlegs/Initialize(mapload)
+	. = ..()
+	update_icon()
 
 /obj/item/clothing/under/roguetown/tights/clothlegs/update_icon()
 	cut_overlays()
@@ -159,7 +168,14 @@
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		add_overlay(pic)
+	if(get_altdetail_tag())
+		var/mutable_appearance/pic2 = mutable_appearance(icon(icon, "[icon_state][altdetail_tag]"))
+		pic2.appearance_flags = RESET_COLOR
+		if(get_altdetail_color())
+			pic2.color = get_altdetail_color()
+		add_overlay(pic2)
 
 /obj/item/clothing/under/roguetown/tights/clothlegs/vanguard
 	color = "#685542"
 	detail_color = "#685542"
+	altdetail_color = "#685542"

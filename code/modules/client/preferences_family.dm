@@ -349,6 +349,10 @@
 								first.family_member_datum.RemoveSpouse(second.family_member_datum, TRUE)
 								first.spouse_mob = null
 								second.spouse_mob = null
+								for(var/mob/living/carbon/human/partner as anything in list(first, second))
+									if(partner.spouse_indicator)
+										remove_images_from_clients(partner.spouse_indicator, GLOB.clients)
+										partner.spouse_indicator = null
 							if("sibling")
 								first.family_member_datum.siblings.Remove(second.family_member_datum)
 								second.family_member_datum.siblings.Remove(first.family_member_datum)
@@ -423,17 +427,18 @@
 /datum/family_board_menu/proc/save_matching()
 	if(!prefs.path || !fexists(prefs.path))
 		return
-	var/savefile/S = new /savefile(prefs.path)
-	S.cd = "/"
-	if(!("character[prefs.default_slot]" in S.dir))
+	var/datum/json_savefile/savefile = prefs.get_savefile()
+	if(savefile.broken || !savefile.has_character(prefs.default_slot))
 		return
-	S.cd = "/character[prefs.default_slot]"
-	WRITE_FILE(S["random_match"], prefs.random_match)
-	WRITE_FILE(S["random_match_on"], prefs.random_match_on)
-	WRITE_FILE(S["take_house_name"], prefs.take_house_name)
-	WRITE_FILE(S["gender_choice"], prefs.gender_choice)
-	WRITE_FILE(S["species_filter"], prefs.species_filter)
-	WRITE_FILE(S["species_blacklist"], prefs.species_blacklist)
+	var/list/S = savefile.get_character(prefs.default_slot)
+	S["random_match"] = prefs.random_match
+	S["random_match_on"] = prefs.random_match_on
+	S["take_house_name"] = prefs.take_house_name
+	S["gender_choice"] = prefs.gender_choice
+	S["species_filter"] = prefs.species_filter
+	S["species_blacklist"] = prefs.species_blacklist
+	savefile.set_character(prefs.default_slot, S)
+	savefile.save()
 
 /datum/preferences/family_snapshot/New()
 	return

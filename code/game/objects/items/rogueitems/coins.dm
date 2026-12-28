@@ -26,6 +26,8 @@
 	var/quantity = 1
 	var/plural_name
 	var/rigged_outcome = 0 //1 for heads, 2 for tails
+	/// Part of the Bandit Hoard: anchored on display, can't be split, taken from or merged with
+	var/hoarded = FALSE
 	resistance_flags = FIRE_PROOF
 
 /obj/item/roguecoin/Initialize(mapload, coin_amount)
@@ -46,6 +48,9 @@
 /obj/item/roguecoin/Crossed(atom/movable/AM)
 	. = ..()
 	if(istype(AM, /obj/item/roguecoin) && isturf(loc)) // Only on floor
+		var/obj/item/roguecoin/coins = AM
+		if(hoarded || coins.hoarded)
+			return
 		merge(AM, null)
 		return
 
@@ -85,6 +90,8 @@
 	playsound(loc, 'sound/foley/coins1.ogg', 100, TRUE, -2)
 
 /obj/item/roguecoin/attack_right(mob/user)
+	if(hoarded)
+		return
 	if(user.get_active_held_item())
 		return ..()
 	if(quantity == 1)
@@ -105,6 +112,8 @@
 	playsound(loc, 'sound/foley/coinphy (2).ogg', 100, TRUE, -2)
 
 /obj/item/roguecoin/attack_hand(mob/user)
+	if(hoarded)
+		return
 	if(user.get_inactive_held_item() == src && quantity > 1)
 		var/amt_text = " (1 to [quantity])"
 		if(quantity == 1)
@@ -128,6 +137,18 @@
 		return
 	..()
 
+
+/**
+ * Moves as many of the offered coins into this hoard stack as it has room for.
+ * Returns how many moved.
+ */
+/obj/item/roguecoin/proc/hoard_top_up(obj/item/roguecoin/offered)
+	var/amount = min(offered.quantity, MAX_COIN_STACK_SIZE - quantity)
+	if(amount <= 0)
+		return 0
+	set_quantity(quantity + amount)
+	offered.set_quantity(offered.quantity - amount)
+	return amount
 
 /obj/item/roguecoin/attack_self(mob/living/user)
 	if(quantity > 1 || !base_type)
@@ -200,6 +221,8 @@
 /obj/item/roguecoin/attackby(obj/item/I, mob/user)
 	if(istype(I, /obj/item/roguecoin))
 		var/obj/item/roguecoin/G = I
+		if(hoarded || G.hoarded)
+			return
 		if(item_flags & IN_STORAGE)
 			merge(G, user)
 		else

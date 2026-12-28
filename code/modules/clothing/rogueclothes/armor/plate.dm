@@ -430,12 +430,18 @@
 	body_parts_covered = COVERAGE_TORSO
 	icon_state = "corsethalfplate"
 	item_state = "corsethalfplate"
-	adjustable = CAN_CADJUST
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#5058c1"
+	adjust_states = /datum/clothing_adjust_state/otavan_corset_off
+	adjust_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	var/swapped_color // holder for corset colour when the corset is toggled off.
+
+/datum/clothing_adjust_state/otavan_corset_off
+	coverage = CHEST|GROIN|VITALS
+	flags_inv = HIDEBOOB|HIDECROTCH
+	icon_state = "fancyhalfplate"
 
 /obj/item/clothing/suit/roguetown/armor/plate/otavan/update_icon()
 	cut_overlays()
@@ -446,31 +452,17 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
-/obj/item/clothing/suit/roguetown/armor/plate/otavan/AdjustClothes(mob/user)
-	if(is_worn_or_stored_by(user))
-		playsound(user, "sound/foley/dropsound/cloth_drop.ogg", 100, TRUE, -1)
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			icon_state = "fancyhalfplate"
-			body_parts_covered = CHEST|GROIN|VITALS
-			flags_cover = null
-			emote_environment = 0
-			swapped_color = detail_color
-			detail_color = "#ffffff"
-			update_icon()
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_armor()
-			block2add = null
-		else if(adjustable == CADJUSTED)
-			ResetAdjust(user)
+/obj/item/clothing/suit/roguetown/armor/plate/otavan/on_adjusted(state_type)
+	if(state_type == /datum/clothing_adjust_state/otavan_corset_off)
+		swapped_color = detail_color
+		detail_color = "#ffffff"
+		emote_environment = 0
+	else
+		if(swapped_color)
 			detail_color = swapped_color
-			emote_environment = 3
-			update_icon()
-			if(user)
-				if(ishuman(user))
-					var/mob/living/carbon/H = user
-					H.update_inv_armor()
+			swapped_color = null
+		emote_environment = initial(emote_environment)
+	update_icon()
 
 /obj/item/clothing/suit/roguetown/armor/plate/hussar
 	name = "Winged Plate"

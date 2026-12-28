@@ -86,6 +86,7 @@
 	var/visages = list(
 		"Standard"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored,
 		"Snouted"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored/snouted,
+		"Volf-Face" = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate,
 	)
 	var/visage_choice = input(H, "Choose your helm's visage.", "TAKE UP HELMS") as anything in visages
 	head = visages[visage_choice]

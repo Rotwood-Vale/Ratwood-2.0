@@ -818,7 +818,7 @@
 	pottery_fragile = TRUE
 	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
 	sellprice = 25
-	var/porcelain_fill_icon_state = "cup_porcelainfilling"
+	var/porcelain_fill_icon_state = "cup_porcelain_filling"
 
 /obj/item/reagent_containers/glass/cup/porcelain/update_icon(dont_fill=FALSE)
 	testing("cupupdate")
@@ -866,6 +866,7 @@
 /obj/item/reagent_containers/glass/cup/porcelain/fancy
 	name = "fancy porcelain teacup"
 	icon_state = "fancycup_porcelain"
+	porcelain_fill_icon_state = "fancycup_porcelain_filling"
 	dropshrink = 1
 	sellprice = 40
 

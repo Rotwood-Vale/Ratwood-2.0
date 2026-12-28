@@ -1,3 +1,4 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
 /*	..................   Baker's trough   ................... */
 /obj/structure/bakers_trough
 	name = "baker's trough"
