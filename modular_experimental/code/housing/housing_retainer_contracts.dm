@@ -201,7 +201,7 @@
 			var/prefix = i <= 14 ? "W" : (i <= 18 ? "V" : (i <= 22 ? "H" : (i <= 24 ? "K" : "M")))
 			var/offer_id = "[prefix][stamp]-[i] - [candidate] ([experimental_retainer_profile_label(profile_id)])"
 			retainer_offers[offer_id] = list("name" = candidate, "profile" = profile_id, "higher_tier" = (i == exceptional || i == exceptional_master))
-		if(prob(99))
+		if(prob(25))
 			var/profile_id = pick("castellan", "paladin", "arbalist", "archmage")
 			var/candidate
 			switch(profile_id)
