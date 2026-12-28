@@ -619,6 +619,8 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/MouseDrop(mob/over)
 	if(over != usr || !ishuman(over))
 		return ..()
+	if(barkus_phasing || incorporeal_move)
+		return
 	var/mob/living/carbon/human/user = over
 	if(QDELETED(src) || !isturf(loc) || buckled || user.incapacitated() || !user.Adjacent(src))
 		return
@@ -631,12 +633,26 @@
 		return
 	user.visible_message(span_notice("[user] scoops up [src]."), span_notice("I scoop up [src]."))
 
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/can_be_pulled(user, grab_state, force)
+	if(barkus_phasing || incorporeal_move)
+		return FALSE
+	return ..()
+
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/attackby(obj/item/O, mob/user, params)
+	if(barkus_phasing)
+		return FALSE
+	if(O.force_dynamic > 0)
+		barkus_danger_until = world.time + 12 SECONDS
 	. = ..()
 	if(!QDELETED(src) && stat == CONSCIOUS && user && isturf(loc) && !istype(O, /obj/item/clothing/neck/petcollar))
 		step_away(src, user)
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/attack_hand(mob/living/carbon/human/M)
+	if(barkus_phasing || incorporeal_move)
+		to_chat(M, span_notice("My hand passes straight through [src]."))
+		return FALSE
+	if(M.used_intent.type == INTENT_HARM)
+		barkus_danger_until = world.time + 12 SECONDS
 	. = ..()
 	if(QDELETED(src) || stat != CONSCIOUS || !M || !isturf(loc))
 		return
@@ -669,6 +685,20 @@
 	var/list/barkus_path
 	var/barkus_next_path = 0
 	var/barkus_path_failures = 0
+	var/barkus_next_fortune = 0
+	var/barkus_next_mirror = 0
+	var/barkus_next_skeleton = 0
+	var/barkus_next_dance = 0
+	var/barkus_danger_until = 0
+	var/barkus_next_phase_scan = 0
+	var/barkus_phasing = FALSE
+	var/barkus_phase_returning = FALSE
+	var/barkus_phase_until = 0
+	var/turf/barkus_phase_origin
+	var/datum/weakref/barkus_phase_food
+	var/barkus_phase_old_alpha
+	var/barkus_phase_old_density
+	var/barkus_phase_old_incorporeal
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/uses_native_food_seeking()
 	return FALSE
@@ -693,7 +723,7 @@
 		return
 	if(message_mode == MODE_WHISPER && get_dist(src, H) > 1)
 		return
-	if(experimental_retainer_normalize(raw_message) != "barkus walkies")
+	if(barkus_phasing || experimental_retainer_normalize(raw_message) != "barkus walkies")
 		return
 	barkus_following = WEAKREF(H)
 	barkus_follow_until = world.time + rand(25 SECONDS, 90 SECONDS)
@@ -882,7 +912,13 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/handle_automated_movement()
 	set waitfor = FALSE
-	if(barkus_busy || !barkus_can_act() || world.time < barkus_next_move)
+	if(barkus_busy)
+		return FALSE
+	if(!barkus_can_act())
+		if(barkus_phasing)
+			barkus_end_phase(TRUE)
+		return FALSE
+	if(world.time < barkus_next_move)
 		return FALSE
 	barkus_next_move = world.time + 0.5 SECONDS
 	barkus_busy = TRUE
@@ -895,6 +931,10 @@
 	if(!barkus_home_id && property_here)
 		barkus_home_id = property_here
 	var/home_id = property_here == barkus_home_id ? barkus_home_id : null
+	if(barkus_phasing)
+		barkus_phase_tick()
+		return
+	barkus_magic_tick()
 	var/mob/living/carbon/human/leader = barkus_following?.resolve()
 	if(leader && world.time < barkus_follow_until && leader.stat == CONSCIOUS && get_turf(leader))
 		// No estate check: Barkus may accompany a player into the town or outdoors.
@@ -916,6 +956,12 @@
 		barkus_clear_path()
 		barkus_flee(threat, home_id)
 		return
+	if(home_id && world.time >= barkus_next_phase_scan)
+		barkus_next_phase_scan = world.time + 2 SECONDS
+		var/obj/item/reagent_containers/food/snacks/external_food = barkus_find_external_food(home_id)
+		if(external_food)
+			barkus_begin_phase(external_food)
+			return
 	if(barkus_supply_valid(barkus_supply, home_id))
 		barkus_wander_goal = null
 		if(barkus_reached(barkus_supply, 1))
@@ -931,6 +977,10 @@
 				barkus_clear_path()
 		return
 	barkus_supply = null
+	if(world.time >= barkus_next_dance && !barkus_in_danger())
+		barkus_next_dance = world.time + rand(30 SECONDS, 60 SECONDS)
+		barkus_dance()
+		return
 	if(!barkus_wander_goal && world.time >= barkus_next_wander)
 		barkus_wander_goal = barkus_choose_wander(home_id)
 		barkus_next_wander = world.time + rand(1 SECONDS, 4 SECONDS)
@@ -940,3 +990,321 @@
 			barkus_wander_goal = null
 			barkus_next_wander = world.time + rand(1 SECONDS, 4 SECONDS)
 			barkus_clear_path()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Initialize(mapload)
+	. = ..()
+	barkus_next_fortune = world.time + rand(60 SECONDS, 120 SECONDS)
+	barkus_next_mirror = world.time + rand(45 SECONDS, 90 SECONDS)
+	barkus_next_skeleton = world.time + rand(120 SECONDS, 240 SECONDS)
+	barkus_next_dance = world.time + rand(20 SECONDS, 45 SECONDS)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/adjustHealth(amount, updating_health = TRUE, forced = FALSE)
+	if(amount > 0)
+		barkus_danger_until = world.time + 12 SECONDS
+	return ..()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/death(gibbed)
+	if(barkus_phasing)
+		barkus_end_phase(TRUE)
+	return ..()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_employer()
+	var/datum/experimental_property_record/record = SShousing?.property_records[barkus_home_id]
+	if(!record?.holder_id)
+		return null
+	for(var/mob/living/carbon/human/H in view(6, src))
+		if(H.client?.ckey == record.holder_id && H.stat == CONSCIOUS)
+			return H
+	return null
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_magic_tick()
+	if(world.time >= barkus_next_fortune)
+		var/mob/living/carbon/human/H = barkus_employer()
+		if(H)
+			barkus_next_fortune = world.time + rand(60 SECONDS, 120 SECONDS)
+			barkus_cast_fortune(H)
+		else
+			barkus_next_fortune = world.time + 5 SECONDS
+	if(world.time >= barkus_next_mirror)
+		barkus_next_mirror = world.time + rand(45 SECONDS, 90 SECONDS)
+		var/mob/living/simple_animal/barkus_apparition/mirror/M = new(barkus_summon_turf())
+		M.appearance = appearance
+		M.name = name
+		M.real_name = real_name
+		playsound(src, 'modular_experimental/sounds/spells/mirrorimage.ogg', 75, FALSE)
+	if(world.time >= barkus_next_skeleton)
+		barkus_next_skeleton = world.time + rand(120 SECONDS, 240 SECONDS)
+		new /mob/living/simple_animal/barkus_apparition/skeleton(barkus_summon_turf())
+		playsound(src, 'modular_experimental/sounds/spells/raiseskelet.ogg', 75, FALSE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_cast_fortune(mob/living/carbon/human/H)
+	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6)
+		return
+	if(stat_roll(STATKEY_LCK))
+		switch(pick("bloodlust", "heal", "dispel", "stat"))
+			if("bloodlust")
+				playsound(H, 'modular_experimental/sounds/spells/bloodlust.ogg', 75, FALSE)
+				H.apply_status_effect(/datum/status_effect/buff/retainer_bloodlust)
+			if("heal")
+				playsound(H, 'modular_experimental/sounds/spells/basicheal.ogg', 65, FALSE)
+				experimental_retainer_heal(H, 12)
+			if("dispel")
+				playsound(H, 'modular_experimental/sounds/spells/dispel.ogg', 75, FALSE)
+				if(length(H.status_effects))
+					for(var/datum/status_effect/E as anything in H.status_effects.Copy())
+						if(experimental_retainer_dispellable(E, TRUE))
+							qdel(E)
+			if("stat")
+				playsound(H, 'modular_experimental/sounds/spells/basicheal.ogg', 65, FALSE)
+				H.apply_status_effect(/datum/status_effect/buff/barkus_fortune)
+	else
+		switch(pick("curse", "manadrain", "polymorph", "sleep", "slow"))
+			if("curse")
+				playsound(H, 'modular_experimental/sounds/spells/curse.ogg', 70, FALSE)
+				H.apply_status_effect(/datum/status_effect/debuff/retainer_curse)
+			if("manadrain")
+				// Arcyne casting in this codebase spends stamina, like the retainer drain.
+				H.stamina_add(min(20, max(0, H.max_stamina - H.stamina)))
+				playsound(H, 'modular_experimental/sounds/spells/manadrain.ogg', 75, FALSE)
+			if("polymorph")
+				if(!experimental_retainer_controlled(H))
+					H.apply_status_effect(/datum/status_effect/debuff/retainer_polymorph)
+			if("sleep")
+				if(!experimental_retainer_controlled(H))
+					H.apply_status_effect(/datum/status_effect/debuff/retainer_sleep)
+			if("slow")
+				H.apply_status_effect(/datum/status_effect/debuff/retainer_slow)
+				playsound(H, 'modular_experimental/sounds/spells/slow.ogg', 75, FALSE)
+
+/datum/status_effect/buff/barkus_fortune
+	id = "barkus_fortune"
+	duration = 60 SECONDS
+	alert_type = /atom/movable/screen/alert/status_effect/buff/barkus_fortune
+	examine_text = "SUBJECTPRONOUN has been blessed by a very round dog."
+
+/datum/status_effect/buff/barkus_fortune/on_creation(mob/living/new_owner)
+	var/list/choices = list()
+	for(var/key in list(STATKEY_STR, STATKEY_PER, STATKEY_INT, STATKEY_CON, STATKEY_WIL, STATKEY_SPD, STATKEY_LCK))
+		if(new_owner && new_owner.get_stat(key) < 20)
+			choices += key
+	effectedstats = list()
+	if(length(choices))
+		effectedstats[pick(choices)] = 1
+	return ..()
+
+/atom/movable/screen/alert/status_effect/buff/barkus_fortune
+	name = "Barkus' Blessing"
+	desc = "Fortune smiles upon me, temporarily increasing a random attribute."
+	icon_state = "buff"
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_summon_turf()
+	var/turf/origin = get_turf(src)
+	for(var/direction in shuffle(GLOB.cardinals.Copy()))
+		var/turf/T = get_step(src, direction)
+		if(T && origin.reachableTurftest3d(src, T, null))
+			return T
+	return origin
+
+// Disposable visual doubles have no hostile AI, loot, butcher results, or pet abilities.
+/mob/living/simple_animal/barkus_apparition
+	name = "apparition"
+	gender = MALE
+	maxHealth = 1
+	health = 1
+	wander = FALSE
+	anchored = TRUE
+	density = FALSE
+	melee_damage_lower = 0
+	melee_damage_upper = 0
+	harm_intent_damage = 0
+	faction = list("neutral")
+	speak_chance = 0
+	can_be_held = FALSE
+	var/next_look = 0
+
+/mob/living/simple_animal/barkus_apparition/mirror
+	name = "Barkus"
+	desc = "An exceptionally round, exceptionally useless little dog."
+	icon = 'modular_experimental/sprites/barkus.dmi'
+	icon_state = "barkus"
+	icon_living = "barkus"
+	icon_dead = "barkus_dead"
+	mob_size = MOB_SIZE_SMALL
+
+/mob/living/simple_animal/barkus_apparition/skeleton
+	name = "Skeleton"
+	desc = "A remarkably useless skeleton."
+	icon = 'modular_hearthstone/icons/mob/skeletons.dmi'
+	icon_state = "skeleton"
+	icon_living = "skeleton"
+	icon_dead = "skeleton_dead"
+	mob_biotypes = MOB_UNDEAD|MOB_HUMANOID
+
+/mob/living/simple_animal/barkus_apparition/Initialize(mapload)
+	. = ..()
+	addtimer(CALLBACK(src, PROC_REF(barkus_poof)), 10 SECONDS)
+
+/mob/living/simple_animal/barkus_apparition/proc/barkus_poof()
+	if(QDELETED(src))
+		return
+	playsound(get_turf(src), 'modular_experimental/sounds/spells/mirrorimagepoof.ogg', 70, FALSE)
+	visible_message(span_notice("[src] disappears in a puff of magic!"))
+	qdel(src)
+
+/mob/living/simple_animal/barkus_apparition/adjustHealth(amount, updating_health = TRUE, forced = FALSE)
+	if(amount > 0)
+		barkus_poof()
+		return amount
+	return ..()
+
+/mob/living/simple_animal/barkus_apparition/attacked_by(obj/item/I, mob/living/user)
+	barkus_poof()
+	return TRUE
+
+/mob/living/simple_animal/barkus_apparition/can_be_pulled(user, grab_state, force)
+	return FALSE
+
+/mob/living/simple_animal/barkus_apparition/attack_hand(mob/living/carbon/human/M)
+	if(M.used_intent.type == INTENT_HARM && !HAS_TRAIT(M, TRAIT_PACIFISM))
+		barkus_poof()
+		return TRUE
+	if(M.used_intent.type == INTENT_GRAB)
+		return FALSE
+	return ..()
+
+/mob/living/simple_animal/barkus_apparition/death(gibbed)
+	barkus_poof()
+	return TRUE
+
+/mob/living/simple_animal/barkus_apparition/handle_automated_movement()
+	if(world.time < next_look || !isturf(loc))
+		return FALSE
+	next_look = world.time + 0.8 SECONDS
+	var/list/people = list()
+	for(var/mob/living/carbon/human/H in view(6, src))
+		people += H
+	if(length(people))
+		face_atom(pick(people))
+	else
+		setDir(pick(GLOB.cardinals))
+	return TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_find_external_food(home_id)
+	var/obj/item/reagent_containers/food/snacks/closest
+	var/nearest = 8
+	// Range deliberately includes food through walls, but never inside inventories or across z levels.
+	for(var/obj/item/reagent_containers/food/snacks/F in range(7, src))
+		if(QDELETED(F) || !isturf(F.loc) || F.z != z || !F.reagents?.total_volume || SShousing.is_property_turf(home_id, get_turf(F)))
+			continue
+		var/distance = get_dist(src, F)
+		if(distance < nearest)
+			closest = F
+			nearest = distance
+	return closest
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_begin_phase(obj/item/reagent_containers/food/snacks/F)
+	barkus_phase_origin = get_turf(src)
+	barkus_phase_food = WEAKREF(F)
+	barkus_phase_returning = FALSE
+	barkus_phasing = TRUE
+	barkus_phase_old_alpha = alpha
+	barkus_phase_old_density = density
+	barkus_phase_old_incorporeal = incorporeal_move
+	incorporeal_move = INCORPOREAL_MOVE_BASIC
+	alpha = min(alpha, 140)
+	density = FALSE
+	barkus_phase_until = world.time + 25 SECONDS
+	addtimer(CALLBACK(src, PROC_REF(barkus_phase_timeout), barkus_phase_until), 25 SECONDS)
+	barkus_supply = null
+	barkus_wander_goal = null
+	barkus_clear_path()
+	playsound(src, 'modular_experimental/sounds/spells/invis.ogg', 70, FALSE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_phase_timeout(expected)
+	if(barkus_phasing && barkus_phase_until == expected)
+		barkus_end_phase(TRUE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_phase_step(turf/T)
+	if(!T || T.z != z)
+		return FALSE
+	if(T == get_turf(src))
+		return TRUE
+	var/direction = get_dir(src, T)
+	var/turf/next = get_step(src, direction)
+	if(!next)
+		return FALSE
+	// The native incorporeal flag is consumed by client movement; NPCs need the equivalent forceMove.
+	setDir(direction)
+	forceMove(next)
+	return get_turf(src) == T
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_phase_tick()
+	if(world.time >= barkus_phase_until)
+		barkus_end_phase(TRUE)
+		return
+	if(!barkus_phase_returning)
+		var/obj/item/reagent_containers/food/snacks/F = barkus_phase_food?.resolve()
+		if(QDELETED(F) || !isturf(F.loc) || F.z != z || !F.reagents?.total_volume || SShousing.is_property_turf(barkus_home_id, get_turf(F)) || get_dist(src, F) > 10)
+			barkus_phase_returning = TRUE
+		else if(barkus_phase_step(get_turf(F)))
+			// A regular dog needs five bites; take all five in about a second.
+			for(var/i in 1 to 5)
+				if(QDELETED(src) || !barkus_phasing || QDELETED(F) || !isturf(F.loc) || get_turf(F) != get_turf(src))
+					break
+				F.attack_animal(src)
+				if(QDELETED(F))
+					barkus_next_meal = world.time + 30 SECONDS
+					break
+				sleep(0.2 SECONDS)
+			barkus_phase_returning = TRUE
+		return
+	if(barkus_phase_step(barkus_phase_origin))
+		barkus_end_phase(FALSE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_end_phase(force_return)
+	if(!barkus_phasing)
+		return
+	var/turf/safe_turf = barkus_phase_origin
+	if(QDELETED(safe_turf) || safe_turf.density || !safe_turf.can_traverse_safely(src) || !SShousing?.is_property_turf(barkus_home_id, safe_turf))
+		safe_turf = null
+		var/list/home_turfs = SShousing?.get_property_turfs(barkus_home_id)
+		for(var/turf/T as anything in home_turfs)
+			if(!T.density && T.can_traverse_safely(src))
+				safe_turf = T
+				break
+	if(safe_turf && (force_return || get_turf(src) != safe_turf))
+		forceMove(safe_turf)
+	incorporeal_move = barkus_phase_old_incorporeal
+	alpha = barkus_phase_old_alpha
+	density = barkus_phase_old_density
+	barkus_phasing = FALSE
+	barkus_phase_returning = FALSE
+	barkus_phase_food = null
+	barkus_phase_origin = null
+	barkus_phase_until = 0
+	barkus_next_phase_scan = world.time + 8 SECONDS
+	barkus_next_scan = world.time
+	barkus_clear_path()
+	playsound(src, 'modular_experimental/sounds/spells/invis.ogg', 70, FALSE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_in_danger()
+	if(world.time < barkus_danger_until || on_fire || barkus_phasing || barkus_fleeing?.resolve())
+		return TRUE
+	var/home_id = SShousing?.get_property_id_at_turf(get_turf(src))
+	if(home_id == barkus_home_id && home_id && barkus_find_intruder(home_id))
+		return TRUE
+	for(var/mob/living/simple_animal/hostile/H in view(5, src))
+		if(H.stat == CONSCIOUS && H.target)
+			return TRUE
+	return FALSE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_dance()
+	var/old_dir = dir
+	emote("me", 1, "dances!")
+	for(var/i in 1 to 10)
+		if(!barkus_can_act() || barkus_following || barkus_in_danger())
+			break
+		setDir(pick(GLOB.cardinals - dir))
+		sleep(0.1 SECONDS)
+	if(!QDELETED(src))
+		setDir(old_dir)
