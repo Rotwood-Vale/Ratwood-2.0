@@ -68,6 +68,10 @@
 	if(!experimental_valid_mortgage_terms(text2num(values["down_payment"]), text2num(values["principal"]), text2num(values["repayment"])))
 		to_chat(user, span_warning("The deposit, principal and installment must be valid positive amounts."))
 		return FALSE
+	var/minimum_price = experimental_housing_minimum_purchase_price(property.property_type)
+	if(text2num(values["down_payment"]) + text2num(values["principal"]) < minimum_price)
+		to_chat(user, span_warning("The minimum purchase price for this property is [minimum_price] mammons."))
+		return FALSE
 	var/list/borrower = document.form_signatures["borrower"]
 	var/list/warden = document.form_signatures["landwarden"]
 	if(!islist(borrower) || !islist(warden) || borrower["name"] != values["borrower"] || borrower["ckey"] == warden["ckey"])
