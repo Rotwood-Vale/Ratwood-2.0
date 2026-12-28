@@ -20,7 +20,7 @@
 	var/medium_next = 0
 
 /obj/proc/estate_basement_fixture()
-	return istype(src, /obj/structure/estate_basement) || istype(src, /obj/structure/hotspring/estate_basement)
+	return istype(src, /obj/structure/estate_basement/frost) || istype(src, /obj/structure/estate_basement) || istype(src, /obj/structure/hotspring/estate_basement)
 
 /obj/proc/estate_basement_property(mob/living/user)
 	if(!SShousing || !ishuman(user) || !user.client || user.stat != CONSCIOUS || !user.canUseTopic(src, BE_CLOSE) || SSticker.current_state != GAME_STATE_PLAYING || SShousing.retainer_wages_closed)
@@ -514,51 +514,84 @@
 		no++
 
 /obj/structure/estate_basement/frost
+	parent_type = /obj/structure/mannequin/male/decorative
 	name = "Remnants of Frost"
 	desc = "A frozen display of the Challenger's equipment. The relics may be taken only once."
-	icon = 'icons/obj/mannequin.dmi'
-	icon_state = "man"
-	// Text paths permit the fixture to be mapped before the Frost Challenger content is merged.
-	var/list/relic_gear = list(
-		"/obj/item/clothing/head/roguetown/helmet/heavy/everfrost",
-		"/obj/item/clothing/suit/roguetown/armor/plate/full/everfrost",
-		"/obj/item/clothing/under/roguetown/platelegs/everfrost",
-		"/obj/item/clothing/gloves/roguetown/plate/everfrost",
-		"/obj/item/clothing/shoes/roguetown/boots/armor/everfrost",
-		"/obj/item/clothing/neck/roguetown/bevor/everfrost",
-		"/obj/item/clothing/wrists/roguetown/bracers/everfrost")
-	var/list/relic_weapons = list("/obj/item/rogueweapon/sword/long/everfrost")
+	anchored = TRUE
+	max_integrity = 0
+	var/static/list/relic_gear = list(
+		"head" = /obj/item/clothing/head/roguetown/helmet/heavy/everfrost,
+		"armor" = /obj/item/clothing/suit/roguetown/armor/plate/full/everfrost,
+		"pants" = /obj/item/clothing/under/roguetown/platelegs/everfrost,
+		"gloves" = /obj/item/clothing/gloves/roguetown/plate/everfrost,
+		"feet" = /obj/item/clothing/shoes/roguetown/boots/armor/everfrost,
+		"neck" = /obj/item/clothing/neck/roguetown/bevor/everfrost,
+		"wrists" = /obj/item/clothing/wrists/roguetown/bracers/everfrost)
+	var/static/list/relic_weapons = list(
+		/obj/item/rogueweapon/sword/long/everfrost,
+		/obj/item/rogueweapon/sword/everfrost,
+		/obj/item/rogueweapon/greatsword/everfrost,
+		/obj/item/rogueweapon/sword/rapier/everfrost,
+		/obj/item/rogueweapon/sword/long/kriegmesser/everfrost,
+		/obj/item/rogueweapon/huntingknife/idagger/everfrost,
+		/obj/item/rogueweapon/spear/billhook/everfrost)
+
+/obj/structure/estate_basement/frost/Initialize(mapload)
+	. = ..()
+	return INITIALIZE_HINT_LATELOAD
+
+/obj/structure/estate_basement/frost/LateInitialize()
+	. = ..()
+	var/property_id = SShousing?.get_property_id_at_turf(get_turf(src))
+	if(!property_id || fexists(relic_marker(property_id)))
+		return
+	for(var/slot in relic_gear)
+		var/item_type = relic_gear[slot]
+		var/obj/item/I = new item_type(src)
+		I.experimental_property_persistence_override = FALSE
+		MannequinEquip(I, slot)
+
+/obj/structure/estate_basement/frost/proc/relic_marker(property_id)
+	return experimental_housing_scoped_path("modular_experimental/data/housing/documents", "frost-[md5(property_id)].json")
+
+/obj/structure/estate_basement/frost/Topic(href, href_list)
+	return
+
+/obj/structure/estate_basement/frost/attackby(obj/item/I, mob/user)
+	return
+
+/obj/structure/estate_basement/frost/Destroy()
+	for(var/slot in clothing)
+		var/obj/item/I = clothing[slot]
+		if(istype(I))
+			clothing[slot] = null
+			qdel(I)
+	return ..()
 
 /obj/structure/estate_basement/frost/attack_hand(mob/living/user)
 	var/property_id = estate_basement_property(user)
 	if(!property_id)
 		return
-	var/path = experimental_housing_scoped_path("modular_experimental/data/housing/documents", "frost-[md5(property_id)].json")
+	var/path = relic_marker(property_id)
 	if(fexists(path))
 		to_chat(user, span_notice("The relics have already been claimed."))
-		return
-	var/list/rewards = list()
-	var/list/weapons = list()
-	for(var/entry in relic_gear)
-		var/item_type = ispath(entry) ? entry : text2path(entry)
-		if(!ispath(item_type, /obj/item/clothing))
-			to_chat(user, span_warning("The frozen equipment is not yet available."))
-			return
-		rewards += item_type
-	for(var/entry in relic_weapons)
-		var/item_type = ispath(entry) ? entry : text2path(entry)
-		if(ispath(item_type, /obj/item/rogueweapon))
-			weapons += item_type
-	if(!length(rewards) || !length(weapons))
-		to_chat(user, span_warning("The frozen equipment is not yet available."))
 		return
 	if(!SShousing.write_construction_marker(path, list("property_id" = property_id, "claimed" = TRUE)))
 		to_chat(user, span_warning("The ice refuses to yield."))
 		return
-	rewards += pick(weapons)
-	for(var/item_type in rewards)
-		var/obj/item/reward = new item_type(get_turf(src))
-		reward.experimental_property_persistence_override = FALSE
+	for(var/slot in relic_gear)
+		var/obj/item/I = clothing[slot]
+		if(istype(I))
+			clothing[slot] = null
+			I.forceMove(get_turf(src))
+		else
+			var/item_type = relic_gear[slot]
+			I = new item_type(get_turf(src))
+		I.experimental_property_persistence_override = FALSE
+	var/weapon_type = pick(relic_weapons)
+	var/obj/item/reward = new weapon_type(get_turf(src))
+	reward.experimental_property_persistence_override = FALSE
+	update_icon()
 	to_chat(user, span_notice("The ice cracks, and the relics are released."))
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus

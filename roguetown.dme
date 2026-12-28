@@ -3804,6 +3804,7 @@
 #include "modular_deserttown\jobs\garrison\janissary\jezail.dm"
 #include "modular_deserttown\jobs\garrison\janissary\zephyr.dm"
 #include "modular_experimental\code\housing\_defines.dm"
+#include "modular\ratworld\frost_challenger\equipment.dm"
 #include "modular_experimental\code\housing\housing_basement.dm"
 #include "modular_experimental\code\housing\housing_counter.dm"
 #include "modular_experimental\code\housing\housing_documents.dm"
