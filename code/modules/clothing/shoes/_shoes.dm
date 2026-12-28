@@ -185,7 +185,7 @@
 			default_examine_name += " ([examine_strings.Join(", ")])"
 	return default_examine_name
 
-/obj/item/clothing/shoes/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
+/obj/item/clothing/shoes/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null, obj/item/bodypart/taur/fit_legs = null)
 	var/mutable_appearance/standing = ..()
 	// get attachment component and check if there's anything inside
 	if(attachment_component)
@@ -194,7 +194,7 @@
 			if(hide_base)
 				standing.alpha = 0
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
-				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
+				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask, fit_legs)
 				thing_appearance.appearance_flags = RESET_COLOR|RESET_ALPHA
 				thing_appearance.pixel_x += standing.pixel_x
 				thing_appearance.pixel_y += standing.pixel_y

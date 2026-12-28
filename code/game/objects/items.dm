@@ -205,6 +205,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/l_sleeve_status = SLEEVE_NOMOD
 	var/r_sleeve_zone = BODY_ZONE_R_ARM
 	var/l_sleeve_zone = BODY_ZONE_L_ARM
+	var/fits_big_legs = FALSE
 
 	var/twohands_required = FALSE
 

@@ -59,6 +59,9 @@
 	var/tmp/icon/clip_mask
 	var/tmp/icon/clip_mask_legs
 
+	// Suffix of this body's fitted clothing states, as in "trou_digi", null hides leg wear instead
+	var/leg_fit_shape = null
+
 /obj/item/bodypart/taur/New()
 	. = ..()
 
@@ -112,6 +115,22 @@
 	if(!taur_icon_state_male || !owner)
 		return FALSE
 	return owner.gender != FEMALE
+
+/// Name of an item state in fitted, a sheet of fitted wear for this body, as in "trou_digi_m"
+/// A male wearer gets the _m state where the sheet has one
+/obj/item/bodypart/taur/proc/get_leg_fit_state(state, icon/fitted)
+	. = "[state]_[leg_fit_shape]"
+	if(owner && owner.gender != FEMALE && icon_exists(fitted, "[.]_m"))
+		. = "[.]_m"
+
+/// Fitted sheet to draw state from in place of source, null if the item has no fitted state or fits as is
+/obj/item/bodypart/taur/proc/get_leg_fit_icon(obj/item/worn, icon/source, state)
+	if(!leg_fit_shape || !source || worn.fits_big_legs)
+		return null
+	var/icon/fitted = GLOB.leg_fit_sheets[source]
+	if(!fitted)
+		return null
+	return icon_exists(fitted, "[state]_[leg_fit_shape]") ? fitted : null
 
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
 	// List of overlays
@@ -307,6 +326,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_markings_state = "goat_markings"
 	clip_mask_state = null
 	clip_mask_legs_state = "clip_mask_goat"
+	leg_fit_shape = "goat"
 
 	has_taur_color = TRUE
 
@@ -318,6 +338,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_icon_state = "biglegsstanced_s"
 	taur_icon_state_male = "biglegsstanced_male"
 	taur_markings_state = "biglegs_stanced"
+	leg_fit_shape = "digi"
 
 	has_taur_color = TRUE
 
@@ -329,6 +350,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_icon_state = "biglegsplantigrade_s"
 	taur_icon_state_male = "biglegsplantigrade_male"
 	taur_markings_state = "biglegs_plantigrade"
+	leg_fit_shape = "planti"
 
 	has_taur_color = TRUE
 

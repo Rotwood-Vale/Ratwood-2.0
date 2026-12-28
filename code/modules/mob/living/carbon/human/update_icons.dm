@@ -650,9 +650,9 @@ There are several things that need to be remembered:
 			if(dna.species.custom_clothes)
 				racecustom = dna.species.clothes_id
 			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask, fit_legs = taur)
 			else
-				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
+				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask, fit_legs = taur)
 
 			if(OFFSET_SHOES in dna.species.offset_features)
 				shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
@@ -662,7 +662,7 @@ There are several things that need to be remembered:
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			if(shoes.sleeved && footindex > 0 && !should_hide_sleeves_for_layer(SHOESLEEVE_LAYER))
-				sleeves = get_sleeves_layer(shoes,footindex,SHOESLEEVE_LAYER)
+				sleeves = get_sleeves_layer(shoes,footindex,SHOESLEEVE_LAYER,taur)
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
 					if(OFFSET_SHOES in dna.species.offset_features)
@@ -1459,12 +1459,12 @@ There are several things that need to be remembered:
 			if(dna.species.custom_clothes) // should prolly make it a separate limb or just use clipmask then
 				racecustom = dna.species.clothes_id
 			if(gender == FEMALE && !dna.species.use_m)
-				pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+				pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask, fit_legs = taur)
 			else
 				if(dna.species.use_f)
-					pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+					pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask, fit_legs = taur)
 				else
-					pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = legsindex, clip_mask = c_mask)
+					pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = legsindex, clip_mask = c_mask, fit_legs = taur)
 
 			if(gender == MALE)
 				if(OFFSET_PANTS in dna.species.offset_features)
@@ -1481,9 +1481,10 @@ There are several things that need to be remembered:
 			var/femw = ((gender == FEMALE && !dna.species.use_m) || dna.species.use_f) ? "_f" : ""
 			var/pants_down = wear_pants.is_adjusted()
 			if(wear_pants.sleeved && legsindex > 0 && !pants_down && !should_hide_sleeves_for_layer(LEGSLEEVE_LAYER))
-				sleeves = get_sleeves_layer(wear_pants,legsindex,LEGSLEEVE_LAYER)
+				sleeves = get_sleeves_layer(wear_pants,legsindex,LEGSLEEVE_LAYER,taur)
 			if(pants_down)
-				var/mutable_appearance/overleg = mutable_appearance(wear_pants.mob_overlay_icon, "[wear_pants.icon_state][femw][racecustom ? "_[racecustom]" : ""]", -LEGSLEEVE_LAYER)
+				var/icon/fit_icon = taur?.get_leg_fit_icon(wear_pants, wear_pants.mob_overlay_icon, wear_pants.icon_state)
+				var/mutable_appearance/overleg = fit_icon ? mutable_appearance(fit_icon, taur.get_leg_fit_state(wear_pants.icon_state, fit_icon), -LEGSLEEVE_LAYER) : mutable_appearance(wear_pants.mob_overlay_icon, "[wear_pants.icon_state][femw][racecustom ? "_[racecustom]" : ""]", -LEGSLEEVE_LAYER)
 				overleg.color = wear_pants.color
 				overleg.alpha = wear_pants.alpha
 				sleeves += overleg
@@ -1672,7 +1673,7 @@ generate/load female uniform sprites matching all previously decided variables
 
 
 */
-/obj/item/proc/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
+/obj/item/proc/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null, obj/item/bodypart/taur/fit_legs = null)
 	var/t_state
 	var/sleevejazz = sleevetype
 	if(worn_sprite_sex)
@@ -1718,6 +1719,17 @@ generate/load female uniform sprites matching all previously decided variables
 	if(l_sleeve_status == SLEEVE_TORN || l_sleeve_status == SLEEVE_ROLLED)
 		if(sleeveindex == 4 || sleeveindex == 3)
 			sleeveindex -= 2
+
+	// On legs with fitted wear an item draws from its fitted sheet, or as is when it fits them, with no clip mask
+	if(fit_legs?.leg_fit_shape && !isinhands && !override_state)
+		var/icon/fit_icon = fit_legs.get_leg_fit_icon(src, mob_overlay_icon, icon_state)
+		if(fit_icon)
+			file2use = fit_icon
+			t_state = fit_legs.get_leg_fit_state(icon_state, fit_icon)
+			boobed_overlay = FALSE
+		if(fit_icon || fits_big_legs)
+			sleeveindex = 4
+			clip_mask = null
 
 	var/mutable_appearance/standing
 //	if(femaleuniform)
@@ -1836,11 +1848,16 @@ generate/load female uniform sprites matching all previously decided variables
 				return TRUE
 	return FALSE
 
-/mob/living/carbon/proc/get_sleeves_layer(obj/item/I,sleeveindex,layer2use)
+/mob/living/carbon/proc/get_sleeves_layer(obj/item/I,sleeveindex,layer2use,obj/item/bodypart/taur/fit_legs)
 	if(!I)
 		return
 	var/list/sleeves = list()
 	var/original_sleeveindex = sleeveindex
+	var/icon/sleeve_file = I.sleeved
+	// A fitted item takes its leg sleeves from the fitted sleeve sheet, or draws none
+	var/icon/fit_icon = fit_legs?.get_leg_fit_icon(I, I.mob_overlay_icon, I.icon_state)
+	if(fit_icon)
+		sleeve_file = fit_legs.get_leg_fit_icon(I, I.sleeved, "r_[I.icon_state]")
 
 	if(I.r_sleeve_status == SLEEVE_TORN || I.r_sleeve_status == SLEEVE_ROLLED)
 		if(sleeveindex == 4 || sleeveindex == 2)
@@ -1857,6 +1874,14 @@ generate/load female uniform sprites matching all previously decided variables
 	var/static/list/bloody_l = list()
 	if(I.nodismemsleeves && sleeveindex) //armor pauldrons that show up above arms but don't get dismembered
 		sleeveindex = 4
+	// Fitted leg wear always draws both legs
+	if(fit_icon)
+		index = fit_legs.get_leg_fit_state(I.icon_state, fit_icon)
+		sleeveindex = sleeve_file ? 4 : 1
+	else if(fit_legs?.leg_fit_shape && I.fits_big_legs)
+		sleeveindex = 4
+	// Attached items work out their own sleeves on legs with fitted wear, so they get the index this call started with
+	var/slotted_sleeveindex = fit_legs?.leg_fit_shape ? original_sleeveindex : sleeveindex
 
 	var/leftused = FALSE
 	var/rightused = FALSE
@@ -1874,31 +1899,31 @@ generate/load female uniform sprites matching all previously decided variables
 		if(!sleeveindex)
 			if(rightused)
 				used = "xr_[index]"
-		var/mutable_appearance/r_sleeve = mutable_appearance(I.sleeved, used, layer=-layer2use)
+		var/mutable_appearance/r_sleeve = mutable_appearance(sleeve_file, used, layer=-layer2use)
 		r_sleeve.color = I.color
 		r_sleeve.alpha = I.alpha
 		sleeves += r_sleeve
 
 		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
+			var/mutable_appearance/pic = mutable_appearance(sleeve_file, "[used][I.get_detail_tag()]", -layer2use)
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
 		if(I.get_altdetail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_altdetail_tag()]", -layer2use)
+			var/mutable_appearance/pic = mutable_appearance(sleeve_file, "[used][I.get_altdetail_tag()]", -layer2use)
 			if(I.get_altdetail_color())
 				pic.color = I.get_altdetail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_r["[I.sleeved]-[used]"]
+			var/icon/blood_overlay = bloody_r["[sleeve_file]-[used]"]
 			if(!blood_overlay)
-				blood_overlay = icon(I.sleeved, used)
+				blood_overlay = icon(sleeve_file, used)
 				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_r["[I.sleeved]-[used]"] = fcopy_rsc(blood_overlay)
+				bloody_r["[sleeve_file]-[used]"] = fcopy_rsc(blood_overlay)
 			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
 			pic.name = BLOOD_OVERLAY_NAME
 			sleeves += pic
@@ -1908,31 +1933,31 @@ generate/load female uniform sprites matching all previously decided variables
 		if(!sleeveindex)
 			if(leftused)
 				used = "xl_[index]"
-		var/mutable_appearance/l_sleeve = mutable_appearance(I.sleeved, used, layer=-layer2use)
+		var/mutable_appearance/l_sleeve = mutable_appearance(sleeve_file, used, layer=-layer2use)
 		l_sleeve.color = I.color
 		l_sleeve.alpha = I.alpha
 		sleeves += l_sleeve
 
 		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
+			var/mutable_appearance/pic = mutable_appearance(sleeve_file, "[used][I.get_detail_tag()]", -layer2use)
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
 		if(I.get_altdetail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_altdetail_tag()]", -layer2use)
+			var/mutable_appearance/pic = mutable_appearance(sleeve_file, "[used][I.get_altdetail_tag()]", -layer2use)
 			if(I.get_altdetail_color())
 				pic.color = I.get_altdetail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_l["[I.sleeved]-[used]"]
+			var/icon/blood_overlay = bloody_l["[sleeve_file]-[used]"]
 			if(!blood_overlay)
-				blood_overlay = icon(I.sleeved, used)
+				blood_overlay = icon(sleeve_file, used)
 				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_l["[I.sleeved]-[used]"] = fcopy_rsc(blood_overlay)
+				bloody_l["[sleeve_file]-[used]"] = fcopy_rsc(blood_overlay)
 			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
 			pic.name = BLOOD_OVERLAY_NAME
 			sleeves += pic
@@ -1959,7 +1984,7 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, slotted_sleeveindex, layer2use - 0.01, fit_legs)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/shoes))
@@ -1972,7 +1997,7 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, slotted_sleeveindex, layer2use - 0.01, fit_legs)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	return sleeves
