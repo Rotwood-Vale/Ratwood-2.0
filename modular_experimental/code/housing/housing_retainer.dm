@@ -5,7 +5,6 @@
 	var/list/retainer_command_aliases
 	var/list/retainer_combat_groups = list()
 	var/list/retainer_protected_people = list()
-	var/retainer_alarm_sound = 'modular_experimental/sounds/spells/calltoarms.ogg'
 
 
 /mob/living
@@ -4323,7 +4322,6 @@
 		return
 	group.next_alarm = world.time + 1 MINUTES
 	retainer_answer("estate_alarm")
-	playsound(src, SShousing.retainer_alarm_sound, 80, FALSE)
 	var/obj/structure/estate_alarm_bell/B = SShousing.live_estate_alarm_bells[retainer_property_id]
 	if(!QDELETED(B))
 		B.ring_estate_alarm()
