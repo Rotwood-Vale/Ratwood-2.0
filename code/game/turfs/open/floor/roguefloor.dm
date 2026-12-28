@@ -54,6 +54,7 @@
 /turf/open/floor/rogue/ruinedwood/platform
 	name = "platform"
 	desc = "A destructible platform."
+	breaks_open = TRUE
 	damage_deflection = 8
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
 	attacked_sound = list('sound/combat/hits/onwood/woodimpact (1).ogg','sound/combat/hits/onwood/woodimpact (2).ogg')
@@ -89,6 +90,7 @@
 /turf/open/floor/rogue/twig/platform
 	name = "twig platform"
 	desc = "A destructible platform."
+	breaks_open = TRUE
 	damage_deflection = 4
 	max_integrity = 20		//It's fucking twig.
 	break_sound = 'sound/combat/hits/onwood/destroywalldoor.ogg'
@@ -1032,6 +1034,7 @@
 /turf/open/floor/rogue/blocks/platform
 	name = "platform"
 	desc = "A destructible platform."
+	breaks_open = TRUE
 	damage_deflection = 10
 	max_integrity = 800
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
