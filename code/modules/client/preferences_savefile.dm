@@ -537,15 +537,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	headshot_frame_chat = S["headshot_frame_chat"]
 	headshot_frame_chat = sanitize_integer(headshot_frame_chat, FALSE, TRUE, FALSE)
 
-	flavortext = S["flavortext"]
-	ooc_notes = S["ooc_notes"]
-	ooc_extra = S["ooc_extra"]
-	rumour = S["rumour"]
-	noble_gossip = S["noble_gossip"]
-	song_artist = S["song_artist"]
-	song_title = S["song_title"]
-	nsfwflavortext = S["nsfwflavortext"]
-	erpprefs = S["erpprefs"]
 
 	//try to fix any outdated data if necessary
 	if(needs_update >= 0)
@@ -721,18 +712,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["dnr"] = dnr_pref
 	save_gallery_images(S, src, "")
 	S["headshot_frame_chat"] = headshot_frame_chat
-	S["flavortext"] = html_decode(flavortext)
-	S["ooc_notes"] = html_decode(ooc_notes)
-	S["ooc_extra"] = ooc_extra
-	S["rumour"] = html_decode(rumour)
-	S["noble_gossip"] = html_decode(noble_gossip)
-	S["song_artist"] = song_artist
-	S["song_title"] = song_title
 	save_traits(S)
 	save_trait_presets(S)
 	S["combat_music"] = preferences_typepath_or_null(combat_music)
-	S["nsfwflavortext"] = html_decode(nsfwflavortext)
-	S["erpprefs"] = html_decode(erpprefs)
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
 	var/external_prefs_saved = TRUE

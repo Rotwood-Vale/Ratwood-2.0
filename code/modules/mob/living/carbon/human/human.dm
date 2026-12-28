@@ -780,7 +780,7 @@
 							ooc_extra_img_link = null
 							nsfw_ooc_extra_img = null
 							nsfw_ooc_extra_img_link = null
-							client.prefs?.flavortext = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/long/flavor_text, /datum/preference/text/profile/long/nsfw_flavor_text))
 							client.prefs?.ooc_extra_img = null
 							client.prefs?.ooc_extra_img_link = null
 							client.prefs?.nsfw_ooc_extra_img = null
@@ -788,14 +788,12 @@
 						if("Notes")
 							ooc_notes = null
 							erpprefs = null
-							client.prefs?.ooc_notes = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/long/ooc_notes, /datum/preference/text/profile/long/erp_preferences))
 						if("Extra")
 							ooc_extra = null
 							song_artist = null
 							song_title = null
-							client.prefs?.song_artist = null
-							client.prefs?.song_title = null
-							client.prefs?.ooc_extra = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/song_link, /datum/preference/text/profile/song_title, /datum/preference/text/profile/song_artist))
 							img_gallery = list()
 							nsfw_img_gallery = list()
 							client.prefs?.img_gallery = list()
@@ -824,23 +822,19 @@
 				nsfw_ooc_extra_img_link = null
 				erpprefs = null
 				ooc_notes = null
+				rumour = null
+				noble_gossip = null
 				ooc_extra = null
 				song_artist = null
 				song_title = null
 				img_gallery = list()
 				nsfw_img_gallery = list()
 				if(client)
-					client.prefs?.flavortext = null
-					client.prefs?.nsfwflavortext = null
+					client.prefs?.clear_profile_texts()
 					client.prefs?.ooc_extra_img = null
 					client.prefs?.ooc_extra_img_link = null
 					client.prefs?.nsfw_ooc_extra_img = null
 					client.prefs?.nsfw_ooc_extra_img_link = null
-					client.prefs?.erpprefs = null
-					client.prefs?.ooc_notes = null
-					client.prefs?.ooc_extra = null
-					client.prefs?.song_artist = null
-					client.prefs?.song_title = null
 					client.prefs?.img_gallery = list()
 					client.prefs?.nsfw_img_gallery = list()
 					client.prefs?.blocked_links = list()

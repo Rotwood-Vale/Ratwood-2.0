@@ -2,7 +2,6 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 GLOBAL_LIST_EMPTY(chosen_names)
 
-#define MAX_SONG_TITLE_LENGTH 60
 
 /datum/preferences
 	var/client/parent
@@ -223,12 +222,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/card_backgrounds = list()
 	var/list/art_view_settings = list()
 	var/list/artwork_defaults
-	var/ooc_extra
 	var/ooc_extra_img
 	var/ooc_extra_img_link
 	var/ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
-	var/song_artist
-	var/song_title
 	var/list/descriptor_entries = list()
 	var/list/custom_descriptors = list()
 
@@ -244,17 +240,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/patreon_say_color_enabled = FALSE
 	// END PATREON
 
-
-	var/flavortext
-	var/flavortext_display
-
-	var/ooc_notes
-
-	var/rumour
-
-	var/noble_gossip
-
-	var/nsfwflavortext
 
 	var/nsfw_ooc_extra_img
 	var/nsfw_ooc_extra_img_link
@@ -884,14 +869,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 			open_categories -= category
 		else
 			open_categories += category
-		if(category == "Flavor Text")
-			if(slot_randomized)
-				ShowChoices(user)
-				return 1
-			skip_preview = FALSE
-			var/expanded = (category in open_categories)
-			send_byjax(user, "preferences_browser", "preferences_flavor_content", expanded ? page_flavor_text() : " ", "syncFlavorTextToggle")
-			return 1
 	else if(href_list["preference"] == "agevet")
 		if(!user.check_agevet())
 			to_chat(usr, span_info("- You are a whitelisted player with full access to the server's features. If you'd also like to show others that you've been <b>AGE-VERIFIED</b> with a censored ID, you can open a ticket in Azure Peak's <b>#vet-here</b> channel. Note that this is a purely optional process, and - besides awarding a special header for your flavortext - doesn't affect you in any other way."))
@@ -968,214 +945,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					var/list/loly = list("Not yet.","Work in progress.","Don't click me.","Stop clicking this.","Nope.","Be patient.","Sooner or later.")
 					to_chat(user, "<font color='red'>[pick(loly)]</font>")
 					return
-
-				if("legacyhelp")
-					var/list/dat = list()
-					dat += "This slot was around since before major Flavortext / OOC changes.<br>"
-					dat += "Due to this, it's been grandfathered in to keep its old profile layout and formatting, including html.<br>"
-					dat += "If you wish to keep it as it is, <b>you cannot edit it anymore.</b><br><br>"
-					dat += "ANY edit (Even pressing OK on an unchanged Flavortext / OOC notes) will <font color ='red'><b>irreversibly</b></font> override all html, and remove the legacy status of the slot.<br>"
-					dat += "There are no exceptions. Have fun!"
-					dat += "(You can still add an OOC Extra)"
-					var/datum/browser/popup = new(user, "Legacy Help", nwidth = 450, nheight = 250)
-					popup.set_content(dat.Join())
-					popup.open(FALSE)
-				if("formathelp")
-					var/list/dat = list()
-					dat +="You can use backslash (\\) to escape special characters.<br>"
-					dat += "<br>"
-					dat += "# text : Defines a header.<br>"
-					dat += "|text| : Centers the text.<br>"
-					dat += "**text** : Makes the text <b>bold</b>.<br>"
-					dat += "*text* : Makes the text <i>italic</i>.<br>"
-					dat += "^text^ : Increases the <font size = \"4\">size</font> of the text.<br>"
-					dat += "((text)) : Decreases the <font size = \"1\">size</font> of the text.<br>"
-					dat += "* item : An unordered list item.<br>"
-					dat += "--- : Adds a horizontal rule.<br>"
-					dat += "-=FFFFFFtext=- : Adds a specific <font color = '#FFFFFF'>colour</font> to text.<br><br>"
-					dat += "Minimum Flavortext: <b>[MINIMUM_FLAVOR_TEXT]</b> characters.<br>"
-					dat += "Minimum OOC Notes: <b>[MINIMUM_OOC_NOTES]</b> characters."
-					var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 350)
-					popup.set_content(dat.Join())
-					popup.open(FALSE)
-				if("flavortext")
-					skip_preview = FALSE
-					to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")
-					var/new_flavortext = tgui_input_text(user, "Input your character description:", "Flavortext", flavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
-					if(isnull(new_flavortext))
-						return
-					var/previous_flavor_label = flavor_text_label()
-					if(new_flavortext == "")
-						flavortext = null
-					else
-						flavortext = new_flavortext
-						to_chat(user, "<span class='notice'>Successfully updated flavortext</span>")
-						log_game("[user] has set their flavortext'.")
-					if(slot_randomized)
-						skip_preview = TRUE
-						ShowChoices(user)
-						return 1
-					var/current_flavor_label = flavor_text_label()
-					if(current_flavor_label != previous_flavor_label && ("Flavor Text" in open_categories))
-						send_byjax(user, "preferences_browser", "preferences_flavortext_label", current_flavor_label)
-					return 1
-				if("ooc_notes")
-					to_chat(user, "<span class='notice'>["<span class='bold'>OOC notes should be used for roleplay hooks and general information about your character.</span>"]</span>")
-					var/new_ooc_notes = tgui_input_text(user, "Input your OOC preferences:", "OOC notes", ooc_notes, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
-					if(new_ooc_notes == null)
-						return
-					if(new_ooc_notes == "")
-						ooc_notes = null
-						ShowChoices(user)
-						return
-					ooc_notes = new_ooc_notes
-					to_chat(user, "<span class='notice'>Successfully updated OOC notes.</span>")
-					log_game("[user] has set their OOC notes'.")
-
-				if("rumour")
-					to_chat(user, span_notice("Rumours are things others might know, or think they know about you, they don't necessarily have to be precise, or even true. But remember that they can provide a hint to another player on how to interact with, or even think about your character.\n<b>Avoid explicit bodily descriptions, though rumors like \"sleeps around a lot\" are fine.</b>"))
-					var/new_rumour = tgui_input_text(user, "Input rumours about your character: (400 Character Limit)", "Rumours", rumour, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-					if(new_rumour == null)
-						return
-					if(new_rumour == "")
-						rumour = null
-						ShowChoices(user)
-						return
-					if(length(new_rumour) > 750)
-						to_chat(user, span_warning("Rumours cannot exceed 750 characters."))
-						ShowChoices(user)
-						return
-					rumour = new_rumour
-					to_chat(user, span_notice("Successfully updated Rumours"))
-					log_game("[user] has set their rumour'.")
-
-				if("gossip")
-					to_chat(user, span_notice("Gossip is rumours spread around, and known only in Noble circles, only other well-born individuals are aware of it. Gossip, similarly to standard rumours does not need to be precise or true, but remember that it can provide hints and avenues for other Nobles to interact with, and judge your Character.\n<b>Avoid explicit bodily descriptions, though rumors like \"sleeps around a lot\" are fine.</b>"))
-					var/new_gossip = tgui_input_text(user, "Input noble gossip about your character: (400 Character Limit)", "Noble Gossip", noble_gossip, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-					if(new_gossip == null)
-						return
-					if(new_gossip == "")
-						noble_gossip = null
-						ShowChoices(user)
-						return
-					if(length(new_gossip) > 750)
-						to_chat(user, span_notice("Noble gossip cannot exceed 750 characters."))
-						ShowChoices(user)
-						return
-					noble_gossip = new_gossip
-					to_chat(user, span_notice("Successfully updated Noble Gossip"))
-					log_game("[user] has set their noble gossip'.")
-
-				if("nsfwflavortext")
-					skip_preview = FALSE
-					to_chat(user, "<span class='notice'>["<span class='bold'>NSFW Flavortext can be used for setting things like body descriptions and other physical details that may be conisdered explicit.</span>"]</span>")
-					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
-					var/new_nsfwflavortext = tgui_input_text(user, "Input your character description:", "NSFW Flavortext", nsfwflavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
-					if(new_nsfwflavortext == null)
-						return
-					if(new_nsfwflavortext == "")
-						nsfwflavortext = null
-						to_chat(user, "<span class='notice'>Successfully deleted NSFW Flavor Text.</span>")
-					else
-						nsfwflavortext = new_nsfwflavortext
-						to_chat(user, "<span class='notice'>Successfully updated NSFW flavortext</span>")
-						log_game("[user] has set their NSFW flavortext'.")
-					if(slot_randomized)
-						skip_preview = TRUE
-						ShowChoices(user)
-					return 1
-				if("erpprefs")
-					to_chat(user, "<span class='notice'>["<span class='bold'>Erotic Roleplay preferences. If you put 'anything goes' or 'no limits' here, do not be surprised if people take you up on it.</span>"]</span>")
-					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
-					var/new_erpprefs = tgui_input_text(user, "Input your preferences:", "ERP Preferences", erpprefs, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
-					if(new_erpprefs == null)
-						return
-					if(new_erpprefs == "")
-						new_erpprefs = null
-						erpprefs = null
-						to_chat(user, "<span class='notice'>Successfully deleted ERP preferences.</span>")
-						ShowChoices(user)
-						return
-					erpprefs = new_erpprefs
-					to_chat(user, "<span class='notice'>Successfully updated ERP Preferences.</span>")
-					log_game("[user] has set their ERP preferences'.")
-
-				if("ooc_preview")
-					open_examine_preview(user, GALLERY_FORM_CHARACTER)
-					return
-
-				if("character_gallery")
-					skip_preview = FALSE
-					open_character_gallery(user, GALLERY_FORM_CHARACTER)
-					return
-
-				if("rumour_preview")
-					var/msg = ""
-					if(rumour && length(rumour))
-						var/rumour_display = rumour
-						rumour_display = html_encode(rumour_display)
-						rumour_display = parsemarkdown_basic(rumour_display, hyperlink = TRUE)
-						msg += "<b>You recall what you heard around Town about [read_preference(/datum/preference/text/name/character)]...</b><br>[rumour_display]"
-					if(length(noble_gossip))
-						if(msg)
-							msg += "<br><br>"
-						var/gossip_display = noble_gossip
-						gossip_display = html_encode(gossip_display)
-						gossip_display = parsemarkdown_basic(gossip_display, hyperlink = TRUE)
-						msg += "<b>You recall what the other Blue-bloods hushed about [read_preference(/datum/preference/text/name/character)]...</b><br>[gossip_display]"
-					if(msg)
-						to_chat(user, "<span class='info'>[msg]</span>")
-
-				if("ooc_extra")
-					to_chat(user, "<span class='notice'>Add a link from a suitable host (catbox, etc) to an mp3 to embed in your flavor text.</span>")
-					to_chat(user, "<span class='notice'>If the song doesn't  play properly, ensure that it's a direct link that opens properly in a browser.</span>")
-					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear your current song.</font>")
-					to_chat(user, "<font color ='red'>Abuse of this will get you banned.</font>")
-					var/new_extra_link = tgui_input_text(user, "Input the accessory link (https, hosts: catbox):", "Song URL", ooc_extra, encode = FALSE)
-					if(new_extra_link == null)
-						return
-					if(new_extra_link == "")
-						new_extra_link = null
-						ooc_extra = null
-						to_chat(user, "<span class='notice'>Successfully deleted OOC Extra.</span>")
-						ShowChoices(user)
-						return
-					var/static/list/valid_extensions = list("mp3")
-					if(!valid_headshot_link(user, new_extra_link, FALSE, valid_extensions))
-						new_extra_link = null
-						ShowChoices(user)
-						return
-
-					var/list/value_split = splittext(new_extra_link, ".")
-
-					// extension will always be the last entry
-					var/extension = value_split[length(value_split)]
-					if((extension in valid_extensions))
-						ooc_extra = new_extra_link
-						to_chat(user, "<span class='notice'>Successfully updated Song URL.</span>")
-						log_game("[user] has set their Song URL to '[ooc_extra]'.")
-
-				if("change_artist")
-					var/new_artist = tgui_input_text(user, "Input your song's artist:", "Song Artist", song_artist,  encode = FALSE)
-					if(new_artist == null)
-						return
-					if(new_artist == "")
-						ShowChoices(user)
-						return
-					song_artist = new_artist
-					to_chat(user, "<span class='notice'>Successfully updated song artist.</span>")
-					log_game("[user] has set their song artist.")
-
-				if("change_title")
-					var/new_title = tgui_input_text(user, "Input your song's title (Character limit is [MAX_SONG_TITLE_LENGTH]):", "Song title", song_title,  encode = FALSE, max_length = MAX_SONG_TITLE_LENGTH)
-					if(new_title== null)
-						return
-					if(new_title == "")
-						ShowChoices(user)
-						return
-					song_title = new_title
-					to_chat(user, "<span class='notice'>Successfully updated song title.</span>")
-					log_game("[user] has set their song title.")
 
 				if("familiar_prefs")
 					familiar_prefs.fam_show_ui()
@@ -1514,35 +1283,35 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	character.statpack = statpack
 
-	character.flavortext = flavortext
+	character.flavortext = read_preference(/datum/preference/text/profile/long/flavor_text)
 
-	character.ooc_notes = ooc_notes
+	character.ooc_notes = read_preference(/datum/preference/text/profile/long/ooc_notes)
 
 	// Rumours / Noble gossip
-	character.rumour = rumour
-	character.noble_gossip = noble_gossip
+	character.rumour = read_preference(/datum/preference/text/profile/long/rumours)
+	character.noble_gossip = read_preference(/datum/preference/text/profile/long/noble_gossip)
 
-	character.nsfwflavortext = nsfwflavortext
+	character.nsfwflavortext = read_preference(/datum/preference/text/profile/long/nsfw_flavor_text)
 
 	character.nsfw_ooc_extra_img = nsfw_ooc_extra_img
 
 	character.nsfw_ooc_extra_img_link = nsfw_ooc_extra_img_link
 
-	character.erpprefs = erpprefs
+	character.erpprefs = read_preference(/datum/preference/text/profile/long/erp_preferences)
 
 	character.img_gallery = img_gallery
 
 	character.nsfw_img_gallery = nsfw_img_gallery
 
-	character.ooc_extra = ooc_extra
+	character.ooc_extra = read_preference(/datum/preference/text/profile/song_link)
 
 	character.ooc_extra_img = ooc_extra_img
 
 	character.ooc_extra_img_link = ooc_extra_img_link
 
-	character.song_title = song_title
+	character.song_title = read_preference(/datum/preference/text/profile/song_title)
 
-	character.song_artist = song_artist
+	character.song_artist = read_preference(/datum/preference/text/profile/song_artist)
 	// LETHALSTONE ADDITION BEGIN: additional customizations
 
 	character.pronouns = read_preference(/datum/preference/choiced/listed/pronouns)
@@ -1695,5 +1464,3 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(!migrant.queued_wave)
 		return FALSE
 	return TRUE
-
-#undef MAX_SONG_TITLE_LENGTH

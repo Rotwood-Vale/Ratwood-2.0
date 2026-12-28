@@ -7,11 +7,6 @@
 	var/datum/character_gallery/character_gallery
 	var/last_logged_framing
 
-/datum/preferences/proc/character_gallery_headshot_thumbnail()
-	if(!headshot_link)
-		return ""
-	return "<div style='display: inline-block; vertical-align: top; text-align: center; margin: 4px 6px 0 0;'><div style='width: 100px; height: 100px; overflow: hidden; border: 1px solid #555;'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='width: 100%; height: 100%; [headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'></div><div style='font-size: 85%;'>Headshot</div></div>"
-
 /// Returns the character's headshot and its framing for the preferences window, or null without one
 /datum/preferences/proc/compile_headshot()
 	if(!headshot_link)
@@ -22,19 +17,6 @@
 /datum/preferences/proc/refresh_gallery_preferences_menu(mob/user)
 	if(slot_randomized)
 		ShowChoices(user, refresh_only = TRUE)
-		return
-	if(!("Flavor Text" in open_categories))
-		return
-	if(displayed_gallery_headshot == character_gallery_headshot_thumbnail())
-		return
-	if(!user?.client || winget(user, "preferencess_window", "is-visible") != "true" || !user?.client)
-		return
-	if(!("Flavor Text" in open_categories))
-		return
-	var/thumbnail = character_gallery_headshot_thumbnail()
-	if(displayed_gallery_headshot != thumbnail)
-		displayed_gallery_headshot = thumbnail
-		send_byjax(user, "preferences_browser", "preferences_gallery_headshot", thumbnail)
 
 /// Loads which side the gallery artwork preview opens on, converting the old bottom setting
 /datum/preferences/proc/load_gallery_preview_layout(list/S)

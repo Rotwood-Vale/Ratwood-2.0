@@ -13,19 +13,13 @@
 	if(ft_reset)
 		slot_randomized = TRUE
 		reset_gallery_links()
-		flavortext = null
-		nsfwflavortext = null
+		clear_profile_texts()
 		ooc_extra_img = null
 		ooc_extra_img_link = null
 		ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 		nsfw_ooc_extra_img = null
 		nsfw_ooc_extra_img_link = null
 		nsfw_ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
-		erpprefs = null
-		ooc_notes = null
-		ooc_extra = null
-		song_title = null
-		song_artist = null
 		headshot_link = null
 		reset_gallery_frame(src)
 		headshot_frame_chat = FALSE

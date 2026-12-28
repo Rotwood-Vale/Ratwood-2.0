@@ -1848,6 +1848,7 @@
 #include "code\modules\client\preferences\content.dm"
 #include "code\modules\client\preferences\culinary.dm"
 #include "code\modules\client\preferences\features.dm"
+#include "code\modules\client\preferences\flavor_text.dm"
 #include "code\modules\client\preferences\hair_details.dm"
 #include "code\modules\client\preferences\gallery.dm"
 #include "code\modules\client\preferences\gameplay.dm"

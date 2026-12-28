@@ -62,11 +62,13 @@ type ColorEntry = EntryBase & {
   default: string | null;
 };
 
-type TextEntry = EntryBase & {
+export type TextEntry = EntryBase & {
   kind: 'text';
   max_length: number;
   /** The action of a dice button beside the box, which fills it in. */
   random_action: string | null;
+  /** Has a large box of its own on the Flavor Text page. */
+  multiline: BooleanLike;
 };
 
 type SubsetEntry = EntryBase & {

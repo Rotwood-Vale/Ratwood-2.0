@@ -231,3 +231,4 @@
 	.["kind"] = "text"
 	.["max_length"] = max_length
 	.["random_action"] = random_action
+	.["multiline"] = FALSE

@@ -4,18 +4,15 @@ GLOBAL_LIST_INIT(pref_categories, list(
 ))
 
 // skips char preview update on these options 2 avoid topic lag
-GLOBAL_LIST_INIT(no_preview_prefs, list("category", "flavortext", "nsfwflavortext", "ooc_notes", "erpprefs", "character_gallery", "rumour", "gossip", "rumour_preview", "ooc_extra", "change_title", "change_artist", "ooc_preview", "formathelp", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs"))
+GLOBAL_LIST_INIT(no_preview_prefs, list("category", "combat_music", "dnr", "familiar_prefs", "gnoll_prefs"))
 
 GLOBAL_LIST_INIT(pref_columns, list(
 	list("Character Settings"),
-	list("Flavor Text"),
 ))
 
 /datum/preferences
-	var/list/open_categories = list("Flavor Text")
+	var/list/open_categories = list("Character Settings")
 	var/scroll_pos = 0
-	/// Thumbnail HTML last sent to the Flavor Text section
-	var/displayed_gallery_headshot
 
 /datum/preferences/proc/yes_no(value)
 	if(value)
@@ -47,16 +44,6 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		.cbox a { background: none; border-color: transparent; padding: 0; margin: 0 8px 0 0; }
 		</style>
 		<script>
-		[js_byjax]
-		function syncFlavorTextToggle() {
-			var toggle = document.getElementById('preferences_flavor_toggle');
-			var content = document.getElementById('preferences_flavor_content');
-			if(!toggle || !content)
-				return;
-			var open = !!content.firstElementChild;
-			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-			toggle.innerHTML = (open ? '- ' : '+ ') + 'Flavor Text';
-		}
 		function stamp(e) {
 			e = e || window.event;
 			var t = e.target || e.srcElement;
@@ -91,11 +78,6 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		else
 			html += "<td width='38%' valign='top'>"
 		for(var/category in column)
-			if(category == "Flavor Text")
-				var/expanded = (category in open_categories)
-				html += "<div class='lab'><a id='preferences_flavor_toggle' href='byond://?_src_=prefs;preference=category;name=[url_encode(category)]' aria-controls='preferences_flavor_content' aria-expanded='[expanded ? "true" : "false"]'>[expanded ? "-" : "+"] [category]</a></div>"
-				html += "<div id='preferences_flavor_content'>[expanded ? page_flavor_text() : ""]</div>"
-				continue
 			var/page = call(src, GLOB.pref_categories[category])(user)
 			var/arrow = "+"
 			if(category in open_categories)
@@ -111,7 +93,7 @@ GLOBAL_LIST_INIT(pref_columns, list(
 
 /datum/preferences/proc/get_top_html(mob/user)
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Traits, Body, Features, Voice, Relationships, Loadout & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Traits, Body, Features, Voice, Relationships, Loadout, Flavor Text & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
@@ -136,25 +118,3 @@ GLOBAL_LIST_INIT(pref_columns, list(
 	html += pref_line(list(pref_item("Combat Music", pref_link(combat_music.shortname || combat_music.name || "INVALID", "combat_music"))))
 	html += pref_line(list(pref_item("Familiar Preferences", pref_link("Change", "familiar_prefs")), pref_item("Gnoll Preferences", pref_link("Change", "gnoll_prefs"))))
 	return html
-
-/datum/preferences/proc/flavor_text_label()
-	if(length(flavortext) < MINIMUM_FLAVOR_TEXT)
-		return "<font color='#802929'>Flavortext</font>"
-	return "Flavortext"
-
-/datum/preferences/proc/page_flavor_text()
-	var/ooc_label = "OOC Notes"
-	if(length(ooc_notes) < MINIMUM_OOC_NOTES)
-		ooc_label = "<font color='#802929'>OOC Notes</font>"
-	var/help = pref_link("(?)", "formathelp")
-	var/html = pref_line(list(pref_item("Character Gallery", pref_link("Change", "character_gallery", byond_link = TRUE))))
-	displayed_gallery_headshot = character_gallery_headshot_thumbnail()
-	html += "<div id='preferences_gallery_headshot'>[displayed_gallery_headshot]</div>"
-	html += pref_line(list(pref_item("<span id='preferences_flavortext_label'>[flavor_text_label()]</span>", "[help] [pref_link("Change", "flavortext", byond_link = TRUE)]")))
-	html += pref_line(list(pref_item("NSFW Flavortext", "[help] [pref_link("Change", "nsfwflavortext", byond_link = TRUE)]")))
-	html += pref_line(list(pref_item(ooc_label, "[help] [pref_link("Change", "ooc_notes")]")))
-	html += pref_line(list(pref_item("ERP Preferences", "[help] [pref_link("Change", "erpprefs")]")))
-	html += pref_line(list(pref_item("Rumours & Noble Gossip", help), "[pref_link("Set Rumours", "rumour")] [pref_link("Set Gossip", "gossip")] [pref_link("<i>Preview</i>", "rumour_preview")]"))
-	html += pref_line(list(pref_item("Song", ""), "[pref_link("Change URL", "ooc_extra")] [pref_link("Title", "change_title")] [pref_link("Artist", "change_artist")]"))
-	html += pref_line(list(pref_link("<b>Preview Examine</b>", "ooc_preview")))
-	return "<div class='cbox'>[html]</div>"

@@ -342,3 +342,36 @@
   background: #c9a96e;
   box-shadow: 0 0 10px #c9a96e;
 }
+
+.PreferencesWindow__longText {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 11rem;
+
+  textarea {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+}
+
+.PreferencesWindow__formatting {
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: 0.1rem 1rem;
+  font-size: 0.85em;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  code {
+    min-width: 7.5rem;
+    white-space: pre;
+  }
+}

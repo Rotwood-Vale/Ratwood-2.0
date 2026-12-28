@@ -7,6 +7,11 @@
 /datum/preferences_tab/settings/character/get_categories()
 	return CHARACTER_PREFERENCE_CATEGORIES
 
+/datum/preferences_tab/settings/character/get_sent_categories()
+	. = ..()
+	if(current_category != "Flavor Text")
+		. -= "Flavor Text"
+
 /datum/preferences_tab/settings/character/before_shown(datum/preferences/prefs)
 	prefs.restore_randomized_slot()
 
@@ -119,6 +124,9 @@
 			return prefs.change_loadout_item(params["item"], params["key"], params["value"])
 		if("trait_preset")
 			return prefs.change_trait_preset(params["task"], params["slot"], params["name"])
+		if("preview_rumours")
+			prefs.preview_rumours()
+			return FALSE
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE

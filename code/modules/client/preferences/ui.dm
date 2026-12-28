@@ -322,6 +322,10 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 /datum/preferences_tab/settings/proc/get_categories()
 	return GLOB.preference_categories - CHARACTER_PREFERENCE_CATEGORIES
 
+/// Returns the categories whose values are sent, which leaves out long ones that are not shown
+/datum/preferences_tab/settings/proc/get_sent_categories()
+	return get_categories()
+
 /datum/preferences_tab/settings/select_section(section)
 	if(section in get_categories())
 		current_category = section
@@ -331,7 +335,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 
 /datum/preferences_tab/settings/tab_data(datum/preferences/prefs)
 	var/list/values = list()
-	for(var/category in get_categories())
+	for(var/category in get_sent_categories())
 		values += prefs.compile_preference_values(category)
 	return list(
 		"current_category" = current_category,

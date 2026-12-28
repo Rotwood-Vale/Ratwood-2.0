@@ -17,6 +17,7 @@ import {
   FeaturesPage,
   type MarkingZone,
 } from './FeaturesPage';
+import { FlavorTextPage } from './FlavorTextPage';
 import {
   CULINARY_SLOTS,
   type CulinarySlot,
@@ -106,6 +107,7 @@ export const CharacterTab = () => {
   const [picking, setPicking] = useState<
     'species' | 'origin' | 'patron' | CulinarySlot | null
   >(null);
+  const [sendingText, setSendingText] = useState(false);
   const category =
     categories.find((entry) => entry.name === current_category) ??
     categories[0];
@@ -132,7 +134,7 @@ export const CharacterTab = () => {
   return (
     <Stack fill vertical>
       <Stack.Item>
-        <CharacterBar />
+        <CharacterBar sendingText={sendingText} />
       </Stack.Item>
       <Stack.Item grow minHeight={0}>
         <TabLayout
@@ -203,6 +205,14 @@ export const CharacterTab = () => {
                 loadout={data.tab_data.loadout}
                 presets={data.tab_data.trait_presets}
               />
+            )) ||
+            (shown?.name === 'Flavor Text' && (
+              <FlavorTextPage
+                key={data.tab_data.character_name}
+                groups={shown.groups}
+                values={values}
+                onSending={setSendingText}
+              />
             ))
           }
         >
@@ -261,9 +271,35 @@ export const CharacterTab = () => {
   );
 };
 
-const CharacterBar = () => {
+/** The longest Save and Undo wait for a text on its way to the server. */
+const TEXT_WAIT_MS = 3000;
+
+const CharacterBar = (props: {
+  /** A typed text has not reached the server yet. */
+  sendingText: boolean;
+}) => {
+  const { sendingText } = props;
   const { act, data } = useBackend<Data>();
   const { character_name, can_save, unsaved } = data.tab_data;
+  const [queued, setQueued] = useState<'save' | 'undo' | null>(null);
+
+  /** Long texts arrive in several messages, which a click on Save would overtake. */
+  useEffect(() => {
+    if (!queued) {
+      return;
+    }
+    const send = () => {
+      act(queued);
+      setQueued(null);
+    };
+    if (!sendingText) {
+      send();
+      return;
+    }
+    const timer = setTimeout(send, TEXT_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [queued, sendingText]);
+
   return (
     <Section>
       <Stack align="center">
@@ -287,7 +323,7 @@ const CharacterBar = () => {
               selected={!!unsaved}
               tooltip="Saves this whole character, including changes made on the character page."
               tooltipPosition="left"
-              onClick={() => act('save')}
+              onClick={() => setQueued('save')}
             >
               Save
             </Button>
@@ -296,7 +332,7 @@ const CharacterBar = () => {
               icon="undo"
               tooltip="Drops every unsaved change to this character, including those made on the character page."
               tooltipPosition="left"
-              onClick={() => act('undo')}
+              onClick={() => setQueued('undo')}
             >
               Undo
             </Button>

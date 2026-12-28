@@ -944,3 +944,47 @@
 	for(var/i in 1 to 20)
 		prefs.compile_traits()
 	log_test("compile_traits: [TICK_DELTA_TO_MS(TICK_USAGE - started) / 20] ms, trait_options [length(json_encode(options))] bytes, page [length(json_encode(prefs.compile_traits()))] bytes")
+
+/// Texts about the character keep their characters through a save, longer stored ones are kept but not accepted when typed, and only mp3 links are taken as songs
+/datum/unit_test/preference_flavor_text
+
+/datum/unit_test/preference_flavor_text/Run()
+	var/json_path = "data/preference_flavor_text_test.json"
+	fdel(json_path)
+	var/datum/preferences/prefs = new
+	prefs.path = json_path
+	var/flavor_text = /datum/preference/text/profile/long/flavor_text
+	var/rumours = /datum/preference/text/profile/long/rumours
+	var/song_link = /datum/preference/text/profile/song_link
+	var/text = "**Bold** & \"quoted\" <b>tag</b> &lt;\nПривет"
+	TEST_ASSERT(prefs.set_preference_from_ui("flavortext", text), "A typed flavor text must be accepted.")
+	prefs.save_character()
+	prefs.clear_profile_texts()
+	TEST_ASSERT_EQUAL(prefs.read_preference(flavor_text), "", "clear_profile_texts() must empty the flavor text.")
+	prefs.load_character()
+	TEST_ASSERT_EQUAL(prefs.read_preference(flavor_text), text, "A saved flavor text must load unchanged.")
+	var/mob/living/carbon/human/dummy/human = allocate(/mob/living/carbon/human/dummy)
+	prefs.copy_to(human, FALSE, TRUE, TRUE)
+	TEST_ASSERT_EQUAL(human.flavortext, text, "The character must spawn with the flavor text.")
+
+	var/list/too_long = list()
+	for(var/i in 1 to 751)
+		too_long += "я"
+	too_long = too_long.Join()
+	TEST_ASSERT(!prefs.set_preference_from_ui("rumour", too_long), "Rumours over the limit must be refused.")
+	TEST_ASSERT(prefs.set_preference_from_ui("rumour", copytext_char(too_long, 2)), "Rumours at the limit must be accepted.")
+	prefs.load_preference_entries(list("rumour" = too_long), PREFERENCE_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(rumours), too_long, "Stored rumours over the limit must load.")
+
+	TEST_ASSERT(!prefs.set_preference_from_ui("ooc_extra", "https://files.catbox.moe/song.png"), "A picture must be refused as a song.")
+	TEST_ASSERT(prefs.set_preference_from_ui("ooc_extra", "https://files.catbox.moe/song.mp3"), "An mp3 link must be accepted.")
+	TEST_ASSERT(prefs.set_preference_from_ui("ooc_extra", ""), "An empty link must clear the song.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(song_link), "", "The song must be cleared.")
+
+	var/datum/preferences_tab/settings/character/tab = new
+	var/list/data = tab.tab_data(prefs)
+	TEST_ASSERT(!("flavortext" in data["values"]), "The texts must not be sent while another category is shown.")
+	tab.select_section("Flavor Text")
+	data = tab.tab_data(prefs)
+	TEST_ASSERT("flavortext" in data["values"], "The texts must be sent while their category is shown.")
+	fdel(json_path)
