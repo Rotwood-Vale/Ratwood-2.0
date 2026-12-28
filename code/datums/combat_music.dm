@@ -706,3 +706,10 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	credits = "Studio EIM - Canto VII Boss 3 Battle Theme"
 	shortname = "Fallen Knight"
 	musicpath = list('sound/music/cmode/antag/combat_disgraced.ogg')
+
+/datum/combat_music/ashenhost
+	name = "Ashen Legion"
+	desc = "You'll give the followers of HIM a true reason, to WEEP bloody tears."
+	credits = "Castelvania II - Bloody Tears"
+	shortname = "Ashen"
+	musicpath = list('sound/music/combat_ashen.ogg')
