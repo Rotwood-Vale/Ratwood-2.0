@@ -123,7 +123,7 @@
 				H.apply_damage(150, BRUTE, def_zone)
 				playsound(src, 'sound/vo/male/gen/agony (11).ogg', 100, TRUE)
 				playsound(src, 'sound/vo/mobs/ghost/laugh (5).ogg', 100, TRUE)
-				to_chat(user, "<font color='red'>This one cannot be siphoned from, Matthios would be ashamed of you!</font>")
+				to_chat(user, "<font color='red'>My arm, the agony! This ones been reinforced I need to pay closer attention damn it!</font>")
 				//anti chudling prevention for remote areas
 				return
 			else
