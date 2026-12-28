@@ -115,6 +115,16 @@
 			if(mammonsiphoned >499)
 				to_chat(user, "<font color='red'>This one has already been siphoned dry...</font>")
 				return
+			if(can_be_drilled == FALSE)
+				var/def_zone = "[(H.active_hand_index == 2) ? "r" : "l" ]_arm"
+				playsound(src, 'sound/items/beartrap.ogg', 100, TRUE)
+				H.Stun(140)
+				H.apply_damage(150, BRUTE, def_zone)
+				H.emote("agony")
+				playsound(src, 'sound/vo/mobs/ghost/laugh (5).ogg', 100, TRUE)
+				to_chat(user, "<font color='red'>This one cannot be siphoned from, Matthios would be ashamed of you!</font>")
+				//anti chudling prevention for remote areas
+				return
 			else
 				user.visible_message(span_warning("[user] is mounting the Crown onto the Nervelock!"))
 				if(do_after(user, 50))
