@@ -72,6 +72,7 @@
 	if(!ui)
 		ui = new(user, src, "VolumePowerMenu", "Audio Settings")
 		ui.set_state(GLOB.always_state)
+		ui.set_autoupdate(FALSE)
 		ui.open()
 
 /datum/volume_power_menu/ui_static_data(mob/user)
@@ -92,10 +93,9 @@
 		return FALSE
 	switch(action)
 		if("set_preference")
-			return owner.prefs.set_preference_from_ui(params["key"], params["value"])
+			owner.prefs.set_preference_from_ui(params["key"], params["value"])
 		if("toggle_uploaded_songs")
 			owner.prefs.toggle_uploaded_songs()
-			return TRUE
 	return FALSE
 
 

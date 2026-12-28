@@ -88,7 +88,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	return choices
 
 /// Returns every origin with its place on the map, for the preferences window
-/datum/preferences/proc/compile_origin_options()
+/proc/compile_origin_options()
 	var/list/options = list()
 	for(var/origin_type in GLOB.origins)
 		var/datum/origin/origin = GLOB.origins[origin_type]
@@ -109,7 +109,7 @@ GLOBAL_LIST_INIT(selectable_languages, list(
 	return options
 
 /// Returns the patrons players may pick with their descriptions, grouped by faith
-/datum/preferences/proc/compile_patron_options()
+/proc/compile_patron_options()
 	var/list/options = list()
 	for(var/faith_type in GLOB.preference_faiths)
 		var/datum/faith/faith = GLOB.preference_faiths[faith_type]

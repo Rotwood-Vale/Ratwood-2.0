@@ -265,6 +265,7 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	if(!ui)
 		ui = new(user, src, "LoadoutMenu", "Loadout")
 		ui.set_state(GLOB.always_state)
+		ui.set_autoupdate(FALSE)
 		ui.open()
 
 /datum/loadout_window/ui_assets(mob/user)
@@ -280,11 +281,12 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	prefs.restore_randomized_slot()
 	switch(action)
 		if("add_loadout_item")
-			return prefs.add_loadout_item(params["item"])
+			prefs.add_loadout_item(params["item"])
 		if("change_loadout_item")
-			return prefs.change_loadout_item(params["item"], params["key"], params["value"])
+			prefs.change_loadout_item(params["item"], params["key"], params["value"])
 		if("clear_loadout")
-			return prefs.clear_loadout()
+			prefs.clear_loadout()
+	return FALSE
 
 /// Turns a freshly made item into the one described by a loadout entry: weakened, dyed and renamed
 /proc/customize_loadout_item(obj/item/I, list/entry, mob/user)

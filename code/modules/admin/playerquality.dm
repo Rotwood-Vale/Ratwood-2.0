@@ -1,18 +1,20 @@
 #define RCP_CONTRIBUTION_CAP 20 // How much RCP can contribute to PQ gain total.
 
+/// The PQ of every player asked for this round, by ckey. adjust_playerquality() keeps it in step with their pq_num.json
+GLOBAL_LIST_EMPTY(player_quality)
+
 /proc/get_playerquality(key, text)
+	key = ckey(key)
 	if(!key)
 		return
-	var/the_pq = 0
-	var/json_file = file("data/player_saves/[copytext(key,1,2)]/[key]/pq_num.json")
-	if(!fexists(json_file))
-		WRITE_FILE(json_file, "{}")
-	var/list/json = json_decode(file2text(json_file))
-
-	if(json[ckey(key)])
-		the_pq = json[ckey(key)]
-	if(!the_pq)
-		the_pq = 0
+	var/the_pq = GLOB.player_quality[key]
+	if(isnull(the_pq))
+		var/json_file = file("data/player_saves/[copytext(key,1,2)]/[key]/pq_num.json")
+		if(!fexists(json_file))
+			WRITE_FILE(json_file, "{}")
+		var/list/json = json_decode(file2text(json_file))
+		the_pq = json[key] || 0
+		GLOB.player_quality[key] = the_pq
 	if(!text)
 		return the_pq
 	else
@@ -57,6 +59,7 @@
 		return "Normal"
 
 /proc/adjust_playerquality(amt, key, admin, reason)
+	key = ckey(key)
 	var/curpq = 0
 	var/json_file = file("data/player_saves/[copytext(key,1,2)]/[key]/pq_num.json")
 	if(!fexists(json_file))
@@ -67,6 +70,7 @@
 	curpq += amt
 	curpq = CLAMP(curpq, -100, PQ_CAP)
 	json[key] = curpq
+	GLOB.player_quality[key] = curpq
 	fdel(json_file)
 	WRITE_FILE(json_file, json_encode(json))
 

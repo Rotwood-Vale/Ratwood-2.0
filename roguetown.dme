@@ -344,7 +344,6 @@
 #include "code\_globalvars\lists\surgery.dm"
 #include "code\_globalvars\lists\typecache.dm"
 #include "code\_globalvars\lists\wounds.dm"
-#include "code\_js\byjax.dm"
 #include "code\_js\menus.dm"
 #include "code\_onclick\adjacent.dm"
 #include "code\_onclick\click.dm"

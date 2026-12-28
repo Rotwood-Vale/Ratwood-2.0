@@ -114,6 +114,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 		INVOKE_ASYNC(entry, TYPE_PROC_REF(/datum/preference, apply_to_client), parent, value)
 	if(entry.savefile_identifier == PREFERENCE_CHARACTER)
 		character_unsaved = TRUE
+		class_page = null
 	else
 		queue_save(entry.savefile_identifier)
 	if(entry.redraws_character)

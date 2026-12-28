@@ -118,7 +118,7 @@ const count = (amount: number, noun: string) =>
   `${amount} ${noun}${amount === 1 ? '' : 's'}`;
 
 /** The description of an option without its name and the lists of what it grants. */
-export const shortDescription = (desc?: string | null) =>
+const shortDescription = (desc?: string | null) =>
   desc?.replace(/^<b>.*?<\/b><br>/, '').split('<br><br>')[0] ?? '';
 
 /** What the names of a preset's contents are, as lines of text. */

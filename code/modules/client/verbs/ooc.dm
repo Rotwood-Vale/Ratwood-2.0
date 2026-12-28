@@ -500,6 +500,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	SEND_SOUND(src, sound_killer)
 	combat_music_preview_active = FALSE
 	combat_music_preview_track_key = null
+	prefs?.update_preference_windows()
 
 /client/proc/pick_combat_music_with_listen(prompt_text, window_title = "Combat Music", default_track_name = null)
 	var/track_select = tgui_input_list(src, prompt_text, window_title, GLOB.cmode_tracks_by_name, default_track_name, 0, FALSE, GLOB.tgui_always_state, TRUE)

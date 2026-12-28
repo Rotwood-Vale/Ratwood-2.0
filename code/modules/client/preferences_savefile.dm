@@ -85,10 +85,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		write_preference(/datum/preference/keybinds, keybinds)
 
 /datum/preferences/proc/update_character(current_version, list/S)
-	if(current_version < 19)
-		pda_style = "mono"
-	if(current_version < 20)
-		pda_color = "#808000"
 	if((current_version < 21) && features["ethcolor"] && (features["ethcolor"] == "#9c3030"))
 		features["ethcolor"] = "9c3030"
 	if(current_version < 22)
@@ -144,11 +140,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 						new_value = JP_LOW
 			if(new_value)
 				job_preferences[initial(J.title)] = new_value
-	if(current_version < 23)
-		if(all_quirks)
-			all_quirks -= "Physically Obstructive"
-			all_quirks -= "Neat"
-			all_quirks -= "NEET"
 	if(current_version < 25)
 		randomise = list(RANDOM_UNDERWEAR = TRUE, RANDOM_UNDERWEAR_COLOR = TRUE, RANDOM_UNDERSHIRT = TRUE, RANDOM_SOCKS = TRUE, RANDOM_BACKPACK = TRUE, RANDOM_JUMPSUIT_STYLE = FALSE, RANDOM_SKIN_TONE = TRUE, RANDOM_EYE_COLOR = TRUE)
 		if(S["name_is_always_random"] == 1)
@@ -157,8 +148,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			randomise[RANDOM_BODY] = TRUE
 		if(S["species_is_always_random"] == 1)
 			randomise[RANDOM_SPECIES] = TRUE
-		if(S["backbag"])
-			backpack = S["backbag"]
 		if(S["hair_style_name"])
 			hairstyle = S["hair_style_name"]
 		if(S["facial_style_name"])
@@ -278,8 +267,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	load_emote_favourites(S)
 	parallax = S["parallax"]
 	menuoptions = S["menuoptions"]
-	pda_style = S["pda_style"]
-	pda_color = S["pda_color"]
 
 	// Patreon-dependent settings
 	patreon_say_color = S["patreon_say_color"]
@@ -304,8 +291,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(admin_ghost_name && !istext(admin_ghost_name))
 		admin_ghost_name = null
 	menuoptions		= SANITIZE_LIST(menuoptions)
-	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
-	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 
 	//ROGUETOWN
 	parallax = PARALLAX_INSANE
@@ -370,8 +355,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	save_emote_favourites(S)
 	S["parallax"] = parallax
 	S["menuoptions"] = menuoptions
-	S["pda_style"] = pda_style
-	S["pda_color"] = pda_color
 	S["runmode"] = runmode
 	S["patreon_say_color"] = patreon_say_color
 	S["patreon_say_color_enabled"] = patreon_say_color_enabled
@@ -429,11 +412,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	family_ad = S["family_ad"]
 	hairstyle = S["hairstyle_name"]
 	facial_hairstyle = S["facial_style_name"]
-	accessory = S["accessory"]
-	detail = S["detail"]
-	backpack = S["backpack"]
 	jumpsuit_style = S["jumpsuit_style"]
-	uplink_spawn_loc = S["uplink_loc"]
 	randomise = S["randomise"]
 	features["ethcolor"] = S["feature_ethcolor"]
 	features["standard_penis"] = S["standard_penis"]
@@ -495,16 +474,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		var/savefile_slot_name = custom_name_id + "_name" //TODO remove this
 		custom_names[custom_name_id] = S[savefile_slot_name]
 
-	preferred_ai_core_display = S["preferred_ai_core_display"]
-	prefered_security_department = S["prefered_security_department"]
-
 	//Jobs
 	joblessrole = S["joblessrole"]
 	//Load prefs
 	job_preferences = S["job_preferences"]
-
-	//Quirks
-	all_quirks = S["all_quirks"]
 
 	load_gallery_images(S, src, "")
 	headshot_frame_chat = S["headshot_frame_chat"]
@@ -537,9 +510,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			family_links -= list(link)
 	if(!islist(family_ad))
 		family_ad = null
-	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
 	jumpsuit_style	= sanitize_inlist(jumpsuit_style, GLOB.jumpsuitlist, initial(jumpsuit_style))
-	uplink_spawn_loc = sanitize_inlist(uplink_spawn_loc, GLOB.uplink_spawn_loc_list, initial(uplink_spawn_loc))
 	features["ethcolor"]	= copytext(features["ethcolor"],1,7)
 	features["feature_lizard_legs"]	= sanitize_inlist(features["legs"], GLOB.legs_list, "Normal Legs")
 	features["standard_penis"] = sanitize_integer(features["standard_penis"], FALSE, TRUE, FALSE)
@@ -562,7 +533,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(job_preferences[j] != JP_LOW && job_preferences[j] != JP_MEDIUM && job_preferences[j] != JP_HIGH)
 			job_preferences -= j
 
-	all_quirks = SANITIZE_LIST(all_quirks)
 
 	customizer_entries = S["customizer_entries"]
 
@@ -646,11 +616,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["eye_color"] = eye_color
 	S["hairstyle_name"] = hairstyle
 	S["facial_style_name"] = facial_hairstyle
-	S["accessory"] = accessory
-	S["detail"] = detail
-	S["backpack"] = backpack
 	S["jumpsuit_style"] = jumpsuit_style
-	S["uplink_loc"] = uplink_spawn_loc
 	S["randomise"] = randomise
 	S["species"] = pref_species?.name
 	S["be_special"] = be_special
@@ -666,8 +632,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		var/savefile_slot_name = custom_name_id + "_name" //TODO remove this
 		S[savefile_slot_name] = custom_names[custom_name_id]
 
-	S["preferred_ai_core_display"] = preferred_ai_core_display
-	S["prefered_security_department"] = prefered_security_department
 
 	//Jobs
 	S["joblessrole"] = joblessrole
@@ -675,7 +639,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["job_preferences"] = job_preferences
 
 	//Quirks
-	S["all_quirks"] = all_quirks
 
 	// Organs
 	S["customizer_entries"] = customizer_entries

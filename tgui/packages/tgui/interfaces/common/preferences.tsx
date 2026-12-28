@@ -39,13 +39,13 @@ type NumericEntry = EntryBase & {
   unit: string;
 };
 
-export type ToggleEntry = EntryBase & {
+type ToggleEntry = EntryBase & {
   kind: 'toggle';
   /** TRUE turns the feature off, so FALSE shows as on. */
   inverted: BooleanLike;
 };
 
-export type ChoicedEntry = EntryBase & {
+type ChoicedEntry = EntryBase & {
   kind: 'choiced';
   options: { value: string | number; name: string }[];
 };
@@ -104,10 +104,7 @@ export type PreferenceValues = Record<
 >;
 
 /** The note to show beside a setting while the toggle overriding it is on. */
-export const overrideNote = (
-  entry: PreferenceEntry,
-  values: PreferenceValues,
-) =>
+const overrideNote = (entry: PreferenceEntry, values: PreferenceValues) =>
   entry.override_key && values[entry.override_key] ? entry.override_note : null;
 
 type Detail = { name: string; desc: string | null };
@@ -581,7 +578,7 @@ const GroupRows = (props: {
   );
 };
 
-/** Settings as striped table rows, the look of the Toggles window. */
+/** Settings as striped table rows. */
 export const PreferenceTable = (props: {
   entries: PreferenceEntry[];
   values: PreferenceValues;

@@ -45,8 +45,6 @@
 		/////////
 	///Player preferences datum for the client
 	var/datum/preferences/prefs = null
-	/// Single-instance Toggle Options TGUI menu
-	var/datum/toggle_options_menu/toggles_menu = null
 	/// Shows item descriptions on hover
 	var/datum/tooltip/tooltips
 	/// Single-instance Volume Power TGUI menu

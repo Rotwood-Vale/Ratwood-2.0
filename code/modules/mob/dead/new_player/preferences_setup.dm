@@ -32,7 +32,6 @@
 	write_preference(/datum/preference/color/bare/body/mutant/third, features["mcolor3"])
 	write_preference(/datum/preference/numeric/clamped/body_size, features["body_size"])
 	body_markings = pref_species.get_random_body_markings(features)
-	accessory = "Nothing"
 	set_bark_id(pick(GLOB.bark_random_list))
 	write_preference(/datum/preference/numeric/clamped/bark/pitch, BARK_PITCH_RAND(gender))
 	write_preference(/datum/preference/numeric/clamped/bark/variance, BARK_VARIANCE_RAND)
@@ -53,6 +52,7 @@
 	var/datum/job/preview_job = get_top_class()
 	var/datum/outfit_source = preview_outfit ? get_preview_outfits()[preview_outfit] : null
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
+	mannequin.body_drawing_paused = TRUE
 	copy_to(mannequin, FALSE, TRUE, TRUE)
 	if(mannequin.resting)
 		mannequin.set_resting(FALSE)
@@ -69,6 +69,7 @@
 	mannequin.regenerate_clothes()
 	apply_preview_erect_state_to_mannequin(mannequin)
 	mannequin.rebuild_obscured_flags()
+	mannequin.body_drawing_paused = FALSE
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
 	var/mutable_appearance/preview = new(mannequin)

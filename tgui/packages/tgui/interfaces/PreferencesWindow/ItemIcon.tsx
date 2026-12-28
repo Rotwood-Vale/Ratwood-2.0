@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { DmIcon } from 'tgui-core/components';
 
 import type { Control } from './FeaturesPage';
+import { LAZY } from './HairPages';
 
 /** One picture of an item. The first is the item itself, the others are its details. */
 export type ItemLayer = {
@@ -11,9 +12,6 @@ export type ItemLayer = {
   /** Which color setting of a loadout item changes it. */
   dye_key: string;
 };
-
-/** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
-const LAZY = { loading: 'lazy' };
 
 /** The red, green, blue and alpha of a color such as "#abc" or "#aabbccdd", from 0 to 1. Null if it is something else. */
 const parseColor = (color: string | null) => {

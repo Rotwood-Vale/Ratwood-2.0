@@ -23,7 +23,6 @@
 	if(action == "set_artwork_preview_placement")
 		if(!prefs.change_gallery_artwork_preview_layout(params["value"]))
 			return FALSE
-		SStgui.update_uis(user.client?.toggles_menu)
 		return TRUE
 	if(prefs.gallery_artwork_preview_layout != "popup")
 		return FALSE

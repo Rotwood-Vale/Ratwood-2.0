@@ -18,6 +18,7 @@ import {
 } from 'tgui-core/components';
 
 import type { AccessoryPicture } from './FeatureTile';
+import { LAZY } from './HairPages';
 
 export type PickerOption = {
   value: string;
@@ -37,9 +38,6 @@ export type PickerOption = {
   /** Why it can't be chosen now. */
   blocked?: string;
 };
-
-/** Loads an icon only once it is scrolled near. The image passes it on, though its type does not list it. */
-const LAZY = { loading: 'lazy' };
 
 /** A searchable list with the description of the selected option, for choices too big for a dropdown. Up and Down move through the list. */
 export const PickerPanel = (props: {

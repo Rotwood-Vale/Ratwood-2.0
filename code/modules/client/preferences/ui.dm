@@ -144,12 +144,33 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	parent?.sync_uploaded_songs()
 	update_preference_windows()
 
-/// Refreshes every open preferences window of this player, so a change made in one shows in the others
+/datum/preferences
+	/// Whether update_preference_windows() is about to send
+	var/window_update_queued = FALSE
+
+/// Refreshes every open preferences window of this player, once for several changes in a row. The windows don't refresh by themselves, so whatever changes something they show must call this
 /datum/preferences/proc/update_preference_windows()
+	set waitfor = FALSE
+	if(window_update_queued)
+		return
+	window_update_queued = TRUE
+	sleep(0)
+	window_update_queued = FALSE
 	SStgui.update_uis(preferences_window)
 	SStgui.update_uis(loadout_window)
 	SStgui.update_uis(parent?.volume_power_menu)
-	SStgui.update_uis(parent?.toggles_menu)
+
+/// Refreshes the preferences window of every player looking at one category of their character, for what other players or the round change there
+/proc/refresh_character_category(category)
+	for(var/client/player as anything in GLOB.clients)
+		var/datum/preferences_window/window = player?.prefs?.preferences_window
+		if(!length(window?.open_uis) || window.current_tab != "character")
+			continue
+		var/datum/preferences_tab/settings/character/tab = window.tabs["character"]
+		if(tab.current_category != category)
+			continue
+		player.prefs.class_page = null
+		player.prefs.update_preference_windows()
 
 /// Resends sound tokens and the weather loop if Master or Sound Effects changed while a window was open. Called when one closes
 /client/proc/resend_stale_effect_sounds()
@@ -219,11 +240,13 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	if(!ui)
 		ui = new(user, src, "PreferencesWindow", "Preferences")
 		ui.set_state(GLOB.always_state)
+		ui.set_autoupdate(FALSE)
 		ui.open()
 
 /datum/preferences_window/ui_assets(mob/user)
 	. = list(
 		get_asset_datum(/datum/asset/simple/origin_map),
+		get_asset_datum(/datum/asset/json/character_options),
 		get_asset_datum(/datum/asset/json/combat_music_options),
 		get_asset_datum(/datum/asset/json/familiar_options),
 		get_asset_datum(/datum/asset/json/culinary_options),
@@ -274,9 +297,11 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 			open_tab(ui.user, params["tab"])
 			return FALSE
 		if("cycle_theme")
-			return prefs.cycle_preference(/datum/preference/choiced/tgui_theme)
+			prefs.cycle_preference(/datum/preference/choiced/tgui_theme)
+			return FALSE
 		if("cycle_parchment")
-			return prefs.cycle_preference(/datum/preference/choiced/parchment_skin)
+			prefs.cycle_preference(/datum/preference/choiced/parchment_skin)
+			return FALSE
 		if("show_player_quality")
 			check_pq_menu(ui.user.ckey)
 			return FALSE
@@ -287,7 +312,9 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 			INVOKE_ASYNC(SStriumphs, TYPE_PROC_REF(/datum/controller/subsystem/triumphs, startup_triumphs_menu), ui.user.client)
 			return FALSE
 	var/datum/preferences_tab/tab = tabs[current_tab]
-	return tab.tab_act(action, params, prefs)
+	if(tab.tab_act(action, params, prefs))
+		prefs.update_preference_windows()
+	return FALSE
 
 /// One tab of the preferences window, with its own data and actions
 /datum/preferences_tab

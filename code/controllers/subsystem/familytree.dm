@@ -389,6 +389,7 @@ SUBSYSTEM_DEF(familytree)
 			for(var/disabled_id in own[6])
 				if(!(disabled_id in live[6]))
 					live[6] += disabled_id
+	refresh_character_category("Relationships")
 
 /datum/controller/subsystem/familytree/proc/FindLink(list/from_list, first, second, type)
 	for(var/list/link in from_list)

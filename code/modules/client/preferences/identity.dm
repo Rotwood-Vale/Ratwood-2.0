@@ -229,20 +229,23 @@
 	ResetJobs()
 	to_chat(parent, span_warning("Classes reset."))
 
-/// Returns the species this player may pick, with their descriptions, sorted by name
-/datum/preferences/proc/compile_species_options()
-	var/static/list/species_by_name
-	if(!species_by_name)
-		species_by_name = list()
-		for(var/species_name in sortList(get_selectable_species()))
-			var/species_type = GLOB.species_list[species_name]
-			species_by_name[species_name] = new species_type
-	var/patreon_level = parent ? parent.patreonlevel() : 0
+/// Species, origins and patrons with their descriptions, for the pickers of the Character tab. The same for every player, and too long to send whenever the window opens
+/datum/asset/json/character_options
+	name = "character_options"
+
+/datum/asset/json/character_options/generate()
+	return list(
+		"species" = compile_species_options(),
+		"origins" = compile_origin_options(),
+		"patrons" = compile_patron_options(),
+	)
+
+/// Returns the playable species with their descriptions, sorted by name
+/proc/compile_species_options()
 	var/list/options = list()
-	for(var/species_name in species_by_name)
-		var/datum/species/species = species_by_name[species_name]
-		if(species.patreon_req > patreon_level)
-			continue
+	for(var/species_name in sortList(get_selectable_species()))
+		var/species_type = GLOB.species_list[species_name]
+		var/datum/species/species = new species_type
 		options += list(list(
 			"value" = species_name,
 			"name" = species_name,
@@ -250,6 +253,16 @@
 			"details" = species.expanded_desc,
 		))
 	return options
+
+/// Returns the names of the playable species this player may not pick, as they are for donators
+/datum/preferences/proc/get_locked_species()
+	var/patreon_level = parent ? parent.patreonlevel() : 0
+	var/list/locked = list()
+	for(var/species_name in get_selectable_species())
+		var/datum/species/species_type = GLOB.species_list[species_name]
+		if(initial(species_type.patreon_req) > patreon_level)
+			locked += species_name
+	return locked
 
 /// Changes the species from the preferences window, which resets the character's looks, name and classes. Returns whether it changed
 /datum/preferences/proc/choose_species(species_name)

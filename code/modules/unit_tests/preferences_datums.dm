@@ -315,7 +315,7 @@
 
 /datum/unit_test/preference_species/Run()
 	var/datum/preferences/prefs = new
-	var/list/options = prefs.compile_species_options()
+	var/list/options = compile_species_options()
 	TEST_ASSERT(length(options), "Players must be offered species.")
 	TEST_ASSERT(!prefs.choose_species("Not A Species"), "Unknown species must be refused.")
 	TEST_ASSERT(!prefs.choose_species(prefs.pref_species.name), "Choosing the current species must do nothing.")
@@ -351,10 +351,10 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(patron_type), /datum/patron/divine/astrata, "An unknown patron must fall back to the default.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(language_type), "None", "A language that is not offered must fall back to none.")
 
-	for(var/list/option as anything in prefs.compile_patron_options())
+	for(var/list/option as anything in compile_patron_options())
 		if(option["value"] != "[prefs.read_preference(patron_type)]")
 			TEST_ASSERT(prefs.choose_patron(option["value"]), "[option["name"]] is offered, so it must be selectable.")
-	for(var/list/option as anything in prefs.compile_origin_options())
+	for(var/list/option as anything in compile_origin_options())
 		TEST_ASSERT(prefs.choose_origin(option["value"]), "[option["name"]] is offered, so it must be selectable.")
 	TEST_ASSERT(!prefs.choose_patron("/datum/patron/godless"), "A patron of a hidden faith must be refused.")
 	TEST_ASSERT(!prefs.choose_patron("/datum/patron/divine"), "A patron without a name must be refused.")
@@ -477,8 +477,6 @@
 	var/ckey
 	/// Looked up when the open preferences windows are refreshed. Never set
 	var/volume_power_menu
-	/// Looked up when the open preferences windows are refreshed. Never set
-	var/toggles_menu
 	/// The preferences of the stand-in
 	var/datum/preferences/prefs
 
@@ -1339,3 +1337,34 @@
 	var/datum/preferences/prefs = new
 	prefs.draw_feature_guide("markings", SOUTH)
 	TEST_ASSERT(length(prefs.feature_guide?["bare"]), "The character must be drawn for markings.")
+
+/// PQ is read from disk once and then kept, so an adjustment must reach both
+/datum/unit_test/player_quality
+
+/datum/unit_test/player_quality/Run()
+	var/folder = "data/player_saves/u/unittestquality/"
+	fdel(folder)
+	GLOB.player_quality -= "unittestquality"
+	TEST_ASSERT_EQUAL(get_playerquality("unittestquality"), 0, "A new player must start at 0.")
+	adjust_playerquality(5, "UnitTestQuality")
+	TEST_ASSERT_EQUAL(get_playerquality("unittestquality"), 5, "An adjustment must show at once.")
+	GLOB.player_quality -= "unittestquality"
+	TEST_ASSERT_EQUAL(get_playerquality("unittestquality"), 5, "An adjustment must be saved.")
+	GLOB.player_quality -= "unittestquality"
+	fdel(folder)
+
+/// The stand-in of the character view is reused, so a limb changed by a vice must be put back for the next look
+/datum/unit_test/preview_limbs
+
+/datum/unit_test/preview_limbs/Run()
+	var/datum/preferences/prefs = new
+	var/mob/living/carbon/human/dummy/mannequin = allocate(/mob/living/carbon/human/dummy)
+	prefs.vices = list(new /datum/charflaw/limbloss/arm_r)
+	prefs.copy_to(mannequin, FALSE, TRUE, TRUE)
+	TEST_ASSERT(mannequin.get_bodypart(BODY_ZONE_R_ARM)?.type != /obj/item/bodypart/r_arm, "Losing an arm must show.")
+	prefs.vices = list(new /datum/charflaw/noflaw)
+	prefs.copy_to(mannequin, FALSE, TRUE, TRUE)
+	TEST_ASSERT_EQUAL(mannequin.get_bodypart(BODY_ZONE_R_ARM)?.type, /obj/item/bodypart/r_arm, "The arm must come back without the vice.")
+	var/obj/item/bodypart/arm = mannequin.get_bodypart(BODY_ZONE_R_ARM)
+	prefs.copy_to(mannequin, FALSE, TRUE, TRUE)
+	TEST_ASSERT_EQUAL(mannequin.get_bodypart(BODY_ZONE_R_ARM), arm, "A plain arm must be kept.")

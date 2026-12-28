@@ -90,9 +90,11 @@
 
 /// Returns the types of the vices players may pick
 /proc/get_selectable_vices()
-	var/list/vice_types = list(/datum/charflaw/noflaw)
-	for(var/vice_name in GLOB.character_flaws)
-		vice_types |= GLOB.character_flaws[vice_name]
+	var/static/list/vice_types
+	if(!vice_types)
+		vice_types = list(/datum/charflaw/noflaw)
+		for(var/vice_name in GLOB.character_flaws)
+			vice_types |= GLOB.character_flaws[vice_name]
 	return vice_types
 
 /// Creates a random vice, for a new character or one saved without any

@@ -26,9 +26,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	//Antag preferences
 	var/list/be_special = list()		//Special role selection
-	var/tmp/old_be_special = 0			//Bitflag version of be_special, used to update old savefiles and nothing more
-										//If it's 0, that's good, if it's anything but 0, the owner of this prefs file's antag choices were,
-										//autocorrected this round, not that you'd need to check that.
 
 	var/UI_style = null
 	var/buttons_locked = TRUE
@@ -41,9 +38,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/icon/admin_ghost_icon
 	/// The name an admin's admin ghost takes instead of the name of the mob they left.
 	var/admin_ghost_name
-	var/allow_midround_antag = 1
-	var/pda_style = MONO
-	var/pda_color = "#808000"
 
 	var/uses_glasses_colour = 0
 
@@ -53,9 +47,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/virtue = new /datum/virtue/none // LETHALSTONE EDIT: the virtue we get for not picking a statpack
 	var/datum/virtue/virtuetwo = new /datum/virtue/none
 	var/list/quirks = list()
-	var/accessory = "Nothing"
-	var/detail = "Nothing"
-	var/backpack = DBACKPACK				//backpack type
 	var/jumpsuit_style = PREF_SUIT		//suit/skirt
 	var/hairstyle = "Bald"				//Hair type
 	var/hair_color = "000"				//Hair color
@@ -70,11 +61,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/phobia = "spiders"
 
 	var/list/custom_names = list()
-	var/preferred_ai_core_display = "Blue"
-	var/prefered_security_department = SEC_DEPT_RANDOM
-
-	//Quirk list
-	var/list/all_quirks = list()
 
 	//Job preferences 2.0 - indexed by job title , no key or value implies never
 	var/list/job_preferences = list()
@@ -176,15 +162,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hide_tongue_noise_warnings = FALSE
 	var/lastclass
 
-	var/uplink_spawn_loc = UPLINK_PDA
-
 	var/list/exp = list()
 	var/list/menuoptions
 
 	var/datum/migrant_pref/migrant
 	var/next_special_trait = null
-
-	var/action_buttons_screen_locs = list()
 
 	/// The vices of this character, VICE_SLOTS at most. Always at least one once loaded
 	var/list/datum/charflaw/vices = list()
@@ -297,7 +279,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	pref_species = new_race
 	ResetJobs()
 	random_character(read_preference(/datum/preference/choiced/body_type), FALSE, FALSE)
-	accessory = "Nothing"
 
 	var/list/taur_types = pref_species.get_taur_list()
 	write_preference(/datum/preference/toggle/mutant_skin, read_preference(/datum/preference/toggle/mutant_skin))
@@ -362,23 +343,23 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	// Bandaid to undo no arm flaw prosthesis
 	if(length(vices))
-		var/obj/item/bodypart/O = character.get_bodypart(BODY_ZONE_R_ARM)
-		if(O)
-			O.drop_limb(TRUE)
-			qdel(O)
-		O = character.get_bodypart(BODY_ZONE_L_ARM)
-		if(O)
-			O.drop_limb(TRUE)
-			qdel(O)
-		character.regenerate_limb(BODY_ZONE_R_ARM)
-		character.regenerate_limb(BODY_ZONE_L_ARM)
-		if(!character.get_taur_tail())
-			for(var/leg_zone in list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
-				O = character.get_bodypart(leg_zone)
-				if(O)
-					O.drop_limb(TRUE)
-					qdel(O)
-				character.regenerate_limb(leg_zone)
+		var/static/list/plain_limbs = list(
+			BODY_ZONE_R_ARM = /obj/item/bodypart/r_arm,
+			BODY_ZONE_L_ARM = /obj/item/bodypart/l_arm,
+			BODY_ZONE_R_LEG = /obj/item/bodypart/r_leg,
+			BODY_ZONE_L_LEG = /obj/item/bodypart/l_leg,
+		)
+		var/is_preview = istype(character, /mob/living/carbon/human/dummy)
+		for(var/limb_zone in plain_limbs)
+			if((limb_zone in list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)) && character.get_taur_tail())
+				continue
+			var/obj/item/bodypart/O = character.get_bodypart(limb_zone)
+			if(is_preview && O?.type == plain_limbs[limb_zone])
+				continue
+			if(O)
+				O.drop_limb(TRUE)
+				qdel(O)
+			character.regenerate_limb(limb_zone)
 
 	var/datum/species/chosen_species
 	chosen_species = pref_species.type
@@ -455,9 +436,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.set_mutant_skin(read_preference(/datum/preference/toggle/mutant_skin))
 	character.hairstyle = hairstyle
 	character.facial_hairstyle = facial_hairstyle
-	character.detail = detail
 	character.set_patron(GLOB.patronlist[read_preference(/datum/preference/patron)])
-	character.backpack = backpack
 
 	character.gender_choice_pref = read_preference(/datum/preference/choiced/listed/match_gender)
 	if(parent)

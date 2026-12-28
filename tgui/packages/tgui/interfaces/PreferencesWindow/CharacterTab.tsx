@@ -53,6 +53,13 @@ import {
 import { useInstantChoice } from './useInstantChoice';
 import { useJsonAsset } from './useJsonAsset';
 
+type CharacterOptions = {
+  species: PickerOption[];
+  origins: Origin[];
+  /** Grouped by faith. */
+  patrons: PickerOption[];
+};
+
 type CulinaryOptions = {
   /** Both grouped by quality. */
   foods: PickerOption[];
@@ -63,11 +70,8 @@ type Data = {
   tab_statics: {
     character: {
       categories: (PreferenceCategory & { heading: string | null })[];
-      /** The species this player may pick. */
-      species: PickerOption[];
-      origins: Origin[];
-      /** Grouped by faith. */
-      patrons: PickerOption[];
+      /** Names of the species this player may not pick. */
+      locked_species: string[];
       appearance_banned: BooleanLike;
       relation_options: string[];
       marking_zones: MarkingZone[];
@@ -133,7 +137,7 @@ const WITHOUT_VIEW = ['Classes', ...FORMS];
 /** Settings of the current character slot beside a live view of it, with Save and Undo. */
 export const CharacterTab = () => {
   const { act, data } = useBackend<Data>();
-  const { categories, species, origins, patrons } = data.tab_statics.character;
+  const { categories, locked_species } = data.tab_statics.character;
   const {
     values,
     ranges,
@@ -170,6 +174,8 @@ export const CharacterTab = () => {
     ],
   );
 
+  const options = useJsonAsset<CharacterOptions>('character_options.json');
+  const { species = [], origins = [], patrons = [] } = options ?? {};
   const culinaryOptions = useJsonAsset<CulinaryOptions>(
     'culinary_options.json',
   );
@@ -223,7 +229,9 @@ export const CharacterTab = () => {
             ((picking === 'species' && (
               <PickerPanel
                 title="Choose a species"
-                options={species}
+                options={species.filter(
+                  (entry) => !locked_species.includes(entry.value),
+                )}
                 value={species_name}
                 warning="Resets this character's name, looks and classes."
                 onChoose={(name) => act('choose_species', { species: name })}
@@ -331,6 +339,9 @@ export const CharacterTab = () => {
           ) : shown?.name === 'Identity' ? (
             <IdentityPanel
               category={shown}
+              speciesDesc={
+                species.find((entry) => entry.value === species_name)?.desc
+              }
               onPickSpecies={() => setPicking('species')}
               onEditLoadout={() => openCategory('Loadout')}
             />
@@ -481,18 +492,18 @@ const CharacterBar = (props: {
 /** The Species group gets a card for the species itself, and shows even when that species has no settings of its own. */
 const IdentityPanel = (props: {
   category: PreferenceCategory;
+  speciesDesc?: string | null;
   onPickSpecies: () => void;
   onEditLoadout: () => void;
 }) => {
-  const { category, onPickSpecies, onEditLoadout } = props;
+  const { category, speciesDesc, onPickSpecies, onEditLoadout } = props;
   const { data } = useBackend<Data>();
-  const { species, appearance_banned } = data.tab_statics.character;
+  const { appearance_banned } = data.tab_statics.character;
   const { values, species_name, species_allowed } = data.tab_data;
   const { loadout_summary, trait_presets } = data.tab_data;
   const speciesGroup = category.groups.find(
     (group) => group.name === 'Species',
   );
-  const desc = species.find((entry) => entry.value === species_name)?.desc;
 
   return (
     <>
@@ -531,8 +542,8 @@ const IdentityPanel = (props: {
           <PreferenceTable entries={speciesGroup.entries} values={values} />
         )}
         <Box mt={1} className="PreferencesWindow__pickerDesc">
-          {desc ? (
-            <Box dangerouslySetInnerHTML={{ __html: desc }} />
+          {speciesDesc ? (
+            <Box dangerouslySetInnerHTML={{ __html: speciesDesc }} />
           ) : (
             <b>{species_name}</b>
           )}

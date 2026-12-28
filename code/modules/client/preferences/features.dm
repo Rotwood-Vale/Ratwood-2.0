@@ -140,6 +140,7 @@
 /// Marks the character as unsaved after a change outside write_preference(), and refreshes the preferences windows and the character view
 /datum/preferences/proc/on_character_changed(redraw = TRUE)
 	character_unsaved = TRUE
+	class_page = null
 	if(redraw)
 		queue_window_preview()
 	update_preference_windows()

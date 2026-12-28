@@ -28,10 +28,8 @@
 	.["feature_names"] = prefs.compile_feature_names()
 	.["marking_sets"] = assoc_to_keys(marking_sets_for_species(prefs.pref_species))
 	.["max_markings"] = MAXIMUM_MARKINGS_PER_LIMB
-	.["species"] = prefs.compile_species_options()
-	.["origins"] = prefs.compile_origin_options()
+	.["locked_species"] = prefs.get_locked_species()
 	.["relation_options"] = SSfamilytree.relation_options
-	.["patrons"] = prefs.compile_patron_options()
 	.["appearance_banned"] = !!(prefs.parent && is_banned_from(prefs.parent.ckey, "Appearance"))
 
 /datum/preferences_tab/settings/character/tab_data(datum/preferences/prefs)
@@ -68,11 +66,11 @@
 
 /datum/preferences_tab/settings/character/tab_act(action, list/params, datum/preferences/prefs)
 	prefs.restore_randomized_slot()
-	prefs.class_page = null
 	var/form = params["form"] == GALLERY_FORM_GNOLL ? GALLERY_FORM_GNOLL : GALLERY_FORM_CHARACTER
 	switch(action)
 		if("select_category")
 			prefs.parent?.stop_combat_music_preview()
+			prefs.class_page = null
 		if("save")
 			prefs.save_character_changes(prefs.parent?.mob)
 			return TRUE
@@ -107,7 +105,9 @@
 		if("choose_patron")
 			return prefs.choose_patron(params["patron"])
 		if("relationship")
-			return prefs.relationship_board_act(params["act"], params)
+			if(prefs.relationship_board_act(params["act"], params))
+				refresh_character_category("Relationships")
+			return FALSE
 		if("choose_culinary")
 			return prefs.choose_culinary(params["slot"], params["option"])
 		if("change_feature")

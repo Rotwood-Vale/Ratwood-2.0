@@ -60,6 +60,7 @@
  */
 /datum/preferences/proc/gallery_changed()
 	gallery_fingerprints = null
+	update_preference_windows()
 
 /// load_character() must call this on its first line, so it runs whichever return the load leaves by
 /datum/preferences/proc/begin_gallery_load()
