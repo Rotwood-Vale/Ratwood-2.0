@@ -135,6 +135,106 @@ const summarizePreset = (preset: TraitPreset, options: TraitOptions) => {
   ];
 };
 
+/** The current traits and loadout at a glance, and the presets to switch to. */
+export const LoadoutCard = (props: {
+  /** Null until the server has sent it. */
+  current: TraitPreset | null;
+  presets: (TraitPreset | null)[] | null;
+  /** Opens the Loadout category. */
+  onEdit: () => void;
+}) => {
+  const { current, presets, onEdit } = props;
+  const { act } = useBackend();
+  const options = useTraitOptions();
+  const [selected, setSelected] = useState<number | null>(null);
+  const shown = (selected !== null && presets?.[selected]) || current;
+  return (
+    <Section
+      title="Loadout"
+      buttons={
+        <Button icon="pen" onClick={onEdit}>
+          Edit
+        </Button>
+      }
+    >
+      {!shown || !options ? (
+        <LoadingNote>The loadout is loading.</LoadingNote>
+      ) : (
+        <>
+          <div className="PreferencesWindow__actions">
+            <Button
+              selected={shown === current}
+              onClick={() => setSelected(null)}
+            >
+              Current
+            </Button>
+            {presets?.map((preset, index) => (
+              <Button
+                key={index}
+                ellipsis
+                maxWidth={8}
+                disabled={!preset}
+                selected={!!preset && shown === preset}
+                tooltip={!preset && 'Empty. Presets are saved under Loadout.'}
+                tooltipPosition="bottom"
+                onClick={() => setSelected(index)}
+              >
+                {preset?.name || `Preset ${index + 1}`}
+              </Button>
+            ))}
+            {shown !== current && selected !== null && (
+              <Button.Confirm
+                confirmContent="Sure?"
+                confirmIcon="check"
+                icon="upload"
+                ml="auto"
+                tooltip="Replaces the current traits and loadout with this preset. Save the character to keep them."
+                tooltipPosition="bottom-end"
+                onClick={() => {
+                  act('trait_preset', { task: 'load', slot: selected + 1 });
+                  setSelected(null);
+                }}
+              >
+                Use
+              </Button.Confirm>
+            )}
+          </div>
+          <Box mt={1} className="PreferencesWindow__pickerDesc">
+            {summarizePreset(shown, options)
+              .filter(([label]) => label !== 'Loadout')
+              .map(([label, names]) => (
+                <Stack key={label}>
+                  <Stack.Item width={6} color="label">
+                    {label}
+                  </Stack.Item>
+                  <Stack.Item grow basis={0}>
+                    {names || 'None'}
+                  </Stack.Item>
+                </Stack>
+              ))}
+          </Box>
+          <Stack wrap mt={0.5}>
+            {shown.items.map((value) => {
+              const item = options.items.find((entry) => entry.value === value);
+              return (
+                item && (
+                  <Stack.Item key={value}>
+                    <Tooltip content={item.name}>
+                      <div>
+                        <ItemIcon layers={item.layers} size={2.5} />
+                      </div>
+                    </Tooltip>
+                  </Stack.Item>
+                )
+              );
+            })}
+          </Stack>
+        </>
+      )}
+    </Section>
+  );
+};
+
 /** Three saved sets of traits and loadout in one row. */
 const Presets = (props: {
   presets: (TraitPreset | null)[] | null;

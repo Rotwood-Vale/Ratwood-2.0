@@ -168,26 +168,33 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 /datum/preferences/proc/compile_trait_presets()
 	var/list/presets = list()
 	for(var/list/preset as anything in trait_presets)
-		if(!preset)
-			presets += list(null)
-			continue
-		var/list/vice_types = list()
-		for(var/i in 1 to VICE_SLOTS)
-			vice_types += preset["vice[i]"]
-		var/list/item_types = list()
-		for(var/i in 1 to LOADOUT_SLOTS)
-			item_types += preset[loadout_key(i)]
-		listclearnulls(vice_types)
-		listclearnulls(item_types)
-		presets += list(list(
-			"name" = preset["preset_name"] && html_decode(preset["preset_name"]),
-			"statpack" = preset["statpack"],
-			"virtues" = list(preset["virtue"], preset["virtuetwo"]),
-			"quirks" = SANITIZE_LIST(preset["quirks"]),
-			"vices" = vice_types,
-			"items" = item_types,
-		))
+		presets += list(preset && compile_trait_preset(preset))
 	return presets
+
+/// Returns the current traits and loadout in the same form as a preset, for the Identity category
+/datum/preferences/proc/compile_loadout_summary()
+	var/list/current = list()
+	save_traits(current)
+	return compile_trait_preset(current)
+
+/// Returns what a preset holds, by type
+/datum/preferences/proc/compile_trait_preset(list/preset)
+	var/list/vice_types = list()
+	for(var/i in 1 to VICE_SLOTS)
+		vice_types += preset["vice[i]"]
+	var/list/item_types = list()
+	for(var/i in 1 to LOADOUT_SLOTS)
+		item_types += preset[loadout_key(i)]
+	listclearnulls(vice_types)
+	listclearnulls(item_types)
+	return list(
+		"name" = preset["preset_name"] && html_decode(preset["preset_name"]),
+		"statpack" = preset["statpack"],
+		"virtues" = list(preset["virtue"], preset["virtuetwo"]),
+		"quirks" = SANITIZE_LIST(preset["quirks"]),
+		"vices" = vice_types,
+		"items" = item_types,
+	)
 
 /// Saves, loads, renames or clears a preset: the traits, loadout and extra language, kept in the character's slot. Only loading one waits for Save, as it changes the character. Returns whether it did
 /datum/preferences/proc/change_trait_preset(task, slot, name)

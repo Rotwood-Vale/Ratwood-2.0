@@ -648,6 +648,29 @@
 		TEST_ASSERT(islist(prefs.compile_description_page()), "[species_type] must have a Description page.")
 		TEST_ASSERT_EQUAL(length(prefs.compile_marking_zones()), length(GLOB.marking_zones), "[species_type] must list every body part.")
 
+/// The Description category previews what others really see and hear of a character with a hidden face
+/datum/unit_test/descriptor_preview
+
+/datum/unit_test/descriptor_preview/Run()
+	var/datum/preferences/prefs = new
+	prefs.set_new_race(new /datum/species/human/northern)
+	prefs.validate_descriptors()
+	var/mob/living/carbon/human/dummy/human = allocate(/mob/living/carbon/human/dummy)
+	prefs.copy_to(human, FALSE, TRUE, TRUE)
+	prefs.apply_descriptors(human)
+	human.wear_mask = allocate(/obj/item/clothing/mask/rogue)
+	human.wear_mask.flags_inv |= HIDEFACE
+	var/list/preview = prefs.compile_descriptor_preview()
+	TEST_ASSERT_EQUAL(preview["hidden_name"], human.get_visible_name(), "The name of a masked character must match.")
+	TEST_ASSERT_EQUAL(preview["voice_name"], human.get_alt_name(TRUE), "The name of an unknown voice must match.")
+	var/list/body_descriptors = human.get_extra_mob_descriptors() - /datum/mob_descriptor/age
+	var/list/hidden_lines = build_cool_description_unknown(human.get_mob_descriptors_unknown(TRUE) - body_descriptors, human)
+	TEST_ASSERT(length(hidden_lines), "A masked character must have details.")
+	TEST_ASSERT_EQUAL(json_encode(preview["hidden_lines"]), json_encode(hidden_lines), "The details of a masked character must match.")
+	var/list/shown_lines = build_cool_description(human.get_mob_descriptors(FALSE) - body_descriptors, human)
+	TEST_ASSERT_EQUAL(json_encode(preview["shown_lines"]), json_encode(shown_lines), "The details of an unmasked character must match.")
+	human.wear_mask = null
+
 /// Hair details are painted and cut in the right pixels, show only on the hairstyle they were made for, follow its colors and survive a dye
 /datum/unit_test/hair_details
 
@@ -878,6 +901,7 @@
 	TEST_ASSERT_EQUAL(json_encode(restored), json_encode(save_data - "loadout_preset_1" - "loadout_preset_2" - "loadout_preset_3"), "A preset must bring everything back.")
 	TEST_ASSERT(islist(prefs.compile_traits()) && islist(prefs.compile_loadout()), "The pages must compile.")
 	TEST_ASSERT_EQUAL(length(prefs.compile_trait_presets()), PRESET_SLOTS, "Every preset must be listed.")
+	TEST_ASSERT_EQUAL(json_encode(prefs.compile_loadout_summary() - "name"), json_encode(prefs.compile_trait_presets()[2] - "name"), "The summary must match the preset that was just loaded.")
 
 	var/list/old_data = list("vice2" = /datum/charflaw/clingy, "loadout3" = plain_item, "loadout_3_name" = "Old", "redolent_type" = "Positive", "redolent_scent" = "roses", "quirks" = list(/datum/quirk/redolent))
 	prefs.load_traits(old_data)

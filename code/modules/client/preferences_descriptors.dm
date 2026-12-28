@@ -101,57 +101,37 @@
 		return TRUE
 	return FALSE
 
-/datum/preferences/proc/preview_descriptors(mob/user)
-	if(!COOLDOWN_FINISHED(src, descriptor_preview))
-		to_chat(user, span_warning("You must wait before previewing descriptors again."))
-		return
-	COOLDOWN_START(src, descriptor_preview, 5 SECONDS)
-	to_chat(user, span_notice("-- Preview of [read_preference(/datum/preference/text/name/character)]'s descriptors --"))
+/// Returns the names and lines others see for this character with the face hidden and shown, for the preferences window. Bodies under the clothes are left out
+/datum/preferences/proc/compile_descriptor_preview()
+	var/static/mob/living/carbon/human/dummy/stand_in
+	if(QDELETED(stand_in))
+		stand_in = new
+		var/obj/item/organ/tail/tail = new
+		tail.Insert(stand_in, TRUE, FALSE)
+	stand_in.real_name = null
+	stand_in.age = read_preference(/datum/preference/choiced/by_species/age)
+	stand_in.gender = read_preference(/datum/preference/choiced/body_type)
+	stand_in.pronouns = read_preference(/datum/preference/choiced/listed/pronouns)
+	stand_in.voice_type = read_preference(/datum/preference/choiced/listed/voice_type)
+	apply_descriptors(stand_in)
+	if(!has_tail_enabled())
+		stand_in.remove_mob_descriptor(/datum/mob_descriptor/prominent/thick_tail)
+	var/list/body_descriptors = stand_in.get_extra_mob_descriptors() - /datum/mob_descriptor/age
+	return list(
+		"hidden_name" = stand_in.get_visible_name(),
+		"voice_name" = stand_in.get_alt_name(TRUE),
+		"voice_color" = "#[read_preference(/datum/preference/color/bare/voice)]",
+		"hidden_lines" = build_cool_description_unknown(stand_in.get_mob_descriptors_unknown(TRUE) - body_descriptors, stand_in),
+		"shown_lines" = build_cool_description(stand_in.get_mob_descriptors(FALSE) - body_descriptors, stand_in),
+	)
 
-	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
-	copy_to(mannequin, FALSE, TRUE, TRUE)
-	apply_descriptors(mannequin)
-
-	// Calculate speaking name
-	to_chat(user, \
-		"[SPAN_TOOLTIP("This will be displayed when you speak when your face is hidden or out of view range.", span_notice("Anonymous Speaking Name"))]: \
-		<font color='#[read_preference(/datum/preference/color/bare/voice)]'>[get_speaking_name_preview(mannequin)]</font>")
-
-	// Calculate visible name
-	var/list/descriptors = mannequin.get_mob_descriptors(FALSE, null)
-	to_chat(user, \
-		"[SPAN_TOOLTIP("This will be displayed when you emote or are examined when your face is hidden.", span_notice("Anonymous Visible Name"))]: \
-		<font color='#[read_preference(/datum/preference/color/bare/voice)]'>[get_visible_name_preview(mannequin, descriptors.Copy())]</font>")
-
-	// Calculate descriptor blurb
-	var/list/desc_lines = build_cool_description(descriptors, mannequin)
-	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
-
-	// Output blurb
-	to_chat(user, span_notice("<b>Details</b>"))
-	for(var/line in desc_lines)
-		to_chat(user, span_info(line))
-
-// This should mirror /mob/living/carbon/human/get_alt_name()
-/datum/preferences/proc/get_speaking_name_preview(mob/living/carbon/human/mannequin)
-	var/datum/mob_descriptor/voice/voice_descriptor = mannequin.get_descriptor_type(/datum/mob_descriptor/voice)
-	if(!voice_descriptor)
-		return "Unknown Person"
-	var/voice_gender = "Person"
-	switch(read_preference(/datum/preference/choiced/listed/voice_type))
-		if(VOICE_TYPE_FEM)
-			voice_gender = "Woman"
-		if(VOICE_TYPE_MASC)
-			voice_gender = "Man"
-		if(VOICE_TYPE_ANDR)
-			voice_gender = "Person"
-	return voice_descriptor.get_speaking_name(voice_gender, src)
-
-// This should mirror /mob/living/carbon/human/get_visible_name()
-/datum/preferences/proc/get_visible_name_preview(mob/living/carbon/human/mannequin, list/descriptors)
-	var/trait_desc = "[capitalize(build_coalesce_description_nofluff(descriptors, mannequin, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-	var/stature_desc = "[capitalize(build_coalesce_description_nofluff(descriptors, mannequin, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
-	return "[trait_desc] [stature_desc]"
+/// Returns whether this character has a tail
+/datum/preferences/proc/has_tail_enabled()
+	for(var/datum/customizer_entry/entry as anything in customizer_entries)
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+		if(!entry.disabled && choice.get_organ_slot() == ORGAN_SLOT_TAIL)
+			return TRUE
+	return FALSE
 
 /datum/preferences/proc/get_descriptor_entry_for_choice(choice_type)
 	if(length(descriptor_entries))

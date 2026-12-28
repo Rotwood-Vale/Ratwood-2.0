@@ -45,7 +45,8 @@
 	.["description"] = current_category == "Description" ? prefs.compile_description_page() : null
 	.["traits"] = current_category == "Loadout" ? prefs.compile_traits() : null
 	.["loadout"] = current_category == "Loadout" ? prefs.compile_loadout() : null
-	.["trait_presets"] = current_category == "Loadout" ? prefs.compile_trait_presets() : null
+	.["trait_presets"] = (current_category in list("Loadout", "Identity")) ? prefs.compile_trait_presets() : null
+	.["loadout_summary"] = current_category == "Identity" ? prefs.compile_loadout_summary() : null
 	.["headshot"] = prefs.compile_headshot()
 	.["hair_guide"] = prefs.hair_guide
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
@@ -103,9 +104,6 @@
 			return TRUE
 		if("change_descriptor")
 			return prefs.change_descriptor(params["key"], params["value"])
-		if("preview_descriptors")
-			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, preview_descriptors), prefs.parent?.mob)
-			return FALSE
 		if("change_brand")
 			return prefs.change_pref_brand(params["key"], params["value"])
 		if("choose_trait")

@@ -233,7 +233,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/list/custom_descriptors = list()
 
 	COOLDOWN_DECLARE(bark_previewing)
-	COOLDOWN_DECLARE(descriptor_preview)
 	/// Saves and Undo each open the whole savefile, which stalls the server for longer the more slots it holds
 	COOLDOWN_DECLARE(savefile_cooldown)
 	/// As savefile_cooldown for Change Character, apart from it so a save can be followed straight away by a change

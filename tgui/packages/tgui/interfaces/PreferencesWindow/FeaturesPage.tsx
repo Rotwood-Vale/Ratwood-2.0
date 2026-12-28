@@ -6,6 +6,8 @@ import type { BooleanLike } from 'tgui-core/react';
 import {
   type PreferenceEntry,
   PreferenceRow,
+  PreferenceTable,
+  type PreferenceValues,
   SetPreferenceContext,
 } from '../common/preferences';
 import {
@@ -59,6 +61,16 @@ export type FeatureData = {
 export type DescriptionData = {
   descriptors: Control[];
   brands: Control[];
+  preview: DescriptorPreview;
+};
+
+/** What others get to see and hear of the character. The lines are HTML. */
+type DescriptorPreview = {
+  hidden_name: string;
+  voice_name: string;
+  voice_color: string;
+  hidden_lines: string[];
+  shown_lines: string[];
 };
 
 export type MarkingZone = {
@@ -321,12 +333,80 @@ const Markings = (props: {
   );
 };
 
+/** One situation others meet the character in. */
+const Situation = (props: { label: string; children: ReactNode }) => (
+  <Stack mb={0.5}>
+    <Stack.Item width={7} color="label">
+      {props.label}
+    </Stack.Item>
+    <Stack.Item grow basis={0}>
+      {props.children}
+    </Stack.Item>
+  </Stack>
+);
+
+/** What others see and hear of the character, with the face hidden or shown. */
+const SeenByOthers = (props: {
+  preview: DescriptorPreview;
+  name: string;
+  children: ReactNode;
+}) => {
+  const { preview, name, children } = props;
+  const [hidden, setHidden] = useState(true);
+  const seenName = hidden ? preview.hidden_name : name;
+  const speech = (speaker: string) => (
+    <>
+      <Box as="b" style={{ color: preview.voice_color }}>
+        {speaker}
+      </Box>{' '}
+      says, &quot;Well met.&quot;
+    </>
+  );
+  return (
+    <Section
+      title="Seen by Others"
+      buttons={
+        <>
+          <Button selected={hidden} onClick={() => setHidden(true)}>
+            Face hidden
+          </Button>
+          <Button selected={!hidden} onClick={() => setHidden(false)}>
+            Face shown
+          </Button>
+        </>
+      }
+    >
+      <Situation label="Examined">
+        <b>{seenName}</b>
+        <Box className="PreferencesWindow__pickerDesc">
+          {(hidden ? preview.hidden_lines : preview.shown_lines).map((line) => (
+            <Box key={line} dangerouslySetInnerHTML={{ __html: line }} />
+          ))}
+        </Box>
+      </Situation>
+      <Situation label="Emoting">
+        <b>{seenName}</b> waves.
+      </Situation>
+      <Situation label="Speaking">
+        {speech(hidden ? preview.voice_name : name)}
+      </Situation>
+      <Situation label="Out of sight">{speech(preview.voice_name)}</Situation>
+      {children}
+    </Section>
+  );
+};
+
 /** How the character is described to others, and its brands. */
 export const DescriptionPage = (props: {
   /** Null until the server has sent it. */
   data: DescriptionData | null;
+  /** The character's own name. */
+  name: string;
+  /** The settings shown under the preview. */
+  entries: PreferenceEntry[];
+  values: PreferenceValues;
 }) => {
-  const { data } = props;
+  const { data, name, entries, values } = props;
   const { act } = useBackend();
   const options = useJsonAsset<FeatureOptions>(
     'feature_options.json',
@@ -334,22 +414,13 @@ export const DescriptionPage = (props: {
   if (!data) {
     return <LoadingNote>The description is loading.</LoadingNote>;
   }
-  const { descriptors, brands } = data;
+  const { descriptors, brands, preview } = data;
   return (
     <>
-      <Section
-        title="Descriptors"
-        buttons={
-          <Button
-            icon="eye"
-            tooltip="Shows how others will see you, in chat."
-            tooltipPosition="left"
-            onClick={() => act('preview_descriptors')}
-          >
-            Preview
-          </Button>
-        }
-      >
+      <SeenByOthers preview={preview} name={name}>
+        <PreferenceTable entries={entries} values={values} />
+      </SeenByOthers>
+      <Section title="Descriptors">
         <Box mb={1}>
           Descriptors can vary based on gender. Some do not appear if you do not
           match a requirement.

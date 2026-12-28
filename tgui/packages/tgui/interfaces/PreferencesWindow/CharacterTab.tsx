@@ -31,6 +31,7 @@ import {
 } from './RelationshipsPanel';
 import { TabLayout } from './TabLayout';
 import {
+  LoadoutCard,
   type LoadoutData,
   LoadoutPage,
   type TraitPreset,
@@ -83,8 +84,10 @@ type Data = {
     traits: TraitsData | null;
     /** Only sent while its category is shown. */
     loadout: LoadoutData | null;
-    /** Null for an empty one. Only sent with the traits and the loadout. */
+    /** Null for an empty one. Only sent while the Loadout or Identity category is shown. */
     trait_presets: (TraitPreset | null)[] | null;
+    /** The current traits and loadout. Only sent while the Identity category is shown. */
+    loadout_summary: TraitPreset | null;
     headshot: Headshot | null;
     can_save: BooleanLike;
     unsaved: BooleanLike;
@@ -120,6 +123,12 @@ export const CharacterTab = () => {
     slot.endsWith('Food') ? culinaryOptions?.foods : culinaryOptions?.drinks;
   const culinarySlot = CULINARY_SLOTS.find((slot) => slot === picking);
 
+  const openCategory = (name: string) => {
+    setPicking(null);
+    selectCategory(name);
+    act('select_category', { category: name });
+  };
+
   return (
     <Stack fill vertical>
       <Stack.Item>
@@ -129,11 +138,7 @@ export const CharacterTab = () => {
         <TabLayout
           categories={categories.map((entry) => entry.name)}
           selected={category?.name}
-          onSelect={(name) => {
-            setPicking(null);
-            selectCategory(name);
-            act('select_category', { category: name });
-          }}
+          onSelect={openCategory}
           headings={Object.fromEntries(
             categories.map((entry) => [entry.name, entry.heading]),
           )}
@@ -205,6 +210,7 @@ export const CharacterTab = () => {
             <IdentityPanel
               category={shown}
               onPickSpecies={() => setPicking('species')}
+              onEditLoadout={() => openCategory('Loadout')}
             />
           ) : shown?.name === 'Origin' ? (
             <OriginPanel
@@ -221,7 +227,12 @@ export const CharacterTab = () => {
               onPickPatron={() => setPicking('patron')}
             />
           ) : shown?.name === 'Description' ? (
-            <DescriptionPage data={data.tab_data.description} />
+            <DescriptionPage
+              data={data.tab_data.description}
+              name={data.tab_data.character_name}
+              entries={shown.groups.flatMap((group) => group.entries)}
+              values={values}
+            />
           ) : shown?.name === 'Relationships' ? (
             <RelationshipsPanel
               category={shown}
@@ -302,11 +313,13 @@ const CharacterBar = () => {
 const IdentityPanel = (props: {
   category: PreferenceCategory;
   onPickSpecies: () => void;
+  onEditLoadout: () => void;
 }) => {
-  const { category, onPickSpecies } = props;
+  const { category, onPickSpecies, onEditLoadout } = props;
   const { data } = useBackend<Data>();
   const { species, appearance_banned } = data.tab_statics.character;
   const { values, species_name, species_allowed } = data.tab_data;
+  const { loadout_summary, trait_presets } = data.tab_data;
   const speciesGroup = category.groups.find(
     (group) => group.name === 'Species',
   );
@@ -326,6 +339,11 @@ const IdentityPanel = (props: {
           groups: category.groups.filter((group) => group !== speciesGroup),
         }}
         values={values}
+      />
+      <LoadoutCard
+        current={loadout_summary}
+        presets={trait_presets}
+        onEdit={onEditLoadout}
       />
       <Section
         title="Species"

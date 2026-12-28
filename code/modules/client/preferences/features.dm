@@ -81,6 +81,7 @@
 	return list(
 		"descriptors" = compile_descriptors(),
 		"brands" = compile_pref_brands(),
+		"preview" = compile_descriptor_preview(),
 	)
 
 /// Returns the features of this character's body, each with its settings while it is on
