@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, NoticeBox, Section, Stack } from 'tgui-core/components';
+import {
+  Box,
+  Button,
+  Icon,
+  NoticeBox,
+  Section,
+  Stack,
+} from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import {
@@ -313,9 +320,13 @@ const CharacterBar = (props: {
             Change Character
           </Button>
         </Stack.Item>
-        <Stack.Item grow color="label">
-          {!!unsaved && 'Unsaved changes'}
-        </Stack.Item>
+        <Stack.Item grow />
+        {!!unsaved && (
+          <Stack.Item bold color="average" mr={1}>
+            <Icon name="triangle-exclamation" mr={0.5} />
+            Unsaved changes
+          </Stack.Item>
+        )}
         {can_save ? (
           <Stack.Item>
             <Button
