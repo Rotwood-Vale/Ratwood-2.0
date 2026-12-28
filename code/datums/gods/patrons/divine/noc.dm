@@ -1,5 +1,6 @@
 /datum/patron/divine/noc
 	name = "Noc"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/noc_twilight
 	domain = "The Night, The Moon, Knowledge, Magic, Secrets"
 	desc = "The Father of Secrets is the glorious moonlight that grants us power through knowledge. We are granted visions of His vault of secrets, and given the ability to wield the Arcyne through His benevolence."
 	worshippers = "Wizards, Scholars, Night Owls"

@@ -1388,6 +1388,21 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "HELMET")
 
+/obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor/avantyne
+	name = "avantyne-threaded barbute"
+	desc = "A heavy-metal barbute that seems to be more avantyne than steel. It carries a tormented lustre about it, glinting under the sun as threads of the dark metal wind through its visor."
+	icon_state = "zizbarb"
+	max_integrity = ARMOR_INT_HELMET_ANTAG
+	body_parts_covered = FULL_HEAD|NECK
+	adjust_states = /datum/clothing_adjust_state/visor_raised/aventail
+	worn_x_dimension = 64
+	worn_y_dimension = 64
+	bloody_icon = 'icons/effects/blood64.dmi'
+
+/obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor/avantyne/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "HELMET")
+
 /obj/item/clothing/head/roguetown/helmet/heavy/aventail
 	name = "hounskull with aventail"
 	desc = "A steel hounskull bascinet with a thick maille aventail secured to the inside. Just as a froggemund befits a knight in the tournaments, an \
