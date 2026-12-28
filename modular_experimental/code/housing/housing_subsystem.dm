@@ -541,7 +541,7 @@ SUBSYSTEM_DEF(housing)
 	if(!is_property_holder(property_id, recipient.client.ckey))
 		return FALSE
 	if(!property_entry_paid(record))
-		to_chat(recipient, span_warning("The mortgage deposit must be paid before a key can be issued."))
+		to_chat(recipient, span_warning("The [record.mortgage_principal ? "mortgage deposit" : "full purchase price"] must be paid before a key can be issued."))
 		return FALSE
 	if(record.has_mortgage_account())
 		complete_property_mortgage(record)
@@ -574,8 +574,8 @@ SUBSYSTEM_DEF(housing)
 			"property_type" = record.property_type,
 			"holder_name" = record.holder_name,
 			"tenure_type" = record.tenure_type,
-			"rent_amount" = record.has_mortgage_account() ? record.mortgage_installment : (record.tenure_type == EXP_PROPERTY_TENURE_OWNED ? 0 : record.rent_amount),
-			"payment_kind" = record.has_mortgage_account() ? "MORTGAGE" : "RENT",
+			"rent_amount" = record.get_recurring_payment_amount(),
+			"payment_kind" = uppertext(record.get_payment_kind()),
 			"rent_interval_rounds" = record.rent_interval_rounds,
 			"delinquent_rounds" = rent ? rent["delinquent_rounds"] : record.delinquent_rounds,
 			"is_vacant" = is_vacant,

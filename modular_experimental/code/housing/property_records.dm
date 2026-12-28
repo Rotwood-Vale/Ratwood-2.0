@@ -11,6 +11,7 @@
 	var/mortgage_down = 0
 	var/mortgage_principal = 0
 	var/mortgage_installment = 0
+	var/owned_purchase_price = 0
 
 	var/rent_amount = 0
 	var/rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
@@ -74,6 +75,7 @@
 		"mortgage_down" = mortgage_down,
 		"mortgage_principal" = mortgage_principal,
 		"mortgage_installment" = mortgage_installment,
+		"owned_purchase_price" = owned_purchase_price,
 		"rent_amount" = rent_amount,
 		"rent_interval_rounds" = rent_interval_rounds,
 		"rent_rounds_elapsed" = rent_rounds_elapsed,
@@ -140,7 +142,7 @@
 
 
 	if(tenure_type == EXP_PROPERTY_TENURE_MORTGAGED)
-		if(!istext(mortgage_id) || !length(mortgage_id) || lease_id || !experimental_valid_mortgage_terms(mortgage_down, mortgage_principal, mortgage_installment))
+		if(!istext(mortgage_id) || !length(mortgage_id) || lease_id || !experimental_valid_purchase_terms(mortgage_down, mortgage_principal, mortgage_installment))
 			return FALSE
 	else if(mortgage_id)
 		return FALSE
@@ -155,6 +157,7 @@
 	var/old_mortgage_down = record.mortgage_down
 	var/old_mortgage_principal = record.mortgage_principal
 	var/old_mortgage_installment = record.mortgage_installment
+	var/old_purchase_price = record.owned_purchase_price
 	var/old_rent = record.rent_amount
 	var/old_rent_interval = record.rent_interval_rounds
 	var/old_rent_rounds = record.rent_rounds_elapsed
@@ -170,9 +173,10 @@
 	record.mortgage_down = mortgage_down
 	record.mortgage_principal = mortgage_principal
 	record.mortgage_installment = mortgage_installment
+	record.owned_purchase_price = tenure_type == EXP_PROPERTY_TENURE_OWNED ? experimental_housing_minimum_purchase_price(record.property_type) : 0
 	record.rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
 	record.rent_rounds_elapsed = 0
-	record.lease_started_this_round = !!(lease_id || mortgage_id)
+	record.lease_started_this_round = !!(lease_id || mortgage_id || tenure_type == EXP_PROPERTY_TENURE_OWNED)
 	if(lease_id)
 		record.rent_amount = lease_rent
 
@@ -187,6 +191,7 @@
 		record.mortgage_down = old_mortgage_down
 		record.mortgage_principal = old_mortgage_principal
 		record.mortgage_installment = old_mortgage_installment
+		record.owned_purchase_price = old_purchase_price
 		record.rent_amount = old_rent
 		record.rent_interval_rounds = old_rent_interval
 		record.rent_rounds_elapsed = old_rent_rounds
@@ -250,6 +255,7 @@
 	var/old_mortgage_down = record.mortgage_down
 	var/old_mortgage_principal = record.mortgage_principal
 	var/old_mortgage_installment = record.mortgage_installment
+	var/old_purchase_price = record.owned_purchase_price
 	var/old_rent = record.rent_amount
 	var/old_rent_interval = record.rent_interval_rounds
 	var/old_rent_rounds = record.rent_rounds_elapsed
@@ -270,12 +276,13 @@
 	record.mortgage_down = 0
 	record.mortgage_principal = 0
 	record.mortgage_installment = 0
+	record.owned_purchase_price = 0
 	record.lock_revision++
 	record.lock_id = "[experimental_property_make_lock_id(property_id)]_r[record.lock_revision]"
 	record.rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
 	record.rent_rounds_elapsed = 0
 	record.lease_started_this_round = FALSE
-	if(old_lease_id || old_mortgage_id)
+	if(old_lease_id || old_mortgage_id || old_tenure_type == EXP_PROPERTY_TENURE_OWNED)
 		var/list/definition = property_definitions[property_id]
 		if(definition)
 			record.rent_amount = definition["rent_amount"]
@@ -291,6 +298,7 @@
 		record.mortgage_down = old_mortgage_down
 		record.mortgage_principal = old_mortgage_principal
 		record.mortgage_installment = old_mortgage_installment
+		record.owned_purchase_price = old_purchase_price
 		record.rent_amount = old_rent
 		record.rent_interval_rounds = old_rent_interval
 		record.rent_rounds_elapsed = old_rent_rounds
@@ -487,7 +495,7 @@
 		// Existing signed weekly leases retain their original terms.
 		record.rent_interval_rounds = 1
 	if(tenure_type == EXP_PROPERTY_TENURE_MORTGAGED)
-		if(!istext(data["active_mortgage_id"]) || !length(data["active_mortgage_id"]) || !experimental_valid_mortgage_terms(data["mortgage_down"], data["mortgage_principal"], data["mortgage_installment"]))
+		if(!istext(data["active_mortgage_id"]) || !length(data["active_mortgage_id"]) || !experimental_valid_purchase_terms(data["mortgage_down"], data["mortgage_principal"], data["mortgage_installment"]))
 			qdel(record)
 			return null
 		record.active_mortgage_id = data["active_mortgage_id"]
@@ -496,9 +504,11 @@
 		record.mortgage_installment = data["mortgage_installment"]
 	if(tenure_type == EXP_PROPERTY_TENURE_OWNED && istext(data["completed_mortgage_id"]))
 		record.completed_mortgage_id = data["completed_mortgage_id"]
-	if(tenure_type != EXP_PROPERTY_TENURE_MORTGAGED && (data["rent_interval_rounds"] in list(1, EXP_HOUSING_RENT_INTERVAL_ROUNDS)))
+	if(tenure_type == EXP_PROPERTY_TENURE_OWNED && isnum(data["owned_purchase_price"]))
+		record.owned_purchase_price = max(0, round(data["owned_purchase_price"]))
+	if(tenure_type == EXP_PROPERTY_TENURE_RENTED && (data["rent_interval_rounds"] in list(1, EXP_HOUSING_RENT_INTERVAL_ROUNDS)))
 		record.rent_interval_rounds = data["rent_interval_rounds"]
-	if((record.active_lease_id || record.active_mortgage_id) && isnum(data["rent_rounds_elapsed"]))
+	if((record.active_lease_id || record.active_mortgage_id || tenure_type == EXP_PROPERTY_TENURE_OWNED) && isnum(data["rent_rounds_elapsed"]))
 		record.rent_rounds_elapsed = max(0, floor(data["rent_rounds_elapsed"]))
 
 	if(isnum(data["lock_revision"]))
@@ -574,3 +584,42 @@
 		if(EXP_PROPERTY_TYPE_MANSION)
 			return 25000
 	return 5000
+
+/proc/experimental_housing_minimum_rent(property_type)
+	return round(experimental_housing_minimum_purchase_price(property_type) * 0.05)
+
+/datum/experimental_property_record/proc/get_owned_purchase_price()
+	if(owned_purchase_price > 0)
+		return owned_purchase_price
+	// Existing owners may predate land taxation. Recover the actual price from their agreement.
+	if(completed_mortgage_id)
+		var/list/agreement = SShousing.get_housing_document(completed_mortgage_id)
+		if(islist(agreement))
+			var/list/fields = agreement["fields"]
+			if(agreement["form"] == "mortgage" && fields["property_id"] == property_id)
+				var/price = text2num(fields["down_payment"]) + text2num(fields["principal"])
+				if(price > 0)
+					return price
+	return experimental_housing_minimum_purchase_price(property_type)
+
+/datum/experimental_property_record/proc/get_land_tax_amount()
+	return max(1, round(get_owned_purchase_price() * 0.01))
+
+/datum/experimental_property_record/proc/get_recurring_payment_amount()
+	if(tenure_type == EXP_PROPERTY_TENURE_OWNED)
+		return get_land_tax_amount()
+	if(tenure_type == EXP_PROPERTY_TENURE_VACANT)
+		return max(rent_amount, experimental_housing_minimum_rent(property_type))
+	if(has_mortgage_account())
+		return mortgage_principal ? mortgage_installment : mortgage_down
+	return rent_amount
+
+/datum/experimental_property_record/proc/get_payment_kind()
+	if(tenure_type == EXP_PROPERTY_TENURE_OWNED)
+		return "Land tax"
+	if(has_mortgage_account())
+		return mortgage_principal ? "Mortgage" : "Purchase"
+	return "Rent"
+
+/datum/experimental_property_record/proc/get_delinquency_limit()
+	return tenure_type == EXP_PROPERTY_TENURE_OWNED ? max(6, max_delinquent_rounds) : max_delinquent_rounds

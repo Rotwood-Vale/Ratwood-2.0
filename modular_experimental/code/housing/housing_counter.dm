@@ -10,7 +10,7 @@
 
 /obj/structure/roguemachine/experimental_housing_counter/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use mammons on the Rentclerk to pay rent, mortgage installments, agreed retainer wages or blueprint installments. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
+	. += span_info("Use mammons on the Rentclerk to pay rent, land tax, purchase payments, mortgage installments, agreed retainer wages or blueprint installments. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
 
 /obj/structure/roguemachine/experimental_housing_counter/proc/can_use_counter(mob/living/user)
 	return !QDELETED(src) && ishuman(user) && user.client && user.canUseTopic(src, BE_CLOSE) && SSticker.current_state == GAME_STATE_PLAYING
@@ -107,7 +107,7 @@
 		var/datum/experimental_property_record/property = SShousing.get_property_record(property_id)
 		if(property?.tenure_type != EXP_PROPERTY_TENURE_VACANT || property.holder_id)
 			continue
-		rows += "[property_id] - [property.property_type] ([property.rent_amount]m listed rent)"
+		rows += "[property_id] - [property.property_type] ([property.get_recurring_payment_amount()]m rent per three rounds; [experimental_housing_minimum_purchase_price(property.property_type)]m minimum purchase)"
 	if(!length(rows))
 		to_chat(user, span_notice("No vacant properties are listed."))
 		return
@@ -125,12 +125,14 @@
 		to_chat(user, span_notice("[property_id] - [property.tenure_type]"))
 		var/list/rent = SShousing.get_property_rent_status(property)
 		if(rent)
-			to_chat(user, span_notice("Rent: [property.rent_amount]m per [property.rent_interval_rounds] rounds. Arrears: [rent["due"]]m. Prepaid: [rent["credit"]]m. Next rent in [rent["next_in"]] rounds. May pay: [rent["payable"]]m."))
+			to_chat(user, span_notice("[property.get_payment_kind()]: [property.get_recurring_payment_amount()]m per [property.rent_interval_rounds] rounds. Arrears: [rent["due"]]m. Prepaid: [rent["credit"]]m. Next payment in [rent["next_in"]] rounds. Prepayment: unlimited."))
 		var/list/mortgage = SShousing.get_property_mortgage_status(property)
 		if(mortgage)
-			to_chat(user, span_notice("Mortgage: [mortgage["paid"]]m paid of [mortgage["total"]]m. Deposit outstanding: [mortgage["deposit_due"]]m. Due now: [mortgage["due"]]m. Remaining: [mortgage["remaining"]]m. Installment: [property.mortgage_installment]m every three rounds."))
+			to_chat(user, span_notice("[property.get_payment_kind()]: [mortgage["paid"]]m paid of [mortgage["total"]]m. Deposit outstanding: [mortgage["deposit_due"]]m. Due now: [mortgage["due"]]m. Remaining: [mortgage["remaining"]]m."))
+			if(property.mortgage_principal)
+				to_chat(user, span_notice("Installment: [property.mortgage_installment]m every three rounds."))
 			if(mortgage["deposit_due"] > 0)
-				to_chat(user, span_notice("Keys may be requested after the full deposit is paid."))
+				to_chat(user, span_notice("Keys may be requested after the [property.mortgage_principal ? "full deposit" : "full purchase price"] is paid."))
 			if(!mortgage["remaining"])
 				SShousing.complete_property_mortgage(property)
 		for(var/contract_id in property.retainer_contracts)
@@ -173,7 +175,7 @@
 				return FALSE
 		return TRUE
 	if(document.form_id != "leave_request" || !property.get_payment_account_id() || property.holder_id != signer["ckey"] || property.get_payment_account_id() != values["reference"] || !property_entry_paid(property) || is_property_on_leave(property.property_id))
-		to_chat(user, span_warning("Only the current tenant may request leave under their active lease."))
+		to_chat(user, span_warning("Only the current property holder may request leave under their active payment account."))
 		return FALSE
 	var/list/latest = get_latest_leave_request(property)
 	if(latest && latest["filed_at"] + 7 * MIDNIGHT_ROLLOVER > world.realtime)
