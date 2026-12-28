@@ -3,6 +3,10 @@
 
 /datum/controller/subsystem/housing
 	var/list/basement_states = list()
+	var/list/barkus_pending_init = list()
+	var/list/barkus_live_estates = list()
+	var/list/barkus_pending_deaths = list()
+	var/barkus_registry_ready = FALSE
 
 /datum/controller/subsystem/housing/proc/basement_state(property_id)
 	var/datum/estate_basement_state/state = basement_states[property_id]
@@ -646,10 +650,12 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/MouseDrop(mob/over)
 	if(over != usr || !ishuman(over))
 		return ..()
-	if(barkus_phasing || incorporeal_move)
+	if(!barkus_lifecycle_ready || barkus_phasing || incorporeal_move)
 		return
 	var/mob/living/carbon/human/user = over
 	if(QDELETED(src) || !isturf(loc) || buckled || user.incapacitated() || !user.Adjacent(src))
+		return
+	if(barkus_persistent && !barkus_adopted && !barkus_try_adoption(user))
 		return
 	if(user.get_active_held_item())
 		to_chat(user, span_warning("My hands are full!"))
@@ -661,6 +667,8 @@
 	user.visible_message(span_notice("[user] scoops up [src]."), span_notice("I scoop up [src]."))
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/can_be_pulled(user, grab_state, force)
+	if(!barkus_lifecycle_ready || (barkus_persistent && !barkus_adopted))
+		return FALSE
 	if(barkus_phasing || incorporeal_move)
 		return FALSE
 	return ..()
@@ -678,6 +686,8 @@
 	if(barkus_phasing || incorporeal_move)
 		to_chat(M, span_notice("My hand passes straight through [src]."))
 		return FALSE
+	if(M.used_intent.type == INTENT_HELP && barkus_persistent && !barkus_adopted)
+		barkus_try_adoption(M)
 	if(M.used_intent.type == INTENT_HARM)
 		barkus_danger_until = world.time + 12 SECONDS
 	. = ..()
@@ -690,6 +700,12 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus
 	var/barkus_home_id
+	var/barkus_lifecycle_ready = FALSE
+	var/barkus_persistent = FALSE
+	var/barkus_adopted = FALSE
+	var/barkus_arrival_pending = FALSE
+	var/turf/barkus_return_goal
+	var/barkus_next_return = 0
 	var/barkus_next_move = 0
 	var/barkus_next_scan = 0
 	var/barkus_next_bite = 0
@@ -735,7 +751,7 @@
 	return FALSE
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_can_act()
-	return !QDELETED(src) && can_have_ai && stat == CONSCIOUS && !resting && !buckled && !client && !pulledby && !binded && !doing && isturf(loc) && (mobility_flags & MOBILITY_MOVE)
+	return barkus_lifecycle_ready && !QDELETED(src) && can_have_ai && stat == CONSCIOUS && !resting && !buckled && !client && !pulledby && !binded && !doing && isturf(loc) && (mobility_flags & MOBILITY_MOVE)
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/handle_automated_speech(override)
 	set waitfor = FALSE
@@ -756,8 +772,11 @@
 		return
 	if(barkus_phasing || experimental_retainer_normalize(raw_message) != "barkus walkies")
 		return
+	if((barkus_persistent && !barkus_adopted) || !barkus_authorized(H))
+		return
 	barkus_following = WEAKREF(H)
 	barkus_follow_until = world.time + rand(25 SECONDS, 90 SECONDS)
+	barkus_return_goal = null
 	barkus_supply = null
 	barkus_wander_goal = null
 	barkus_fleeing = null
@@ -774,6 +793,9 @@
 // Ordinary estate errands stay within the estate. Walkies deliberately use no property leash.
 /turf/proc/barkus_reachable(caller, turf/T, home_id)
 	if(home_id && !SShousing?.is_property_turf(home_id, T))
+		return FALSE
+	var/mob/living/simple_animal/pet/dog/corgi/estate_barkus/B = caller
+	if(home_id && istype(B) && !B.barkus_home_turf(T))
 		return FALSE
 	return reachableTurftest3d(caller, T, null)
 
@@ -848,7 +870,7 @@
 	return barkus_path_failures < 3
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_supply_valid(obj/item/I, home_id)
-	if(QDELETED(I) || !isturf(I.loc) || (home_id && !SShousing?.is_property_turf(home_id, get_turf(I))))
+	if(QDELETED(I) || !isturf(I.loc) || (home_id && (!SShousing?.is_property_turf(home_id, get_turf(I)) || !barkus_home_turf(get_turf(I)))))
 		return FALSE
 	if(!istype(I, /obj/item/reagent_containers/food/snacks) && !istype(I, /obj/item/reagent_containers/glass))
 		return FALSE
@@ -960,14 +982,9 @@
 	if(!record?.holder_id)
 		return null
 	for(var/mob/living/carbon/human/H in view(5, src))
-		if(!H.client?.ckey || H.stat != CONSCIOUS || !H.alpha || H.client.ckey == record.holder_id || SShousing.get_property_id_at_turf(get_turf(H)) != home_id)
+		if(!H.client?.ckey || H.stat != CONSCIOUS || !H.alpha || SShousing.get_property_id_at_turf(get_turf(H)) != home_id)
 			continue
-		var/guest = FALSE
-		for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, src))
-			if(G.retainer_property_id == home_id && G.retainer_guest_allowed(H))
-				guest = TRUE
-				break
-		if(!guest)
+		if(!barkus_authorized(H))
 			return H
 	return null
 
@@ -992,7 +1009,7 @@
 	for(var/turf/T in range(7, src))
 		if(T == get_turf(src) || T.z != z || T.density || !T.can_traverse_safely(src))
 			continue
-		if(home_id && !SShousing.is_property_turf(home_id, T))
+		if(home_id && (!SShousing.is_property_turf(home_id, T) || !barkus_home_turf(T)))
 			continue
 		choices += T
 	if(length(choices))
@@ -1028,6 +1045,16 @@
 	return TRUE
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_tick()
+	if(barkus_persistent && !barkus_adopted)
+		for(var/mob/living/carbon/human/H in view(4, src))
+			if(barkus_try_adoption(H))
+				break
+	if(barkus_persistent && barkus_arrival_pending)
+		if(barkus_home_turf(get_turf(src)) && !barkus_in_cellar(get_turf(src)))
+			barkus_arrival_pending = FALSE
+		else if(!barkus_phasing && !barkus_household_in_cellar())
+			if(barkus_move_upstairs())
+				return
 	var/property_here = SShousing?.get_property_id_at_turf(get_turf(src))
 	if(!barkus_home_id && property_here)
 		barkus_home_id = property_here
@@ -1036,9 +1063,10 @@
 		barkus_debug_state = barkus_phase_returning ? "phasing home" : "phasing to food"
 		barkus_phase_tick()
 		return
-	barkus_magic_tick()
+	if(!barkus_persistent || barkus_adopted)
+		barkus_magic_tick()
 	var/mob/living/carbon/human/leader = barkus_following?.resolve()
-	if(leader && world.time < barkus_follow_until && leader.stat == CONSCIOUS && get_turf(leader))
+	if(leader && world.time < barkus_follow_until && leader.stat == CONSCIOUS && get_turf(leader) && barkus_authorized(leader))
 		// No estate check: Barkus may accompany a player into the town or outdoors.
 		barkus_debug_state = "following [leader]"
 		barkus_travel(leader, 1, null)
@@ -1048,6 +1076,15 @@
 		barkus_clear_path()
 		barkus_next_wander = world.time
 		barkus_next_scan = world.time
+	if(barkus_persistent && barkus_adopted && !barkus_arrival_pending)
+		if(barkus_in_cellar(get_turf(src)))
+			barkus_arrival_pending = TRUE
+		else if(!barkus_home_turf(get_turf(src)))
+			if(barkus_return_home())
+				return
+		else if(barkus_return_goal)
+			barkus_return_goal = null
+			barkus_clear_path()
 	if(world.time >= barkus_next_scan)
 		barkus_next_scan = world.time + 2 SECONDS
 		var/mob/living/intruder = home_id ? barkus_find_intruder(home_id) : null
@@ -1066,7 +1103,7 @@
 			return
 		// A cornered dog must not permanently freeze: if no escape exists,
 		// he can still eat nearby food and resume wandering.
-	if(home_id && world.time >= barkus_next_phase_scan)
+	if(home_id && (!barkus_persistent || barkus_adopted) && !barkus_arrival_pending && world.time >= barkus_next_phase_scan)
 		barkus_next_phase_scan = world.time + 2 SECONDS
 		var/obj/item/reagent_containers/food/snacks/external_food = barkus_find_external_food(home_id)
 		if(external_food)
@@ -1098,7 +1135,7 @@
 		return
 	barkus_supply = null
 	barkus_debug_state = "wandering"
-	if(world.time >= barkus_next_dance && !barkus_in_danger())
+	if((!barkus_persistent || barkus_adopted) && world.time >= barkus_next_dance && !barkus_in_danger())
 		barkus_next_dance = world.time + rand(30 SECONDS, 60 SECONDS)
 		barkus_dance()
 		return
@@ -1118,8 +1155,14 @@
 	barkus_next_skeleton = world.time + rand(120 SECONDS, 240 SECONDS)
 	barkus_next_dance = world.time + rand(20 SECONDS, 45 SECONDS)
 	barkus_heartbeat_timer = addtimer(CALLBACK(src, PROC_REF(barkus_heartbeat)), 0.5 SECONDS, TIMER_LOOP | TIMER_STOPPABLE)
+	if(SShousing && !SShousing.barkus_registry_ready)
+		SShousing.barkus_pending_init |= src
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/Destroy()
+	if(SShousing)
+		SShousing.barkus_pending_init -= src
+		if(barkus_persistent && SShousing.barkus_live_estates[barkus_home_id] == src)
+			SShousing.barkus_live_estates -= barkus_home_id
 	if(barkus_heartbeat_timer)
 		deltimer(barkus_heartbeat_timer)
 		barkus_heartbeat_timer = null
@@ -1135,13 +1178,16 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_heartbeat()
 	if(QDELETED(src) || stat == DEAD || client || !can_have_ai)
 		return
+	if(!barkus_lifecycle_ready)
+		if(!SShousing?.barkus_registry_ready || !barkus_initialize_estate())
+			return
 	handle_automated_movement()
 	handle_automated_speech()
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/examine(mob/user)
 	. = ..()
 	if(user.client?.holder)
-		. += span_notice("Barkus AI: [barkus_debug_state]; estate: [barkus_home_id ? barkus_home_id : "none"]; AIStatus: [AIStatus]; busy: [barkus_busy]; can act: [barkus_can_act()].")
+		. += span_notice("Barkus AI: [barkus_debug_state]; estate: [barkus_home_id ? barkus_home_id : "none"]; lifecycle: [barkus_persistent ? (barkus_adopted ? "adopted" : "undiscovered") : "unbound"]; AIStatus: [AIStatus]; busy: [barkus_busy]; can act: [barkus_can_act()].")
 		. += span_notice("Mobility: [mobility_flags]; stat: [stat]; resting: [resting]; pulled: [!!pulledby]; buckled: [!!buckled]; doing: [!!doing]; on floor: [isturf(loc)].")
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/adjustHealth(amount, updating_health = TRUE, forced = FALSE)
@@ -1150,18 +1196,33 @@
 	return ..()
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/death(gibbed)
+	if(!barkus_lifecycle_ready && SShousing?.barkus_registry_ready)
+		if(!barkus_initialize_estate())
+			return
 	if(barkus_phasing)
 		barkus_end_phase(TRUE)
+	if(barkus_persistent && barkus_home_id && SShousing)
+		SShousing.barkus_record_death(barkus_home_id)
+	return ..()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
+	if(barkus_persistent && ((SShousing && SShousing.barkus_pending_deaths[barkus_home_id]) || fexists(experimental_barkus_marker(barkus_home_id, "dead"))))
+		return FALSE
 	return ..()
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_employer()
 	var/datum/experimental_property_record/record = SShousing?.property_records[barkus_home_id]
-	if(!record?.holder_id)
+	if(!record?.holder_id || !SShousing.property_entry_paid(record))
 		return null
+	var/mob/living/carbon/human/eligible
 	for(var/mob/living/carbon/human/H in view(6, src))
-		if(H.client?.ckey == record.holder_id && H.stat == CONSCIOUS)
+		if(H.stat != CONSCIOUS || !barkus_authorized(H))
+			continue
+		if(H.client?.ckey == record.holder_id)
 			return H
-	return null
+		if(!eligible || SShousing.is_household_member(barkus_home_id, H.client?.ckey))
+			eligible = H
+	return eligible
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_magic_tick()
 	if(world.time >= barkus_next_fortune)
@@ -1185,7 +1246,7 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_cast_fortune(mob/living/carbon/human/H)
 	set waitfor = FALSE
-	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6)
+	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || !barkus_authorized(H))
 		return
 	visible_message(span_emote("<b>[src]</b> [pick("tries his fortune...", "takes a chance...", "prepares to gamble...")]"), log_seen = SEEN_LOG_EMOTE)
 	sleep(2.5 SECONDS)
@@ -1196,7 +1257,7 @@
 	var/chance = clamp(STALUC * 5, 0, 100)
 	var/result = success ? span_green("SUCCEEDS and [pick("could make an arrow turn around and climb back into the bow!", "has a rabbit's paw in his pocket!", "persists through pure luck!")]") : span_danger("FAILS and [pick("realizes the game was rigged from the start...", "gets dealt a bad hand...", "has the odds stacked against him...")] [chance]%")
 	visible_message("<b>[src]</b> [result]", log_seen = SEEN_LOG_EMOTE)
-	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6)
+	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || !barkus_authorized(H))
 		return
 	if(success)
 		switch(pick("bloodlust", "heal", "dispel", "stat"))
@@ -1363,7 +1424,7 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_try_phase_supply(obj/item/I, home_id)
 	// Failed ordinary navigation is a reason to cast, not to give up on food.
 	// Only phase from a known home turf so we can return safely afterward.
-	if(!home_id || !SShousing?.is_property_turf(home_id, get_turf(src)) || !barkus_can_act() || barkus_phasing)
+	if(!home_id || !SShousing?.is_property_turf(home_id, get_turf(src)) || !barkus_can_act() || barkus_phasing || (barkus_persistent && (!barkus_adopted || barkus_arrival_pending)))
 		return FALSE
 	if(QDELETED(I) || !istype(I, /obj/item/reagent_containers/food/snacks) || !isturf(I.loc) || I.z != z || get_dist(src, I) > 7 || barkus_is_provision(get_turf(I)))
 		return FALSE
@@ -1433,11 +1494,11 @@
 	if(!barkus_phasing)
 		return
 	var/turf/safe_turf = barkus_phase_origin
-	if(QDELETED(safe_turf) || safe_turf.density || !safe_turf.can_traverse_safely(src) || !SShousing?.is_property_turf(barkus_home_id, safe_turf))
+	if(QDELETED(safe_turf) || safe_turf.density || !safe_turf.can_traverse_safely(src) || !SShousing?.is_property_turf(barkus_home_id, safe_turf) || !barkus_home_turf(safe_turf))
 		safe_turf = null
 		var/list/home_turfs = SShousing?.get_property_turfs(barkus_home_id)
 		for(var/turf/T as anything in home_turfs)
-			if(!T.density && T.can_traverse_safely(src))
+			if(!T.density && T.can_traverse_safely(src) && barkus_home_turf(T))
 				safe_turf = T
 				break
 	if(safe_turf && (force_return || get_turf(src) != safe_turf))
@@ -1501,4 +1562,199 @@
 		barkus_chewing_food = null
 		qdel(F)
 		return TRUE
+	return FALSE
+
+
+// Barkus is a unique, map-scoped basement discovery, not a saved mob or a
+// retainer contract. Use monotonic markers so a change of tenure or a housing
+// snapshot rollback cannot create another pet. A dead marker takes precedence.
+/proc/experimental_barkus_marker(property_id, state)
+	return experimental_housing_scoped_path("modular_experimental/data/housing/documents", "barkus-[state]-[md5(property_id)].json")
+
+/datum/controller/subsystem/housing/proc/load_estate_barkuses()
+	barkus_registry_ready = TRUE
+	for(var/mob/living/simple_animal/pet/dog/corgi/estate_barkus/B as anything in barkus_pending_init.Copy())
+		if(!QDELETED(B))
+			B.barkus_initialize_estate()
+	barkus_pending_init.Cut()
+
+/datum/controller/subsystem/housing/proc/barkus_record_death(property_id)
+	if(!property_id)
+		return FALSE
+	var/path = experimental_barkus_marker(property_id, "dead")
+	if(fexists(path) || write_construction_marker(path, list("property_id" = property_id, "dead" = TRUE)))
+		barkus_pending_deaths -= property_id
+		return TRUE
+	if(!barkus_pending_deaths[property_id])
+		barkus_pending_deaths[property_id] = TRUE
+		log_world("EXPERIMENTAL HOUSING: Could not persist Barkus death for '[property_id]'; retrying.")
+		addtimer(CALLBACK(src, PROC_REF(barkus_retry_death), property_id), 30 SECONDS)
+	return FALSE
+
+/datum/controller/subsystem/housing/proc/barkus_retry_death(property_id)
+	if(!barkus_pending_deaths[property_id])
+		return
+	if(!barkus_record_death(property_id))
+		addtimer(CALLBACK(src, PROC_REF(barkus_retry_death), property_id), 30 SECONDS)
+
+/datum/controller/subsystem/housing/proc/save_estate_barkus_deaths()
+	for(var/property_id in barkus_pending_deaths.Copy())
+		if(!barkus_record_death(property_id))
+			log_world("EXPERIMENTAL HOUSING: Barkus death for '[property_id]' could not be saved at shutdown.")
+
+// The original mob is mapped in a basement. An admin-spawned test dog
+// outside a cellar keeps its ordinary AI without consuming a unique discovery.
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_initialize_estate()
+	if(barkus_lifecycle_ready)
+		return TRUE
+	if(!SShousing?.barkus_registry_ready)
+		return FALSE
+	var/turf/T = get_turf(src)
+	barkus_home_id = SShousing.get_property_id_at_turf(T)
+	if(barkus_home_id && barkus_in_cellar(T))
+		barkus_persistent = TRUE
+		if(SShousing.barkus_pending_deaths[barkus_home_id] || fexists(experimental_barkus_marker(barkus_home_id, "dead")))
+			qdel(src)
+			return FALSE
+		var/mob/living/simple_animal/pet/dog/corgi/estate_barkus/other = SShousing.barkus_live_estates[barkus_home_id]
+		if(other && other != src && !QDELETED(other))
+			log_mapping("Duplicate Barkus for estate '[barkus_home_id]' at [AREACOORD(src)].")
+			qdel(src)
+			return FALSE
+		SShousing.barkus_live_estates[barkus_home_id] = src
+		barkus_adopted = fexists(experimental_barkus_marker(barkus_home_id, "adopted"))
+		barkus_arrival_pending = barkus_adopted
+	barkus_lifecycle_ready = TRUE
+	if(barkus_persistent && stat == DEAD)
+		SShousing.barkus_record_death(barkus_home_id)
+		return TRUE
+	if(barkus_arrival_pending)
+		barkus_move_upstairs()
+	return !QDELETED(src)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_in_cellar(turf/T)
+	return T && barkus_home_id && SShousing?.is_property_turf(barkus_home_id, T) && SShousing.property_regions["[T.x],[T.y],[T.z]"] == "basement"
+
+// Ordinary errands never cross a region boundary. A discovered pet can
+// stay with the discovering household downstairs until they return upstairs.
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_home_turf(turf/T)
+	if(!barkus_persistent)
+		return TRUE
+	if(!T || !SShousing?.is_property_turf(barkus_home_id, T))
+		return FALSE
+	if(!barkus_adopted)
+		return barkus_in_cellar(T)
+	if(barkus_arrival_pending && barkus_in_cellar(T))
+		return TRUE
+	return SShousing.is_retainer_turf(barkus_home_id, T)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Move(NewLoc, direct, glide_size_override)
+	if(barkus_persistent && !barkus_adopted && !barkus_in_cellar(get_turf(NewLoc)))
+		return FALSE
+	return ..()
+
+// Use the authoritative household and per-retainer guest records rather
+// than the current holder alone, including during walks away from the estate.
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_authorized(mob/living/carbon/human/H)
+	if(!istype(H) || !H.client?.ckey)
+		return FALSE
+	var/datum/experimental_property_record/record = SShousing?.get_property_record(barkus_home_id)
+	if(!record?.holder_id)
+		return !barkus_persistent // unbound admin/test dogs retain their old controls
+	if(record.tenure_type == EXP_PROPERTY_TENURE_VACANT || !SShousing.property_entry_paid(record))
+		return FALSE
+	if(SShousing.is_household_member(barkus_home_id, H.client.ckey))
+		return TRUE
+	for(var/contract_id in record.retainer_contracts)
+		var/list/contract = record.retainer_contracts[contract_id]
+		var/list/guests = contract["guests"]
+		if(islist(guests) && guests[H.client.ckey] && cmptext(guests[H.client.ckey], H.real_name))
+			return TRUE
+	return FALSE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_try_adoption(mob/living/carbon/human/H)
+	if(!barkus_lifecycle_ready || !barkus_persistent || barkus_adopted || !istype(H) || !H.client?.ckey || H.stat != CONSCIOUS || stat != CONSCIOUS || !isturf(loc) || !H.alpha || H.z != z || !(H in view(4, src)) || !barkus_in_cellar(get_turf(H)) || !barkus_in_cellar(get_turf(src)))
+		return FALSE
+	var/datum/experimental_property_record/record = SShousing.get_property_record(barkus_home_id)
+	if(!record?.holder_id || SShousing.blocked_property_saves[barkus_home_id] || !SShousing.is_household_member(barkus_home_id, H.client.ckey) || !SShousing.property_entry_paid(record) || SSticker.current_state != GAME_STATE_PLAYING)
+		return FALSE
+	var/path = experimental_barkus_marker(barkus_home_id, "adopted")
+	if(!fexists(path) && !SShousing.write_construction_marker(path, list("property_id" = barkus_home_id, "adopted" = TRUE)))
+		return FALSE
+	barkus_adopted = TRUE
+	barkus_arrival_pending = TRUE
+	barkus_next_return = 0
+	barkus_clear_path()
+	barkus_supply = null
+	barkus_wander_goal = null
+	visible_message(span_notice("[src] waddles over excitedly. He seems to have found his new family!"))
+	log_game("EXPERIMENTAL HOUSING: Barkus adopted by [key_name(H)] at estate '[barkus_home_id]'.")
+	return TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_household_in_cellar()
+	for(var/mob/living/carbon/human/H in GLOB.player_list)
+		if(H.client?.ckey && H.stat == CONSCIOUS && barkus_in_cellar(get_turf(H)) && SShousing.is_household_member(barkus_home_id, H.client.ckey))
+			return TRUE
+	return FALSE
+
+// Prefer free floor near the surface ladder, never spawn inside dense
+// fixtures or on someone else's plot. Avoid provisions and travel tiles.
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_find_main_turf(near_ladder = FALSE)
+	var/turf/anchor = get_turf(src)
+	if(near_ladder)
+		for(var/obj/structure/fluff/traveltile/estate_basement/L as anything in GLOB.traveltiles)
+			if(!istype(L) || QDELETED(L))
+				continue
+			var/turf/ladder = get_turf(L)
+			if(SShousing.is_retainer_turf(barkus_home_id, ladder))
+				anchor = ladder
+				break
+	var/turf/best
+	var/best_score = INFINITY
+	for(var/turf/T as anything in SShousing.get_property_turfs(barkus_home_id))
+		if(!SShousing.retainer_spawnable(T, barkus_home_id) || !T.can_traverse_safely(src) || barkus_is_provision(T) || (locate(/obj/structure/fluff/traveltile) in T))
+			continue
+		var/score = get_dist(anchor, T) + (T.z != anchor.z ? 1000 : 0)
+		if(score < best_score)
+			best = T
+			best_score = score
+	return best
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_move_upstairs()
+	if(!barkus_persistent || !barkus_adopted || !isturf(loc) || stat != CONSCIOUS || pulledby || buckled || SShousing.blocked_property_saves[barkus_home_id] || world.time < barkus_next_return)
+		return FALSE
+	barkus_next_return = world.time + 5 SECONDS
+	var/turf/destination = barkus_find_main_turf(TRUE)
+	if(!destination)
+		return FALSE
+	// Physical ladder links require a player's interaction. Use the same
+	// relocation on restore and when the discovering family leaves the cellar.
+	forceMove(destination)
+	barkus_arrival_pending = FALSE
+	barkus_return_goal = null
+	barkus_following = null
+	barkus_supply = null
+	barkus_wander_goal = null
+	barkus_clear_path()
+	return TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_return_home()
+	if(world.time < barkus_next_return && !barkus_return_goal)
+		return FALSE
+	if(!barkus_return_goal)
+		barkus_return_goal = barkus_find_main_turf()
+		if(!barkus_return_goal)
+			barkus_next_return = world.time + 10 SECONDS
+			return FALSE
+	barkus_debug_state = "returning home"
+	if(barkus_travel(barkus_return_goal, 0, null))
+		if(barkus_home_turf(get_turf(src)))
+			barkus_return_goal = null
+			barkus_clear_path()
+		return TRUE
+	// A closed gate can block a dog. Retry later rather than teleporting
+	// through town or spending every tick on the same unreachable path.
+	barkus_return_goal = null
+	barkus_next_return = world.time + 10 SECONDS
+	barkus_clear_path()
 	return FALSE

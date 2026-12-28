@@ -150,3 +150,39 @@ before application, and never write older financial or item records.
   delay on the surface: the player and any pulled object must remain outside.
 - Test disconnected surface and cellar rooms on the same Z-level, as well
   as different Z-levels. The region label, not world height, controls access.
+
+
+## Barkus: unique basement discovery
+
+Map exactly one `/mob/living/simple_animal/pet/dog/corgi/estate_barkus`
+inside a holding's registered `basement` region. Use the existing
+`/obj/structure/fluff/traveltile/estate_basement/barkus` on the surface
+if you want the barking clue. No new landmarks are required.
+
+- Start an unclaimed estate: Barkus stays in its cellar and cannot be
+  coaxed out, grabbed or made incorporeal before adoption. Normal local
+  wandering, food and banter remain available.
+- Acquire the estate and meet its entry-payment requirement. A household
+  member entering Barkus's line of sight within four tiles should adopt
+  him once. A guest or intruder cannot adopt him. The discovery is written
+  immediately to the map-scoped housing documents directory.
+- Leave the cellar normally or carry Barkus upstairs. Once the family
+  leaves, the discovered dog moves to a free main-region tile near the
+  entrance. On subsequent rounds the mapped dog starts upstairs after
+  restoration. A blocked main region is retried rather than spawning
+  him inside furniture or another property.
+- Verify that the holder, household members and guests authorized in
+  retainer contracts can say 'Barkus, walkies?' or receive fortune rolls;
+  outsiders cannot. Revoke a guest while Barkus is following: he should
+  cease following. All ordinary dog behavior continues after adoption.
+- Let him follow a family member outside. He can lose interest and try
+  to walk home, or wander and retry when access is blocked.
+- Kill the original Barkus (before or after adoption), including while
+  away from the property, and restart: no Barkus should spawn from that
+  map placement again. Mirror images do not affect the estate record.
+  Repossession, sale and snapshot restoration do not reset either marker.
+- Admin-spawned test dogs outside a basement remain nonpersistent. Two
+  mapped Barkus mobs in the same basement must not produce two companions.
+  Retain both Barkus marker files with housing records when migrating
+  or backing up the map. A deliberate staff reset requires removing the
+  relevant map-scoped marker files while the server is stopped.
