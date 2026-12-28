@@ -28,7 +28,7 @@ const PARCHMENT_VARIANTS: Record<string, (cfg: any) => string> = {
 };
 
 export function Layout(props: Props) {
-  const { className, theme = 'azure_default', children, ...rest } = props;
+  const { className, theme = 'ratwood', children, ...rest } = props;
   const { config } = useBackend();
 
   const resolveVariant = PARCHMENT_VARIANTS[theme];

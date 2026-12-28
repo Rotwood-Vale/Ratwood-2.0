@@ -549,9 +549,9 @@
 	var/theme_type = /datum/preference/choiced/tgui_theme
 	var/datum/preferences/prefs = new
 	var/map_name = config.maplist[1]
-	prefs.load_preference_entries(list("preferred_map" = map_name, "tgui_theme" = "not_a_theme", "parchment_skin" = "vellum"), PREFERENCE_PLAYER)
+	prefs.load_preference_entries(list("preferred_map" = map_name, "window_theme" = "not_a_theme", "parchment_skin" = "vellum"), PREFERENCE_PLAYER)
 	TEST_ASSERT_EQUAL(prefs.read_preference(map_type), map_name, "A stored map must load.")
-	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "An unknown theme must fall back to the default.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "ratwood", "An unknown theme must fall back to the default.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/parchment_skin), "vellum", "A stored parchment look must load.")
 	prefs.character_unsaved = FALSE
 	TEST_ASSERT(prefs.set_preference_from_ui("preferred_map", "No Preference"), "The preferred map must be clearable.")
@@ -564,7 +564,13 @@
 		prefs.cycle_preference(theme_type)
 		seen |= prefs.read_preference(theme_type)
 	TEST_ASSERT_EQUAL(length(seen), length(theme.choices), "Cycling must reach every theme.")
-	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "Cycling through every theme must end where it began.")
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "ratwood", "Cycling through every theme must end where it began.")
+	var/list/save_data = list("tgui_theme" = "azure_lane")
+	prefs.migrate_legacy_preferences(save_data, new /datum/json_savefile)
+	prefs.load_preference_entries(save_data, PREFERENCE_PLAYER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "ratwood", "Old saves must start on the Ratwood theme.")
+	prefs.load_preference_entries(list("tgui_theme" = "azure_lane", "window_theme" = "azure_default"), PREFERENCE_PLAYER)
+	TEST_ASSERT_EQUAL(prefs.read_preference(theme_type), "azure_default", "A theme picked after the switch must stay.")
 	prefs.pending_saves.Cut()
 
 /// The body settings load from old saves, follow the species and reach the character

@@ -56,10 +56,10 @@
 	name = "TGUI Speech Input"
 	desc = "Use TGUI for typing speech, emotes, prayers and LOOC. It grows with long messages. Enter sends, Shift+Enter starts a new line in big emotes. Turn off for the old BYOND boxes."
 
-/// Look of the tgui windows. Changed from the bar of the preferences window
+/// Look of the tgui windows. Changed from the bar of the preferences window. The older "tgui_theme" key is not read, so that everyone starts on the Ratwood theme
 /datum/preference/choiced/tgui_theme
-	savefile_key = "tgui_theme"
-	default_value = "azure_default"
+	savefile_key = "window_theme"
+	default_value = "ratwood"
 	choices = list(
 		"ratwood" = "Ratwood",
 		"azure_default" = "Ascendant",
