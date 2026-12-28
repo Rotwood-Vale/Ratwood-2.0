@@ -69,11 +69,16 @@
 		return value
 	return "#[limit_color(parent, value)]"
 
-/// Returns what the Features category shows: features, markings, descriptors and brands
+/// Returns what the Features category shows: features and markings
 /datum/preferences/proc/compile_feature_page()
 	return list(
 		"features" = compile_features(),
 		"markings" = compile_markings(),
+	)
+
+/// Returns what the Description category shows: descriptors and brands
+/datum/preferences/proc/compile_description_page()
+	return list(
 		"descriptors" = compile_descriptors(),
 		"brands" = compile_pref_brands(),
 	)

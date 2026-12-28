@@ -55,16 +55,19 @@
   background: var(--color-section, var(--color-base));
 }
 
-.PreferencesWindow__rail--lastApart .Tab:last-child {
-  margin-top: 0.75rem;
+.PreferencesWindow__railHeading {
+  padding: 0.35rem 0.4rem 0.1rem;
+  font-size: 0.8em;
+  opacity: 0.6;
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: -0.4rem;
-    left: 0.25rem;
-    right: 0.25rem;
+  &:empty {
+    margin: 0.4rem 0.25rem;
+    padding: 0;
     border-top: 1px solid var(--section-separator-color);
+  }
+
+  ~ .Tab {
+    min-height: 1.75rem;
   }
 }
 
@@ -91,8 +94,12 @@
   white-space: normal;
 }
 
-.PreferencesWindow__character .Section__content > * {
-  height: 100%;
+.PreferencesWindow__headshot {
+  flex: none;
+  width: 6.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--section-separator-color);
 }
 
 .PreferencesWindow__pickerScroll {

@@ -12,6 +12,12 @@
 		return ""
 	return "<div style='display: inline-block; vertical-align: top; text-align: center; margin: 4px 6px 0 0;'><div style='width: 100px; height: 100px; overflow: hidden; border: 1px solid #555;'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='width: 100%; height: 100%; [headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'></div><div style='font-size: 85%;'>Headshot</div></div>"
 
+/// Returns the character's headshot and its framing for the preferences window, or null without one
+/datum/preferences/proc/compile_headshot()
+	if(!headshot_link)
+		return null
+	return list("src" = headshot_link, "zoom" = headshot_zoom, "x" = headshot_x, "y" = headshot_y)
+
 /// Updates the open character sheet when closing the gallery changes what it shows
 /datum/preferences/proc/refresh_gallery_preferences_menu(mob/user)
 	if(slot_randomized)

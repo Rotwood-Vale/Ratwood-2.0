@@ -13,8 +13,11 @@
 /datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
 	. = ..()
 	var/list/categories = list()
-	for(var/category in get_categories())
-		categories += list(prefs.compile_preference_category(category) || list("name" = category, "groups" = list()))
+	var/list/headings = get_categories()
+	for(var/category in headings)
+		var/list/compiled_category = prefs.compile_preference_category(category) || list("name" = category, "groups" = list())
+		compiled_category["heading"] = headings[category]
+		categories += list(compiled_category)
 	.["categories"] = categories
 	.["marking_zones"] = prefs.compile_marking_zones()
 	.["marking_sets"] = assoc_to_keys(marking_sets_for_species(prefs.pref_species))
@@ -39,6 +42,8 @@
 	.["culinary"] = prefs.read_preference(/datum/preference/culinary)
 	.["relationships"] = current_category == "Relationships" ? prefs.compile_relationship_board() : null
 	.["features"] = current_category == "Features" ? prefs.compile_feature_page() : null
+	.["description"] = current_category == "Description" ? prefs.compile_description_page() : null
+	.["headshot"] = prefs.compile_headshot()
 	.["hair_guide"] = prefs.hair_guide
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
 	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
@@ -57,6 +62,12 @@
 			return FALSE
 		if("show_character")
 			prefs.start_window_preview()
+			return FALSE
+		if("open_gallery")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_character_gallery), prefs.parent?.mob, GALLERY_FORM_CHARACTER)
+			return FALSE
+		if("preview_examine")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, open_examine_preview), prefs.parent?.mob, GALLERY_FORM_CHARACTER)
 			return FALSE
 		if("random_name")
 			var/body_type = prefs.read_preference(/datum/preference/choiced/body_type)

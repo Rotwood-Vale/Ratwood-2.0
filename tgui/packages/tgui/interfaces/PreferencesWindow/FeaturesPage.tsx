@@ -60,6 +60,9 @@ export type FeatureData = {
   features: Feature[];
   /** By body part, in the order they are drawn. */
   markings: Record<string, Marking[]>;
+};
+
+export type DescriptionData = {
   descriptors: Control[];
   brands: Control[];
 };
@@ -322,13 +325,20 @@ const Markings = (props: {
   );
 };
 
-const Description = (props: {
-  descriptors: Control[];
-  brands: Control[];
-  options: FeatureOptions['descriptors'] | undefined;
+/** How the character is described to others, and its brands. */
+export const DescriptionPage = (props: {
+  /** Null until the server has sent it. */
+  data: DescriptionData | null;
 }) => {
-  const { descriptors, brands, options } = props;
+  const { data } = props;
   const { act } = useBackend();
+  const options = useJsonAsset<FeatureOptions>(
+    'feature_options.json',
+  )?.descriptors;
+  if (!data) {
+    return <NoticeBox info>The description is loading.</NoticeBox>;
+  }
+  const { descriptors, brands } = data;
   return (
     <>
       <Section
@@ -393,11 +403,11 @@ const findValue = (feature: Feature, key: string) =>
     | string
     | undefined;
 
-const PARTS = ['Features', 'Markings', 'Description'] as const;
+const PARTS = ['Features', 'Markings'] as const;
 
 const toOption = (name: string) => ({ value: name, name });
 
-/** The looks a species leaves to the player: features, markings, and how the character is described. */
+/** The looks a species leaves to the player: features and markings. */
 export const FeaturesPage = (props: {
   /** Null until the server has sent it. */
   data: FeatureData | null;
@@ -566,13 +576,6 @@ export const FeaturesPage = (props: {
               hasSets={sets.length > 0}
               onPick={setMarkingPick}
               onPickSet={() => setPickingSet(true)}
-            />
-          )}
-          {part === 'Description' && (
-            <Description
-              descriptors={data.descriptors}
-              brands={data.brands}
-              options={options?.descriptors}
             />
           )}
         </Section>

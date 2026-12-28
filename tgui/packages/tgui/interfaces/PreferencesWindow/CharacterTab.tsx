@@ -9,8 +9,10 @@ import {
   PreferenceTable,
   type PreferenceValues,
 } from '../common/preferences';
-import { CharacterView } from './CharacterView';
+import { CharacterView, type Headshot } from './CharacterView';
 import {
+  type DescriptionData,
+  DescriptionPage,
   type FeatureData,
   FeaturesPage,
   type MarkingZone,
@@ -40,7 +42,7 @@ type CulinaryOptions = {
 type Data = {
   tab_statics: {
     character: {
-      categories: PreferenceCategory[];
+      categories: (PreferenceCategory & { heading: string | null })[];
       /** The species this player may pick. */
       species: PickerOption[];
       origins: Origin[];
@@ -69,6 +71,9 @@ type Data = {
     relationships: RelationshipBoard | null;
     /** Only sent while its category is shown. */
     features: FeatureData | null;
+    /** Only sent while its category is shown. */
+    description: DescriptionData | null;
+    headshot: Headshot | null;
     can_save: BooleanLike;
     unsaved: BooleanLike;
   };
@@ -117,9 +122,15 @@ export const CharacterTab = () => {
             selectCategory(name);
             act('select_category', { category: name });
           }}
-          lastApart
+          headings={Object.fromEntries(
+            categories.map((entry) => [entry.name, entry.heading]),
+          )}
           hideCard
-          side={picking !== 'origin' && <CharacterView />}
+          side={
+            picking !== 'origin' && (
+              <CharacterView headshot={data.tab_data.headshot} />
+            )
+          }
           panel={
             (picking === 'species' && (
               <PickerPanel
@@ -190,6 +201,8 @@ export const CharacterTab = () => {
               onPickOrigin={() => setPicking('origin')}
               onPickPatron={() => setPicking('patron')}
             />
+          ) : shown?.name === 'Description' ? (
+            <DescriptionPage data={data.tab_data.description} />
           ) : shown?.name === 'Relationships' ? (
             <RelationshipsPanel
               category={shown}

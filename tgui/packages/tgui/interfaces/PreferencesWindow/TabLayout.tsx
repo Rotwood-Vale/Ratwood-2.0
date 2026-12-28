@@ -1,6 +1,5 @@
-import { type ReactNode, useEffect } from 'react';
+import { Fragment, type ReactNode, useEffect } from 'react';
 import { Box, Section, Stack, Tabs } from 'tgui-core/components';
-import { classes } from 'tgui-core/react';
 
 import {
   PreferenceDetailContext,
@@ -12,8 +11,8 @@ export const TabLayout = (props: {
   categories: string[];
   selected: string | undefined;
   onSelect: (category: string) => void;
-  /** Sets the last category apart with a line. */
-  lastApart?: boolean;
+  /** The heading each category is listed under, for a rail with headings. Null sets it apart with a line instead. */
+  headings?: Record<string, string | null>;
   /** Shown above the rows, and stays in place when they scroll. */
   header?: ReactNode;
   /** Leaves out the card, for rows that need its width. */
@@ -28,7 +27,7 @@ export const TabLayout = (props: {
     categories,
     selected,
     onSelect,
-    lastApart,
+    headings,
     header,
     hideCard,
     side,
@@ -43,21 +42,25 @@ export const TabLayout = (props: {
     <PreferenceDetailContext.Provider value={side ? null : setDetail}>
       <Stack fill className="PreferencesWindow">
         <Stack.Item
-          width={11}
-          className={classes([
-            'PreferencesWindow__rail',
-            lastApart && 'PreferencesWindow__rail--lastApart',
-          ])}
+          width={headings ? 8.5 : 11}
+          className="PreferencesWindow__rail"
         >
           <Tabs vertical>
-            {categories.map((category) => (
-              <Tabs.Tab
-                key={category}
-                selected={category === selected}
-                onClick={() => onSelect(category)}
-              >
-                {category}
-              </Tabs.Tab>
+            {categories.map((category, index) => (
+              <Fragment key={category}>
+                {headings &&
+                  headings[category] !== headings[categories[index - 1]] && (
+                    <div className="PreferencesWindow__railHeading">
+                      {headings[category]}
+                    </div>
+                  )}
+                <Tabs.Tab
+                  selected={category === selected}
+                  onClick={() => onSelect(category)}
+                >
+                  {category}
+                </Tabs.Tab>
+              </Fragment>
             ))}
           </Tabs>
         </Stack.Item>

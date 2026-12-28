@@ -634,6 +634,7 @@
 		var/species_type = GLOB.species_list[species_id]
 		prefs.set_new_race(new species_type)
 		TEST_ASSERT(islist(prefs.compile_feature_page()), "[species_type] must have a Features page.")
+		TEST_ASSERT(islist(prefs.compile_description_page()), "[species_type] must have a Description page.")
 		TEST_ASSERT_EQUAL(length(prefs.compile_marking_zones()), length(GLOB.marking_zones), "[species_type] must list every body part.")
 
 /// Hair details are painted and cut in the right pixels, show only on the hairstyle they were made for, follow its colors and survive a dye
