@@ -620,3 +620,68 @@
 		step_away(src, M)
 	else if(M.used_intent.type == INTENT_HELP && prob(25))
 		emote("me", 1, "paws uselessly at [M].")
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus
+	var/barkus_next_scan = 0
+	var/barkus_next_meal = 0
+	var/barkus_next_drink = 0
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/uses_native_food_seeking()
+	return FALSE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Life()
+	. = ..()
+	if(QDELETED(src) || stat || resting || buckled || client || !isturf(loc) || world.time < barkus_next_scan)
+		return
+	barkus_next_scan = world.time + 3 SECONDS
+	stop_automated_movement = FALSE
+	var/property_id = SShousing?.get_property_id_at_turf(get_turf(src))
+	var/datum/experimental_property_record/record = SShousing?.property_records[property_id]
+	if(record?.holder_id)
+		for(var/mob/living/carbon/human/H in view(5, src))
+			if(!H.client?.ckey || H.stat != CONSCIOUS || !H.alpha || H.client.ckey == record.holder_id || SShousing.get_property_id_at_turf(get_turf(H)) != property_id)
+				continue
+			var/guest = FALSE
+			for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, src))
+				if(G.retainer_property_id == property_id && G.retainer_guest_allowed(H))
+					guest = TRUE
+					break
+			if(guest)
+				continue
+			stop_automated_movement = TRUE
+			step_away(src, H)
+			return
+	var/obj/item/target
+	var/nearest = 8
+	for(var/obj/item/I in view(7, src))
+		if(!isturf(I.loc))
+			continue
+		var/distance = get_dist(src, I)
+		if(distance >= nearest)
+			continue
+		if(world.time >= barkus_next_meal && istype(I, /obj/item/reagent_containers/food/snacks))
+			var/obj/item/reagent_containers/food/snacks/F = I
+			if(!F.reagents?.total_volume)
+				continue
+		else if(world.time >= barkus_next_drink && istype(I, /obj/item/reagent_containers/glass))
+			var/obj/item/reagent_containers/glass/G = I
+			if(!G.reagents?.total_volume || !G.is_drainable() || G.reagents.get_reagent_amount(/datum/reagent/water) != G.reagents.total_volume)
+				continue
+		else
+			continue
+		target = I
+		nearest = distance
+	if(!target)
+		return
+	stop_automated_movement = TRUE
+	if(!Adjacent(target) && get_turf(src) != get_turf(target))
+		step_to(src, target, 1)
+		return
+	if(istype(target, /obj/item/reagent_containers/food/snacks))
+		barkus_next_meal = world.time + 30 SECONDS
+		target.attack_animal(src)
+	else
+		var/obj/item/reagent_containers/glass/G = target
+		barkus_next_drink = world.time + 45 SECONDS
+		G.reagents.remove_reagent(/datum/reagent/water, 5)
+		visible_message(span_notice("[src] laps water from [G]."))

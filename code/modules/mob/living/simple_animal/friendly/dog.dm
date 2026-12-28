@@ -24,6 +24,9 @@
 /mob/living/simple_animal/pet/dog/Life()
 	..()
 
+	if(!uses_native_food_seeking())
+		return
+
 	//Feeding, chasing food, FOOOOODDDD
 	if(!stat && !resting && !buckled)
 		turns_since_scan++
@@ -599,3 +602,6 @@
 		else
 			if(M && stat != DEAD) // Same check here, even though emote checks it as well (poor form to check it only in the help case)
 				emote("me", 1, "growls!")
+
+/mob/living/simple_animal/pet/dog/proc/uses_native_food_seeking()
+	return TRUE
