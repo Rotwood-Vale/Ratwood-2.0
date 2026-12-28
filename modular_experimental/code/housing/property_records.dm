@@ -566,3 +566,11 @@
 			saved++
 
 	log_world("EXPERIMENTAL HOUSING: Saved [saved] property record\s.")
+
+/proc/experimental_housing_minimum_purchase_price(property_type)
+	switch(property_type)
+		if(EXP_PROPERTY_TYPE_HOME)
+			return 15000
+		if(EXP_PROPERTY_TYPE_MANSION)
+			return 25000
+	return 5000
