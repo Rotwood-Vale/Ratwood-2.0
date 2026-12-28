@@ -706,6 +706,7 @@
 	var/barkus_arrival_pending = FALSE
 	var/turf/barkus_return_goal
 	var/barkus_next_return = 0
+	var/barkus_return_failures = 0
 	var/barkus_next_move = 0
 	var/barkus_next_scan = 0
 	var/barkus_next_bite = 0
@@ -776,6 +777,7 @@
 		return
 	barkus_following = WEAKREF(H)
 	barkus_follow_until = world.time + rand(25 SECONDS, 90 SECONDS)
+	barkus_return_failures = 0
 	barkus_return_goal = null
 	barkus_supply = null
 	barkus_wander_goal = null
@@ -1082,9 +1084,11 @@
 		else if(!barkus_home_turf(get_turf(src)))
 			if(barkus_return_home())
 				return
-		else if(barkus_return_goal)
-			barkus_return_goal = null
-			barkus_clear_path()
+		else
+			barkus_return_failures = 0
+			if(barkus_return_goal)
+				barkus_return_goal = null
+				barkus_clear_path()
 	if(world.time >= barkus_next_scan)
 		barkus_next_scan = world.time + 2 SECONDS
 		var/mob/living/intruder = home_id ? barkus_find_intruder(home_id) : null
@@ -1732,6 +1736,7 @@
 	forceMove(destination)
 	barkus_arrival_pending = FALSE
 	barkus_return_goal = null
+	barkus_return_failures = 0
 	barkus_following = null
 	barkus_supply = null
 	barkus_wander_goal = null
@@ -1746,15 +1751,48 @@
 		if(!barkus_return_goal)
 			barkus_next_return = world.time + 10 SECONDS
 			return FALSE
+	// A long walk (or another Z-level) is unnecessary for a magical dog.
+	// Three failed nearby routes also cover locked gates and inaccessible plots.
+	if(barkus_return_goal.z != z || get_dist(src, barkus_return_goal) >= 25 || barkus_return_failures >= 3)
+		if(barkus_teleport_home())
+			return TRUE
+		barkus_return_goal = null
+		barkus_next_return = world.time + 10 SECONDS
+		barkus_clear_path()
+		return FALSE
 	barkus_debug_state = "returning home"
 	if(barkus_travel(barkus_return_goal, 0, null))
 		if(barkus_home_turf(get_turf(src)))
 			barkus_return_goal = null
+			barkus_return_failures = 0
 			barkus_clear_path()
 		return TRUE
-	// A closed gate can block a dog. Retry later rather than teleporting
-	// through town or spending every tick on the same unreachable path.
+	barkus_return_failures++
 	barkus_return_goal = null
 	barkus_next_return = world.time + 10 SECONDS
 	barkus_clear_path()
 	return FALSE
+
+// This is an autonomous return spell, never a passenger teleport or an
+// interruption of walkies. Resolve a fresh, safe home landing before casting.
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_teleport_home()
+	if(!barkus_persistent || !barkus_adopted || barkus_arrival_pending || barkus_following || barkus_phasing || !barkus_can_act() || pulling || !SShousing || SShousing.blocked_property_saves[barkus_home_id] || barkus_home_turf(get_turf(src)))
+		return FALSE
+	var/turf/destination = barkus_find_main_turf()
+	if(!destination)
+		return FALSE
+	var/turf/origin = get_turf(src)
+	barkus_debug_state = "teleporting home"
+	playsound(origin, 'modular_experimental/sounds/spells/teleport.ogg', 75, FALSE)
+	forceMove(destination)
+	if(get_turf(src) != destination)
+		return FALSE
+	playsound(destination, 'modular_experimental/sounds/spells/teleport.ogg', 65, FALSE)
+	barkus_return_goal = null
+	barkus_return_failures = 0
+	barkus_next_return = 0
+	barkus_supply = null
+	barkus_wander_goal = null
+	barkus_fleeing = null
+	barkus_clear_path()
+	return TRUE

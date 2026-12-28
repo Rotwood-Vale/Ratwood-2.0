@@ -175,8 +175,12 @@ if you want the barking clue. No new landmarks are required.
   retainer contracts can say 'Barkus, walkies?' or receive fortune rolls;
   outsiders cannot. Revoke a guest while Barkus is following: he should
   cease following. All ordinary dog behavior continues after adoption.
-- Let him follow a family member outside. He can lose interest and try
-  to walk home, or wander and retry when access is blocked.
+- Let him follow a family member outside. After losing interest he walks
+  home if nearby, or uses the archmage teleport at 25+ tiles from a safe
+  home tile, on another Z-level, or after three failed nearby routes.
+  Both ends play the teleport sound. Test a locked gate, a blocked estate,
+  a carried/pulled dog, and an active walkies order: no occupied landing,
+  passenger teleport or interruption of an ongoing walk should occur.
 - Kill the original Barkus (before or after adoption), including while
   away from the property, and restart: no Barkus should spawn from that
   map placement again. Mirror images do not affect the estate record.
