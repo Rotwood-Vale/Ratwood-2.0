@@ -24,6 +24,8 @@
 	// Reserved even when a mapped tile has become unusable. Never silently replace a paid building.
 	var/list/estate_nexus_orders = list()
 	var/list/live_estate_nexuses = list()
+	var/list/estate_alarm_bell_orders = list()
+	var/list/live_estate_alarm_bells = list()
 
 /datum/controller/subsystem/housing/proc/construction_receipt_path(serial)
 	if(!experimental_construction_serial_valid(serial))
@@ -63,7 +65,7 @@
 	if(!path || !fexists(path))
 		return null
 	var/list/data = safe_json_decode(file2text(path))
-	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || (!experimental_nexus_tier(data["plan"]) && !experimental_estate_pylon_color(data["plan"])))
+	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || (!experimental_nexus_tier(data["plan"]) && !experimental_estate_pylon_color(data["plan"]) && data["plan"] != "alarm_bell"))
 		return null
 	for(var/value in list(data["x"], data["y"], data["z"]))
 		if(!isnum(value) || value < 1 || value != round(value))
@@ -76,7 +78,7 @@
 	for(var/atom/movable/A in T)
 		if(QDELETED(A))
 			continue
-		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/estate_pylon) || istype(A, /obj/structure/fluff/traveltile))
+		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/estate_pylon) || istype(A, /obj/structure/estate_alarm_bell) || istype(A, /obj/structure/fluff/traveltile))
 			return FALSE
 	return TRUE
 
@@ -101,9 +103,14 @@
 					estate_nexus_orders[fields["property_id"]] = serial
 				else if(experimental_estate_pylon_color(fields["plan"]))
 					reserve_estate_pylon(fields["property_id"], fields["plan"], serial)
+				else if(fields["plan"] == "alarm_bell" && !estate_alarm_bell_orders[fields["property_id"]])
+					estate_alarm_bell_orders[fields["property_id"]] = serial
 			log_world("EXPERIMENTAL HOUSING: Invalid construction receipt '[serial]'.")
 			continue
 		var/property_id = data["property_id"]
+		if(data["plan"] == "alarm_bell")
+			load_estate_alarm_bell(data)
+			continue
 		if(experimental_estate_pylon_color(data["plan"]))
 			load_estate_pylon(data)
 			continue
@@ -217,6 +224,8 @@
 		return FALSE
 	if(!T || !user.canUseTopic(T, BE_CLOSE) || get_property_id_at_turf(T) != property_id || get_property_id_at_turf(get_turf(user)) != property_id || blocked_property_saves[property_id])
 		return FALSE
+	if(!experimental_housing_can_build(user, T))
+		return FALSE
 	if(!experimental_nexus_tier(plan_id) || estate_nexus_orders[property_id] || !nexus_tile_clear(T))
 		return FALSE
 	if(!get_usable_blueprint(paper, property_id, plan_id))
@@ -234,7 +243,7 @@
 	var/turf/T
 	if(isturf(A))
 		T = A
-	else if(isturf(A.loc) && (istype(A, /obj/item/natural/stone) || istype(A, /obj/item/magic/obsidian) || istype(A, /obj/item/magic/melded/t4) || istype(A, /obj/item/magic/elemental/relic)))
+	else if(isturf(A.loc) && (istype(A, /obj/item/natural/stone) || istype(A, /obj/item/magic/obsidian) || istype(A, /obj/item/magic/melded/t4) || istype(A, /obj/item/magic/elemental/relic) || istype(A, /obj/item/natural/wood/plank) || istype(A, /obj/item/ingot/iron)))
 		T = A.loc
 	if(!T || !SShousing || !blueprint_order_id)
 		return FALSE
@@ -243,6 +252,8 @@
 		return FALSE
 	var/list/fields = order["fields"]
 	var/plan_id = fields["plan"]
+	if(plan_id == "alarm_bell")
+		return build_estate_alarm_bell(T, user, fields["property_id"])
 	if(experimental_estate_pylon_color(plan_id))
 		return build_estate_pylon(T, user, fields["property_id"], plan_id)
 	if(!experimental_nexus_tier(plan_id))
@@ -288,3 +299,142 @@
 	return TRUE
 
 #undef EXP_ESTATE_CONSTRUCTION_DIR
+
+// The bell uses the same authoritative receipt and retirement markers as the other
+// paid estate fixtures, not the general estate DMM snapshots.
+/datum/controller/subsystem/housing/proc/load_estate_alarm_bell(list/data)
+	var/property_id = data["property_id"]
+	var/serial = data["serial"]
+	if(estate_alarm_bell_orders[property_id])
+		log_world("EXPERIMENTAL HOUSING: Multiple active bell receipts for '[property_id]'. Skipping '[serial]'.")
+		return
+	estate_alarm_bell_orders[property_id] = serial
+	var/turf/T = locate(data["x"], data["y"], data["z"])
+	if(!T || !is_retainer_turf(property_id, T) || !nexus_tile_clear(T))
+		log_world("EXPERIMENTAL HOUSING: Bell '[serial]' cannot be restored. Receipt retained.")
+		return
+	spawn_estate_alarm_bell(data, T)
+
+/datum/controller/subsystem/housing/proc/spawn_estate_alarm_bell(list/data, turf/T)
+	var/obj/structure/estate_alarm_bell/B = new(T)
+	B.bell_property_id = data["property_id"]
+	B.bell_order_id = data["serial"]
+	live_estate_alarm_bells[B.bell_property_id] = B
+	return B
+
+/datum/controller/subsystem/housing/proc/demolish_estate_alarm_bell(obj/structure/estate_alarm_bell/B)
+	if(!B.bell_order_id)
+		return TRUE
+	var/property_id = B.bell_property_id
+	var/serial = B.bell_order_id
+	if(estate_alarm_bell_orders[property_id] != serial || live_estate_alarm_bells[property_id] != B)
+		return FALSE
+	if(!write_construction_marker(construction_demolition_path(serial), list("version" = 1, "serial" = serial, "property_id" = property_id)))
+		return FALSE
+	estate_alarm_bell_orders -= property_id
+	live_estate_alarm_bells -= property_id
+	log_game("EXPERIMENTAL HOUSING: Alarm bell '[serial]' at '[property_id]' destroyed.")
+	return TRUE
+
+/obj/structure/estate_alarm_bell
+	name = "estate alarm bell"
+	desc = "An arcyne-linked iron alarm bell. The household may ring it by hand, and retainers can sound it when danger arises."
+	icon = 'icons/roguetown/misc/structure.dmi'
+	icon_state = "bell_common"
+	anchored = TRUE
+	density = FALSE
+	max_integrity = 300
+	var/bell_property_id
+	var/bell_order_id
+	var/next_bell_ring = 0
+
+/obj/structure/estate_alarm_bell/proc/ring_estate_alarm()
+	if(QDELETED(src) || obj_destroyed || !bell_property_id || SShousing.live_estate_alarm_bells[bell_property_id] != src || !SShousing.is_retainer_turf(bell_property_id, get_turf(src)) || world.time < next_bell_ring)
+		return FALSE
+	next_bell_ring = world.time + 1 MINUTES
+	visible_message(span_warning("[src] rings out a loud warning!"))
+	playsound(src, 'sound/misc/bell.ogg', 100, extrarange = 40, ignore_walls = TRUE)
+	return TRUE
+
+/obj/structure/estate_alarm_bell/attack_hand(mob/living/user)
+	. = ..()
+	if(. || !user?.client || !user.canUseTopic(src, BE_CLOSE))
+		return
+	if(!SShousing.is_household_member(bell_property_id, user.client.ckey))
+		to_chat(user, span_warning("Only members of this household may ring its alarm."))
+		return
+	if(!ring_estate_alarm())
+		to_chat(user, span_notice("The bell cannot be rung again yet."))
+
+/obj/structure/estate_alarm_bell/deconstruct(disassembled = TRUE)
+	if(bell_order_id && !SShousing.demolish_estate_alarm_bell(src))
+		obj_destroyed = FALSE
+		obj_integrity = max(1, obj_integrity)
+		return
+	return ..()
+
+/obj/structure/estate_alarm_bell/Destroy()
+	if(SShousing && bell_property_id && SShousing.live_estate_alarm_bells[bell_property_id] == src)
+		SShousing.live_estate_alarm_bells -= bell_property_id
+	return ..()
+
+/proc/experimental_alarm_bell_materials(turf/T)
+	var/list/requirements = list(/obj/item/natural/wood/plank = 3, /obj/item/ingot/iron = 3)
+	var/list/materials = list()
+	for(var/obj/item/I in T)
+		if(QDELETED(I) || (I.flags_1 & HOLOGRAM_1) || !I.can_craft_with())
+			continue
+		if(requirements[I.type] > 0)
+			requirements[I.type]--
+			materials += I
+	for(var/path in requirements)
+		if(requirements[path] > 0)
+			return null
+	return materials
+
+/datum/controller/subsystem/housing/proc/can_build_estate_alarm_bell(obj/item/paper/housing_blueprint/paper, turf/T, mob/living/user, property_id)
+	if(QDELETED(paper) || QDELETED(user) || !ishuman(user) || !user.client || user.stat != CONSCIOUS || !user.mind || !user.is_holding(paper) || paper.folded || paper.mailer || paper.trapped || (paper.resistance_flags & ON_FIRE))
+		return FALSE
+	if(SSticker.current_state != GAME_STATE_PLAYING || HAS_TRAIT(user, TRAIT_CURSE_MALUM))
+		return FALSE
+	if(!T || !user.canUseTopic(T, BE_CLOSE) || !is_retainer_turf(property_id, T) || get_property_id_at_turf(get_turf(user)) != property_id || blocked_property_saves[property_id])
+		return FALSE
+	if(!experimental_housing_can_build(user, T) || estate_alarm_bell_orders[property_id] || !nexus_tile_clear(T) || !get_usable_blueprint(paper, property_id, "alarm_bell"))
+		return FALSE
+	for(var/obj/structure/fluff/traveltile/TT in range(7, user))
+		if(TT.craftblock)
+			return FALSE
+	return TRUE
+
+/obj/item/paper/housing_blueprint/proc/build_estate_alarm_bell(turf/T, mob/living/user, property_id)
+	if(user.doing)
+		return TRUE
+	if(!SShousing.can_build_estate_alarm_bell(src, T, user, property_id))
+		to_chat(user, span_warning("I need a valid alarm bell blueprint and a clear main-estate tile. Only one bell may stand per estate."))
+		return TRUE
+	var/list/materials = experimental_alarm_bell_materials(T)
+	if(!materials)
+		to_chat(user, span_warning("I need three loose planks and three iron ingots on the construction tile."))
+		return TRUE
+	user.visible_message(span_notice("[user] begins assembling an estate alarm bell."))
+	if(!do_after(user, 10 SECONDS, target = T))
+		return TRUE
+	if(!SShousing.can_build_estate_alarm_bell(src, T, user, property_id))
+		return TRUE
+	materials = experimental_alarm_bell_materials(T)
+	if(!materials)
+		return TRUE
+	var/serial = blueprint_order_id
+	var/list/data = list("version" = 1, "serial" = serial, "property_id" = property_id, "plan" = "alarm_bell", "x" = T.x, "y" = T.y, "z" = T.z)
+	if(!SShousing.write_construction_marker(SShousing.construction_receipt_path(serial), data))
+		to_chat(user, span_warning("The estate records could not be updated. Nothing has been spent."))
+		return TRUE
+	SShousing.estate_alarm_bell_orders[property_id] = serial
+	for(var/obj/item/I as anything in materials)
+		qdel(I)
+	var/obj/structure/estate_alarm_bell/B = SShousing.spawn_estate_alarm_bell(data, T)
+	B.add_fingerprint(user)
+	log_game("EXPERIMENTAL HOUSING: [key_name(user)] built alarm bell '[serial]' at '[property_id]'.")
+	user.visible_message(span_notice("[user] finishes building [B]."))
+	qdel(src)
+	return TRUE

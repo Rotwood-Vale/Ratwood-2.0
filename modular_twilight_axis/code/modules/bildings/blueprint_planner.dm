@@ -2417,6 +2417,9 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 			to_chat(user, span_warning("Not enough space: blueprint extends beyond world boundaries!"))
 			return FALSE
 
+		if(!experimental_housing_can_build(user, target_turf))
+			return FALSE
+
 		if(info["requires_floor"])
 			var/key = "[dx]_[dy]_[dz]"
 			var/has_planned_floor = ("floor" in future_grid[key])
@@ -2521,6 +2524,8 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 
 /obj/structure/blueprint_site/proc/can_solidify_target(turf/target_turf, mob/user, list/entry)
 	if(!target_turf) return FALSE
+	if(!experimental_housing_can_build(user, target_turf))
+		return FALSE
 
 	var/b_type = entry ? entry["type"] : null
 	var/list/info = b_type ? GLOB.blueprint_buildable_types[b_type] : null
@@ -2559,6 +2564,11 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 
 /obj/structure/blueprint_site/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/rogueweapon/hammer))
+		if(!experimental_housing_can_build(user, get_turf(src)))
+			return TRUE
+		for(var/obj/effect/blueprint_ghost/G as anything in active_ghosts)
+			if(!experimental_housing_can_build(user, get_turf(G)))
+				return TRUE
 		user.changeNext_move(CLICK_CD_MELEE)
 
 		pull_resources()
@@ -2896,7 +2906,7 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 		revert_cast(user)
 		return FALSE
 
-	if(!check_blueprint_placement_valid(T, user, user.arcyne_blueprint_data, user.arcyne_blueprint_floors))
+	if(!experimental_housing_can_build(user, T) || !check_blueprint_placement_valid(T, user, user.arcyne_blueprint_data, user.arcyne_blueprint_floors))
 		to_chat(user, span_warning("Invalid placement! The matrix collapses with a snap."))
 		revert_cast(user)
 		return FALSE

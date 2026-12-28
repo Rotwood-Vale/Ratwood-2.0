@@ -72,3 +72,27 @@
 	TEST_ASSERT_EQUAL(SShousing.property_snapshot_path(estate_id, 0), "modular_experimental/data/housing/properties/[scope]--[estate_id].[md5(estate_id)].0.json", "Snapshot scope")
 	TEST_ASSERT_EQUAL(experimental_safe_get_slot_path(estate_id, 1), "modular_experimental/data/housing/safes/[scope]--[estate_id]_slot_1.json", "Safe scope")
 	TEST_ASSERT_EQUAL(experimental_property_make_lock_id(estate_id), "housing_[scope]_[estate_id]", "Lock scope")
+
+/datum/unit_test/housing_access_and_prices/Run()
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_purchase_price(EXP_PROPERTY_TYPE_APARTMENT), 2500, "Apartment minimum")
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_purchase_price(EXP_PROPERTY_TYPE_HOME), 7500, "Home minimum")
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_purchase_price(EXP_PROPERTY_TYPE_MANSION), 12500, "Mansion minimum")
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_rent(EXP_PROPERTY_TYPE_APARTMENT), 125, "Apartment rent")
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_rent(EXP_PROPERTY_TYPE_HOME), 375, "Home rent")
+	TEST_ASSERT_EQUAL(experimental_housing_minimum_rent(EXP_PROPERTY_TYPE_MANSION), 625, "Mansion rent")
+	var/datum/experimental_property_record/record = new("__housing_access_test", EXP_PROPERTY_TYPE_HOME)
+	record.holder_id = "testowner"
+	record.holder_name = "Test Owner"
+	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
+	record.owned_purchase_price = 15000
+	record.household_members["testmember"] = "Test Member"
+	TEST_ASSERT_EQUAL(record.get_land_tax_amount(), 150, "Existing purchase price preserved")
+	var/list/data = record.to_list()
+	var/list/members = data["household_members"]
+	TEST_ASSERT_EQUAL(members["testmember"], "Test Member", "Membership serialized")
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	var/list/nexus = catalogue["nexus1"]
+	TEST_ASSERT_EQUAL(nexus["price"], 5000, "Nexus price remains unchanged")
+	var/list/bell = catalogue["alarm_bell"]
+	TEST_ASSERT_EQUAL(bell["price"], 2500, "Alarm bell price")
+	qdel(record)

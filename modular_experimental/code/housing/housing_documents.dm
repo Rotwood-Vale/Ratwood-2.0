@@ -801,7 +801,8 @@
 		"wisdom" = list("name" = "Wisdom Pylon", "price" = 2500),
 		"restoration" = list("name" = "Restoration Pylon", "price" = 5000),
 		"bastion" = list("name" = "Bastion Pylon", "price" = 7500),
-		"wellspring" = list("name" = "Wellspring Pylon", "price" = 4000)
+		"wellspring" = list("name" = "Wellspring Pylon", "price" = 4000),
+		"alarm_bell" = list("name" = "Estate Alarm Bell", "price" = 2500)
 	)
 	return catalogue
 
@@ -896,6 +897,8 @@
 	var/datum/experimental_property_record/property = get_property_record(property_id)
 	if(!plan || !property?.holder_id || !property_entry_paid(property) || !experimental_housing_document_official(user))
 		return null
+	if(plan_id == "alarm_bell" && estate_alarm_bell_orders[property_id])
+		return null
 	for(var/id in housing_documents)
 		var/list/order = housing_documents[id]
 		if(!blueprint_order_current(order) || blueprint_redeemed(id))
@@ -984,6 +987,8 @@
 		info += "<hr>Master Masonry required. Place ten loose stones, four obsidian fragments, a magical confluence and an elemental relic on the intended estate tile. Use this unfolded plan on that tile to begin construction. Only one Nexus may stand on an estate."
 	else if(experimental_estate_pylon_color(fields["plan"]))
 		info += "<hr>Must be painted by a Painter or Inkbearer. Hold the appropriate brush in the other hand and use this unfolded plan on an empty estate tile. A completed Power Nexus is required. Only one pylon of each kind may stand on an estate."
+	else if(fields["plan"] == "alarm_bell")
+		info += "<hr>Place three loose planks and three iron ingots on a clear tile in the main estate. Use this unfolded plan on that tile. One bell per estate. Retainers ring it remotely when reporting genuine combat threats; the household can ring it by hand."
 	update_icon_state()
 	name = "[plan["name"]] blueprint"
 	return TRUE

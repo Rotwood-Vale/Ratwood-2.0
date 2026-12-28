@@ -20,7 +20,7 @@
 	if(. || !can_use_counter(user))
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Blueprint orders", "Print housing application", "Print leave request")
+	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Manage household", "Blueprint orders", "Print housing application", "Print leave request")
 	if(!choice || !can_use_counter(user))
 		return
 	switch(choice)
@@ -30,8 +30,10 @@
 			show_blueprint_orders(user)
 		if("Vacant properties")
 			show_vacancies(user)
+		if("Manage household")
+			manage_household(user)
 		if("Replacement key")
-			var/list/properties = SShousing.get_properties_for_holder(user.ckey)
+			var/list/properties = SShousing.get_accessible_properties(user.ckey)
 			if(!length(properties))
 				to_chat(user, span_notice("No property is registered to me."))
 				return
@@ -242,3 +244,63 @@
 		return
 	for(var/row in rows)
 		to_chat(user, span_notice(row))
+
+/obj/structure/roguemachine/experimental_housing_counter/proc/manage_household(mob/living/user)
+	var/list/properties = SShousing.get_properties_for_holder(user.ckey)
+	if(!length(properties))
+		to_chat(user, span_warning("Only the registered holder may manage a household."))
+		return
+	var/property_id = input(user, "Which household?", name) as null|anything in properties
+	if(!property_id || !can_use_counter(user) || !SShousing.is_property_holder(property_id, user.ckey))
+		return
+	var/datum/experimental_property_record/record = SShousing.get_property_record(property_id)
+	if(!SShousing.property_entry_paid(record))
+		to_chat(user, span_warning("The estate's entry payment is outstanding."))
+		return
+	var/revision = record.lock_revision
+	var/choice = input(user, "Household members may request keys, build and command household guards. They do not own the property.", name) as null|anything in list("Invite nearby person", "Remove member", "List members")
+	if(!choice || !can_use_counter(user) || !SShousing.is_property_holder(property_id, user.ckey) || record.lock_revision != revision)
+		return
+	switch(choice)
+		if("List members")
+			var/list/names = list()
+			for(var/account in record.household_members)
+				names += record.household_members[account]
+			to_chat(user, span_notice(length(names) ? "Household members: [jointext(names, ", ")]." : "No additional household members."))
+		if("Invite nearby person")
+			var/list/candidates = list()
+			for(var/mob/living/carbon/human/H in view(2, src))
+				if(H.client && H != user && H.stat == CONSCIOUS && !SShousing.is_household_member(property_id, H.client.ckey))
+					candidates += H
+			if(!length(candidates))
+				to_chat(user, span_notice("Bring the prospective member to the Rentclerk."))
+				return
+			var/mob/living/carbon/human/invitee = input(user, "Whom shall I invite?", name) as null|anything in candidates
+			if(!invitee?.client || !can_use_counter(user) || !can_use_counter(invitee))
+				return
+			var/account = invitee.client.ckey
+			var/accepted = alert(invitee, "[user.real_name] invites you to the household of [property_id]. Membership persists between rounds and is tied to your account.", "Household invitation", "Accept", "Decline")
+			if(accepted != "Accept" || !can_use_counter(user) || !can_use_counter(invitee) || invitee.client.ckey != account)
+				return
+			if(SShousing.change_household_member(property_id, account, invitee.real_name, user, revision))
+				to_chat(user, span_notice("[invitee.real_name] has joined the household."))
+				to_chat(invitee, span_notice("You have joined the household. Request your key from the Rentclerk."))
+			else
+				to_chat(user, span_warning("The registry could not record the membership."))
+		if("Remove member")
+			var/list/options = list()
+			var/index = 0
+			for(var/account in record.household_members)
+				index++
+				options["[index]. [record.household_members[account]]"] = account
+			if(!length(options))
+				return
+			var/selection = input(user, "Remove which member? All existing estate keys will be invalidated.", name) as null|anything in options
+			if(!selection || !can_use_counter(user))
+				return
+			if(alert(user, "Remove this member and rekey the estate? Remaining household members must request fresh keys.", name, "Remove", "Cancel") != "Remove" || !can_use_counter(user))
+				return
+			if(SShousing.change_household_member(property_id, options[selection], null, user, revision))
+				to_chat(user, span_notice("Membership revoked. Request fresh keys for the household."))
+			else
+				to_chat(user, span_warning("The registry could not revoke the membership."))

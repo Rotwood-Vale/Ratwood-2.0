@@ -22,6 +22,9 @@
 
 	var/lock_id
 	var/lock_revision = 0
+	// Access changes are not changes of tenure; financial accounts keep lock_revision.
+	var/access_revision = 0
+	var/list/household_members = list()
 
 
 /datum/experimental_property_record/New(
@@ -82,6 +85,8 @@
 		"delinquent_rounds" = delinquent_rounds,
 		"max_delinquent_rounds" = max_delinquent_rounds,
 		"lock_revision" = lock_revision,
+		"access_revision" = access_revision,
+		"household_members" = household_members,
 		"lock_id" = lock_id,
 		"retainer_contracts" = retainer_contracts
 	)
@@ -264,8 +269,12 @@
 	var/old_lock_id = record.lock_id
 	var/old_lock_revision = record.lock_revision
 	var/list/old_retainers = record.retainer_contracts
+	var/list/old_members = record.household_members
+	var/old_access_revision = record.access_revision
 
 	record.retainer_contracts = list()
+	record.household_members = list()
+	record.access_revision = 0
 	record.holder_id = null
 	record.holder_name = null
 	record.tenure_type = EXP_PROPERTY_TENURE_VACANT
@@ -306,6 +315,8 @@
 		record.lock_revision = old_lock_revision
 		record.lock_id = old_lock_id
 		record.retainer_contracts = old_retainers
+		record.household_members = old_members
+		record.access_revision = old_access_revision
 
 		return FALSE
 
@@ -517,6 +528,15 @@
 	if(record.lock_revision)
 		record.lock_id = "[record.lock_id]_r[record.lock_revision]"
 
+	if(isnum(data["access_revision"]))
+		record.access_revision = max(0, floor(data["access_revision"]))
+	if(record.access_revision)
+		record.lock_id = "[record.lock_id]_a[record.access_revision]"
+	var/list/members = data["household_members"]
+	if(record.holder_id && tenure_type != EXP_PROPERTY_TENURE_VACANT && islist(members))
+		for(var/member_id in members)
+			if(istext(member_id) && member_id == ckey(member_id) && member_id != record.holder_id && istext(members[member_id]) && length(members[member_id]))
+				record.household_members[member_id] = members[member_id]
 	read_retainer_contracts(record, data["retainer_contracts"])
 	property_records[property_id] = record
 
@@ -580,10 +600,10 @@
 /proc/experimental_housing_minimum_purchase_price(property_type)
 	switch(property_type)
 		if(EXP_PROPERTY_TYPE_HOME)
-			return 15000
+			return 7500
 		if(EXP_PROPERTY_TYPE_MANSION)
-			return 25000
-	return 5000
+			return 12500
+	return 2500
 
 /proc/experimental_housing_minimum_rent(property_type)
 	return round(experimental_housing_minimum_purchase_price(property_type) * 0.05)
@@ -623,3 +643,62 @@
 
 /datum/experimental_property_record/proc/get_delinquency_limit()
 	return tenure_type == EXP_PROPERTY_TENURE_OWNED ? max(6, max_delinquent_rounds) : max_delinquent_rounds
+
+/datum/controller/subsystem/housing/proc/is_household_member(property_id, account)
+	var/datum/experimental_property_record/record = get_property_record(property_id)
+	if(!record?.holder_id || record.tenure_type == EXP_PROPERTY_TENURE_VACANT || !account)
+		return FALSE
+	var/normalized = normalize_property_holder_id(account)
+	return normalized && (normalized == record.holder_id || !!record.household_members[normalized])
+
+/datum/controller/subsystem/housing/proc/get_accessible_properties(account)
+	var/list/results = list()
+	for(var/property_id in property_records)
+		if(is_household_member(property_id, account))
+			results[property_id] = property_records[property_id]
+	return results
+
+/datum/controller/subsystem/housing/proc/change_household_member(property_id, account, member_name, mob/living/actor, expected_revision)
+	var/datum/experimental_property_record/record = get_property_record(property_id)
+	var/member_id = normalize_property_holder_id(account)
+	if(!record || !actor?.client || !is_property_holder(property_id, actor.client.ckey) || record.lock_revision != expected_revision || !property_entry_paid(record) || !member_id || member_id == record.holder_id)
+		return FALSE
+	var/list/old_members = record.household_members.Copy()
+	var/old_access_revision = record.access_revision
+	var/old_lock_id = record.lock_id
+	if(member_name)
+		if(!istext(member_name) || record.household_members[member_id])
+			return FALSE
+		record.household_members[member_id] = member_name
+	else
+		if(!record.household_members[member_id])
+			return FALSE
+		record.household_members -= member_id
+		record.access_revision++
+		// Invalidate all old physical keys without altering contractual identifiers.
+		record.lock_id = experimental_property_make_lock_id(property_id)
+		if(record.lock_revision)
+			record.lock_id = "[record.lock_id]_r[record.lock_revision]"
+		record.lock_id = "[record.lock_id]_a[record.access_revision]"
+	if(!write_property_record(record))
+		record.household_members = old_members
+		record.access_revision = old_access_revision
+		record.lock_id = old_lock_id
+		return FALSE
+	if(!member_name)
+		refresh_property_locks(property_id)
+	log_game("EXPERIMENTAL HOUSING: [key_name(actor)] [member_name ? "added" : "removed"] household member '[member_id]' at '[property_id]'.")
+	return TRUE
+
+// Only actual estate construction is restricted. Unregistered land, portable item
+// manufacture, ordinary movement and attacks remain governed by their usual rules.
+/proc/experimental_housing_can_build(mob/user, turf/T)
+	if(!SShousing || !T)
+		return TRUE
+	var/property_id = SShousing.get_property_id_at_turf(T)
+	if(!property_id)
+		return TRUE
+	if(user?.client && SShousing.is_household_member(property_id, user.client.ckey) && SShousing.property_entry_paid(SShousing.get_property_record(property_id)))
+		return TRUE
+	to_chat(user, span_warning("Only the registered household may build on this estate."))
+	return FALSE

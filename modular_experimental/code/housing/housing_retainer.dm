@@ -41,7 +41,7 @@
 	if(istype(attacking_guard) && attacking_guard.retainer_property_id == property_id)
 		return
 	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
-	if(attacker.client?.ckey == property.holder_id)
+	if(is_household_member(property_id, attacker.client?.ckey))
 		if(is_property_turf(property_id, get_turf(attacker)) && (!istype(struck_guard) || struck_guard.retainer_property_id != property_id))
 			attacker.retainer_recent_opponent = WEAKREF(victim)
 			attacker.retainer_recent_fight_until = world.time + 30 SECONDS
@@ -59,7 +59,7 @@
 		victim.retainer_provoked_by = WEAKREF(attacker)
 		victim.retainer_provoked_until = world.time + 15 SECONDS
 	if(!istype(struck_guard) || struck_guard.retainer_property_id != property_id)
-		if(victim.client?.ckey != property.holder_id)
+		if(!is_household_member(property_id, victim.client?.ckey))
 			// Only explicitly protected guests warrant a lookup; ordinary fights cost nothing extra.
 			var/list/escorts = length(retainer_protected_people) ? retainer_protected_people[WEAKREF(victim)] : null
 			if(length(escorts) && !(world.time < attacker.retainer_provoked_until && attacker.retainer_provoked_by?.resolve() == victim))
@@ -524,7 +524,15 @@
 		handle_ai()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_is_holder(mob/living/carbon/human/H)
-	return istype(H) && H.client?.ckey && H.client.ckey == retainer_holder
+	return istype(H) && retainer_account_is_household(H.client?.ckey)
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_account_is_household(account)
+	if(!account || !retainer_holder)
+		return FALSE
+	if(account == retainer_holder)
+		return TRUE
+	var/datum/experimental_property_record/record = SShousing?.get_property_record(retainer_property_id)
+	return record?.holder_id == retainer_holder && SShousing.is_household_member(retainer_property_id, account)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_count_owner_strike()
 	retainer_owner_last_attack = world.time
@@ -902,7 +910,7 @@
 	// A ghosted or disconnected body can retain a key without an active player.
 	if(!istype(H) || !H.client?.ckey || !retainer_contains(get_turf(H)) || !retainer_valid_target(H) || H.alpha == 0)
 		return FALSE
-	return H.client.ckey != retainer_holder && !retainer_guest_allowed(H)
+	return !retainer_is_holder(H) && !retainer_guest_allowed(H)
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_guest_allowed(mob/living/carbon/human/H)
 	var/guest_key = H.client?.ckey
@@ -1093,6 +1101,10 @@
 		retainer_answer(category == "apology" ? "apology_other" : "not_owner")
 		return
 
+	if(category in list("dismiss", "confirm_dismiss") && H.client?.ckey != retainer_holder)
+		retainer_answer("not_owner")
+		return
+
 	if(category == "spar_stop" || (retainer_spar_partner && category in list("stand_down", "return_post")))
 		retainer_end_spar("spar_cancelled")
 		return
@@ -1201,13 +1213,13 @@
 	var/list/matches = list()
 	// An owner can authorize a currently living character by their exact full name before they arrive.
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!H.ckey || H.ckey == retainer_holder || H.stat == DEAD)
+		if(!H.ckey || retainer_is_holder(H) || H.stat == DEAD)
 			continue
 		if(cmptext(retainer_normalize(H.real_name), guest_name))
 			matches += H
 	// Given names alone are only enough when an unambiguous guest is present for an introduction.
 	for(var/mob/living/carbon/human/H in view(6, src))
-		if(!H.ckey || H.ckey == retainer_holder || H.stat == DEAD || H.alpha == 0)
+		if(!H.ckey || retainer_is_holder(H) || H.stat == DEAD || H.alpha == 0)
 			continue
 		if(cmptext(retainer_first_name(H.real_name), guest_name))
 			matches |= H
@@ -2083,7 +2095,7 @@
 	if(!user)
 		return TRUE // contract restoration
 	var/mob/living/carbon/human/H = user
-	return istype(H) && G.retainer_owned_by(H) && G.Adjacent(H) && !G.cmode && !H.cmode && G.mode == NPC_AI_IDLE && !G.retainer_rest_until && G.retainer_contains(get_turf(H)) && G.retainer_contains(get_turf(G))
+	return istype(H) && H.client?.ckey == G.retainer_holder && G.retainer_owned_by(H) && G.Adjacent(H) && !G.cmode && !H.cmode && G.mode == NPC_AI_IDLE && !G.retainer_rest_until && G.retainer_contains(get_turf(H)) && G.retainer_contains(get_turf(G))
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_equipment_rejection(obj/item/I)
 	if(!I || QDELETED(I) || I.anchored || I.obj_destroyed)
@@ -2235,7 +2247,7 @@
 // replace clothing. Ordinary offers still reject inferior protective gear.
 /mob/living/carbon/human/species/human/northern/household_guard/ShiftClick(mob/user)
 	var/mob/living/carbon/human/H = user
-	if(istype(H) && !H.cmode && Adjacent(H) && retainer_owned_by(H))
+	if(istype(H) && H.client?.ckey == retainer_holder && !H.cmode && Adjacent(H) && retainer_owned_by(H))
 		var/obj/item/I = H.get_active_held_item()
 		if(istype(I, /obj/item/clothing) && !istype(I, /obj/item/clothing/ring))
 			retainer_offer_equipment(H, I, TRUE)
@@ -2255,7 +2267,7 @@
 	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_open_aesthetic_storage(mob/living/carbon/human/H, obj/item/I)
-	if(!retainer_owned_by(H) || !Adjacent(H) || H.cmode || cmode || mode != NPC_AI_IDLE || retainer_rest_until || retainer_gear_busy || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)))
+	if(H.client?.ckey != retainer_holder || !retainer_owned_by(H) || !Adjacent(H) || H.cmode || cmode || mode != NPC_AI_IDLE || retainer_rest_until || retainer_gear_busy || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)))
 		return FALSE
 	if(I && I != head && I != wear_armor)
 		return FALSE
@@ -2293,7 +2305,7 @@
 			retainer_donated_equipment[slot] = I
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_equipment(mob/living/carbon/human/H, obj/item/I, dress_override = FALSE)
-	if(!retainer_owned_by(H))
+	if(H.client?.ckey != retainer_holder || !retainer_owned_by(H))
 		if(!QDELETED(src) && retainer_ready && stat == CONSCIOUS)
 			retainer_answer("not_owner")
 		return FALSE
@@ -4312,6 +4324,9 @@
 	group.next_alarm = world.time + 1 MINUTES
 	retainer_answer("estate_alarm")
 	playsound(src, SShousing.retainer_alarm_sound, 80, FALSE)
+	var/obj/structure/estate_alarm_bell/B = SShousing.live_estate_alarm_bells[retainer_property_id]
+	if(!QDELETED(B))
+		B.ring_estate_alarm()
 	var/list/recipients = list(src)
 	for(var/contract_id in SShousing.live_retainers)
 		var/mob/living/carbon/human/species/human/northern/household_guard/G = SShousing.live_retainers[contract_id]
@@ -4395,7 +4410,7 @@
 		retainer_answer("morale_low")
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_wages(mob/living/carbon/human/H, obj/item/roguecoin/coin)
-	if(!retainer_owned_by(H) || !Adjacent(H) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || retainer_practicing || !retainer_duty_idle())
+	if(H.client?.ckey != retainer_holder || !retainer_owned_by(H) || !Adjacent(H) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || retainer_practicing || !retainer_duty_idle())
 		return FALSE
 	if(!retainer_contract_id)
 		retainer_answer("not_contracted")
@@ -4409,7 +4424,7 @@
 // We pull every practice blow before item hooks can inflict wounds, poison,
 // durability loss, collateral damage, skill XP or an estate alarm.
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spar_valid(mob/living/carbon/human/H)
-	return H && !QDELETED(H) && H.retainer_spar_guard?.resolve() == src && retainer_is_holder(H) && stat == CONSCIOUS && !IsDeadOrIncap() && H.stat == CONSCIOUS && !H.incapacitated() && H.client && !client && retainer_ready && !pulledby && !pulling && !H.pulledby && !H.pulling && !on_fire && !H.on_fire && mode == NPC_AI_IDLE && !target && !retainer_warned && !retainer_rest_until && !retainer_gear_busy && !retainer_roundend_turf && SSticker.current_state == GAME_STATE_PLAYING && !SShousing.retainer_wages_closed && SShousing.is_property_holder(retainer_property_id, H.client.ckey) && retainer_contains(get_turf(src)) && retainer_contains(get_turf(H)) && get_dist(src, H) <= 5 && retainer_target_visible(H) && world.time < retainer_spar_until
+	return H && !QDELETED(H) && H.retainer_spar_guard?.resolve() == src && retainer_is_holder(H) && stat == CONSCIOUS && !IsDeadOrIncap() && H.stat == CONSCIOUS && !H.incapacitated() && H.client && !client && retainer_ready && !pulledby && !pulling && !H.pulledby && !H.pulling && !on_fire && !H.on_fire && mode == NPC_AI_IDLE && !target && !retainer_warned && !retainer_rest_until && !retainer_gear_busy && !retainer_roundend_turf && SSticker.current_state == GAME_STATE_PLAYING && !SShousing.retainer_wages_closed && SShousing.is_household_member(retainer_property_id, H.client.ckey) && retainer_contains(get_turf(src)) && retainer_contains(get_turf(H)) && get_dist(src, H) <= 5 && retainer_target_visible(H) && world.time < retainer_spar_until
 
 /proc/experimental_retainer_spar_weapon(obj/item/W)
 	return istype(W, /obj/item/rogueweapon) && !W.obj_broken && !(W.item_flags & (ABSTRACT|NOBLUDGEON)) && W.force > 0 && (!W.twohands_required || W.wielded) && ispath(W.associated_skill, /datum/skill/combat)
@@ -4777,7 +4792,7 @@
 	var/account = H.client?.ckey
 	if(!account && H.stat == DEAD && H.mind?.key)
 		account = ckey(H.mind.key)
-	if(account && account == retainer_holder)
+	if(retainer_account_is_household(account))
 		return TRUE
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = H
 	return istype(G) && G.retainer_holder == retainer_holder && G.retainer_property_id == retainer_property_id && ((G.retainer_contract_id && SShousing.live_retainers[G.retainer_contract_id] == G) || (!G.retainer_contract_id && G.retainer_ready))

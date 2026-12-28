@@ -256,7 +256,7 @@
 						if(istype(thing, /obj/effect) || istype(thing, /obj/structure/fluff/traveltile))
 							continue
 
-						if(thing.estate_basement_fixture() || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/estate_nexus) || istype(thing, /obj/structure/estate_pylon))
+						if(thing.estate_basement_fixture() || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/estate_nexus) || istype(thing, /obj/structure/estate_pylon) || istype(thing, /obj/structure/estate_alarm_bell))
 							continue
 
 						var/metadata = experimental_property_generate_metadata(thing, forced_metadata)

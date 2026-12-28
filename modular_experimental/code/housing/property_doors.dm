@@ -29,7 +29,7 @@
 	if(!istype(user) || !user.client || user.incapacitated() || !Adjacent(user) || K.loc != user || !user.get_held_index_of_item(K))
 		return TRUE
 	var/datum/experimental_property_record/record = SShousing.get_property_record(estate_id)
-	if(!record?.holder_id || record.tenure_type == EXP_PROPERTY_TENURE_VACANT || !SShousing.is_property_holder(estate_id, user.client.ckey) || !SShousing.property_entry_paid(record))
+	if(!record?.holder_id || record.tenure_type == EXP_PROPERTY_TENURE_VACANT || !SShousing.is_household_member(estate_id, user.client.ckey) || !SShousing.property_entry_paid(record))
 		to_chat(user, span_warning("Only the lawful householder may fit an estate lock."))
 		return TRUE
 	var/estate_hash = SShousing.get_property_lockhash(estate_id)

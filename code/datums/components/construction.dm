@@ -38,6 +38,8 @@
 
 /datum/component/construction/proc/check_step(obj/item/I, mob/living/user)
 	var/diff = is_right_key(I)
+	if(diff == FORWARD && (ispath(result, /turf) || ispath(result, /obj/structure) || ispath(result, /obj/machinery)) && !experimental_housing_can_build(user, get_turf(drop_location())))
+		return TRUE
 	if(diff && custom_action(I, user, diff))
 		update_index(diff)
 		return TRUE
@@ -129,6 +131,8 @@
 // Takes a list of part types, to be added in any order, as steps.
 // Calls spawn_result() when every type has been added.
 /datum/component/construction/unordered/check_step(obj/item/I, mob/living/user)
+	if((ispath(result, /turf) || ispath(result, /obj/structure) || ispath(result, /obj/machinery)) && !experimental_housing_can_build(user, get_turf(drop_location())))
+		return TRUE
 	for(var/typepath in steps)
 		if(istype(I, typepath) && custom_action(I, user, typepath))
 			steps -= typepath

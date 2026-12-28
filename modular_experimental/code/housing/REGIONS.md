@@ -86,3 +86,45 @@ Existing keys from the unscoped registry need to be reissued after migration.
 3. Return to A. Its ownership, guard, safe and furnishing snapshots are
    intact. Only completed rounds on A count toward payment deadlines.
    Check the startup log for the active namespace on each boot.
+
+## Administrative recovery after live play
+
+Do not use the snapshot fallback as a rollback command for a robbed or
+damaged estate. Both slots include eligible furniture and loose items, not
+just the building shell. The live loader clears saved object types and
+applies a complete DMM; it is intended for startup, not selective repair.
+Restoring an older map may recreate items that left the estate, and may
+delete legitimate additions. Safe slots, construction receipts/demolition
+markers, contracts, payments and retainer equipment are authoritative
+separate records and must not be rewound independently.
+
+Until a selective restoration tool is implemented, use an offline copy
+to inspect a previous generation, verify the map scope and property ID,
+then repair only the affected walls, floors and immovable ordinary fixtures
+in the live map under staff supervision. Never spawn the contents of
+containers or safes from historical data. Do not copy paid fixture objects
+from a DMM; their receipts govern whether they exist. Keep a backup and
+record the affected coordinates/reason in the admin log. A future tool
+must preview a strict structural allowlist, skip occupied/changed tiles,
+preserve existing contents and native lock state, support cancellation
+before application, and never write older financial or item records.
+
+## Household and alarm smoke test
+
+- Create a paid estate and invite a second character while both stand
+  at the Rentclerk. Decline once, then accept; check the registry list and
+  member key, door registration, defense and ordinary guard speech. Verify
+  that only the owner can dismiss a guard or administer tenure.
+- Remove the member. Verify old keys for both accounts no longer unlock
+  estate doors, remaining members can request new keys, and previously
+  paid blueprint orders and rent/mortgage accounts still work. A separately
+  granted guest permission is independent of household membership.
+- Save/restart and verify members, key reissuance, and repossession clearing
+  membership. Invite a builder temporarily; verify ordinary structure
+  crafting, turf crafting and architecture matrices reject an outsider
+  without spending materials, including if permission is revoked mid-craft.
+- Order and fully pay for the alarm bell. Assemble on three planks and
+  three iron ingots in the main estate. Verify no second bell can be
+  ordered or redeemed while the first is active. Trigger a real combat
+  alert; test audible range, cooldown, hand activation by a member, restart
+  and destruction persistence. No Nexus or fuel is required.

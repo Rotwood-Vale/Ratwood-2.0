@@ -174,6 +174,8 @@
 		return FALSE
 	if(!T || !user.canUseTopic(T, BE_CLOSE) || get_property_id_at_turf(T) != property_id || get_property_id_at_turf(get_turf(user)) != property_id || blocked_property_saves[property_id])
 		return FALSE
+	if(!experimental_housing_can_build(user, T))
+		return FALSE
 	if(!experimental_estate_pylon_color(plan_id) || get_estate_pylon_order(property_id, plan_id) || !nexus_tile_clear(T))
 		return FALSE
 	var/obj/structure/estate_nexus/N = live_estate_nexuses[property_id]

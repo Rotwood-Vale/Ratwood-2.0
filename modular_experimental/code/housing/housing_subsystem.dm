@@ -538,7 +538,7 @@ SUBSYSTEM_DEF(housing)
 	if(!record || !record.holder_id || record.tenure_type == EXP_PROPERTY_TENURE_VACANT)
 		return FALSE
 
-	if(!is_property_holder(property_id, recipient.client.ckey))
+	if(!is_household_member(property_id, recipient.client.ckey))
 		return FALSE
 	if(!property_entry_paid(record))
 		to_chat(recipient, span_warning("The [record.mortgage_principal ? "mortgage deposit" : "full purchase price"] must be paid before a key can be issued."))
@@ -566,7 +566,7 @@ SUBSYSTEM_DEF(housing)
 		var/can_request_key = FALSE
 
 		if(isliving(user) && user.client && !is_vacant)
-			can_request_key = is_property_holder(record.property_id, user.client.ckey) && property_entry_paid(record)
+			can_request_key = is_household_member(record.property_id, user.client.ckey) && property_entry_paid(record)
 
 		var/list/rent = get_property_payment_status(record)
 		properties += list(list(
