@@ -28,7 +28,8 @@
 	However, instead of trying to reclaim the glory of the past, Axians embrace their new lifestyle and thrive in the chaos."
 	species_traits = list(EYECOLOR,LIPS,STUBBLE,MUTCOLORS)
 	allowed_taur_types = list(
-		/obj/item/bodypart/taur/biglegsstanced
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/biglegsplantigrade
 	)
 	inherent_traits = list(TRAIT_WATERBREATHING, TRAIT_SEA_DRINKER, TRAIT_WATERLOVING)
 	possible_ages = ALL_AGES_LIST

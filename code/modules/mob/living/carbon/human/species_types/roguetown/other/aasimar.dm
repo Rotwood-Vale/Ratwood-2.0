@@ -20,7 +20,8 @@
 
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY)
 	allowed_taur_types = list(
-		/obj/item/bodypart/taur/biglegsstanced
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/biglegsplantigrade
 	)
 	inherent_traits = list(TRAIT_NOHUNGER)
 	default_features = MANDATORY_FEATURE_LIST

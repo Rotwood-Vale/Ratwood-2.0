@@ -27,7 +27,8 @@
 	default_color = "FFFFFF"
 	species_traits = list(EYECOLOR, LIPS, HAIR, HARPY, OLDGREY, MUTCOLORS)
 	allowed_taur_types = list(
-		/obj/item/bodypart/taur/biglegsstanced
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/biglegsplantigrade
 	)
 	default_features = MANDATORY_FEATURE_LIST
 

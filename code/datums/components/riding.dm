@@ -340,6 +340,9 @@
 		return FALSE
 	if(user != driver || user.buckled != mount || !(user in mount.buckled_mobs) || !isturf(mount.loc) || user.loc != mount.loc)
 		return FALSE
+	var/mob/living/carried = user
+	if(istype(carried) && carried.has_status_effect(/datum/status_effect/debuff/harpy_passenger))
+		return FALSE
 	if(user.incapacitated() || user.restrained() || mount.incapacitated() || !(mount.mobility_flags & MOBILITY_MOVE) || !(mount.mobility_flags & MOBILITY_STAND))
 		return FALSE
 	return !mount.IsKnockdown() && !mount.IsImmobilized() && !mount.IsFrozen() && !mount.buckled && !mount.throwing && !mount.remote_control && !mount.control_object

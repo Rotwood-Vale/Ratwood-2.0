@@ -5,9 +5,11 @@ Original contributor: SomeDeviant
 Introduction: https://github.com/Ochre-Valley/Ochre-Valley/commit/bf7ad24875f5865d282fa44d1481cdb4c23da3c7
 Source revision: 192b1531543d4ba306b7b9f078d37c2607c5ec8d
 Source files:
-  modular_causticcove/icons/mob/taurs/taurs.dmi (biglegsstanced_s)
+  modular_causticcove/icons/mob/taurs/taurs.dmi (biglegs_s, biglegsstanced_s)
   modular_causticcove/icons/mob/taurs/biglegsstanced_markings.dmi (biglegs_stanced)
 License declaration: https://github.com/Ochre-Valley/Ochre-Valley/blob/192b1531543d4ba306b7b9f078d37c2607c5ec8d/README.md#license
-Changes: The stanced body and its markings were repacked into one DMI. biglegs_stanced is unchanged.
+Changes: The stanced body and its markings were repacked into one DMI. biglegs_stanced is unchanged. The source's biglegs_s is not included, the plantigrade states below are derived from it.
   biglegsstanced_s is modified: the hips and rear are trimmed and the back view is reshaded. It is drawn on female bodies.
   biglegsstanced_male is new: the front and back cells of the modified biglegsstanced_s with the unchanged side cells of the source biglegsstanced_s. It is drawn on male bodies.
+  biglegsplantigrade_s and biglegsplantigrade_male are new, derived from the source's biglegs_s: rows 0 to 25 are its hips and thighs with the same hip changes, rows 26 to 31 are new lower legs shaped after this repository's body sprites using only colours of biglegs_s. The two differ only in their side cells, in the same way as the two states above.
+  biglegs_plantigrade is a new markings state for the feet of biglegsplantigrade_s.
