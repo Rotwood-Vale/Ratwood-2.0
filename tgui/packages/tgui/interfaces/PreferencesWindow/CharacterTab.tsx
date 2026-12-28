@@ -11,6 +11,11 @@ import {
 } from '../common/preferences';
 import { CharacterView } from './CharacterView';
 import {
+  type FeatureData,
+  FeaturesPage,
+  type MarkingZone,
+} from './FeaturesPage';
+import {
   CULINARY_SLOTS,
   type CulinarySlot,
   type Origin,
@@ -23,8 +28,14 @@ import {
   RelationshipsPanel,
 } from './RelationshipsPanel';
 import { TabLayout } from './TabLayout';
-import { useCulinaryOptions } from './useCulinaryOptions';
 import { useInstantChoice } from './useInstantChoice';
+import { useJsonAsset } from './useJsonAsset';
+
+type CulinaryOptions = {
+  /** Both grouped by quality. */
+  foods: PickerOption[];
+  drinks: PickerOption[];
+};
 
 type Data = {
   tab_statics: {
@@ -37,6 +48,9 @@ type Data = {
       patrons: PickerOption[];
       appearance_banned: BooleanLike;
       relation_options: string[];
+      marking_zones: MarkingZone[];
+      marking_sets: string[];
+      max_markings: number;
     };
   };
   tab_data: {
@@ -53,6 +67,8 @@ type Data = {
     species_allowed: BooleanLike;
     /** Only sent while its category is shown. */
     relationships: RelationshipBoard | null;
+    /** Only sent while its category is shown. */
+    features: FeatureData | null;
     can_save: BooleanLike;
     unsaved: BooleanLike;
   };
@@ -80,7 +96,9 @@ export const CharacterTab = () => {
     [species_name, origin, patron, Object.values(culinary).join()],
   );
 
-  const culinaryOptions = useCulinaryOptions();
+  const culinaryOptions = useJsonAsset<CulinaryOptions>(
+    'culinary_options.json',
+  );
   const optionsOf = (slot: CulinarySlot) =>
     slot.endsWith('Food') ? culinaryOptions?.foods : culinaryOptions?.drinks;
   const culinarySlot = CULINARY_SLOTS.find((slot) => slot === picking);
@@ -140,6 +158,15 @@ export const CharacterTab = () => {
                   act('choose_culinary', { slot: culinarySlot, option: value })
                 }
                 onClose={() => setPicking(null)}
+              />
+            )) ||
+            (shown?.name === 'Features' && (
+              <FeaturesPage
+                key={`${species_name}/${data.tab_data.character_name}`}
+                data={data.tab_data.features}
+                zones={data.tab_statics.character.marking_zones}
+                sets={data.tab_statics.character.marking_sets}
+                maxMarkings={data.tab_statics.character.max_markings}
               />
             ))
           }

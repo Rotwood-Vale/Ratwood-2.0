@@ -2,7 +2,6 @@
 GLOBAL_LIST_INIT(pref_categories, list(
 	"Customization" = /datum/preferences/proc/page_loadout,
 	"Character Settings" = /datum/preferences/proc/page_character_settings,
-	"Body" = /datum/preferences/proc/page_features,
 ))
 
 // skips char preview update on these options 2 avoid topic lag
@@ -10,11 +9,11 @@ GLOBAL_LIST_INIT(no_preview_prefs, list("category", "background", "flavortext", 
 
 GLOBAL_LIST_INIT(pref_columns, list(
 	list("Customization", "Character Settings"),
-	list("Body", "Flavor Text"),
+	list("Flavor Text"),
 ))
 
 /datum/preferences
-	var/list/open_categories = list("Body", "Flavor Text")
+	var/list/open_categories = list("Flavor Text")
 	var/scroll_pos = 0
 	/// Thumbnail HTML last sent to the Flavor Text section
 	var/displayed_gallery_headshot
@@ -130,7 +129,7 @@ GLOBAL_LIST_INIT(pref_columns, list(
 
 /datum/preferences/proc/get_top_html(mob/user)
 	var/html = "<center>"
-	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Body, Voice, Relationships & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
+	html += "[pref_link("Change Character", "changeslot", "")] | [pref_link("Class Selection", "job", "menu")] | [pref_link("Villain Selection", "antag", "menu")] | [pref_link("Identity, Origin, Body, Features, Voice, Relationships & Misc", "open_character", "")] | [pref_link("Keybinds", "open_keybinds", "")] | [pref_link("Settings", "open_settings", "")]<br>"
 	html += get_preview_html()
 	html += "</center><hr>"
 	return html
@@ -145,15 +144,9 @@ GLOBAL_LIST_INIT(pref_columns, list(
 		var/subclass_name = "None"
 		if(preview_subclass)
 			subclass_name = preview_subclass.name
-		html += "Subclass Preview: [pref_link(subclass_name, "subclassoutfit")] | "
+		html += "Subclass Preview: [pref_link(subclass_name, "subclassoutfit")]"
 	else
 		preview_subclass = null
-	var/arousal_label = "None"
-	if(preview_erect_state == ERECT_STATE_PARTIAL)
-		arousal_label = "Partial"
-	if(preview_erect_state == ERECT_STATE_HARD)
-		arousal_label = "Hard"
-	html += "Arousal Preview: [pref_link(arousal_label, "preview_erect_state", "")]"
 	return html
 
 /datum/preferences/proc/second_virtue_allowed()
@@ -276,12 +269,6 @@ GLOBAL_LIST_INIT(pref_columns, list(
 	var/html = pref_line(list(pref_item("Unrevivable", pref_link(yes_no(dnr_pref), "dnr"))))
 	html += pref_line(list(pref_item("Combat Music", pref_link(combat_music.shortname || combat_music.name || "INVALID", "combat_music"))))
 	html += pref_line(list(pref_item("Familiar Preferences", pref_link("Change", "familiar_prefs")), pref_item("Gnoll Preferences", pref_link("Change", "gnoll_prefs"))))
-	return html
-
-/datum/preferences/proc/page_features(mob/user)
-	var/html = ""
-	html += pref_line(list(pref_item("Features", pref_link("Change", "customizers", "menu")), pref_item("Markings", pref_link("Change", "markings", "menu"))))
-	html += pref_line(list(pref_item("Descriptors", pref_link("Change", "descriptors", "menu")), pref_item("Branding", pref_link("Change", "branding", "menu"))))
 	return html
 
 /datum/preferences/proc/flavor_text_label()

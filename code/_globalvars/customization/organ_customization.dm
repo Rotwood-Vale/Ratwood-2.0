@@ -45,9 +45,13 @@ GLOBAL_LIST_INIT(customizers, build_customizers())
 
 /proc/color_pick_sanitized(mob/user, description, title, default_value, min_tag = 0.07, max_tag = 1)
 	var/color = input(user, description, title, default_value) as color|null
-	var/good = TRUE
 	if(!color)
 		return
+	return limit_color(user, color, min_tag, max_tag)
+
+/// Returns a color as "rrggbb", moved into the allowed luminosity and saturation. Tells the user if it had to
+/proc/limit_color(user, color, min_tag = 0.07, max_tag = 1)
+	var/good = TRUE
 	color = sanitize_hexcolor(color)
 	var/list/hsl = rgb2hsl(hex2num(copytext(color,1,3)),hex2num(copytext(color,3,5)),hex2num(copytext(color,5,7)))
 	if(hsl[3] < min_tag)

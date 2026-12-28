@@ -108,6 +108,57 @@
   }
 }
 
+.PreferencesWindow__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 0.35rem;
+
+  .Button {
+    margin: 0;
+    padding: 0.25rem;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+.PreferencesWindow__tileName {
+  font-size: 0.8em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The part of the area in HairPages.tsx that a tile shows. */
+.PreferencesWindow__hairTile {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  overflow: hidden;
+
+  img {
+    position: absolute;
+    top: 0;
+    max-width: none;
+    image-rendering: pixelated;
+  }
+}
+
+.PreferencesWindow__hairCanvas {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--section-separator-color);
+  background-color: hsl(0, 0%, 18%);
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.PreferencesWindow__hairShade {
+  width: 1rem;
+  height: 1rem;
+  margin: 0.25rem 0;
+}
+
 .PreferencesWindow__person {
   margin-bottom: 0.5rem;
   padding: 0.5rem;

@@ -997,39 +997,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	else if(href_list["preference"] == "family_board")
 		open_preferences_window(user, "character", "Relationships")
 		return
-	else if(href_list["preference"] == "branding")
-		show_branding_ui(user)
-		return
-	else if(href_list["preference"] == "markings")
-		ShowMarkings(user)
-		return
-	else if(href_list["preference"] == "descriptors")
-		show_descriptors_ui(user)
-		return
-
-	else if(href_list["preference"] == "customizers")
-		ShowCustomizers(user)
-		return
 
 	switch(href_list["task"])
-		if("change_customizer")
-			handle_customizer_topic(user, href_list)
-			ShowChoices(user)
-			ShowCustomizers(user)
-			return
-		if("change_marking")
-			handle_body_markings_topic(user, href_list)
-			ShowChoices(user)
-			ShowMarkings(user)
-			return
-		if("change_descriptor")
-			handle_descriptors_topic(user, href_list)
-			show_descriptors_ui(user)
-			return
-		if("change_branding")
-			handle_branding_topic(user, href_list)
-			show_branding_ui(user)
-			return
 		if("random")
 			switch(href_list["preference"])
 				if("eyes")
@@ -1473,15 +1442,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					user << browse(null, "window=preferences_browser")
 					user << browse(null, "window=lobby_window")
 					return
-
-				if("preview_erect_state")
-					switch(preview_erect_state)
-						if(ERECT_STATE_NONE)
-							preview_erect_state = ERECT_STATE_PARTIAL
-						if(ERECT_STATE_PARTIAL)
-							preview_erect_state = ERECT_STATE_HARD
-						else
-							preview_erect_state = ERECT_STATE_NONE
 
 				if("save")
 					save_character_changes(user)

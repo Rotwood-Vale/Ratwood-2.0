@@ -21,19 +21,12 @@
 /datum/customizer_entry/organ/tail
 	var/fertility = TRUE
 
-/datum/customizer_choice/organ/tail/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/tail/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	if(organ_type != /obj/item/organ/tail/manticore && entry.accessory_type != /datum/sprite_accessory/tail/manticore)
 		return
 	var/datum/customizer_entry/organ/tail/tail_entry = entry
-	dat += "<br>Fertile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=fertile'>[tail_entry.fertility ? "Fertile" : "Sterile"]</a>"
-
-/datum/customizer_choice/organ/tail/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	if((organ_type != /obj/item/organ/tail/manticore && entry.accessory_type != /datum/sprite_accessory/tail/manticore) || href_list["customizer_task"] != "fertile")
-		return
-	var/datum/customizer_entry/organ/tail/tail_entry = entry
-	tail_entry.fertility = !tail_entry.fertility
+	. += list(feature_control("fertility", "Fertile", "toggle", tail_entry.fertility))
 
 /datum/customizer/organ/tail/vulpkanin
 	customizer_choices = list(/datum/customizer_choice/organ/tail/vulpkanin)

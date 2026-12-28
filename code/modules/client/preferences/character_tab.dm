@@ -12,6 +12,13 @@
 
 /datum/preferences_tab/settings/character/tab_static_data(datum/preferences/prefs)
 	. = ..()
+	var/list/categories = list()
+	for(var/category in get_categories())
+		categories += list(prefs.compile_preference_category(category) || list("name" = category, "groups" = list()))
+	.["categories"] = categories
+	.["marking_zones"] = prefs.compile_marking_zones()
+	.["marking_sets"] = assoc_to_keys(marking_sets_for_species(prefs.pref_species))
+	.["max_markings"] = MAXIMUM_MARKINGS_PER_LIMB
 	.["species"] = prefs.compile_species_options()
 	.["origins"] = prefs.compile_origin_options()
 	.["relation_options"] = SSfamilytree.relation_options
@@ -31,6 +38,8 @@
 	.["origin"] = prefs.read_preference(/datum/preference/origin)
 	.["culinary"] = prefs.read_preference(/datum/preference/culinary)
 	.["relationships"] = current_category == "Relationships" ? prefs.compile_relationship_board() : null
+	.["features"] = current_category == "Features" ? prefs.compile_feature_page() : null
+	.["hair_guide"] = prefs.hair_guide
 	.["patron"] = prefs.read_preference(/datum/preference/patron)
 	.["species_allowed"] = prefs.spec_check(prefs.parent?.mob)
 
@@ -62,6 +71,29 @@
 			return prefs.relationship_board_act(params["act"], params)
 		if("choose_culinary")
 			return prefs.choose_culinary(params["slot"], params["option"])
+		if("change_feature")
+			return prefs.change_feature(params["feature"], params["key"], params["value"])
+		if("show_hair_guide")
+			prefs.draw_hair_guide(params["feature"], params["dir"], params["with_hair"])
+			return FALSE
+		if("hide_hair_guide")
+			prefs.hair_guide = null
+			return FALSE
+		if("change_marking")
+			return prefs.change_marking(params["zone"], params["task"], params["name"], params["value"])
+		if("use_marking_set")
+			return prefs.use_marking_set(params["name"])
+		if("reset_marking_colors")
+			prefs.reset_body_marking_colors()
+			prefs.on_character_changed()
+			return TRUE
+		if("change_descriptor")
+			return prefs.change_descriptor(params["key"], params["value"])
+		if("preview_descriptors")
+			INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, preview_descriptors), prefs.parent?.mob)
+			return FALSE
+		if("change_brand")
+			return prefs.change_pref_brand(params["key"], params["value"])
 		if("preview_bark")
 			prefs.preview_bark()
 			return FALSE

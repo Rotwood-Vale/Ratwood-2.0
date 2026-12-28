@@ -15,27 +15,26 @@
 	TEST_ASSERT_EQUAL(species.customizers[1], ordinary[1], "Body selection must not mutate shared species settings.")
 	prefs.validate_customizer_entries()
 	allocated += prefs.customizer_entries
-	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/taur", "customizer_task" = "sprite_type"))
+	switch_sprite_type(prefs, "/datum/customizer/organ/penis/taur")
 	active = prefs.get_customizers()
 	TEST_ASSERT(ordinary[1] in active, "Standard penis must use the ordinary catalogue.")
 	TEST_ASSERT(/datum/customizer/organ/testicles/taur in active, "The penis toggle must preserve the testicle catalogue.")
-	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/testicles/taur", "customizer_task" = "sprite_type"))
+	switch_sprite_type(prefs, "/datum/customizer/organ/testicles/taur")
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers() & ordinary), 2, "Both slots may use ordinary catalogues on a taur.")
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 4, "Switching sprite mode must retain both saved catalogues.")
-	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/human", "customizer_task" = "sprite_type"))
+	switch_sprite_type(prefs, "/datum/customizer/organ/penis/human")
 	active = prefs.get_customizers()
 	TEST_ASSERT(/datum/customizer/organ/penis/taur in active, "The testicle toggle must preserve the penis catalogue.")
 	TEST_ASSERT(ordinary[2] in active, "Standard testicles must use the ordinary catalogue.")
-	var/menu = jointext(prefs.print_customizers_page(), "")
-	TEST_ASSERT(findtext(menu, "customizer=/datum/customizer/organ/penis/taur;customizer_task=sprite_type"), "The penis customizer must offer its own sprite toggle.")
-	TEST_ASSERT(findtext(menu, "customizer=/datum/customizer/organ/testicles/anthro;customizer_task=sprite_type"), "The testicle customizer must offer its own sprite toggle.")
-	prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/testicles/anthro", "customizer_task" = "sprite_type"))
+	TEST_ASSERT(get_feature_control(prefs, "/datum/customizer/organ/penis/taur", "sprite_type"), "The penis customizer must offer its own sprite toggle.")
+	TEST_ASSERT(get_feature_control(prefs, "/datum/customizer/organ/testicles/anthro", "sprite_type"), "The testicle customizer must offer its own sprite toggle.")
+	switch_sprite_type(prefs, "/datum/customizer/organ/testicles/anthro")
 	for(var/body in list(/obj/item/bodypart/taur/goat, /obj/item/bodypart/taur/lamia, /obj/item/bodypart/taur/spider/weaver, /obj/item/bodypart/taur/centipede, /obj/item/bodypart/taur/insect))
 		prefs.value_cache[/datum/preference/choiced/by_species/taur] = body
 		TEST_ASSERT(/datum/customizer/organ/penis/taur in prefs.get_customizers(), "Previously excluded bodies must offer the taur catalogue.")
-		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/taur", "customizer_task" = "sprite_type"))
+		switch_sprite_type(prefs, "/datum/customizer/organ/penis/taur")
 		TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Previously excluded bodies must allow switching to Standard mode.")
-		prefs.handle_customizer_topic(null, list("customizer" = "/datum/customizer/organ/penis/human", "customizer_task" = "sprite_type"))
+		switch_sprite_type(prefs, "/datum/customizer/organ/penis/human")
 	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	TEST_ASSERT(/datum/customizer/organ/penis/human in prefs.get_customizers(), "Switching back restores the ordinary catalogue.")
 	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
@@ -50,23 +49,37 @@
 		var/other_disabled = other_entry.disabled
 		ordinary_entry.accessory_colors = "#123456#ABCDEF"
 		var/ordinary_accessory = ordinary_entry.accessory_type
-		prefs.handle_customizer_topic(null, list("customizer" = "[taur_type]", "customizer_task" = "toggle_missing"))
+		prefs.change_feature("[taur_type]", "enabled", TRUE)
 		TEST_ASSERT(!taur_entry.disabled && ordinary_entry.disabled, "Only the selected female catalogue should be enabled initially.")
-		prefs.handle_customizer_topic(null, list("customizer" = "[taur_type]", "customizer_task" = "sprite_type"))
+		switch_sprite_type(prefs, "[taur_type]")
 		TEST_ASSERT(!ordinary_entry.disabled, "Switching to Standard must preserve the enabled organ.")
 		TEST_ASSERT_EQUAL(ordinary_entry.accessory_colors, "#123456#ABCDEF", "Switching sprites must preserve the destination's saved colors.")
 		TEST_ASSERT_EQUAL(ordinary_entry.accessory_type, ordinary_accessory, "Switching sprites must preserve the destination's saved form.")
-		menu = jointext(prefs.print_customizers_page(), "")
-		TEST_ASSERT(findtext(menu, "customizer=[ordinary_type];customizer_task=sprite_type"), "The Standard sprite toggle must remain visible.")
+		TEST_ASSERT(get_feature_control(prefs, "[ordinary_type]", "sprite_type"), "The Standard sprite toggle must remain visible.")
 		taur_entry.disabled = TRUE
-		prefs.handle_customizer_topic(null, list("customizer" = "[ordinary_type]", "customizer_task" = "sprite_type"))
+		switch_sprite_type(prefs, "[ordinary_type]")
 		TEST_ASSERT(!taur_entry.disabled, "Switching to Taur must also preserve the enabled organ when saved states differ.")
 		TEST_ASSERT_EQUAL(other_entry.disabled, other_disabled, "Switching sprites must not enable or disable the other organ.")
-		menu = jointext(prefs.print_customizers_page(), "")
-		TEST_ASSERT(findtext(menu, "customizer=[taur_type];customizer_task=sprite_type"), "The Taur sprite toggle must remain visible.")
+		TEST_ASSERT(get_feature_control(prefs, "[taur_type]", "sprite_type"), "The Taur sprite toggle must remain visible.")
 	species.customizers = list()
 	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
 	TEST_ASSERT_EQUAL(length(prefs.get_customizers(TRUE)), 0, "A taur body must not add organ slots absent from the species.")
+
+/// Returns one setting the preferences window shows for a feature, or null if it does not show it
+/proc/get_feature_control(datum/preferences/prefs, feature, key)
+	for(var/list/shown as anything in prefs.compile_features())
+		if("[shown["type"]]" != feature)
+			continue
+		for(var/list/control as anything in shown["controls"])
+			if(control["key"] == key)
+				return control
+
+/// Flips a feature between standard and taur sprites, turning it on first as settings are only shown then
+/proc/switch_sprite_type(datum/preferences/prefs, feature)
+	var/datum/customizer_entry/entry = prefs.get_customizer_entry_for_customizer_type(text2path(feature))
+	entry.disabled = FALSE
+	var/list/control = get_feature_control(prefs, feature, "sprite_type")
+	return prefs.change_feature(feature, "sprite_type", control?["value"] == "taur" ? "standard" : "taur")
 
 /datum/unit_test/taur_customizer_saved_entries/Run()
 	var/datum/preferences/prefs = allocate(/datum/preferences/taur_genital_test)

@@ -54,95 +54,86 @@
 /datum/customizer_choice/proc/get_random_color(datum/customizer_entry/entry, datum/preferences/prefs, accessory_type)
 	return
 
-/datum/customizer_choice/proc/show_pref_choices(datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	var/list/dat = list()
-	generate_pref_choices(dat, prefs, entry, customizer_type)
-	return dat
+/// Whether the player sets the colors of an accessory itself, instead of through settings such as the hair color
+/datum/customizer_choice/proc/customizes_accessory_colors(datum/sprite_accessory/accessory)
+	return allows_accessory_color_customization && !accessory.color_disabled
 
-/datum/customizer_choice/proc/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	var/datum/sprite_accessory/accessory
-	if(sprite_accessories && entry.accessory_type)
-		accessory = SPRITE_ACCESSORY(entry.accessory_type)
+/**
+ * Returns the settings the preferences window shows for an entry of this choice, each made by feature_control().
+ *
+ * change_control() only accepts what is listed here, so a setting that does not apply right now must be left out.
+ */
+/datum/customizer_choice/proc/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = list()
+	if(!sprite_accessories || !entry.accessory_type)
+		return
+	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry.accessory_type)
+	if(length(sprite_accessories) > 1)
+		. += list(feature_control("accessory_type", "Style", "style", entry.accessory_type, list("value_name" = accessory.name)))
+	if(!accessory.color_keys || !customizes_accessory_colors(accessory))
+		return
+	var/list/colors = color_string_to_list(entry.accessory_colors)
+	var/list/default_colors = color_string_to_list(accessory.get_default_colors(color_key_source_list_from_prefs(prefs)))
+	for(var/index in 1 to accessory.color_keys)
+		var/color_name = accessory.color_keys == 1 ? accessory.color_key_name : accessory.color_key_names[index]
+		. += list(feature_control("accessory_color_[index]", color_name, "color", colors[index], list("default" = default_colors[index], "color_index" = index)))
 
-	if(accessory)
-		var/accessory_link
-		var/arrows_string
-		if(length(sprite_accessories) > 1)
-			accessory_link = "href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=choose_acc'"
-			arrows_string = "<a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=rotate;rotate=prev''><</a><a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=rotate;rotate=next''>></a>"
+/// Changes one setting from the preferences window. Returns whether anything changed
+/datum/customizer_choice/proc/change_control(datum/preferences/prefs, datum/customizer_entry/entry, key, value)
+	for(var/list/control as anything in get_controls(prefs, entry))
+		if(control["key"] != key)
+			continue
+		switch(control["kind"])
+			if("toggle")
+				value = !!value
+			if("style")
+				value = text2path("[value]")
+				if(!(value in sprite_accessories))
+					return FALSE
+			if("choiced")
+				var/list/chosen
+				for(var/list/option as anything in control["options"])
+					if("[option["value"]]" == "[value]")
+						chosen = option
+						break
+				if(!chosen)
+					return FALSE
+				value = chosen["value"]
+			if("color")
+				if(!value)
+					INVOKE_ASYNC(src, PROC_REF(pick_control_color), prefs, entry, control)
+					return FALSE
+				value = prefs.read_window_color(value, control["default"], control["any_brightness"])
+				if(!value)
+					return FALSE
+			if("details")
+				value = value ? clean_hair_details((control["value"] || list()) + value) : null
+		if(value == control["value"])
+			return FALSE
+		if(set_control(prefs, entry, control, value))
+			prefs.on_character_changed()
 		else
-			accessory_link = "class='linkOff'"
-			arrows_string = "<a class='linkOff'><</a><a class='linkOff'>></a>"
-		if(length(sprite_accessories) > 1)
-			dat += "<br>[arrows_string]<a [accessory_link]>[accessory.name]</a>"
+			prefs.queue_window_preview()
+		return TRUE
+	return FALSE
 
-		if(allows_accessory_color_customization && !(accessory.color_disabled))
-			dat += "<br><a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=reset_colors'>Reset colors</a>"
-			var/list/color_list = color_string_to_list(entry.accessory_colors)
-			for(var/index in 1 to accessory.color_keys)
-				var/named_index = (accessory.color_keys == 1) ? accessory.color_key_name : accessory.color_key_names[index]
-				dat += "<br>[named_index]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=acc_color;color_index=[index]''><span class='color_holder_box' style='background-color:[color_list[index]]'></span></a>"
+/// Stores the checked value of a setting, by default in the entry's variable of the same name. Returns whether it is saved with the character
+/datum/customizer_choice/proc/set_control(datum/preferences/prefs, datum/customizer_entry/entry, list/control, value)
+	if(control["kind"] == "style")
+		set_accessory_type(prefs, value, entry)
+	else if(control["color_index"])
+		var/list/colors = color_string_to_list(entry.accessory_colors)
+		colors[control["color_index"]] = value
+		entry.accessory_colors = color_list_to_string(colors)
+	else
+		entry.vars[control["key"]] = value
+	return TRUE
 
-/datum/customizer_choice/proc/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	switch(href_list["customizer_task"])
-		if("choose_acc")
-			if(!sprite_accessories)
-				return
-			var/list/choice_list = list()
-			for(var/choice_type in sprite_accessories)
-				var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(choice_type)
-				choice_list[accessory.name] = choice_type
-			var/chosen_input = tgui_input_list(user, "Choose your [LOWER_TEXT(name)] appearance:", "Character Preference",choice_list)
-			if(!chosen_input)
-				return
-			if(!prefs.can_edit_customizer_entry(CUSTOMIZER(customizer_type), entry))
-				return
-			var/choice_type = choice_list[chosen_input]
-			set_accessory_type(prefs, choice_type, entry)
-
-		if("rotate")
-			if(!sprite_accessories)
-				return
-			var/current_index
-			var/i = 0
-			for(var/accessory_type in sprite_accessories)
-				i++
-				if(entry.accessory_type != accessory_type)
-					continue
-				current_index = i
-				break
-			var/target_index = current_index
-
-			switch(href_list["rotate"])
-				if("next")
-					target_index++
-				if("prev")
-					target_index--
-			if(target_index > sprite_accessories.len)
-				target_index = 1
-			else if (target_index <= 0)
-				target_index = sprite_accessories.len
-			var/datum/customizer_choice/customizer_choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
-			customizer_choice.set_accessory_type(prefs, sprite_accessories[target_index], entry)
-
-		if("acc_color")
-			if(!sprite_accessories || !allows_accessory_color_customization)
-				return
-			var/index = text2num(href_list["color_index"])
-			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry.accessory_type)
-			if(!accessory || !isnum(index) || index != round(index) || index < 1 || index > accessory.color_keys)
-				return
-			var/list/color_list = color_string_to_list(entry.accessory_colors)
-			var/new_color = color_pick_sanitized(user, "Choose your accessory color:", "Character Preference","[color_list[index]]")
-			if(!new_color || !prefs.can_edit_customizer_entry(CUSTOMIZER(customizer_type), entry) || entry.accessory_type != accessory.type)
-				return
-			color_list = color_string_to_list(entry.accessory_colors)
-			color_list[index] = sanitize_hexcolor(new_color, 6, TRUE)
-			entry.accessory_colors = color_list_to_string(color_list)
-		if("reset_colors")
-			if(!sprite_accessories || !allows_accessory_color_customization)
-				return
-			reset_accessory_colors(prefs, entry)
+/// Opens BYOND's color picker for a setting. The pick is dropped if the player has switched to another character or species meanwhile
+/datum/customizer_choice/proc/pick_control_color(datum/preferences/prefs, datum/customizer_entry/entry, list/control)
+	var/new_color = input(prefs.parent, "Choose a color.", control["name"], control["value"]) as color|null
+	if(new_color && prefs.get_customizer_entry_for_customizer_type(entry.customizer_type) == entry)
+		prefs.change_feature("[entry.customizer_type]", control["key"], new_color)
 
 /datum/customizer_choice/proc/validate_entry(datum/preferences/prefs, datum/customizer_entry/entry)
 	/// Validate chosen accessory

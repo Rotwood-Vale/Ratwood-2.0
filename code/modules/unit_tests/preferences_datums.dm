@@ -600,3 +600,172 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/mutant_skin), FALSE, "A species without mutant skin must lose it.")
 	TEST_ASSERT(!prefs.set_preference_from_ui("feature_mcolor", "#445566"), "A species without mutant colors must not offer them.")
 	TEST_ASSERT(!prefs.set_preference_from_ui("update_mutant_colors", 0), "A species without mutant colors must not offer to update them.")
+
+/// Every setting the Features category can show has a kind the window draws, a value it accepts and a place to be stored
+/datum/unit_test/preference_feature_controls
+
+/datum/unit_test/preference_feature_controls/Run()
+	var/datum/preferences/prefs = new
+	var/list/special_keys = list("sprite_type", "preview_erect_state")
+	for(var/customizer_type in GLOB.customizers)
+		var/datum/customizer/customizer = CUSTOMIZER(customizer_type)
+		for(var/choice_type in customizer.customizer_choices)
+			var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(choice_type)
+			var/datum/customizer_entry/entry = customizer.create_customizer_entry(prefs, choice_type)
+			for(var/accessory_type in choice.sprite_accessories || list(null))
+				if(accessory_type)
+					choice.set_accessory_type(prefs, accessory_type, entry)
+				for(var/list/control as anything in choice.get_controls(prefs, entry))
+					var/key = control["key"]
+					TEST_ASSERT(istext(control["name"]), "[choice_type] shows [key] without a name.")
+					TEST_ASSERT(control["kind"] in list("style", "color", "toggle", "choiced", "details"), "[choice_type] shows [key] as an unknown kind.")
+					TEST_ASSERT(control["kind"] == "style" || control["color_index"] || (key in special_keys) || (key in entry.vars), "[entry.type] has nowhere to store [key].")
+					if(control["kind"] == "color")
+						TEST_ASSERT(choice.change_control(prefs, entry, key, "#a1b2c3") || control["value"] == "#a1b2c3", "[choice_type] must accept a color for [key].")
+					if(control["kind"] != "choiced")
+						continue
+					var/found = FALSE
+					for(var/list/option as anything in control["options"])
+						if(option["value"] == control["value"])
+							found = TRUE
+					TEST_ASSERT(found, "[choice_type] shows a value of [key] that is not among its options.")
+
+	for(var/species_id in GLOB.species_list)
+		var/species_type = GLOB.species_list[species_id]
+		prefs.set_new_race(new species_type)
+		TEST_ASSERT(islist(prefs.compile_feature_page()), "[species_type] must have a Features page.")
+		TEST_ASSERT_EQUAL(length(prefs.compile_marking_zones()), length(GLOB.marking_zones), "[species_type] must list every body part.")
+
+/// Hair details are painted and cut in the right pixels, show only on the hairstyle they were made for, follow its colors and survive a dye
+/datum/unit_test/hair_details
+
+/datum/unit_test/hair_details/Run()
+	var/datum/preferences/prefs = new
+	prefs.set_new_race(new /datum/species/human/northern)
+	var/datum/customizer_entry/hair/entry = prefs.get_customizer_entry_of_type(/datum/customizer_entry/hair)
+	var/hair_type = "[entry.customizer_type]"
+	var/style = /datum/sprite_accessory/hair/head/afro_large
+	var/other_style = /datum/sprite_accessory/hair/head/bob
+	prefs.change_feature(hair_type, "accessory_type", "[style]")
+	prefs.change_feature(hair_type, "hair_color", "#c08040")
+
+	var/pixel_count = HAIR_DETAIL_SIZE * HAIR_DETAIL_SIZE
+	var/empty = repeat_string(pixel_count, "0")
+	var/first_pixel = (HAIR_DETAIL_SIZE * 4) + 11
+	var/drawn = copytext(empty, 1, first_pixel) + "1x3" + copytext(empty, first_pixel + 3)
+	var/icon_x = HAIR_DETAIL_LEFT + 10
+	var/icon_y = HAIR_DETAIL_BOTTOM + HAIR_DETAIL_SIZE - 5
+	TEST_ASSERT(prefs.change_feature(hair_type, "details", list("[SOUTH]" = drawn)), "The window must be able to paint on the hair.")
+	TEST_ASSERT(prefs.change_feature(hair_type, "details", list("[NORTH]" = drawn, "[EAST]" = "bad", "3" = drawn)), "The window must be able to paint another side.")
+	TEST_ASSERT_EQUAL(json_encode(entry.details), json_encode(list("[NORTH]" = drawn, "[SOUTH]" = drawn)), "Sides must be kept, and invalid ones dropped.")
+
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human/dummy)
+	prefs.copy_to(human, FALSE, TRUE, TRUE)
+	var/obj/item/bodypart/head = human.get_bodypart(BODY_ZONE_HEAD)
+	var/datum/bodypart_feature/hair/head/hair = locate() in head.bodypart_features
+	for(var/dir in list(SOUTH, EAST))
+		var/list/overlays = hair.get_bodypart_overlay(head)
+		var/icon/picture = getFlatIcon(overlays[1], dir, no_anim = TRUE)
+		var/painted = dir == SOUTH
+		TEST_ASSERT_EQUAL(lowertext(picture.GetPixel(icon_x, icon_y)) == "#c08040", painted, "Only the painted side must have the painted pixel.")
+		TEST_ASSERT_EQUAL(isnull(picture.GetPixel(icon_x + 1, icon_y)), painted, "Only the painted side must have the cut pixel.")
+		TEST_ASSERT_EQUAL(lowertext(picture.GetPixel(icon_x + 2, icon_y)) == lowertext(BlendRGB("#c08040", "#FFFFFF", 0.25)), painted, "A lighter shade must be painted.")
+		TEST_ASSERT_NOTNULL(picture.GetPixel(icon_x + 4, icon_y), "The rest of the hairstyle must stay.")
+
+	var/datum/customizer_choice/bodypart_feature/hair/head/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+	var/datum/customizer_entry/hair/dye = new
+	dye.hair_color = "#4080c0"
+	var/datum/bodypart_feature/hair/head/dyed = new
+	dyed.set_accessory_type(style, dye.hair_color, human)
+	choice.customize_feature(dyed, human, null, dye)
+	var/list/dyed_overlays = dyed.get_bodypart_overlay(head)
+	var/icon/dyed_picture = getFlatIcon(dyed_overlays[1], SOUTH, no_anim = TRUE)
+	TEST_ASSERT_EQUAL(lowertext(dyed_picture.GetPixel(icon_x, icon_y)), "#4080c0", "Dyed hair must keep its details, in the new color.")
+	var/datum/bodypart_feature/hair/head/restyled = new
+	restyled.set_accessory_type(other_style, dye.hair_color, human)
+	choice.customize_feature(restyled, human, null, dye)
+	TEST_ASSERT_NULL(restyled.get_details(), "A haircut must drop the details.")
+
+	prefs.change_feature(hair_type, "accessory_type", "[other_style]")
+	var/datum/bodypart_feature/hair/head/other = new
+	other.set_accessory_type(other_style, null, human)
+	choice.customize_feature(other, human, prefs, entry)
+	TEST_ASSERT_NULL(other.get_details(), "Details must not show on another hairstyle.")
+	prefs.change_feature(hair_type, "accessory_type", "[style]")
+	TEST_ASSERT_EQUAL(length(entry.details), 2, "Details must return with their hairstyle.")
+
+	var/savefile/save = new
+	save["entry"] << entry
+	var/datum/customizer_entry/hair/loaded
+	save["entry"] >> loaded
+	choice.validate_entry(prefs, loaded)
+	TEST_ASSERT_EQUAL(json_encode(loaded.details), json_encode(entry.details), "Details must be saved with the character.")
+	TEST_ASSERT_EQUAL(loaded.details_style, style, "Details must be saved with their hairstyle.")
+	TEST_ASSERT(prefs.change_feature(hair_type, "details", null), "The window must be able to clear the details.")
+	TEST_ASSERT_NULL(entry.details, "Cleared details must be gone.")
+
+/// Features, markings, descriptors and brands change from the preferences window, and refuse what the character can't have
+/datum/unit_test/preference_feature_changes
+
+/datum/unit_test/preference_feature_changes/Run()
+	var/datum/preferences/prefs = new
+	prefs.set_new_race(new /datum/species/demihuman)
+	var/datum/customizer_entry/hair/hair = prefs.get_customizer_entry_of_type(/datum/customizer_entry/hair)
+	var/hair_type = "[hair.customizer_type]"
+	var/datum/customizer_choice/hair_choice = CUSTOMIZER_CHOICE(hair.customizer_choice_type)
+	var/style = hair_choice.sprite_accessories[3]
+	prefs.character_unsaved = FALSE
+	prefs.change_feature(hair_type, "accessory_type", "[style]")
+	TEST_ASSERT_EQUAL(hair.accessory_type, style, "The window must be able to pick a hairstyle.")
+	TEST_ASSERT(prefs.character_unsaved, "A changed feature must be saved with the character.")
+	TEST_ASSERT(!prefs.change_feature(hair_type, "accessory_type", "/datum/sprite_accessory/penis/knotted"), "A style of another feature must be refused.")
+	TEST_ASSERT(prefs.change_feature(hair_type, "hair_color", "#C9A96E"), "A typed color must be accepted.")
+	TEST_ASSERT_EQUAL(hair.hair_color, "#c9a96e", "The hair must get the typed color.")
+	TEST_ASSERT(!prefs.change_feature(hair_type, "hair_color", "#c9a9"), "An incomplete color must be refused.")
+	prefs.change_feature(hair_type, "hair_color", "#000000")
+	TEST_ASSERT(hair.hair_color != "#000000" && hair.hair_color != "#c9a96e", "A black color must be made lighter.")
+	hair.dye_gradient = /datum/hair_gradient/none
+	TEST_ASSERT(!prefs.change_feature(hair_type, "dye_color", "#c9a96e"), "The color of a gradient that is not shown must be refused.")
+	var/gradient = GLOB.hair_gradients[length(GLOB.hair_gradients)]
+	TEST_ASSERT(prefs.change_feature(hair_type, "dye_gradient", "[gradient]"), "The window must be able to pick a gradient.")
+	TEST_ASSERT_EQUAL(hair.dye_gradient, gradient, "The gradient must be kept as a typepath.")
+	TEST_ASSERT(prefs.change_feature(hair_type, "dye_color", "#c9a96e"), "The color of a shown gradient must be accepted.")
+	TEST_ASSERT(!prefs.change_feature(hair_type, "customizer_type", 1), "Variables that are not settings must be refused.")
+
+	var/zone = BODY_ZONE_CHEST
+	var/list/names = assoc_to_keys(marking_list_of_zone_for_species(zone, prefs.pref_species))
+	prefs.body_markings = list()
+	for(var/i in 1 to MAXIMUM_MARKINGS_PER_LIMB)
+		TEST_ASSERT(prefs.change_marking(zone, "add", null, names[i]), "A free marking must be added.")
+	TEST_ASSERT(!prefs.change_marking(zone, "add", null, names[MAXIMUM_MARKINGS_PER_LIMB + 1]), "A body part must not take more markings than the limit.")
+	TEST_ASSERT(prefs.change_marking(zone, "color", names[1], "#a1b2c3"), "A marking must take a color.")
+	TEST_ASSERT_EQUAL(prefs.body_markings[zone][names[1]], "a1b2c3", "A marking color must be stored without its #.")
+	TEST_ASSERT(!prefs.change_marking(zone, "move_up", names[1]), "The first marking can't move up.")
+	TEST_ASSERT(prefs.change_marking(zone, "move_down", names[1]), "The first marking must move down.")
+	TEST_ASSERT_EQUAL(prefs.body_markings[zone].Find(names[1]), 2, "A moved marking must trade places with the next one.")
+	TEST_ASSERT_EQUAL(prefs.body_markings[zone][names[1]], "a1b2c3", "A moved marking must keep its color.")
+	TEST_ASSERT_NOTNULL(prefs.body_markings[zone][names[2]], "A marking moved past must keep its color.")
+	TEST_ASSERT(!prefs.change_marking(zone, "replace", names[1], names[2]), "A marking must not be on a body part twice.")
+	TEST_ASSERT(prefs.change_marking(zone, "replace", names[1], names[MAXIMUM_MARKINGS_PER_LIMB + 1]), "A marking must be replaced by a free one.")
+	TEST_ASSERT_EQUAL(prefs.body_markings[zone].Find(names[MAXIMUM_MARKINGS_PER_LIMB + 1]), 2, "A replacement must keep the place.")
+	for(var/name in assoc_to_keys(prefs.body_markings[zone]))
+		prefs.change_marking(zone, "remove", name)
+	TEST_ASSERT(!(zone in prefs.body_markings), "A body part without markings must be dropped.")
+
+	var/datum/descriptor_entry/described = prefs.descriptor_entries[1]
+	var/datum/descriptor_choice/described_choice = DESCRIPTOR_CHOICE(described.descriptor_choice_type)
+	var/picked = described_choice.descriptors[length(described_choice.descriptors)]
+	TEST_ASSERT(prefs.change_descriptor("[described_choice.type]", "[picked]"), "The window must be able to pick a descriptor.")
+	TEST_ASSERT_EQUAL(described.descriptor_type, picked, "The picked descriptor must be kept as a typepath.")
+	TEST_ASSERT(!prefs.change_descriptor("[described_choice.type]", "/datum/mob_descriptor"), "A descriptor that is not offered must be refused.")
+	TEST_ASSERT(prefs.change_descriptor("content_1", "A <b>Scar"), "A custom descriptor must take text.")
+	var/datum/custom_descriptor_entry/custom = prefs.custom_descriptors[1]
+	TEST_ASSERT_EQUAL(custom.content_text, "a bscar", "Custom text must be lowercase and without brackets.")
+	TEST_ASSERT(prefs.change_descriptor("prefix_1", "[CUSTOM_PREFIX_LOOKS]"), "A custom descriptor must take a prefix.")
+	TEST_ASSERT(!prefs.change_descriptor("prefix_1", 99), "An unknown prefix must be refused.")
+
+	TEST_ASSERT(prefs.change_pref_brand("Head", "A \"rous\" head"), "A brand must be accepted.")
+	TEST_ASSERT_EQUAL(prefs.pref_brands["Head"], html_encode("A \"rous\" head"), "A brand must be stored encoded.")
+	TEST_ASSERT(prefs.change_pref_brand("Head", ""), "A brand must be cleared by empty text.")
+	TEST_ASSERT(!("Head" in prefs.pref_brands), "A cleared brand must be dropped.")
+	TEST_ASSERT(!prefs.change_pref_brand("Mouth", "x"), "A body part that takes no brand must be refused.")

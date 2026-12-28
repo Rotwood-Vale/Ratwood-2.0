@@ -58,7 +58,8 @@ type BitflagsEntry = EntryBase & {
 
 type ColorEntry = EntryBase & {
   kind: 'color';
-  default: string;
+  /** Null leaves out the reset button. */
+  default: string | null;
 };
 
 type TextEntry = EntryBase & {
@@ -134,11 +135,19 @@ const useDescribe = (name: string, desc: string | null) => {
   };
 };
 
-export const setPreference = (
-  act: (action: string, params?: object) => void,
-  key: string,
-  value: number | string | string[],
-) => act('set_preference', { key, value });
+/** Stores a setting. A color without a value opens BYOND's color picker. */
+type SetPreference = (key: string, value?: number | string | string[]) => void;
+
+/** Takes the changes of the rows inside it, for rows that are not stored as preferences. */
+export const SetPreferenceContext = createContext<SetPreference | null>(null);
+
+const useSetPreference = (): SetPreference => {
+  const { act } = useBackend();
+  return (
+    useContext(SetPreferenceContext) ??
+    ((key, value) => act('set_preference', { key, value }))
+  );
+};
 
 const Note = (props: { note: string | null }) =>
   props.note ? (
@@ -149,7 +158,7 @@ const Note = (props: { note: string | null }) =>
 
 const NumericRow = (props: { entry: NumericEntry; value: number }) => {
   const { entry, value } = props;
-  const { act } = useBackend();
+  const setPreference = useSetPreference();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
     <div onMouseEnter={onMouseEnter}>
@@ -161,7 +170,7 @@ const NumericRow = (props: { entry: NumericEntry; value: number }) => {
         maxValue={entry.maximum}
         step={entry.step}
         unit={entry.unit}
-        onChange={(next) => setPreference(act, entry.key, next)}
+        onChange={(next) => setPreference(entry.key, next)}
       />
     </div>
   );
@@ -259,7 +268,7 @@ const ChoicedRow = (props: {
   note: string | null;
 }) => {
   const { entry, value, note } = props;
-  const { act } = useBackend();
+  const setPreference = useSetPreference();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   const label = (
     <Box>
@@ -293,7 +302,7 @@ const ChoicedRow = (props: {
                 ?.name ??
               (value || 'Not chosen')
             }
-            onSelected={(next) => setPreference(act, entry.key, next)}
+            onSelected={(next) => setPreference(entry.key, next)}
           />
         </Stack.Item>
       ) : (
@@ -301,7 +310,7 @@ const ChoicedRow = (props: {
           <Stack.Item key={option.value}>
             <Button
               selected={value === String(option.value)}
-              onClick={() => setPreference(act, entry.key, option.value)}
+              onClick={() => setPreference(entry.key, option.value)}
             >
               {option.name}
             </Button>
@@ -350,7 +359,7 @@ const DraftInput = (props: {
 const ColorRow = (props: { entry: ColorEntry; value: string }) => {
   const { entry, value } = props;
   const color = value.startsWith('#') ? value : `#${value}`;
-  const { act } = useBackend();
+  const setPreference = useSetPreference();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
     <Stack align="center" onMouseEnter={onMouseEnter}>
@@ -369,22 +378,24 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
           maxLength={7}
           value={color}
           onCommit={(text) =>
-            setPreference(act, entry.key, `#${text.trim().replace('#', '')}`)
+            setPreference(entry.key, `#${text.trim().replace('#', '')}`)
           }
         />
         <Button
           className="PreferencesWindow__colorTile"
           tooltip="Pick a color"
-          onClick={() => act('set_preference', { key: entry.key })}
+          onClick={() => setPreference(entry.key)}
         >
           <ColorBox color={color} />
         </Button>
-        <Button
-          icon="undo"
-          tooltip="Reset to default"
-          disabled={value === entry.default}
-          onClick={() => setPreference(act, entry.key, entry.default)}
-        />
+        {entry.default !== null && (
+          <Button
+            icon="undo"
+            tooltip="Reset to default"
+            disabled={value === entry.default}
+            onClick={() => setPreference(entry.key, entry.default as string)}
+          />
+        )}
       </Stack.Item>
     </Stack>
   );
@@ -393,6 +404,7 @@ const ColorRow = (props: { entry: ColorEntry; value: string }) => {
 const TextRow = (props: { entry: TextEntry; value: string }) => {
   const { entry, value } = props;
   const { act } = useBackend();
+  const setPreference = useSetPreference();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
     <Stack align="center" onMouseEnter={onMouseEnter}>
@@ -410,7 +422,7 @@ const TextRow = (props: { entry: TextEntry; value: string }) => {
           width={entry.random_action ? '15.7rem' : '18rem'}
           maxLength={entry.max_length}
           value={value}
-          onCommit={(text) => setPreference(act, entry.key, text)}
+          onCommit={(text) => setPreference(entry.key, text)}
         />
         {entry.random_action && (
           <Button
@@ -428,7 +440,7 @@ const TextRow = (props: { entry: TextEntry; value: string }) => {
 /** Any number of items from a list. */
 const SubsetRow = (props: { entry: SubsetEntry; value: string[] }) => {
   const { entry, value } = props;
-  const { act } = useBackend();
+  const setPreference = useSetPreference();
   const { hint, onMouseEnter } = useDescribe(entry.name, entry.desc);
   return (
     <Box onMouseEnter={onMouseEnter}>
@@ -443,7 +455,6 @@ const SubsetRow = (props: { entry: SubsetEntry; value: string[] }) => {
             checked={checked}
             onClick={() =>
               setPreference(
-                act,
                 entry.key,
                 checked
                   ? value.filter((item) => item !== option)
@@ -469,7 +480,7 @@ export const PreferenceRow = (props: {
   switchIcons?: SwitchIcons;
 }) => {
   const { entry, values, switchIcons } = props;
-  const { act } = useBackend();
+  const setPreference = useSetPreference();
   const value = values[entry.key];
   const note = overrideNote(entry, values);
   switch (entry.kind) {
@@ -477,7 +488,7 @@ export const PreferenceRow = (props: {
       return <NumericRow entry={entry} value={Number(value)} />;
     case 'toggle': {
       const enabled = !!value !== !!entry.inverted;
-      const onToggle = () => setPreference(act, entry.key, value ? 0 : 1);
+      const onToggle = () => setPreference(entry.key, value ? 0 : 1);
       return switchIcons ? (
         <SwitchRow
           name={entry.name}
@@ -515,8 +526,7 @@ export const PreferenceRow = (props: {
         <>
           {entry.flags.map((flag) => {
             const enabled = !!(bits & flag.bit) !== !!entry.inverted;
-            const onToggle = () =>
-              setPreference(act, entry.key, bits ^ flag.bit);
+            const onToggle = () => setPreference(entry.key, bits ^ flag.bit);
             return switchIcons ? (
               <SwitchRow
                 key={flag.id}

@@ -1235,4 +1235,9 @@ GLOBAL_LIST_EMPTY(string_lists)
 	// Finally return the list using regular english_list builder.
 	return english_list(out, nothing_text, and_text, comma_text, final_comma_text)
 
-
+/// Returns the keys of an associative list, without their values
+/proc/assoc_to_keys(list/input)
+	var/list/keys = list()
+	for(var/key in input)
+		keys += key
+	return keys

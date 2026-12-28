@@ -223,6 +223,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	return list(
 		get_asset_datum(/datum/asset/simple/origin_map),
 		get_asset_datum(/datum/asset/json/culinary_options),
+		get_asset_datum(/datum/asset/json/feature_options),
 	)
 
 /datum/preferences_window/ui_close(mob/user)

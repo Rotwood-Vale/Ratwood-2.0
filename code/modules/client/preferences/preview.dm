@@ -43,6 +43,7 @@
 /// Removes the character from the preferences window's map
 /datum/preferences/proc/hide_window_preview()
 	window_preview_shown = FALSE
+	hair_guide = null
 	parent?.clear_character_previews(WINDOW_PREVIEW_MAP)
 
 #undef WINDOW_PREVIEW_MAP

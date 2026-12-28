@@ -8,6 +8,7 @@
 /datum/bodypart_feature/hair/bodypart_overlays(mutable_appearance/standing)
 	add_gradient_overlay(standing, natural_gradient, natural_color)
 	add_gradient_overlay(standing, hair_dye_gradient, hair_dye_color)
+	add_painted_overlay(standing)
 
 /datum/bodypart_feature/hair/proc/add_gradient_overlay(mutable_appearance/standing, gradient_type, gradient_color)
 	if(gradient_type == /datum/hair_gradient/none || isnull(gradient_type))
@@ -17,6 +18,7 @@
 	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
 	var/icon/temp_hair = icon(accessory.icon, accessory.icon_state)
 	temp.Blend(temp_hair, ICON_ADD)
+	cut_hair_details(temp)
 	var/mutable_appearance/gradient_appearance = mutable_appearance(temp)
 	gradient_appearance.color = gradient_color
 	standing.overlays += gradient_appearance

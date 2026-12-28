@@ -233,6 +233,10 @@
 	dna_features["mcolor"] = read_preference(/datum/preference/color/bare/body/mutant/first)
 	dna_features["mcolor2"] = read_preference(/datum/preference/color/bare/body/mutant/second)
 	dna_features["mcolor3"] = read_preference(/datum/preference/color/bare/body/mutant/third)
+	if((MUTCOLORS in pref_species.species_traits) || (pref_species.mutant_skin_option && read_preference(/datum/preference/toggle/mutant_skin)))
+		dna_features["skin_color"] = dna_features["mcolor"]
+	else
+		dna_features["skin_color"] = read_preference(/datum/preference/choiced/by_species/skin_tone)
 	dna_features["body_size"] = read_preference(/datum/preference/numeric/clamped/body_size)
 	return dna_features
 

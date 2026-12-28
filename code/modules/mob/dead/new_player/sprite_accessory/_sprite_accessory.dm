@@ -228,10 +228,7 @@
 	sources[KEY_MUT_COLOR_TWO] = features["mcolor2"]
 	sources[KEY_MUT_COLOR_THREE] = features["mcolor3"]
 	/// Read specific organ entries to deduce eye, hair and facial hair color
-	if((MUTCOLORS in prefs.pref_species.species_traits) || (prefs.pref_species.mutant_skin_option && prefs.read_preference(/datum/preference/toggle/mutant_skin)))
-		sources[KEY_SKIN_COLOR] = sources[KEY_MUT_COLOR_ONE]
-	else
-		sources[KEY_SKIN_COLOR] = prefs.read_preference(/datum/preference/choiced/by_species/skin_tone)
+	sources[KEY_SKIN_COLOR] = features["skin_color"]
 	sources[KEY_EYE_COLOR] = prefs.get_eye_color()
 	sources[KEY_HAIR_COLOR] = prefs.get_hair_color()
 	sources[KEY_FACE_HAIR_COLOR] = prefs.get_facial_hair_color()
