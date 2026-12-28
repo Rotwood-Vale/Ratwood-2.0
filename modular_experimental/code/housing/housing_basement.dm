@@ -601,11 +601,35 @@
 	icon_living = "barkus"
 	icon_dead = "barkus_dead"
 	real_name = "Barkus"
+	gender = MALE
 	desc = "An exceptionally round, exceptionally useless little dog."
 	unique_pet = TRUE
-	speak_chance = 1
-	turns_per_move = 15
+	speak_chance = 0
+	wander = FALSE
 	can_be_held = TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/show_inv(mob/user)
+	return
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Topic(href, href_list)
+	if(href_list["add_inv"] || href_list["remove_inv"])
+		return
+	return ..()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/MouseDrop(mob/over)
+	if(over != usr || !ishuman(over))
+		return ..()
+	var/mob/living/carbon/human/user = over
+	if(QDELETED(src) || !isturf(loc) || buckled || user.incapacitated() || !user.Adjacent(src))
+		return
+	if(user.get_active_held_item())
+		to_chat(user, span_warning("My hands are full!"))
+		return
+	var/obj/item/clothing/head/mob_holder/holder = new(get_turf(src), src, null, null, null, null, FALSE)
+	if(!user.put_in_active_hand(holder))
+		qdel(holder)
+		return
+	user.visible_message(span_notice("[user] scoops up [src]."), span_notice("I scoop up [src]."))
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/attackby(obj/item/O, mob/user, params)
 	. = ..()
@@ -622,66 +646,297 @@
 		emote("me", 1, "paws uselessly at [M].")
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus
+	var/barkus_home_id
+	var/barkus_next_move = 0
 	var/barkus_next_scan = 0
+	var/barkus_next_bite = 0
 	var/barkus_next_meal = 0
 	var/barkus_next_drink = 0
+	var/barkus_next_banter = 0
+	var/barkus_next_provision_visit = 0
+	var/barkus_next_wander = 0
+	var/barkus_busy = FALSE
+	var/datum/weakref/barkus_following
+	var/barkus_follow_until = 0
+	var/datum/weakref/barkus_fleeing
+	var/obj/item/barkus_supply
+	var/datum/weakref/barkus_avoid
+	var/barkus_avoid_until = 0
+	var/turf/barkus_wander_goal
+	var/atom/barkus_path_target
+	var/turf/barkus_path_goal
+	var/barkus_path_home
+	var/list/barkus_path
+	var/barkus_next_path = 0
+	var/barkus_path_failures = 0
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/uses_native_food_seeking()
 	return FALSE
 
-/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Life()
-	. = ..()
-	if(QDELETED(src) || stat || resting || buckled || client || !isturf(loc) || world.time < barkus_next_scan)
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_can_act()
+	return !QDELETED(src) && stat == CONSCIOUS && !resting && !buckled && !client && !pulledby && !binded && !doing && isturf(loc) && (mobility_flags & MOBILITY_MOVE)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/handle_automated_speech(override)
+	set waitfor = FALSE
+	if(!barkus_can_act() || world.time < barkus_next_banter)
 		return
-	barkus_next_scan = world.time + 3 SECONDS
-	stop_automated_movement = FALSE
-	var/property_id = SShousing?.get_property_id_at_turf(get_turf(src))
-	var/datum/experimental_property_record/record = SShousing?.property_records[property_id]
-	if(record?.holder_id)
-		for(var/mob/living/carbon/human/H in view(5, src))
-			if(!H.client?.ckey || H.stat != CONSCIOUS || !H.alpha || H.client.ckey == record.holder_id || SShousing.get_property_id_at_turf(get_turf(H)) != property_id)
-				continue
-			var/guest = FALSE
-			for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, src))
-				if(G.retainer_property_id == property_id && G.retainer_guest_allowed(H))
-					guest = TRUE
-					break
-			if(guest)
-				continue
-			stop_automated_movement = TRUE
-			step_away(src, H)
-			return
-	var/obj/item/target
-	var/nearest = 8
-	for(var/obj/item/I in view(7, src))
-		if(!isturf(I.loc))
-			continue
-		var/distance = get_dist(src, I)
-		if(distance >= nearest)
-			continue
-		if(world.time >= barkus_next_meal && istype(I, /obj/item/reagent_containers/food/snacks))
-			var/obj/item/reagent_containers/food/snacks/F = I
-			if(!F.reagents?.total_volume)
-				continue
-		else if(world.time >= barkus_next_drink && istype(I, /obj/item/reagent_containers/glass))
-			var/obj/item/reagent_containers/glass/G = I
-			if(!G.reagents?.total_volume || !G.is_drainable() || G.reagents.get_reagent_amount(/datum/reagent/water) != G.reagents.total_volume)
-				continue
-		else
-			continue
-		target = I
-		nearest = distance
-	if(!target)
-		return
-	stop_automated_movement = TRUE
-	if(!Adjacent(target) && get_turf(src) != get_turf(target))
-		step_to(src, target, 1)
-		return
-	if(istype(target, /obj/item/reagent_containers/food/snacks))
-		barkus_next_meal = world.time + 30 SECONDS
-		target.attack_animal(src)
+	barkus_next_banter = world.time + rand(12 SECONDS, 30 SECONDS)
+	if(prob(5))
+		say(pick("meow", "nya"), forced = "poly")
 	else
-		var/obj/item/reagent_containers/glass/G = target
-		barkus_next_drink = world.time + 45 SECONDS
+		say(pick("awouf", "boof", "burg?", "bork", "awa"), forced = "poly")
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message)
+	. = ..()
+	var/mob/living/carbon/human/H = speaker
+	if(!istype(H) || !H.client || H.stat != CONSCIOUS || radio_freq || !can_hear() || !barkus_can_act() || H.z != z || get_dist(src, H) > 6)
+		return
+	if(message_mode == MODE_WHISPER && get_dist(src, H) > 1)
+		return
+	if(experimental_retainer_normalize(raw_message) != "barkus walkies")
+		return
+	barkus_following = WEAKREF(H)
+	barkus_follow_until = world.time + rand(25 SECONDS, 90 SECONDS)
+	barkus_supply = null
+	barkus_wander_goal = null
+	barkus_fleeing = null
+	barkus_clear_path()
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_clear_path()
+	barkus_path = null
+	barkus_path_target = null
+	barkus_path_goal = null
+	barkus_path_home = null
+	barkus_next_path = 0
+	barkus_path_failures = 0
+
+// Ordinary estate errands stay within the estate. Walkies deliberately use no property leash.
+/turf/proc/barkus_reachable(caller, turf/T, home_id)
+	if(home_id && !SShousing?.is_property_turf(home_id, T))
+		return FALSE
+	return reachableTurftest3d(caller, T, null)
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_reached(atom/destination, distance)
+	var/turf/T = get_turf(destination)
+	if(!T)
+		return FALSE
+	return get_turf(src) == T || (distance && z == T.z && Adjacent(destination))
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_travel(atom/destination, distance, home_id)
+	var/turf/goal = get_turf(destination)
+	if(!goal || !barkus_can_act())
+		return FALSE
+	if(barkus_reached(destination, distance))
+		barkus_clear_path()
+		return TRUE
+	if(barkus_path_target != destination || barkus_path_home != home_id)
+		barkus_clear_path()
+		barkus_path_target = destination
+		barkus_path_home = home_id
+	if(barkus_path_goal && (barkus_path_goal.z != goal.z || get_dist(barkus_path_goal, goal) > 2))
+		barkus_path = null
+	if(!length(barkus_path))
+		if(world.time < barkus_next_path)
+			return TRUE
+		barkus_next_path = world.time + 2 SECONDS
+		barkus_path_goal = goal
+		var/list/new_path = get_path_to(src, goal, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), 65, 65, distance, adjacent = TYPE_PROC_REF(/turf, barkus_reachable), id = home_id)
+		// If the closest tile is separated by a window, try reaching the actual item tile.
+		if(distance && length(new_path) <= 1 && barkus_can_act() && barkus_path_target == destination && !barkus_reached(destination, distance))
+			new_path = get_path_to(src, goal, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d), 65, 65, 0, adjacent = TYPE_PROC_REF(/turf, barkus_reachable), id = home_id)
+		// Pathfinding can yield; a new walkies order or pickup may have interrupted it.
+		if(!barkus_can_act() || barkus_path_target != destination || barkus_path_home != home_id)
+			return FALSE
+		barkus_path = new_path
+		while(length(barkus_path) && barkus_path[1] == get_turf(src))
+			barkus_path.Cut(1, 2)
+		if(!length(barkus_path))
+			barkus_path_failures++
+			return barkus_path_failures < 3
+	var/turf/current = get_turf(src)
+	var/turf/next = barkus_path[1]
+	var/direction = get_dir(current, next)
+	if(next.z != current.z)
+		var/obj/structure/stairs/stairs = locate() in current
+		if(stairs)
+			direction = next.z > current.z ? stairs.dir : GLOB.reverse_dir[stairs.dir]
+		else
+			direction = 0
+	if(!direction || !current.barkus_reachable(src, next, home_id))
+		barkus_path = null
+		barkus_path_failures++
+		return barkus_path_failures < 3
+	step(src, direction)
+	if(get_turf(src) == next)
+		barkus_path.Cut(1, 2)
+		barkus_path_failures = 0
+	else
+		barkus_path = null
+		barkus_path_failures++
+	return barkus_path_failures < 3
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_supply_valid(obj/item/I, home_id)
+	if(QDELETED(I) || !isturf(I.loc) || (home_id && !SShousing?.is_property_turf(home_id, get_turf(I))))
+		return FALSE
+	if(I == barkus_avoid?.resolve() && world.time < barkus_avoid_until)
+		return FALSE
+	if(istype(I, /obj/item/reagent_containers/food/snacks))
+		return world.time >= barkus_next_meal && I.reagents?.total_volume
+	if(istype(I, /obj/item/reagent_containers/glass))
+		var/obj/item/reagent_containers/glass/G = I
+		return world.time >= barkus_next_drink && G.reagents?.total_volume && G.is_drainable() && G.reagents.get_reagent_amount(/datum/reagent/water) == G.reagents.total_volume
+	return FALSE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_find_supply(home_id)
+	var/obj/item/closest
+	var/nearest = 66
+	for(var/obj/item/I in view(7, src))
+		if(barkus_supply_valid(I, home_id) && get_dist(src, I) < nearest)
+			closest = I
+			nearest = get_dist(src, I)
+	// The provision landmarks are registered on the housing subsystem, not visible objects.
+	if(home_id && SShousing)
+		for(var/turf/P as anything in SShousing.retainer_provisions)
+			if(!SShousing.is_property_turf(home_id, P))
+				continue
+			var/distance = get_dist_3d(src, P)
+			if(distance >= nearest)
+				continue
+			for(var/obj/item/I in P)
+				if(barkus_supply_valid(I, home_id))
+					closest = I
+					nearest = distance
+					break
+	return closest
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_eat_or_drink()
+	var/obj/item/I = barkus_supply
+	if(world.time < barkus_next_bite)
+		return
+	barkus_next_bite = world.time + 0.8 SECONDS
+	face_atom(I)
+	if(istype(I, /obj/item/reagent_containers/food/snacks))
+		// The native dog feeding proc consumes a snack on its fifth bite.
+		// Do not start the meal cooldown until that entire snack is gone.
+		I.attack_animal(src)
+		if(QDELETED(I))
+			barkus_next_meal = world.time + 30 SECONDS
+			barkus_supply = null
+	else
+		var/obj/item/reagent_containers/glass/G = I
 		G.reagents.remove_reagent(/datum/reagent/water, 5)
 		visible_message(span_notice("[src] laps water from [G]."))
+		barkus_next_drink = world.time + 45 SECONDS
+		barkus_supply = null
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_find_intruder(home_id)
+	var/datum/experimental_property_record/record = SShousing?.property_records[home_id]
+	if(!record?.holder_id)
+		return null
+	for(var/mob/living/carbon/human/H in view(5, src))
+		if(!H.client?.ckey || H.stat != CONSCIOUS || !H.alpha || H.client.ckey == record.holder_id || SShousing.get_property_id_at_turf(get_turf(H)) != home_id)
+			continue
+		var/guest = FALSE
+		for(var/mob/living/carbon/human/species/human/northern/household_guard/G in view(7, src))
+			if(G.retainer_property_id == home_id && G.retainer_guest_allowed(H))
+				guest = TRUE
+				break
+		if(!guest)
+			return H
+	return null
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_flee(mob/living/H, home_id)
+	var/turf/current = get_turf(src)
+	var/turf/best
+	var/best_distance = get_dist(src, H)
+	for(var/direction in shuffle(GLOB.cardinals.Copy()))
+		var/turf/T = get_step(src, direction)
+		if(!T || !current.barkus_reachable(src, T, home_id))
+			continue
+		var/distance = get_dist(T, H)
+		if(distance > best_distance)
+			best = T
+			best_distance = distance
+	if(best)
+		step(src, get_dir(src, best))
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_choose_wander(home_id)
+	if(home_id && SShousing && world.time >= barkus_next_provision_visit && (world.time >= barkus_next_meal || world.time >= barkus_next_drink))
+		barkus_next_provision_visit = world.time + 45 SECONDS
+		var/list/spots = list()
+		for(var/turf/P as anything in SShousing.retainer_provisions)
+			if(SShousing.is_property_turf(home_id, P) && P != get_turf(src) && get_dist_3d(src, P) <= 65)
+				spots += P
+		if(length(spots))
+			return pick(spots)
+	var/list/choices = list()
+	for(var/turf/T in range(7, src))
+		if(T == get_turf(src) || T.z != z || T.density || !T.can_traverse_safely(src))
+			continue
+		if(home_id && !SShousing.is_property_turf(home_id, T))
+			continue
+		choices += T
+	if(length(choices))
+		return pick(choices)
+	return null
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/handle_automated_movement()
+	set waitfor = FALSE
+	if(barkus_busy || !barkus_can_act() || world.time < barkus_next_move)
+		return FALSE
+	barkus_next_move = world.time + 0.5 SECONDS
+	barkus_busy = TRUE
+	barkus_tick()
+	barkus_busy = FALSE
+	return TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_tick()
+	var/property_here = SShousing?.get_property_id_at_turf(get_turf(src))
+	if(!barkus_home_id && property_here)
+		barkus_home_id = property_here
+	var/home_id = property_here == barkus_home_id ? barkus_home_id : null
+	var/mob/living/carbon/human/leader = barkus_following?.resolve()
+	if(leader && world.time < barkus_follow_until && leader.stat == CONSCIOUS && get_turf(leader))
+		// No estate check: Barkus may accompany a player into the town or outdoors.
+		barkus_travel(leader, 1, null)
+		return
+	if(barkus_following)
+		barkus_following = null
+		barkus_clear_path()
+		barkus_next_wander = world.time
+		barkus_next_scan = world.time
+	if(world.time >= barkus_next_scan)
+		barkus_next_scan = world.time + 2 SECONDS
+		var/mob/living/intruder = home_id ? barkus_find_intruder(home_id) : null
+		barkus_fleeing = intruder ? WEAKREF(intruder) : null
+		if(!barkus_fleeing && !barkus_supply_valid(barkus_supply, home_id))
+			barkus_supply = barkus_find_supply(home_id)
+	var/mob/living/threat = barkus_fleeing?.resolve()
+	if(threat && home_id && threat.z == z && get_dist(src, threat) <= 5)
+		barkus_clear_path()
+		barkus_flee(threat, home_id)
+		return
+	if(barkus_supply_valid(barkus_supply, home_id))
+		barkus_wander_goal = null
+		if(barkus_reached(barkus_supply, 1))
+			barkus_clear_path()
+			barkus_eat_or_drink()
+		else
+			var/obj/item/supply = barkus_supply
+			if(!barkus_travel(supply, 1, home_id) && barkus_supply == supply)
+				// Don't get stuck on an inaccessible snack or closed door forever.
+				barkus_avoid = WEAKREF(supply)
+				barkus_avoid_until = world.time + 20 SECONDS
+				barkus_supply = null
+				barkus_clear_path()
+		return
+	barkus_supply = null
+	if(!barkus_wander_goal && world.time >= barkus_next_wander)
+		barkus_wander_goal = barkus_choose_wander(home_id)
+		barkus_next_wander = world.time + rand(1 SECONDS, 4 SECONDS)
+	if(barkus_wander_goal)
+		var/distance = (SShousing && (barkus_wander_goal in SShousing.retainer_provisions)) ? 1 : 0
+		if(barkus_reached(barkus_wander_goal, distance) || !barkus_travel(barkus_wander_goal, distance, home_id))
+			barkus_wander_goal = null
+			barkus_next_wander = world.time + rand(1 SECONDS, 4 SECONDS)
+			barkus_clear_path()
