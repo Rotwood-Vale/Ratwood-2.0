@@ -549,11 +549,11 @@
 /datum/character_gallery/proc/clear_extra(mob/user, form, nsfw)
 	if(!get_extra(form, nsfw))
 		return FALSE
-	if(!confirm(user, form, "Do you really want to remove your [describe(form, nsfw, "OOC Extra Image/Video/Gif")]?", "Remove OOC Extra Image/Video/Gif"))
+	if(!confirm(user, form, "Do you really want to remove your [describe(form, nsfw, "Flavor Text Extra")]?", "Remove Flavor Text Extra"))
 		return FALSE
 	remember_image(form, GALLERY_EXTRA_SLOT(nsfw), null)
 	set_extra(form, nsfw, null, OOC_EXTRA_SIZE_MAX)
-	log_game("[user] has removed their [describe(form, nsfw, "OOC Extra Image")].")
+	log_game("[user] has removed their [describe(form, nsfw, "Flavor Text Extra")].")
 	return TRUE
 
 /datum/character_gallery/proc/remove_art(mob/user, form, nsfw, index)
@@ -659,7 +659,7 @@
 	// leave a single Clear Undo that restores nothing in place of every row's Undo
 	if(!form_has_images(form))
 		return FALSE
-	if(!confirm(user, form, "Clear every image of your [describe(form, FALSE, "character")]? This removes the headshot, both OOC extras, both art galleries and any hidden links.", "Clear All", list("Nae", "Yae")))
+	if(!confirm(user, form, "Clear every image of your [describe(form, FALSE, "character")]? This removes the headshot, both Flavor Text Extras, both art galleries and any hidden links.", "Clear All", list("Nae", "Yae")))
 		return FALSE
 	wipe_form(form)
 	log_game("[user] has cleared every image of their [describe(form, FALSE, "character")].")

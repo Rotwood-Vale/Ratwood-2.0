@@ -62,7 +62,7 @@
  * * "art" or "nsfw_art" - that gallery's art_rows()
  * * "blocked" - a shallow copy of blocked_links
  * * an image slot name - its "link" and a deep copy of its "source", with "background" and "view_settings" for
- *   an art slot, "frame" for the headshot and "size" for an OOC extra
+ *   an art slot, "frame" for the headshot and "size" for a Flavor Text Extra
  *
  * links is an optional gallery_image_links() result the caller already holds
  */

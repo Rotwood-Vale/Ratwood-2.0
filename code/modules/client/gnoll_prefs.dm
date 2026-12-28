@@ -648,7 +648,7 @@
 			if(new_extra_link == "")
 				new_extra_link = null
 				ooc_extra = null
-				to_chat(user, "<span class='notice'>Successfully deleted gnoll OOC Extra.</span>")
+				to_chat(user, "<span class='notice'>Successfully deleted gnoll song.</span>")
 				gnoll_show_ui(user)
 				return
 			var/static/list/valid_extensions = list("mp3")

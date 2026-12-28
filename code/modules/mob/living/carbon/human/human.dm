@@ -810,7 +810,7 @@
 			return
 		if(!client || !client.prefs)
 			return
-		if(alert(usr,"This will irreversibly purge this ENTIRE character's slot (OOC, FT, OOC Ex.)","PURGE","PURGE","Nevermind") == "PURGE")
+		if(alert(usr,"This will irreversibly purge this ENTIRE character's slot (flavor text, OOC notes, rumours, song, art)","PURGE","PURGE","Nevermind") == "PURGE")
 			if(alert(usr,"This cannot be undone. Are you sure?","DON'T FATFINGER THIS","Yes","No") == "Yes")
 				var/datum/mind/purge_mind = mind || last_mind
 				purge_mind?.player_card?.vv_purge("All")

@@ -20,7 +20,7 @@
 	return clamp(round(value, 0.1), 0, HEADSHOT_POSITION_MAX)
 
 /proc/gallery_slot_label(image)
-	var/static/list/labels = list("headshot" = "Headshot", "extra" = "OOC Extra", "nsfw_extra" = "NSFW OOC Extra")
+	var/static/list/labels = list("headshot" = "Headshot", "extra" = "Flavor Text Extra", "nsfw_extra" = "NSFW Flavor Text Extra")
 	if(!istext(image))
 		return null
 	if(labels[image])
