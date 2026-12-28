@@ -15,6 +15,7 @@
 	var/datum/weakref/retainer_help_target
 	var/retainer_help_until = 0
 	var/datum/weakref/retainer_spar_guard
+	var/datum/weakref/retainer_ejection_claim
 
 // A hostile, AI-controlled humanoid is not a player starting a private quarrel.
 /proc/experimental_retainer_hostile_npc(mob/living/carbon/human/H)
@@ -38,6 +39,9 @@
 		return
 	var/mob/living/carbon/human/species/human/northern/household_guard/attacking_guard = attacker
 	if(istype(attacking_guard) && attacking_guard.retainer_property_id == property_id)
+		if(attacking_guard.mode == NPC_AI_HUNT && attacking_guard.target == victim)
+			attacking_guard.retainer_eject_hit = WEAKREF(victim)
+			attacking_guard.retainer_eject_hit_until = world.time + 15 SECONDS
 		return
 	var/mob/living/carbon/human/species/human/northern/household_guard/struck_guard = victim
 	if(is_household_member(property_id, attacker.client?.ckey))
@@ -277,6 +281,19 @@
 	var/retainer_recover_until = 0
 	var/list/retainer_roundend_equipment
 	var/turf/retainer_roundend_turf
+	var/datum/weakref/retainer_eject_hit
+	var/retainer_eject_hit_until = 0
+	var/datum/weakref/retainer_eject_target
+	var/retainer_eject_until = 0
+	var/turf/retainer_eject_edge
+	var/turf/retainer_eject_outside
+	var/turf/retainer_eject_step_out
+	var/turf/retainer_eject_return
+	var/turf/retainer_eject_return_outside
+	var/retainer_eject_return_until = 0
+	var/list/retainer_eject_failed_edges
+	var/next_retainer_eject_step = 0
+	var/retainer_eject_stalls = 0
 	var/next_retainer_needs = 0
 	var/next_retainer_banter = 0
 	var/next_retainer_path = 0
@@ -398,6 +415,9 @@
 	if(record?.holder_id == retainer_holder)
 		return
 	// An eviction or sale must not leave the former owner's permissions in place.
+	retainer_end_ejection()
+	retainer_eject_return = null
+	retainer_eject_return_outside = null
 	retainer_cancel_gate_edit()
 	retainer_release_gate()
 	retainer_end_spar()
@@ -496,6 +516,7 @@
 	if(is_owner_attack && !retainer_count_owner_strike())
 		return
 	var/new_attacker = target != L || mode != NPC_AI_HUNT
+	retainer_end_ejection()
 	..(L)
 	if(target == L)
 		if(new_attacker)
@@ -578,6 +599,8 @@
 		retainer_answer("owner_apology_accepted")
 
 /mob/living/carbon/human/species/human/northern/household_guard/back_to_idle()
+	if(mode == NPC_AI_HUNT && target == retainer_eject_hit?.resolve() && world.time < retainer_eject_hit_until)
+		retainer_begin_ejection(target)
 	veteran_pending_order = null
 	veteran_order_target = null
 	if(mode == NPC_AI_HUNT)
@@ -601,18 +624,22 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/process_ai()
 	if(!retainer_ready)
+		retainer_end_ejection()
 		retainer_leave_wall()
 		return
 	if(client || mode == NPC_AI_OFF || mode == NPC_AI_SLEEP)
+		retainer_end_ejection()
 		retainer_leave_wall()
 		return TRUE
 	if(retainer_wall_stance && (mode != NPC_AI_HUNT || IsDeadOrIncap() || !(mobility_flags & MOBILITY_STAND) || !is_wallpressed()))
 		retainer_leave_wall()
 	retainer_sync_holder()
 	if(QDELETED(src) || !retainer_ready || retainer_rest_until || retainer_gear_busy)
+		retainer_end_ejection()
 		return
 	retainer_recover_rest_gear()
 	if(experimental_retainer_controlled(src))
+		retainer_end_ejection()
 		clear_path()
 		return TRUE
 	if(retainer_elite_tick())
@@ -623,6 +650,8 @@
 		if(experimental_retainer_controlled(target) || !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target)))
 			back_to_idle()
 	retainer_coord_tick()
+	if(retainer_ejection_tick())
+		return TRUE
 	if(retainer_gate_tick())
 		return TRUE
 	if(mode == NPC_AI_HUNT)
@@ -1340,6 +1369,7 @@
 /mob/living/carbon/human/species/human/northern/household_guard/death(gibbed, nocutscene = FALSE)
 	. = ..()
 	if(stat == DEAD)
+		retainer_end_ejection()
 		retainer_clear_nexus()
 		retainer_repair_interrupt()
 		retainer_drop_repair_supplies()
@@ -1378,6 +1408,7 @@
 			retainer_issued_equipment["beltl"] = Q
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_snapshot_roundend()
+	retainer_end_ejection()
 	retainer_repair_interrupt()
 	retainer_end_spar()
 	retainer_cancel_patrol_edit()
@@ -1555,6 +1586,9 @@
 		face_atom(L)
 		return FALSE
 	. = ..()
+	if(.)
+		retainer_eject_hit = WEAKREF(L)
+		retainer_eject_hit_until = world.time + 15 SECONDS
 	if(. && retainer_fatigue >= 80)
 		next_retainer_attack = world.time + 2 SECONDS
 
@@ -4100,6 +4134,7 @@
 // Duty orders are subordinate to fighting, feeding, drinking and sleeping.
 // Only the patrol route and whether it is enabled survive a round.
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
+	retainer_end_ejection()
 	retainer_cancel_gate_edit()
 	retainer_release_gate()
 	retainer_clear_nexus()
@@ -4113,7 +4148,7 @@
 	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_duty_idle()
-	if(mode != NPC_AI_IDLE || target || retainer_warned || retainer_spar_partner || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || retainer_roundend_turf)
+	if(mode != NPC_AI_IDLE || target || retainer_eject_target || retainer_warned || retainer_spar_partner || retainer_rest_until || retainer_rest_equipment || retainer_gear_busy || IsDeadOrIncap() || retainer_roundend_turf)
 		retainer_answer("assignment_busy")
 		return FALSE
 	return TRUE
@@ -5734,6 +5769,8 @@
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_combat_turf(turf/T)
 	if(retainer_contains(T))
 		return TRUE
+	if(retainer_eject_target && mode == NPC_AI_IDLE && T && (T == retainer_eject_outside || T == retainer_eject_step_out) && !SShousing.get_property_id_at_turf(T))
+		return TRUE
 	if(!T || !retainer_chase_anchor || T.z != retainer_chase_anchor.z || get_dist(T, retainer_chase_anchor) > 4 || !istype(T, /turf/open/floor) || SShousing.get_property_id_at_turf(T))
 		return FALSE
 	if(mode == NPC_AI_HUNT)
@@ -6549,3 +6586,208 @@
 	D.retainer_gate_retry_at = world.time + 5 SECONDS
 	retainer_release_gate()
 	return FALSE
+
+
+// A guard removes a defeated player as a duty, not as a finishing attack.
+// Only a recently fought target is eligible; sleep, sparring and household
+// members do not start an ejection.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_eject_eligible(mob/living/carbon/human/H)
+	if(!istype(H) || QDELETED(H) || H.stat == DEAD || !H.InCritical() || !isturf(H.loc) || H.buckled || !H.alpha || H.retainer_spar_guard || !retainer_property_id || !retainer_holder)
+		return FALSE
+	var/account = H.client?.ckey
+	if(!account && H.mind?.key)
+		account = ckey(H.mind.key)
+	return account && !retainer_account_is_household(account) && retainer_contains(get_turf(H))
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_begin_ejection(mob/living/carbon/human/H)
+	if(retainer_eject_target || retainer_spar_partner || retainer_roundend_turf || IsDeadOrIncap() || !retainer_contains(get_turf(src)) || !retainer_eject_eligible(H))
+		return
+	if(H.pulledby && H.pulledby != src)
+		return
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = H.retainer_ejection_claim?.resolve()
+	if(G && G != src && G.retainer_eject_target?.resolve() == H && world.time < G.retainer_eject_until)
+		return
+	H.retainer_ejection_claim = WEAKREF(src)
+	retainer_eject_target = WEAKREF(H)
+	retainer_eject_until = world.time + 45 SECONDS
+	retainer_eject_failed_edges = list()
+	next_retainer_eject_step = 0
+	retainer_eject_stalls = 0
+	retainer_release_gate()
+	retainer_errand = null
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_end_ejection()
+	if(!retainer_eject_target)
+		return
+	var/mob/living/carbon/human/H = retainer_eject_target.resolve()
+	if(H?.retainer_ejection_claim?.resolve() == src)
+		H.retainer_ejection_claim = null
+	if(H && pulling == H)
+		stop_pulling()
+	retainer_eject_target = null
+	retainer_eject_hit = null
+	retainer_eject_until = 0
+	retainer_eject_edge = null
+	retainer_eject_outside = null
+	retainer_eject_step_out = null
+	retainer_eject_failed_edges = null
+	clear_path()
+
+// A boundary tile may be an estate door. All other obstacles, unsafe
+// flooring, and every neighbouring registered estate remain off limits.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_eject_tile(turf/T, allow_door = FALSE)
+	if(!T || !istype(T, /turf/open/floor) || T.density || !T.can_traverse_safely(src))
+		return FALSE
+	for(var/atom/movable/A in T)
+		if(A == src || !A.density)
+			continue
+		var/obj/structure/mineral_door/D = A
+		if(allow_door && istype(D) && D.retainer_has_access(src))
+			continue
+		return FALSE
+	return TRUE
+
+// Find a walkable boundary with two exterior squares, so the second
+// ordinary step pulls the prisoner fully past the estate's boundary.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_eject_find_exit()
+	var/best = INFINITY
+	for(var/turf/T as anything in SShousing.get_property_turfs(retainer_property_id))
+		if((T in retainer_eject_failed_edges) || !retainer_contains(T) || !retainer_eject_tile(T, TRUE))
+			continue
+		for(var/direction in GLOB.cardinals)
+			var/turf/outside = get_step(T, direction)
+			if(!outside || SShousing.get_property_id_at_turf(outside) || !retainer_eject_tile(outside))
+				continue
+			for(var/next_direction in GLOB.cardinals)
+				var/turf/further = get_step(outside, next_direction)
+				if(!further || SShousing.get_property_id_at_turf(further) || !retainer_eject_tile(further))
+					continue
+				var/distance = get_dist(src, T)
+				for(var/obj/structure/mineral_door/D in T)
+					if(D.retainer_is_front_gate() && D.retainer_has_access(src))
+						distance -= 4
+						break
+				if(distance < best)
+					best = distance
+					retainer_eject_edge = T
+					retainer_eject_outside = outside
+					retainer_eject_step_out = further
+	return !!retainer_eject_edge
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_eject_repick()
+	if(retainer_eject_edge)
+		retainer_eject_failed_edges |= retainer_eject_edge
+	if(retainer_contains(get_turf(src)))
+		retainer_eject_return = null
+		retainer_eject_return_outside = null
+	retainer_eject_edge = null
+	retainer_eject_outside = null
+	retainer_eject_step_out = null
+	retainer_eject_stalls = 0
+	clear_path()
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_ejection_tick()
+	if(!retainer_eject_target)
+		return retainer_ejection_return_tick()
+	var/mob/living/carbon/human/H = retainer_eject_target.resolve()
+	if(H && !QDELETED(H) && isturf(H.loc) && !SShousing.get_property_id_at_turf(get_turf(H)) && H.z == z)
+		if(retainer_eject_return && (pulling == H || H.pulledby == src))
+			visible_message(span_notice("[src] throws [H] out of the estate!"))
+		retainer_end_ejection()
+		return retainer_ejection_return_tick()
+	if(mode != NPC_AI_IDLE || !retainer_eject_eligible(H) || H.retainer_ejection_claim?.resolve() != src || (H.pulledby && H.pulledby != src) || world.time >= retainer_eject_until || IsDeadOrIncap() || !(mobility_flags & MOBILITY_MOVE) || retainer_roundend_turf || pulledby || buckled || handcuffed)
+		retainer_end_ejection()
+		return FALSE
+	if(!(mobility_flags & MOBILITY_STAND))
+		retainer_end_ejection()
+		return FALSE
+	if(is_swinging() || IsStandingStill())
+		return TRUE
+	if(world.time < next_retainer_eject_step)
+		return TRUE
+	next_retainer_eject_step = world.time + max(0.5 SECONDS, cached_multiplicative_slowdown)
+	retainer_walk_intent()
+	if(pulling != H)
+		if(!retainer_contains(get_turf(src)) || pulling)
+			retainer_end_ejection()
+			return FALSE
+		if(!Adjacent(H) && get_turf(src) != get_turf(H))
+			if(length(myPath) && pathfinding_target == H)
+				steps_moved_this_turn = 0
+				move_along_path()
+			else
+				clear_path()
+				start_pathing_to(H)
+			return TRUE
+		clear_path()
+		retainer_holster_weapons()
+		if(get_item_for_held_index(1) && get_item_for_held_index(2))
+			retainer_end_ejection()
+			return FALSE
+		face_atom(H)
+		zone_selected = BODY_ZONE_CHEST
+		start_pulling(H, GRAB_PASSIVE)
+		if(pulling == H && H.pulledby == src)
+			visible_message(span_notice("[src] begins dragging [H] towards the estate's exit."))
+		return TRUE
+	if(!retainer_eject_edge && !retainer_eject_find_exit())
+		retainer_end_ejection()
+		return FALSE
+	var/turf/current = get_turf(src)
+	var/turf/destination = retainer_eject_edge
+	if(current == retainer_eject_edge)
+		// Use the existing chase return leash to get back inside afterwards.
+		retainer_chase_anchor = current
+		retainer_eject_return = current
+		retainer_eject_return_outside = retainer_eject_outside
+		retainer_eject_return_until = world.time + 30 SECONDS
+		destination = retainer_eject_outside
+	else if(current == retainer_eject_outside)
+		destination = retainer_eject_step_out
+	else if(!retainer_contains(current))
+		retainer_end_ejection()
+		return FALSE
+	if(Adjacent(destination))
+		clear_path()
+		step_towards(src, destination)
+		if(get_turf(src) == current)
+			retainer_eject_stalls++
+		else
+			retainer_eject_stalls = 0
+	else if(length(myPath) && pathfinding_target == destination)
+		steps_moved_this_turn = 0
+		if(move_along_path())
+			retainer_eject_stalls = 0
+		else
+			retainer_eject_stalls++
+	else
+		clear_path()
+		if(!start_pathing_to(destination))
+			retainer_eject_stalls++
+	if(retainer_eject_stalls >= 4)
+		if(retainer_contains(get_turf(src)))
+			retainer_eject_repick()
+		else
+			retainer_end_ejection()
+	return TRUE
+
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_ejection_return_tick()
+	if(!retainer_eject_return)
+		return FALSE
+	if(retainer_contains(get_turf(src)) || world.time >= retainer_eject_return_until || !retainer_contains(retainer_eject_return))
+		retainer_eject_return = null
+		retainer_eject_return_outside = null
+		return FALSE
+	if(mode != NPC_AI_IDLE || IsDeadOrIncap() || !(mobility_flags & MOBILITY_MOVE) || !(mobility_flags & MOBILITY_STAND) || IsStandingStill() || is_swinging())
+		return FALSE
+	if(world.time < next_retainer_eject_step)
+		return TRUE
+	next_retainer_eject_step = world.time + max(0.5 SECONDS, cached_multiplicative_slowdown)
+	var/turf/destination = get_turf(src) == retainer_eject_return_outside ? retainer_eject_return : retainer_eject_return_outside
+	if(!destination || !Adjacent(destination) || (!retainer_contains(destination) && SShousing.get_property_id_at_turf(destination)))
+		retainer_eject_return = null
+		retainer_eject_return_outside = null
+		return FALSE
+	retainer_walk_intent()
+	step_towards(src, destination)
+	return TRUE
