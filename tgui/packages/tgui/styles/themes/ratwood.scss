@@ -59,6 +59,8 @@
   --progress-bar-fill: #7b2a2a;
   --progress-bar-border-radius: 4px;
 
+  --dimmer-background: #000000d9;
+  --notice-box-background: #c9a96e;
   --tooltip-background: #000000f2;
   --tooltip-border-radius: 6px;
   --dropdown-menu-background: #0a0000f2;
@@ -66,6 +68,16 @@
 
   .Window {
     background: #100000 url('../assets/ratwood/flowers.png') repeat;
+
+    &::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      border: 20px solid transparent;
+      border-image: url('../assets/ratwood/frame.svg') 20;
+      pointer-events: none;
+    }
   }
 
   .Layout__content {
@@ -83,9 +95,14 @@
   }
 
   .TitleBar__title {
-    padding-left: 12px;
+    padding-left: 3.75rem;
     font-family: 'Nosfer';
     font-size: 1.3rem;
+    text-align: center;
+
+    &:last-child {
+      padding-right: 3.75rem;
+    }
   }
 
   .Section {
@@ -211,27 +228,33 @@
     }
   }
 
-  .Button--color--default {
-    background-image: url('../assets/ratwood/worn.svg');
+  .Button--color--default,
+  .Button--color--primary {
+    background-color: #7b2a2a33;
+    box-shadow: inset 0 0 0 1px #7b535340;
     text-shadow: 0 1px 2px #000000b3;
 
     &:hover {
       color: #f0dcc0;
-      background-color: #3d1717;
+      background-color: #7b2a2a66;
     }
   }
 
-  .Button--color--default.Button--selected {
+  .Button--color--default.Button--selected,
+  .Button--color--primary.Button--selected {
     color: #f0dcc0;
+    background-color: #a8303066;
+    box-shadow: inset 0 0 0 1px #c0606066;
 
     &:hover {
-      background-color: #7d2727;
+      background-color: #a8303099;
     }
   }
 
   .Dropdown__control {
     border: 1px solid var(--input-border-color);
     background: var(--input-background);
+    box-shadow: none;
     text-shadow: none;
 
     &:hover {
@@ -242,6 +265,14 @@
 
   .Button--color--transparent.Button--selected {
     --button-color: #f0dcc0;
+  }
+
+  .NoticeBox {
+    border: 1px solid rgb(from var(--noticebox-background) r g b / 45%);
+    border-radius: 4px;
+    background: rgb(from var(--noticebox-background) r g b / 15%);
+    color: var(--color-text);
+    font-style: normal;
   }
 
   .Tooltip {
