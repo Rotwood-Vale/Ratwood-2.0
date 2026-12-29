@@ -350,8 +350,8 @@ SUBSYSTEM_DEF(mapping)
 		log_world("Loaded '[current_map.other_z]' ")
 
 	if(otherZ.len)
-    // i removed a dogshit line of code that would giga brick basements and super overload performance.
-    	LoadOtherZ(FailedZs, otherZ)
+		// LoadOtherZ already iterates over all additional maps.
+		LoadOtherZ(FailedZs, otherZ)
 
 	if(SSdbcore.Connect())
 		var/datum/db_query/query_round_map_name = SSdbcore.NewQuery({"
