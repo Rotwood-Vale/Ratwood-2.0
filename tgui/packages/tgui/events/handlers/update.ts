@@ -29,7 +29,8 @@ let revealedSession: number | undefined;
 export function waitsForWindowGeometry(interfaceName: string | undefined) {
   return (
     interfaceName === 'CharacterGallery' ||
-    interfaceName === 'ArtworkEditorPreview'
+    interfaceName === 'ArtworkEditorPreview' ||
+    interfaceName === 'TextInputModal'
   );
 }
 
@@ -64,6 +65,14 @@ export function windowGeometryReady(): void {
   }
 }
 
+/** Shows a window hidden by hide(), once the update sent before it has rendered */
+export function show(): void {
+  setTimeout(() => {
+    showResumedWindow();
+    window.dispatchEvent(new Event('resize'));
+  });
+}
+
 function updateFancy(fancy: Config['window']['fancy'] | undefined): void {
   if (fancyState === undefined) {
     fancyState = fancy;
@@ -94,7 +103,7 @@ function resume(payload: UpdatePayload): void {
     payload.config?.interface?.name ?? store.get(configAtom)?.interface?.name,
   );
   setupDrag(waitForGeometry);
-  if (waitForGeometry) {
+  if (waitForGeometry || payload.config?.window?.hidden) {
     return;
   }
   // Resizing and unhiding in the same tick can flash a white background.

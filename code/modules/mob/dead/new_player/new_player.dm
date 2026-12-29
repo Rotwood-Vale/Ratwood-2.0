@@ -22,6 +22,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/datum/late_join/late_join
 	/// What the lobby window of this player was last sent, see SSlobbymenu.update_window(). Null until it has loaded
 	var/lobby_window_shown
+	/// Whether the preferences window was loaded ahead of time for this player
+	var/preferences_preloaded = FALSE
 
 /mob/dead/new_player/Initialize(mapload)
 //	if(client && SSticker.state == GAME_STATE_STARTUP)
@@ -70,6 +72,14 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/datum/hud/new_player/lobby = hud_used
 	if(istype(lobby))
 		lobby.update_buttons()
+
+/// Loads the preferences window ahead of time, once the server has started. Returns whether it began to
+/mob/dead/new_player/proc/preload_preferences_window()
+	if(preferences_preloaded || spawning || !client?.prefs || !SSjob.initialized || SSatoms.initialized != INITIALIZATION_INNEW_REGULAR)
+		return FALSE
+	preferences_preloaded = TRUE
+	client.prefs.preload_preferences_window(src)
+	return TRUE
 
 /// Opens the class choices for joining a round in progress, or tells the player why not. Someone let out of the queue skips it with skip_queue
 /mob/dead/new_player/proc/try_late_join(skip_queue = FALSE)

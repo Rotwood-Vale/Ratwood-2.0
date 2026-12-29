@@ -96,7 +96,7 @@
 	highlighted = FALSE
 	update_button(hud?.mymob)
 
-/// Opens the character in the preferences window
+/// Opens the character in the preferences window, or hides it again
 /atom/movable/screen/lobby/button/character
 	name = "Character"
 	icon = 'icons/hud/lobby/character_sheet.dmi'
@@ -107,7 +107,7 @@
 	return SSatoms.initialized == INITIALIZATION_INNEW_REGULAR
 
 /atom/movable/screen/lobby/button/character/on_pressed(mob/dead/new_player/player)
-	player.client.prefs.open_preferences_window(player, "character")
+	player.client.prefs.toggle_preferences_window(player, "character")
 
 /// Readies the player before the round, and joins it once it has started
 /atom/movable/screen/lobby/button/play
@@ -178,14 +178,14 @@
 /atom/movable/screen/lobby/button/spectate/on_pressed(mob/dead/new_player/player)
 	INVOKE_ASYNC(player, TYPE_PROC_REF(/mob/dead/new_player, try_observe))
 
-/// Opens the game settings
+/// Opens the game settings, or hides them again
 /atom/movable/screen/lobby/button/settings
 	name = "Settings"
 	button_state = "settings"
 	screen_loc = "WEST:20,TOP:-233"
 
 /atom/movable/screen/lobby/button/settings/on_pressed(mob/dead/new_player/player)
-	player.client.prefs.open_preferences_window(player, "settings")
+	player.client.prefs.toggle_preferences_window(player, "settings")
 
 /// Slides the menu out of the way of the title screen
 /atom/movable/screen/lobby/button/collapse

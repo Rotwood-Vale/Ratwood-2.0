@@ -195,6 +195,24 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		preferences_window = new(src)
 	preferences_window.open_tab(user, tab_id, section)
 
+/// Opens the preferences window on a tab, or hides it if it already shows that tab
+/datum/preferences/proc/toggle_preferences_window(mob/user, tab_id)
+	var/datum/tgui/ui = SStgui.get_open_ui(user, preferences_window)
+	if(ui?.window?.visible && preferences_window.current_tab == tab_id)
+		ui.hide()
+	else
+		open_preferences_window(user, tab_id)
+
+/// Loads the preferences window and its files without showing it, so that it opens at once later
+/datum/preferences/proc/preload_preferences_window(mob/user)
+	set waitfor = FALSE
+	if(!preferences_window)
+		preferences_window = new(src)
+	if(SStgui.get_open_ui(user, preferences_window))
+		return
+	preferences_window.current_tab = "character"
+	preferences_window.ui_interact(user, hidden = TRUE)
+
 /// The tabbed preferences window. One per /datum/preferences, kept across reconnects
 /datum/preferences_window
 	/// Whose preferences this window edits
@@ -220,7 +238,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	prefs = null
 	return ..()
 
-/// Shows a tab, opening the window if it is closed
+/// Shows a tab, opening the window if it is closed or hidden
 /datum/preferences_window/proc/open_tab(mob/user, tab_id, section)
 	var/datum/preferences_tab/tab = tabs[tab_id]
 	if(!tab)
@@ -230,17 +248,23 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	tab.select_section(section)
 	tab.before_shown(prefs)
 	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
-	if(ui)
+	if(ui?.hidden)
+		ui.show()
+		if(prefs.window_preview_shown)
+			prefs.start_window_preview()
+	else if(ui)
 		ui.send_update()
 	else
 		ui_interact(user)
 
-/datum/preferences_window/ui_interact(mob/user, datum/tgui/ui)
+/datum/preferences_window/ui_interact(mob/user, datum/tgui/ui, hidden = FALSE)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "PreferencesWindow", "Preferences")
 		ui.set_state(GLOB.always_state)
 		ui.set_autoupdate(FALSE)
+		ui.hides_on_close = SSjob.initialized
+		ui.hidden = hidden
 		ui.open()
 		user.client?.preload_feature_icons()
 
@@ -281,10 +305,15 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	if(SSjob.initialized)
 		. += get_asset_datum(/datum/asset/json/class_options)
 
-/datum/preferences_window/ui_close(mob/user)
+/datum/preferences_window/ui_hide(mob/user)
 	prefs?.parent?.resend_stale_effect_sounds()
 	prefs?.parent?.stop_combat_music_preview()
 	prefs?.remind_unsaved_character(user)
+
+/datum/preferences_window/ui_close(mob/user)
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
+	if(!ui?.hidden)
+		ui_hide(user)
 	prefs?.hide_window_preview()
 	return ..()
 

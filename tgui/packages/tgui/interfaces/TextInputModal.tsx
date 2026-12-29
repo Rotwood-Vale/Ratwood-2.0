@@ -81,7 +81,7 @@ export const TextInputModal = (props) => {
   // so they're comfortable to read and edit. visualMultiline (input overflow) gets a modest bump.
   // bigmodal hard-overrides both for the largest inputs.
   let windowHeight = compact
-    ? 74 + (message ? dynamicHeight + 8 : 0) + (visualMultiline ? 56 : 0)
+    ? 68 + (message ? dynamicHeight + 8 : 0) + (visualMultiline ? 56 : 0)
     : 370 + dynamicHeight + (message.length && large_buttons ? 5 : 0);
   if (preview_leadin) windowHeight += 30;
   if (bigmodal) windowHeight = 500;
@@ -122,7 +122,8 @@ export const TextInputModal = (props) => {
             autoSelect
             fluid
             userMarkup={{ u: '_', i: '|', b: '+' }}
-            height={visualMultiline ? '100%' : '1.8rem'}
+            height={visualMultiline ? '100%' : '2rem'}
+            style={visualMultiline ? undefined : { alignContent: 'center' }}
             maxLength={max_length}
             onEscape={() => act('cancel')}
             onChange={onType}
@@ -147,7 +148,12 @@ export const TextInputModal = (props) => {
   );
 
   return (
-    <Window title={title} width={windowWidth} height={windowHeight}>
+    <Window
+      title={title}
+      width={windowWidth}
+      height={windowHeight}
+      compact={compact}
+    >
       {!!timeout && <Loader value={timeout} />}
       <Window.Content onKeyDown={handleKeyDown}>
         {compact ? body : <Section fill>{body}</Section>}

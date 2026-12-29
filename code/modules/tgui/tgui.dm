@@ -34,6 +34,12 @@
 	var/opening_deadline = 0
 	/// Stops further updates when close() was called.
 	var/closing = FALSE
+	/// Whether the player closing the window only hides it, so that it opens again at once. It keeps its place in the window pool meanwhile
+	var/hides_on_close = FALSE
+	/// Whether the window is hidden by hide(), or was set to load hidden before open(). It gets no updates until show()
+	var/hidden = FALSE
+	/// Whether a full update was skipped while the window was hidden
+	var/missed_full_update = FALSE
 	/// The status/visibility of the UI.
 	var/status = UI_INTERACTIVE
 	/// Timed refreshing state
@@ -111,7 +117,8 @@
 			fancy = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
-			))
+			),
+			hidden = hidden)
 	else
 		initialization_deadline = world.time + TGUI_PING_TIMEOUT
 		window.send_message("ping")
@@ -166,6 +173,35 @@
 
 	state = null
 	qdel(src)
+
+/// Hides the window but keeps it loaded, if it hides_on_close and can stay around. Closes it otherwise
+/datum/tgui/proc/hide()
+	if(closing || hidden)
+		return
+	if(!hides_on_close || !window?.can_be_suspended())
+		close()
+		return
+	hidden = TRUE
+	window.visible = FALSE
+	window.send_message("hide")
+	src_object.ui_hide(user)
+
+/// Brings back a hidden window, with current data
+/datum/tgui/proc/show()
+	if(closing || !hidden)
+		return
+	hidden = FALSE
+	if(!user.client || !window)
+		return
+	if(!window.is_ready())
+		winset(user.client, window.id, "is-visible=true")
+	if(opening_deadline)
+		return
+	window.send_message("update", get_payload(with_data = TRUE))
+	if(missed_full_update)
+		missed_full_update = FALSE
+		send_full_update()
+	window.send_message("show")
 
 /**
  * public
@@ -225,6 +261,9 @@
 /datum/tgui/proc/send_full_update(custom_data, force)
 	if(!user.client || !initialized || opening_deadline || closing)
 		return
+	if(hidden)
+		missed_full_update = TRUE
+		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
 		addtimer(CALLBACK(src, PROC_REF(send_full_update), custom_data, force), COOLDOWN_TIMELEFT(src, refresh_cooldown), TIMER_UNIQUE)
@@ -246,7 +285,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
-	if(!user.client || !initialized || opening_deadline || closing)
+	if(!user.client || !initialized || opening_deadline || closing || hidden)
 		return
 	var/should_update_data = force || status >= UI_UPDATE
 	window.send_message("update", get_payload(
@@ -278,6 +317,7 @@
 			"theme" = user.client?.prefs?.read_preference(/datum/preference/choiced/tgui_theme),
 			"parchment_skin" = user.client?.prefs?.read_preference(/datum/preference/choiced/parchment_skin),
 			"scale" = TRUE,
+			"hidden" = hidden,
 		),
 		"client" = list(
 			"ckey" = user.client?.ckey,
@@ -373,6 +413,9 @@
 		if("ping/reply")
 			initialized = TRUE
 		if("suspend")
+			if(hides_on_close)
+				hide()
+				return TRUE
 			close(can_be_suspended = TRUE)
 		if("close")
 			close(can_be_suspended = FALSE)

@@ -1,3 +1,6 @@
+/// How many preferences windows are loaded ahead of time per run, as the whole lobby waits for them when the server has started
+#define PRELOADS_PER_RUN 5
+
 SUBSYSTEM_DEF(lobbymenu)
 	name = "Lobbyrefresh"
 	wait = 2 SECONDS
@@ -6,6 +9,8 @@ SUBSYSTEM_DEF(lobbymenu)
 //	runlevels = RUNLEVEL_SETUP | RUNLEVEL_LOBBY | RUNLEVEL_GAME
 	runlevels = RUNLEVEL_SETUP | RUNLEVEL_LOBBY
 	var/list/currentrun = list()
+	/// How many preferences windows this run may still load ahead of time
+	var/preloads_left = 0
 	/// The classes readied players want most, by department, for the lobby window. The same for every player, so it is made once per run
 	var/list/ready_departments = list()
 	/// Goes up whenever what the lobby window shows to everyone changes, see check_window_changes()
@@ -20,12 +25,15 @@ SUBSYSTEM_DEF(lobbymenu)
 		currentrun = GLOB.new_player_list.Copy()
 		ready_departments = compile_ready_departments()
 		check_window_changes()
+		preloads_left = PRELOADS_PER_RUN
 
 	while(currentrun.len)
 		var/mob/dead/new_player/player = currentrun[currentrun.len]
 		currentrun.len--
 		if(player?.client)
 			player.update_lobby_buttons()
+			if(preloads_left && player.preload_preferences_window())
+				preloads_left--
 			if(is_counting_down())
 				update_window(player)
 		if (MC_TICK_CHECK)
@@ -105,3 +113,5 @@ SUBSYSTEM_DEF(lobbymenu)
 		"ready" = user.ready == PLAYER_READY_TO_PLAY,
 		"departments" = ready_departments,
 	)
+
+#undef PRELOADS_PER_RUN

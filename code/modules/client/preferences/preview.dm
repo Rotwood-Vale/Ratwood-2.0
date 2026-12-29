@@ -52,7 +52,8 @@
 	window_preview_queued = TRUE
 	sleep(0.2 SECONDS)
 	window_preview_queued = FALSE
-	if(window_preview_shown)
+	var/datum/tgui/ui = SStgui.get_open_ui(parent?.mob, preferences_window)
+	if(window_preview_shown && !ui?.hidden)
 		update_preview_icon()
 
 /// Puts a drawn character on the preferences window's map from all four sides. Taurs are two tiles wide from the side, so those views get a row each

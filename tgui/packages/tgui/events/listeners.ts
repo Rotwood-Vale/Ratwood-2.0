@@ -7,8 +7,8 @@ import {
   oversizePayloadResponse,
 } from './handlers/chunking';
 import { ping } from './handlers/ping';
-import { suspend } from './handlers/suspense';
-import { update } from './handlers/update';
+import { hide, suspend } from './handlers/suspense';
+import { show, update } from './handlers/update';
 
 /**
  * A string/handler map.
@@ -19,7 +19,9 @@ const listeners = {
   'asset/mappings': handleLoadAssets,
   'asset/stylesheet': loadStyleSheet,
   // Standard window events
+  hide,
   ping,
+  show,
   suspend,
   update,
   // Chunking

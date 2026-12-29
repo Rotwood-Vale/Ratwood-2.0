@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   width: vp(100vw);
-  height: base.rem(32px);
+  height: var(--titlebar-height);
   background-color: var(--titlebar-background);
   border-bottom: var(--border-thickness-tiny) solid var(--titlebar-shadow-core);
   box-shadow: 0px 0px base.em(6px) base.em(-1px) var(--titlebar-shadow-color);

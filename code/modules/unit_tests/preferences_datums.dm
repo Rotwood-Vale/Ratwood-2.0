@@ -1411,6 +1411,31 @@
 	TEST_ASSERT_NULL(SStgui.get_open_ui(user, source), "A window that failed to open must be closed.")
 	TEST_ASSERT(QDELETED(ui), "A window that failed to open must be deleted.")
 
+	ui = new(user, source, "PreferencesWindow")
+	ui.window = new /datum/tgui_window(src, TGUI_WINDOW_ID(1), TRUE)
+	ui.window.client = null
+	ui.window.status = TGUI_WINDOW_READY
+	ui.window.visible = TRUE
+	ui.window.acquire_lock(ui)
+	ui.initialized = TRUE
+	ui.hides_on_close = TRUE
+	SStgui.on_open(ui)
+	ui.window.on_message("suspend")
+	TEST_ASSERT(ui.hidden && !ui.window.visible, "Closing the preferences window must hide it.")
+	TEST_ASSERT_EQUAL(SStgui.get_open_ui(user, source), ui, "A hidden window must stay open.")
+	TEST_ASSERT(ui.window.locked, "A hidden window must not be given to another UI.")
+	source.open_tab(user, "keybinds")
+	TEST_ASSERT(!ui.hidden, "Opening a tab must bring a hidden window back.")
+	TEST_ASSERT_EQUAL(SStgui.get_open_ui(user, source), ui, "Opening a tab must not make a second window.")
+	source.prefs.preferences_window = source
+	ui.window.visible = TRUE
+	source.prefs.toggle_preferences_window(user, "settings")
+	TEST_ASSERT(!ui.hidden, "The button of another tab must switch to it.")
+	source.prefs.toggle_preferences_window(user, "settings")
+	TEST_ASSERT(ui.hidden, "The button of the shown tab must hide the window.")
+	SStgui.close_uis(source)
+	TEST_ASSERT(QDELETED(ui), "A hidden window must still close with its owner.")
+
 /// Oozes are see-through, but the colors of one accessory must not show through each other
 /datum/unit_test/ooze_accessories
 

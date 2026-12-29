@@ -159,6 +159,10 @@
 /datum/proc/ui_close(mob/user)
 	SIGNAL_HANDLER
 
+/// Called on a UI's object when a UI with hides_on_close is hidden instead of closed. ui_close() still follows once it is closed
+/datum/proc/ui_hide(mob/user)
+	return
+
 /**
  * verb
  *

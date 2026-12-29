@@ -57,6 +57,7 @@
  * optional inline_html string - Custom HTML to inject.
  * optional inline_js string - Custom JS to inject.
  * optional inline_css string - Custom CSS to inject.
+ * optional hidden bool - Loads the page without showing the window.
  */
 /datum/tgui_window/proc/initialize(
 		strict_mode = FALSE,
@@ -64,7 +65,8 @@
 		assets = list(),
 		inline_html = "",
 		inline_js = "",
-		inline_css = "")
+		inline_css = "",
+		hidden = FALSE)
 	log_tgui(client,
 		context = "[id]/initialize",
 		window = src)
@@ -116,6 +118,8 @@
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
 	// Open the window
 	client << browse(html, "window=[id];[options]")
+	if(hidden)
+		winset(client, id, "is-visible=false")
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
 	// Instruct the client to signal UI when the window is closed.
