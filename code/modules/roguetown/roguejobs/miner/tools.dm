@@ -47,7 +47,7 @@
 	force = 20
 	force_wielded = 25
 	icon_state = "bronzepick"
-	possible_item_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/axe/cut, /datum/intent/shovelscoop)
+	possible_item_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/axe/cut, /datum/intent/irrigate)
 	gripped_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/till, /datum/intent/flailthresh)
 	max_integrity = 500
 	max_blade_int = 225
@@ -63,7 +63,7 @@
 	force_wielded = 30
 	desc = "you shouldn't be seeing this, scream at a coder!"
 	dropshrink = 0.7
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/shovelscoop, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
 	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra, /datum/intent/till, /datum/intent/flailthresh)
 	max_integrity = 450
 	max_blade_int = 150
@@ -84,7 +84,7 @@
 	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one is made of copper - a flimsy metal, but reliable nonetheless."
 	max_integrity = 250
 	max_blade_int = 100
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/shovelscoop, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
 	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/copper, /datum/intent/till, /datum/intent/flailthresh)
 	wdefense = 3
 	wdefense_wbonus = 2
@@ -156,7 +156,7 @@
 	Fitted with a frame of pure gold and adorned with a silver shaft, it would look nicely on a display case."
 	max_integrity = 50 //you won't be using this in combat ever
 	max_blade_int = 75 // will retain its blade however
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/shovelscoop, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
 	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/gold, /datum/intent/till, /datum/intent/flailthresh)
 	smeltresult = /obj/item/ingot/gold
 	anvilrepair = null //Ceremonial. This should break comedically easily, but still have just enough toughness to work with a few strikes.
@@ -173,7 +173,7 @@
 	max_integrity = 800 // same as a blacksteel pickaxe
 	wdefense = 6
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/shovelscoop, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
 	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/pick/ranged/dolabra/pioneer, /datum/intent/till, /datum/intent/flailthresh)
 	smeltresult = /obj/item/ingot/blacksteel
 
@@ -189,7 +189,7 @@
 	wdefense = 8
 	wdefense_wbonus = 3
 	associated_skill = /datum/skill/combat/axes
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/shovelscoop, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
 	gripped_intents = list(/datum/intent/axe/cut/long/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/mace/strike, /datum/intent/pick/ranged/dolabra/pioneer)
 	smeltresult = /obj/item/ingot/gold
 
