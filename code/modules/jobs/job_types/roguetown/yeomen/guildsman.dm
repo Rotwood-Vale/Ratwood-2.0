@@ -110,10 +110,9 @@
 	tutorial = "You are an engineer, hailing from the artificers of old, you now combine the teachings of engineering with architecture. \
 	You now fit the role of both designer and constructor, working with wood or working with machinery, you are a respected craftsman and highly sought after for your experience is endless."
 	outfit = /datum/outfit/job/roguetown/guildsman/engineer
-	subclass_mage_aspects = list("mastery" = FALSE, "major" = 1, "minor" = 1, "utilities" = 4, "locked_aspects" = list(/datum/magic_aspect/battlewardry, /datum/magic_aspect/artifice), "post_aspect_spells" = list(/obj/effect/proc_holder/spell/invoked/takeapprentice), "ward" = FALSE)
 
 	category_tags = list(CTAG_GUILDSMEN)
-	traits_applied = list(TRAIT_MASTER_CARPENTER, TRAIT_MASTER_MASON, TRAIT_HOMESTEAD_EXPERT, TRAIT_ENGINEER, TRAIT_ARCYNE, TRAIT_LEGENDARY_MINER)
+	traits_applied = list(TRAIT_MASTER_CARPENTER, TRAIT_MASTER_MASON, TRAIT_HOMESTEAD_EXPERT, TRAIT_ENGINEER, TRAIT_LEGENDARY_MINER)
 	subclass_stats = list(
 		STATKEY_INT = 2,
 		STATKEY_WIL = 2,
@@ -135,7 +134,6 @@
 		/datum/skill/craft/weaponsmithing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/smelting = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/ceramics = SKILL_LEVEL_EXPERT, // ceramics is a very unforgiving craft, expert is almost always required for even glass panes
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/labor/mining = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/labor/lumberjacking = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/magic/arcane = SKILL_LEVEL_APPRENTICE,
@@ -159,7 +157,7 @@
 	beltr = /obj/item/roguekey/crafterguild
 	beltl = /obj/item/flashlight/flare/torch/lantern/bronzelamptern
 	backl = /obj/item/storage/backpack/rogue/artibackpack/engineer
-	backr = /obj/item/rogueweapon/stoneaxe/woodcut/steel/woodcutter
+	backr = /obj/item/rogueweapon/pick/woodcutter/dolabra/albranze
 	backpack_contents = list(
 								/obj/item/rogueweapon/hammer/bronze = 1,
 								/obj/item/rogueweapon/chisel/bronze = 1,
