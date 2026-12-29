@@ -916,6 +916,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/load_character(slot)
 	begin_gallery_load()
+	spawn_at_estate = FALSE // Do not carry this preference into an old or empty slot.
 	if(!path)
 		return FALSE
 	if(!fexists(path))
@@ -980,6 +981,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Character
 	_load_appearence(S)
+	S["spawn_at_estate"] >> spawn_at_estate
+	spawn_at_estate = (spawn_at_estate == TRUE)
 	_load_height(S)
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
@@ -1203,6 +1206,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Character
 	WRITE_FILE(S["real_name"]			, real_name)
+	WRITE_FILE(S["spawn_at_estate"], spawn_at_estate)
 	WRITE_FILE(S["gender"]				, gender)
 	WRITE_FILE(S["domhand"]				, domhand)
 //	WRITE_FILE(S["alignment"]			, alignment)

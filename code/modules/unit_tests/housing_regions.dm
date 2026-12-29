@@ -182,3 +182,45 @@
 	var/reloaded = !D.provision_unavailable && islist(loaded) && D.provision_used_cells() == experimental_provision_cells(F.grid_width, F.grid_height)
 	var/removed = fdel(path)
 	TEST_ASSERT(written && !duplicate && reloaded && removed, "Persistent slot must survive reload, reject duplicate writes, and be removable")
+
+/datum/unit_test/housing_estate_spawn
+	var/estate_id = "__estate_spawn_test"
+	var/turf/spawn_turf
+	var/datum/experimental_property_record/record
+
+/datum/unit_test/housing_estate_spawn/Run()
+	spawn_turf = run_loc_floor_bottom_left
+	TEST_ASSERT(!SShousing.get_property_id_at_turf(spawn_turf), "Need an unregistered test turf")
+	TEST_ASSERT(SShousing.register_property_turf(estate_id, spawn_turf, "main"), "Could not register estate")
+	var/position_key = "[spawn_turf.x],[spawn_turf.y],[spawn_turf.z]"
+	SShousing.property_spawn_positions[position_key] = list(spawn_turf.x, spawn_turf.y, spawn_turf.z)
+	record = new(estate_id, EXP_PROPERTY_TYPE_HOME)
+	SShousing.property_records[estate_id] = record
+	TEST_ASSERT(!SShousing.get_estate_spawn_turf("estatespawntestowner"), "Vacant estate accepted")
+	record.holder_id = "estatespawntestowner"
+	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
+	TEST_ASSERT_EQUAL(SShousing.get_estate_spawn_turf(record.holder_id), spawn_turf, "Lawful holder should receive the marker")
+	TEST_ASSERT(!SShousing.get_estate_spawn_turf("estatespawnteststranger"), "Non-holder accepted")
+	SShousing.blocked_property_saves[estate_id] = TRUE
+	TEST_ASSERT(!SShousing.get_estate_spawn_turf(record.holder_id), "Quarantined estate accepted")
+	SShousing.blocked_property_saves -= estate_id
+	SShousing.property_regions[position_key] = "basement"
+	TEST_ASSERT(!SShousing.get_estate_spawn_turf(record.holder_id), "Basement spawn accepted")
+	SShousing.property_regions[position_key] = "main"
+	SShousing.property_spawn_positions -= position_key
+	TEST_ASSERT(!SShousing.get_estate_spawn_turf(record.holder_id), "Missing marker accepted")
+
+/datum/unit_test/housing_estate_spawn/Destroy()
+	if(spawn_turf && SShousing.get_property_id_at_turf(spawn_turf) == estate_id)
+		var/position_key = "[spawn_turf.x],[spawn_turf.y],[spawn_turf.z]"
+		SShousing.property_spawn_positions -= position_key
+		SShousing.property_by_position -= position_key
+		SShousing.property_by_turf -= spawn_turf
+		SShousing.property_regions -= position_key
+		SShousing.property_positions -= estate_id
+		SShousing.property_turfs -= estate_id
+		SShousing.property_file_ids -= lowertext(sanitize_filename(estate_id))
+	SShousing.blocked_property_saves -= estate_id
+	SShousing.property_records -= estate_id
+	QDEL_NULL(record)
+	return ..()

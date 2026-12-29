@@ -41,6 +41,8 @@ SUBSYSTEM_DEF(housing)
 	var/list/property_by_position = list()
 	var/list/property_positions = list()
 	var/list/property_regions = list()
+	// Store coordinates, not turf references: persistence may replace the actual turf.
+	var/list/property_spawn_positions = list()
 	var/list/legacy_origins = list()
 	var/list/property_generations = list()
 	var/list/blocked_property_saves = list()
@@ -62,6 +64,7 @@ SUBSYSTEM_DEF(housing)
 	load_property_records()
 	load_housing_documents()
 	load_persistent_properties()
+	validate_estate_spawn_positions()
 	if(SStreasury?.housing_fund)
 		for(var/property_id in property_records)
 			var/datum/experimental_property_record/property = property_records[property_id]
@@ -618,3 +621,31 @@ SUBSYSTEM_DEF(housing)
 		log_mapping("Experimental housing: '[other]' and '[property_id]' share file identity '[file_id]'. Both estates are disabled.")
 	else
 		property_file_ids[file_id] = property_id
+
+/// Validate after every region landmark has initialized and persistent maps have loaded.
+/datum/controller/subsystem/housing/proc/validate_estate_spawn_positions()
+	for(var/position_key in property_spawn_positions.Copy())
+		var/list/coords = property_spawn_positions[position_key]
+		var/turf/T = locate(coords[1], coords[2], coords[3])
+		if(!T || property_regions[position_key] != "main" || !get_property_id_at_turf(T))
+			log_mapping("Estate spawn at [position_key] is not inside a main property region.")
+			property_spawn_positions -= position_key
+
+/// Returns a safe, currently paid holder-only spawn on this map, or null.
+/datum/controller/subsystem/housing/proc/get_estate_spawn_turf(holder_id)
+	var/normalized_id = normalize_property_holder_id(holder_id)
+	if(!normalized_id)
+		return null
+	for(var/position_key in property_spawn_positions)
+		if(property_regions[position_key] != "main")
+			continue
+		var/list/coords = property_spawn_positions[position_key]
+		var/turf/T = locate(coords[1], coords[2], coords[3])
+		if(!istype(T, /turf/open/floor) || T.density || T.is_blocked_turf(FALSE) || (locate(/mob/living) in T))
+			continue
+		var/property_id = get_property_id_at_turf(T)
+		var/datum/experimental_property_record/record = get_property_record(property_id)
+		if(!record || record.holder_id != normalized_id || !property_entry_paid(record))
+			continue
+		return T
+	return null

@@ -79,3 +79,16 @@
 		SShousing.legacy_origins[property_id] = list(legacy_x, legacy_y, legacy_z)
 
 	return INITIALIZE_HINT_QDEL
+
+/// Place on a main-region tile inside the estate. No property_id override needed.
+/obj/effect/landmark/housing_spawn
+	name = "estate spawn"
+	icon = 'modular_experimental/sprites/landmarks.dmi'
+	icon_state = "property"
+
+/obj/effect/landmark/housing_spawn/Initialize(mapload)
+	. = ..()
+	var/turf/T = get_turf(src)
+	if(T && SShousing)
+		SShousing.property_spawn_positions["[T.x],[T.y],[T.z]"] = list(T.x, T.y, T.z)
+	return INITIALIZE_HINT_QDEL
