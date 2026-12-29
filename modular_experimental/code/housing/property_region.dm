@@ -52,8 +52,8 @@
 
 /obj/effect/landmark/property_definition
 	name = "property definition"
-	icon = 'modular_experimental/sprites/source.dmi'
-	icon_state = "door"
+	icon = 'icons/effects/landmarks_static.dmi'
+	icon_state = "x2"
 
 	var/property_id = null
 	// Original minimum XYZ of a pre-region DMM. Leave zero for new estates.

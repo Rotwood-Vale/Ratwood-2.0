@@ -177,8 +177,8 @@
 
 /obj/effect/landmark/retainer_provisions
 	name = "retainer provisions"
-	icon = 'modular_experimental/sprites/source.dmi'
-	icon_state = "info"
+	icon = 'icons/effects/landmarks_static.dmi'
+	icon_state = "x3"
 
 /obj/effect/landmark/retainer_provisions/Initialize(mapload)
 	. = ..()
@@ -5507,8 +5507,8 @@
 // unique destination_name. Only landmarks on the running map enter the registry.
 /obj/effect/landmark/retainer_teleport_destination
 	name = "archmage teleport destination"
-	icon = 'modular_experimental/sprites/source.dmi'
-	icon_state = "landmark"
+	icon = 'icons/effects/landmarks_static.dmi'
+	icon_state = "x4"
 	var/destination_name = "market"
 
 /obj/effect/landmark/retainer_teleport_destination/Initialize(mapload)

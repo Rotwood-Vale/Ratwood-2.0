@@ -3904,7 +3904,6 @@
 #include "modular_experimental\code\housing\safe_persistence.dm"
 #include "modular_experimental\code\housing\safe_rules.dm"
 #include "modular_experimental\code\jobs\landwarden.dm"
-#include "modular_experimental\code\mapping\experimental_greybox.dm"
 #include "modular_experimental\code\ui\terminal.dm"
 #include "modular_hearthstone\code\datums\accents.dm"
 #include "modular_hearthstone\code\game\objects\effects\track.dm"
