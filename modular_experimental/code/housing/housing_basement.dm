@@ -733,6 +733,8 @@
 	var/list/barkus_path
 	var/barkus_next_path = 0
 	var/barkus_path_failures = 0
+	// Shared cooldown prevents independent magic timers firing back-to-back.
+	var/barkus_next_magic = 0
 	var/barkus_next_fortune = 0
 	var/barkus_next_mirror = 0
 	var/barkus_next_skeleton = 0
@@ -1140,7 +1142,7 @@
 	barkus_supply = null
 	barkus_debug_state = "wandering"
 	if((!barkus_persistent || barkus_adopted) && world.time >= barkus_next_dance && !barkus_in_danger())
-		barkus_next_dance = world.time + rand(30 SECONDS, 60 SECONDS)
+		barkus_next_dance = world.time + rand(90 SECONDS, 3 MINUTES)
 		barkus_dance()
 		return
 	if(!barkus_wander_goal && world.time >= barkus_next_wander)
@@ -1154,10 +1156,10 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/Initialize(mapload)
 	. = ..()
-	barkus_next_fortune = world.time + rand(60 SECONDS, 120 SECONDS)
-	barkus_next_mirror = world.time + rand(45 SECONDS, 90 SECONDS)
-	barkus_next_skeleton = world.time + rand(120 SECONDS, 240 SECONDS)
-	barkus_next_dance = world.time + rand(20 SECONDS, 45 SECONDS)
+	barkus_next_fortune = world.time + rand(15 MINUTES, 25 MINUTES)
+	barkus_next_mirror = world.time + rand(10 MINUTES, 20 MINUTES)
+	barkus_next_skeleton = world.time + rand(20 MINUTES, 35 MINUTES)
+	barkus_next_dance = world.time + rand(90 SECONDS, 3 MINUTES)
 	barkus_heartbeat_timer = addtimer(CALLBACK(src, PROC_REF(barkus_heartbeat)), 0.5 SECONDS, TIMER_LOOP | TIMER_STOPPABLE)
 	if(SShousing && !SShousing.barkus_registry_ready)
 		SShousing.barkus_pending_init |= src
@@ -1224,22 +1226,29 @@
 	return null
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_magic_tick()
+	if(world.time < barkus_next_magic)
+		return
 	if(world.time >= barkus_next_fortune)
 		var/mob/living/carbon/human/H = barkus_employer()
 		if(H)
-			barkus_next_fortune = world.time + rand(60 SECONDS, 120 SECONDS)
+			barkus_next_fortune = world.time + rand(15 MINUTES, 25 MINUTES)
+			barkus_next_magic = world.time + 5 MINUTES
 			barkus_cast_fortune(H)
+			return
 		else
 			barkus_next_fortune = world.time + 5 SECONDS
 	if(world.time >= barkus_next_mirror)
-		barkus_next_mirror = world.time + rand(45 SECONDS, 90 SECONDS)
+		barkus_next_mirror = world.time + rand(10 MINUTES, 20 MINUTES)
 		var/mob/living/simple_animal/barkus_apparition/mirror/M = new(barkus_summon_turf())
 		M.appearance = appearance
 		M.name = name
 		M.real_name = real_name
 		playsound(src, 'modular_experimental/sounds/spells/mirrorimage.ogg', 75, FALSE)
+		barkus_next_magic = world.time + 5 MINUTES
+		return
 	if(world.time >= barkus_next_skeleton)
-		barkus_next_skeleton = world.time + rand(120 SECONDS, 240 SECONDS)
+		barkus_next_skeleton = world.time + rand(20 MINUTES, 35 MINUTES)
+		barkus_next_magic = world.time + 5 MINUTES
 		new /mob/living/simple_animal/barkus_apparition/skeleton(barkus_summon_turf())
 		playsound(src, 'modular_experimental/sounds/spells/raiseskelet.ogg', 75, FALSE)
 
