@@ -111,22 +111,32 @@
 /obj/structure/fluff/traveltile/estate_basement/medium
 	quirk_id = "medium"
 
+/mob/living/carbon/human
+	// Shared across estate springs for this character; ordinary bathing is unaffected.
+	var/next_estate_spring_heal = 0
+
 /obj/structure/hotspring/estate_basement
 	name = "healing hot spring"
-	desc = "The warm water eases aches and closes minor injuries."
+	desc = "The warm water eases aches and closes minor injuries, though its restorative magic takes five minutes to renew."
 	nomouseover = FALSE
 
 /obj/structure/hotspring/estate_basement/attack_right(mob/user)
 	var/mob/living/carbon/human/H = user
 	if(!ishuman(H) || !estate_basement_property(H) || get_turf(H) != get_turf(src) || H.get_active_held_item())
 		return ..()
+	if(world.time < H.next_estate_spring_heal)
+		to_chat(H, span_notice("The spring's restorative magic has not yet renewed, but I can still bathe."))
+		return ..()
 	to_chat(H, span_notice("I settle into the soothing water."))
-	if(!do_after(H, 5 SECONDS, target = src) || !estate_basement_property(H) || get_turf(H) != get_turf(src))
+	if(!do_after(H, 5 SECONDS, target = src) || !estate_basement_property(H) || get_turf(H) != get_turf(src) || H.get_active_held_item())
 		return
-	H.adjustBruteLoss(-8, FALSE)
-	H.adjustFireLoss(-8, FALSE)
-	H.updatehealth()
-	H.update_damage_overlays()
+	// Recheck after the delay so simultaneous interactions cannot grant extra healing.
+	if(world.time >= H.next_estate_spring_heal)
+		H.next_estate_spring_heal = world.time + 5 MINUTES
+		H.adjustBruteLoss(-8, FALSE)
+		H.adjustFireLoss(-8, FALSE)
+		H.updatehealth()
+		H.update_damage_overlays()
 	H.relaxing_bath(2)
 
 /obj/structure/estate_basement
@@ -183,7 +193,8 @@
 		to_chat(user, span_warning("The well cannot reshape this kind of equipment."))
 		return
 	var/outcome = pick(pool)
-	if(prob(I.experimental_chaos_exceptional_chance))
+	// Use a 200-point roll to halve the original percentage, including sub-1% odds.
+	if(rand(1, 200) <= I.experimental_chaos_exceptional_chance)
 		outcome = pick(/obj/item/rogueweapon/sword/long/judgement, /obj/item/clothing/suit/roguetown/armor/plate/cuirass/fluted/gold/heroic, /obj/item/rogueweapon/sword/long/heirloom)
 	state.chaos_potential = FALSE
 	qdel(I)
@@ -445,15 +456,15 @@
 		ores[/obj/item/rogueore/iron] = 30 - luck
 		ores[/obj/item/rogueore/tin] = 20 - luck
 		ores[/obj/item/rogueore/cinnabar] = 20 - luck
-	for(var/i in 1 to 10)
+	for(var/i in 1 to 5)
 		var/ore_type = pickweight(ores)
 		var/obj/item/reward = new ore_type(get_turf(src))
 		reward.experimental_property_persistence_override = FALSE
-	to_chat(user, span_notice("Ten pieces of ore and stone tumble from the vein."))
+	to_chat(user, span_notice("Five pieces of ore and stone tumble from the vein."))
 
 /obj/structure/estate_basement/archives
 	name = "Forgotten Archives"
-	desc = "Ancient scripts crawl across the stone. Once a week, a scroll takes form."
+	desc = "Ancient scripts crawl across the stone. Once a week, a powerful arcyne offering may reveal a scroll."
 	icon = 'icons/roguetown/misc/bookshelf.dmi'
 	icon_state = "bookcase"
 
@@ -463,27 +474,47 @@
 		return
 	if(state.archives_used)
 		to_chat(user, span_warning("The archives have yielded their secrets this week."))
+	else
+		to_chat(user, span_notice("The archives await a powerful arcyne offering."))
+
+/obj/structure/estate_basement/archives/attackby(obj/item/I, mob/living/user, params)
+	var/datum/estate_basement_state/state = holding_state(user)
+	if(!state || !valid_offering(I, user))
 		return
+	if(state.archives_used)
+		to_chat(user, span_warning("The archives have yielded their secrets this week."))
+		return
+	if(experimental_nexus_fuel_value(I) < 150)
+		to_chat(user, span_warning("The archives refuse the offering. A more powerful arcyne material is needed."))
+		return
+	// Roll rarity first: adding another scroll to a tier must not change its odds.
+	var/static/list/rarity_weights = list("basic" = 60, "superior" = 30, "greater" = 9, "mythic" = 1)
 	var/static/list/scrolls = list(
-		/obj/item/enchantmentscroll/basic/woodcut, /obj/item/enchantmentscroll/basic/mining,
-		/obj/item/enchantmentscroll/basic/xylix, /obj/item/enchantmentscroll/basic/light,
-		/obj/item/enchantmentscroll/basic/holding, /obj/item/enchantmentscroll/basic/revealing,
-		/obj/item/enchantmentscroll/superior/nightvision, /obj/item/enchantmentscroll/superior/unbreaking,
-		/obj/item/enchantmentscroll/superior/featherstep, /obj/item/enchantmentscroll/superior/fireresist,
-		/obj/item/enchantmentscroll/superior/climbing, /obj/item/enchantmentscroll/superior/thievery,
-		/obj/item/enchantmentscroll/superior/trekk, /obj/item/enchantmentscroll/superior/smithing,
-		/obj/item/enchantmentscroll/greater/lifesteal, /obj/item/enchantmentscroll/greater/lightning,
-		/obj/item/enchantmentscroll/greater/voidtouched, /obj/item/enchantmentscroll/greater/frostveil,
-		/obj/item/enchantmentscroll/greater/phoenixguard, /obj/item/enchantmentscroll/greater/woundclosing,
-		/obj/item/enchantmentscroll/greater/returningweapon, /obj/item/enchantmentscroll/greater/sharpshooter,
-		/obj/item/enchantmentscroll/mythic/infernalflame, /obj/item/enchantmentscroll/mythic/freeze,
-		/obj/item/enchantmentscroll/mythic/rewind, /obj/item/enchantmentscroll/mythic/briars,
-		/obj/item/enchantmentscroll/mythic/chaos_storm)
+		"basic" = list(
+			/obj/item/enchantmentscroll/basic/woodcut, /obj/item/enchantmentscroll/basic/mining,
+			/obj/item/enchantmentscroll/basic/xylix, /obj/item/enchantmentscroll/basic/light,
+			/obj/item/enchantmentscroll/basic/holding, /obj/item/enchantmentscroll/basic/revealing),
+		"superior" = list(
+			/obj/item/enchantmentscroll/superior/nightvision, /obj/item/enchantmentscroll/superior/unbreaking,
+			/obj/item/enchantmentscroll/superior/featherstep, /obj/item/enchantmentscroll/superior/fireresist,
+			/obj/item/enchantmentscroll/superior/climbing, /obj/item/enchantmentscroll/superior/thievery,
+			/obj/item/enchantmentscroll/superior/trekk, /obj/item/enchantmentscroll/superior/smithing),
+		"greater" = list(
+			/obj/item/enchantmentscroll/greater/lifesteal, /obj/item/enchantmentscroll/greater/lightning,
+			/obj/item/enchantmentscroll/greater/voidtouched, /obj/item/enchantmentscroll/greater/frostveil,
+			/obj/item/enchantmentscroll/greater/phoenixguard, /obj/item/enchantmentscroll/greater/woundclosing,
+			/obj/item/enchantmentscroll/greater/returningweapon, /obj/item/enchantmentscroll/greater/sharpshooter),
+		"mythic" = list(
+			/obj/item/enchantmentscroll/mythic/infernalflame, /obj/item/enchantmentscroll/mythic/freeze,
+			/obj/item/enchantmentscroll/mythic/rewind, /obj/item/enchantmentscroll/mythic/briars,
+			/obj/item/enchantmentscroll/mythic/chaos_storm))
+	var/list/pool = scrolls[pickweight(rarity_weights)]
+	var/scroll_type = pick(pool)
 	state.archives_used = TRUE
-	var/scroll_type = pick(scrolls)
+	qdel(I)
 	var/obj/item/reward = new scroll_type(get_turf(src))
 	reward.experimental_property_persistence_override = FALSE
-	to_chat(user, span_notice("A scroll emerges from between the ancient pages."))
+	to_chat(user, span_notice("The offering dissolves, and a scroll emerges from between the ancient pages."))
 
 /obj/structure/estate_basement/medium
 	name = "Necra's Medium"
