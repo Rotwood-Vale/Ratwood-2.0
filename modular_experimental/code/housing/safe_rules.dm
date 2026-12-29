@@ -13,7 +13,7 @@ GLOBAL_LIST_INIT(experimental_safe_blacklist, typecacheof(list(
 
 
 /obj/item/proc/experimental_can_persist_in_safe()
-	if(experimental_housing_hard_excluded())
+	if(!experimental_can_persist_in_property())
 		return FALSE
 	if(!isnull(experimental_safe_persistence_override))
 		return experimental_safe_persistence_override

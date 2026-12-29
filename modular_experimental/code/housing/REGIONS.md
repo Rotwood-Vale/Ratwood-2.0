@@ -190,3 +190,10 @@ if you want the barking clue. No new landmarks are required.
   Retain both Barkus marker files with housing records when migrating
   or backing up the map. A deliberate staff reset requires removing the
   relevant map-scoped marker files while the server is stopped.
+
+## Royal Seal of Permanence approval
+- As Landwarden, use the seal on an eligible weapon or armour piece and confirm the request. Verify the item is not sealed, cannot be put into a persistent safe, and does not enter an estate snapshot while pending.
+- A staff member with full admin rights should receive a Review link with VV access; the Admin > Permanence Seal Requests verb lists pending requests even if no admin was present at submission. A non-admin must not be able to review/resolve a link.
+- Deny one request and verify the Landwarden is notified and cannot resubmit that same item this round. Approve another and verify only that item gains the seal, persists in an estate or safe, and restores with zero resale value.
+- Open the same request on two admin clients; resolve on the first, then attempt the opposite decision on the second. Only the first resolution must apply. Repeat with a deleted or newly ineligible item, and at round end: approval must fail.
+- Requests expire at round end. Ordinary unapproved combat gear (including protective helmets with no armour skill class) must not enter persistent safes. A previously approved safe record should load; a legacy unsealed weapon/armour safe record must remain on disk but not spawn an item under the new policy.

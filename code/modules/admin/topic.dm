@@ -22,6 +22,11 @@
 	if(!CheckAdminHref(href, href_list))
 		return
 
+	if(href_list["housing_seal_request"])
+		if(check_rights(R_ADMIN))
+			SShousing?.review_permanence_seal(owner, href_list["housing_seal_request"])
+		return
+
 	if(href_list["mass_direct"])
 		if(mass_direct_handle_topic(href_list))
 			return

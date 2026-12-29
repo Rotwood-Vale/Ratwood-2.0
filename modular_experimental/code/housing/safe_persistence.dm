@@ -288,11 +288,6 @@
 		return null
 
 
-	if(!I.experimental_can_persist_in_safe())
-		log_world("EXPERIMENTAL HOUSING: Safe '[safe_id]' slot [slot] contains '[item_type]' which current policy refuses.")
-		qdel(I)
-		return null
-
 	var/list/saved_vars = record["vars"]
 
 	if(islist(saved_vars))
@@ -312,6 +307,12 @@
 
 			I.vars[variable] = experimental_safe_decode_value(encoded)
 
+
+	// Restore the approved seal before evaluating the current persistence policy.
+	if(!I.experimental_can_persist_in_safe())
+		log_world("EXPERIMENTAL HOUSING: Safe '[safe_id]' slot [slot] contains '[item_type]' which current policy refuses.")
+		qdel(I)
+		return null
 
 	if(record["broken"] && !I.obj_broken)
 		I.obj_break(BRUTE)

@@ -253,3 +253,49 @@
 	G.retainer_destroy_bound_gear()
 	TEST_ASSERT(QDELETED(helmet) && QDELETED(Q) && QDELETED(A), "Cleanup missed dropped gear or nested ammunition")
 	TEST_ASSERT(!length(G.retainer_bound_items), "Bound gear tracked after cleanup")
+
+/datum/unit_test/housing_permanence_seals/Run()
+	var/obj/item/rogueweapon/sword/iron/sword = allocate(/obj/item/rogueweapon/sword/iron)
+	var/obj/item/clothing/head/roguetown/helmet/leather/helmet = allocate(/obj/item/clothing/head/roguetown/helmet/leather)
+	for(var/obj/item/I as anything in list(sword, helmet))
+		TEST_ASSERT(I.experimental_housing_can_request_seal(), "Eligible combat gear cannot request approval")
+		TEST_ASSERT(!I.experimental_can_persist_in_property() && !I.experimental_can_persist_in_safe(), "Unapproved combat gear can persist")
+		I.experimental_property_persistence_override = TRUE
+		I.experimental_safe_persistence_override = TRUE
+		TEST_ASSERT(!I.experimental_can_persist_in_property() && !I.experimental_can_persist_in_safe(), "Positive override bypasses seal approval")
+		I.housing_seal_request_id = "test"
+		TEST_ASSERT(!I.experimental_housing_can_request_seal() && !I.experimental_can_persist_in_property() && !I.experimental_can_persist_in_safe(), "Pending request allows duplication or persistence")
+		I.housing_seal_request_id = null
+		I.housing_seal_denied = TRUE
+		TEST_ASSERT(!I.experimental_housing_can_request_seal() && !I.experimental_can_persist_in_safe(), "Denied request allows resubmission or persistence")
+		I.housing_seal_denied = FALSE
+		I.housing_sealed = TRUE
+		TEST_ASSERT(!I.experimental_housing_can_request_seal() && I.experimental_can_persist_in_property() && I.experimental_can_persist_in_safe(), "Approved gear cannot persist or can request again")
+		I.experimental_property_persistence_override = FALSE
+		TEST_ASSERT(!I.experimental_can_persist_in_property() && !I.experimental_can_persist_in_safe(), "Seal bypasses explicit exclusion")
+		I.experimental_property_persistence_override = null
+		I.experimental_safe_persistence_override = null
+	// Verify the safe restores the approved flag before checking policy.
+	var/safe_id = "__seal_test_[world.realtime]"
+	if(SShousing.safe_slot_exists(safe_id, 1))
+		TEST_FAIL("Test slot already occupied")
+		return
+	var/written = SShousing.write_safe_slot(safe_id, 1, sword)
+	var/obj/item/restored = SShousing.instantiate_safe_slot(safe_id, 1, run_loc_floor_bottom_left)
+	var/valid = restored?.housing_sealed && restored.experimental_can_persist_in_safe() && restored.atc_sealed && !restored.sellprice
+	var/removed = SShousing.delete_safe_slot(safe_id, 1)
+	qdel(restored)
+	TEST_ASSERT(written && valid && removed, "Approved safe gear could not be saved and restored")
+	// Simulate a previously accepted unsealed safe record without granting approval.
+	var/list/legacy_record = experimental_safe_serialize_item(safe_id, 1, sword)
+	TEST_ASSERT(islist(legacy_record), "Could not construct a legacy test record")
+	var/list/legacy_vars = legacy_record["vars"]
+	legacy_vars["housing_sealed"] = experimental_safe_encode_value(FALSE)
+	var/path = experimental_safe_get_slot_path(safe_id, 1)
+	var/legacy_written = text2file(json_encode(legacy_record), path)
+	var/obj/item/unapproved = SShousing.instantiate_safe_slot(safe_id, 1, run_loc_floor_bottom_left)
+	var/legacy_preserved = fexists(path)
+	var/legacy_removed = SShousing.delete_safe_slot(safe_id, 1)
+	var/refused = !unapproved
+	qdel(unapproved)
+	TEST_ASSERT(legacy_written && refused && legacy_preserved && legacy_removed, "Legacy unapproved gear was restored or its record destroyed")
