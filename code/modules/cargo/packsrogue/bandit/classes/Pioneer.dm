@@ -115,6 +115,11 @@
 	cost = 30
 	contains = list(/obj/item/rogueweapon/shovel/saperka)
 
+/datum/supply_pack/rogue/Pioneer/dolabra
+	name = "Eleonora"
+	cost = 150
+	contains = list(/obj/item/rogueweapon/pick/woodcutter/dolabra/pioneer)
+
 //Tools of the trade.
 
 /datum/supply_pack/rogue/Pioneer/Mancatcher
