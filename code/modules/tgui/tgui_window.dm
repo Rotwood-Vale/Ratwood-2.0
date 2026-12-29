@@ -125,6 +125,8 @@
 	// Instruct the client to signal UI when the window is closed.
 	if(!is_browser && client)
 		winset(client, id, "on-close=\"uiclose [id]\"")
+		if(!client.speech_window?.take_focus())
+			winset(client, "mapwindow.map", "focus=true")
 
 /// Switches a window that is already loaded between its own frame and the system one
 /datum/tgui_window/proc/set_fancy(fancy)
@@ -382,6 +384,7 @@
 		if("visible")
 			visible = TRUE
 			SEND_SIGNAL(src, COMSIG_TGUI_WINDOW_VISIBLE, client)
+			client.speech_window?.take_focus()
 		if("suspend")
 			close(can_be_suspended = TRUE)
 		if("close")

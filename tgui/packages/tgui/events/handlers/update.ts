@@ -89,6 +89,7 @@ function updateFancy(fancy: Config['window']['fancy'] | undefined): void {
 function showResumedWindow(): void {
   perf.mark('resume/start');
   Byond.winset(Byond.windowId, { 'is-visible': true });
+  Byond.winset(`${Byond.windowId}.browser`, { focus: true });
   Byond.sendMessage('visible');
   perf.mark('resume/finish');
   if (process.env.NODE_ENV !== 'production') {

@@ -188,6 +188,13 @@
 	window_open = FALSE
 	client?.mob?.clear_typing_indicator("closed input")
 
+/// Gives the focus back to the window if the player has it open. Called when another window took it
+/datum/speech_window/proc/take_focus()
+	if(!window_open)
+		return FALSE
+	winset(client, "[window.id].browser", "focus=true")
+	return TRUE
+
 /// Says what the player typed. The page has closed itself already
 /datum/speech_window/proc/say_entry(datum/speech_channel/channel, text)
 	close()
