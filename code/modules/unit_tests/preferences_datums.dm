@@ -1402,6 +1402,9 @@
 	var/datum/tgui/ui = new(user, source, "PreferencesWindow")
 	ui.window = new /datum/tgui_window(src, "test")
 	ui.window.client = null
+	usr = user
+	ui.on_message("act/test", list(), list())
+	TEST_ASSERT(ui.initialized, "A window the player clicks in must not be closed for a missed ping.")
 	ui.opening_deadline = world.time + 1 MINUTES
 	SStgui.on_open(ui)
 	ui.process()
