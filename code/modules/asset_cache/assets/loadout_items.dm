@@ -11,14 +11,8 @@
 		if(!item.path)
 			continue
 		for(var/list/layer as anything in get_item_layers(item.path))
-			insert_icon(get_sprite_name(layer), uni_icon(ensure_icon_on_disk(layer["icon"]), layer["icon_state"], SOUTH))
+			insert_icon(get_sprite_name(layer), uni_icon(layer["icon"], layer["icon_state"], SOUTH))
 
 /// Returns the name of the sprite that shows a layer from get_item_layers()
 /datum/asset/spritesheet_batched/loadout_items/proc/get_sprite_name(list/layer)
 	return "item[md5("[layer["icon"]] [layer["icon_state"]]")]"
-
-/// Writes an icon file to its own path if it is not there, and returns it. rust-g reads icons from the disk, but deployed servers only have most of them in the rsc
-/proc/ensure_icon_on_disk(icon_file)
-	if(!fexists("[icon_file]"))
-		fcopy(icon_file, "[icon_file]")
-	return icon_file

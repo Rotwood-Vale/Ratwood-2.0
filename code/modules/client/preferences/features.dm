@@ -50,7 +50,7 @@
 		marking_sets[name] = set_markings
 	return list("styles" = styles, "descriptors" = descriptors, "markings" = markings, "marking_sets" = marking_sets)
 
-/// Returns the icon states an accessory is made of, from the back to the front, and where they go. Null if it draws nothing. generate_icon_state() puts them together the same way in the game
+/// Returns the icon states an accessory is made of, from the back to the front, and where they go. Null if it draws nothing. get_overlay() puts them together the same way in the game
 /proc/compile_accessory_picture(datum/sprite_accessory/accessory, tile_area)
 	if(!accessory.icon || !accessory.icon_state)
 		return null
@@ -58,12 +58,9 @@
 	for(var/layer in sortTim(accessory.relevant_layers?.Copy() || list(accessory.layer), GLOBAL_PROC_REF(cmp_numeric_dsc)))
 		var/state = accessory.relevant_layers ? "[accessory.icon_state]_[accessory.get_layer_suffix(layer)]" : accessory.icon_state
 		var/is_behind = layer > BODYPARTS_LAYER
-		for(var/index in 1 to accessory.color_keys)
-			var/color_state = accessory.color_keys == 1 ? state : "[state]_[index]"
-			if(icon_exists(accessory.icon, color_state))
-				layers += list(list("icon_state" = color_state, "color" = accessory.color_disabled ? 0 : index, "behind" = is_behind))
-		if(accessory.extra_state && icon_exists(accessory.icon, "[state]_extra"))
-			layers += list(list("icon_state" = "[state]_extra", "color" = 0, "behind" = is_behind))
+		var/list/color_states = accessory.get_color_states(state)
+		for(var/color_state in color_states)
+			layers += list(list("icon_state" = color_state, "color" = accessory.color_disabled ? 0 : color_states[color_state], "behind" = is_behind))
 	return list(
 		"icon" = "[accessory.icon]",
 		"area" = tile_area,
@@ -98,7 +95,7 @@
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
 	CHECK_TICK
-	var/icon/picture = getFlatIcon(mannequin, dir, no_anim = TRUE)
+	var/datum/universal_icon/picture = get_flat_uni_icon(mannequin.appearance, dir, clip = TRUE)
 	var/is_female = mannequin.gender == FEMALE
 	var/list/offset
 	switch(choice?.tile_area)
@@ -109,9 +106,9 @@
 		if(FEATURE_TILE_TAIL)
 			offset = mannequin.dna.species.offset_features[is_female ? OFFSET_UNDIES_F : OFFSET_UNDIES]
 	if(offset)
-		picture.Crop(1 + offset[1], 1 + offset[2], 32 + offset[1], 32 + offset[2])
+		picture.crop(1 + offset[1], 1 + offset[2], 32 + offset[1], 32 + offset[2])
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
-	feature_guide = list("feature" = feature, "dir" = dir, "bare" = icon2base64(picture), "gender" = is_female ? "f" : "m")
+	feature_guide = list("feature" = feature, "dir" = dir, "bare" = picture.to_base64(), "gender" = is_female ? "f" : "m")
 	update_preference_windows()
 
 /// Returns one setting of the Features category for the preferences window. kind is one the windows can draw, "style" for a sprite picked from feature_options, or "details" for hair_details.dm

@@ -76,38 +76,42 @@
 /datum/sprite_accessory/testicles/taur/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	return
 
-/datum/sprite_accessory/penis/taur/generate_icon_state(overlay_icon_state, color_list, passed_layer, suffix)
+/datum/sprite_accessory/penis/taur/get_overlay(overlay_icon_state, color_string)
 	var/separator = findtext(overlay_icon_state, ":")
-	var/placement
-	if(separator)
-		placement = copytext(overlay_icon_state, 1, separator)
-		overlay_icon_state = copytext(overlay_icon_state, separator + 1)
-	var/state = "[overlay_icon_state]_[suffix]"
-	var/icon/result = icon(icon, "[state]_primary")
-	result.Blend(color_list[overlay_icon_state == "m_penis_slit_1" ? 2 : 1], ICON_MULTIPLY)
-	if(findtext(overlay_icon_state, "m_penis_sheath_") == 1)
-		var/icon/sheath = icon(icon, "[state]_secondary")
-		sheath.Blend(color_list[2], ICON_MULTIPLY)
-		result.Blend(sheath, ICON_OVERLAY)
-	if(placement)
-		var/icon/positioned = new
-		var/result_state = icon_states(result)[1]
-		for(var/direction in GLOB.cardinals)
-			var/icon/frame = icon(result, result_state, direction)
-			switch(placement)
-				if("canine")
+	if(!separator)
+		return ..()
+	. = ..(copytext(overlay_icon_state, separator + 1), color_string)
+	for(var/mutable_appearance/appearance as anything in .)
+		appearance.icon = get_placed_icon(appearance.icon_state, copytext(overlay_icon_state, 1, separator))
+		appearance.icon_state = ""
+
+/datum/sprite_accessory/penis/taur/get_color_states(state)
+	. = list("[state]_primary" = findtext(state, "m_penis_slit_1") == 1 ? 2 : 1)
+	if(findtext(state, "m_penis_sheath_") == 1)
+		.["[state]_secondary"] = 2
+
+/// Returns one icon state moved to where a taur body needs it. Kept once drawn
+/datum/sprite_accessory/penis/taur/proc/get_placed_icon(state, placement)
+	var/static/list/placed_icons = list()
+	var/key = "[icon] [state] [placement]"
+	if(placed_icons[key])
+		return placed_icons[key]
+	var/icon/positioned = new
+	for(var/direction in GLOB.cardinals)
+		var/icon/frame = icon(icon, state, direction)
+		switch(placement)
+			if("canine")
+				frame.Shift(SOUTH, 2)
+			if("deer")
+				frame.Shift(NORTH, 2)
+			if("sloog")
+				// Move toward the tail and below the lower body in each side view.
+				if(direction == EAST || direction == WEST)
+					frame.Shift(REVERSE_DIR(direction), 6)
 					frame.Shift(SOUTH, 2)
-				if("deer")
-					frame.Shift(NORTH, 2)
-				if("sloog")
-					// Move toward the tail and below the lower body in each side view.
-					if(direction == EAST || direction == WEST)
-						frame.Shift(REVERSE_DIR(direction), 6)
-						frame.Shift(SOUTH, 2)
-			positioned.Insert(frame, "", direction)
-		result = positioned
-	result.GetPixel(1, 1)
-	return result
+		positioned.Insert(frame, "", direction)
+	placed_icons[key] = save_runtime_icon(positioned)
+	return placed_icons[key]
 
 /// Identifies placements that require their own sprite frames and cache entries.
 /proc/get_taur_penis_placement(taur_type)

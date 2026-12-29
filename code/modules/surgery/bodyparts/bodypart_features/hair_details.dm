@@ -25,28 +25,26 @@
 /datum/bodypart_feature/hair/bodypart_icon(mutable_appearance/standing)
 	if(!length(get_details()))
 		return
-	var/icon/cut_icon = icon(standing.icon, standing.icon_state)
-	cut_hair_details(cut_icon)
-	standing.icon = cut_icon
-	standing.icon_state = null
+	standing.icon = cut_hair_details(standing.icon, standing.icon_state)
+	standing.icon_state = ""
 
-/// Clears the cut pixels from an icon the size of a hairstyle
-/datum/bodypart_feature/hair/proc/cut_hair_details(icon/target)
+/// Returns an icon state the size of a hairstyle without the cut pixels
+/datum/bodypart_feature/hair/proc/cut_hair_details(source, state = "")
 	if(!length(get_details()))
-		return
+		return source
 	if(!uncut_icon)
-		uncut_icon = draw_hair_details(details, list(HAIR_DETAIL_CUT = null), "#FFFFFF")
-	target.Blend(uncut_icon, ICON_MULTIPLY)
+		uncut_icon = save_runtime_icon(draw_hair_details(details, list(HAIR_DETAIL_CUT = null), "#FFFFFF"))
+	var/datum/universal_icon/target = uni_icon(source, state)
+	target.blend_icon(uni_icon(uncut_icon, ""), ICON_MULTIPLY)
+	return target.to_file()
 
-/// Adds the painted pixels on top of the hairstyle and its gradients
-/datum/bodypart_feature/hair/proc/add_painted_overlay(mutable_appearance/standing)
-	if(!length(get_details()))
-		return
+/// Returns the painted pixels, which go on top of the hairstyle and its gradients
+/datum/bodypart_feature/hair/proc/get_painted_icon()
 	var/colors = "[hair_color] [natural_color] [hair_dye_color]"
 	if(painted_colors != colors)
-		painted_icon = draw_hair_details(details, hair_detail_shades(hair_color, natural_color, hair_dye_color))
+		painted_icon = save_runtime_icon(draw_hair_details(details, hair_detail_shades(hair_color, natural_color, hair_dye_color)))
 		painted_colors = colors
-	standing.overlays += mutable_appearance(painted_icon)
+	return painted_icon
 
 /// Returns the colors of the shades details are painted in: the hair color, the natural gradient and the dye gradient, each also darker and lighter
 /proc/hair_detail_shades(hair_color, natural_color, dye_color)

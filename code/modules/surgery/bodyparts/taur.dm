@@ -26,9 +26,8 @@
 	var/taur_markings_state = null
 	var/taur_tertiary_state = null
 
-	// We can Blend() a color with the base greyscale color, only some tails support this
+	// We can tint the base greyscale color, only some tails support this
 	var/has_taur_color = FALSE
-	var/color_blend_mode = BLEND_ADD
 	var/taur_color = null
 	var/taur_markings = null
 	var/taur_tertiary = null
@@ -103,6 +102,14 @@
 		barding.overlays += detail
 	return barding
 
+/// Returns an image of one of the taur's icon states in its color
+/obj/item/bodypart/taur/proc/get_part_image(state, part_color, part_layer, image_dir = 0)
+	var/image/part = image(icon, state, layer = part_layer, dir = image_dir)
+	part.pixel_x = offset_x
+	if(has_taur_color)
+		part.color = part_color
+	return part
+
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
 	// List of overlays
 	. = list()
@@ -112,30 +119,10 @@
 		image_dir = SOUTH
 
 	// This section is based on Virgo's human rendering, there may be better ways to do this now
-	var/icon/tail_s = new/icon("icon" = icon, "icon_state" = taur_icon_state, "dir" = image_dir)
-	if(has_taur_color)
-		tail_s.Blend(taur_color, color_blend_mode)
-
-	var/icon/taur_m = new/icon("icon" = icon, "icon_state" = taur_markings_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_m.Blend(taur_markings, color_blend_mode)
-
-	var/icon/taur_t = new/icon("icon" = icon, "icon_state" = taur_tertiary_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_t.Blend(taur_tertiary, color_blend_mode)
-
-	var/image/working = image(tail_s)
 	// because these can overlap other organs, we need to layer slightly higher
-	working.layer = -BODYPARTS_LAYER // -FRONT_MUTATIONS_LAYER = tail renders over tits, -BODYPARTS_LAYER = tail renders underneath the tits, as it should
-	working.pixel_x = offset_x
-
-	var/image/markings = image(taur_m)
-	markings.layer = -BODY_ADJ_LAYER
-	markings.pixel_x = offset_x
-
-	var/image/tertiary = image(taur_t)
-	tertiary.layer = -BODY_ADJ_LAYER
-	tertiary.pixel_x = offset_x
+	var/image/working = get_part_image(taur_icon_state, taur_color, -BODYPARTS_LAYER, image_dir) // -FRONT_MUTATIONS_LAYER = tail renders over tits, -BODYPARTS_LAYER = tail renders underneath the tits, as it should
+	var/image/markings = get_part_image(taur_markings_state, taur_markings, -BODY_ADJ_LAYER, image_dir)
+	var/image/tertiary = get_part_image(taur_tertiary_state, taur_tertiary, -BODY_ADJ_LAYER, image_dir)
 
 	. += working
 	. += markings
@@ -380,7 +367,6 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_tertiary_state = "weaver_bands"
 	clip_mask_icon = 'icons/mob/weaver_spider.dmi'
 	clip_mask_state = "weaver_clip_mask"
-	color_blend_mode = ICON_MULTIPLY
 
 /obj/item/bodypart/taur/spider/weaver/get_limb_icon(dropped, hideaux = FALSE)
 	. = ..()
@@ -392,12 +378,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	var/list/shell_states = list("weaver_front_s", "weaver_front_markings", "weaver_front_bands")
 	var/list/shell_colors = list(taur_color, taur_markings, taur_tertiary)
 	for(var/i in 1 to length(shell_states))
-		var/icon/shell_icon = icon(icon, shell_states[i])
-		shell_icon.Blend(shell_colors[i], color_blend_mode)
-		var/image/shell = image(shell_icon)
-		shell.layer = -HAIREXTRA_LAYER + 0.1
-		shell.pixel_x = offset_x
-		. += shell
+		. += get_part_image(shell_states[i], shell_colors[i], -HAIREXTRA_LAYER + 0.1)
 
 /obj/item/bodypart/taur/centipede
 	name = "Centipede Body"

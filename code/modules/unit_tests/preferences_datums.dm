@@ -718,7 +718,7 @@
 	var/datum/bodypart_feature/hair/head/hair = locate() in head.bodypart_features
 	for(var/dir in list(SOUTH, EAST))
 		var/list/overlays = hair.get_bodypart_overlay(head)
-		var/icon/picture = getFlatIcon(overlays[1], dir, no_anim = TRUE)
+		var/icon/picture = stack_overlays(overlays, dir)
 		var/painted = dir == SOUTH
 		TEST_ASSERT_EQUAL(lowertext(picture.GetPixel(icon_x, icon_y)) == "#c08040", painted, "Only the painted side must have the painted pixel.")
 		TEST_ASSERT_EQUAL(isnull(picture.GetPixel(icon_x + 1, icon_y)), painted, "Only the painted side must have the cut pixel.")
@@ -732,7 +732,7 @@
 	dyed.set_accessory_type(style, dye.hair_color, human)
 	choice.customize_feature(dyed, human, null, dye)
 	var/list/dyed_overlays = dyed.get_bodypart_overlay(head)
-	var/icon/dyed_picture = getFlatIcon(dyed_overlays[1], SOUTH, no_anim = TRUE)
+	var/icon/dyed_picture = stack_overlays(dyed_overlays, SOUTH)
 	TEST_ASSERT_EQUAL(lowertext(dyed_picture.GetPixel(icon_x, icon_y)), "#4080c0", "Dyed hair must keep its details, in the new color.")
 	var/datum/bodypart_feature/hair/head/restyled = new
 	restyled.set_accessory_type(other_style, dye.hair_color, human)
@@ -1410,3 +1410,68 @@
 	ui.process()
 	TEST_ASSERT_NULL(SStgui.get_open_ui(user, source), "A window that failed to open must be closed.")
 	TEST_ASSERT(QDELETED(ui), "A window that failed to open must be deleted.")
+
+/// Oozes are see-through, but the colors of one accessory must not show through each other
+/datum/unit_test/ooze_accessories
+
+/datum/unit_test/ooze_accessories/Run()
+	var/mob/living/carbon/human/ooze = allocate(/mob/living/carbon/human/dummy)
+	ooze.set_species(/datum/species/ooze)
+	var/obj/item/organ/snout/snout = new
+	snout.set_accessory_type(/datum/sprite_accessory/snout/rounddualcolor, "#c03050#30a060#4060d0")
+	snout.Insert(ooze, TRUE, FALSE)
+	var/list/overlays = snout.get_bodypart_overlay(ooze.get_bodypart(BODY_ZONE_HEAD))
+	var/painted_pixels = 0
+	for(var/mutable_appearance/overlay as anything in overlays)
+		overlay.alpha = 180
+		var/icon/picture = getFlatIcon(overlay, EAST)
+		for(var/x in 1 to picture.Width())
+			for(var/y in 1 to picture.Height())
+				var/pixel = picture.GetPixel(x, y)
+				if(!pixel)
+					continue
+				painted_pixels++
+				if(length(pixel) != 9 || hex2num(copytext(pixel, 8)) > 181)
+					TEST_FAIL("The pixel at [x], [y] is less see-through than the ooze: [pixel].")
+	TEST_ASSERT(painted_pixels, "The snout must be drawn.")
+
+/// Some wings are two images per layer, of which only the last must get the gradient
+/datum/unit_test/wing_gradients
+
+/datum/unit_test/wing_gradients/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human/dummy)
+	var/obj/item/organ/wings/wings = new
+	wings.set_accessory_type(/datum/sprite_accessory/wings/wide/succubus, "#c03050")
+	wings.Insert(human, TRUE, FALSE)
+	var/obj/item/bodypart/chest = human.get_bodypart(BODY_ZONE_CHEST)
+	var/plain_images = length(wings.get_bodypart_overlay(chest))
+	wings.wing_natural_gradient = /datum/hair_gradient/fadeup
+	wings.wing_natural_color = "#4060d0"
+	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(wings.accessory_type)
+	TEST_ASSERT(plain_images > length(accessory.relevant_layers), "The wings must have more than one image on a layer.")
+	TEST_ASSERT_EQUAL(length(wings.get_bodypart_overlay(chest)) - plain_images, length(accessory.relevant_layers), "Each layer must get the gradient once.")
+
+/// A hat larger than the character must neither blank the picture nor change its size, and must be drawn as in getFlatIcon()
+/datum/unit_test/clipped_pictures
+
+/datum/unit_test/clipped_pictures/Run()
+	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human/dummy)
+	human.set_species(/datum/species/human/northern)
+	human.process_pending_icon_updates()
+	var/icon/bare = get_flat_uni_icon(human.appearance, SOUTH, clip = TRUE).to_picture()
+	var/icon/expected = getFlatIcon(human, SOUTH, no_anim = TRUE)
+	human.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/wizhat(human), SLOT_HEAD)
+	human.process_pending_icon_updates()
+	var/icon/hatted = get_flat_uni_icon(human.appearance, SOUTH, clip = TRUE).to_picture()
+	TEST_ASSERT_EQUAL("[hatted.Width()]x[hatted.Height()]", "32x32", "The picture must keep the size of the character.")
+	var/hat_pixels = 0
+	for(var/x in 1 to 32)
+		for(var/y in 1 to 32)
+			var/pixel = bare.GetPixel(x, y)
+			if(!pixel != !expected.GetPixel(x, y))
+				TEST_FAIL("The pixel at [x], [y] is not the one of getFlatIcon().")
+			if(pixel != hatted.GetPixel(x, y))
+				hat_pixels++
+				if(y < 16)
+					TEST_FAIL("The hat moved the character at [x], [y].")
+	TEST_ASSERT(hat_pixels, "The hat must be in the picture.")

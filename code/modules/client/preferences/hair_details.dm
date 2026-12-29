@@ -35,9 +35,9 @@
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
 	CHECK_TICK
-	var/icon/picture = getFlatIcon(mannequin, dir, no_anim = TRUE)
+	var/datum/universal_icon/picture = get_flat_uni_icon(mannequin.appearance, dir, clip = TRUE)
 	var/list/offset = mannequin.dna.species.offset_features[mannequin.gender == FEMALE ? OFFSET_FACE_F : OFFSET_FACE] || list(0, 0)
 	var/left = HAIR_DETAIL_LEFT + offset[1]
 	var/bottom = HAIR_DETAIL_BOTTOM + offset[2]
-	picture.Crop(left, bottom, left + HAIR_DETAIL_SIZE - 1, bottom + HAIR_DETAIL_SIZE - 1)
-	return icon2base64(picture)
+	picture.crop(left, bottom, left + HAIR_DETAIL_SIZE - 1, bottom + HAIR_DETAIL_SIZE - 1)
+	return picture.to_base64()

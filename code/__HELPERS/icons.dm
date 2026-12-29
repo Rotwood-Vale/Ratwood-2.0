@@ -706,6 +706,14 @@ world
 		((hi3 >= 65 ? hi3-55 : hi3-48)<<4) | (lo3 >= 65 ? lo3-55 : lo3-48),
 		((hi4 >= 65 ? hi4-55 : hi4-48)<<4) | (lo4 >= 65 ? lo4-55 : lo4-48))
 
+/// Returns a copy of an appearance that shows another icon in the same place
+/proc/copy_appearance_with_icon(mutable_appearance/source, icon, color)
+	var/mutable_appearance/copy = new(source)
+	copy.icon = icon
+	copy.icon_state = ""
+	copy.color = color
+	return copy
+
 /// Create a single [/icon] from a given [/atom] or [/image].
 ///
 /// Very low-performance. Should usually only be used for HTML, where BYOND's
@@ -1069,7 +1077,7 @@ GLOBAL_LIST_EMPTY(friendly_animal_types)
 		var/icon/out_icon = icon('icons/effects/effects.dmi', "nothing")
 		for(var/D in showDirs)
 			body.setDir(D)
-			var/icon/partial = getFlatIcon(body)
+			var/icon/partial = get_flat_uni_icon(body.appearance, D, clip = TRUE).to_picture()
 			out_icon.Insert(partial,dir=D)
 
 		body.update_inv_hands()
@@ -1104,7 +1112,7 @@ GLOBAL_LIST_EMPTY(friendly_animal_types)
 	existing_human.dir = SOUTH
 	var/icon/out_icon = icon('icons/effects/effects.dmi', "nothing")
 	for(var/direction in directions_to_output)
-		var/icon/partial = getFlatIcon(existing_human, defdir = direction)
+		var/icon/partial = get_flat_uni_icon(existing_human.appearance, direction, clip = TRUE).to_picture()
 		out_icon.Insert(partial, dir = direction)
 
 	existing_human.dir = initial_human_dir
@@ -1399,8 +1407,32 @@ GLOBAL_LIST_INIT(freon_color_matrix, list("#2E5E69", "#60A2A8", "#A1AFB1", rgb(0
 	color[3] = color[1] * cm[7] + color[2] * cm[8] + color[3] * cm[9] + cm[12] * 255
 	return rgb(color[1], color[2], color[3])
 
+/// Returns rustg-parsed metadata for an icon, universal icon, or DMI file, using cached values where possible
+/// Returns null if passed object is not a filepath or icon with a valid DMI file
+/proc/icon_metadata(file)
+	var/static/list/icon_metadata_cache = list()
+	if(istype(file, /datum/universal_icon))
+		var/datum/universal_icon/u_icon = file
+		file = u_icon.icon_file
+	var/file_string = "[file]"
+	if(!istext(file) && !(isfile(file) && length(file_string)))
+		return null
+	var/list/cached_metadata = icon_metadata_cache[file_string]
+	if(islist(cached_metadata))
+		return cached_metadata
+	ensure_icon_on_disk(file)
+	var/list/metadata_result = rustg_dmi_read_metadata(file_string)
+	if(!islist(metadata_result) || !length(metadata_result))
+		CRASH("Error while reading DMI metadata for path '[file_string]': [metadata_result]")
+	else
+		icon_metadata_cache[file_string] = metadata_result
+		return metadata_result
+
 /// Returns a list containing the width and height of an icon file
 /proc/get_icon_dimensions(icon_path)
+	if(istype(icon_path, /datum/universal_icon))
+		var/datum/universal_icon/u_icon = icon_path
+		icon_path = u_icon.icon_file
 	// Icons can be a real file(), a rsc backed file(), a dynamic rsc (dyn.rsc) reference (known as a cache reference in byond docs), or an /icon which is pointing to one of those.
 	// Runtime generated dynamic icons are an unbounded concept cache identity wise, the same icon can exist millions of ways and holding them in a list as a key can lead to unbounded memory usage if called often by consumers.
 	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
@@ -1551,11 +1583,11 @@ GLOBAL_LIST_EMPTY(headshot_cache)
 	// if(was_typing)
 	// 	target.set_typing_indicator(TRUE)
 
-	var/icon/headshot = getFlatIcon(dummy, SOUTH, no_anim = TRUE)
-	headshot.Scale(size, size)
-	headshot.Crop(1, size - crop_height + 1, size, size)
+	var/datum/universal_icon/headshot = get_flat_uni_icon(dummy, SOUTH, clip = TRUE)
+	headshot.scale(size, size)
+	headshot.crop(1, size - crop_height + 1, size, size)
 
-	var/icon_html = "<img src='data:image/png;base64,[icon2base64(headshot)]' style='width:[size]px;height:[crop_height]px;image-rendering:pixelated;'>"
+	var/icon_html = "<img src='data:image/png;base64,[headshot.to_base64()]' style='width:[size]px;height:[crop_height]px;image-rendering:pixelated;'>"
 
 	if(length(GLOB.headshot_cache) >= 200)
 		var/num_to_remove = round(200 * 0.15)

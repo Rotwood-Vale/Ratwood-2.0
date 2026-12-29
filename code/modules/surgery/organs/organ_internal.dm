@@ -318,10 +318,16 @@
 		var/list/appearances = accessory?.get_appearance(src, bodypart, accessory_colors)
 		if(!appearances)
 			return
-		for(var/standing in appearances)
+		. = list()
+		for(var/i in 1 to length(appearances))
+			var/mutable_appearance/standing = appearances[i]
 			bodypart_icon(standing)
-			bodypart_overlays(standing)
-		return appearances
+			. += standing
+			var/mutable_appearance/next = i < length(appearances) ? appearances[i + 1] : null
+			if(next?.layer != standing.layer)
+				. += bodypart_overlays(standing)
+		if(isooze(owner))
+			return group_by_layer(.)
 	else
 		var/mutable_appearance/organ_overlay = mutable_appearance(bodypart_icon, bodypart_icon_state, layer = -bodypart_layer)
 		organ_overlay.color = color
@@ -332,8 +338,21 @@
 			organ_overlay.overlays += emissive_blocker(bodypart_icon, bodypart_icon_state)
 		*/
 
-		bodypart_overlays(organ_overlay)
-		return organ_overlay
+		return list(organ_overlay) + bodypart_overlays(organ_overlay)
+
+/// Returns one image per layer that holds all images of that layer. Its alpha then applies to them as a whole, so that they do not show through each other
+/proc/group_by_layer(list/appearance_list)
+	var/list/groups = list()
+	for(var/mutable_appearance/appearance as anything in appearance_list)
+		var/mutable_appearance/group = groups["[appearance.layer]"]
+		if(!group)
+			group = mutable_appearance(layer = appearance.layer)
+			group.appearance_flags = KEEP_TOGETHER
+			groups["[appearance.layer]"] = group
+		group.overlays += appearance
+	. = list()
+	for(var/group_layer in groups)
+		. += groups[group_layer]
 
 /// Rendering may select body-compatible art without rewriting the organ's saved appearance.
 /obj/item/organ/proc/get_render_accessory_type()
@@ -343,9 +362,9 @@
 /obj/item/organ/proc/bodypart_icon(mutable_appearance/standing)
 	return
 
-/// This proc can add overlays to the organ image that is to be attached to a bodypart.
+/// Returns the images to show on top of the organ's images of one layer, of which this is the last.
 /obj/item/organ/proc/bodypart_overlays(mutable_appearance/standing)
-	return
+	return list()
 
 /obj/item/organ/proc/get_availability(datum/species/owner_species)
 	return TRUE
