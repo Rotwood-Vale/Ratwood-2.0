@@ -44,6 +44,7 @@ SUBSYSTEM_DEF(housing)
 	var/list/legacy_origins = list()
 	var/list/property_generations = list()
 	var/list/blocked_property_saves = list()
+	var/list/property_file_ids = list()
 	var/list/persistent_properties = list()
 	var/list/property_definitions = list()
 	var/list/property_records = list()
@@ -60,12 +61,12 @@ SUBSYSTEM_DEF(housing)
 
 	load_property_records()
 	load_housing_documents()
+	load_persistent_properties()
 	if(SStreasury?.housing_fund)
 		for(var/property_id in property_records)
 			var/datum/experimental_property_record/property = property_records[property_id]
-			if(property.has_mortgage_account())
+			if(!blocked_property_saves[property_id] && property.has_mortgage_account())
 				complete_property_mortgage(property)
-	load_persistent_properties()
 	load_estate_nexuses()
 
 	for(var/obj/structure/mineral_door/door as anything in pending_property_doors)
@@ -94,6 +95,8 @@ SUBSYSTEM_DEF(housing)
 		return FALSE
 
 
+	if(!property_turfs[property_id])
+		check_property_file_id(property_id)
 	var/position_key = "[T.x],[T.y],[T.z]"
 	if(!istext(region_id) || !length(trim(region_id)))
 		blocked_property_saves[property_id] = TRUE
@@ -283,6 +286,17 @@ SUBSYSTEM_DEF(housing)
 	if(!text2file(encoded, path) || trim(file2text(path)) != encoded)
 		log_world("EXPERIMENTAL HOUSING: Failed to write '[property_id]' generation [generation].")
 		return FALSE
+	for(var/turf/T as anything in get_property_turfs(property_id))
+		CHECK_TICK
+		for(var/obj/item/I in T)
+			if(QDELETED(I) || untouched_items[I])
+				continue
+			I.atc_sealed = TRUE
+			I.sellprice = 0
+			if(I.housing_sealed)
+				I.update_force_dynamic()
+				I.update_damaged_state()
+				I.update_icon()
 	property_generations[property_id] = generation
 	persistent_properties[property_id] = TRUE
 	return TRUE
@@ -393,6 +407,7 @@ SUBSYSTEM_DEF(housing)
 	var/list/plan = prepare_property_maps(property_id, maps, !generation)
 	if(!plan)
 		return FALSE
+	var/list/untouched_items = list()
 	for(var/list/entry as anything in plan)
 		for(var/turf/T as anything in entry["tiles"])
 			CHECK_TICK
@@ -400,6 +415,7 @@ SUBSYSTEM_DEF(housing)
 				if(isitem(thing))
 					var/obj/item/I = thing
 					if(!I.experimental_can_persist_in_property())
+						untouched_items[I] = TRUE
 						continue
 				if(thing.estate_basement_fixture() || istype(thing, /obj/effect) || istype(thing, /obj/structure/experimental_property_test) || istype(thing, /obj/structure/fluff/traveltile))
 					continue
@@ -415,6 +431,8 @@ SUBSYSTEM_DEF(housing)
 /datum/controller/subsystem/housing/proc/load_persistent_properties()
 	for(var/property_id in property_turfs)
 		CHECK_TICK
+		if(blocked_property_saves[property_id])
+			continue
 		var/path = experimental_property_get_save_path(property_id)
 		if(!fexists(path) && !fexists(property_snapshot_path(property_id, 0)) && !fexists(property_snapshot_path(property_id, 1)))
 			if(!blocked_property_saves[property_id])
@@ -477,6 +495,7 @@ SUBSYSTEM_DEF(housing)
 		log_mapping("Duplicate Experimental housing definition for '[property_id]'.")
 		return FALSE
 
+	check_property_file_id(property_id)
 	property_definitions[property_id] = list(
 		"property_type" = property_type,
 		"rent_amount" = max(0, round(rent_amount)),
@@ -561,7 +580,7 @@ SUBSYSTEM_DEF(housing)
 	for(var/property_id in property_records)
 		var/datum/experimental_property_record/record = property_records[property_id]
 
-		if(!record)
+		if(!record || blocked_property_saves[property_id])
 			continue
 
 		var/is_vacant = record.tenure_type == EXP_PROPERTY_TENURE_VACANT
@@ -585,3 +604,17 @@ SUBSYSTEM_DEF(housing)
 		))
 
 	return properties
+
+/datum/controller/subsystem/housing/proc/check_property_file_id(property_id)
+	var/file_id = lowertext(sanitize_filename(property_id))
+	if(!length(file_id))
+		blocked_property_saves[property_id] = TRUE
+		log_mapping("Experimental housing: '[property_id]' has no usable file identity.")
+		return
+	var/other = property_file_ids[file_id]
+	if(other && other != property_id)
+		blocked_property_saves[other] = TRUE
+		blocked_property_saves[property_id] = TRUE
+		log_mapping("Experimental housing: '[other]' and '[property_id]' share file identity '[file_id]'. Both estates are disabled.")
+	else
+		property_file_ids[file_id] = property_id

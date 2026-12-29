@@ -111,6 +111,7 @@
 #define CLERK 		(1<<10)
 #define BARON		(1<<11)
 #define LANDWARDEN	(1<<12)
+#define REGISTRY_CLERK	(1<<13)
 
 #define GARRISON		(1<<1)
 
@@ -256,6 +257,7 @@
 #define JDO_PRINCE 1.2
 #define JDO_SUITOR 1.3
 #define JDO_LANDWARDEN 1.4
+#define JDO_REGISTRY_CLERK 1.5
 #define JDO_HAND 2
 #define JDO_STEWARD 3
 #define JDO_CLERK 3.1

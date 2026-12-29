@@ -45,7 +45,8 @@
 		"looted",
 		"unmintable",
 		"from_stockpile",
-		"atc_sealed"
+		"atc_sealed",
+		"housing_sealed"
 	)
 
 
@@ -185,7 +186,7 @@
 		log_world("EXPERIMENTAL HOUSING: Temporary safe record '[temp_path]' was empty.")
 		return FALSE
 
-	var/list/verify_record = json_decode(verify_text)
+	var/list/verify_record = safe_json_decode(verify_text)
 
 	if(!islist(verify_record))
 		fdel(temp_path)
@@ -193,12 +194,12 @@
 		return FALSE
 
 	if(fexists(save_path))
-		if(!fdel(save_path))
-			fdel(temp_path)
-			log_world("EXPERIMENTAL HOUSING: Could not replace safe record '[save_path]'.")
-			return FALSE
+		fdel(temp_path)
+		log_world("EXPERIMENTAL HOUSING: Refused to replace occupied safe record '[save_path]'.")
+		return FALSE
 
-	if(!fcopy(temp_path, save_path))
+	if(!fcopy(temp_path, save_path) || file2text(save_path) != verify_text)
+		fdel(save_path)
 		fdel(temp_path)
 		log_world("EXPERIMENTAL HOUSING: Failed to commit safe record '[save_path]'.")
 		return FALSE
@@ -220,7 +221,7 @@
 		log_world("EXPERIMENTAL HOUSING: Safe record '[save_path]' is empty.")
 		return null
 
-	var/list/record = json_decode(raw_text)
+	var/list/record = safe_json_decode(raw_text)
 
 	if(!islist(record))
 		log_world("EXPERIMENTAL HOUSING: Safe record '[save_path]' is invalid JSON.")
@@ -234,7 +235,7 @@
 		log_world("EXPERIMENTAL HOUSING: Safe record '[save_path]' has mismatched safe_id.")
 		return null
 
-	if(round(record["slot"]) != slot)
+	if(!isnum(record["slot"]) || record["slot"] != slot)
 		log_world("EXPERIMENTAL HOUSING: Safe record '[save_path]' has mismatched slot number.")
 		return null
 
@@ -316,6 +317,8 @@
 	if(record["broken"] && !I.obj_broken)
 		I.obj_break(BRUTE)
 
+	I.atc_sealed = TRUE
+	I.sellprice = 0
 	I.experimental_safe_slot = slot
 
 

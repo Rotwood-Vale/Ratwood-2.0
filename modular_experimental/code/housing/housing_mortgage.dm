@@ -137,7 +137,9 @@
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/property_entry_paid(datum/experimental_property_record/record)
-	if(record?.tenure_type != EXP_PROPERTY_TENURE_MORTGAGED)
+	if(!record?.holder_id || record.tenure_type == EXP_PROPERTY_TENURE_VACANT || blocked_property_saves[record.property_id])
+		return FALSE
+	if(record.tenure_type != EXP_PROPERTY_TENURE_MORTGAGED)
 		return TRUE
 	var/list/status = get_property_mortgage_status(record)
 	return status && status["deposit_due"] <= 0

@@ -303,19 +303,20 @@
 
 /datum/controller/subsystem/housing/proc/read_retainer_contracts(datum/experimental_property_record/property, list/contracts)
 	if(isnull(contracts))
-		return
+		return TRUE
 	if(!islist(contracts))
 		log_world("EXPERIMENTAL HOUSING: Invalid retainer list for '[property.property_id]'.")
-		return
+		return FALSE
 	for(var/contract_id in contracts)
 		if(!valid_retainer_contract(property, contract_id, contracts[contract_id]))
 			log_world("EXPERIMENTAL HOUSING: Invalid retainer contract '[contract_id]' for '[property.property_id]'.")
-			continue
+			return FALSE
 		var/list/contract = contracts[contract_id]
 		if(contract["pending_death"])
 			log_world("EXPERIMENTAL HOUSING: Retainer '[contract_id]' died before the previous round ended.")
 			continue
 		property.retainer_contracts[contract_id] = contract
+	return TRUE
 
 /datum/controller/subsystem/housing/proc/retainer_contract_property_eligible(datum/experimental_property_record/property)
 	return property?.holder_id && property.tenure_type != EXP_PROPERTY_TENURE_VACANT && property_entry_paid(property) && length(property.retainer_contracts) < property.retainer_capacity()
@@ -664,6 +665,7 @@
 		var/list/contract = property ? property.retainer_contracts[contract_id] : null
 		if(!valid_retainer_contract(property, contract_id, contract))
 			continue
+		contract = contract.Copy()
 		if(is_property_turf(property.property_id, experimental_retainer_turf(G.retainer_post_coords)))
 			contract["post"] = G.retainer_post_coords.Copy()
 		contract["pending_death"] = FALSE
@@ -677,6 +679,10 @@
 		if(experimental_retainer_marksman(G.retainer_profile))
 			contract["arrows"] = G.retainer_current_arrows()
 			contract["quiver_type"] = G.retainer_current_quiver_type()
+		if(valid_retainer_contract(property, contract_id, contract))
+			property.retainer_contracts[contract_id] = contract
+		else
+			log_world("EXPERIMENTAL HOUSING: Invalid round-end snapshot for retainer '[contract_id]'; preserved previous contract.")
 
 // The signed wage is due every three completed weeks of actual deployment.
 // Wages belong to the retainer, not the Crown. A payment is consumed only

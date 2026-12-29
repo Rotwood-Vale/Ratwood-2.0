@@ -281,7 +281,7 @@
 	if(!success)
 		if(!SShousing.write_safe_slot(safe.safe_id, slot, I))
 			log_world(
-				"EXPERIMENTAL HOUSING: OUGH FUCK! Could not roll back safe '[safe.safe_id]' slot [slot] after failed withdrawal."
+				"EXPERIMENTAL HOUSING: Could not roll back safe '[safe.safe_id]' slot [slot] after failed withdrawal."
 			)
 
 		return FALSE

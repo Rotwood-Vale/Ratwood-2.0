@@ -94,7 +94,7 @@
 /datum/controller/subsystem/housing/proc/get_property_record(property_id)
 	if(!istext(property_id) || !length(property_id))
 		return null
-	return property_records[property_id]
+	return blocked_property_saves[property_id] ? null : property_records[property_id]
 
 
 
@@ -371,6 +371,8 @@
 	return results
 
 /datum/controller/subsystem/housing/proc/create_property_record(property_id)
+	if(blocked_property_saves[property_id])
+		return null
 	if(property_records[property_id])
 		return property_records[property_id]
 
@@ -393,7 +395,7 @@
 
 
 /datum/controller/subsystem/housing/proc/write_property_record(datum/experimental_property_record/record)
-	if(!record?.property_id)
+	if(!record?.property_id || blocked_property_saves[record.property_id])
 		return FALSE
 
 	var/save_path = experimental_property_get_record_path(record.property_id)
@@ -447,8 +449,9 @@
 	return TRUE
 
 
-/datum/controller/subsystem/housing/proc/load_property_record(property_id)
-	var/save_path = experimental_property_get_record_path(property_id)
+/datum/controller/subsystem/housing/proc/load_property_record(property_id, save_path = null)
+	if(!save_path)
+		save_path = experimental_property_get_record_path(property_id)
 
 	if(!save_path || !fexists(save_path))
 		return null
@@ -537,7 +540,9 @@
 		for(var/member_id in members)
 			if(istext(member_id) && member_id == ckey(member_id) && member_id != record.holder_id && istext(members[member_id]) && length(members[member_id]))
 				record.household_members[member_id] = members[member_id]
-	read_retainer_contracts(record, data["retainer_contracts"])
+	if(!read_retainer_contracts(record, data["retainer_contracts"]))
+		qdel(record)
+		return null
 	property_records[property_id] = record
 
 	return record
@@ -550,36 +555,40 @@
 	for(var/property_id in property_turfs)
 		CHECK_TICK
 
+		if(blocked_property_saves[property_id])
+			continue
 		var/save_path = experimental_property_get_record_path(property_id)
-
-		if(save_path)
-			var/backup_path = "[save_path].backup.tmp"
-			if(fexists(save_path) && load_property_record(property_id))
+		if(!save_path)
+			blocked_property_saves[property_id] = TRUE
+			continue
+		var/backup_path = "[save_path].backup.tmp"
+		if(fexists(save_path))
+			if(load_property_record(property_id))
 				loaded++
 				if(fexists(backup_path))
 					fdel(backup_path)
-				continue
+			else
+				// Never overwrite a record that may contain recoverable newer data.
+				blocked_property_saves[property_id] = TRUE
+				log_world("EXPERIMENTAL HOUSING: Invalid property record '[property_id]'. Estate disabled; original and backup preserved.")
+			continue
 
-			// A restart during replacement may leave the last good record in its backup.
-			if(fexists(backup_path))
-				if(fexists(save_path))
-					fdel(save_path)
-				if(fcopy(backup_path, save_path) && load_property_record(property_id))
-					fdel(backup_path)
-					loaded++
-					log_world("EXPERIMENTAL HOUSING: Restored property record '[property_id]' from backup.")
-				else
-					log_world("EXPERIMENTAL HOUSING: Failed to recover property record '[property_id]'.")
-				continue
-
-			if(fexists(save_path))
-				log_world("EXPERIMENTAL HOUSING: Failed to load property record '[property_id]'.")
-				continue
+		// Recover an interrupted replacement only if the primary is absent.
+		if(fexists(backup_path))
+			if(load_property_record(property_id, backup_path) && fcopy(backup_path, save_path) && file2text(save_path) == file2text(backup_path))
+				fdel(backup_path)
+				loaded++
+				log_world("EXPERIMENTAL HOUSING: Restored property record '[property_id]' from backup.")
+			else
+				blocked_property_saves[property_id] = TRUE
+				log_world("EXPERIMENTAL HOUSING: Failed to recover property record '[property_id]'. Estate disabled.")
+			continue
 
 		var/datum/experimental_property_record/record = create_property_record(property_id)
-
 		if(record && write_property_record(record))
 			created++
+		else
+			blocked_property_saves[property_id] = TRUE
 
 	log_world("EXPERIMENTAL HOUSING: Loaded [loaded] property record\s and created [created] new record\s.")
 

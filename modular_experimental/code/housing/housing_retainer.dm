@@ -382,6 +382,12 @@
 	equipOutfit(new /datum/outfit/job/roguetown/human/species/human/northern/household_guard)
 	retainer_base_strength = STASTR
 	retainer_track_issued_kit()
+	if(retainer_contract_id && !SShousing.retainer_hired_this_round[retainer_contract_id])
+		for(var/slot in retainer_issued_equipment)
+			var/obj/item/I = retainer_issued_equipment[slot]
+			if(!QDELETED(I))
+				I.atc_sealed = TRUE
+				I.sellprice = 0
 	retainer_restore_equipment()
 	retainer_restore_repair_supplies()
 	retainer_restore_decorations()
@@ -650,10 +656,11 @@
 		if(experimental_retainer_controlled(target) || !retainer_valid_target(target, retainer_defending_self && !retainer_defending_household) || (!retainer_defending_self && !retainer_is_intruder(target)))
 			back_to_idle()
 	retainer_coord_tick()
+	steps_moved_this_turn = 0
 	if(retainer_ejection_tick())
-		return TRUE
+		return
 	if(retainer_gate_tick())
-		return TRUE
+		return
 	if(mode == NPC_AI_HUNT)
 		retainer_clear_encircle()
 	if(retainer_special_cast)
@@ -2489,6 +2496,7 @@
 		"blade_dulling" = I.blade_dulling,
 		"price" = max(0, I.sellprice),
 		"sealed" = !!I.atc_sealed,
+		"housing_sealed" = !!I.housing_sealed,
 		"unmintable" = !!I.unmintable,
 		"stockpile" = !!I.from_stockpile,
 		"blessing" = blessing?.is_blessed ? blessing.is_blessed : 0
@@ -2517,6 +2525,8 @@
 	if(!isnull(data["color"]) && (!istext(data["color"]) || length(data["color"]) > 32))
 		return FALSE
 	if(!(data["quality"] in list(ITEM_QUALITY_LOOTED, ITEM_QUALITY_RUINED, ITEM_QUALITY_AWFUL, ITEM_QUALITY_CRUDE, ITEM_QUALITY_ROUGH, ITEM_QUALITY_STANDARD, ITEM_QUALITY_FINE, ITEM_QUALITY_FLAWLESS, ITEM_QUALITY_MASTERWORK)))
+		return FALSE
+	if(!isnull(data["housing_sealed"]) && !(data["housing_sealed"] in list(TRUE, FALSE)))
 		return FALSE
 	for(var/key in list("renamed", "looted", "broken", "sealed", "unmintable", "stockpile"))
 		if(!(data[key] in list(TRUE, FALSE)))
@@ -2597,8 +2607,9 @@
 	I.blade_int = min(I.max_blade_int, data["blade"])
 	I.dismember_blade_int = min(I.dismember_blade_int, data["dismember_blade"])
 	I.blade_dulling = data["blade_dulling"]
-	I.sellprice = data["price"]
-	I.atc_sealed = data["sealed"]
+	I.sellprice = 0
+	I.atc_sealed = TRUE
+	I.housing_sealed = data["housing_sealed"] == TRUE
 	I.unmintable = data["unmintable"]
 	I.from_stockpile = data["stockpile"]
 	if((data["broken"] || (I.integrity_failure && I.obj_integrity <= I.max_integrity * I.integrity_failure)) && !I.obj_broken)
@@ -3141,6 +3152,9 @@
 		var/path = text2path(entry["type"])
 		var/obj/item/ammo_casing/caseless/rogue/A = new path(Q)
 		A.obj_integrity = min(A.max_integrity, entry["integrity"])
+		if(retainer_contract_id && !SShousing.retainer_hired_this_round[retainer_contract_id])
+			A.atc_sealed = TRUE
+			A.sellprice = 0
 		Q.arrows += A
 	Q.update_icon()
 	retainer_saved_arrows = null
@@ -6013,6 +6027,8 @@
 		var/kit_type = text2path(data["type"])
 		var/obj/item/repair_kit/K = new kit_type(src)
 		K.obj_integrity = data["integrity"]
+		K.atc_sealed = TRUE
+		K.sellprice = 0
 		retainer_repair_supplies += K
 	retainer_saved_repair_supplies = null
 
@@ -6562,8 +6578,13 @@
 		retainer_release_gate()
 		return TRUE
 	if(length(myPath))
-		move_along_path()
-		return TRUE
+		for(var/turf/T as anything in myPath)
+			if(!retainer_contains(T))
+				clear_path()
+				break
+		if(length(myPath))
+			steps_moved_this_turn += move_along_path()
+			return TRUE
 	if(world.time < next_retainer_path)
 		return TRUE
 	// Try interior tiles beside the gate, never path to the outsider.
@@ -6580,8 +6601,13 @@
 				distance = get_dist(src,T)
 		approaches -= nearest
 		next_retainer_path = 0
-		if(start_pathing_to(nearest))
-			move_along_path()
+		if(retainer_walk_to_duty(nearest))
+			for(var/turf/T as anything in myPath)
+				if(!retainer_contains(T))
+					clear_path()
+					break
+			if(length(myPath))
+				steps_moved_this_turn += move_along_path()
 			return TRUE
 	D.retainer_gate_retry_at = world.time + 5 SECONDS
 	retainer_release_gate()
