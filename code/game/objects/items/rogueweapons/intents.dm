@@ -479,8 +479,8 @@
 	attack_verb = list("stabs", "impales")
 	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
 	penfactor = PEN_BSTEEL
-	warnie = "mobwarning"
-	clickcd = CLICK_CD_HEAVY
+	damfactor = 1.1
+	clickcd = CLICK_CD_CHARGED
 	releasedrain = 4
 	reach = 2
 	no_early_release = TRUE
