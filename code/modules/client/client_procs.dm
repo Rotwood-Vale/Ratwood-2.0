@@ -53,8 +53,10 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		if(!asset_cache_job)
 			return
 
+	var/datum/tgui_window/window = tgui_windows[href_list["window_id"]]
+	var/limited = !holder && !window?.is_awaited_chunk(href_list)
 	var/mtl = CONFIG_GET(number/minute_topic_limit)
-	if (!holder && mtl)
+	if (limited && mtl)
 		var/minute = round(world.time, 600)
 		if (!topiclimiter)
 			topiclimiter = new(LIMITER_SIZE)
@@ -73,7 +75,7 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			return
 
 	var/stl = CONFIG_GET(number/second_topic_limit)
-	if (!holder && stl && href_list["window_id"] != "statbrowser")
+	if (limited && stl && href_list["window_id"] != "statbrowser")
 		var/second = round(world.time, 10)
 		if (!topiclimiter)
 			topiclimiter = new(LIMITER_SIZE)

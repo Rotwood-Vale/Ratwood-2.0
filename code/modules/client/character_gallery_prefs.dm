@@ -5,6 +5,8 @@
 	var/list/gallery_fingerprints
 	var/character_gallery_generation = 0
 	var/datum/character_gallery/character_gallery
+	/// The open examine preview, if any
+	var/datum/weakref/examine_preview_ref
 	var/last_logged_framing
 
 /// Returns the character's headshot and its framing for the preferences window, or null without one
@@ -128,15 +130,20 @@
 	. = ..()
 	refresh_character_gallery()
 
-/datum/preferences/proc/open_examine_preview(mob/user, form, datum/examine_panel/panel)
+/// Shows the character or gnoll as others examine it. The window is reused, and update_preference_windows() keeps it current
+/datum/preferences/proc/open_examine_preview(mob/user, form)
+	var/datum/examine_panel/panel = examine_preview_ref?.resolve()
 	if(!panel)
 		panel = new(user)
 		panel.pref = src
 		panel.holder = user
 		panel.viewing = user
 		panel.previewing = form
+		examine_preview_ref = WEAKREF(panel)
 	if(panel.previewing != form)
 		panel.previewing = form
 		panel.gallery_figures = panel.roll_gallery_figures()
 	panel.ui_interact(user)
-	return panel
+	var/datum/tgui/ui = SStgui.get_open_ui(user, panel)
+	if(ui?.initialized)
+		winset(user, ui.window.id, "focus=true")

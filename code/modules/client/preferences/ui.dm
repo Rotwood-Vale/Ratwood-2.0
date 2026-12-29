@@ -148,7 +148,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	/// Whether update_preference_windows() is about to send
 	var/window_update_queued = FALSE
 
-/// Refreshes every open preferences window of this player, once for several changes in a row. The windows don't refresh by themselves, so whatever changes something they show must call this
+/// Refreshes every open preferences window of this player and the examine preview, once for several changes in a row. The windows don't refresh by themselves, so whatever changes something they show must call this
 /datum/preferences/proc/update_preference_windows()
 	set waitfor = FALSE
 	if(window_update_queued)
@@ -158,6 +158,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 	window_update_queued = FALSE
 	SStgui.update_uis(preferences_window)
 	SStgui.update_uis(loadout_window)
+	SStgui.update_uis(examine_preview_ref?.resolve())
 	SStgui.update_uis(parent?.volume_power_menu)
 
 /// Refreshes the preferences window of every player looking at one category of their character, for what other players or the round change there

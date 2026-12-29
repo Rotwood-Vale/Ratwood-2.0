@@ -42,7 +42,6 @@
 	var/list/save_feedback
 	/// Each form's load generation when its last Artwork Settings Apply found nothing to change
 	var/list/artwork_feedback = list()
-	var/datum/weakref/preview_ref
 	var/datum/artwork_editor_preview/artwork_preview
 	/**
 	 * Each form's Undo points by name, each a list of "scope", "before", "after" and "index"
@@ -240,7 +239,7 @@
 			selected_form = form
 			return TRUE
 		if("preview")
-			preview_ref = WEAKREF(prefs.open_examine_preview(user, form, preview_ref?.resolve()))
+			prefs.open_examine_preview(user, form)
 			return FALSE
 		if("save")
 			return save_slot(user, form)
@@ -683,6 +682,4 @@
 	remember_scope(form, GALLERY_UNDO_CLEAR, "form", before)
 
 /datum/character_gallery/proc/update_preview()
-	var/datum/examine_panel/panel = preview_ref?.resolve()
-	if(panel)
-		SStgui.update_uis(panel)
+	SStgui.update_uis(prefs.examine_preview_ref?.resolve())

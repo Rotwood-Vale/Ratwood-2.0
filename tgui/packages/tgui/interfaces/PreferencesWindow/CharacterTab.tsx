@@ -402,7 +402,7 @@ export const CharacterTab = () => {
 };
 
 /** The longest Save and Undo wait for a text on its way to the server. */
-const TEXT_WAIT_MS = 3000;
+const TEXT_WAIT_MS = 10000;
 
 const CharacterBar = (props: {
   /** A typed text has not reached the server yet. */

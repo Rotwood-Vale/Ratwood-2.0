@@ -1436,6 +1436,36 @@
 	SStgui.close_uis(source)
 	TEST_ASSERT(QDELETED(ui), "A hidden window must still close with its owner.")
 
+/// The pieces of a long text must arrive whole, without counting against the limit on clicks, which anything else still does
+/datum/unit_test/tgui_long_payload
+	/// Stands in for the list of a client, which a new window adds itself to
+	var/list/tgui_windows = list()
+
+/datum/unit_test/tgui_long_payload/Run()
+	var/datum/preferences/prefs = new
+	var/datum/tgui_window/window = new(src, "test")
+	window.client = null
+	var/list/chunk = list("type" = "payloadChunk", "payload" = json_encode(list("id" = "1", "chunk" = "{\"a\":")))
+	TEST_ASSERT(!window.is_awaited_chunk(chunk), "A chunk nobody asked for must count as a click.")
+	window.create_oversized_payload("1", "act/test", 2)
+	TEST_ASSERT(window.is_awaited_chunk(chunk), "A chunk of an accepted payload must not count as a click.")
+	TEST_ASSERT(!window.is_awaited_chunk(list("type" = "act/save", "payload" = chunk["payload"])), "Another action must count as a click.")
+	TEST_ASSERT(!window.is_awaited_chunk(list("type" = "payloadChunk", "payload" = json_encode(list("id" = "2")))), "A chunk of an unknown payload must count as a click.")
+	TEST_ASSERT(!window.is_awaited_chunk(list("type" = "payloadChunk", "payload" = "broken")), "A broken chunk must count as a click.")
+	window.append_payload_chunk("1", "{\"a\":")
+	window.append_payload_chunk("1", "1}")
+	TEST_ASSERT(!window.is_awaited_chunk(chunk), "A chunk after the last one must count as a click.")
+
+	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent)
+	var/datum/examine_panel/panel = allocate(/datum/examine_panel, user)
+	panel.pref = prefs
+	panel.previewing = GALLERY_FORM_CHARACTER
+	prefs.examine_preview_ref = WEAKREF(panel)
+	prefs.open_examine_preview(user, GALLERY_FORM_CHARACTER)
+	TEST_ASSERT_EQUAL(prefs.examine_preview_ref.resolve(), panel, "An open examine preview must be reused.")
+	prefs.write_preference(/datum/preference/text/profile/long/flavor_text, "Tall")
+	TEST_ASSERT_EQUAL(panel.ui_data(user)["flavor_text"], "Tall", "The examine preview must show the current text.")
+
 /// Oozes are see-through, but the colors of one accessory must not show through each other
 /datum/unit_test/ooze_accessories
 
