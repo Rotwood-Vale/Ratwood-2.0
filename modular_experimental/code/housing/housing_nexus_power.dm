@@ -262,7 +262,8 @@
 	nexus_grade = CLAMP(grade, 1, 4)
 	pylon_kinds = kinds.Copy()
 	examine_text = "SUBJECTPRONOUN bears the quiet glow of the estate's pylons: [pylon_kinds.Join(", ")]."
-	var/bonus = nexus_grade
+	// Grades I and II grant +1; III and IV grant +2 and +3.
+	var/bonus = max(1, nexus_grade - 1)
 	effectedstats = list()
 	if("vitality" in kinds)
 		effectedstats[STATKEY_CON] = bonus
@@ -287,7 +288,7 @@
 	var/mob/living/carbon/human/H = owner
 	if(("bastion" in pylon_kinds) && H.physiology)
 		bastion_physiology = H.physiology
-		bastion_modifier = 1 - nexus_grade * 0.05
+		bastion_modifier = 1 - nexus_grade * 0.03
 		bastion_physiology.brute_mod *= bastion_modifier
 		bastion_physiology.burn_mod *= bastion_modifier
 
@@ -309,14 +310,16 @@
 	if(("restoration" in pylon_kinds) && world.time >= next_nexus_healing)
 		next_nexus_healing = world.time + 10 SECONDS
 		if(G.getBruteLoss() > 0 || G.getFireLoss() > 0)
-			G.adjustBruteLoss(-nexus_grade, 0)
-			G.adjustFireLoss(-nexus_grade, 0)
+			var/healing = max(1, nexus_grade - 1)
+			G.adjustBruteLoss(-healing, 0)
+			G.adjustFireLoss(-healing, 0)
 			G.updatehealth()
 			G.update_damage_overlays()
 	if(("wellspring" in pylon_kinds) && world.time >= next_nexus_stamina)
 		next_nexus_stamina = world.time + 5 SECONDS
 		if(G.stamina > 0)
-			G.stamina_add(-2 * nexus_grade)
+			var/static/list/stamina_recovery = list(2, 3, 4, 6)
+			G.stamina_add(-stamina_recovery[nexus_grade])
 
 /atom/movable/screen/alert/status_effect/buff/estate_nexus
 	name = "Estate Nexus"
