@@ -962,6 +962,44 @@
 	TEST_ASSERT_NULL(character.shoes, "An item must not be worn unasked.")
 	TEST_ASSERT(!length(get_loadout_wear_slots(/obj/item/rogueweapon/sword/short)), "Weapons must not be worn at spawn.")
 
+	var/list/shoes = list()
+	var/list/bags = list()
+	for(var/item_type in GLOB.loadout_items)
+		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
+		var/list/slots = item.path && get_loadout_wear_slots(item.path)
+		if(length(slots) == 1 && (SLOT_SHOES in slots))
+			shoes += list(list("item" = item_type, "wear" = TRUE))
+		if(length(slots) == 2 && (SLOT_BACK_R in slots) && (SLOT_BACK_L in slots) && ispath(item.path, /obj/item/storage))
+			bags += list(list("item" = item_type, "wear" = TRUE))
+	prefs.loadout = shoes.Copy(1, 3)
+	TEST_ASSERT_EQUAL(length(prefs.get_loadout_clashes()), 1, "The second pair of shoes must be marked.")
+	prefs.apply_loadout(character)
+	var/datum/loadout_item/first_shoes = GLOB.loadout_items[shoes[1]["item"]]
+	TEST_ASSERT_EQUAL(character.shoes?.type, first_shoes.path, "Loadout items must not replace each other.")
+	prefs.loadout[2]["wear"] = FALSE
+	TEST_ASSERT(!length(prefs.get_loadout_clashes()), "An item in the stash must not clash.")
+	prefs.loadout = bags.Copy(1, 3)
+	TEST_ASSERT(!length(prefs.get_loadout_clashes()), "Two bags must fit on the back.")
+	character.drop_all_held_items()
+	character.equip_to_slot(new /obj/item/storage/backpack/rogue/satchel(character.loc), SLOT_BACK_R)
+	character.equip_to_slot(new /obj/item/storage/backpack/rogue/satchel(character.loc), SLOT_BACK_L)
+	prefs.apply_loadout(character)
+	for(var/list/entry as anything in prefs.loadout)
+		var/datum/loadout_item/bag = GLOB.loadout_items[entry["item"]]
+		TEST_ASSERT(character.backr.type == bag.path || character.backl.type == bag.path, "Both bags must take the place of the role's.")
+
+	character.drop_all_held_items()
+	var/obj/item/role_belt = new /obj/item/storage/belt/rogue/leather(character.loc)
+	var/obj/item/role_pouch = new /obj/item/storage/belt/rogue/pouch(character.loc)
+	var/obj/item/stored = new /obj/item/natural/feather(character.loc)
+	character.equip_to_slot(role_belt, SLOT_BELT)
+	character.equip_to_slot(role_pouch, SLOT_BELT_R)
+	SEND_SIGNAL(role_belt, COMSIG_TRY_STORAGE_INSERT, stored, null, TRUE, TRUE)
+	TEST_ASSERT(prefs.wear_loadout_item(character, list("item" = /datum/loadout_item/belt_rope)), "A loadout belt must take the place of the role's.")
+	TEST_ASSERT_EQUAL(stored.loc, character.belt, "What the role's belt held must move to the loadout belt.")
+	TEST_ASSERT_EQUAL(character.beltr, role_pouch, "What hangs on the belt must stay there.")
+	TEST_ASSERT_EQUAL(get(role_belt, /mob), character, "The role's belt must be kept.")
+
 	var/started = TICK_USAGE
 	for(var/i in 1 to 20)
 		prefs.compile_traits()

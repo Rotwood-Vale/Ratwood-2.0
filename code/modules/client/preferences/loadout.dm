@@ -76,8 +76,9 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 /// Returns what the Loadout category shows. The items on offer are in the trait_options asset
 /datum/preferences/proc/compile_loadout()
 	var/list/items = list()
+	var/list/clashes = get_loadout_clashes()
 	for(var/list/entry as anything in loadout)
-		items += list(list("value" = entry["item"], "controls" = get_loadout_controls(entry)))
+		items += list(list("value" = entry["item"], "controls" = get_loadout_controls(entry), "clash" = clashes[entry["item"]]))
 	var/list/donator_items = list()
 	for(var/item_type in GLOB.loadout_items)
 		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
@@ -91,6 +92,25 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 		"noble" = counts_as_noble(),
 		"donator_items" = donator_items,
 	)
+
+/// Returns the loadout items that can't be worn at spawn because earlier ones take their slots, by /datum/loadout_item type, each with the names of those. Slots are given out in the order of the loadout, like at spawn
+/datum/preferences/proc/get_loadout_clashes()
+	var/list/clashes = list()
+	var/list/taken = list()
+	for(var/list/entry as anything in loadout)
+		if(!entry["wear"])
+			continue
+		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
+		var/list/blockers = list()
+		for(var/slot in get_loadout_wear_slots(item.path))
+			if(!taken["[slot]"])
+				taken["[slot]"] = html_decode(entry["name"] || item.name)
+				blockers.Cut()
+				break
+			blockers |= taken["[slot]"]
+		if(length(blockers))
+			clashes[entry["item"]] = blockers
+	return clashes
 
 /// Returns the settings of a loadout item for the preferences window. The colors on offer are in the trait_options asset
 /datum/preferences/proc/get_loadout_controls(list/entry)
@@ -393,41 +413,60 @@ GLOBAL_LIST_INIT(loadout_wear_slots, list(
 
 /// Hands a character its loadout at spawn: worn if the player chose that and it fits, otherwise in the stash
 /datum/preferences/proc/apply_loadout(mob/living/carbon/human/character)
+	var/list/worn_items = list()
 	for(var/list/entry as anything in loadout)
 		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
-		if(entry["wear"] && wear_loadout_item(character, entry))
-			continue
-		character.mind.special_items[entry["name"] || item.name] = item.path
+		var/obj/item/worn = entry["wear"] && wear_loadout_item(character, entry, worn_items)
+		if(worn)
+			worn_items += worn
+		else
+			character.mind.special_items[entry["name"] || item.name] = item.path
 
-/// Puts a loadout item on a character, preferably in a free slot. Returns whether it is worn
-/datum/preferences/proc/wear_loadout_item(mob/living/carbon/human/character, list/entry)
+/// Puts a loadout item on a character, preferably in a free slot, without replacing any of worn_items. Returns the item if it is worn
+/datum/preferences/proc/wear_loadout_item(mob/living/carbon/human/character, list/entry, list/worn_items)
 	var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
 	var/list/slots = get_loadout_wear_slots(item.path)
 	if(!length(slots))
-		return FALSE
+		return
 	var/obj/item/worn = new item.path(character.drop_location())
 	customize_loadout_item(worn, entry, character)
 	for(var/slot in slots)
 		if(character.equip_to_slot_if_possible(worn, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE, initial = TRUE))
-			return TRUE
+			return worn
 	for(var/slot in slots)
-		if(replace_worn_clothing(character, worn, slot))
-			return TRUE
+		if(!(character.get_item_by_slot(slot) in worn_items) && replace_worn_item(character, worn, slot))
+			return worn
 	qdel(worn)
-	return FALSE
 
-/// Swaps the clothing in a slot, if nothing is stored in it, for another item and packs it into a bag or the hands. Undone if there is no room, so nothing the role gave is lost. Returns whether it was swapped
-/proc/replace_worn_clothing(mob/living/carbon/human/character, obj/item/worn, slot)
-	var/obj/item/clothing/displaced = character.get_item_by_slot(slot)
-	if(!istype(displaced) || length(displaced.contents) || !character.temporarilyRemoveItemFromInventory(displaced, idrop = FALSE))
+/// Swaps the clothing or bag in a slot for another item and packs it into a bag or the hands. What it holds moves to the new item, so anything filled is only swapped for storage. Undone if there is no room, so nothing the role gave is lost. Returns whether it was swapped
+/proc/replace_worn_item(mob/living/carbon/human/character, obj/item/worn, slot)
+	var/obj/item/displaced = character.get_item_by_slot(slot)
+	if(!istype(displaced, /obj/item/clothing) && !istype(displaced, /obj/item/storage))
+		return FALSE
+	if(length(displaced.contents) && !worn.GetComponent(/datum/component/storage))
+		return FALSE
+	if(!character.temporarilyRemoveItemFromInventory(displaced, idrop = FALSE))
 		return FALSE
 	if(character.equip_to_slot_if_possible(worn, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE, initial = TRUE))
-		if(!displaced.inv_storage_delay)
-			for(var/obj/item/bag in list(character.backr, character.backl, character.belt, character.beltr, character.beltl))
-				if(SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_INSERT, displaced, character, TRUE))
-					return TRUE
-		if(character.put_in_hands(displaced))
+		if(put_in_bags(character, displaced) || character.put_in_hands(displaced))
+			move_stored_items(character, displaced, worn)
 			return TRUE
 		character.temporarilyRemoveItemFromInventory(worn, TRUE, FALSE)
 	character.equip_to_slot(displaced, slot, TRUE, TRUE)
 	return FALSE
+
+/// Puts an item in the first bag or belt on a character that has room, unless storing it takes time. Returns whether it did
+/proc/put_in_bags(mob/living/carbon/human/character, obj/item/stowed)
+	if(stowed.inv_storage_delay)
+		return FALSE
+	for(var/obj/item/bag in list(character.backr, character.backl, character.belt, character.beltr, character.beltl))
+		if(SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_INSERT, stowed, character, TRUE))
+			return TRUE
+	return FALSE
+
+/// Moves everything that fits from one container on a character to another. The rest stays where it is
+/proc/move_stored_items(mob/living/carbon/human/character, obj/item/from, obj/item/target)
+	for(var/obj/item/stored in from)
+		if(!stored.inv_storage_delay && SEND_SIGNAL(target, COMSIG_TRY_STORAGE_CAN_INSERT, stored, character, TRUE))
+			SEND_SIGNAL(from, COMSIG_TRY_STORAGE_TAKE, stored, character.drop_location(), TRUE)
+			SEND_SIGNAL(target, COMSIG_TRY_STORAGE_INSERT, stored, character, TRUE)

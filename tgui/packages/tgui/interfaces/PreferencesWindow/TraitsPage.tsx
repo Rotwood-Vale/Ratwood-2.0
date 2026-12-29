@@ -54,7 +54,12 @@ export type TraitsData = {
 };
 
 export type LoadoutData = {
-  items: { value: string; controls: Control[] }[];
+  items: {
+    value: string;
+    controls: Control[];
+    /** Names of the items that take its place at spawn. */
+    clash: string[] | null;
+  }[];
   max_items: number;
   /** Negative if a vice was removed after spending its point. */
   points: number;
@@ -611,6 +616,10 @@ const HeldItems = (props: { items: LoadoutData['items'] }) => {
                     }
                   : control,
               )}
+            problem={
+              item.clash &&
+              `${item.clash.join(' and ')} will be worn there already, so this waits in your stash.`
+            }
             buttons={
               wear && (
                 <Button
