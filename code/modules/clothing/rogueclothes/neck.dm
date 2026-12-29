@@ -1353,6 +1353,25 @@
 	slot_flags = ITEM_SLOT_NECK
 	sellprice = 25
 
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet
+	name = "porcelain amulet"
+	desc = "A dainty amulet made out of fine porcelain."
+	icon_state = "amulet_porcelain"
+	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
+	pottery_fragile = TRUE
+	worn_sprite_sex = MALE
+	sellprice = 40
+
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet/throw_impact(atom/hit_atom, datum/thrownthing/thrownthing)
+	if(pottery_throw_shatter(hit_atom, thrownthing))
+		return
+	return ..()
+
+/obj/item/clothing/neck/roguetown/carved/porcelainamulet/attackby(obj/item/I, mob/living/carbon/human/user)
+	if(porcelain_glaze(I, user))
+		return
+	return ..()
+
 /obj/item/clothing/neck/roguetown/carved/chitinamulet
 	name = "chitin amulet"
 	desc = "An amulet carved from beetle chitin."
@@ -1438,3 +1457,143 @@
 	icon_state = "ruffle"
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/neck.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/neck.dmi'
+
+/obj/item/clothing/neck/roguetown/metalamulet
+	worn_sprite_sex = MALE
+	name = "metal amulet"
+	slot_flags = ITEM_SLOT_NECK
+	dropshrink = 0.75
+	anvilrepair = /datum/skill/craft/armorsmithing
+	resistance_flags = FIRE_PROOF
+	nudist_approved = TRUE
+	grid_width = 32
+	grid_height = 32
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold
+	name = "gold amulet"
+	desc = "A simple gold amulet."
+	icon_state = "amuletg"
+	item_state = "amuletg"
+	sellprice = 60
+	is_gold = TRUE
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem
+	name = "gold gem amulet"
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/amber
+	name = "gold amber amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of amber."
+	icon_state = "gold_amber"
+	sellprice = 120 + SELLPRICE_AMBER
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/onyxa
+	name = "gold onyxa amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of onyxa."
+	icon_state = "gold_onyxa"
+	sellprice = 120 + SELLPRICE_ONYXA
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/jade
+	name = "gold jade amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of jade."
+	icon_state = "gold_jade"
+	sellprice = 120 + SELLPRICE_JADE
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/rose
+	name = "gold rosestone amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of rosestone."
+	icon_state = "gold_rose"
+	sellprice = 120 + SELLPRICE_ROSESTONE
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/shell
+	name = "gold shell amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of shell."
+	icon_state = "gold_shell"
+	sellprice = 120 + SELLPRICE_CLAMSHELL
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/coral
+	name = "gold heartstone amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of heartstone."
+	icon_state = "gold_coral"
+	sellprice = 120 + SELLPRICE_HEARTSTONE
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/opal
+	name = "gold opal amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of opal."
+	icon_state = "gold_opal"
+	sellprice = 120 + SELLPRICE_OPAL
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/gem/turq
+	name = "gold cerulite amulet"
+	desc = "A luxurious golden amulet encrusted with a polished piece of cerulite."
+	icon_state = "gold_turq"
+	sellprice = 120 + SELLPRICE_CERULITE
+
+/obj/item/clothing/neck/roguetown/metalamulet/gold/tears
+	name = "tears of love amulet"
+	desc = "A piece of jewelry faceted with black diamonds. It symbolizes the pain and sadness that lie beneath the surface of happiness and tranquility."
+	icon_state = "loveamulet"
+	sellprice = 120 + SELLPRICE_DORPEL
+	smeltresult = /obj/item/ingot/gold
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver
+	name = "silver amulet"
+	desc = "A simple silver amulet."
+	icon_state = "amulets"
+	item_state = "amulets"
+	sellprice = 45
+	is_silver = TRUE
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem
+	name = "silver gem amulet"
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/amber
+	name = "silver amber amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of amber."
+	icon_state = "silver_amber"
+	sellprice = 90 + SELLPRICE_AMBER
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/onyxa
+	name = "silver onyxa amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of onyxa."
+	icon_state = "silver_onyxa"
+	sellprice = 90 + SELLPRICE_ONYXA
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/jade
+	name = "silver jade amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of jade."
+	icon_state = "silver_jade"
+	sellprice = 90 + SELLPRICE_JADE
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/rose
+	name = "silver rosestone amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of rosestone."
+	icon_state = "silver_rose"
+	sellprice = 90 + SELLPRICE_ROSESTONE
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/shell
+	name = "silver shell amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of shell."
+	icon_state = "silver_shell"
+	sellprice = 90 + SELLPRICE_CLAMSHELL
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/coral
+	name = "silver heartstone amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of heartstone."
+	icon_state = "silver_coral"
+	sellprice = 90 + SELLPRICE_HEARTSTONE
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/opal
+	name = "silver opal amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of opal."
+	icon_state = "silver_opal"
+	sellprice = 90 + SELLPRICE_OPAL
+
+/obj/item/clothing/neck/roguetown/metalamulet/silver/gem/turq
+	name = "silver cerulite amulet"
+	desc = "A luxurious silver amulet encrusted with a polished piece of cerulite."
+	icon_state = "silver_turq"
+	sellprice = 90 + SELLPRICE_CERULITE
