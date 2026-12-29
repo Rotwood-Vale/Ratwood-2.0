@@ -324,6 +324,7 @@
 	var/retainer_defending_household = FALSE
 	var/next_retainer_aggro_banter = 0
 	var/retainer_errand_until = 0
+	var/next_retainer_drawer_retry = 0
 	var/next_retainer_coordination = 0
 	var/retainer_coord_standdown_until = 0
 	var/retainer_tactical_stance = 0
@@ -1747,7 +1748,10 @@
 	return TRUE
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_find_provisions(thirsty)
-	// Only take loose provisions at the designated spot, never food from pockets or storage.
+	var/obj/structure/estate_provision_drawer/D = SShousing.live_estate_provisions[retainer_property_id]
+	if(world.time >= next_retainer_drawer_retry && D?.provision_retainer_allowed(src) && (thirsty || D.provision_food_slot()))
+		return D
+	// Fall back to loose provisions at the designated spot, never food from pockets or ordinary storage.
 	var/list/spots = list()
 	if(islist(retainer_provision_coords))
 		var/turf/assigned = experimental_retainer_turf(retainer_provision_coords)
@@ -1775,6 +1779,8 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_do_errand()
 	if(world.time > retainer_errand_until || !retainer_errand || QDELETED(retainer_errand) || !isturf(retainer_errand.loc) || !retainer_contains(get_turf(retainer_errand)))
+		if(istype(retainer_errand, /obj/structure/estate_provision_drawer))
+			next_retainer_drawer_retry = world.time + 30 SECONDS
 		retainer_errand = null
 		clear_path()
 		return FALSE
@@ -1782,11 +1788,20 @@
 	if(!Adjacent(retainer_errand) && get_turf(src) != get_turf(retainer_errand))
 		if(!length(myPath))
 			if(!start_pathing_to(retainer_errand))
+				if(istype(retainer_errand, /obj/structure/estate_provision_drawer))
+					next_retainer_drawer_retry = world.time + 30 SECONDS
 				retainer_errand = null
 				clear_path()
 				return FALSE
 		return TRUE
 	clear_path()
+	if(istype(retainer_errand, /obj/structure/estate_provision_drawer))
+		var/obj/structure/estate_provision_drawer/D = retainer_errand
+		retainer_errand = null
+		if(D.provision_retainer_use(src))
+			return TRUE
+		next_retainer_drawer_retry = world.time + 30 SECONDS
+		return FALSE
 	if(istype(retainer_errand, /obj/structure/bed))
 		var/obj/structure/bed/B = retainer_errand
 		retainer_errand = null

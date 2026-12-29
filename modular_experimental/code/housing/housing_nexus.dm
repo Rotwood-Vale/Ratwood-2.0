@@ -1,6 +1,5 @@
 // A construction receipt is both the persistent building and the spent blueprint.
 // Never save the Nexus itself into a property DMM: that would give it two sources of truth.
-#define EXP_ESTATE_CONSTRUCTION_DIR "modular_experimental/data/housing/documents"
 
 /proc/experimental_nexus_tier(plan_id)
 	switch(plan_id)
@@ -65,7 +64,7 @@
 	if(!path || !fexists(path))
 		return null
 	var/list/data = safe_json_decode(file2text(path))
-	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || (!experimental_nexus_tier(data["plan"]) && !experimental_estate_pylon_color(data["plan"]) && data["plan"] != "alarm_bell"))
+	if(!islist(data) || data["version"] != 1 || data["serial"] != serial || !istext(data["property_id"]) || !length(data["property_id"]) || (!experimental_nexus_tier(data["plan"]) && !experimental_estate_pylon_color(data["plan"]) && data["plan"] != "alarm_bell" && data["plan"] != "provision_drawer"))
 		return null
 	for(var/value in list(data["x"], data["y"], data["z"]))
 		if(!isnum(value) || value < 1 || value != round(value))
@@ -78,7 +77,7 @@
 	for(var/atom/movable/A in T)
 		if(QDELETED(A))
 			continue
-		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/estate_pylon) || istype(A, /obj/structure/estate_alarm_bell) || istype(A, /obj/structure/fluff/traveltile))
+		if(A.density || istype(A, /obj/structure/estate_nexus) || istype(A, /obj/structure/estate_pylon) || istype(A, /obj/structure/estate_alarm_bell) || istype(A, /obj/structure/estate_provision_drawer) || istype(A, /obj/structure/fluff/traveltile))
 			return FALSE
 	return TRUE
 
@@ -105,9 +104,14 @@
 					reserve_estate_pylon(fields["property_id"], fields["plan"], serial)
 				else if(fields["plan"] == "alarm_bell" && !estate_alarm_bell_orders[fields["property_id"]])
 					estate_alarm_bell_orders[fields["property_id"]] = serial
+				else if(fields["plan"] == "provision_drawer" && !estate_provision_orders[fields["property_id"]])
+					estate_provision_orders[fields["property_id"]] = serial
 			log_world("EXPERIMENTAL HOUSING: Invalid construction receipt '[serial]'.")
 			continue
 		var/property_id = data["property_id"]
+		if(data["plan"] == "provision_drawer")
+			load_estate_provision_drawer(data)
+			continue
 		if(data["plan"] == "alarm_bell")
 			load_estate_alarm_bell(data)
 			continue
@@ -252,6 +256,8 @@
 		return FALSE
 	var/list/fields = order["fields"]
 	var/plan_id = fields["plan"]
+	if(plan_id == "provision_drawer")
+		return build_provision_drawer(T, user, fields["property_id"])
 	if(plan_id == "alarm_bell")
 		return build_estate_alarm_bell(T, user, fields["property_id"])
 	if(experimental_estate_pylon_color(plan_id))
@@ -298,7 +304,6 @@
 	qdel(src)
 	return TRUE
 
-#undef EXP_ESTATE_CONSTRUCTION_DIR
 
 // The bell uses the same authoritative receipt and retirement markers as the other
 // paid estate fixtures, not the general estate DMM snapshots.
