@@ -1,4 +1,0 @@
-author: "IronDragoon"
-delete-after: True
-changes:
-  - rscadd: "Ported and adapted AP's Encyclopedia to provide easier access to recipes for all sorts of crafting and cooking. Accessible through the OOC 'Encyclopedia' verb."

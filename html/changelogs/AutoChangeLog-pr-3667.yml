@@ -1,6 +1,0 @@
-author: "Xander3359"
-delete-after: True
-changes:
-  - bugfix: "Fixed fly-up / fly-down keybinds now work in bat/zad form"
-  - qol: "Bats/Zads can still move while going down a z level"
-  - balance: "Harpies can now fly while wearing armor. It is temporary flight with a cooldown but you cannot fly up a z level"

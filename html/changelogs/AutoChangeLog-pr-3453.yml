@@ -1,7 +1,0 @@
-author: "IronDragoon"
-delete-after: True
-changes:
-  - rscadd: "Adds new goal system and briefing panel for Bandits, offering triumphs depending on performance"
-  - balance: "Bandits can now ONLY OFFER COIN, they will have to fence their goods"
-  - bugfix: "Fixed some stuff around brigands including the hoardmaster changing menu whenever someone buys stuff"
-  - map: "New brigand abandoned fortress map, courtesy of Kyogon"

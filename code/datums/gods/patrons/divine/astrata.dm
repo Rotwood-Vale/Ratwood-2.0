@@ -1,5 +1,6 @@
 /datum/patron/divine/astrata
 	name = "Astrata"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/astrata
 	domain = "The Day, The Sun, Order"
 	desc = "The Absolute Order is the glorious sunlight that permeates our lands and drives back evil. By Her Light is the world given Order, and by her Blessing is Nobility deigned to rule. Ravox stands at Her side to ensure Her Order does not become Tyranny."
 	worshippers = "Nobility, The Righteous, The Zealous"

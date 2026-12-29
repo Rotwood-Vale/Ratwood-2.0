@@ -1,5 +1,0 @@
-author: "WitchLilly"
-delete-after: True
-changes:
-  - bugfix: "Fixes every \"Envoy\" class description from bugging out, they all display properly"
-  - bugfix: "the keep craft master Councillor now spawns with a correct hammer"
