@@ -89459,28 +89459,6 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/town)
-"qUw" = (
-/obj/effect/decal/edge/desert_gray{
-	dir = 8
-	},
-/obj/effect/decal/edge/desert_gray{
-	dir = 1
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 4
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 4
-	},
-/obj/effect/decal/shadow_floor,
-/obj/effect/decal/shadow_floor,
-/obj/structure/rack/rogue/shelf,
-/obj/item/rogueweapon/pick/woodcutter/dolabra/iron{
-	pixel_y = 7;
-	pixel_x = -14
-	},
-/turf/open/floor/rogue/tile/harem,
-/area/rogue/indoors/town/engineerworkshop)
 "qUy" = (
 /obj/structure/fluff/railing/border{
 	dir = 5
@@ -303702,7 +303680,7 @@ xvN
 qvR
 xvN
 apV
-qUw
+bmh
 cwM
 kYU
 alO
