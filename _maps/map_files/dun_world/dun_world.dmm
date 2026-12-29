@@ -1298,6 +1298,12 @@
 /obj/structure/plasticflaps,
 /turf/open/water/sewer,
 /area/rogue/under/town/sewer)
+"amo" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "north terrorbog"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield)
 "amr" = (
 /obj/structure/spider/stickyweb{
 	dir = 1
@@ -18582,6 +18588,12 @@
 "dpy" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/shelter/woods)
+"dpA" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "church"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/exposed/church)
 "dpE" = (
 /obj/structure/flora/roguetree/stump/log,
 /turf/open/floor/rogue/grass,
@@ -22912,6 +22924,14 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
+"eaI" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "registry"
+	},
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/indoors/town/housing_registry)
 "eaJ" = (
 /obj/machinery/light/rogue/oven/west,
 /obj/effect/decal/cobbleedge{
@@ -31644,6 +31664,12 @@
 /obj/item/roguecoin/gilbranze/pile,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/decap)
+"fDS" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "tomb"
+	},
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/mountains/decap)
 "fDU" = (
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/under/underdark/north)
@@ -37186,6 +37212,12 @@
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/shelter/mountains/decap)
+"gBm" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "lowtown"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield)
 "gBn" = (
 /mob/living/simple_animal/hostile/rogue/dreamfiend/unbound,
 /turf/open/floor/rogue/dirt/road,
@@ -40513,6 +40545,14 @@
 "heh" = (
 /turf/closed/mineral/random/rogue,
 /area/rogue/outdoors/woods/northwest)
+"hej" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "keep"
+	},
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/outdoors/exposed/town/keep)
 "hep" = (
 /obj/structure/ladder,
 /obj/structure/curtain/drab,
@@ -48064,6 +48104,12 @@
 /obj/structure/closet/crate/roguecloset/inn,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/church)
+"itz" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "boat"
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/outdoors/beach)
 "itA" = (
 /obj/item/grown/log/tree/small,
 /turf/open/floor/rogue/church,
@@ -53189,6 +53235,12 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors)
+"jqv" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "old manor"
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/beach/forest/north)
 "jqz" = (
 /obj/structure/stairs{
 	dir = 8
@@ -79941,6 +79993,12 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/outdoors/mountains)
+"nYE" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "hamlet"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/beach/forest/north)
 "nYH" = (
 /obj/structure/flora/newleaf,
 /turf/open/water/cleanshallow,
@@ -81723,6 +81781,12 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave/his_vault/four)
+"ooL" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "center of town"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/town)
 "ooN" = (
 /obj/structure/flora/roguetree/stump/log,
 /turf/open/water/swamp/deep,
@@ -105364,6 +105428,12 @@
 /obj/machinery/light/rogue/oven/west,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/shelter)
+"sve" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "mount decap"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/beach/forest/south)
 "svg" = (
 /obj/structure/bars/pipe{
 	dir = 8
@@ -125681,6 +125751,12 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/scarymaze)
+"vVb" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "south gate"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/town)
 "vVj" = (
 /turf/open/floor/rogue/metal{
 	icon_state = "plating2"
@@ -128374,6 +128450,12 @@
 "wts" = (
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/church/basement)
+"wtu" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "north gate"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/town)
 "wtv" = (
 /obj/machinery/light/rogue/torchholder/c{
 	dir = 1;
@@ -138519,6 +138601,12 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains)
+"yiD" = (
+/obj/effect/landmark/retainer_teleport_destination{
+	destination_name = "inquisition"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/rtfield)
 "yiH" = (
 /turf/open/floor/rogue/rooftop,
 /area/rogue/outdoors/mountains)
@@ -326640,7 +326728,7 @@ quW
 hWt
 ibp
 asY
-asY
+yiD
 rZO
 quW
 ggw
@@ -328101,7 +328189,7 @@ iFm
 nsZ
 jOQ
 iwM
-qXr
+dpA
 iwM
 iwM
 kRJ
@@ -345785,7 +345873,7 @@ nwn
 pwx
 asY
 pFa
-rZO
+gBm
 asY
 asY
 pFa
@@ -350124,7 +350212,7 @@ oLS
 jWw
 exD
 exD
-exD
+wtu
 ahN
 aWe
 bUt
@@ -351549,7 +351637,7 @@ sns
 sns
 wVz
 aTk
-pWT
+ooL
 sns
 sns
 exD
@@ -352916,7 +353004,7 @@ qfA
 sns
 uGg
 exD
-sns
+vVb
 sns
 sns
 gRW
@@ -354332,7 +354420,7 @@ eqi
 euc
 uYI
 uYI
-uYI
+itz
 bbg
 uYI
 mBS
@@ -375488,7 +375576,7 @@ rWu
 afY
 bhQ
 afY
-afY
+hej
 afY
 afY
 afY
@@ -461855,7 +461943,7 @@ bsL
 quW
 fqS
 bsL
-rZO
+amo
 bsL
 quW
 vvB
@@ -506437,7 +506525,7 @@ sfX
 sfX
 cWN
 kpS
-kpS
+nYE
 kpS
 kpS
 eDr
@@ -538635,7 +538723,7 @@ lyn
 lyn
 lyn
 htr
-htr
+eaI
 htr
 hGS
 lyn
@@ -568818,7 +568906,7 @@ oyf
 kFV
 kFV
 eAq
-eAq
+fDS
 eAq
 eAq
 fRR
@@ -609990,7 +610078,7 @@ oal
 eTa
 eTa
 fSI
-fSI
+sve
 fSI
 fSI
 fSI
@@ -613081,7 +613169,7 @@ uAY
 uAY
 uAY
 uAY
-uAY
+jqv
 uAY
 uAY
 uAY
