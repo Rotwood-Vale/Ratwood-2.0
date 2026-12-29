@@ -4,12 +4,12 @@
  * maintaining a maximum of five messages and supporting navigation,
  * temporary message storage, and query operations.
  */
-export class ChatHistory {
-  private messages: string[] = [];
+export class ChatHistory<T = string> {
+  private messages: T[] = [];
   private index: number = -1; // Initialize index at -1
-  private temp: string | null = null;
+  private temp: T | null = null;
 
-  public add(message: string): void {
+  public add(message: T): void {
     this.messages.unshift(message);
     this.index = -1; // Reset index
     if (this.messages.length > 5) {
@@ -21,7 +21,7 @@ export class ChatHistory {
     return this.index + 1;
   }
 
-  public getOlderMessage(): string | null {
+  public getOlderMessage(): T | null {
     if (this.messages.length === 0 || this.index >= this.messages.length - 1) {
       return null;
     }
@@ -29,7 +29,7 @@ export class ChatHistory {
     return this.messages[this.index];
   }
 
-  public getNewerMessage(): string | null {
+  public getNewerMessage(): T | null {
     if (this.index <= 0) {
       this.index = -1;
       return null;
@@ -42,11 +42,11 @@ export class ChatHistory {
     return this.index === -1;
   }
 
-  public saveTemp(message: string): void {
+  public saveTemp(message: T): void {
     this.temp = message;
   }
 
-  public getTemp(): string | null {
+  public getTemp(): T | null {
     const temp = this.temp;
     this.temp = null;
     return temp;

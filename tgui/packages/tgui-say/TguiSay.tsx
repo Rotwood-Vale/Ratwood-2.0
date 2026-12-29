@@ -26,6 +26,11 @@ type Props = {
   theme: string;
 };
 
+type Message = {
+  channel: string;
+  text: string;
+};
+
 type OpenRequest = {
   channel: string;
   big: boolean;
@@ -44,12 +49,10 @@ export const TguiSay = () => {
   const [channelName, setChannelName] = useState('');
   const [text, setText] = useState('');
   const [big, setBig] = useState(false);
-  /** Which older message is shown, counting back from 1, or 0 for the new one */
-  const [historyIndex, setHistoryIndex] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
-  const history = useRef(new ChatHistory());
+  const history = useRef(new ChatHistory<Message>());
   const shownLines = useRef(1);
   const pressedAt = useRef([0, 0]);
 
@@ -59,7 +62,6 @@ export const TguiSay = () => {
 
   const hide = () => {
     history.current.reset();
-    setHistoryIndex(0);
     setIsOpen(false);
     setText('');
     setBig(false);
@@ -100,20 +102,22 @@ export const TguiSay = () => {
     changeChannel(nextChannel(channels, channel).name);
   };
 
+  const showMessage = (message: Message | null) => {
+    if (!message) return;
+    changeChannel(message.channel);
+    setText(message.text);
+  };
+
   const showOlder = () => {
-    if (history.current.isAtLatest()) history.current.saveTemp(text);
-    const message = history.current.getOlderMessage();
-    if (message === null) return;
-    setHistoryIndex(history.current.getIndex());
-    setText(fitText(message, channel));
+    if (history.current.isAtLatest()) {
+      history.current.saveTemp({ channel: channel.name, text });
+    }
+    showMessage(history.current.getOlderMessage());
   };
 
   const showNewer = () => {
     if (history.current.isAtLatest()) return;
-    const message =
-      history.current.getNewerMessage() ?? history.current.getTemp() ?? '';
-    setHistoryIndex(history.current.getIndex());
-    setText(fitText(message, channel));
+    showMessage(history.current.getNewerMessage() ?? history.current.getTemp());
   };
 
   const submit = () => {
@@ -122,7 +126,7 @@ export const TguiSay = () => {
       close();
       return;
     }
-    history.current.add(text);
+    history.current.add({ channel: channel.name, text });
     hide();
     sendAct('entry', { channel: channel.name, entry });
   };
@@ -160,10 +164,16 @@ export const TguiSay = () => {
     if (event.nativeEvent.isComposing || event.getModifierState('AltGraph')) {
       return;
     }
+    if (!isOpen) {
+      event.preventDefault();
+      hide();
+      return;
+    }
     const input = event.currentTarget;
     const { selectionStart, selectionEnd } = input;
     const mark = event.ctrlKey && MARKUP[event.key.toLowerCase()];
-    const arrowsBrowse = shownLines.current === 1 || historyIndex > 0;
+    const arrowsBrowse =
+      shownLines.current === 1 || !history.current.isAtLatest();
 
     if (isEscape(event.key)) {
       close();
@@ -227,7 +237,7 @@ export const TguiSay = () => {
               inputRef.current?.focus();
             }}
           >
-            {historyIndex || channel.name}
+            {channel.name}
           </div>
           {hasSend && (
             <button
@@ -250,7 +260,6 @@ export const TguiSay = () => {
           autoComplete="off"
           onChange={(event) => {
             history.current.reset();
-            setHistoryIndex(0);
             setText(fitText(event.currentTarget.value, channel));
           }}
           onKeyDown={handleKeyDown}
