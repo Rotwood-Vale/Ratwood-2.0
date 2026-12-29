@@ -29061,7 +29061,7 @@
 /obj/structure/closet/crate/roguecloset{
 	keylock = 1;
 	locked = 1;
-	lockid = "tailor";
+	lockid = "crafterguild";
 	pixel_x = 4
 	},
 /obj/item/reagent_containers/glass/bucket/pot,
