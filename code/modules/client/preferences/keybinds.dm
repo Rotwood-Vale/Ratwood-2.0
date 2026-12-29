@@ -25,6 +25,7 @@
 
 /datum/preference/keybinds/apply_to_client(client/client, value)
 	client.update_movement_keys()
+	client.update_speech_macros()
 
 /// Returns whether this player may see the keybinding in the Keybinds tab
 /datum/keybinding/proc/is_accessible(datum/preferences/prefs)

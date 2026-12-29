@@ -9,8 +9,10 @@
 	var/keybind_signal
 	/// Whether to track the keys that need to stay held after down().
 	var/hold_binding = FALSE
-	/// Is this a clientside verb trigger? If so, this should be set to the name of the verb.
-	var/clientside
+	/// The /datum/speech_channel this opens the speech window in. The key then works without asking the server, see update_speech_macros()
+	var/speech_channel
+	/// Whether the speech window opens with room for several lines
+	var/speech_big = FALSE
 
 /datum/keybinding/New()
 

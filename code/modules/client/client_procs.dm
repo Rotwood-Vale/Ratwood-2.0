@@ -453,6 +453,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
 
 	tgui_panel.initialize()
+	update_speech_window()
 
 	connection_time = world.time
 	connection_realtime = world.realtime
@@ -662,6 +663,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	SSmouse_entered.hovers -= src
 	QDEL_NULL(tooltips)
 	QDEL_NULL(droning_sound)
+	QDEL_NULL(speech_window)
 	if(prefs)
 		prefs.flush_preferences()
 		prefs.cached_savefile = null

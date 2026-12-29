@@ -7,9 +7,11 @@
 	name = "admin_say"
 	full_name = "Admin say"
 	description = "Talk with other admins."
+	speech_channel = /datum/speech_channel/admin
 
 /datum/keybinding/admin/admin_say/down(client/user)
-	user.get_admin_say()
+	if(!user.open_speech_window(src))
+		user.get_admin_say()
 	return TRUE
 
 /datum/keybinding/admin/rmbcontext

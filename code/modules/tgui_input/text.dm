@@ -119,7 +119,8 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "TextInputModal")
-		ui.open()
+		if(!ui.open())
+			closed = TRUE
 
 /datum/tgui_input_text/ui_close(mob/user)
 	. = ..()

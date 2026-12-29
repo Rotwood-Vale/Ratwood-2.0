@@ -54,7 +54,10 @@
 	default_value = FALSE
 	group = /datum/preference_group/misc
 	name = "TGUI Speech Input"
-	desc = "Use TGUI for typing speech, emotes, prayers and LOOC. It grows with long messages. Enter sends, Shift+Enter starts a new line in big emotes. Turn off for the old BYOND boxes."
+	desc = "Type speech, emotes and LOOC in a small window that opens at once. Enter sends, Tab changes the channel and Up brings back earlier messages. In emotes Ctrl+Enter starts a new line. In big emotes Enter does that, and Tab then Enter sends, or Ctrl+Enter. Prayers use TGUI too. Turn off for the old BYOND boxes."
+
+/datum/preference/toggle/tgui_speech/apply_to_client(client/client, value)
+	client.update_speech_window()
 
 /// Look of the tgui windows. Changed from the bar of the preferences window. The older "tgui_theme" key is not read, so that everyone starts on the Ratwood theme
 /datum/preference/choiced/tgui_theme
@@ -68,6 +71,9 @@
 		"azure_purple" = "Zybantium",
 		"trey_liam" = "Trey Liam",
 	)
+
+/datum/preference/choiced/tgui_theme/apply_to_client(client/client, value)
+	client.speech_window?.send_props()
 
 /// Look of the tgui windows drawn as parchment, resolved in tgui's Layout. Changed from the bar of the preferences window
 /datum/preference/choiced/parchment_skin

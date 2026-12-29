@@ -120,19 +120,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = client?.input_speech("subtle")
-	// If they don't type anything just drop the message.
-	if(!length(message))
-		return
-	if(GLOB.say_disabled)
-		to_chat(usr, span_danger("Speech is currently admin-disabled."))
-		return
-	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
-	message = accent_emote_quotes(message, usr)
-	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
-	if(check_subtler(message, FALSE))
-		return
-	usr.emote("subtle", 1, message, TRUE, custom_me = TRUE)
+	subtle_emote(client?.input_speech("subtle"))
 
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
@@ -141,20 +129,22 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = client?.input_speech("subtle", multiline = TRUE)
+	subtle_emote(client?.input_speech("subtle", multiline = TRUE))
+
+/// Performs a typed emote that only those close by notice. Takes raw text, which may have line breaks
+/mob/proc/subtle_emote(message)
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return
 	if(GLOB.say_disabled)
-		to_chat(usr, span_danger("Speech is currently admin-disabled."))
+		to_chat(src, span_danger("Speech is currently admin-disabled."))
 		return
-
 	message = trim(copytext_char(html_encode(message), 1, MAX_MESSAGE_LEN))
-	message = accent_emote_quotes(message, usr)
+	message = accent_emote_quotes(message, src)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
 		return
-	usr.emote("subtle", 1, message, TRUE, custom_me = TRUE)
+	emote("subtle", 1, message, TRUE, custom_me = TRUE)
 
 ///Speak as a dead person (ghost etc)
 /mob/proc/say_dead(message)

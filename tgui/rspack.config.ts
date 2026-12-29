@@ -28,7 +28,7 @@ export default defineConfig({
   entry: {
     tgui: './packages/tgui',
     'tgui-panel': './packages/tgui-panel',
-    // 'tgui-say': './packages/tgui-say',
+    'tgui-say': './packages/tgui-say',
   },
   mode: 'production',
   module: {

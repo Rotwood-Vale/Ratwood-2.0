@@ -5,9 +5,11 @@
 	name = "DSAY"
 	full_name = "Dead Chat"
 	description = "Chat for ghosts."
+	speech_channel = /datum/speech_channel/dead
 
 /datum/keybinding/dsay/down(client/user)
-	user.get_dead_say()
+	if(!user.open_speech_window(src))
+		user.get_dead_say()
 	return TRUE
 
 

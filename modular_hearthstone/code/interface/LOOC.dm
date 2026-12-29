@@ -5,9 +5,11 @@
 	name = "LOOC"
 	full_name = "LOOC Chat"
 	description = "Local OOC Chat."
+	speech_channel = /datum/speech_channel/looc
 
 /datum/keybinding/looc/down(client/user)
-	user.get_looc()
+	if(!user.open_speech_window(src))
+		user.get_looc()
 	return TRUE
 
 /client/proc/get_looc()

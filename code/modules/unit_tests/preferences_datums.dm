@@ -1591,3 +1591,80 @@
 				if(y < 16)
 					TEST_FAIL("The hat moved the character at [x], [y].")
 	TEST_ASSERT(hat_pixels, "The hat must be in the picture.")
+
+/// The speech window must open the right channel for each key, leave other keys alone and say what was typed
+/datum/unit_test/speech_window
+	/// Stands in for the list of a client, which a new window adds itself to
+	var/list/tgui_windows = list()
+	/// Stands in for the mob of a client
+	var/mob/mob
+	/// Stands in for the admin rights of a client
+	var/datum/admins/holder
+	/// What the test mob said or did last
+	var/last_message
+	/// Whether the keys were let go when the window opened
+	var/released_keys = FALSE
+
+/// Stands in for the proc of a client
+/datum/unit_test/speech_window/proc/release_held_keys()
+	released_keys = TRUE
+
+/// Remembers what was said
+/datum/unit_test/speech_window/proc/on_say(datum/source, list/speech_args)
+	SIGNAL_HANDLER
+	last_message = speech_args[SPEECH_MESSAGE]
+
+/datum/unit_test/speech_window/Run()
+	var/list/names = list()
+	for(var/channel_name in GLOB.speech_channels)
+		names += channel_name
+	TEST_ASSERT_EQUAL(names[1], "Say", "Tab must start at Say.")
+	for(var/keybind_name in GLOB.keybindings_by_name)
+		var/datum/keybinding/keybind = GLOB.keybindings_by_name[keybind_name]
+		var/datum/speech_channel/channel = keybind.speech_channel
+		if(channel)
+			TEST_ASSERT(GLOB.speech_channels[initial(channel.name)], "[keybind_name] opens a channel that does not exist.")
+
+	var/datum/speech_window/speech = allocate(/datum/speech_window, src)
+	var/datum/preferences/prefs = new
+	prefs.write_preference(/datum/preference/keybinds, list("T" = list("Say"), "ShiftT" = list("Me"), "CtrlAlt" = list("Say"), "Y" = list("LOOC", "Me"), "F3" = list("admin_say")))
+	var/list/macros = speech.get_macros(prefs)
+	TEST_ASSERT(findtext(macros["T"], "%22Say%22"), "The key for Say must open Say.")
+	TEST_ASSERT(findtext(macros["Shift+T"], "%22Me%22"), "The key for Me must open Me.")
+	TEST_ASSERT_EQUAL(macros["Ctrl+T"], "\"KeyDown T\"", "Other combinations of a speech key must reach the server.")
+	TEST_ASSERT_NULL(macros["Y"], "A key that does something else too must reach the server.")
+	TEST_ASSERT_NULL(macros["F3"], "Admin keys must not open the window for players.")
+
+	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent)
+	mob = user
+	usr = user
+	RegisterSignal(user, COMSIG_MOB_SAY, PROC_REF(on_say))
+	speech.window = new(src, "test_speech")
+	speech.window.client = null
+	speech.on_message("open", list("channel" = "Say"))
+	TEST_ASSERT(released_keys, "Opening the window must let go of held keys.")
+	TEST_ASSERT(user.typing_indicator_current, "Typing in Say must show.")
+	speech.on_message("channel", list("channel" = "LOOC"))
+	TEST_ASSERT(!user.typing_indicator_current, "Typing in LOOC must not show.")
+	speech.on_message("act/entry", list("channel" = "Say", "entry" = "Hello\nthere"))
+	UNTIL(last_message)
+	TEST_ASSERT(findtext(last_message, "Hello there"), "Say must say the text on one line, but said [last_message].")
+	TEST_ASSERT(!speech.window_open, "Sending must close the window.")
+
+	last_message = null
+	speech.on_message("act/entry", list("channel" = "Say", "entry" = "Again"))
+	speech.on_message("open", list("channel" = "Say"))
+	speech.on_message("open", list("channel" = "Admin"))
+	TEST_ASSERT(!speech.window_open, "A player must not open the admin channel.")
+	TEST_ASSERT(!user.typing_indicator_current, "A channel that is refused must end the typing.")
+	speech.on_message("act/entry", list("channel" = "Admin", "entry" = "Again"))
+	speech.on_message("open", list("channel" = "Nothing"))
+	speech.on_message("open", null)
+	stoplag(2)
+	TEST_ASSERT_NULL(last_message, "Nothing may be said through a closed window.")
+	UnregisterSignal(user, COMSIG_MOB_SAY)
+	usr = null
+
+	var/datum/tgui_input_text/text_box = allocate(/datum/tgui_input_text, user, "", "Say", null, 10)
+	text_box.ui_interact(user)
+	TEST_ASSERT(text_box.closed, "A text box that can't open must not be waited for.")
