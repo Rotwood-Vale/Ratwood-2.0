@@ -205,6 +205,13 @@
 	required_reagents = list(/datum/reagent/water/cursed = 1)
 	required_temp = 375
 
+/datum/chemical_reaction/bathwaterboil
+	name = "bathwater purification"
+	id = /datum/reagent/water
+	results = list(/datum/reagent/water = 1)
+	required_reagents = list(/datum/reagent/water/bathwater = 1)
+	required_temp = 375
+
 /datum/reagent/water/bathwater
 	taste_description = "bathwater"
 	color = "#c9e5eec6"
