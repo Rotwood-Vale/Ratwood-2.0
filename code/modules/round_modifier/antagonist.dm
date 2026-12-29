@@ -111,7 +111,7 @@
 	cost = 2
 	min_chaos = 2
 	villain_events = list(/datum/round_event_control/antagonist/solo/dreamwalker)
-
+/*
 /datum/round_modifier/zizocult
 	name = "Cultists"
 	desc = "Vile heretics steal the power of gods!"
@@ -120,6 +120,7 @@
 	weight = 20
 	incompatible = list(/datum/round_modifier/high_wretches, /datum/round_modifier/vampire, /datum/round_modifier/vampirelord)
 	villain_events = list(/datum/round_event_control/antagonist/solo/zizo_cult)
+*/
 
 /*
 /datum/round_modifier/lich
