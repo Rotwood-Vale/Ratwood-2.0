@@ -16,6 +16,7 @@
 	name = "housing treasury key"
 	desc = "The key to the Landwarden's treasury."
 	lockid = "landwardenv"
-		icon_state = "cheesekey"
+	icon_state = "cheesekey"
 	experimental_property_persistence_override = FALSE
 	experimental_safe_persistence_override = FALSE
+
