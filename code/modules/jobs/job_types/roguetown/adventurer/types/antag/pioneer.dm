@@ -106,8 +106,6 @@
 /obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_has_saperka(mob/living/user)
 	for(var/obj/item/rogueweapon/shovel/saperka/S in user)
 		return TRUE
-	for(var/obj/item/rogueweapon/pick/woodcutter/dolabra/pioneer/S in user)
-		return TRUE
 	return FALSE
 
 /obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_clear_existing_bogtrap(turf/T) //no 1000 traps on one tile
