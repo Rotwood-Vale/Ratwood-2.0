@@ -289,7 +289,7 @@ SUBSYSTEM_DEF(housing)
 	for(var/turf/T as anything in get_property_turfs(property_id))
 		CHECK_TICK
 		for(var/obj/item/I in T)
-			if(QDELETED(I) || untouched_items[I])
+			if(QDELETED(I) || !I.experimental_can_persist_in_property())
 				continue
 			I.atc_sealed = TRUE
 			I.sellprice = 0
