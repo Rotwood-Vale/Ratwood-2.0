@@ -1497,6 +1497,17 @@
 	SStgui.close_uis(source)
 	TEST_ASSERT(QDELETED(ui), "A hidden window must still close with its owner.")
 
+	ui = new(user, new /datum/unit_test_tgui_source, "Test")
+	TEST_ASSERT(islist(ui.get_payload(with_static_data = TRUE)["static_data"]), "A full update must have static data even if the source has none, as the page can only start from that.")
+	TEST_ASSERT(!("static_data" in ui.get_payload(with_data = TRUE)), "A short update must not pass for a full one.")
+	qdel(ui)
+
+/// A source of a tgui window without static data
+/datum/unit_test_tgui_source
+
+/datum/unit_test_tgui_source/ui_static_data(mob/user)
+	return
+
 /// The pieces of a long text must arrive whole, without counting against the limit on clicks, which anything else still does
 /datum/unit_test/tgui_long_payload
 	/// Stands in for the list of a client, which a new window adds itself to
