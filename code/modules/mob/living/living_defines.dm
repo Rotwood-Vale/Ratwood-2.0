@@ -205,6 +205,9 @@
 
 	var/datum/sex_controller/sexcon
 
+	var/dazzled = FALSE
+	var/prev_dazzled = FALSE
+
 	var/slowdown
 
 	var/last_dir_change = 0

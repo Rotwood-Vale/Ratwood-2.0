@@ -186,6 +186,7 @@
 #define TRAIT_LOCAL_KNOWLEDGE "Local Knowledge"
 #define TRAIT_SOFT_FOOTED "Soft Footed"
 #define TRAIT_LIGHT_SENSITIVITY "Light Sensitivity"
+#define TRAIT_PHOTOPHOBIA "Photophobia"
 #define TRAIT_ANCESTOR_GUARDIAN "Ancestor Guardian"
 #define TRAIT_SCOMGNET_AUTHORIZED "SCOMgnet Authorized" //If the inquisitor deems someone worthy of their communications.
 
@@ -779,6 +780,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_ANCESTOR_GUARDIAN = span_info("In Avar, we venerate our ancestors, and they ward us from danger. From time to time, they shall guide my hand in battle."),
 	TRAIT_LIGHT_SENSITIVITY = span_info("Living in the dim caverns of the underdark has caused my eyes to adjust. Though I can see well in the dark, bright lights are anathema to me!"),
 	TRAIT_BITENORECOIL = span_info("My fangs are sturdy, and I do not suffer recoil when biting."),
+	TRAIT_PHOTOPHOBIA = span_info("My eyes cannot bear bright light. Under the dae's sun the world washes out into a painful glare."),
 	TRAIT_FORBIDDEN_RESEARCH = span_info("I am studying the forbidden Knowledge of the Ascendents."),
 ))
 

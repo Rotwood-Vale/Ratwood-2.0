@@ -24,3 +24,5 @@
 		/datum/charflaw/addiction/alcoholic,\
 		/datum/charflaw/paranoid\
 	)
+
+#define DAZZLE_FADE_TIME 1 SECONDS

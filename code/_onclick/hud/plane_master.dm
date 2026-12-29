@@ -26,6 +26,39 @@
 	if(render_target == VAMPIRE_SIGHT_TARGET(plane))
 		render_target = initial(render_target)
 
+#define DAZZLE_BLOOM_THRESHOLD "#484848"
+#define DAZZLE_BLOOM_SIZE 7
+#define DAZZLE_BLOOM_ALPHA 230
+#define DAZZLE_BRIGHTNESS 0.6 // 0.6 is 60% brighter
+#define DAZZLE_BLUR_SIZE 0.3
+
+/atom/movable/screen/plane_master/proc/apply_dazzle(mob/living/viewer)
+	if(!istype(viewer) || (!viewer.prev_dazzled && !viewer.dazzled))
+		return
+
+	var/strength = viewer.prev_dazzled
+	var/gain = 1 + (DAZZLE_BRIGHTNESS * strength)
+	if(!viewer.eye_blurry)
+		filters += GAUSSIAN_BLUR(DAZZLE_BLUR_SIZE * strength)
+	filters += filter(type = "color", color = list(gain,0,0,0, 0,gain,0,0, 0,0,gain,0, 0,0,0,1, 0,0,0,0))
+	filters += filter(type = "bloom", threshold = DAZZLE_BLOOM_THRESHOLD, size = DAZZLE_BLOOM_SIZE * strength, offset = strength, alpha = DAZZLE_BLOOM_ALPHA * strength)
+
+	if(viewer.prev_dazzled != viewer.dazzled)
+		strength = viewer.dazzled
+		gain = 1 + (DAZZLE_BRIGHTNESS * strength)
+		
+		var/filters_len = length(filters)
+		if(!viewer.eye_blurry)
+			animate(filters[filters_len - 2], size = DAZZLE_BLUR_SIZE * strength, time = DAZZLE_FADE_TIME, flags = ANIMATION_PARALLEL)
+		animate(filters[filters_len - 1], color = list(gain,0,0,0, 0,gain,0,0, 0,0,gain,0, 0,0,0,1, 0,0,0,0), time = DAZZLE_FADE_TIME, flags = ANIMATION_PARALLEL)
+		animate(filters[filters_len], size = DAZZLE_BLOOM_SIZE * strength, offset = strength, alpha = DAZZLE_BLOOM_ALPHA * strength, time = DAZZLE_FADE_TIME, flags = 	ANIMATION_PARALLEL)
+
+#undef DAZZLE_BLOOM_THRESHOLD
+#undef DAZZLE_BLOOM_SIZE
+#undef DAZZLE_BLOOM_ALPHA
+#undef DAZZLE_BRIGHTNESS
+#undef DAZZLE_BLUR_SIZE
+
 /atom/movable/screen/plane_master/vampire_sight
 	name = "blood-sight plane master"
 	plane = GAME_PLANE_HIGHEST
@@ -85,6 +118,7 @@
 	if(istype(mymob) && mymob.eye_blurry)
 		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 /atom/movable/screen/plane_master/game_world
 	name = "game world plane master"
@@ -106,6 +140,7 @@
 			if(L.has_status_effect(/datum/status_effect/debuff/vampbite))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 /atom/movable/screen/plane_master/lighting
 	name = "lighting plane master"
@@ -176,6 +211,7 @@
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET, flags = MASK_INVERSE)
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 /atom/movable/screen/plane_master/game_world_above
 	name = "above game world plane master"
@@ -195,6 +231,7 @@
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 /atom/movable/screen/plane_master/game_world_below
 	name = "lowest game world plane master"
@@ -261,6 +298,7 @@
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET)
 	// This plane is drawn above the upper game plane, so whatever is there has to cover it by hand.
 	filters += filter(type = "alpha", render_source = GAME_PLANE_UPPER_RENDER_TARGET, flags = MASK_INVERSE)
+	apply_dazzle(mymob)
 
 /atom/movable/screen/plane_master/o_light_visual
 	name = "overlight light visual plane master"
@@ -300,6 +338,7 @@
 					F1 = filters[filters.len-1]
 					animate(F1, size=50, radius=480, time=10, loop=-1, flags=ANIMATION_PARALLEL)
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 
 /atom/movable/screen/plane_master/game_world_walls
@@ -325,6 +364,7 @@
 					F1 = filters[filters.len-1]
 					animate(F1, size=50, radius=480, time=10, loop=-1, flags=ANIMATION_PARALLEL)
 	apply_vampire_sight(mymob)
+	apply_dazzle(mymob)
 
 //Contains all weather overlays
 /atom/movable/screen/plane_master/weather_overlay

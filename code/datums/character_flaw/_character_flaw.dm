@@ -53,6 +53,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Unlucky"=/datum/charflaw/unlucky,
 	"Virgin"=/datum/charflaw/virgin,
 	"Weak Heart (+2 Q-Points)"=/datum/charflaw/weak_heart,
+	"Photophobia (+2 Q-Points)"=/datum/charflaw/photophobia,
 	))
 
 /datum/charflaw
@@ -211,6 +212,15 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	user.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
 	user.mind?.special_items["Spectacles"] = /obj/item/clothing/mask/rogue/spectacles
 
+/datum/charflaw/photophobia
+	name = "Photophobia"
+	desc = "Whether by a medical condition or simply spending too long in the dark, I am sensitive to light and cannot see well in bright conditions."
+	point_value = 2
+	incompatible_vices = list(/datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+
+/datum/charflaw/photophobia/fits_preferences(datum/preferences/prefs)
+	return !istype(prefs.origin, /datum/origin/underdark)
+
 /datum/charflaw/paranoid
 	name = "Paranoid"
 	desc = "I'm even more anxious than most people. I'm extra paranoid of other races and the sight of blood."
@@ -302,7 +312,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Cyclops (R)"
 	desc = "I lost my right eye long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/photophobia, /datum/charflaw/badsight, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
 
 /datum/charflaw/noeyer/on_mob_creation(mob/user)
 	..()
@@ -319,7 +329,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Cyclops (L)"
 	desc = "I lost my left eye long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/photophobia, /datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
 
 /datum/charflaw/noeyel/on_mob_creation(mob/user)
 	..()
@@ -336,7 +346,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Blindness"
 	desc = "I lost both of my eyes long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/photophobia, /datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind)
 
 /datum/charflaw/noeyeall/on_mob_creation(mob/user)
 	..()
@@ -354,7 +364,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Colorblind"
 	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Incompatible with Night-eyed virtue."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall)
+	incompatible_vices = list(/datum/charflaw/photophobia, /datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall)
 
 /datum/charflaw/colorblind/on_mob_creation(mob/user)
 	..()
@@ -724,6 +734,13 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/silverweakness/on_removal(mob/user)
 	..()
 	REMOVE_TRAIT(user, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
+
+/datum/charflaw/photophobia/on_mob_creation(mob/user)
+	ADD_TRAIT(user, TRAIT_PHOTOPHOBIA, TRAIT_GENERIC)
+
+/datum/charflaw/photophobia/on_removal(mob/user)
+	..()
+	REMOVE_TRAIT(user, TRAIT_PHOTOPHOBIA, TRAIT_GENERIC)
 
 /datum/charflaw/leprosy
 	name = "Leper"
