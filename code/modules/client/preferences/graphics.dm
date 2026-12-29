@@ -69,6 +69,7 @@
 		"48" = "48",
 		"64" = "64",
 		"96" = "96",
+		"128" = "128",
 	)
 
 /datum/preference/choiced/icon_size/apply_to_client(client/client, value)
