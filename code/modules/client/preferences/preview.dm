@@ -50,7 +50,7 @@
 	if(!window_preview_shown || window_preview_queued)
 		return
 	window_preview_queued = TRUE
-	sleep(1)
+	sleep(0.2 SECONDS)
 	window_preview_queued = FALSE
 	if(window_preview_shown)
 		update_preview_icon()

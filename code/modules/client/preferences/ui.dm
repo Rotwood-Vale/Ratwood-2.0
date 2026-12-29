@@ -242,6 +242,30 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		ui.set_state(GLOB.always_state)
 		ui.set_autoupdate(FALSE)
 		ui.open()
+		user.client?.preload_feature_icons()
+
+/// Returns the icon files that the pages for hair, features and markings draw from
+/proc/compile_feature_icons()
+	. = list()
+	for(var/choice_type in GLOB.customizer_choices)
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(choice_type)
+		for(var/accessory_type in choice.sprite_accessories)
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+			. |= accessory.icon
+	for(var/name in GLOB.body_markings)
+		var/datum/body_marking/marking = GLOB.body_markings[name]
+		. |= marking.icon
+	. -= null
+
+/// Sends the files of compile_feature_icons() ahead of time, once per client. The pages would fetch them one after another, each with a round trip. One file per tick, so that the windows stay responsive
+/client/proc/preload_feature_icons()
+	set waitfor = FALSE
+	if(feature_icons_sent)
+		return
+	feature_icons_sent = TRUE
+	for(var/icon_file in compile_feature_icons())
+		src << load_resource(icon_file, 0)
+		sleep(world.tick_lag)
 
 /datum/preferences_window/ui_assets(mob/user)
 	. = list(
@@ -252,6 +276,7 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 		get_asset_datum(/datum/asset/json/culinary_options),
 		get_asset_datum(/datum/asset/json/feature_options),
 		get_asset_datum(/datum/asset/json/trait_options),
+		get_asset_datum(/datum/asset/spritesheet_batched/loadout_items),
 	)
 	if(SSjob.initialized)
 		. += get_asset_datum(/datum/asset/json/class_options)

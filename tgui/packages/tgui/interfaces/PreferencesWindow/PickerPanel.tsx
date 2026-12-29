@@ -7,16 +7,9 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  Box,
-  Button,
-  DmIcon,
-  Input,
-  Section,
-  Stack,
-  Tabs,
-} from 'tgui-core/components';
+import { Box, Button, Input, Section, Stack, Tabs } from 'tgui-core/components';
 
+import { GameIcon } from '../common/GameIcon';
 import type { AccessoryPicture } from './FeatureTile';
 import { LAZY } from './HairPages';
 import { type StatChange, Statline, statSearchText } from './Statline';
@@ -230,7 +223,7 @@ export const PickerPanel = (props: {
                           {entry.image ? (
                             <Stack align="center">
                               <Stack.Item>
-                                <DmIcon
+                                <GameIcon
                                   {...entry.image}
                                   width={2}
                                   height={2}
@@ -278,7 +271,7 @@ export const PickerPanel = (props: {
                   className="PreferencesWindow__pickerScroll PreferencesWindow__pickerDesc"
                 >
                   {option.image && (
-                    <DmIcon {...option.image} width={5} height={5} />
+                    <GameIcon {...option.image} width={5} height={5} />
                   )}
                   <Box
                     dangerouslySetInnerHTML={{ __html: option.desc ?? '' }}

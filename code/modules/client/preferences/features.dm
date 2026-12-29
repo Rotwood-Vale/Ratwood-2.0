@@ -97,6 +97,7 @@
 		qdel(mannequin.getorganslot(slot))
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
+	CHECK_TICK
 	var/icon/picture = getFlatIcon(mannequin, dir, no_anim = TRUE)
 	var/is_female = mannequin.gender == FEMALE
 	var/list/offset

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { resolveAsset } from 'tgui/assets';
-import { Box, Button, DmIcon, Section, Stack } from 'tgui-core/components';
+import { Box, Button, Section, Stack } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
+import { GameIcon } from '../common/GameIcon';
 import {
   type PreferenceCategory,
   PreferenceCategoryPanel,
@@ -140,7 +141,7 @@ export const OriginPanel = (props: {
                 <Button maxWidth="18rem" onClick={() => onPickCulinary(slot)}>
                   <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {option?.image && (
-                      <DmIcon
+                      <GameIcon
                         {...option.image}
                         width={1.5}
                         height={1.5}

@@ -1,7 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, DmIcon, Section, Stack } from 'tgui-core/components';
+import { Box, Button, Section, Stack } from 'tgui-core/components';
 
+import { GameIcon } from '../common/GameIcon';
 import type { PreferenceGroup, PreferenceValues } from '../common/preferences';
 import { FlavorTextPage } from './FlavorTextPage';
 import { type PickerOption, PickerPanel } from './PickerPanel';
@@ -133,7 +134,7 @@ export const GnollPage = (props: FormProps & { statpack: string }) => {
             <ChoiceCard
               title="Statpack"
               picture={
-                <DmIcon
+                <GameIcon
                   icon={GNOLL_ICON}
                   icon_state={String(form.values.gnoll_pelt_type)}
                   width={6}
@@ -201,7 +202,7 @@ export const FamiliarPage = (props: FormProps & { type: string | null }) => {
               title="Kind"
               picture={
                 chosen?.image && (
-                  <DmIcon {...chosen.image} width={5} height={5} />
+                  <GameIcon {...chosen.image} width={5} height={5} />
                 )
               }
               option={chosen}

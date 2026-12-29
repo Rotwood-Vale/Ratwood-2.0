@@ -29,8 +29,8 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 /// Returns the pictures that make up an item, bottom first: its own and those of its details, each with its color and the key of a loadout entry that changes it
 /proc/get_item_layers(obj/item/item_path)
 	var/icon_file = initial(item_path.icon)
-	var/icon_state = initial(item_path.icon_state)
-	var/list/layers = list(list("icon" = "[icon_file]", "icon_state" = icon_state, "color" = initial(item_path.color), "dye_key" = "color"))
+	var/icon_state = "[initial(item_path.icon_state)]"
+	var/list/layers = list(list("icon" = icon_file, "icon_state" = icon_state, "color" = initial(item_path.color), "dye_key" = "color"))
 	var/list/details = list(
 		list(initial(item_path.detail_tag), initial(item_path.detail_color), "detail_color"),
 		list(initial(item_path.altdetail_tag), initial(item_path.altdetail_color), "altdetail_color"),
@@ -38,23 +38,27 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 	for(var/list/detail as anything in details)
 		var/detail_state = "[icon_state][detail[1]]"
 		if(detail[1] && icon_exists(icon_file, detail_state))
-			layers += list(list("icon" = "[icon_file]", "icon_state" = detail_state, "color" = detail[2], "dye_key" = detail[3]))
+			layers += list(list("icon" = icon_file, "icon_state" = detail_state, "color" = detail[2], "dye_key" = detail[3]))
 	return layers
 
 /// Returns the loadout items for the loadout window
 /proc/compile_loadout_options()
+	var/datum/asset/spritesheet_batched/loadout_items/sheet = get_asset_datum(/datum/asset/spritesheet_batched/loadout_items)
 	var/list/options = list()
 	for(var/item_type in GLOB.loadout_items)
 		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
 		var/obj/item/sample = item.path
 		if(!sample)
 			continue
+		var/list/layers = list()
+		for(var/list/layer as anything in get_item_layers(sample))
+			layers += list(list("sprite" = sheet.icon_class_name(sheet.get_sprite_name(layer)), "color" = layer["color"], "dye_key" = layer["dye_key"]))
 		options += list(list(
 			"value" = item_type,
 			"name" = item.name,
 			"group" = get_loadout_category(sample),
 			"desc" = "<b>[item.name]</b><br>[initial(sample.desc)]",
-			"layers" = get_item_layers(sample),
+			"layers" = layers,
 			"note" = item.triumph_cost ? "-[item.triumph_cost]" : null,
 			"cost" = item.triumph_cost || 0,
 			"needs_nobility" = item.requires_nobility,
@@ -269,7 +273,10 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 		ui.open()
 
 /datum/loadout_window/ui_assets(mob/user)
-	return list(get_asset_datum(/datum/asset/json/trait_options))
+	return list(
+		get_asset_datum(/datum/asset/json/trait_options),
+		get_asset_datum(/datum/asset/spritesheet_batched/loadout_items),
+	)
 
 /datum/loadout_window/ui_data(mob/user)
 	return prefs.compile_loadout()

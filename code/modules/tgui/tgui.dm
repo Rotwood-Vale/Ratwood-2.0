@@ -30,6 +30,8 @@
 	var/initialized = FALSE
 	/// The world.time this UI has to finish its first handshake by, set once in open()
 	var/initialization_deadline
+	/// Set while open() is sending the assets, during which nothing may update the UI. If open() fails before it has sent the first data, process() closes the UI at this time
+	var/opening_deadline = 0
 	/// Stops further updates when close() was called.
 	var/closing = FALSE
 	/// The status/visibility of the UI.
@@ -100,6 +102,8 @@
 	if(!window)
 		return FALSE
 	window.acquire_lock(src)
+	opening_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
+	SStgui.on_open(src)
 	if(!window.is_ready())
 		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
 		window.initialize(
@@ -112,10 +116,12 @@
 		initialization_deadline = world.time + TGUI_PING_TIMEOUT
 		window.send_message("ping")
 	send_assets()
+	if(closing)
+		return FALSE
 	window.send_message("update", get_payload(
 		with_data = TRUE,
 		with_static_data = TRUE))
-	SStgui.on_open(src)
+	opening_deadline = 0
 
 	return TRUE
 
@@ -217,7 +223,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_full_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user.client || !initialized || opening_deadline || closing)
 		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
@@ -240,7 +246,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user.client || !initialized || opening_deadline || closing)
 		return
 	var/should_update_data = force || status >= UI_UPDATE
 	window.send_message("update", get_payload(
@@ -306,6 +312,13 @@
 	// If the object or user died (or something else), abort.
 	if(QDELETED(src_object) || QDELETED(host) || QDELETED(user) || QDELETED(window))
 		close(can_be_suspended = FALSE)
+		return
+	if(opening_deadline)
+		if(world.time > opening_deadline)
+			log_tgui(user, "Error: Window failed to open, closing.",
+				window = window,
+				src_object = src_object)
+			close(can_be_suspended = FALSE)
 		return
 	// Validate ping
 	if(!initialized && world.time > initialization_deadline)

@@ -1,5 +1,4 @@
-import { DmIcon } from 'tgui-core/components';
-
+import { GameIcon } from '../common/GameIcon';
 import { asPicture, LAZY, TILE_COLORS, tintUrl } from './HairPages';
 
 /** From compile_accessory_picture() in features.dm. */
@@ -99,7 +98,7 @@ export const AccessoryTile = (props: {
     picture.layers
       .filter((layer) => !!layer.behind === behind)
       .map((layer) => (
-        <DmIcon
+        <GameIcon
           key={layer.icon_state}
           icon={icon}
           icon_state={layer.icon_state}
@@ -150,7 +149,7 @@ export const MarkingTile = (props: {
           Object.entries(picture.zones)
             .filter(([name]) => !zone || name === zone)
             .map(([name, states]) => (
-              <DmIcon
+              <GameIcon
                 key={states[gender]}
                 icon={picture.icon}
                 icon_state={states[gender]}

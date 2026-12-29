@@ -1,7 +1,8 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, DmIcon, Section, Stack } from 'tgui-core/components';
+import { Box, Button, Section, Stack } from 'tgui-core/components';
 
+import { GameIcon } from '../common/GameIcon';
 import type { PickerOption } from './PickerPanel';
 
 /** The defines in hair_details.dm: the size of the area that can be painted, and where it starts in a 32x32 icon. */
@@ -102,7 +103,7 @@ export const HairTile = (props: {
         <img src={asPicture(bare)} alt="" style={tileStyle(AREA, TILE_TRIM)} />
       )}
       {image && (
-        <DmIcon
+        <GameIcon
           {...image}
           {...LAZY}
           style={{

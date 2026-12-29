@@ -126,7 +126,7 @@
 
 /atom/movable/screen/lobby/button/play/on_pressed(mob/dead/new_player/player)
 	if(SSticker.current_state > GAME_STATE_PREGAME)
-		player.try_late_join()
+		INVOKE_ASYNC(player, TYPE_PROC_REF(/mob/dead/new_player, try_late_join))
 	else
 		player.toggle_ready()
 

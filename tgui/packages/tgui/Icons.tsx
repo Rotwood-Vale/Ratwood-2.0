@@ -2,10 +2,12 @@ import { Suspense, useEffect } from 'react';
 import { fetchRetry } from 'tgui-core/http';
 
 import { resolveAsset } from './assets';
+import { iconMapLoadedAtom, store } from './events/store';
 import { logger } from './logging';
 
 function setIconRefMap(map: Record<string, string>): void {
   Byond.iconRefMap = map;
+  store.set(iconMapLoadedAtom, true);
 }
 
 function loadIconMap(): void {

@@ -1314,6 +1314,10 @@
 			if(spawned.vars[key] != dye)
 				TEST_FAIL("[item_type] must spawn with its [key].")
 	TEST_ASSERT(detailed_items, "Some items must have details.")
+	for(var/list/option as anything in compile_loadout_options())
+		for(var/list/layer as anything in option["layers"])
+			if(!layer["sprite"])
+				TEST_FAIL("[option["value"]] has no picture in the spritesheet.")
 
 	prefs.loadout = list(list("item" = GLOB.loadout_items[1], "color" = dye, "detail_color" = dye, "altdetail_color" = dye))
 	var/list/save_data = list()
@@ -1353,6 +1357,7 @@
 
 	var/datum/preferences/prefs = new
 	prefs.draw_feature_guide("markings", SOUTH)
+	UNTIL(prefs.feature_guide)
 	TEST_ASSERT(length(prefs.feature_guide?["bare"]), "The character must be drawn for markings.")
 
 /// PQ is read from disk once and then kept, so an adjustment must reach both
@@ -1385,3 +1390,23 @@
 	var/obj/item/bodypart/arm = mannequin.get_bodypart(BODY_ZONE_R_ARM)
 	prefs.copy_to(mannequin, FALSE, TRUE, TRUE)
 	TEST_ASSERT_EQUAL(mannequin.get_bodypart(BODY_ZONE_R_ARM), arm, "A plain arm must be kept.")
+
+/// A window must be known to SStgui while its assets are sent, so that a second click finds it, but must not stay forever if opening it fails
+/datum/unit_test/tgui_opening
+	/// Stands in for the list of a client, which a new window adds itself to
+	var/list/tgui_windows = list()
+
+/datum/unit_test/tgui_opening/Run()
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/datum/preferences_window/source = allocate(/datum/preferences_window, new /datum/preferences)
+	var/datum/tgui/ui = new(user, source, "PreferencesWindow")
+	ui.window = new /datum/tgui_window(src, "test")
+	ui.window.client = null
+	ui.opening_deadline = world.time + 1 MINUTES
+	SStgui.on_open(ui)
+	ui.process()
+	TEST_ASSERT_EQUAL(SStgui.get_open_ui(user, source), ui, "A window that is still opening must be found.")
+	ui.opening_deadline = world.time - 1
+	ui.process()
+	TEST_ASSERT_NULL(SStgui.get_open_ui(user, source), "A window that failed to open must be closed.")
+	TEST_ASSERT(QDELETED(ui), "A window that failed to open must be deleted.")

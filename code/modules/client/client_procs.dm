@@ -1184,28 +1184,29 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		to_chat(src, announcement)
 
 /**
- * Shows a character from all four sides on a map control, replacing what it showed before.
+ * Shows a character from all four sides on a map control, replacing what it showed before. The screen objects stay until clear_character_previews(), as this runs for every change to a character.
  *
  * background_loc is the area the control shows. view_locs holds where the north, south, east and west views go.
  */
 /client/proc/show_character_previews(mutable_appearance/MA, map_id, background_loc, list/view_locs, background_icon, background_state)
-	clear_character_previews(map_id)
-	var/list/views = list()
-	var/atom/movable/screen/char_preview/background = new
+	var/list/views = LAZYACCESS(char_render_holders, map_id)
+	if(!views)
+		views = list()
+		for(var/i in 0 to length(GLOB.cardinals))
+			views += new /atom/movable/screen/char_preview
+		LAZYSET(char_render_holders, map_id, views)
+	var/atom/movable/screen/char_preview/background = views[1]
 	background.icon = background_icon
 	background.icon_state = background_state
 	background.plane = PLANE_SPACE
 	background.screen_loc = "[map_id]:[background_loc]"
-	views += background
 	// not cardinal anymore, makes taurs more clear
 	for(var/i in 1 to length(GLOB.cardinals))
-		var/atom/movable/screen/char_preview/view = new
+		var/atom/movable/screen/char_preview/view = views[i + 1]
 		view.appearance = MA
 		view.dir = GLOB.cardinals[i]
 		view.screen_loc = "[map_id]:[view_locs[i]]"
-		views += view
-	LAZYSET(char_render_holders, map_id, views)
-	screen += views
+	screen |= views
 
 /// Removes the character views from a map control
 /client/proc/clear_character_previews(map_id)

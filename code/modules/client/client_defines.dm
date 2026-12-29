@@ -98,6 +98,8 @@
 
 	preload_rsc = PRELOAD_RSC
 	var/cached_sounds = FALSE
+	/// Whether preload_feature_icons() has run for this client
+	var/feature_icons_sent = FALSE
 
 	var/atom/movable/screen/click_catcher/void
 

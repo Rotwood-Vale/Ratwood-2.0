@@ -1,13 +1,11 @@
 import { useId } from 'react';
-import { DmIcon } from 'tgui-core/components';
 
 import type { Control } from './FeaturesPage';
-import { LAZY } from './HairPages';
 
 /** One picture of an item. The first is the item itself, the others are its details. */
 export type ItemLayer = {
-  icon: string;
-  icon_state: string;
+  /** Its classes in the loadout_items spritesheet, the first of which ends in its size. */
+  sprite: string;
   color: string | null;
   /** Which color setting of a loadout item changes it. */
   dye_key: string;
@@ -32,6 +30,7 @@ const Layer = (props: { layer: ItemLayer; size: number }) => {
   const { layer, size } = props;
   const id = useId();
   const color = parseColor(layer.color);
+  const [, width, height] = layer.sprite.match(/(\d+)x(\d+) /) ?? [];
   return (
     <>
       {color && (
@@ -43,17 +42,26 @@ const Layer = (props: { layer: ItemLayer; size: number }) => {
           </filter>
         </svg>
       )}
-      <DmIcon
-        icon={layer.icon}
-        icon_state={layer.icon_state}
-        width={size}
-        height={size}
-        position="absolute"
-        top={0}
-        left={0}
-        style={color ? { filter: `url("#${id}")` } : undefined}
-        {...LAZY}
-      />
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: `${size}rem`,
+          height: `${size}rem`,
+        }}
+      >
+        <foreignObject width={width} height={height}>
+          <div
+            className={layer.sprite}
+            style={{
+              display: 'block',
+              imageRendering: 'pixelated',
+              filter: color ? `url("#${id}")` : undefined,
+            }}
+          />
+        </foreignObject>
+      </svg>
     </>
   );
 };
@@ -80,7 +88,7 @@ export const ItemIcon = (props: {
         const dye = controls?.find(({ key }) => key === layer.dye_key)?.value;
         return (
           <Layer
-            key={layer.icon_state}
+            key={layer.dye_key}
             layer={dye ? { ...layer, color: String(dye) } : layer}
             size={size}
           />

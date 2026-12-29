@@ -34,6 +34,7 @@
 /datum/preferences/proc/photograph_hair_area(mob/living/carbon/human/mannequin, dir)
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
+	CHECK_TICK
 	var/icon/picture = getFlatIcon(mannequin, dir, no_anim = TRUE)
 	var/list/offset = mannequin.dna.species.offset_features[mannequin.gender == FEMALE ? OFFSET_FACE_F : OFFSET_FACE] || list(0, 0)
 	var/left = HAIR_DETAIL_LEFT + offset[1]
