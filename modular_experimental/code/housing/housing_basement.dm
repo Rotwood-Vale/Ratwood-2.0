@@ -888,7 +888,7 @@
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_is_provision(turf/T)
 	if(!T || !SShousing)
 		return FALSE
-	if(T in SShousing.retainer_provisions)
+	if(T in SShousing.retainer_provisions || (locate(/obj/structure/estate_provision_drawer) in T))
 		return TRUE
 	var/property_id = SShousing.get_property_id_at_turf(T)
 	if(!property_id)

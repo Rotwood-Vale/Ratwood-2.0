@@ -802,7 +802,8 @@
 		"restoration" = list("name" = "Restoration Pylon", "price" = 5000),
 		"bastion" = list("name" = "Bastion Pylon", "price" = 7500),
 		"wellspring" = list("name" = "Wellspring Pylon", "price" = 4000),
-		"alarm_bell" = list("name" = "Estate Alarm Bell", "price" = 2500)
+		"alarm_bell" = list("name" = "Estate Alarm Bell", "price" = 2500),
+		"provision_drawer" = list("name" = "Provisioner's Drawer", "price" = 250)
 	)
 	return catalogue
 
@@ -897,7 +898,7 @@
 	var/datum/experimental_property_record/property = get_property_record(property_id)
 	if(!plan || !property?.holder_id || !property_entry_paid(property) || !experimental_housing_document_official(user))
 		return null
-	if((plan_id == "alarm_bell" && estate_alarm_bell_orders[property_id]) || (experimental_nexus_tier(plan_id) && estate_nexus_orders[property_id]) || get_estate_pylon_order(property_id, plan_id))
+	if((plan_id == "alarm_bell" && estate_alarm_bell_orders[property_id]) || (plan_id == "provision_drawer" && estate_provision_orders[property_id]) || (experimental_nexus_tier(plan_id) && estate_nexus_orders[property_id]) || get_estate_pylon_order(property_id, plan_id))
 		return null
 	for(var/id in housing_documents)
 		var/list/order = housing_documents[id]
@@ -989,6 +990,8 @@
 		info += "<hr>Must be painted by a Painter or Inkbearer. Hold the appropriate brush in the other hand and use this unfolded plan on an empty estate tile. A completed Power Nexus is required. Only one pylon of each kind may stand on an estate."
 	else if(fields["plan"] == "alarm_bell")
 		info += "<hr>Place three loose planks and three iron ingots on a clear tile in the main estate. Use this unfolded plan on that tile. One bell per estate. Retainers ring it remotely when reporting genuine combat threats; the household can ring it by hand."
+	else if(fields["plan"] == "provision_drawer")
+		info += "<hr>Apprentice Carpentry required. Place three loose planks and one iron ingot on a clear main-estate tile and use this unfolded plan there. One drawer per estate. Stores food without spoilage and provides retainers with unlimited water."
 	update_icon_state()
 	name = "[plan["name"]] blueprint"
 	return TRUE

@@ -125,3 +125,60 @@
 		TEST_ASSERT(!I.experimental_housing_can_seal(), "Restricted item eligible for royal seal")
 		I.housing_sealed = TRUE
 		TEST_ASSERT(!I.experimental_can_persist_in_property(), "Seal bypassed a hard restriction")
+
+/datum/unit_test/housing_provisions_roundtrip/Run()
+	var/obj/item/reagent_containers/food/snacks/F = allocate(/obj/item/reagent_containers/food/snacks/rogue/bread)
+	F.bitesize = 5
+	F.bitecount = 2
+	F.warming = -123
+	F.reagents.clear_reagents()
+	F.reagents.add_reagent(/datum/reagent/consumable/nutriment, 3, list("bread" = 1), no_react = TRUE)
+	F.reagents.add_reagent(/datum/reagent/water, 2, no_react = TRUE)
+	var/list/data = experimental_provision_serialize(F)
+	TEST_ASSERT(islist(data), "Ordinary bread should be storable")
+	var/list/decoded = safe_json_decode(json_encode(data))
+	TEST_ASSERT(experimental_provision_valid_food(decoded), "JSON round trip rejected")
+	var/obj/item/reagent_containers/food/snacks/restored = experimental_provision_restore(decoded, run_loc_floor_bottom_left)
+	TEST_ASSERT(restored, "Stored portion could not be restored")
+	var/valid = restored.type == F.type && restored.bitesize == 5 && restored.bitecount == 2 && restored.warming == -123 && restored.reagents.total_volume == 5 && restored.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment) == 3 && restored.reagents.get_reagent_amount(/datum/reagent/water) == 2 && restored.atc_sealed && !restored.sellprice
+	qdel(restored)
+	TEST_ASSERT(valid, "Restoration must not refill food or reset remaining spoilage time")
+	var/list/state = decoded["state"]
+	state["bitecount"] = state["bitesize"]
+	TEST_ASSERT(!experimental_provision_valid_food(decoded), "Finished portion restored")
+	F.eat_effect = /datum/status_effect/debuff/rotfood
+	TEST_ASSERT(!experimental_provision_serialize(F), "Spoiled food was accepted")
+
+/datum/unit_test/housing_provisions_capacity/Run()
+	TEST_ASSERT_EQUAL(experimental_provision_cells(world.icon_size, world.icon_size), 1, "One inventory cell")
+	TEST_ASSERT_EQUAL(experimental_provision_cells(world.icon_size * 2, world.icon_size * 3), 6, "Multi-cell food")
+	TEST_ASSERT_EQUAL(experimental_provision_cells(world.icon_size * 20, world.icon_size), 0, "Oversized food")
+	var/list/catalogue = experimental_housing_blueprint_catalogue()
+	var/list/plan = catalogue["provision_drawer"]
+	TEST_ASSERT_EQUAL(plan["price"], 250, "Affordable drawer")
+	TEST_ASSERT(!SShousing.provision_slot_path("bad", 1), "Invalid receipt identity accepted")
+	TEST_ASSERT(!SShousing.provision_slot_path("D1", 71), "Out of range slot accepted")
+	TEST_ASSERT(!experimental_provision_plain_data(list("unsafe" = list("nested" = 1))), "Unsupported reagent data accepted")
+
+/datum/unit_test/housing_provisions_durable_slot/Run()
+	var/obj/item/reagent_containers/food/snacks/F = allocate(/obj/item/reagent_containers/food/snacks/rogue/crackerscooked)
+	var/list/data = experimental_provision_serialize(F)
+	TEST_ASSERT(islist(data), "Nonperishable food must also be accepted")
+	var/serial_number = 999999
+	var/serial = "D[serial_number]"
+	var/path = SShousing.provision_slot_path(serial, 1)
+	while(fexists(path) || fexists(SShousing.construction_receipt_path(serial)))
+		serial_number++
+		serial = "D[serial_number]"
+		path = SShousing.provision_slot_path(serial, 1)
+	data["serial"] = serial
+	data["slot"] = 1
+	var/written = SShousing.write_construction_marker(path, data)
+	var/duplicate = SShousing.write_construction_marker(path, data)
+	var/obj/structure/estate_provision_drawer/D = allocate(/obj/structure/estate_provision_drawer)
+	D.provision_order_id = serial
+	D.provision_load()
+	var/list/loaded = D.provision_records[1]
+	var/reloaded = !D.provision_unavailable && islist(loaded) && D.provision_used_cells() == experimental_provision_cells(F.grid_width, F.grid_height)
+	var/removed = fdel(path)
+	TEST_ASSERT(written && !duplicate && reloaded && removed, "Persistent slot must survive reload, reject duplicate writes, and be removable")

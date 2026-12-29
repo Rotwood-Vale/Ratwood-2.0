@@ -6,6 +6,7 @@
 
 #define EXP_PROPERTY_DMM_HEADER "//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE"
 #define EXP_HOUSING_PROPERTY_DIRECTORY "modular_experimental/data/housing/properties"
+#define EXP_ESTATE_CONSTRUCTION_DIR "modular_experimental/data/housing/documents"
 
 #define EXP_HOUSING_SAFE_DIRECTORY "modular_experimental/data/housing/safes"
 #define EXP_HOUSING_SAFE_RECORD_VERSION 1
