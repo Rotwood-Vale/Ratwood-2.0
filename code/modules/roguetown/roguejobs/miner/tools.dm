@@ -76,7 +76,7 @@
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 	bigboy = TRUE
-	special = /datum/special_intent/axe_swing
+	special = /datum/special_intent/axe_swing // The same special the woodcutter axe receives
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/copper
 	name = "copper dolabra"
