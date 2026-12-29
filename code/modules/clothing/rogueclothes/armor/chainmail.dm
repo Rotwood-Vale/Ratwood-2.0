@@ -189,6 +189,16 @@
 	armor_class = ARMOR_CLASS_HEAVY // Prevents slot-stoackage by those who aren't already specialzed in wearing plate armor.
 	max_integrity = ARMOR_INT_CHEST_PLATE_STEELLIGHT // To note, this is about 450 INT, or +150 over regular hauberk and -50 under regular plate.
 
+/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron/heavy
+	name = "iron plate-and-maille"
+	desc = "A maille-aketon of iron, snuggly fitted beneath a matching cuirass. Best paired with a gambeson and a mug of chilled \
+	ale, or - as is the case with most levymen and adventurers - last nite's rags."
+	slot_flags = ITEM_SLOT_ARMOR
+	icon_state = "icuirasshauberk"
+	item_state = "icuirasshauberk"
+	armor_class = ARMOR_CLASS_HEAVY
+	max_integrity = ARMOR_INT_CHEST_PLATE_IRONLIGHT // Roughly 325 INT. +150 over regular hauberk, and -50 under regular plate.
+
 /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/heavy/ancient/decrepit
 	name = "decrepit plate-and-maille"
 	desc = "Frayed bronze rings and rotting leather, woven together to form a sleeved maille-atekon; one that's been uncomfortably \
@@ -239,6 +249,14 @@
 	craftdiff = 0 //Straight-forward. Note that this is a copy of Draganfrukt's helmet-and-hat combination system, which also has the slight caveat..
 	req_table = TRUE //..of resetting the durability of both items, when crafted and uncrafted. This check helps to reduce a lot of potential cheese, but should be tweaked later.
 
+/datum/crafting_recipe/roguetown/survival/ironmailledhauberk
+	name = "layer a iron cuirass atop hauberk"
+	result = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron/heavy)
+	reqs = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron = 1,
+				/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron = 1)
+	craftdiff = 0
+	req_table = TRUE
+
 /datum/crafting_recipe/roguetown/survival/ancientmailledhauberk
 	name = "layer an ancient cuirass atop hauberk"
 	result = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/heavy/ancient)
@@ -270,3 +288,37 @@
 				/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk = 1)
 	craftdiff = 0 //Note that its Decrepit-tier variant is intended to largely be used by mobs and not players; hence, the lack of a crafting recipe.
 	req_table = TRUE //If someone wants to add that in post, hwoever, I don't mind. You can easily do so by copy-pasting the format, here.
+
+///////// MAILLED GRENZEL CLOTHES /////////
+
+/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/grenzelhoft
+	name = "grenzelhoftian hip-shirt w/hauberk"
+	desc = "A maille-aketon of steel layered atop a vividly adorned Grenzelhoftian padded hip-shirt, uniting bold fashion with steadfast protection."
+	icon_state = "grenzelhauberk"
+	item_state = "grenzelhauberk"
+	icon = 'icons/roguetown/clothing/armor.dmi'
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/armor.dmi'
+	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
+	r_sleeve_status = SLEEVE_NORMAL
+	l_sleeve_status = SLEEVE_NORMAL
+	detail_tag = "_detail"
+	altdetail_tag = "_detailalt"
+	detail_color = "#1d1d22"
+	altdetail_color = "#FFFFFF"
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL + 10
+
+/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/grenzelhoft/update_icon_state()
+	cut_overlays()
+	if(get_detail_tag())
+		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		pic.appearance_flags = RESET_COLOR
+		if(get_detail_color())
+			pic.color = get_detail_color()
+		add_overlay(pic)
+
+	if(get_altdetail_tag())
+		var/mutable_appearance/pic2 = mutable_appearance(icon(icon, "[icon_state][altdetail_tag]"))
+		pic2.appearance_flags = RESET_COLOR
+		if(get_altdetail_color())
+			pic2.color = get_altdetail_color()
+		add_overlay(pic2)

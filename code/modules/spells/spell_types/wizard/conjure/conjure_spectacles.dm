@@ -75,6 +75,8 @@
 /obj/item/clothing/mask/rogue/spectacles/onyxa_lesser_summoned
 	name = "summoned smokey onyxa spectacles"
 	icon_state = "sglasses"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 	desc = "Death has come to your little town, Sheriff. Now, you can either ignore it, or you can help me to stop it." //KEEPING IT, ITS PEAK SIRE
 
 // Golden spectacles summonable lesser varient - with no mechanical effects
@@ -89,8 +91,7 @@
 	resistance_flags = FIRE_PROOF
 	body_parts_covered = EYES
 	anvilrepair = /datum/skill/craft/armorsmithing
-	adjustable = CAN_CADJUST
 	var/active_item = FALSE
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard mask
+	adjust_sound = 'sound/foley/equip/rummaging-03.ogg'
 
-/obj/item/clothing/mask/rogue/spectacles/golden_lesser_summoned/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/rummaging-03.ogg', null, (UPD_HEAD|UPD_MASK))	//Standard mask

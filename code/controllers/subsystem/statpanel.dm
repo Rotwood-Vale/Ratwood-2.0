@@ -1,6 +1,6 @@
 /// Listed-turf lag guard: hard-cap total entries shown.
 #define STATBROWSER_TURF_HARD_CAP 250
-#define STATBROWSER_TURF_ICON_CAP 25
+#define STATBROWSER_TURF_ICON_CAP 40
 
 SUBSYSTEM_DEF(statpanels)
 	name = "Stat Panels"
@@ -97,6 +97,11 @@ SUBSYSTEM_DEF(statpanels)
 			var/can_tickets = !!check_rights_for(target, R_AHELP)
 			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
 				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets))
+
+			var/unhandled_tickets = GLOB.ahelp_tickets.count_unhandled()
+			if(can_tickets && target.statbrowser_unhandled_tickets != unhandled_tickets)
+				target.statbrowser_unhandled_tickets = unhandled_tickets
+				target.stat_panel.send_message("update_unhandled_tickets", unhandled_tickets)
 
 			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
 				set_MC_tab(target)

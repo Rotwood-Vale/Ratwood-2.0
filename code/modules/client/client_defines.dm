@@ -18,6 +18,10 @@
 
 	///Used to cache this client's bans to save on DB queries
 	var/ban_cache = null
+	///Caps the next file this client uploads to this many bytes
+	var/upload_limit
+	///Restricts the next file this client uploads to these extensions
+	var/list/upload_exts
 	///Contains the last message sent by this client - used to protect against copy-paste spamming.
 	var/last_message = ""
 	///contins a number of how many times a message identical to last_message was sent.
@@ -168,6 +172,8 @@
 	var/statbrowser_stats_shown = FALSE
 	var/statbrowser_admin_tabs_shown = FALSE
 	var/statbrowser_split_tabs = FALSE
+	/// Unhandled ticket count last sent to the stat panel, null if it needs resending
+	var/statbrowser_unhandled_tickets
 
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0

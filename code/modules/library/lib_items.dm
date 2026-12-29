@@ -16,6 +16,8 @@
 	var/max_books = 15
 	///Things allowed in the bookcase
 	var/list/allowed_books = list(/obj/item/book, /obj/item/storage/book, /obj/item/recipe_book, /obj/item/skillbook)
+	/// The icon state shown when the shelf holds no books.
+	var/empty_icon_state = "bookcase"
 
 /obj/structure/bookcase/Initialize(mapload)
 	. = ..()
@@ -90,4 +92,10 @@
 	if(length(contents))
 		icon_state = "[based][min(length(contents), max_books)]"
 	else
-		icon_state = "bookcase"
+		icon_state = empty_icon_state
+
+/obj/structure/bookcase/fancy
+	name = "fancy bookcase"
+	icon = 'icons/roguetown/misc/fancybookshelf.dmi'
+	icon_state = "fancybookcase"
+	empty_icon_state = "fancybookcase"

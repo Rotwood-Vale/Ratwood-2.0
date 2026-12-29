@@ -1,5 +1,5 @@
+import { useAtomValue } from 'jotai';
 import { useMemo } from 'react';
-import { useDispatch, useSelector } from 'tgui/backend';
 import {
   Box,
   Button,
@@ -12,21 +12,17 @@ import {
   TextArea,
 } from 'tgui-core/components';
 
-import { rebuildChat } from '../chat/actions';
+import { chatRenderer } from '../chat/renderer';
 import {
   addHighlightSetting,
   removeHighlightSetting,
   updateHighlightSetting,
 } from './actions';
+import { settingsAtom } from './atoms';
 import { WARN_AFTER_HIGHLIGHT_AMT } from './constants';
-import {
-  selectHighlightSettingById,
-  selectHighlightSettings,
-} from './selectors';
 
 export function TextHighlightSettings(props) {
-  const highlightSettings = useSelector(selectHighlightSettings);
-  const dispatch = useDispatch();
+  const { highlightSettings } = useAtomValue(settingsAtom);
 
   return (
     <Section fill scrollable height="250px">
@@ -43,9 +39,7 @@ export function TextHighlightSettings(props) {
             <Button
               color="transparent"
               icon="plus"
-              onClick={() => {
-                dispatch(addHighlightSetting());
-              }}
+              onClick={addHighlightSetting}
             >
               Add Highlight Setting
             </Button>
@@ -61,7 +55,7 @@ export function TextHighlightSettings(props) {
       </Stack>
       <Divider />
       <Box>
-        <Button icon="check" onClick={() => dispatch(rebuildChat())}>
+        <Button icon="check" onClick={() => chatRenderer.rebuildChat()}>
           Apply now
         </Button>
         <Box inline fontSize="0.9em" ml={1} color="label">
@@ -90,8 +84,7 @@ function extractRegex(highlight: string): string | null {
 
 function TextHighlightSetting(props) {
   const { id, ...rest } = props;
-  const highlightSettingById = useSelector(selectHighlightSettingById);
-  const dispatch = useDispatch();
+  const { highlightSettingById } = useAtomValue(settingsAtom);
   const {
     highlightColor,
     highlightText,
@@ -122,13 +115,7 @@ function TextHighlightSetting(props) {
           <Button
             color="transparent"
             icon="times"
-            onClick={() =>
-              dispatch(
-                removeHighlightSetting({
-                  id: id,
-                }),
-              )
-            }
+            onClick={() => removeHighlightSetting(id)}
           >
             Delete
           </Button>
@@ -138,12 +125,10 @@ function TextHighlightSetting(props) {
             checked={highlightWholeMessage}
             tooltip="If this option is selected, the entire message will be highlighted in yellow."
             onClick={() =>
-              dispatch(
-                updateHighlightSetting({
-                  id: id,
-                  highlightWholeMessage: !highlightWholeMessage,
-                }),
-              )
+              updateHighlightSetting({
+                id: id,
+                highlightWholeMessage: !highlightWholeMessage,
+              })
             }
           >
             Whole Message
@@ -156,12 +141,10 @@ function TextHighlightSetting(props) {
             tooltip="If this option is selected, only exact matches (no extra letters before or after) will trigger. Overriden if regex is used."
             disabled={!!highlightRegex}
             onClick={() =>
-              dispatch(
-                updateHighlightSetting({
-                  id: id,
-                  matchWord: !matchWord,
-                }),
-              )
+              updateHighlightSetting({
+                id: id,
+                matchWord: !matchWord,
+              })
             }
           >
             Exact
@@ -172,12 +155,10 @@ function TextHighlightSetting(props) {
             tooltip="If this option is selected, the highlight will be case-sensitive."
             checked={matchCase}
             onClick={() =>
-              dispatch(
-                updateHighlightSetting({
-                  id: id,
-                  matchCase: !matchCase,
-                }),
-              )
+              updateHighlightSetting({
+                id: id,
+                matchCase: !matchCase,
+              })
             }
           >
             Case
@@ -191,12 +172,10 @@ function TextHighlightSetting(props) {
             placeholder="#ffffff"
             value={highlightColor}
             onBlur={(value) =>
-              dispatch(
-                updateHighlightSetting({
-                  id: id,
-                  highlightColor: value,
-                }),
-              )
+              updateHighlightSetting({
+                id: id,
+                highlightColor: value,
+              })
             }
           />
         </Stack.Item>
@@ -208,12 +187,10 @@ function TextHighlightSetting(props) {
         placeholder="Put words to highlight here. Separate terms with commas, i.e. (term1, term2, term3)"
         style={{ border: isRegexValid ? '' : '1px solid red' }}
         onBlur={(value) =>
-          dispatch(
-            updateHighlightSetting({
-              id: id,
-              highlightText: value,
-            }),
-          )
+          updateHighlightSetting({
+            id: id,
+            highlightText: value,
+          })
         }
       />
     </Stack.Item>

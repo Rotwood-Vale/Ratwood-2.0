@@ -188,3 +188,47 @@
 		/obj/item/natural/fibers = 1)
 	craftdiff = 5
 	display_category = ITEM_CAT_ARMOR_LIGHT
+
+//lewd stuff
+/datum/crafting_recipe/roguetown/leather/armor/horsey
+	abstract_type = /datum/crafting_recipe/roguetown/leather/armor/horsey
+
+/datum/crafting_recipe/roguetown/leather/armor/horsey/corset
+	name = "harness corset"
+	result = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_ARMOR_LIGHT
+
+/datum/crafting_recipe/roguetown/leather/armor/horsey/armharness
+	name = "arm harness"
+	result = /obj/item/clothing/gloves/roguetown/leather/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_TAILOR_MISC
+
+/datum/crafting_recipe/roguetown/leather/armor/horsey/legharness
+	name = "leg harness"
+	result = /obj/item/clothing/shoes/roguetown/boots/horsey
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 3
+	display_category = ITEM_CAT_TAILOR_MISC
+
+/datum/crafting_recipe/roguetown/leather/armor/horsey/headbit
+	name = "head bit"
+	result = /obj/item/clothing/head/roguetown/horsey
+	reqs = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_TAILOR_MISC
+
+/datum/crafting_recipe/roguetown/leather/armor/horsey/blinders
+	name = "head blinders"
+	result = /obj/item/clothing/mask/rogue/horsey
+	reqs = list(/obj/item/natural/hide/cured = 1,
+				/obj/item/natural/fibers = 1)
+	craftdiff = 2
+	display_category = ITEM_CAT_TAILOR_MISC

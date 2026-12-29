@@ -52,6 +52,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/use_f = FALSE
 	///females use male clothes. for half orcs DO NOT TURN BOTH ON
 	var/use_m = FALSE
+	/// Genders whose worn rings sit 1 pixel further out than the ring sprites in the front and back views
+	var/list/wide_ring_genders
 
 	var/datum/voicepack/soundpack_m = /datum/voicepack/male
 	var/datum/voicepack/soundpack_f = /datum/voicepack/female
@@ -1372,6 +1374,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 */
 		var/selzone = melee_accuracy_check(user.zone_selected, user, target, /datum/skill/combat/unarmed, user.used_intent)
+		if(isnull(selzone))
+			return FALSE
 
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 
@@ -1903,8 +1907,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	SEND_SIGNAL(H, COMSIG_SPECIES_ATTACKED_BY)
 
 	var/hit_area
-
 	selzone = melee_accuracy_check(user.zone_selected, user, H, I.associated_skill, user.used_intent, I)
+	if(isnull(selzone))
+		return FALSE
 	affecting = H.get_bodypart(check_zone(selzone))
 
 	if(!affecting)

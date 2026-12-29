@@ -10,6 +10,7 @@ export const GrimoireAspectDetail = ({
   isLocked,
   isPendingUnbind,
   slotsFull,
+  incompatibleWith,
   tab,
   userTier,
   initialSetup,
@@ -30,6 +31,7 @@ export const GrimoireAspectDetail = ({
   isLocked: boolean;
   isPendingUnbind: boolean;
   slotsFull: boolean;
+  incompatibleWith?: string;
   tab: Tab;
   userTier: number;
   initialSetup: boolean;
@@ -129,6 +131,18 @@ export const GrimoireAspectDetail = ({
           </div>
         )}
 
+        {aspect.passive_effects && aspect.passive_effects.length > 0 && (
+          <div>
+            <div className="AspectPicker__section-label">Passive</div>
+            {aspect.passive_effects.map((effect) => (
+              <div key={effect.name} className="AspectPicker__spell-entry">
+                <span className="AspectPicker__spell-name">{effect.name}</span>
+                <div className="AspectPicker__spell-desc">{effect.desc}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {aspect.variants && aspect.variants.length > 0 && (
           <GrimoireVariantSection
             variants={aspect.variants}
@@ -193,6 +207,13 @@ export const GrimoireAspectDetail = ({
                   : 'Currently attuned.'}
               </div>
             )
+          ) : incompatibleWith ? (
+            <div
+              className="AspectPicker__attunement"
+              style={{ textAlign: 'center', padding: '8px' }}
+            >
+              Cannot be bound alongside {incompatibleWith}.
+            </div>
           ) : slotsFull ? (
             <div
               className="AspectPicker__attunement"

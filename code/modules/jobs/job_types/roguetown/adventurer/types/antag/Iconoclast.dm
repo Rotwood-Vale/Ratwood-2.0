@@ -3,7 +3,7 @@
 	tutorial = "Trained by an Ecclesial sect, you uphold the Ideological purity of the Matthian Creed. Take from the wealthy, give to the worthless, empower. They will look up to you, in search of the God of Robbery's guidance. Be their light in the dark."
 	extra_context = "Chosen of Matthios gives you weapon skills and as well access to HEAVY ARMOR training. Golden Serpent is limited to his fists (cannot even use shields nor punch weapons) and is forced to have BRONZE ARM / MISSING EYE."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = ACCEPTED_RACES
+	allowed_races = ALL_BUT_BLOODLESS //Addition of Golden Serpent makes this class inelligible for bloodless races.
 	outfit = /datum/outfit/job/roguetown/bandit/iconoclast
 	category_tags = list(CTAG_BANDIT)
 	maximum_possible_slots = 1 // We only want one of these.
@@ -54,7 +54,14 @@
 		H.set_blindness(0)
 		switch(subtype_choice)
 			if("Chosen of Matthios")
-				r_hand = /obj/item/rogueweapon/woodstaff
+				var/weapons = list("Quarterstaff", "Longsword")
+				var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+				switch(weapon_choice)
+					if("Quarterstaff")
+						r_hand = /obj/item/rogueweapon/woodstaff
+					if("Longsword")
+						r_hand = /obj/item/rogueweapon/sword/long
+						beltl = /obj/item/rogueweapon/scabbard/sword
 				head = /obj/item/clothing/head/roguetown/roguehood
 				armor = /obj/item/clothing/suit/roguetown/armor/plate
 				beltr = /obj/item/rogueweapon/katar

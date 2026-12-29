@@ -79,6 +79,7 @@
 			H.cmode_music = 'sound/music/combat_graggar.ogg'
 		if(/datum/patron/inhumen/baotha)
 			neck = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
 
 //only class in its ctag, so it gets auto-picked on spawn and anything that asks in pre_equip never shows up. asks here instead

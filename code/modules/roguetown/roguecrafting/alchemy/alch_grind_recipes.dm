@@ -326,3 +326,18 @@
 	name = "Herb Seed (Rosa)"
 	valid_input = /obj/item/alch/rosa
 	valid_outputs = list(/obj/item/herbseed/rosa = 1)
+
+/datum/alch_grind_recipe/azurosa_seed
+	name = "Herb Seed (Azurosa)"
+	valid_input = /obj/item/alch/azurosa
+	valid_outputs = list(/obj/item/herbseed/azurosa = 1)
+
+/datum/alch_grind_recipe/azalea_blue_seed
+	name = "Herb Seed (Blue Azalea)"
+	valid_input = /obj/item/alch/azalea
+	valid_outputs = list(/obj/item/herbseed/azalea_blue = 1)
+
+/datum/alch_grind_recipe/azalea_pink_seed
+	name = "Herb Seed (Pink Azalea)"
+	valid_input = /obj/item/alch/azalea/pink
+	valid_outputs = list(/obj/item/herbseed/azalea_pink = 1)

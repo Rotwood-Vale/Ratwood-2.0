@@ -74,6 +74,7 @@
 			backpack_contents[/obj/item/rogueweapon/huntingknife/idagger/steel/matthios] = 1
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 			backpack_contents[/obj/item/rogueweapon/huntingknife/idagger/steel/rondel/baotha] = 1
 		if(/datum/patron/inhumen/graggar)
@@ -263,6 +264,7 @@
 			backpack_contents[/obj/item/rogueweapon/huntingknife/idagger/steel/matthios] = 1
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
+			backpack_contents[/obj/item/book/rogue/bibble/baotha] = 1
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha
 			backpack_contents[/obj/item/rogueweapon/huntingknife/idagger/steel/rondel/baotha] = 1
 		if(/datum/patron/inhumen/graggar)

@@ -71,8 +71,7 @@
 /obj/item/reagent_containers/glass/mortar/MiddleClick(mob/user)
 	if(!ishuman(user))
 		return
-	var/mob/living/carbon/human/H = user
-	var/pestle = H.get_active_held_item()
+	var/pestle = user.get_active_held_item()
 	if(!istype(pestle, /obj/item/pestle))
 		to_chat(user, "<span class='warning'>You need a pestle to grind!</span>")
 		return
@@ -86,6 +85,10 @@
 		to_grind.on_juice()
 		reagents.add_reagent_list(to_grind.juice_results)
 		to_chat(user, span_notice("I juice [to_grind] into a fine liquid."))
+		// Only the juice comes out of food, along with anything that was slipped into it
+		if(istype(to_grind, /obj/item/reagent_containers/food/snacks))
+			var/obj/item/reagent_containers/food/snacks/juiced_food = to_grind
+			juiced_food.remove_natural_reagents()
 		if(to_grind.reagents) //food and pills
 			to_grind.reagents.trans_to(src, to_grind.reagents.total_volume, transfered_by = user)
 			onfill(to_grind, user, silent = FALSE)

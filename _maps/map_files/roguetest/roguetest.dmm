@@ -12,12 +12,8 @@
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
-"ar" = (
-/obj/structure/fluff/statue/tdummy,
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
+"aq" = (
+/turf/open/rebound,
 /area/rogue/outdoors)
 "aF" = (
 /obj/structure/roguemachine/crier,
@@ -127,6 +123,12 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
+"dn" = (
+/obj/item/dream_material/parchment_dream,
+/obj/item/dream_material/parchment_dream,
+/obj/item/dream_material/parchment_dream,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "ds" = (
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/dirt/road,
@@ -165,13 +167,6 @@
 "ej" = (
 /turf/closed/mineral/random/rogue/med,
 /area/rogue/outdoors/rtfield)
-"eo" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors)
 "eC" = (
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -211,19 +206,10 @@
 /obj/item/canvas,
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
-"gs" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/obj/effect/landmark/retainer_provisions,
-/obj/item/reagent_containers/food/snacks/rogue/chocolatebookbread{
-	pixel_x = -3;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/glass/bottle/waterskin{
-	pixel_x = 5
-	},
-/obj/structure/table/church,
+"gy" = (
+/obj/item/dream_material/parchment_silver,
+/obj/item/dream_material/parchment_silver,
+/obj/item/dream_material/parchment_silver,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "gL" = (
@@ -252,12 +238,6 @@
 /obj/effect/landmark/quest_spawner/medium,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/bog/north)
-"hW" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/indoors)
 "ia" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -310,12 +290,6 @@
 /obj/item/cooking/pan,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors)
-"iP" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/closed/wall/mineral/rogue/decowood/vert,
-/area/rogue/outdoors)
 "iY" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/roguemachine/vendor,
@@ -370,14 +344,18 @@
 "lb" = (
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
-"le" = (
-/obj/effect/landmark/retainer_teleport_destination,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors)
 "lg" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
+"lC" = (
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/obj/item/dream_material/parchment_raw,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "lN" = (
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
@@ -518,15 +496,6 @@
 /obj/item/seeds/wheat/oat,
 /obj/item/seeds/wheat/oat,
 /turf/open/floor/rogue/grass,
-/area/rogue/outdoors)
-"oZ" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "pa" = (
 /obj/machinery/loom,
@@ -698,9 +667,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "sG" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
+/obj/structure/dungeon_entry/center,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "sJ" = (
@@ -866,12 +833,6 @@
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
-"we" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors)
 "wi" = (
 /obj/effect/landmark/latejoin,
 /obj/effect/landmark/start,
@@ -1028,17 +989,6 @@
 	},
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
-"Av" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/obj/effect/landmark/property_definition{
-	property_id = "guardtest";
-	property_type = "home";
-	rent_amount = 100
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors)
 "AM" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -1059,10 +1009,6 @@
 "AX" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/indoors)
-"AY" = (
-/obj/effect/landmark/start/landwarden,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors)
 "Bh" = (
 /obj/structure/stairs{
 	dir = 1
@@ -1148,6 +1094,12 @@
 /obj/structure/roguemachine/mail,
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
+"Cc" = (
+/obj/structure/lever{
+	redstone_id = "dreampool"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "Ci" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_x = 32
@@ -1227,10 +1179,6 @@
 /obj/item/storage/roguebag,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
-"Ep" = (
-/obj/structure/roguerock,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors)
 "Eu" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
@@ -1241,6 +1189,10 @@
 "Ey" = (
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors)
+"ED" = (
+/obj/structure/roguemachine/ritual_rune,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "EG" = (
 /obj/structure/table/wood{
 	icon_state = "longtable"
@@ -1263,6 +1215,12 @@
 "Fi" = (
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/rtfield)
+"FK" = (
+/obj/structure/roguemachine/dream_pool{
+	redstone_id = "dreampool"
+	},
+/turf/open/rebound,
+/area/rogue/outdoors)
 "FP" = (
 /obj/structure/table/wood{
 	dir = 1;
@@ -1276,15 +1234,6 @@
 /obj/item/clothing/shoes/roguetown/boots/armor,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
-"FZ" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/turf/closed/wall/mineral/rogue/decowood/vert,
-/area/rogue/outdoors)
 "Gk" = (
 /turf/closed/wall/mineral/rogue/decostone/cand,
 /area/rogue/indoors)
@@ -1307,14 +1256,6 @@
 /obj/structure/fluff/ceramicswheel,
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
-"Hl" = (
-/obj/structure/roguemachine/experimental_housing,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors)
-"HB" = (
-/obj/structure/roguerock,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors)
 "HO" = (
 /turf/open/floor/rogue/rooftop/green/corner1/dirten,
 /area/rogue/outdoors)
@@ -1338,6 +1279,49 @@
 /obj/item/rogueweapon/eaglebeak/lucerne,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
+"IG" = (
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_ring,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_effigy,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_fishes,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_blade,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_shards,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_spike,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/obj/item/dream_material/dream_star,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "IU" = (
 /obj/item/rogueweapon/hoe,
 /obj/item/rogueweapon/sickle,
@@ -1570,9 +1554,9 @@
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
 "NT" = (
-/obj/structure/roguemachine/experimental_housing_counter,
+/obj/machinery/light/roguestreet/orange/midlamp,
 /turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors)
+/area/rogue/outdoors)
 "Of" = (
 /obj/structure/fluff/railing/corner/north_east,
 /turf/closed/mineral/random/rogue,
@@ -1673,7 +1657,6 @@
 /area/rogue/indoors)
 "RC" = (
 /obj/item/rogueweapon/stoneaxe,
-/obj/structure/roguerock,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "Sf" = (
@@ -1716,10 +1699,6 @@
 "SU" = (
 /obj/item/canvas/random_painting,
 /turf/closed/wall/mineral/rogue/decowood/vert,
-/area/rogue/indoors)
-"SV" = (
-/obj/structure/roguemachine/vaultbank/housing,
-/turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors)
 "Tj" = (
 /obj/structure/flora/roguegrass/bush,
@@ -1810,6 +1789,12 @@
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/hay,
 /area/rogue/indoors)
+"VP" = (
+/obj/item/dream_material/parchment_gold,
+/obj/item/dream_material/parchment_gold,
+/obj/item/dream_material/parchment_gold,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "VZ" = (
 /obj/structure/closet/crate/chest/old_crate,
 /obj/item/reagent_containers/food/snacks/egg,
@@ -1896,10 +1881,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
 "XN" = (
-/obj/effect/landmark/property_region{
-	property_id = "guardtest"
-	},
-/obj/structure/bed/rogue,
+/obj/structure/dungeon_entry/hamlet,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "XU" = (
@@ -3151,10 +3133,10 @@ vq
 vq
 vq
 vq
-vq
-vq
-vq
-vq
+aq
+aq
+aq
+rT
 vq
 wX
 wX
@@ -3203,10 +3185,10 @@ rT
 rT
 rT
 rT
-rT
-mq
-vq
-vq
+aq
+FK
+aq
+lC
 vq
 wX
 wX
@@ -3255,10 +3237,10 @@ rT
 rT
 rT
 rT
-rT
-rT
-vq
-vq
+aq
+aq
+aq
+gy
 vq
 wX
 wX
@@ -3301,16 +3283,16 @@ yK
 rT
 vq
 eg
-HB
 rT
 rT
 rT
 rT
 rT
 rT
-HB
-rT
-vq
+IG
+ED
+dn
+VP
 vq
 wX
 wX
@@ -3353,14 +3335,14 @@ yK
 rT
 rb
 rT
-iP
-iP
-iP
-iP
-iP
-iP
-iP
-sG
+rT
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 rT
 vq
@@ -3401,18 +3383,18 @@ xy
 xy
 CZ
 yK
-le
+yK
 rT
 vq
 rT
-iP
-sG
-sG
-sG
-sG
-sG
-iP
-sG
+rT
+rT
+rT
+rT
+XN
+rT
+rT
+Cc
 rT
 rT
 vq
@@ -3455,16 +3437,16 @@ UJ
 yK
 yK
 yK
+NT
 rT
 rT
-sG
-sG
-Av
-iP
-sG
-sG
-iP
-sG
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 rT
 vq
@@ -3505,18 +3487,18 @@ mL
 Ns
 xy
 yK
-AY
+yK
 yK
 yK
 rT
-sG
-sG
-iP
-gs
-XN
-sG
-iP
-sG
+rT
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 rT
 vq
@@ -3555,20 +3537,20 @@ wi
 uL
 xy
 xy
-SV
+xy
 rT
-Hl
+rT
 yK
 yK
 rT
-sG
-sG
-iP
-iP
-iP
-sG
-iP
-sG
+rT
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 rT
 mq
@@ -3609,18 +3591,18 @@ xy
 xy
 CZ
 CZ
+CZ
+rT
 NT
 rT
 rT
 rT
+rT
+rT
 sG
-sG
-sG
-sG
-iP
-sG
-iP
-sG
+rT
+rT
+rT
 rT
 rT
 vq
@@ -3665,14 +3647,14 @@ CZ
 CZ
 AX
 rT
-sG
-sG
-oZ
-oZ
-FZ
-oZ
-iP
-sG
+rT
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 rT
 vq
@@ -3717,14 +3699,14 @@ Tu
 CZ
 AX
 rT
-sG
-sG
-sG
-sG
-iP
-sG
-iP
-oZ
+rT
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 rT
 vq
 vq
@@ -3769,14 +3751,14 @@ MW
 CZ
 AX
 vq
-we
-sG
-sG
-sG
-iP
-sG
-iP
-sG
+vq
+rT
+rT
+rT
+rT
+rT
+rT
+rT
 vq
 vq
 vq
@@ -3821,14 +3803,14 @@ CZ
 wV
 XM
 AX
-hW
-ar
-sG
-sG
-sG
-sG
-sG
-eo
+AX
+eg
+rT
+rT
+rT
+rT
+rT
+mq
 vq
 vq
 vq
@@ -3873,7 +3855,7 @@ CZ
 CZ
 CZ
 CZ
-Ep
+CZ
 vq
 vq
 rT

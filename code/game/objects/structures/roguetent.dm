@@ -14,8 +14,12 @@
 	var/obj/item/refund_material = /obj/item/natural/cloth
 
 /obj/structure/roguetent/update_icon()
-	icon_state = density ? "[base_state][pick("1","2")]" : "[base_state]0"
+	icon_state = get_door_state()
 	return ..()
+
+/// Returns the icon state matching whether the flap is open or closed.
+/obj/structure/roguetent/proc/get_door_state()
+	return density ? "[base_state][pick("1","2")]" : "[base_state]0"
 
 /obj/structure/roguetent/OnCrafted(dirin, mob/user)
 	. = ..()
@@ -70,6 +74,83 @@
 /obj/structure/roguetent/leather
 	color = "#7a4a2b"
 	refund_material = /obj/item/natural/hide/cured
+
+/// Coloured tent doors, which use "-closed" and "-open" sprites.
+/obj/structure/roguetent/colored
+	name = "blue tent door"
+	desc = "A door made from coloured fabric and wooden supports."
+	icon_state = "tentdoor_blue-closed"
+	base_state = "tentdoor_blue"
+
+/obj/structure/roguetent/colored/get_door_state()
+	return "[base_state]-[density ? "closed" : "open"]"
+
+/obj/structure/roguetent/colored/cyan
+	name = "cyan tent door"
+	icon_state = "tentdoor_cyan-closed"
+	base_state = "tentdoor_cyan"
+
+/obj/structure/roguetent/colored/brown
+	name = "brown tent door"
+	icon_state = "tentdoor_brown-closed"
+	base_state = "tentdoor_brown"
+
+/obj/structure/roguetent/colored/green
+	name = "green tent door"
+	icon_state = "tentdoor_green-closed"
+	base_state = "tentdoor_green"
+
+/obj/structure/roguetent/colored/purple
+	name = "purple tent door"
+	icon_state = "tentdoor_purple-closed"
+	base_state = "tentdoor_purple"
+
+/obj/structure/roguetent/colored/red
+	name = "red tent door"
+	icon_state = "tentdoor_red-closed"
+	base_state = "tentdoor_red"
+
+/obj/structure/roguetent/colored/bluedeco
+	name = "decorated blue tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_bluedeco-closed"
+	base_state = "tentdoor_bluedeco"
+
+/obj/structure/roguetent/colored/cyandeco
+	name = "decorated cyan tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_cyandeco-closed"
+	base_state = "tentdoor_cyandeco"
+
+/obj/structure/roguetent/colored/browndeco
+	name = "decorated brown tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_browndeco-closed"
+	base_state = "tentdoor_browndeco"
+
+/obj/structure/roguetent/colored/greendeco
+	name = "decorated green tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_greendeco-closed"
+	base_state = "tentdoor_greendeco"
+
+/obj/structure/roguetent/colored/purpledeco
+	name = "decorated purple tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_purpledeco-closed"
+	base_state = "tentdoor_purpledeco"
+
+/obj/structure/roguetent/colored/reddeco
+	name = "decorated red tent door"
+	desc = "A door made from coloured fabric and wooden supports, embossed with gold."
+	icon_state = "tentdoor_reddeco-closed"
+	base_state = "tentdoor_reddeco"
+
+/obj/structure/roguetent/colored/noc
+	name = "decorated navy tent door"
+	desc = "A door made from navy fabric and wooden supports, embossed with silver. Popular amongst Noccites."
+	icon_state = "tentdoor_noc-closed"
+	base_state = "tentdoor_noc"
 
 /obj/structure/roguetent/proc/open_up(mob/user)
 	visible_message(span_info("[user] opens [src]."))

@@ -1594,7 +1594,7 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/blkknight.dmi'
 
 /obj/item/clothing/head/roguetown/helmet/heavy/blkknight/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, (HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/items/visor.ogg', null, UPD_HEAD)
+	return
 
 /obj/item/clothing/head/roguetown/helmet/heavy/blkknight/attackby(obj/item/W, mob/living/user, params)
 	..()
@@ -1788,6 +1788,11 @@
 	min_cold_protection_temperature = 50
 	heat_protection =  CHEST | GROIN | ARM_LEFT | ARM_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+
+// Warden cloak without the Baron's pin, for the Huntmaster
+/obj/item/clothing/cloak/wardencloak/huntmaster
+	name = "huntmaster's cloak"
+	desc = "A heavy hunting cloak, cut long to keep off the brambles and the rain. It is clasped with a plain bronze pin."
 
 /obj/item/clothing/cloak/poachercloak
 	name = "weathered warden cloak"
@@ -2278,6 +2283,32 @@
 	inhand_mod = TRUE
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/cloaks.dmi'
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/cloaks.dmi'
+
+/obj/item/clothing/cloak/sash/vanguard
+	name = "vanguard's sash"
+	desc = "A large sash that can be draped across one's torso, heralding the colours of the Lowtown Baron. Worn by the Vanguard."
+
+/obj/item/clothing/cloak/sash/vanguard/Initialize(mapload)
+	. = ..()
+	GLOB.lordcolor -= src
+	if(GLOB.baronprimary)
+		baronycolor(GLOB.baronprimary,GLOB.baronsecondary)
+	GLOB.baronycolor += src
+
+/obj/item/clothing/cloak/sash/vanguard/lordcolor(primary,secondary)
+	return //ignores the ducal scheme, only the barony one applies
+
+/obj/item/clothing/cloak/sash/vanguard/baronycolor(primary,secondary)
+	color = primary
+	detail_color = secondary
+	update_icon()
+	if(ismob(loc))
+		var/mob/L = loc
+		L.update_inv_cloak()
+
+/obj/item/clothing/cloak/sash/vanguard/Destroy()
+	GLOB.baronycolor -= src
+	return ..()
 
 /obj/item/clothing/cloak/sash/dupatta
 	name = "dupatta"

@@ -36,7 +36,7 @@
 	neck = /obj/item/clothing/neck/roguetown/chaincoif/iron
 	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
 	wrists = /obj/item/clothing/wrists/roguetown/splintarms/iron
-	pants = /obj/item/clothing/under/roguetown/splintlegs/iron
+	pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
 	beltl = /obj/item/rogueweapon/mace/cudgel
 	H.adjust_blindness(-3)
 	if(H.mind)

@@ -98,6 +98,15 @@
 		locked_paths += "[path]"
 	data["locked_aspects"] = locked_paths
 
+	var/list/incompatible_paths = list()
+	for(var/path in GLOB.magic_aspects_major + GLOB.magic_aspects_minor)
+		if(owner.mind.has_aspect(path) || (path in staged_majors) || (path in staged_minors))
+			continue
+		var/datum/magic_aspect/conflict = get_incompatible_selection(GLOB.magic_aspect_singletons[path])
+		if(conflict)
+			incompatible_paths["[path]"] = conflict.name
+	data["incompatible_aspects"] = incompatible_paths
+
 	// Send variant overrides so the UI can highlight which variant applies per aspect
 	var/list/variant_override_paths = list()
 	if(LAZYLEN(variant_overrides))
@@ -263,6 +272,10 @@
 		for(var/spell_path in A.pointbuy_spells)
 			entry["pointbuy_spells"] += list(build_spell_entry(spell_path))
 
+		entry["passive_effects"] = list()
+		for(var/effect_name in A.passive_effects)
+			entry["passive_effects"] += list(list("name" = effect_name, "desc" = A.passive_effects[effect_name]))
+
 		// Include variant info so the UI can show spell swaps
 		entry["variants"] = list()
 		for(var/variant_name in A.variants)
@@ -331,6 +344,10 @@
 				return
 			if(aspect_type == ASPECT_MINOR && length(allowed_minors) && !(path in allowed_minors))
 				to_chat(owner, span_warning("My discipline does not permit that aspect."))
+				return
+			var/datum/magic_aspect/conflict = get_incompatible_selection(temp)
+			if(conflict)
+				to_chat(owner, span_warning("[temp.name] cannot be bound alongside [conflict.name]."))
 				return
 			// Count live aspects minus pending unbinds for effective slot usage
 			var/major_unbind_count = 0
@@ -778,6 +795,16 @@
 /// choice, or fixed spells - either the exact same spell, or one sharing its exclusive_group
 /// (e.g. arcyne ward variants, which all occupy the same skin slot). Returns the conflict
 /// reason ("duplicate"/"exclusive") for use with selection_conflict_warning(), or FALSE.
+/datum/aspect_picker/proc/get_incompatible_selection(datum/magic_aspect/candidate)
+	var/list/selected = staged_majors + staged_minors
+	for(var/datum/magic_aspect/live in list() + owner.mind.major_aspects + owner.mind.minor_aspects)
+		if(!(live.type in staged_unbind_aspects))
+			selected += live.type
+	for(var/other_path in selected)
+		if(candidate.is_incompatible_with(other_path))
+			return GLOB.magic_aspect_singletons[other_path]
+	return null
+
 /datum/aspect_picker/proc/is_spell_selected_elsewhere(spell_path, exclude_aspect_path)
 	var/conflict
 	// Check pointbuy selections in other aspects

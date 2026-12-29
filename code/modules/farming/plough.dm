@@ -26,6 +26,8 @@
 		location.ChangeTurf(/turf/open/floor/rogue/dirt, flags = CHANGETURF_INHERIT_AIR)
 		return
 	if(istype(location, /turf/open/floor/rogue/dirt))
+		if(locate(/obj/structure/irrigation_channel) in location)
+			return
 		playsound(location,'sound/items/dig_shovel.ogg', 100, TRUE)
 		var/obj/structure/soil/soil = get_soil_on_turf(location)
 		if(soil)

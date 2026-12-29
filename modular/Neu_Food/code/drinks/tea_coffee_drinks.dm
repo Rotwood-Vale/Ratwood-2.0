@@ -32,6 +32,16 @@
 	rotprocess = null
 	w_class = WEIGHT_CLASS_TINY
 
+/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals/azurosa
+	name = "fresh azurosa petals"
+	desc = "Crushed azurosa petals with humor-balancing properties, yearning to be further dried to draw out their flavor."
+	icon_state = "azurosamatter"
+
+/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried/azurosa
+	name = "dried azurosa petals"
+	desc = "Dried azurosa petals, fit for brewing a cool, delicate tea with humor-balancing properties."
+	icon_state = "azurosamatter_dried"
+
 /obj/item/reagent_containers/food/snacks/grown/coffeebeans
 	name = "coffee beans"
 	desc = "Freshly extracted coffee beans, with a hard texture. Should be roasted first."

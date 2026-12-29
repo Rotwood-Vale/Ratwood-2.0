@@ -32,6 +32,7 @@
 	icon = 'icons/roguetown/maniac/clothing.dmi'
 	mob_overlay_icon = 'icons/roguetown/maniac/clothing_mob.dmi'
 	icon_state = "pants"
+	adjust_states = null
 
 /datum/outfit/treyliam
 	name = "Trey Liam"

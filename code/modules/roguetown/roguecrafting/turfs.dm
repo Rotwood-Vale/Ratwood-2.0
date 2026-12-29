@@ -226,6 +226,24 @@
 	reqs = list(/obj/item/natural/stoneblock = 2)
 	craftdiff = 3
 
+/datum/crafting_recipe/roguetown/turfs/stone/masonicmoondark
+	name = "Masonic Dark Moon Decorative Floor"
+	result = /turf/open/floor/rogue/tile/masonic/moondark
+	reqs = list(/obj/item/natural/stoneblock = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/turfs/stone/masonicmoonbw
+	name = "Masonic Black and White Moon Decorative Floor"
+	result = /turf/open/floor/rogue/tile/masonic/moonbw
+	reqs = list(/obj/item/natural/stoneblock = 2)
+	craftdiff = 3
+
+/datum/crafting_recipe/roguetown/turfs/stone/masonicsun
+	name = "Masonic Sun Decorative Floor"
+	result = /turf/open/floor/rogue/tile/masonic/suntile
+	reqs = list(/obj/item/natural/stoneblock = 2)
+	craftdiff = 3
+
 /datum/crafting_recipe/roguetown/turfs/stone/bluelargetile
 	name = "Blue Large Tiles"
 	result = /turf/open/floor/rogue/tile/bfloorz
@@ -487,6 +505,110 @@
 	result = /obj/structure/roguetent/leather
 	reqs = list(/obj/item/grown/log/tree/stick = 1,
 				/obj/item/natural/hide/cured = 1)
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/blue
+	name = "blue tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/blue
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/cyan
+	name = "cyan tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/cyan
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/brown
+	name = "brown tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/brown
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/green
+	name = "green tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/green
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/purple
+	name = "purple tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/purple
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/red
+	name = "red tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/red
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/bluedeco
+	name = "decorated blue tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/bluedeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/cyandeco
+	name = "decorated cyan tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/cyandeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/browndeco
+	name = "decorated brown tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/browndeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/greendeco
+	name = "decorated green tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/greendeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/purpledeco
+	name = "decorated purple tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/purpledeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/reddeco
+	name = "decorated red tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/reddeco
+
+/datum/crafting_recipe/roguetown/turfs/tentwall/noc
+	name = "decorated navy tent wall (1 stick, 1 cloth)"
+	result = /turf/closed/wall/mineral/rogue/tent/noc
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/blue
+	name = "blue tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/cyan
+	name = "cyan tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/cyan
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/brown
+	name = "brown tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/brown
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/green
+	name = "green tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/green
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/purple
+	name = "purple tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/purple
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/red
+	name = "red tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/red
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/bluedeco
+	name = "decorated blue tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/bluedeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/cyandeco
+	name = "decorated cyan tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/cyandeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/browndeco
+	name = "decorated brown tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/browndeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/greendeco
+	name = "decorated green tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/greendeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/purpledeco
+	name = "decorated purple tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/purpledeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/reddeco
+	name = "decorated red tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/reddeco
+
+/datum/crafting_recipe/roguetown/turfs/tentdoor/noc
+	name = "decorated navy tent door (1 stick, 1 cloth)"
+	result = /obj/structure/roguetent/colored/noc
 
 // Normal, non-openable window
 /datum/crafting_recipe/roguetown/turfs/roguewindow

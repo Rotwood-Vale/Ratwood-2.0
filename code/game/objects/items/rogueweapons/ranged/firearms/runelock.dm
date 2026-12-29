@@ -232,7 +232,7 @@
 		spread = 0
 	if(prob(misfire_chance))
 		to_chat(user, span_warning("The [name] misfires!"))
-		explosion(src, light_impact_range = 2, heavy_impact_range = 1, smoke = FALSE, soundin = 'sound/misc/explode/bomb.ogg')
+		explosion(src, light_impact_range = 2, heavy_impact_range = 1, smoke = FALSE, soundin = 'sound/misc/explode/bomb.ogg', culprit = user)
 		qdel(src)
 		return
 	for(var/obj/item/ammo_casing/CB in get_ammo_list(FALSE, TRUE))
@@ -339,6 +339,7 @@
 	icon_state_ready = "runelock_loaded_bayonet"
 	default_icon_state = "runelock_bayonet"
 	item_state = "runelock_bayonet"
+	is_silver = TRUE
 	force_wielded = 25
 	gripped_intents = list()
 	alt_grips = list(/datum/alt_grip/abbot_shoot, /datum/alt_grip/abbot_bayonet)

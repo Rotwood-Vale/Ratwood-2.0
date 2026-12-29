@@ -132,3 +132,73 @@
 	stockpile_amount = 0
 	stockpile_limit = 40
 	category = "Fruit"
+
+/datum/roguestock/stockpile/ollie
+	name = "Ollies"
+	desc = "Small green fruit, best pressed for oil or cured in salt."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/ollie
+	trade_good_id = TRADE_GOOD_OLLIE
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/avocado
+	name = "Avocado"
+	desc = "A verdant fruit with smooth and creamy flesh."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/avocado
+	trade_good_id = TRADE_GOOD_AVOCADO
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/mangga
+	name = "Mangga"
+	desc = "A golden tropical fruit bursting with sweet flesh."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/mango
+	trade_good_id = TRADE_GOOD_MANGGA
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/mangosteen
+	name = "Mangosteen"
+	desc = "A tropical fruit with a thick purple rind."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/mangosteen
+	trade_good_id = TRADE_GOOD_MANGOSTEEN
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/piyata
+	name = "Piyata"
+	desc = "A spiky pink fruit with mild, refreshing flesh."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/dragonfruit
+	trade_good_id = TRADE_GOOD_PIYATA
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/ananas
+	name = "Ananas"
+	desc = "A spiky golden fruit, tangy and sweet."
+	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/pineapple
+	trade_good_id = TRADE_GOOD_ANANAS
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"
+
+/datum/roguestock/stockpile/cocaudo
+	name = "Cocaudo"
+	desc = "A foreign vegetable with a shell like stone."
+	item_type = /obj/item/natural/cocaudo
+	trade_good_id = TRADE_GOOD_COCAUDO
+	importexport_amt = 5
+	stockpile_amount = 5
+	stockpile_limit = 40
+	category = "Fruit"

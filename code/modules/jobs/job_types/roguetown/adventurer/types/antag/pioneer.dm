@@ -49,7 +49,7 @@
 	belt =	/obj/item/storage/belt/rogue/leather
 	head = /obj/item/clothing/head/roguetown/helmet/kettle
 	pants = /obj/item/clothing/under/roguetown/trou/leather/mourning
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor //toe safety first
 	mask = /obj/item/clothing/mask/rogue/facemask/steel
 	neck = /obj/item/clothing/neck/roguetown/coif
@@ -115,9 +115,10 @@
 	for(var/obj/structure/trap/bogtrap/BT in T)
 		qdel(BT)
 
-/obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_spawn_bogtrap(turf/T, trap_path)
+/obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_spawn_bogtrap(turf/T, trap_path, mob/living/user)
 	if(!T || !trap_path) return
 	var/obj/structure/trap/bogtrap/B = new trap_path(T)
+	B.add_fingerprint(user)
 	B.armed = TRUE
 	B.alpha = 100
 	B.update_icon()
@@ -181,7 +182,7 @@
 		return FALSE
 
 	_clear_existing_bogtrap(T)
-	_spawn_bogtrap(T, trap_path)
+	_spawn_bogtrap(T, trap_path, user)
 
 	user.visible_message(
 		span_warning("A hidden mechanism clicks into place under [user]!"),

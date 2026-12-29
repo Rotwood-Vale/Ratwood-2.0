@@ -152,6 +152,9 @@
 		. += "[key_name(M)] ([M.stat == DEAD ? "DEAD" : "ALIVE"])"
 
 /obj/structure/closet/dirthole/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/reagent_containers/glass/bucket) && user.used_intent.type == INTENT_SPLASH)
+		if(try_flood(attacking_item, user))
+			return TRUE
 	if(!istype(attacking_item, /obj/item/rogueweapon/shovel))
 		return ..()
 	var/obj/item/rogueweapon/shovel/attacking_shovel = attacking_item
@@ -190,7 +193,7 @@
 	else
 		if(stage == 3)
 			var/turf/underT = get_step_multiz(src, DOWN)
-			if(underT && isopenturf(underT) && mastert)
+			if(underT && isopenturf(underT) && mastert && !mastert.has_breach_blocker())
 				var/area/rogue/underA = underT.loc
 				if((underA && !underA.ceiling_protected) || !underA)
 					attacking_shovel.heldclod = new(attacking_shovel)

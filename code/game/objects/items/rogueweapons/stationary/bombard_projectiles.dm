@@ -26,7 +26,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 
 /obj/item/cannonball/explosive/detonate(turf/T)
 	..()
-	explosion(T, 2, 4, 6, 8)
+	explosion(T, 2, 4, 6, 8, cause = src)
 
 //Flare charge. Blinds in a wide radius.
 //Intended to alert to number of players in area, but I'll do that later.
@@ -40,7 +40,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 	for(var/mob/living/carbon/human/L in orange(24,T))
 		L.flash_act()
 		L.blind_eyes(6)
-	explosion(T, 0, 0, 0, 7)
+	explosion(T, 0, 0, 0, 7, cause = src, adminlog = FALSE)
 
 //Incendiary charge. Drops a huge blanket of flame across a wide area.
 /obj/item/cannonball/incendiary
@@ -87,9 +87,9 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 /obj/item/cannonball/incendiary/detonate(turf/T)
 	..()
 	if(prepared)
-		explosion(T, light_impact_range = 1, flame_range = 7)
+		explosion(T, light_impact_range = 1, flame_range = 7, cause = src)
 	else
-		explosion(T, light_impact_range = 1, flame_range = 1)
+		explosion(T, light_impact_range = 1, flame_range = 1, cause = src)
 
 //SMOKE CHARGES
 //The normal sort.
@@ -103,7 +103,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 	var/datum/effect_system/smoke_spread/smoke = new
 	smoke.set_up(4, T, 0)
 	smoke.start()
-	explosion(T, 0, 0, 0, 3)
+	explosion(T, 0, 0, 0, 3, cause = src, adminlog = FALSE)
 
 //The poison sort.
 /obj/item/cannonball/smoke_poison
@@ -116,7 +116,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 	var/datum/effect_system/smoke_spread/poison_gas/smoke_p = new
 	smoke_p.set_up(2, T, 0)
 	smoke_p.start()
-	explosion(T, 0, 0, 0, 3)
+	explosion(T, 0, 0, 0, 3, cause = src, adminlog = FALSE)
 
 //The emberwine sort.
 /obj/item/cannonball/smoke_emberwine
@@ -137,7 +137,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 	var/datum/effect_system/smoke_spread/chem/smoke_e = new
 	smoke_e.set_up(R, 1, T, FALSE)
 	smoke_e.start()
-	explosion(T, 0, 0, 0, 3)
+	explosion(T, 0, 0, 0, 3, cause = src, adminlog = FALSE)
 
 //The custom sort.
 /obj/item/cannonball/smoke_custom
@@ -175,7 +175,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 		var/datum/effect_system/smoke_spread/smoke_s = new
 		smoke_s.set_up(1, T, 0)
 		smoke_s.start()
-	explosion(T, 0, 0, 0, 3)
+	explosion(T, 0, 0, 0, 3, cause = src, adminlog = FALSE)
 
 //CANISTER CHARGES
 //The actual proper canister charge, which disperses a huge chunk of shrapnel.
@@ -192,7 +192,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 	// spawn(2 SECONDS), which binds the next single statement, so the delay was always real and
 	// must not be read as dead code. Global callback because the cannonball is qdel'd as soon as
 	// detonate() returns.
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(explosion), T, 0, 0, 1, 4), 2 SECONDS)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(explosion), T, 0, 0, 1, 4, TRUE, FALSE, 0, FALSE, FALSE, null, "[src]", fingerprintslast), 2 SECONDS)
 
 //A secondary type of 'canister' charge. Small explosions on all turfs in view.
 /obj/item/cannonball/cluster
@@ -204,7 +204,7 @@ Additionally, these differ from the concepts, because I wish to see them in prac
 /obj/item/cannonball/cluster/detonate(turf/T)
 	..()
 	for(T in oviewers(7,src))//This is gross.
-		explosion(T, 0, 0, 1, 1)//Pepper every tile with a tiny explosion.
+		explosion(T, 0, 0, 1, 1, cause = src)//Pepper every tile with a tiny explosion.
 
 /*
 The canister effect, when using canister shot or adjacent stuff.

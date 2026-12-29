@@ -866,3 +866,35 @@ GLOBAL_LIST_INIT(player_book_categories, list(
 		var/list/verses = world.file2list("strings/zizobibble.txt")
 		m = pick(verses)
 		user.say(m)
+
+/obj/item/book/rogue/bibble/baotha
+	name = "Book of Revelry"
+	desc = "Indulge in your desires, for what is lyfe without pleasure? A deep wine purple leather bound tome adorned with the silver webs.A volume forbidden to be read by the Holy See, containing the Cantacles and Laments of BAOTHA, The Lady of Debauchery. It's verses speaks of the ecstasy of indulgence, the agonies of heartbreak, and the eternal dance of excess and hedonism. Beckoning the downtrodden, the forlorn, the crestfallen, and the faithful alike to surrender to their desires and revel in every sensation of lyfe."
+	icon = 'icons/roguetown/items/booksbaotha.dmi'
+	icon_state = "baothabible_0"
+	base_icon_state = "baothabible"
+	title = "Book of Revelry"
+	dat = "gott.json"
+
+/obj/item/book/rogue/bibble/baotha/attack(mob/living/M, mob/user)
+	return
+
+/obj/item/book/rogue/bibble/baotha/MiddleClick(mob/user, params)
+	return
+
+/obj/item/book/rogue/bibble/baotha/read(mob/living/carbon/human/user)
+	if(!open)
+		to_chat(user, span_info("Open it first."))
+		return FALSE
+	if(!user.client || !user.hud_used)
+		return
+	if(!user.hud_used.reads)
+		return
+	if(!user.can_read(src))
+		return
+	if(in_range(user, src) || isobserver(user))
+		user.changeNext_move(CLICK_CD_MELEE)
+		var/m
+		var/list/verses = world.file2list("strings/baothabible.txt")
+		m = pick(verses)
+		user.say(m)

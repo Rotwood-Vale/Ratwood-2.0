@@ -213,6 +213,17 @@
 	verbage = "dries"
 	craftsound = null
 
+/datum/crafting_recipe/roguetown/cooking/dryazurosa
+	name = "dry azurosa petals"
+	display_category = ITEM_CAT_FOODSTUFF_PRESERVED
+	result = /obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried/azurosa
+	reqs = list(/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals/azurosa = 1)
+	structurecraft = /obj/machinery/tanningrack
+	time = 2 SECONDS
+	verbage_simple = "dry"
+	verbage = "dries"
+	craftsound = null
+
 /datum/crafting_recipe/roguetown/cooking/sigsweet/cheroot
 	name = "cheroot - swampweed"
 	display_category = ITEM_CAT_FOODSTUFF_PRESERVED

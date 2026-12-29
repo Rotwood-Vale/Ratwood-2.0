@@ -1,6 +1,8 @@
 /datum/voicepack/skeleton/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("superagony") // to bypass painless override, use responsibly
+			used = list('sound/vo/mobs/skel/skeleton_pain (1).ogg','sound/vo/mobs/skel/skeleton_pain (2).ogg','sound/vo/mobs/skel/skeleton_pain (3).ogg','sound/vo/mobs/skel/skeleton_pain (4).ogg','sound/vo/mobs/skel/skeleton_pain (5).ogg')
 		if("aggro")
 			used = pick('sound/vo/mobs/skel/skeleton_rage (1).ogg','sound/vo/mobs/skel/skeleton_rage (2).ogg','sound/vo/mobs/skel/skeleton_rage (3).ogg')
 		if("rage")

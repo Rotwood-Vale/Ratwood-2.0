@@ -52,6 +52,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Nimrodded"=/datum/charflaw/dull,
 	"Unlucky"=/datum/charflaw/unlucky,
 	"Virgin"=/datum/charflaw/virgin,
+	"Weak Heart (+2 Q-Points)"=/datum/charflaw/weak_heart,
 	))
 
 /datum/charflaw
