@@ -1330,7 +1330,7 @@
 	maxHealth = 1
 	health = 1
 	wander = FALSE
-	anchored = TRUE
+	move_resist = INFINITY
 	density = FALSE
 	melee_damage_lower = 0
 	melee_damage_upper = 0
