@@ -59,6 +59,8 @@ export type LoadoutData = {
     controls: Control[];
     /** Names of the items that take its place at spawn. */
     clash: string[] | null;
+    /** Whether the points run out before this item. */
+    unpaid: BooleanLike;
   }[];
   max_items: number;
   /** Negative if a vice was removed after spending its point. */
@@ -617,8 +619,10 @@ const HeldItems = (props: { items: LoadoutData['items'] }) => {
                   : control,
               )}
             problem={
-              item.clash &&
-              `${item.clash.join(' and ')} will be worn there already, so this waits in your stash.`
+              item.unpaid
+                ? "You don't have the points for this, so you spawn without it."
+                : item.clash &&
+                  `${item.clash.join(' and ')} will be worn there already, so this waits in your stash.`
             }
             buttons={
               wear && (

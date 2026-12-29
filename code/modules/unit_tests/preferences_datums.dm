@@ -988,6 +988,26 @@
 		var/datum/loadout_item/bag = GLOB.loadout_items[entry["item"]]
 		TEST_ASSERT(character.backr.type == bag.path || character.backl.type == bag.path, "Both bags must take the place of the role's.")
 
+	var/datum/loadout_item/costly
+	for(var/item_type in GLOB.loadout_items)
+		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
+		if(item.path && item.triumph_cost > costly?.triumph_cost)
+			costly = item
+	var/list/all_vices = prefs.vices
+	prefs.vices = list()
+	prefs.loadout = list(list("item" = boots))
+	for(var/i in 1 to ceil(prefs.get_total_points() / costly.triumph_cost) + 1)
+		prefs.loadout += list(list("item" = costly.type, "name" = "Costly [i]"))
+	prefs.loadout += list(list("item" = boots, "name" = "Free"))
+	var/unpaid_count = length(prefs.get_unpaid_loadout())
+	TEST_ASSERT(unpaid_count, "Items beyond the points must be marked.")
+	TEST_ASSERT(unpaid_count < length(prefs.loadout) - 2, "Items within the points must stay.")
+	character.mind.special_items = list()
+	prefs.apply_loadout(character)
+	TEST_ASSERT_EQUAL(length(character.mind.special_items), length(prefs.loadout) - unpaid_count, "Items beyond the points must not be handed out.")
+	TEST_ASSERT(character.mind.special_items["Costly 1"] && character.mind.special_items["Free"], "Earlier items come first, and free ones are never left out.")
+	prefs.vices = all_vices
+
 	character.drop_all_held_items()
 	var/obj/item/role_belt = new /obj/item/storage/belt/rogue/leather(character.loc)
 	var/obj/item/role_pouch = new /obj/item/storage/belt/rogue/pouch(character.loc)

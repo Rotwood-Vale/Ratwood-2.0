@@ -77,8 +77,9 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 /datum/preferences/proc/compile_loadout()
 	var/list/items = list()
 	var/list/clashes = get_loadout_clashes()
+	var/list/unpaid = get_unpaid_loadout()
 	for(var/list/entry as anything in loadout)
-		items += list(list("value" = entry["item"], "controls" = get_loadout_controls(entry), "clash" = clashes[entry["item"]]))
+		items += list(list("value" = entry["item"], "controls" = get_loadout_controls(entry), "clash" = clashes[entry["item"]], "unpaid" = (entry in unpaid)))
 	var/list/donator_items = list()
 	for(var/item_type in GLOB.loadout_items)
 		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
@@ -93,11 +94,23 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 		"donator_items" = donator_items,
 	)
 
+/// Returns the loadout entries the player lacks points for, as after removing a vice. Points are spent in the order of the loadout
+/datum/preferences/proc/get_unpaid_loadout()
+	var/list/unpaid = list()
+	var/points = get_total_points()
+	for(var/list/entry as anything in loadout)
+		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
+		if(item.triumph_cost > max(points, 0))
+			unpaid += list(entry)
+		else
+			points -= item.triumph_cost
+	return unpaid
+
 /// Returns the loadout items that can't be worn at spawn because earlier ones take their slots, by /datum/loadout_item type, each with the names of those. Slots are given out in the order of the loadout, like at spawn
 /datum/preferences/proc/get_loadout_clashes()
 	var/list/clashes = list()
 	var/list/taken = list()
-	for(var/list/entry as anything in loadout)
+	for(var/list/entry as anything in loadout - get_unpaid_loadout())
 		if(!entry["wear"])
 			continue
 		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
@@ -411,11 +424,15 @@ GLOBAL_LIST_INIT(loadout_wear_slots, list(
 			slots += slot
 	return slots
 
-/// Hands a character its loadout at spawn: worn if the player chose that and it fits, otherwise in the stash
+/// Hands a character its loadout at spawn: worn if the player chose that and it fits, otherwise in the stash. Items without the points for them are left out
 /datum/preferences/proc/apply_loadout(mob/living/carbon/human/character)
 	var/list/worn_items = list()
+	var/list/unpaid = get_unpaid_loadout()
 	for(var/list/entry as anything in loadout)
 		var/datum/loadout_item/item = GLOB.loadout_items[entry["item"]]
+		if(entry in unpaid)
+			to_chat(character, span_warning("I lack the loadout points for [entry["name"] || item.name], so I go without it."))
+			continue
 		var/obj/item/worn = entry["wear"] && wear_loadout_item(character, entry, worn_items)
 		if(worn)
 			worn_items += worn
