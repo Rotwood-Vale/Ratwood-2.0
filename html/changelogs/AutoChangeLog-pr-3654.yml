@@ -1,0 +1,9 @@
+author: "annikaRU"
+delete-after: True
+changes:
+  - map: "Updated the guild slightly to be more decorative"
+  - map: "the town selling area is now north of the crafting guild and south of the marshals office"
+  - map: "The guild now has a smaller building inside of lowtown connected by a minecart line to the main guild"
+  - code_imp: "The guildmaster now has a recruit guildsmen spell"
+  - bugfix: "towner architect's description was changed to clarify that they are not apart of the guild"
+  - code_imp: "Adds a variable for meisters that prevents siphoning alongside hurting the one who tried to siphon"
