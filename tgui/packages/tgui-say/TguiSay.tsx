@@ -168,12 +168,9 @@ export const TguiSay = () => {
     if (isEscape(event.key)) {
       close();
     } else if (event.key === KEY.Enter) {
-      if (hasSend && !event.ctrlKey) return;
-      if (channel.multiline && !big && event.ctrlKey) {
-        document.execCommand('insertText', false, '\n');
-      } else {
-        submit();
-      }
+      const newLine = (big || event.shiftKey) && !event.ctrlKey;
+      if (channel.multiline && newLine) return;
+      submit();
     } else if (event.key === KEY.Tab) {
       if (hasSend) sendRef.current?.focus();
       else switchChannel();

@@ -54,7 +54,7 @@
 	default_value = FALSE
 	group = /datum/preference_group/misc
 	name = "TGUI Speech Input"
-	desc = "Type speech, emotes and LOOC in a small window that opens at once. Enter sends, Tab changes the channel and Up brings back earlier messages. In emotes Ctrl+Enter starts a new line. In big emotes Enter does that, and Tab then Enter sends, or Ctrl+Enter. Prayers use TGUI too. Turn off for the old BYOND boxes."
+	desc = "Type speech, emotes and LOOC in a small window that opens at once. Enter sends, Tab changes the channel and Up brings back earlier messages. In emotes Shift+Enter starts a new line. In big emotes Enter does that too, and Tab then Enter sends, or Ctrl+Enter. Prayers use TGUI too. Turn off for the old BYOND boxes."
 
 /datum/preference/toggle/tgui_speech/apply_to_client(client/client, value)
 	client.update_speech_window()
