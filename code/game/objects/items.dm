@@ -399,6 +399,10 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 				update_damaged_state()
 
 /obj/item/Destroy(force=FALSE)
+	if(retainer_gear_owner)
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = retainer_gear_owner.resolve()
+		if(G)
+			G.retainer_bound_items -= src
 	item_flags &= ~DROPDEL	//prevent reqdels
 	if(ismob(loc))
 		var/mob/m = loc
@@ -816,6 +820,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	return ..()
 
 /obj/item/attack_hand(mob/user)
+	if(!retainer_gear_accessible_to(user))
+		to_chat(user, span_warning("This equipment belongs to a retainer."))
+		return TRUE
 	. = ..()
 	if(.)
 		return
@@ -1041,6 +1048,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 //If you are making custom procs but would like to retain partial or complete functionality of this one, include a 'return ..()' to where you want this to happen.
 //Set disable_warning to TRUE if you wish it to not give you outputs.
 /obj/item/proc/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
+	if(!retainer_gear_accessible_to(M))
+		return FALSE
 	if((is_silver || smeltresult == /obj/item/ingot/silver) && HAS_TRAIT(M, TRAIT_SILVER_WEAK))
 		if(M.get_vampire_generation() >= GENERATION_METHUSELAH)
 			return
@@ -1516,12 +1525,16 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	return ..()
 
 /obj/item/proc/canStrip(mob/stripper, mob/owner)
+	if(retainer_gear_owner)
+		return FALSE
 	if(HAS_TRAIT(loc, TRAIT_STUCKITEMS))
 		return FALSE
 
 	return !HAS_TRAIT(src, TRAIT_NODROP)
 
 /obj/item/proc/doStrip(mob/stripper, mob/owner)
+	if(retainer_gear_owner)
+		return FALSE
 	return owner.dropItemToGround(src)
 
 /obj/item/update_icon()
@@ -1847,6 +1860,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		return FALSE
 
 	obj_destroyed = TRUE
+	if(retainer_gear_owner)
+		qdel(src)
+		return TRUE
 	if(anvilrepair)
 		if(smeltresult == /obj/item/ingot/iron)
 			new /obj/item/scrap(get_turf(src))

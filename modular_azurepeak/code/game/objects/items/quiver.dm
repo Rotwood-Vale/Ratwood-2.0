@@ -42,6 +42,8 @@
 			return FALSE
 
 /obj/item/quiver/attack_self(mob/living/user)
+	if(!retainer_gear_accessible_to(user))
+		return
 	..()
 
 	if (!arrows.len)
@@ -56,6 +58,8 @@
 	update_icon()
 
 /obj/item/quiver/attackby(obj/A, loc, params)
+	if(!retainer_gear_accessible_to(loc))
+		return FALSE
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue))
 		if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue/javelin))
 			to_chat(loc, span_warning("Javelins are too big to fit in a quiver, silly!"))
@@ -87,6 +91,9 @@
 	..()
 
 /obj/item/quiver/attack_right(mob/user)
+	if(!retainer_gear_accessible_to(user))
+		to_chat(user, span_warning("This quiver belongs to a retainer."))
+		return TRUE
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O

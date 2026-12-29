@@ -9,6 +9,13 @@ Use a disposable local roguetest save and a registered property (including a cle
 - Walk through a locked property door to fetch supplies; confirm it locks behind the guard. Make sure a foreign door and cellar cannot be used as a path.
 - Confirm Rockhill/Dunworld/roguetest remain separate, and a linked basement saves and loads without a retainer spawning there.
 
+## Non-lootable equipment
+- Test strip-panel access as owner, guest and intruder while the retainer is conscious, sleeping, in crit, and dead. Shift-click dressing and equipment offers remain available to the owner; successful donations are permanent.
+- Test upgrades: replaced weapons and garments (including attachments) disappear, while failed offers return the incoming item and leave the old item intact. Replace an item while its predecessor is disarmed.
+- Disarm a guard or force a hand drop through sleep/stun. People cannot pick up, equip, store, sell, smelt or craft with bound gear; the guard can still recover it and holster/draw normally.
+- Add a decoration, quiver and ammunition; try removing them through the aesthetic grid or quiver UI. Fired ammunition must not create recoverable loot. Confirm bow/crossbow attacks and ammunition counts still work.
+- Kill, gib, dismiss, evict or desert a retainer. All bound gear disappears, including previously dropped equipment; a successful paladin resurrection does not restore it. Restart after a normal living retainer save and confirm donated gear, decorations and remaining arrows persist only in that retainer's contract.
+
 ## Speech and duty
 - Say greetings and status phrases in mixed case. "Willy, how are you?", "Willy, what's up?", "Willy, you good?"
 - "Willy, add patrol point", then point at a valid floor. Repeat twice, then "Willy, patrol". Reject a point outside the property, on another floor or in a wall; clear the route.
@@ -32,7 +39,7 @@ Use a disposable local roguetest save and a registered property (including a cle
 - On a disposable save, accelerate by setting the contract's wage_rounds to 2 in VV, then completing a real round and restarting. Repeat using a negative wage_balance and wage_missed=1 to test a second missed wage. Do not invoke close_rent_round on a normal live round. Check that shutdown alone does not advance wages and that two close calls cannot charge twice.
 - Withhold food/water or bed on a test lot, then provision it. Watch retainer_morale (0-100) in VV; it updates every two minutes while active. Retainer_loyalty changes slowly on completed rounds and during owner abuse. Low morale plus low loyalty should refuse optional patrol/escort/practice orders but not actual household defense.
 - For desertion testing, use VV on a contracted guard: retainer_wage_missed=2, retainer_wage_balance=-200, retainer_loyalty=25, retainer_desert_at=1 and next_retainer_morale=0. Natural test: two unpaid wage periods and low loyalty, or three severely unhappy completed rounds and very low loyalty. An unhappy guard warns and gets a 15-minute active-service grace. To test rescuing him, clear arrears before deadline and confirm the warning clears.
-- When the deadline passes, wait for the guard to be idle and safe on the estate. Verify he leaves, the contract is removed, capacity is freed and donated physical gear is dropped, then restart and ensure the guard does not respawn. Recover gear before resetting: normal housing restrictions still apply to ground items.
+- When the deadline passes, wait for the guard to be idle and safe on the estate. Verify he leaves, the contract is removed, capacity is freed and all issued and donated gear is destroyed (including disarmed gear, attachments, ammunition and repair kits), then restart and ensure the guard does not respawn.
 - Check zero-wage agreements, old contracts without service fields, a retainer unable to deploy, owner on approved leave, and dismissal. Zero-wage contracts do not accrue arrears; unspawned retainers do not accrue wages; active retainers keep working and charging wages during leave.
 
 ## Performance

@@ -623,8 +623,6 @@
 	if(!G || QDELETED(G))
 		return
 	G.retainer_contract_id = null
-	G.retainer_drop_donated_equipment()
-	G.retainer_drop_repair_supplies()
 	qdel(G)
 
 /datum/controller/subsystem/housing/proc/end_retainer_contract(property_id, contract_id, reason, remove_mob = TRUE)

@@ -209,6 +209,8 @@
 	var/list/retainer_bed_coords
 	var/list/retainer_kit
 	var/list/retainer_appearance
+	// Ownership of physical equipment, including disarmed gear and nested items.
+	var/list/retainer_bound_items = list()
 	var/list/retainer_issued_equipment = list()
 	var/list/retainer_donated_equipment = list()
 	var/list/retainer_saved_equipment
@@ -394,6 +396,8 @@
 	retainer_restore_decorations()
 	if(experimental_retainer_marksman(retainer_profile))
 		retainer_restore_arrows()
+	for(var/obj/item/I in get_equipped_items(TRUE) + held_items + retainer_repair_supplies)
+		retainer_bind_gear(I)
 	if(mode == NPC_AI_IDLE && !retainer_warned && world.time >= retainer_alert_until)
 		retainer_holster_weapons()
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
@@ -1221,7 +1225,6 @@
 				return
 			retainer_contract_id = null
 			retainer_answer("dismissed")
-			retainer_drop_donated_equipment()
 			qdel(src)
 		if("watch_order")
 			if(!retainer_watch_entry && !retainer_save_changes(list("watch" = TRUE)))
@@ -1380,7 +1383,7 @@
 		retainer_end_ejection()
 		retainer_clear_nexus()
 		retainer_repair_interrupt()
-		retainer_drop_repair_supplies()
+		retainer_destroy_bound_gear()
 		retainer_end_spar()
 		retainer_cancel_patrol_edit()
 		retainer_clear_escort()
@@ -2174,7 +2177,7 @@
 	return istype(H) && H.client?.ckey == G.retainer_holder && G.retainer_owned_by(H) && G.Adjacent(H) && !G.cmode && !H.cmode && G.mode == NPC_AI_IDLE && !G.retainer_rest_until && G.retainer_contains(get_turf(H)) && G.retainer_contains(get_turf(G))
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_equipment_rejection(obj/item/I)
-	if(!I || QDELETED(I) || I.anchored || I.obj_destroyed)
+	if(!I || QDELETED(I) || I.anchored || I.obj_destroyed || !I.retainer_gear_accessible_to(src))
 		return "gear_unfit"
 	var/datum/component/cursed_item/curse = I.GetComponent(/datum/component/cursed_item)
 	if(curse && (!curse.required_trait || !HAS_TRAIT(src, curse.required_trait)))
@@ -2364,8 +2367,17 @@
 		S.show_to(H)
 	return TRUE
 
-// Normal inventory dressing also works. Capture the garments actually worn
-// before serializing the issued kit so removed garments cannot respawn.
+// The native stripping panel would expose both worn and held equipment.
+// Use the offer intent or employer shift-click to dress a retainer instead.
+/mob/living/carbon/human/species/human/northern/household_guard/show_inv(mob/user)
+	to_chat(user, span_warning("A retainer's equipment cannot be removed. Offer equipment to donate it permanently."))
+
+/mob/living/carbon/human/species/human/northern/household_guard/Topic(href, href_list)
+	if(href_list["item"])
+		return
+	return ..()
+
+// Reconcile worn garments before serializing the issued kit.
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_record_worn_clothing()
 	for(var/slot in experimental_retainer_equipment_slots())
 		if(slot in list("r_hand", "l_hand", "backr"))
@@ -2378,6 +2390,7 @@
 		if(!istype(I, /obj/item/clothing) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot))
 			continue
 		if(experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
+			retainer_bind_gear(I)
 			retainer_donated_equipment[slot] = I
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_offer_equipment(mob/living/carbon/human/H, obj/item/I, dress_override = FALSE)
@@ -2445,6 +2458,10 @@
 	if(!hand || I.loc != H || !Adjacent(H) || QDELETED(I))
 		return FALSE
 	var/turf/T = get_turf(src)
+	// A disarmed item can still be assigned to this slot even if it is not worn.
+	var/obj/item/previous = retainer_donated_equipment[slot]
+	if(!previous)
+		previous = retainer_issued_equipment[slot]
 	if(old)
 		if(HAS_TRAIT(old, TRAIT_NODROP) || HAS_TRAIT(old, TRAIT_NO_SELF_UNEQUIP) || (old.item_flags & DROPDEL) || !transferItemToLoc(old, T))
 			return FALSE
@@ -2461,35 +2478,18 @@
 		if(old && !QDELETED(old))
 			retainer_equip_in_slot(old, slot)
 		return FALSE
+	retainer_bind_gear(I)
 	retainer_issued_equipment -= slot
 	retainer_donated_equipment[slot] = I
 	visible_message(span_notice("[src] accepts [I] from [H] and equips it."))
 	SEND_SIGNAL(I, COMSIG_OBJ_HANDED_OVER, src, H)
 	if(old && !QDELETED(old))
-		if(H.put_in_hand(old, hand) || H.put_in_hands(old))
-			visible_message(span_notice("[src] returns [old] to [H]."))
-		else
-			visible_message(span_notice("[src] sets [old] down for [H]."))
+		visible_message(span_notice("[src] retires [old] from service."))
+		retainer_destroy_gear_item(old)
+	if(previous && previous != old && previous != I && !QDELETED(previous))
+		retainer_destroy_gear_item(previous)
 	log_game("EXPERIMENTAL HOUSING: [key_name(H)] gave [I.type] to [real_name] at '[retainer_property_id]' ([slot]).")
 	return TRUE
-
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_drop_donated_equipment()
-	retainer_record_worn_clothing()
-	// Decorations on issued armour are player possessions, not issued kit.
-	for(var/slot in list("head", "armor"))
-		var/obj/item/I = retainer_issued_equipment[slot]
-		if(!I || QDELETED(I) || I.loc != src)
-			continue
-		var/datum/component/storage/concrete/roguetown/S = experimental_retainer_aesthetic_storage(I)
-		if(S && length(S.item_to_grid_coordinates))
-			for(var/obj/item/C as anything in S.item_to_grid_coordinates.Copy())
-				if(C.loc == I)
-					S.remove_from_storage(C, get_turf(src))
-	for(var/slot in retainer_donated_equipment)
-		var/obj/item/I = retainer_donated_equipment[slot]
-		if(I && !QDELETED(I) && I.loc == src)
-			dropItemToGround(I)
-	retainer_donated_equipment.Cut()
 
 /proc/experimental_retainer_serialize_equipment(obj/item/I)
 	var/datum/component/silverbless/blessing = I.GetComponent(/datum/component/silverbless)
@@ -3213,7 +3213,11 @@
 		if(!equip_to_slot_if_possible(I, SLOT_BELT_L, FALSE, TRUE, TRUE, TRUE))
 			H.put_in_hands(I)
 			return FALSE
+		var/obj/item/previous = retainer_issued_equipment["beltl"]
+		retainer_bind_gear(I)
 		retainer_issued_equipment["beltl"] = I
+		if(previous && previous != I && !QDELETED(previous))
+			retainer_destroy_gear_item(previous)
 		for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows)
 			if(!A.loc)
 				A.forceMove(supply)
@@ -4174,6 +4178,7 @@
 	retainer_clear_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
+	retainer_destroy_bound_gear()
 	return ..()
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_duty_idle()
@@ -4485,7 +4490,6 @@
 		return FALSE
 	retainer_contract_id = null
 	retainer_answer("deserted")
-	retainer_drop_donated_equipment()
 	qdel(src)
 	return TRUE
 
@@ -5198,7 +5202,7 @@
 		if(!H.check_revive(src))
 			return
 	// Normal revival gate, not admin revive. Restore only enough damage to live;
-	// wounds, missing limbs and equipment are left where they were.
+	// Wounds and missing limbs remain; death has already destroyed retainer gear.
 	H.adjustOxyLoss(-H.getOxyLoss())
 	var/recovery_health = max(15, H.maxHealth * 0.15)
 	var/needed = max(0, recovery_health - H.health)
@@ -5216,7 +5220,11 @@
 	if(istype(G))
 		SShousing.retainer_pending_deaths -= G.retainer_contract_id
 		G.retainer_ready = TRUE
-		if(!SShousing.update_retainer_contract(G, list("pending_death" = FALSE)))
+		var/list/changes = list("pending_death" = FALSE, "kit" = G.retainer_current_kit(), "equipment" = G.retainer_current_donated_equipment(), "decorations" = G.retainer_current_decorations(), "repair_supplies" = G.retainer_current_repair_supplies())
+		if(experimental_retainer_marksman(G.retainer_profile))
+			changes["arrows"] = G.retainer_current_arrows()
+			changes["quiver_type"] = G.retainer_current_quiver_type()
+		if(!SShousing.update_retainer_contract(G, changes))
 			log_world("EXPERIMENTAL HOUSING: Revival of [G.retainer_contract_id] could not be saved immediately.")
 		G.back_to_idle()
 		G.consider_wakeup()
@@ -6054,12 +6062,6 @@
 		retainer_repair_supplies += K
 	retainer_saved_repair_supplies = null
 
-/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_drop_repair_supplies()
-	for(var/obj/item/repair_kit/K in retainer_repair_supplies)
-		if(!QDELETED(K) && K.loc == src)
-			K.forceMove(get_turf(src))
-	retainer_repair_supplies.Cut()
-
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_maintenance_safe()
 	return !client && retainer_ready && retainer_holder && !retainer_roundend_turf && !SShousing.retainer_wages_closed && SSticker.current_state == GAME_STATE_PLAYING && mode == NPC_AI_IDLE && !target && !retainer_warned && !cmode && world.time >= retainer_alert_until && !IsDeadOrIncap() && !retainer_rest_until && !retainer_rest_equipment && !retainer_errand && !retainer_spar_partner && !retainer_practicing && !retainer_gear_busy && !retainer_spell_busy && !retainer_escort_target && !retainer_hold_turf && !is_swinging() && retainer_contains(get_turf(src))
 
@@ -6085,6 +6087,7 @@
 		K.forceMove(get_turf(H))
 		H.put_in_hands(K)
 		return FALSE
+	retainer_bind_gear(K)
 	SEND_SIGNAL(K, COMSIG_OBJ_HANDED_OVER, src, H)
 	visible_message(span_notice("[src] accepts [K] from [H]."))
 	retainer_answer("repair_accepted")
@@ -6845,3 +6848,5 @@
 	retainer_walk_intent()
 	step_towards(src, destination)
 	return TRUE
+
+#include "housing_retainer_equipment.dm"

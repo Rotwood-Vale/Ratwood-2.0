@@ -173,7 +173,7 @@
 		. += user.get_item_by_slot(slot)
 
 /obj/item/proc/can_craft_with()
-	if(craft_blocked)
+	if(craft_blocked || retainer_gear_owner)
 		return FALSE
 	if(istype(src, /obj/item/storage/roguebag) && src.contents.len > 0) //for bait bags
 		return FALSE

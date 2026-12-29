@@ -24,6 +24,9 @@
 		return
 	BB.original = target
 	BB.firer = user
+	// Retainer ammunition is spent when fired, never recovered as player loot.
+	if(retainer_gear_owner && istype(BB, /obj/projectile/bullet/reusable))
+		BB.ammo_type = null
 	BB.arcshot = user?.used_intent?.arc_check()
 	if(BB.arcshot)
 		BB.range = get_dist_euclidian(target, user)

@@ -26,7 +26,7 @@
 /mob/living/carbon/equip_to_slot(obj/item/I, slot)
 	if(!slot)
 		return
-	if(!istype(I))
+	if(!istype(I) || !I.retainer_gear_accessible_to(src))
 		return
 
 	var/index = get_held_index_of_item(I)

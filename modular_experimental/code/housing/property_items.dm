@@ -5,6 +5,8 @@
 	var/housing_sealed = FALSE
 
 /obj/item/proc/experimental_housing_hard_excluded()
+	if(retainer_gear_owner)
+		return TRUE
 	if(is_type_in_typecache(src, GLOB.experimental_housing_hard_blacklist) || is_type_in_typecache(src, GLOB.experimental_safe_blacklist) || length(contents))
 		return TRUE
 	if(item_flags & (ABSTRACT|DROPDEL) || HAS_TRAIT(src, TRAIT_NODROP) || HAS_TRAIT(src, TRAIT_NO_SELF_UNEQUIP))
