@@ -219,6 +219,7 @@ const CharacterGalleryContent = () => {
 
   return (
     <Window
+      dark
       title={`Character Gallery: ${form.name || FORM_TABS[form.id]}`}
       width={680}
       height={860}

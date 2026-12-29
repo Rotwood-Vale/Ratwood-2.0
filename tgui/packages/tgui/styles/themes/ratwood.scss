@@ -80,6 +80,17 @@
     }
   }
 
+  .Window--dark {
+    --color-section: #000000d9;
+
+    .ExamineGallery {
+      outline: 1px solid #7b535366;
+      outline-offset: -1px;
+      border-radius: var(--panel-border-radius);
+      background: var(--color-section);
+    }
+  }
+
   .Layout__content {
     background-image: none;
   }
@@ -142,7 +153,8 @@
     }
   }
 
-  .Tabs--horizontal .Tab--selected {
+  .Tabs--horizontal .Tab--selected,
+  .PageButton.Button--selected {
     border-radius: 0;
     background-image:
       linear-gradient(90deg, transparent, #c9a96e 30% 70%, transparent),
@@ -265,6 +277,23 @@
       --button-background: #a8303099;
       --button-color: #f0dcc0;
       box-shadow: inset 0 0 0 1px #c06060b3;
+    }
+  }
+
+  .PageButton.Button--color--default {
+    background-color: transparent;
+    box-shadow: none;
+
+    &:hover {
+      background-color: #00000080;
+    }
+
+    &.Button--selected {
+      color: #c9a96e;
+
+      &:hover {
+        background-color: transparent;
+      }
     }
   }
 

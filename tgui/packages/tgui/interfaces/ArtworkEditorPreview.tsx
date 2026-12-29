@@ -41,6 +41,7 @@ const PreviewWindow = ({ data }: { data: Data }) => {
   const [area, setArea] = useState<ExamineArtworkArea | null>(null);
   return (
     <Window
+      dark
       fitWorkArea
       besideWindow={data.gallery_window}
       title="Artwork Preview"

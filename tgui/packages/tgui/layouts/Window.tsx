@@ -43,6 +43,8 @@ type Props = Partial<{
   canClose: BooleanLike;
   /** Slims the title bar down, for windows barely taller than it */
   compact: boolean;
+  /** Asks the theme for darker content, for windows about pictures or long texts */
+  dark: boolean;
   fitWorkArea: boolean;
   /** With fitWorkArea, the id of a window this one opens beside rather than over */
   besideWindow: string;
@@ -58,6 +60,7 @@ export const Window = (props: Props) => {
   const {
     canClose = true,
     compact,
+    dark,
     fitWorkArea,
     besideWindow,
     theme,
@@ -177,7 +180,11 @@ export const Window = (props: Props) => {
       : config.status < UI_INTERACTIVE);
   return suspended ? null : (
     <Layout
-      className={classes(['Window', compact && 'Window--compact'])}
+      className={classes([
+        'Window',
+        compact && 'Window--compact',
+        dark && 'Window--dark',
+      ])}
       theme={theme || config.window?.theme}
     >
       <TitleBar
