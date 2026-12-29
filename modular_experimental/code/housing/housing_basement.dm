@@ -876,7 +876,7 @@
 		return FALSE
 	if(!istype(I, /obj/item/reagent_containers/food/snacks) && !istype(I, /obj/item/reagent_containers/glass))
 		return FALSE
-	if(barkus_is_provision(get_turf(I)) || barkus_supply_blocked(I))
+	if(barkus_food_off_limits(get_turf(I)) || barkus_supply_blocked(I))
 		return FALSE
 	if(istype(I, /obj/item/reagent_containers/food/snacks))
 		return world.time >= barkus_next_meal
@@ -1218,15 +1218,10 @@
 	var/datum/experimental_property_record/record = SShousing?.property_records[barkus_home_id]
 	if(!record?.holder_id || !SShousing.property_entry_paid(record))
 		return null
-	var/mob/living/carbon/human/eligible
 	for(var/mob/living/carbon/human/H in view(6, src))
-		if(H.stat != CONSCIOUS || !barkus_authorized(H))
-			continue
-		if(H.client?.ckey == record.holder_id)
+		if(H.stat == CONSCIOUS && H.client?.ckey == record.holder_id && barkus_authorized(H))
 			return H
-		if(!eligible || SShousing.is_household_member(barkus_home_id, H.client?.ckey))
-			eligible = H
-	return eligible
+	return null
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_magic_tick()
 	if(world.time >= barkus_next_fortune)
@@ -1250,7 +1245,7 @@
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_cast_fortune(mob/living/carbon/human/H)
 	set waitfor = FALSE
-	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || !barkus_authorized(H))
+	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || barkus_employer() != H)
 		return
 	visible_message(span_emote("<b>[src]</b> [pick("tries his fortune...", "takes a chance...", "prepares to gamble...")]"), log_seen = SEEN_LOG_EMOTE)
 	sleep(2.5 SECONDS)
@@ -1261,7 +1256,7 @@
 	var/chance = clamp(STALUC * 5, 0, 100)
 	var/result = success ? span_green("SUCCEEDS and [pick("could make an arrow turn around and climb back into the bow!", "has a rabbit's paw in his pocket!", "persists through pure luck!")]") : span_danger("FAILS and [pick("realizes the game was rigged from the start...", "gets dealt a bad hand...", "has the odds stacked against him...")] [chance]%")
 	visible_message("<b>[src]</b> [result]", log_seen = SEEN_LOG_EMOTE)
-	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || !barkus_authorized(H))
+	if(QDELETED(H) || H.stat != CONSCIOUS || H.z != z || get_dist(src, H) > 6 || barkus_employer() != H)
 		return
 	if(success)
 		switch(pick("bloodlust", "heal", "dispel", "stat"))
@@ -1417,7 +1412,7 @@
 	var/nearest = 8
 	// Range deliberately includes food through walls, but never inside inventories or across z levels.
 	for(var/obj/item/reagent_containers/food/snacks/F in range(7, src))
-		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_is_provision(get_turf(F)) || SShousing.is_property_turf(home_id, get_turf(F)))
+		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_food_off_limits(get_turf(F)) || SShousing.is_property_turf(home_id, get_turf(F)))
 			continue
 		var/distance = get_dist(src, F)
 		if(distance < nearest)
@@ -1430,7 +1425,7 @@
 	// Only phase from a known home turf so we can return safely afterward.
 	if(!home_id || !SShousing?.is_property_turf(home_id, get_turf(src)) || !barkus_can_act() || barkus_phasing || (barkus_persistent && (!barkus_adopted || barkus_arrival_pending)))
 		return FALSE
-	if(QDELETED(I) || !istype(I, /obj/item/reagent_containers/food/snacks) || !isturf(I.loc) || I.z != z || get_dist(src, I) > 7 || barkus_is_provision(get_turf(I)))
+	if(QDELETED(I) || !istype(I, /obj/item/reagent_containers/food/snacks) || !isturf(I.loc) || I.z != z || get_dist(src, I) > 7 || barkus_food_off_limits(get_turf(I)))
 		return FALSE
 	barkus_debug_state = "phasing to inaccessible [I]"
 	barkus_begin_phase(I)
@@ -1478,7 +1473,7 @@
 		return
 	if(!barkus_phase_returning)
 		var/obj/item/reagent_containers/food/snacks/F = barkus_phase_food?.resolve()
-		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_is_provision(get_turf(F)) || get_dist(src, F) > 10)
+		if(QDELETED(F) || !isturf(F.loc) || F.z != z || barkus_food_off_limits(get_turf(F)) || get_dist(src, F) > 10)
 			barkus_phase_returning = TRUE
 		else if(barkus_phase_step(get_turf(F)))
 			// A regular dog needs five bites; take all five in about a second.
@@ -1554,7 +1549,7 @@
 		barkus_phase_origin.audible_message(msg, msg, hearing_distance = 7, ignored_mobs = hearers(7, T))
 
 /mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_chew(obj/item/reagent_containers/food/snacks/F)
-	if(QDELETED(F) || !isturf(F.loc) || barkus_is_provision(get_turf(F)) || !barkus_reached(F, 1))
+	if(QDELETED(F) || !isturf(F.loc) || barkus_food_off_limits(get_turf(F)) || !barkus_reached(F, 1))
 		return FALSE
 	if(barkus_chewing_food?.resolve() != F)
 		barkus_chewing_food = WEAKREF(F)
@@ -1796,3 +1791,9 @@
 	barkus_fleeing = null
 	barkus_clear_path()
 	return TRUE
+
+/mob/living/simple_animal/pet/dog/corgi/estate_barkus/proc/barkus_food_off_limits(turf/T)
+	if(!T || barkus_is_provision(T))
+		return TRUE
+	var/property_id = SShousing?.get_property_id_at_turf(T)
+	return property_id && property_id != barkus_home_id

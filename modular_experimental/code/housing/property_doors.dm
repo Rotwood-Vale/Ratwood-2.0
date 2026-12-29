@@ -29,7 +29,8 @@
 		/obj/structure/mineral_door/wood/deadbolt,
 		/obj/structure/mineral_door/wood/donjon,
 		/obj/structure/mineral_door/wood/donjon/stone,
-		/obj/structure/mineral_door/bars
+		/obj/structure/mineral_door/bars,
+		/obj/structure/mineral_door/bars/tough
 	)
 
 /obj/structure/mineral_door/proc/try_register_property_door(obj/item/roguekey/experimental_property/K, mob/living/user)
@@ -128,15 +129,13 @@
 	lockid = record.lock_id
 	lockhash = property_lockhash
 	keylock = TRUE
-	if(record.tenure_type == EXP_PROPERTY_TENURE_VACANT && !brokenstate && !lockbroken)
-		if(door_opened && !isSwitchingStates)
-			var/occupied = FALSE
-			for(var/mob/living/L in get_turf(src))
-				occupied = TRUE
-				break
-			if(!occupied)
-				force_closed()
-		locked = !door_opened
+	if(record.tenure_type == EXP_PROPERTY_TENURE_VACANT)
+		locked = FALSE
+		keylock = FALSE
+		lockid = null
+		lockhash = 0
+		retainer_door_pending = FALSE
+		retainer_door_relock = FALSE
 	SShousing.registered_property_doors |= src
 
 	return TRUE
@@ -161,7 +160,7 @@
 			log_world("EXPERIMENTAL HOUSING: Could not rekey a door for '[property_id]'.")
 			continue
 		// Rekey the lock, not the physical damage. Do not shut a door on a living mob.
-		if(door.brokenstate || door.lockbroken)
+		if(!door.keylock || door.brokenstate || door.lockbroken)
 			continue
 		door.locked = TRUE
 		if(door.door_opened && !door.isSwitchingStates)

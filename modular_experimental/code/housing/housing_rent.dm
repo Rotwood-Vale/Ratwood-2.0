@@ -12,7 +12,7 @@
 	return "TAX-[uppertext(md5(property_id))]-[lock_revision]"
 
 /datum/controller/subsystem/housing/proc/get_property_rent_status(datum/experimental_property_record/record)
-	if(!record || !(record.has_rent_account() || record.has_land_tax_account()) || !SStreasury?.housing_fund)
+	if(!record || blocked_property_saves[record.property_id] || !(record.has_rent_account() || record.has_land_tax_account()) || !SStreasury?.housing_fund)
 		return null
 	var/amount = record.get_recurring_payment_amount()
 	var/paid = SStreasury.get_housing_rent_paid(record.get_payment_account_id())
@@ -31,7 +31,7 @@
 	)
 
 /datum/controller/subsystem/housing/proc/can_pay_property_rent(datum/experimental_property_record/record, mob/living/user)
-	if(!record?.get_payment_account_id() || !ishuman(user) || !user.client)
+	if(!record?.get_payment_account_id() || blocked_property_saves[record.property_id] || !ishuman(user) || !user.client)
 		return FALSE
 	return experimental_housing_document_official(user) || record.holder_id == user.ckey
 
@@ -115,7 +115,7 @@
 	for(var/property_id in property_records)
 		CHECK_TICK
 		var/datum/experimental_property_record/record = property_records[property_id]
-		if(!record?.get_payment_account_id())
+		if(!record?.get_payment_account_id() || blocked_property_saves[property_id])
 			continue
 		if(record.has_mortgage_account())
 			var/list/mortgage = get_property_mortgage_status(record)

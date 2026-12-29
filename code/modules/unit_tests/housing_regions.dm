@@ -42,6 +42,7 @@
 	if(length(registered))
 		SShousing.property_positions -= estate_id
 		SShousing.property_turfs -= estate_id
+		SShousing.property_file_ids -= lowertext(sanitize_filename(estate_id))
 	return ..()
 
 // Map identity is independent of the vote name, and detached rooms use the base map.
@@ -96,3 +97,31 @@
 	var/list/bell = catalogue["alarm_bell"]
 	TEST_ASSERT_EQUAL(bell["price"], 2500, "Alarm bell price")
 	qdel(record)
+
+/datum/unit_test/housing_quarantine/Run()
+	var/estate_id = "__housing_quarantine_test"
+	var/datum/experimental_property_record/record = new(estate_id, EXP_PROPERTY_TYPE_HOME)
+	record.holder_id = "testowner"
+	record.holder_name = "Test Owner"
+	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
+	SShousing.property_records[estate_id] = record
+	TEST_ASSERT(SShousing.property_entry_paid(record), "Lawful entry should be allowed")
+	SShousing.blocked_property_saves[estate_id] = TRUE
+	var/blocked_entry = !SShousing.property_entry_paid(record)
+	var/blocked_record = !SShousing.get_property_record(estate_id)
+	var/blocked_write = !SShousing.write_property_record(record)
+	SShousing.blocked_property_saves -= estate_id
+	SShousing.property_records -= estate_id
+	qdel(record)
+	TEST_ASSERT(blocked_entry && blocked_record && blocked_write, "Quarantined estates must not accept entry, transactions or writes")
+
+/datum/unit_test/housing_item_persistence/Run()
+	var/obj/item/roguekey/key = allocate(/obj/item/roguekey/landwarden)
+	var/obj/item/quiver/quiver = allocate(/obj/item/quiver)
+	var/obj/item/royal_permanence_seal/seal = allocate(/obj/item/royal_permanence_seal)
+	for(var/obj/item/I as anything in list(key, quiver, seal))
+		TEST_ASSERT(!I.experimental_can_persist_in_property(), "Restricted item entered estate snapshot")
+		TEST_ASSERT(!I.experimental_can_persist_in_safe(), "Restricted item entered persistent safe")
+		TEST_ASSERT(!I.experimental_housing_can_seal(), "Restricted item eligible for royal seal")
+		I.housing_sealed = TRUE
+		TEST_ASSERT(!I.experimental_can_persist_in_property(), "Seal bypassed a hard restriction")

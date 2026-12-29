@@ -13,34 +13,8 @@ GLOBAL_LIST_INIT(experimental_safe_blacklist, typecacheof(list(
 
 
 /obj/item/proc/experimental_can_persist_in_safe()
+	if(experimental_housing_hard_excluded())
+		return FALSE
 	if(!isnull(experimental_safe_persistence_override))
 		return experimental_safe_persistence_override
-
-	if(is_type_in_typecache(src, GLOB.experimental_safe_blacklist))
-		return FALSE
-
-	if(istype(src, /obj/item/roguecoin))
-		return FALSE
-
-	if(istype(src, /obj/item/rogueore))
-		return FALSE
-
-	if(istype(src, /obj/item/ingot))
-		return FALSE
-
-	if(istype(src, /obj/item/stack))
-		return FALSE
-
-	if(istype(src, /obj/item/ammo_casing))
-		return FALSE
-
-	if(istype(src, /obj/item/storage))
-		return FALSE
-
-	if(istype(src, /obj/item/reagent_containers))
-		return FALSE
-
-	if(length(contents))
-		return FALSE
-
 	return TRUE

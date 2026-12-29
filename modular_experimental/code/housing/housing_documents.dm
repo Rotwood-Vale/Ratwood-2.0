@@ -883,7 +883,7 @@
 	var/official = !holder_only && experimental_housing_document_official(user)
 	for(var/id in housing_documents)
 		var/list/order = housing_documents[id]
-		if(!blueprint_order_current(order))
+		if(!blueprint_order_current(order) || blueprint_redeemed(id))
 			continue
 		var/list/fields = order["fields"]
 		if((fields["holder_id"] != user.ckey && !official) || !blueprint_balance(order))
@@ -897,14 +897,14 @@
 	var/datum/experimental_property_record/property = get_property_record(property_id)
 	if(!plan || !property?.holder_id || !property_entry_paid(property) || !experimental_housing_document_official(user))
 		return null
-	if(plan_id == "alarm_bell" && estate_alarm_bell_orders[property_id])
+	if((plan_id == "alarm_bell" && estate_alarm_bell_orders[property_id]) || (experimental_nexus_tier(plan_id) && estate_nexus_orders[property_id]) || get_estate_pylon_order(property_id, plan_id))
 		return null
 	for(var/id in housing_documents)
 		var/list/order = housing_documents[id]
 		if(!blueprint_order_current(order) || blueprint_redeemed(id))
 			continue
 		var/list/fields = order["fields"]
-		if(fields["property_id"] == property_id && fields["plan"] == plan_id)
+		if(fields["property_id"] == property_id && (fields["plan"] == plan_id || (experimental_nexus_tier(plan_id) && experimental_nexus_tier(fields["plan"]))))
 			return null
 	return write_registry_entry("blueprint_order", list(
 		"property_id" = property_id,
@@ -931,7 +931,7 @@
 	if(!selection || QDELETED(machine) || QDELETED(coin) || QDELETED(user) || !user.client || !user.canUseTopic(machine, BE_CLOSE) || !user.is_holding(coin) || coin.get_real_price() != amount || SSticker.current_state != GAME_STATE_PLAYING)
 		return FALSE
 	var/list/order = get_housing_document(options[selection])
-	if(!blueprint_order_current(order))
+	if(!blueprint_order_current(order) || blueprint_redeemed(options[selection]))
 		return FALSE
 	var/list/fields = order["fields"]
 	if(fields["holder_id"] != user.ckey && (holder_only || !experimental_housing_document_official(user)))

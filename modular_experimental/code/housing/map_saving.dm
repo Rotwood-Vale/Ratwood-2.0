@@ -250,7 +250,8 @@
 								continue
 
 							forced_metadata = list(
-								"atc_sealed" = TRUE
+								"atc_sealed" = TRUE,
+								"sellprice" = 0
 							)
 
 						if(istype(thing, /obj/effect) || istype(thing, /obj/structure/fluff/traveltile))
