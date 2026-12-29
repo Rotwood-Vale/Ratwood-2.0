@@ -188,7 +188,7 @@
 	wdefense = 8
 	wdefense_wbonus = 3
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
-	gripped_intents = list(/datum/intent/axe/cut/long/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/mace/strike, /datum/intent/pick/ranged/dolabra/pioneer)
+	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/mace/strike, /datum/intent/pick/ranged/dolabra/pioneer)
 	smeltresult = /obj/item/ingot/gold
 	unenchantable = TRUE
 
