@@ -63,7 +63,7 @@
 	force_wielded = 32
 	desc = "you shouldn't be seeing this, scream at a coder!"
 	dropshrink = 0.7
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
 	gripped_intents = list(/datum/intent/axe/cut/long/dolabra, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra, /datum/intent/pick/ranged/dolabra)
 	max_integrity = 750
 	max_blade_int = 550
@@ -76,7 +76,7 @@
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 	bigboy = TRUE
-	special = /datum/special_intent/axe_swing
+	special = /datum/special_intent/greatsword_swing
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/copper
 	name = "copper dolabra"
@@ -85,7 +85,7 @@
 	desc = "A long handled dolabra axe-pick with a carved long handle of hardened oak. This one has an axe-blade of pure copper that looks rather flimsey behind it a long pick-head."
 	max_integrity = 250
 	max_blade_int = 250
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
 	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/copper, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra/copper, /datum/intent/pick/ranged/dolabra/copper)
 	wdefense = 3
 	wdefense_wbonus = 2
@@ -160,7 +160,7 @@
 	Fitted with an axe-blade as well as a long pick-head of pure gold, it has a shaft of pure silver, this should really be left in the display rack where you found it."
 	max_integrity = 50 //you won't be using this in combat ever
 	max_blade_int = 75 // will retain its blade however
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
 	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/gold, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra/gold, /datum/intent/pick/ranged/dolabra/gold)
 	smeltresult = /obj/item/ingot/gold
 
@@ -175,7 +175,7 @@
 	max_integrity = 1000 // more than a blacksteel pickaxe
 	wdefense = 6
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick)
 	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/ranged/dolabra/pioneer)
 	smeltresult = /obj/item/ingot/blacksteel
 
@@ -185,13 +185,13 @@
 	icon_state = "eleonora"
 	desc = "A long handled dolabra axe-pick with a carved grip made of hardened maple wood. This one has an axe-blade of frayed blacksteel, having lost its varnish long ago with a long pick-head behind the blade, this dolabra is decorated with golden reinforced bracers along the shaft and a heavy gold mace head at the top."
 	force = 30
-	force_wielded = 30 //Pioneer can mass-produce this weapon for every bandit. We're not giving it blacksteel-tier force.
-	max_integrity = 700
-	wdefense = 6
+	force_wielded = 34
+	max_integrity = 1000
+	wdefense = 8
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/bad)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick)
 	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/ranged/dolabra/pioneer)
-	special = /datum/special_intent/axe_swing
+	special = /datum/special_intent/greatsword_swing
 	smeltresult = /obj/item/ingot/gold
 
 
