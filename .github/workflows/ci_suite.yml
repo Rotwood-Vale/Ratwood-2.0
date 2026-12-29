@@ -134,7 +134,7 @@ jobs:
   run_all_tests:
     if: ( !contains(github.event.head_commit.message, '[ci skip]') )
     name: Integration Tests
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
       mysql:
@@ -164,7 +164,7 @@ jobs:
           sudo dpkg --add-architecture i386
           sudo apt update || true
           sudo apt install zlib1g-dev:i386 libssl-dev:i386 curl:i386 libc6:i386
-          # bash tools/ci/install_rust_g.sh # use the one included in the repo for now
+          bash tools/ci/install_rust_g.sh
       - name: Compile and run tests
         run: |
           bash tools/ci/install_byond.sh

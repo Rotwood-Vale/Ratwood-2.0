@@ -131,7 +131,7 @@
 /datum/preference/color/asay/deserialize(input)
 	. = ..()
 	if(is_valid(.))
-		return lowertext(sanitize_ooccolor(.))
+		return LOWER_TEXT(sanitize_ooccolor(.))
 
 /datum/preference/color/asay/is_accessible(datum/preferences/prefs)
 	return CONFIG_GET(flag/allow_admin_asaycolor) && prefs.has_admin_rights()

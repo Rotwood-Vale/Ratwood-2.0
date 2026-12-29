@@ -216,6 +216,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	return FALSE
 
 /datum/preferences/proc/get_savefile()
+	RETURN_TYPE(/datum/json_savefile)
 	if(cached_savefile?.path != path || cached_savefile.broken)
 		cached_savefile = new(path)
 	addtimer(VARSET_CALLBACK(src, cached_savefile, null), 5 MINUTES, TIMER_UNIQUE|TIMER_OVERRIDE)

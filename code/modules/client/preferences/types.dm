@@ -164,7 +164,7 @@
 	var/refusal = "That color can't be used."
 
 /datum/preference/color/deserialize(input)
-	return istext(input) ? lowertext(input) : input
+	return istext(input) ? LOWER_TEXT(input) : input
 
 /datum/preference/color/is_valid(value)
 	var/static/regex/hex_color = regex(@"^#[0-9a-f]{6}$")
@@ -200,7 +200,7 @@
 	abstract_type = /datum/preference/color/bare
 
 /datum/preference/color/bare/deserialize(input)
-	return istext(input) ? replacetext(lowertext(input), "#", "") : input
+	return istext(input) ? replacetext(LOWER_TEXT(input), "#", "") : input
 
 /datum/preference/color/bare/is_valid(value)
 	return istext(value) && ..("#[value]")

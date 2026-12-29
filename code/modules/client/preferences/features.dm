@@ -149,7 +149,7 @@
 	if(!istext(value) || !hex_color.Find(value))
 		to_chat(parent, span_warning("That color can't be used."))
 		return null
-	value = lowertext(value)
+	value = LOWER_TEXT(value)
 	if(any_brightness || value == default_color)
 		return value
 	return "#[limit_color(parent, value)]"

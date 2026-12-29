@@ -33,6 +33,7 @@
 
 /// Returns the combat track this character uses
 /datum/preferences/proc/get_combat_music()
+	RETURN_TYPE(/datum/combat_music)
 	return GLOB.cmode_tracks_by_type[read_preference(/datum/preference/combat_music)]
 
 /// Plays a combat track to this player until it is stopped. Without a track, stops the one playing

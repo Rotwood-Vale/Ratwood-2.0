@@ -366,12 +366,12 @@
 	TEST_ASSERT(!prefs.set_preference_from_ui("extra_language", "/datum/language/common"), "A language that is not offered must be refused.")
 	TEST_ASSERT(prefs.set_preference_from_ui("extra_language", "/datum/language/orcish"), "An offered language must be accepted.")
 	prefs.choose_patron("/datum/patron/divine/necra")
-	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/character = allocate(/mob/living/carbon/human/consistent)
 	prefs.write_preference(origin_type, null)
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT(character.has_language(/datum/language/orcish), "Without an origin the extra language must be granted.")
 	TEST_ASSERT_EQUAL(character.patron, GLOB.patronlist[/datum/patron/divine/necra], "The character must worship the chosen patron.")
-	character = allocate(/mob/living/carbon/human)
+	character = allocate(/mob/living/carbon/human/consistent)
 	prefs.choose_origin("/datum/origin/otava")
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT(!character.has_language(/datum/language/orcish), "An origin with its own language must replace the extra one.")
@@ -417,7 +417,7 @@
 	TEST_ASSERT(!prefs.choose_culinary(CULINARY_HATED_FOOD, drink), "A drink must be refused as a food.")
 	TEST_ASSERT(!prefs.choose_culinary("Nonsense", food), "An unknown slot must be refused.")
 	TEST_ASSERT(!prefs.choose_culinary(CULINARY_HATED_FOOD, "/obj/item/reagent_containers/food/snacks"), "A food that is not offered must be refused.")
-	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/character = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT_EQUAL("[character.culinary_preferences[CULINARY_FAVOURITE_FOOD]]", food, "The character must love the chosen food.")
 	var/list/groups = list()
@@ -444,7 +444,7 @@
 	TEST_ASSERT(prefs.set_preference_from_ui("random_match", list("Spouse", "Nemesis")), "A list of relationships must be accepted.")
 	TEST_ASSERT(!prefs.set_preference_from_ui("random_match", "Spouse"), "Anything but a list must be refused.")
 
-	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/character = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT_EQUAL(json_encode(character.random_match), json_encode(list("Spouse")), "The character must be matched as chosen.")
 	character.random_match -= "Spouse"
@@ -593,7 +593,7 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(first_type), "a1b2c3", "A stored mutant color must load without its #.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/toggle/update_mutant_colors), FALSE, "The stored toggle must load.")
 
-	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/character = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT_EQUAL(character.skin_tone, tone, "The character must get the skin tone.")
 	TEST_ASSERT_EQUAL(character.mutant_skin, TRUE, "The character must get the mutant skin.")
@@ -720,9 +720,9 @@
 		var/list/overlays = hair.get_bodypart_overlay(head)
 		var/icon/picture = stack_overlays(overlays, dir)
 		var/painted = dir == SOUTH
-		TEST_ASSERT_EQUAL(lowertext(picture.GetPixel(icon_x, icon_y)) == "#c08040", painted, "Only the painted side must have the painted pixel.")
+		TEST_ASSERT_EQUAL(LOWER_TEXT(picture.GetPixel(icon_x, icon_y)) == "#c08040", painted, "Only the painted side must have the painted pixel.")
 		TEST_ASSERT_EQUAL(isnull(picture.GetPixel(icon_x + 1, icon_y)), painted, "Only the painted side must have the cut pixel.")
-		TEST_ASSERT_EQUAL(lowertext(picture.GetPixel(icon_x + 2, icon_y)) == lowertext(BlendRGB("#c08040", "#FFFFFF", 0.25)), painted, "A lighter shade must be painted.")
+		TEST_ASSERT_EQUAL(LOWER_TEXT(picture.GetPixel(icon_x + 2, icon_y)) == LOWER_TEXT(BlendRGB("#c08040", "#FFFFFF", 0.25)), painted, "A lighter shade must be painted.")
 		TEST_ASSERT_NOTNULL(picture.GetPixel(icon_x + 4, icon_y), "The rest of the hairstyle must stay.")
 
 	var/datum/customizer_choice/bodypart_feature/hair/head/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
@@ -733,7 +733,7 @@
 	choice.customize_feature(dyed, human, null, dye)
 	var/list/dyed_overlays = dyed.get_bodypart_overlay(head)
 	var/icon/dyed_picture = stack_overlays(dyed_overlays, SOUTH)
-	TEST_ASSERT_EQUAL(lowertext(dyed_picture.GetPixel(icon_x, icon_y)), "#4080c0", "Dyed hair must keep its details, in the new color.")
+	TEST_ASSERT_EQUAL(LOWER_TEXT(dyed_picture.GetPixel(icon_x, icon_y)), "#4080c0", "Dyed hair must keep its details, in the new color.")
 	var/datum/bodypart_feature/hair/head/restyled = new
 	restyled.set_accessory_type(other_style, dye.hair_color, human)
 	choice.customize_feature(restyled, human, null, dye)
@@ -932,7 +932,7 @@
 	var/datum/quirk/redolent/redolent = prefs.quirks[1]
 	TEST_ASSERT_EQUAL(redolent.scent, "roses", "A scent from an old save must load.")
 
-	var/mob/living/carbon/human/character = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/character = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(character, FALSE)
 	TEST_ASSERT(character.has_flaw(/datum/charflaw/clingy), "The character must get the vices.")
 
@@ -1038,7 +1038,7 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(music), /datum/combat_music/acolyte, "A saved track must survive a reload.")
 	TEST_ASSERT(prefs.read_preference(unrevivable), "A saved Unrevivable must survive a reload.")
 
-	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/human = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(human, FALSE, TRUE, TRUE)
 	var/datum/combat_music/track = GLOB.cmode_tracks_by_type[/datum/combat_music/acolyte]
 	TEST_ASSERT_EQUAL(human.cmode_music_override_name, track.name, "The character must spawn with the picked track.")
@@ -1224,7 +1224,7 @@
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/choiced/gnoll_descriptor/height), /datum/mob_descriptor/height/giant, "The gnoll's height must survive a reload.")
 	TEST_ASSERT_EQUAL(prefs.read_preference(/datum/preference/text/name/familiar), "", "A familiar without a name must stay without one.")
 
-	var/mob/living/carbon/human/human = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/human = allocate(/mob/living/carbon/human/consistent)
 	prefs.copy_to(human, FALSE, TRUE, skip_normal_prefs = TRUE)
 	TEST_ASSERT_EQUAL(human.real_name, "Bloody Maw", "A gnoll must spawn with its own name.")
 
@@ -1397,7 +1397,7 @@
 	var/list/tgui_windows = list()
 
 /datum/unit_test/tgui_opening/Run()
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent)
 	var/datum/preferences_window/source = allocate(/datum/preferences_window, new /datum/preferences)
 	var/datum/tgui/ui = new(user, source, "PreferencesWindow")
 	ui.window = new /datum/tgui_window(src, "test")
