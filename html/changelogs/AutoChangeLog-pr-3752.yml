@@ -1,4 +1,0 @@
-author: "0-the-fool"
-delete-after: True
-changes:
-  - bugfix: "bomb logging works again"

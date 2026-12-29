@@ -649,3 +649,27 @@
   - balance: All heirs now start with a golden belt instead of a tied cloth one
   Xander3359:
   - qol: You can now "hide genitals" to toggle off breasts via the ERP panel
+2026-12-29:
+  0-the-fool:
+  - bugfix: bomb logging works again
+  IronDragoon:
+  - rscadd: Tool for mappers to block access through a tile to the one below via digging/explosions.
+      Still allows tile to be dug, but not to completion.
+  RandomGooberCoder:
+  - bugfix: Characters with DNR can't be revived with The Toll anymore.
+  SirSwagmeyer:
+  - rscadd: Added new Tennite weapons to Church Templars' arsenal.
+  - rscadd: Added Patron-Based daggers for the Tennites to the Templars and Heretics'
+      loadouts.
+  - rscadd: Added new, iron/silver unarmed weapons - for the more humbler unarmed
+      builds.
+  - rscadd: Added Graggarite-based unarmed weapons for Heretic Monk.
+  - rscadd: Added a new longsword and helmet for Zizite Heretic Spellsword.
+  - rscadd: Adds a recipe for the silver stake.
+  - bugfix: fixed a bug that caused the Necran Greataxe to look like the big pink
+      placeholder dildo.
+  WitchLilly:
+  - balance: Restricts the Steward and Clerk from the miners apprentice virtue
+  - balance: applies all of the Steward's virtue restrictions to all Councillor classes
+  - balance: Prevents City Watch, Rookie, Vanguard, Warden, and Master Warden from
+      rolling cult round start
