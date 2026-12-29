@@ -1592,6 +1592,31 @@
 					TEST_FAIL("The hat moved the character at [x], [y].")
 	TEST_ASSERT(hat_pixels, "The hat must be in the picture.")
 
+/// The parts of an animated accessory are separate images, so they only stay in step if their animations have the same timing
+/datum/unit_test/accessory_animations/Run()
+	var/checked = 0
+	for(var/accessory_type in GLOB.sprite_accessories)
+		var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+		if(!accessory.icon)
+			continue
+		var/list/animations = list()
+		for(var/list/state_data as anything in icon_metadata(accessory.icon)["states"])
+			if(length(state_data["delay"]) > 1 && !state_data["loop_count"])
+				animations[state_data["name"]] = "[json_encode(state_data["delay"])][state_data["rewind"] ? " with rewind" : ""]"
+		var/list/states = list()
+		accessory.unit_testing_icon_states(states)
+		for(var/state in states)
+			for(var/layer in accessory.relevant_layers || list(accessory.layer))
+				var/first_part
+				for(var/part in accessory.get_color_states(accessory.relevant_layers ? "[state]_[accessory.get_layer_suffix(layer)]" : state))
+					if(!animations[part])
+						continue
+					checked++
+					first_part ||= part
+					if(animations[part] != animations[first_part])
+						TEST_FAIL("[part] in [accessory.icon] runs at [animations[part]], but [first_part] at [animations[first_part]].")
+	TEST_ASSERT(checked, "There must be animated accessories to check.")
+
 /// The speech window must open the right channel for each key, leave other keys alone and say what was typed
 /datum/unit_test/speech_window
 	/// Stands in for the list of a client, which a new window adds itself to
