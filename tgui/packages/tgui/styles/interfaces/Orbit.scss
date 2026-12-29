@@ -17,3 +17,7 @@
   border-top: 5px solid white;
   transform: translateX(-50%);
 }
+
+.OrbitItem--colored {
+  --button-color: var(--orbit-text);
+}
