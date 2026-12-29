@@ -74,4 +74,4 @@
 
 			if(islist(flame_hit))
 				flame_hit[L] = TRUE
-	explosion(T, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound)
+	explosion(T, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound, cause = "meteor")

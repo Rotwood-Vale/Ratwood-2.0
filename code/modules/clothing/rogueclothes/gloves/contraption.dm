@@ -27,7 +27,7 @@
 
 /obj/item/clothing/gloves/roguetown/chain/contraption/proc/misfire_result(obj/wearer, mob/living/user)
 	misfiring = TRUE
-	explosion(src, light_impact_range = 2, flame_range = 2, smoke = TRUE)
+	explosion(src, light_impact_range = 2, flame_range = 2, smoke = TRUE, adminlog = FALSE)
 	qdel(src)
 
 /obj/item/clothing/gloves/roguetown/chain/contraption/proc/charge_deduction(obj/wearer, mob/living/user, deduction)
