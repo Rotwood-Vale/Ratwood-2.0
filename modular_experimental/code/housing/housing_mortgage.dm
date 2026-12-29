@@ -94,6 +94,9 @@
 	if(!islist(borrower) || !islist(warden) || borrower["name"] != values["borrower"] || borrower["ckey"] == warden["ckey"])
 		to_chat(user, span_warning("The buyer and Landwarden must both sign the mortgage."))
 		return FALSE
+	if(!can_acquire_property(borrower["ckey"]))
+		to_chat(user, span_warning("The buyer already holds an estate in this registry."))
+		return FALSE
 	return TRUE
 
 // The payment ledger is committed before the title changes. Retry a failed title save
@@ -110,6 +113,8 @@
 	var/old_delinquency = record.delinquent_rounds
 	var/old_started = record.lease_started_this_round
 	var/old_price = record.owned_purchase_price
+	var/list/old_automatic_eviction = record.automatic_eviction
+	var/old_legacy_periods = record.land_tax_legacy_periods
 	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
 	record.active_mortgage_id = null
 	record.completed_mortgage_id = id
@@ -117,6 +122,8 @@
 	record.mortgage_principal = 0
 	record.mortgage_installment = 0
 	record.owned_purchase_price = down + principal
+	record.land_tax_legacy_periods = 0
+	record.automatic_eviction = null
 	record.rent_rounds_elapsed = 0
 	record.delinquent_rounds = 0
 	record.lease_started_this_round = TRUE
@@ -128,6 +135,8 @@
 		record.mortgage_principal = principal
 		record.mortgage_installment = installment
 		record.owned_purchase_price = old_price
+		record.automatic_eviction = old_automatic_eviction
+		record.land_tax_legacy_periods = old_legacy_periods
 		record.rent_rounds_elapsed = old_rounds
 		record.delinquent_rounds = old_delinquency
 		record.lease_started_this_round = old_started
@@ -184,8 +193,13 @@
 	return is_current_eviction_notice(notice, property, status) && property.rent_rounds_elapsed >= notice["execute_after"] && status["delinquent_rounds"] >= property.get_delinquency_limit() && !is_property_eviction_protected(property.property_id)
 
 /datum/controller/subsystem/housing/proc/get_eviction_notice_text(datum/experimental_property_record/property)
-	var/list/notice = get_active_eviction_notice(property)
-	if(!notice)
-		return null
 	var/list/status = get_property_payment_status(property)
-	return "Eviction notice [notice["id"]]: pay [max(0, notice["cure_total"] - status["paid"])]m to cure; [max(0, notice["execute_after"] - property.rent_rounds_elapsed)] payment rounds of grace remain. Remove belongings before repossession."
+	if(!status)
+		return null
+	var/list/notice = get_active_eviction_notice(property)
+	if(notice)
+		return "Eviction notice [notice["id"]]: pay [max(0, notice["cure_total"] - status["paid"])]m to cure; [max(0, notice["execute_after"] - property.rent_rounds_elapsed)] payment rounds of grace remain. Remove belongings before repossession."
+	if(property.automatic_eviction_pending(status))
+		var/list/automatic = property.automatic_eviction
+		return "Automatic eviction notice: pay [max(0, automatic["cure_total"] - status["paid"])]m to cure; [max(0, automatic["execute_after"] - property.rent_rounds_elapsed)] payment rounds of grace remain. Remove belongings before repossession."
+	return null

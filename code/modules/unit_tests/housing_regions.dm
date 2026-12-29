@@ -87,7 +87,7 @@
 	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
 	record.owned_purchase_price = 15000
 	record.household_members["testmember"] = "Test Member"
-	TEST_ASSERT_EQUAL(record.get_land_tax_amount(), 150, "Existing purchase price preserved")
+	TEST_ASSERT_EQUAL(record.get_land_tax_amount(), 300, "2% land tax uses actual purchase price")
 	var/list/data = record.to_list()
 	var/list/members = data["household_members"]
 	TEST_ASSERT_EQUAL(members["testmember"], "Test Member", "Membership serialized")
@@ -299,3 +299,86 @@
 	var/refused = !unapproved
 	qdel(unapproved)
 	TEST_ASSERT(legacy_written && refused && legacy_preserved && legacy_removed, "Legacy unapproved gear was restored or its record destroyed")
+
+
+/datum/unit_test/housing_payment_limits/Run()
+	var/datum/experimental_property_record/record = allocate(/datum/experimental_property_record, "__housing_payment_limits", EXP_PROPERTY_TYPE_APARTMENT, 125)
+	record.holder_id = "paymenttest"
+	record.tenure_type = EXP_PROPERTY_TENURE_RENTED
+	record.active_lease_id = "TEST"
+	var/list/status = record.calculate_recurring_payment_status(0)
+	TEST_ASSERT_EQUAL(status["payable"], 625, "Fifteen-round lease prepayment cap")
+	status = record.calculate_recurring_payment_status(625)
+	TEST_ASSERT_EQUAL(status["payable"], 0, "Cap must reject further payments")
+	status = record.calculate_recurring_payment_status(1000)
+	TEST_ASSERT_EQUAL(status["credit"], 1000, "Existing overpayment is preserved")
+	TEST_ASSERT_EQUAL(status["payable"], 0, "Existing overpayment must not permit more payment")
+	record.rent_rounds_elapsed = 4
+	status = record.calculate_recurring_payment_status(0)
+	TEST_ASSERT_EQUAL(status["due"], 125, "Arrears remain payable in addition to prepayment")
+	TEST_ASSERT_EQUAL(status["payable"], 750, "Cap includes arrears")
+	TEST_ASSERT_EQUAL(status["delinquent_rounds"], 2, "Delinquency begins at billing boundary")
+	record.update_automatic_eviction(status)
+	TEST_ASSERT(record.automatic_eviction_pending(status), "Delinquency threshold did not create an automatic notice")
+	TEST_ASSERT_EQUAL(record.automatic_eviction["execute_after"], 7, "Three additional payment rounds of grace")
+	record.rent_rounds_elapsed = 6
+	status = record.calculate_recurring_payment_status(0)
+	record.update_automatic_eviction(status)
+	TEST_ASSERT_EQUAL(record.automatic_eviction["execute_after"], 7, "Further debt must not extend grace")
+	TEST_ASSERT(!SShousing.can_execute_automatic_eviction(record, status), "Repossession before deadline")
+	record.rent_rounds_elapsed = 7
+	status = record.calculate_recurring_payment_status(0)
+	TEST_ASSERT(SShousing.can_execute_automatic_eviction(record, status), "Overdue automatic notice cannot execute")
+	// At round 6, paying the original overdue bill cures the notice.
+	record.rent_rounds_elapsed = 6
+	status = record.calculate_recurring_payment_status(125)
+	record.update_automatic_eviction(status)
+	TEST_ASSERT(!record.automatic_eviction, "Curing notice must prevent eviction")
+	// 1-round grandfathered leases still cap at 15 rounds.
+	record.rent_interval_rounds = 1
+	record.rent_rounds_elapsed = 0
+	status = record.calculate_recurring_payment_status(0)
+	TEST_ASSERT_EQUAL(status["payable"], 1875, "Weekly legacy lease uses fifteen periods")
+	// Ownership migration preserves historical 1% assessments and applies 2% going forward.
+	record.tenure_type = EXP_PROPERTY_TENURE_OWNED
+	record.active_lease_id = null
+	record.owned_purchase_price = 2500
+	record.rent_interval_rounds = 3
+	record.rent_rounds_elapsed = 9
+	record.land_tax_legacy_periods = 3
+	status = record.calculate_recurring_payment_status(75)
+	TEST_ASSERT_EQUAL(status["assessed"], 75, "Old assessments are not doubled")
+	TEST_ASSERT_EQUAL(status["payable"], 250, "Five future land tax payments at new rate")
+	record.rent_rounds_elapsed = 12
+	status = record.calculate_recurring_payment_status(75)
+	TEST_ASSERT_EQUAL(status["due"], 50, "New tax period charged at 2%")
+	TEST_ASSERT_EQUAL(status["delinquent_rounds"], 1, "Delinquency uses the mixed-rate assessment history")
+	status = record.calculate_recurring_payment_status(125)
+	TEST_ASSERT_EQUAL(status["due"], 0, "Full payment clears arrears")
+
+/datum/unit_test/housing_single_estate
+	var/estate_id = "__housing_single_estate_test"
+	var/datum/experimental_property_record/record
+
+/datum/unit_test/housing_single_estate/Run()
+	TEST_ASSERT(!SShousing.property_records[estate_id], "Test property ID was in use")
+	record = new(estate_id, EXP_PROPERTY_TYPE_HOME)
+	SShousing.property_records[estate_id] = record
+	record.household_members["householdtestmember"] = "Household Member"
+	TEST_ASSERT(SShousing.can_acquire_property("householdtestmember"), "Household membership must not count towards ownership")
+	record.holder_id = "ownershiptestholder"
+	for(var/tenure in list(EXP_PROPERTY_TENURE_RENTED, EXP_PROPERTY_TENURE_OWNED, EXP_PROPERTY_TENURE_MORTGAGED))
+		record.tenure_type = tenure
+		TEST_ASSERT(!SShousing.can_acquire_property("OwnershipTestHolder"), "A second estate can be acquired on the same account")
+	SShousing.blocked_property_saves[estate_id] = TRUE
+	TEST_ASSERT(!SShousing.can_acquire_property(record.holder_id), "Quarantined existing estates must still count")
+	record.holder_id = null
+	record.tenure_type = EXP_PROPERTY_TENURE_VACANT
+	TEST_ASSERT(SShousing.can_acquire_property("ownershiptestholder"), "A released estate continues to block ownership")
+
+/datum/unit_test/housing_single_estate/Destroy()
+	if(record && SShousing.property_records[estate_id] == record)
+		SShousing.property_records -= estate_id
+		SShousing.blocked_property_saves -= estate_id
+	QDEL_NULL(record)
+	return ..()

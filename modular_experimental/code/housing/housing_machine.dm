@@ -147,7 +147,7 @@
 			if(!rent)
 				popup.add_history("THE PAYMENT LEDGER IS UNAVAILABLE.")
 				return TRUE
-			var/output = "[uppertext(property.get_payment_kind())] RECORD [property.property_id] ([property.get_payment_account_id()])\n\nPAYMENT ......... [property.get_recurring_payment_amount()]m PER [property.rent_interval_rounds] ROUND(S)\nPAID TOTAL ...... [rent["paid"]]m\nARREARS ......... [rent["due"]]m\nPREPAID ......... [rent["credit"]]m\nNEXT PAYMENT .... [rent["next_in"]] ROUND(S)\nPREPAYMENT ...... UNLIMITED"
+			var/output = "[uppertext(property.get_payment_kind())] RECORD [property.property_id] ([property.get_payment_account_id()])\n\nPAYMENT ......... [property.get_recurring_payment_amount()]m PER [property.rent_interval_rounds] ROUND(S)\nPAID TOTAL ...... [rent["paid"]]m\nARREARS ......... [rent["due"]]m\nPREPAID ......... [rent["credit"]]m\nNEXT PAYMENT .... [rent["next_in"]] ROUND(S)\nPREPAYMENT ...... [EXP_HOUSING_MAX_PREPAID_ROUNDS] ROUNDS MAX\nCAN PAY NOW ..... [rent["payable"]]m"
 			if(SShousing.is_property_on_leave(property.property_id))
 				output += "\nPAYMENT CLOCK PAUSED: APPROVED LEAVE."
 			output += "\n\nUSE COINS ON THIS REGISTRY TO PAY DUES."

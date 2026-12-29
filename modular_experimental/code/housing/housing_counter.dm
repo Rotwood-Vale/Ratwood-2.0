@@ -10,7 +10,7 @@
 
 /obj/structure/roguemachine/experimental_housing_counter/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use mammons on the Rentclerk to pay rent, land tax, purchase payments, mortgage installments, agreed retainer wages or blueprint installments. Touch it to inspect your tenancy, request a key or print a form. Submit signed applications and leave requests by using the form on it.")
+	. += span_info("Use mammons on the Rentclerk to pay rent, land tax, purchase payments, mortgage installments, agreed retainer wages or blueprint installments. Touch it to inspect your tenancy, request a key, surrender your tenancy or print a form. Submit signed applications and leave requests by using the form on it.")
 
 /obj/structure/roguemachine/experimental_housing_counter/proc/can_use_counter(mob/living/user)
 	return !QDELETED(src) && ishuman(user) && user.client && user.canUseTopic(src, BE_CLOSE) && SSticker.current_state == GAME_STATE_PLAYING
@@ -20,7 +20,7 @@
 	if(. || !can_use_counter(user))
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Manage household", "Blueprint orders", "Print housing application", "Print leave request")
+	var/choice = input(user, "LAND REGISTRY\nInsert mammons directly to pay housing dues.", name) as null|anything in list("My properties", "Vacant properties", "Replacement key", "Manage household", "Surrender property", "Blueprint orders", "Print housing application", "Print leave request")
 	if(!choice || !can_use_counter(user))
 		return
 	switch(choice)
@@ -32,6 +32,8 @@
 			show_vacancies(user)
 		if("Manage household")
 			manage_household(user)
+		if("Surrender property")
+			surrender_property(user)
 		if("Replacement key")
 			var/list/properties = SShousing.get_accessible_properties(user.ckey)
 			if(!length(properties))
@@ -127,7 +129,7 @@
 		to_chat(user, span_notice("[property_id] - [property.tenure_type]"))
 		var/list/rent = SShousing.get_property_rent_status(property)
 		if(rent)
-			to_chat(user, span_notice("[property.get_payment_kind()]: [property.get_recurring_payment_amount()]m per [property.rent_interval_rounds] rounds. Arrears: [rent["due"]]m. Prepaid: [rent["credit"]]m. Next payment in [rent["next_in"]] rounds. Prepayment: unlimited."))
+			to_chat(user, span_notice("[property.get_payment_kind()]: [property.get_recurring_payment_amount()]m per [property.rent_interval_rounds] rounds. Arrears: [rent["due"]]m. Prepaid: [rent["credit"]]m. Next payment in [rent["next_in"]] rounds. Prepayment: [EXP_HOUSING_MAX_PREPAID_ROUNDS] rounds maximum. Can pay now: [rent["payable"]]m."))
 		var/list/mortgage = SShousing.get_property_mortgage_status(property)
 		if(mortgage)
 			to_chat(user, span_notice("[property.get_payment_kind()]: [mortgage["paid"]]m paid of [mortgage["total"]]m. Deposit outstanding: [mortgage["deposit_due"]]m. Due now: [mortgage["due"]]m. Remaining: [mortgage["remaining"]]m."))
@@ -151,6 +153,33 @@
 			if(SShousing.is_reviewable_leave_request(request))
 				to_chat(user, span_notice("Leave request [request["id"]] awaiting approval. [SShousing.is_property_on_pending_leave(property_id) ? "Temporary protection in effect." : "Temporary protection has expired."]"))
 
+/obj/structure/roguemachine/experimental_housing_counter/proc/surrender_property(mob/living/user)
+	var/list/properties = SShousing.get_properties_for_holder(user.ckey)
+	var/list/options = list()
+	for(var/property_id in properties)
+		var/datum/experimental_property_record/property = SShousing.get_property_record(property_id)
+		if(property?.holder_id == user.ckey)
+			options[property_id] = property.lock_revision
+	if(!length(options))
+		to_chat(user, span_notice("No property is registered to me."))
+		return
+	var/account = user.ckey
+	var/property_id = input(user, "Which property do you wish to surrender?", name) as null|anything in options
+	if(!property_id || !can_use_counter(user) || user.ckey != account)
+		return
+	if(alert(user, "Permanently surrender [property_id]? All payments are forfeited; belongings stay on the estate, keys and household access are revoked, and retainers are dismissed. Remove your belongings first. This cannot be undone.", "Surrender property", "Surrender", "Cancel") != "Surrender")
+		return
+	if(!can_use_counter(user) || user.ckey != account)
+		return
+	var/datum/experimental_property_record/property = SShousing.get_property_record(property_id)
+	if(!property || property.holder_id != account || property.lock_revision != options[property_id])
+		to_chat(user, span_warning("That agreement is no longer active."))
+		return
+	if(SShousing.clear_property_holder(property_id, user, voluntary_surrender = TRUE))
+		to_chat(user, span_notice("The tenancy has been surrendered. [property_id] is vacant."))
+	else
+		to_chat(user, span_warning("The clerk could not record the surrender. Your tenancy is unchanged."))
+
 // Public filing may never execute a lease or any other official instrument.
 /datum/controller/subsystem/housing/proc/can_file_public_housing_request(obj/item/paper/housing_document/document, mob/living/user)
 	var/list/values = document.form_values
@@ -162,6 +191,9 @@
 	if(!islist(signer) || (signer["ckey"] != user.ckey && !experimental_housing_document_official(user)))
 		return FALSE
 	if(document.form_id == "application")
+		if(!can_acquire_property(signer["ckey"]))
+			to_chat(user, span_warning("The applicant already holds an estate in this registry."))
+			return FALSE
 		if(property.holder_id || property.tenure_type != EXP_PROPERTY_TENURE_VACANT || signer["name"] != values["applicant"])
 			to_chat(user, span_warning("The property must be vacant and the applicant must sign in their own name."))
 			return FALSE

@@ -12,6 +12,9 @@
 	var/mortgage_principal = 0
 	var/mortgage_installment = 0
 	var/owned_purchase_price = 0
+	// Periods already assessed at the old 1% land tax rate.
+	var/land_tax_legacy_periods = 0
+	var/list/automatic_eviction
 
 	var/rent_amount = 0
 	var/rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
@@ -79,6 +82,8 @@
 		"mortgage_principal" = mortgage_principal,
 		"mortgage_installment" = mortgage_installment,
 		"owned_purchase_price" = owned_purchase_price,
+		"land_tax_legacy_periods" = land_tax_legacy_periods,
+		"automatic_eviction" = automatic_eviction,
 		"rent_amount" = rent_amount,
 		"rent_interval_rounds" = rent_interval_rounds,
 		"rent_rounds_elapsed" = rent_rounds_elapsed,
@@ -136,7 +141,7 @@
 
 	var/normalized_holder_id = normalize_property_holder_id(holder_id)
 
-	if(!normalized_holder_id)
+	if(!can_acquire_property(normalized_holder_id))
 		return FALSE
 
 	if(!istext(holder_name) || !length(holder_name))
@@ -163,6 +168,8 @@
 	var/old_mortgage_principal = record.mortgage_principal
 	var/old_mortgage_installment = record.mortgage_installment
 	var/old_purchase_price = record.owned_purchase_price
+	var/old_legacy_periods = record.land_tax_legacy_periods
+	var/list/old_automatic_eviction = record.automatic_eviction
 	var/old_rent = record.rent_amount
 	var/old_rent_interval = record.rent_interval_rounds
 	var/old_rent_rounds = record.rent_rounds_elapsed
@@ -178,6 +185,8 @@
 	record.mortgage_down = mortgage_down
 	record.mortgage_principal = mortgage_principal
 	record.mortgage_installment = mortgage_installment
+	record.land_tax_legacy_periods = 0
+	record.automatic_eviction = null
 	record.owned_purchase_price = tenure_type == EXP_PROPERTY_TENURE_OWNED ? experimental_housing_minimum_purchase_price(record.property_type) : 0
 	record.rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
 	record.rent_rounds_elapsed = 0
@@ -197,6 +206,8 @@
 		record.mortgage_principal = old_mortgage_principal
 		record.mortgage_installment = old_mortgage_installment
 		record.owned_purchase_price = old_purchase_price
+		record.land_tax_legacy_periods = old_legacy_periods
+		record.automatic_eviction = old_automatic_eviction
 		record.rent_amount = old_rent
 		record.rent_interval_rounds = old_rent_interval
 		record.rent_rounds_elapsed = old_rent_rounds
@@ -234,7 +245,8 @@
 /datum/controller/subsystem/housing/proc/clear_property_holder(
 	property_id,
 	mob/actor = null,
-	eviction_notice_id = null
+	eviction_notice_id = null,
+	voluntary_surrender = FALSE
 )
 	var/datum/experimental_property_record/record = get_property_record(property_id)
 
@@ -245,7 +257,10 @@
 		return !eviction_notice_id
 
 	// Staff clears remain possible. IC repossession requires a current, executable notice.
-	if(experimental_housing_is_landwarden(actor) || experimental_housing_document_official(actor))
+	if(voluntary_surrender)
+		if(!actor?.client || record.holder_id != actor.client.ckey || SSticker.current_state != GAME_STATE_PLAYING || rent_round_closed)
+			return FALSE
+	else if(experimental_housing_is_landwarden(actor) || experimental_housing_document_official(actor))
 		if(!can_execute_property_eviction(get_housing_document(eviction_notice_id), record))
 			to_chat(actor, span_warning("A valid eviction notice and expired grace period are required."))
 			return FALSE
@@ -261,6 +276,8 @@
 	var/old_mortgage_principal = record.mortgage_principal
 	var/old_mortgage_installment = record.mortgage_installment
 	var/old_purchase_price = record.owned_purchase_price
+	var/old_legacy_periods = record.land_tax_legacy_periods
+	var/list/old_automatic_eviction = record.automatic_eviction
 	var/old_rent = record.rent_amount
 	var/old_rent_interval = record.rent_interval_rounds
 	var/old_rent_rounds = record.rent_rounds_elapsed
@@ -286,6 +303,8 @@
 	record.mortgage_principal = 0
 	record.mortgage_installment = 0
 	record.owned_purchase_price = 0
+	record.land_tax_legacy_periods = 0
+	record.automatic_eviction = null
 	record.lock_revision++
 	record.lock_id = "[experimental_property_make_lock_id(property_id)]_r[record.lock_revision]"
 	record.rent_interval_rounds = EXP_HOUSING_RENT_INTERVAL_ROUNDS
@@ -308,6 +327,8 @@
 		record.mortgage_principal = old_mortgage_principal
 		record.mortgage_installment = old_mortgage_installment
 		record.owned_purchase_price = old_purchase_price
+		record.land_tax_legacy_periods = old_legacy_periods
+		record.automatic_eviction = old_automatic_eviction
 		record.rent_amount = old_rent
 		record.rent_interval_rounds = old_rent_interval
 		record.rent_rounds_elapsed = old_rent_rounds
@@ -326,7 +347,7 @@
 	var/actor_name = actor ? key_name(actor) : "SYSTEM"
 
 	log_game(
-		"EXPERIMENTAL HOUSING: [actor_name] cleared holder [old_holder_name] ([old_holder_id]) from property '[property_id]'."
+		"EXPERIMENTAL HOUSING: [actor_name] [voluntary_surrender ? "accepted voluntary surrender of" : "cleared"] holder [old_holder_name] ([old_holder_id]) from property '[property_id]'."
 	)
 
 	return TRUE
@@ -369,6 +390,12 @@
 		results[property_id] = record
 
 	return results
+
+// This registry is already scoped to a single map. Membership does not count
+// as ownership, but all reserved purchases, leases and quarantined records do.
+/datum/controller/subsystem/housing/proc/can_acquire_property(holder_id)
+	var/account = normalize_property_holder_id(holder_id)
+	return account && !length(get_properties_for_holder(account))
 
 /datum/controller/subsystem/housing/proc/create_property_record(property_id)
 	if(blocked_property_saves[property_id])
@@ -525,6 +552,14 @@
 	if((record.active_lease_id || record.active_mortgage_id || tenure_type == EXP_PROPERTY_TENURE_OWNED) && isnum(data["rent_rounds_elapsed"]))
 		record.rent_rounds_elapsed = max(0, floor(data["rent_rounds_elapsed"]))
 
+	if(tenure_type == EXP_PROPERTY_TENURE_OWNED)
+		var/elapsed_periods = floor(record.rent_rounds_elapsed / record.rent_interval_rounds)
+		// Old saves have no rate boundary: only future assessments use 2%.
+		record.land_tax_legacy_periods = isnum(data["land_tax_legacy_periods"]) ? clamp(floor(data["land_tax_legacy_periods"]), 0, elapsed_periods) : elapsed_periods
+	var/list/eviction = data["automatic_eviction"]
+	if(record.holder_id && islist(eviction) && isnum(eviction["execute_after"]) && eviction["execute_after"] >= EXP_HOUSING_EVICTION_GRACE_ROUNDS && isnum(eviction["cure_total"]) && eviction["cure_total"] > 0)
+		record.automatic_eviction = list("execute_after" = eviction["execute_after"], "cure_total" = eviction["cure_total"])
+
 	if(isnum(data["lock_revision"]))
 		record.lock_revision = max(0, floor(data["lock_revision"]))
 	// Derive the lock from this map, even for an imported legacy record.
@@ -632,7 +667,7 @@
 	return experimental_housing_minimum_purchase_price(property_type)
 
 /datum/experimental_property_record/proc/get_land_tax_amount()
-	return max(1, round(get_owned_purchase_price() * 0.01))
+	return max(1, round(get_owned_purchase_price() * EXP_HOUSING_LAND_TAX_RATE))
 
 /datum/experimental_property_record/proc/get_recurring_payment_amount()
 	if(tenure_type == EXP_PROPERTY_TENURE_OWNED)

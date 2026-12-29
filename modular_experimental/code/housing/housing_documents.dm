@@ -701,6 +701,9 @@
 	if(!islist(buyer) || !islist(warden) || buyer["name"] != values["owner"] || buyer["ckey"] == warden["ckey"])
 		to_chat(user, span_warning("The buyer and Landwarden must both sign the deed."))
 		return FALSE
+	if(!can_acquire_property(buyer["ckey"]))
+		to_chat(user, span_warning("The buyer already holds an estate in this registry."))
+		return FALSE
 	return TRUE
 
 /datum/controller/subsystem/housing/proc/can_file_property_lease(obj/item/paper/housing_document/document, mob/living/user)
@@ -722,6 +725,9 @@
 	var/list/warden = document.form_signatures["landwarden"]
 	if(!islist(tenant) || !islist(warden) || tenant["name"] != values["tenant"] || tenant["ckey"] == warden["ckey"])
 		to_chat(user, span_warning("The lease requires the tenant's own signature and the Landwarden's approval."))
+		return FALSE
+	if(!can_acquire_property(tenant["ckey"]))
+		to_chat(user, span_warning("The tenant already holds an estate in this registry."))
 		return FALSE
 	return TRUE
 
