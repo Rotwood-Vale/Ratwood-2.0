@@ -129,9 +129,8 @@
 		log_world("EXPERIMENTAL HOUSING: Safe '[safe_id]' has no storage component.")
 		return FALSE
 
+	// Restore the small slot list atomically; Initialize must not yield.
 	for(var/slot in 1 to max_persistent_slots)
-		CHECK_TICK
-
 		if(!SShousing.safe_slot_exists(safe_id, slot))
 			continue
 

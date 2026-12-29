@@ -42,7 +42,7 @@
 	if(length(registered))
 		SShousing.property_positions -= estate_id
 		SShousing.property_turfs -= estate_id
-		SShousing.property_file_ids -= lowertext(sanitize_filename(estate_id))
+		SShousing.property_file_ids -= LOWER_TEXT(sanitize_filename(estate_id))
 	return ..()
 
 // Map identity is independent of the vote name, and detached rooms use the base map.
@@ -219,7 +219,7 @@
 		SShousing.property_regions -= position_key
 		SShousing.property_positions -= estate_id
 		SShousing.property_turfs -= estate_id
-		SShousing.property_file_ids -= lowertext(sanitize_filename(estate_id))
+		SShousing.property_file_ids -= LOWER_TEXT(sanitize_filename(estate_id))
 	SShousing.blocked_property_saves -= estate_id
 	SShousing.property_records -= estate_id
 	QDEL_NULL(record)

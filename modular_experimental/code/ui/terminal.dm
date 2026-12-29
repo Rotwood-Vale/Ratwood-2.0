@@ -259,12 +259,10 @@
 
 
 /datum/browser/experimental_terminal/user_deleted(datum/source)
-	SIGNAL_HANDLER
 	qdel(src)
 
 
 /datum/browser/experimental_terminal/ref_deleted(datum/source)
-	SIGNAL_HANDLER
 	qdel(src)
 
 

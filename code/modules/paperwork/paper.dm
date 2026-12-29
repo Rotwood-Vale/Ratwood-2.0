@@ -62,6 +62,8 @@
 	grind_results = list(/datum/reagent/cellulose = 3)
 
 
+	/// Whether this paper accepts the ordinary freeform letter editor.
+	var/uses_writer_panel = TRUE
 	var/extra_headers //For additional styling or other js features.
 
 	var/info		//What's actually written on the paper.
@@ -217,12 +219,14 @@
 	return TRUE
 
 /obj/item/paper/proc/open_writer_panel(mob/living/carbon/human/user, obj/item/P)
-	if(!can_use_writer(user, P))
+	if(!uses_writer_panel || !can_use_writer(user, P))
 		return FALSE
 	ui_interact(user)
 	return TRUE
 
 /obj/item/paper/ui_interact(mob/user, datum/tgui/ui)
+	if(!uses_writer_panel)
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		writer_action_seq = 0
@@ -248,6 +252,8 @@
 /obj/item/paper/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return TRUE
+	if(!uses_writer_panel)
+		return FALSE
 
 	var/mob/living/carbon/human/user = ui.user
 	if(!user)

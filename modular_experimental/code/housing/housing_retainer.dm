@@ -1158,7 +1158,7 @@
 		retainer_answer("not_owner")
 		return
 
-	if(category == "spar_stop" || (retainer_spar_partner && category in list("stand_down", "return_post")))
+	if(category == "spar_stop" || (retainer_spar_partner && (category in list("stand_down", "return_post"))))
 		retainer_end_spar("spar_cancelled")
 		return
 	if(retainer_spar_partner && !(category in list("wages", "apology", "dismiss", "confirm_dismiss")))
@@ -4165,13 +4165,13 @@
 /mob/living/carbon/human/species/human/northern/household_guard/Destroy()
 	retainer_end_ejection()
 	retainer_cancel_gate_edit()
-	retainer_release_gate()
+	retainer_clear_gate_claim()
 	retainer_clear_nexus()
 	retainer_repair_interrupt()
 	retainer_poly_clear_request()
 	retainer_destroy_orders()
 	retainer_spell_busy = FALSE
-	retainer_end_spar()
+	retainer_clear_spar()
 	retainer_cancel_patrol_edit()
 	retainer_clear_escort()
 	return ..()
@@ -4562,6 +4562,16 @@
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_end_spar(category)
 	if(!retainer_spar_partner)
 		return
+	var/mob/living/carbon/human/H = retainer_clear_spar(category)
+	if(category && stat == CONSCIOUS)
+		retainer_answer(category)
+	if(H && category)
+		to_chat(H, span_notice("Practice: [retainer_spar_owner_hits] - [retainer_spar_guard_hits]."))
+
+/// Clear both sides of a spar without speech or other potentially blocking work.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_spar(category)
+	if(!retainer_spar_partner)
+		return null
 	var/mob/living/carbon/human/H = retainer_spar_partner.resolve()
 	if(H && H.retainer_spar_guard?.resolve() == src)
 		H.retainer_spar_guard = null
@@ -4578,12 +4588,9 @@
 		d_intent = retainer_spar_original_defense
 	retainer_spar_original_defense = null
 	clear_path()
-	if(category && stat == CONSCIOUS)
-		retainer_answer(category)
-	if(H && category)
-		to_chat(H, span_notice("Practice: [retainer_spar_owner_hits] - [retainer_spar_guard_hits]."))
 	if(mode == NPC_AI_IDLE)
 		cmode = FALSE
+	return H
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_spar_tick()
 	var/mob/living/carbon/human/H = retainer_spar_partner?.resolve()
@@ -6481,6 +6488,12 @@
 		break
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_release_gate()
+	if(retainer_clear_gate_claim())
+		retainer_walk_intent()
+
+/// Release a gate claim without starting a movement transition during destruction.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_clear_gate_claim()
+	var/had_task = !!retainer_gate_task
 	var/obj/structure/mineral_door/D = retainer_gate_task?.resolve()
 	if(D && D.retainer_gate_claim?.resolve() == src)
 		D.retainer_gate_claim = null
@@ -6488,9 +6501,9 @@
 	if(retainer_gate_task)
 		clear_path()
 		next_retainer_path = 0
-		retainer_walk_intent()
 	retainer_gate_task = null
 	retainer_gate_task_until = 0
+	return had_task
 
 // 1 is ordinary passage, 2 is deliberately left unlocked, 3 is secure.
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_gate_action(obj/structure/mineral_door/D, siege)

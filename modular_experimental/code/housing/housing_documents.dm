@@ -170,6 +170,7 @@
 
 // A form carries its own data. Never derive ownership or signatures from the paper's HTML.
 /obj/item/paper/housing_document
+	uses_writer_panel = FALSE
 	name = "registry form"
 	desc = "A form issued by the land registry."
 	var/form_id
@@ -458,12 +459,6 @@
 			format_browse(build_read_info(TRUE), user)
 		return
 	return ..()
-
-/obj/item/paper/housing_document/open_writer_panel(mob/living/carbon/human/user, obj/item/P)
-	return FALSE
-
-/obj/item/paper/housing_document/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	return FALSE
 
 /obj/item/paper/housing_document/clearpaper()
 	..()
@@ -956,6 +951,7 @@
 // Physical copies carry the same serial; later construction must redeem the archive entry,
 // not trust handwritten text or consume a copy as if each copy were a separate purchase.
 /obj/item/paper/housing_blueprint
+	uses_writer_panel = FALSE
 	name = "estate blueprint"
 	desc = "A certified construction plan issued by the Land Registry."
 	experimental_property_persistence_override = FALSE
@@ -1001,12 +997,6 @@
 	blueprint_order_id = null
 	blueprint_scope = null
 	update_icon_state()
-
-/obj/item/paper/housing_blueprint/open_writer_panel(mob/living/carbon/human/user, obj/item/P)
-	return FALSE
-
-/obj/item/paper/housing_blueprint/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	return FALSE
 
 /datum/controller/subsystem/housing/proc/get_usable_blueprint(obj/item/paper/housing_blueprint/paper, property_id, plan_id)
 	if(!SStreasury?.housing_fund || QDELETED(paper) || paper.blueprint_scope != experimental_housing_scope())

@@ -5,7 +5,8 @@
 	mob_overlay_icon = 'modular/ratworld/sprites/onmob/frost_head.dmi'
 	icon_state = "frostbarbute"
 	item_state = "frostbarbute"
-	adjustable = CAN_CADJUST
+	adjust_states = /datum/clothing_adjust_state/visor_raised
+	adjust_sound = 'sound/items/visor.ogg'
 	emote_environment = 3
 
 /obj/item/clothing/head/roguetown/helmet/heavy/everfrost/froggemund
@@ -15,7 +16,7 @@
 	mob_overlay_icon = 'modular/ratworld/sprites/onmob/frost_head.dmi'
 	icon_state = "frostfrogmouth"
 	item_state = "frostfrogmouth"
-	adjustable = 0
+	adjust_states = null
 	body_parts_covered = FULL_HEAD|NECK
 
 /obj/item/clothing/head/roguetown/helmet/bascinet/everfrost
@@ -25,7 +26,7 @@
 	mob_overlay_icon = 'modular/ratworld/sprites/onmob/frost_head.dmi'
 	icon_state = "frostbascinet"
 	item_state = "frostbascinet"
-	adjustable = 0
+	adjust_states = null
 
 /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/everfrost
 	name = "Everfrost volf-face helm"
@@ -150,11 +151,6 @@
 	mob_overlay_icon = 'modular/ratworld/sprites/onmob/frost_rings.dmi'
 	icon_state = "frost_avatar_ring"
 	item_state = "frost_avatar_ring"
-
-/obj/item/clothing/head/roguetown/helmet/heavy/everfrost/ComponentInitialize()
-	..()
-	if(adjustable)
-		AddComponent(/datum/component/adjustable_clothing, (HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/items/visor.ogg', null, UPD_HEAD)
 
 /obj/item/rogueweapon/sword/long/everfrost
 	name = "Everfrost longsword"

@@ -111,7 +111,8 @@
 	if(profile_id == "castellan")
 		var/static/list/castellan_kit
 		if(!castellan_kit)
-			castellan_kit = experimental_retainer_kit("knight").Copy()
+			var/list/base_kit = experimental_retainer_kit("knight")
+			castellan_kit = base_kit.Copy()
 			castellan_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
 			castellan_kit["head"] = /obj/item/clothing/head/roguetown/helmet/heavy/knight/greatplume
 			castellan_kit["r_hand"] = /obj/item/rogueweapon/greataxe/poleaxe
@@ -119,7 +120,8 @@
 	if(profile_id == "paladin")
 		var/static/list/paladin_kit
 		if(!paladin_kit)
-			paladin_kit = experimental_retainer_kit("knight").Copy()
+			var/list/base_kit = experimental_retainer_kit("knight")
+			paladin_kit = base_kit.Copy()
 			paladin_kit["armor"] = /obj/item/clothing/suit/roguetown/armor/plate/full
 			paladin_kit["r_hand"] = /obj/item/rogueweapon/mace/steel
 			paladin_kit["l_hand"] = /obj/item/rogueweapon/shield/iron
@@ -128,7 +130,8 @@
 	if(profile_id == "arbalist")
 		var/static/list/arbalist_kit
 		if(!arbalist_kit)
-			arbalist_kit = experimental_retainer_kit("huntsman").Copy()
+			var/list/base_kit = experimental_retainer_kit("huntsman")
+			arbalist_kit = base_kit.Copy()
 			arbalist_kit["shirt"] = /obj/item/clothing/suit/roguetown/armor/chainmail
 			arbalist_kit["head"] = /obj/item/clothing/head/roguetown/helmet/kettle/iron
 			arbalist_kit["backr"] = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest

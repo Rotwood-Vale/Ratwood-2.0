@@ -297,9 +297,8 @@
 
 	if(islist(saved_vars))
 
+		// This finite whitelist is restored atomically with the safe slot.
 		for(var/variable in I.experimental_safe_get_save_vars())
-			CHECK_TICK
-
 			if(!(variable in saved_vars))
 				continue
 
