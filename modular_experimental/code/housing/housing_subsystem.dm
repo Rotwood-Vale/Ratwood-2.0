@@ -459,6 +459,12 @@ SUBSYSTEM_DEF(housing)
 		CHECK_TICK
 
 		try
+			// Maintenance occurs only at the completed-round save, not during
+			// an emergency restart or an ordinary mid-round snapshot.
+			if(rent_round_closed)
+				var/repaired = repair_estate_structures(property_id)
+				if(repaired)
+					log_world("EXPERIMENTAL HOUSING: Repaired [repaired] surviving security structure\s at '[property_id]'.")
 			if(save_property(property_id))
 				saved++
 			else

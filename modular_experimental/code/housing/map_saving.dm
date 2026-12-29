@@ -238,7 +238,7 @@
 				if(current_turf && save_current_turf && (save_flags & EXP_PROPERTY_SAVE_OBJECTS))
 					for(var/obj/thing in current_turf)
 						CHECK_TICK
-						if(QDELETED(thing) || (istype(thing, /obj/structure/mineral_door) && thing.obj_destroyed))
+						if(QDELETED(thing) || (thing.obj_destroyed && (istype(thing, /obj/structure/mineral_door) || istype(thing, /obj/structure/roguewindow))))
 							continue
 
 						var/list/forced_metadata = null

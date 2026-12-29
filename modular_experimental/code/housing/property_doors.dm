@@ -309,3 +309,78 @@
 	retainer_door_relock = FALSE
 	retainer_door_lockhash = null
 	return TRUE
+
+
+/// Only surviving, anchored security structures are eligible for round-end maintenance.
+/// Do not recreate objects, repair loose objects, or heal anything outside the estate.
+/obj/structure/proc/estate_roundend_repairable()
+	return !QDELETED(src) && !obj_destroyed && obj_integrity > 0 && max_integrity > 0 && anchored && isturf(loc) && !(resistance_flags & INDESTRUCTIBLE)
+
+/obj/structure/mineral_door/proc/estate_roundend_repair()
+	if(!estate_roundend_repairable() || !repairable || isSwitchingStates)
+		return FALSE
+	if(!brokenstate && !obj_broken && !lockbroken && !repair_state && kickthresh >= initial(kickthresh) && obj_integrity >= max_integrity && !(resistance_flags & ON_FIRE))
+		return FALSE
+	// Same structural state as a completed material repair, without touching
+	// lock identity, reinforcements, named doors, or the current lock setting.
+	var/was_broken = brokenstate
+	if(obj_broken)
+		obj_fix(null, FALSE)
+	obj_integrity = max(obj_integrity, max_integrity)
+	brokenstate = FALSE
+	repair_state = 0
+	lockbroken = FALSE
+	kickthresh = max(kickthresh, initial(kickthresh))
+	extinguish()
+	if(was_broken)
+		// Avoid closing a newly solid door onto an occupant.
+		if(!door_opened)
+			for(var/mob/living/occupant in loc)
+				door_opened = TRUE
+				break
+		density = !door_opened
+		layer = door_opened ? OPEN_DOOR_LAYER : CLOSED_DOOR_LAYER
+		set_opacity(!windowed && !door_opened)
+		update_icon()
+		air_update_turf(TRUE)
+	return TRUE
+
+/obj/structure/roguewindow/proc/estate_roundend_repair()
+	if(!estate_roundend_repairable() || length(repair_costs) < 2 || !repair_skill)
+		return FALSE
+	if(!brokenstate && !obj_broken && !repair_started && obj_integrity >= max_integrity && !(resistance_flags & ON_FIRE))
+		return FALSE
+	var/was_broken = brokenstate
+	if(obj_broken)
+		obj_fix(null, FALSE)
+	obj_integrity = max(obj_integrity, max_integrity)
+	brokenstate = FALSE
+	repair_started = FALSE
+	extinguish()
+	if(was_broken)
+		// Restore the glass and the normal climb/opacity state, as in repairwindow().
+		density = TRUE
+		set_climbable(FALSE)
+		set_opacity(initial(opacity))
+		attacked_sound = initial(attacked_sound)
+		update_icon()
+		air_update_turf(TRUE)
+	return TRUE
+
+/datum/controller/subsystem/housing/proc/repair_estate_structures(property_id)
+	if(!get_property_record(property_id))
+		return 0
+	var/repaired = 0
+	for(var/turf/T as anything in get_property_turfs(property_id))
+		CHECK_TICK
+		if(!is_property_turf(property_id, T))
+			continue
+		for(var/obj/structure/mineral_door/D in T)
+			// Ordinary mapped doors and barred gates are also eligible, but
+			// do not maintain a registered door belonging to another estate.
+			if((!D.property_id || D.property_id == property_id) && D.estate_roundend_repair())
+				repaired++
+		for(var/obj/structure/roguewindow/W in T)
+			if(W.estate_roundend_repair())
+				repaired++
+	return repaired

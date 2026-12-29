@@ -382,3 +382,83 @@
 		SShousing.blocked_property_saves -= estate_id
 	QDEL_NULL(record)
 	return ..()
+
+/datum/unit_test/housing_roundend_security_repairs
+	var/estate_id = "__estate_repair_test"
+	var/turf/estate_turf
+	var/datum/experimental_property_record/record
+
+/datum/unit_test/housing_roundend_security_repairs/Run()
+	var/turf/T = run_loc_floor_bottom_left
+	var/turf/outside = locate(T.x + 1, T.y, T.z)
+	TEST_ASSERT(T && outside && !SShousing.get_property_id_at_turf(T) && !SShousing.get_property_id_at_turf(outside), "Need two unregistered test turfs")
+	TEST_ASSERT(!SShousing.property_records[estate_id], "Test property ID in use")
+	TEST_ASSERT(SShousing.register_property_turf(estate_id, T), "Cannot register test estate")
+	estate_turf = T
+	record = new(estate_id, EXP_PROPERTY_TYPE_HOME)
+	SShousing.property_records[estate_id] = record
+
+	var/obj/structure/mineral_door/bars/tough/gate = allocate(/obj/structure/mineral_door/bars/tough, T)
+	gate.obj_integrity = 50
+	gate.brokenstate = TRUE
+	gate.obj_broken = TRUE
+	gate.repair_state = 1
+	gate.lockbroken = TRUE
+	gate.density = FALSE
+	var/old_lock = gate.lockhash
+	var/old_lock_id = gate.lockid
+	var/old_locked = gate.locked
+	var/obj/structure/mineral_door/wood/open_door = allocate(/obj/structure/mineral_door/wood, T)
+	open_door.force_open()
+	open_door.obj_integrity = 100
+	var/obj/structure/roguewindow/openclose/reinforced/window = allocate(/obj/structure/roguewindow/openclose/reinforced, T)
+	window.set_climbable(TRUE)
+	window.set_opacity(FALSE)
+	window.brokenstate = TRUE
+	window.obj_broken = TRUE
+	window.repair_started = TRUE
+	window.obj_integrity = 50
+	var/obj/structure/roguewindow/stained/destroyed_window = allocate(/obj/structure/roguewindow/stained, T)
+	destroyed_window.obj_destroyed = TRUE
+	destroyed_window.obj_integrity = 0
+	var/obj/structure/mineral_door/wood/donjon/stone/broken/ruin = allocate(/obj/structure/mineral_door/wood/donjon/stone/broken, T)
+	var/old_ruin_integrity = ruin.obj_integrity
+	var/obj/structure/mineral_door/wood/loose = allocate(/obj/structure/mineral_door/wood, T)
+	loose.setAnchored(FALSE)
+	loose.obj_integrity = 100
+	var/obj/structure/mineral_door/wood/foreign = allocate(/obj/structure/mineral_door/wood, outside)
+	foreign.obj_integrity = 100
+	var/obj/structure/table/furniture = allocate(/obj/structure/table, T)
+	furniture.obj_integrity = 10
+
+	SShousing.blocked_property_saves[estate_id] = TRUE
+	TEST_ASSERT_EQUAL(SShousing.repair_estate_structures(estate_id), 0, "Quarantined estate modified")
+	SShousing.blocked_property_saves -= estate_id
+	TEST_ASSERT_EQUAL(SShousing.repair_estate_structures(estate_id), 3, "Repair pass did not target exactly the surviving eligible security structures")
+	TEST_ASSERT(gate.obj_integrity == gate.max_integrity && !gate.brokenstate && !gate.obj_broken && !gate.lockbroken && !gate.repair_state && gate.density && !gate.opacity, "Barred gate did not regain a sound transparent frame")
+	TEST_ASSERT(gate.lockhash == old_lock && gate.lockid == old_lock_id && gate.locked == old_locked, "Gate rekeyed or changed lock setting")
+	TEST_ASSERT(open_door.door_opened && !open_door.density && open_door.obj_integrity == open_door.max_integrity, "Intact open door changed position or was not repaired")
+	TEST_ASSERT(window.obj_integrity == window.max_integrity && !window.brokenstate && !window.obj_broken && !window.climbable && !window.repair_started && window.density && window.opacity, "Broken reinforced window not fully restored")
+	TEST_ASSERT(destroyed_window.obj_destroyed && !destroyed_window.obj_integrity, "Destroyed window repaired")
+	TEST_ASSERT(ruin.brokenstate && ruin.obj_integrity == old_ruin_integrity, "Non-repairable ruin repaired")
+	TEST_ASSERT(loose.obj_integrity == 100 && foreign.obj_integrity == 100 && furniture.obj_integrity == 10, "Unanchored, out-of-estate or unrelated structure repaired")
+	TEST_ASSERT_EQUAL(SShousing.repair_estate_structures(estate_id), 0, "Repair pass is not idempotent")
+	var/list/maps = SShousing.property_floor_maps(estate_id)
+	TEST_ASSERT(length(maps), "Repaired estate could not be serialized")
+	var/list/floor = maps[1]
+	TEST_ASSERT(!findtext(floor["map"], "/obj/structure/roguewindow/stained"), "Destroyed window persisted")
+
+/datum/unit_test/housing_roundend_security_repairs/Destroy()
+	if(estate_turf && SShousing.get_property_id_at_turf(estate_turf) == estate_id)
+		var/position_key = "[estate_turf.x],[estate_turf.y],[estate_turf.z]"
+		SShousing.property_by_position -= position_key
+		SShousing.property_by_turf -= estate_turf
+		SShousing.property_regions -= position_key
+		SShousing.property_positions -= estate_id
+		SShousing.property_turfs -= estate_id
+		SShousing.property_file_ids -= LOWER_TEXT(sanitize_filename(estate_id))
+	SShousing.blocked_property_saves -= estate_id
+	if(SShousing.property_records[estate_id] == record)
+		SShousing.property_records -= estate_id
+	QDEL_NULL(record)
+	return ..()
