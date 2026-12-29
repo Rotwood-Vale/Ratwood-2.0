@@ -1,0 +1,4 @@
+author: "RandomGooberCoder"
+delete-after: True
+changes:
+  - bugfix: "Characters with DNR can't be revived with The Toll anymore."
