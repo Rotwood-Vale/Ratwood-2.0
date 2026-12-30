@@ -2027,8 +2027,9 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 		"layer_type" = "obj",
 		"build_order" = 3,
 		"path" = /obj/structure/spike_pit,
+		//This is a temp fix for spike pits. Ideally we want to have the blueprint planner take reqs direct from recipes. 
 		"reqs" = /datum/crafting_recipe/roguetown/structure/spike_pit,
-		"required_turf" = /turf/open/floor/rogue/dirt,
+		"required_turf" = /turf/open/floor/rogue/dirt, 
 		"one_per_turf" = TRUE,
 		"icon_file" = 'icons/turf/roguefloor.dmi',
 		"icon_state" = "spike_pit"
