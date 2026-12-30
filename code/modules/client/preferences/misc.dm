@@ -77,6 +77,7 @@
 
 /datum/preference/choiced/tgui_theme/apply_to_client(client/client, value)
 	client.speech_window?.send_props()
+	SStgui.update_user_uis(client.mob)
 
 /// Look of the tgui windows drawn as parchment, resolved in tgui's Layout. Changed from the bar of the preferences window
 /datum/preference/choiced/parchment_skin
@@ -87,6 +88,9 @@
 		"parchment" = "Parchment",
 		"leatherbound" = "Leatherbound",
 	)
+
+/datum/preference/choiced/parchment_skin/apply_to_client(client/client, value)
+	SStgui.update_user_uis(client.mob)
 
 /// Moves a setting to its next choice, or to the previous one with a step of -1. Goes around at the ends
 /datum/preferences/proc/cycle_preference(preference_type, step = 1)

@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use 'ratwood_shades' as ratwood;
 
 @font-face {
@@ -20,6 +21,9 @@
     @each $name, $_ in ratwood.$shades {
       --ratwood-#{$name}: #{ratwood.shade($name, $hue)};
     }
+    @each $name, $highlight in map.get(ratwood.$highlights, $theme) {
+      --ratwood-#{$name}: #{$highlight};
+    }
   }
 }
 
@@ -31,12 +35,12 @@
   --panel-border-radius: 2px;
   --color-border: var(--ratwood-border);
   --color-primary: var(--ratwood-border);
-  --color-text: #c4b0a4;
-  --color-label: #c9a96e;
+  --color-text: var(--ratwood-text);
+  --color-label: var(--ratwood-glow);
   --color-scrollbar-thumb: var(--ratwood-border);
 
   --color-hyperlink: var(--ratwood-light);
-  --color-hyperlink-visited: #c4b0a4;
+  --color-hyperlink-visited: var(--ratwood-text);
 
   --font-size: 14px;
   --font-family: 'New Rocker';
@@ -50,27 +54,27 @@
   --section-separator-color: rgb(from var(--ratwood-border) r g b / 40%);
   --section-separator-thickness: 1px;
 
-  --button-color: #c4b0a4;
-  --button-color-transparent: #c4b0a4bf;
+  --button-color: var(--ratwood-text);
+  --button-color-transparent: rgb(from var(--ratwood-text) r g b / 75%);
   --button-background-default: var(--ratwood-button);
   --button-background-selected: var(--ratwood-button-selected);
   --button-border-radius: var(--panel-border-radius);
 
   --input-background: #00000080;
   --input-border-color: rgb(from var(--ratwood-border) r g b / 60%);
-  --input-border-color-focus: #c9a96e;
+  --input-border-color-focus: var(--ratwood-glow);
   --input-border-radius: var(--panel-border-radius);
   --input-font-family: 'Pterra';
 
-  --tab-color: #c4b0a4;
-  --tab-color-selected: #c9a96e;
+  --tab-color: var(--ratwood-text);
+  --tab-color-selected: var(--ratwood-glow);
   --tab-background-hover: #00000080;
 
   --progress-bar-fill: var(--ratwood-accent);
   --progress-bar-border-radius: var(--panel-border-radius);
 
   --dimmer-background: #000000d9;
-  --notice-box-background: #c9a96e;
+  --notice-box-background: var(--ratwood-glow);
   --tooltip-background: #000000f2;
   --tooltip-border-radius: var(--panel-border-radius);
   --dropdown-menu-background: rgb(from var(--ratwood-menu) r g b / 95%);
@@ -179,7 +183,7 @@
     border-radius: var(--panel-border-radius);
 
     &:not(.Tab--selected):hover {
-      color: #f0dcc0;
+      color: var(--ratwood-bright);
     }
   }
 
@@ -187,8 +191,17 @@
   .PageButton.Button--selected {
     border-radius: 0;
     background-image:
-      linear-gradient(90deg, transparent, #c9a96e 30% 70%, transparent),
-      radial-gradient(ellipse at bottom, #c9a96e2e, transparent 70%);
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--ratwood-glow) 30% 70%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse at bottom,
+        rgb(from var(--ratwood-glow) r g b / 18%),
+        transparent 70%
+      );
     background-position: bottom;
     background-repeat: no-repeat;
     background-size:
@@ -199,8 +212,12 @@
   .Tabs--vertical .Tab--selected {
     border-radius: 0;
     background-image:
-      linear-gradient(transparent, #c9a96e 30% 70%, transparent),
-      linear-gradient(90deg, #c9a96e2e, transparent 80%);
+      linear-gradient(transparent, var(--ratwood-glow) 30% 70%, transparent),
+      linear-gradient(
+        90deg,
+        rgb(from var(--ratwood-glow) r g b / 18%),
+        transparent 80%
+      );
     background-repeat: no-repeat;
     background-size:
       2px 100%,
@@ -208,9 +225,9 @@
   }
 
   .PreferencesWindow__bar {
-    --button-color-transparent: #d8c3a5;
+    --button-color-transparent: var(--ratwood-bar-text);
 
-    border-top-color: #c9a96e80;
+    border-top-color: rgb(from var(--ratwood-glow) r g b / 50%);
     background: linear-gradient(
       rgb(from var(--ratwood-bar-top) r g b / 80%),
       rgb(from var(--ratwood-bar-bottom) r g b / 80%)
@@ -228,7 +245,7 @@
       outline: none;
 
       .Slider__cursor {
-        border-color: #c4b0a4;
+        border-color: var(--ratwood-text);
       }
     }
 
@@ -263,7 +280,7 @@
       height: 0.8rem;
       border: 1px solid var(--ratwood-outline);
       border-radius: 50%;
-      background: #a88d5c;
+      background: var(--ratwood-knob);
       transition: background 0.15s;
 
       &::before {
@@ -273,7 +290,7 @@
 
     &:hover .Slider__cursor,
     &:focus-visible .Slider__cursor {
-      background: #c9a96e;
+      background: var(--ratwood-glow);
     }
   }
 
@@ -284,14 +301,14 @@
     text-shadow: 0 1px 2px #000000b3;
 
     &:hover {
-      color: #f0dcc0;
+      color: var(--ratwood-bright);
       background-color: rgb(from var(--ratwood-accent) r g b / 40%);
     }
   }
 
   .Button--color--default.Button--selected,
   .Button--color--primary.Button--selected {
-    color: #f0dcc0;
+    color: var(--ratwood-bright);
     background-color: rgb(from var(--ratwood-selected) r g b / 40%);
     box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 40%);
 
@@ -312,7 +329,7 @@
 
     &.Button--selected {
       --button-background: rgb(from var(--ratwood-selected) r g b / 60%);
-      --button-color: #f0dcc0;
+      --button-color: var(--ratwood-bright);
       box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 70%);
     }
   }
@@ -326,7 +343,7 @@
     }
 
     &.Button--selected {
-      color: #c9a96e;
+      color: var(--ratwood-glow);
 
       &:hover {
         background-color: transparent;
@@ -337,18 +354,18 @@
   .PreferencesWindow__tiles .Button {
     --button-background-disabled: #00000066;
     background-color: #00000066;
-    box-shadow: inset 0 0 0 1px #c4b0a426;
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-text) r g b / 15%);
 
     &:hover {
-      background-color: #c9a96e1a;
+      background-color: rgb(from var(--ratwood-glow) r g b / 10%);
     }
 
     &.Button--selected {
-      background-color: #c9a96e26;
-      box-shadow: inset 0 0 0 1px #c9a96e99;
+      background-color: rgb(from var(--ratwood-glow) r g b / 15%);
+      box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-glow) r g b / 60%);
 
       &:hover {
-        background-color: #c9a96e40;
+        background-color: rgb(from var(--ratwood-glow) r g b / 25%);
       }
     }
   }
@@ -360,13 +377,13 @@
     text-shadow: none;
 
     &:hover {
-      color: #f0dcc0;
+      color: var(--ratwood-bright);
       background-color: var(--ratwood-hover);
     }
   }
 
   .Button--color--transparent.Button--selected {
-    --button-color: #f0dcc0;
+    --button-color: var(--ratwood-bright);
   }
 
   .NoticeBox {
@@ -398,5 +415,16 @@
     &__cancel:hover {
       background: rgba(140, 74, 74, 0.3);
     }
+  }
+}
+
+.theme-ratwood_green:root .Window::after {
+  border-image-source: url('../assets/ratwood/frame_pale.svg');
+}
+
+.theme-ratwood_blue:root,
+.theme-ratwood_purple:root {
+  .Window::after {
+    border-image-source: url('../assets/ratwood/frame_silver.svg');
   }
 }

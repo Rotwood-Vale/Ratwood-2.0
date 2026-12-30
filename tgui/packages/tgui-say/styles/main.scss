@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use 'sass:meta';
 @use '~tgui/styles/themes/ratwood_shades' as ratwood;
 
@@ -45,6 +46,7 @@ body {
     &.theme-#{$theme} {
       --say-background: #{ratwood.shade('flowers', $hue)};
       --say-border: #{ratwood.shade('border', $hue)};
+      --say-text: #{map.get(ratwood.$highlights, $theme, 'text')};
     }
   }
 
@@ -59,6 +61,15 @@ body {
       border: 20px solid transparent;
       border-image: url('~tgui/assets/ratwood/frame.svg') 20;
     }
+  }
+
+  &.theme-ratwood_green::after {
+    border-image-source: url('~tgui/assets/ratwood/frame_pale.svg');
+  }
+
+  &.theme-ratwood_blue::after,
+  &.theme-ratwood_purple::after {
+    border-image-source: url('~tgui/assets/ratwood/frame_silver.svg');
   }
 
   &.theme-azure_green {

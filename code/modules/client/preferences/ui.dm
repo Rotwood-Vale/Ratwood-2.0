@@ -352,10 +352,10 @@ GLOBAL_LIST_INIT(preference_categories, init_preference_categories())
 			open_tab(ui.user, params["tab"])
 			return FALSE
 		if("cycle_theme")
-			prefs.cycle_preference(/datum/preference/choiced/tgui_theme)
+			prefs.cycle_preference(/datum/preference/choiced/tgui_theme, params["back"] ? -1 : 1)
 			return FALSE
 		if("cycle_parchment")
-			prefs.cycle_preference(/datum/preference/choiced/parchment_skin)
+			prefs.cycle_preference(/datum/preference/choiced/parchment_skin, params["back"] ? -1 : 1)
 			return FALSE
 		if("show_player_quality")
 			check_pq_menu(ui.user.ckey)

@@ -21,18 +21,26 @@ export const BottomBar = () => {
         <Button
           color="transparent"
           icon="palette"
-          tooltip="Changes the look of the windows."
+          tooltip="Changes the look of the windows. Right-click to go back."
           tooltipPosition="top-start"
           onClick={() => act('cycle_theme')}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            act('cycle_theme', { back: true });
+          }}
         >
           Theme: {theme}
         </Button>
         <Button
           color="transparent"
           icon="scroll"
-          tooltip="Changes the look of windows drawn as parchment."
+          tooltip="Changes the look of windows drawn as parchment. Right-click to go back."
           tooltipPosition="top-start"
           onClick={() => act('cycle_parchment')}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            act('cycle_parchment', { back: true });
+          }}
         >
           Parchment: {parchment}
         </Button>
