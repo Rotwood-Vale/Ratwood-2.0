@@ -26,11 +26,6 @@
 	skin_tone_wording = "Ancestry"
 	default_color = "FFFFFF"
 	species_traits = list(EYECOLOR, LIPS, HAIR, HARPY, OLDGREY, MUTCOLORS)
-	allowed_taur_types = list(
-		/obj/item/bodypart/taur/biglegsstanced,
-		/obj/item/bodypart/taur/biglegsplantigrade,
-		/obj/item/bodypart/taur/goat
-	)
 	default_features = MANDATORY_FEATURE_LIST
 
 	possible_ages = ALL_AGES_LIST
