@@ -105,6 +105,7 @@
 #include "mountable_movement.dm"
 #include "mountable_piloting.dm"
 #include "mousedrop_items.dm"
+#include "paper_writing.dm"
 #include "point_ambience_doors.dm"
 #include "point_ambience_river_fill.dm"
 #include "point_ambience_speed.dm"

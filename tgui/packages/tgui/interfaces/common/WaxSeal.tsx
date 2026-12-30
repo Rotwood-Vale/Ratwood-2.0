@@ -51,11 +51,36 @@ const PALETTES: Record<WaxSealColor, Palette> = {
   },
 };
 
+const isLight = (hex: string) => {
+  const value = parseInt(hex.slice(1), 16);
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
+  return red * 0.3 + green * 0.59 + blue * 0.11 > 130;
+};
+
+/** Shades for wax of any colour, given as #rrggbb. */
+const mixPalette = (hex: string): Palette => {
+  const dark = `color-mix(in srgb, ${hex} 45%, black)`;
+  return {
+    outer: `color-mix(in srgb, ${hex} 85%, black)`,
+    inner: hex,
+    highlight: `color-mix(in srgb, ${hex} 50%, white)`,
+    rim: dark,
+    detail: dark,
+    glyph: isLight(hex) ? dark : '#f3dfb0',
+    shine: `color-mix(in srgb, ${hex} 25%, white)`,
+  };
+};
+
 type WaxSealProps = {
   label: string;
   mark?: string;
   royal?: boolean;
-  color?: WaxSealColor;
+  /** A named wax or any #rrggbb colour. */
+  color?: WaxSealColor | string;
+  /** Draws a crack through the wax. */
+  broken?: boolean;
   size?: number;
   style?: CSSProperties;
 };
@@ -66,17 +91,20 @@ export const WaxSeal = (props: WaxSealProps) => {
     mark,
     royal = false,
     color = 'red',
+    broken = false,
     size = 54,
     style,
   } = props;
-  const palette = PALETTES[color];
+  const palette =
+    PALETTES[color as WaxSealColor] ??
+    (/^#[0-9a-f]{6}$/i.test(color) ? mixPalette(color) : PALETTES.red);
   const glyph = mark ?? label.trim().charAt(0).toUpperCase();
 
   const baseStyle: CSSProperties = {
     width: `${size}px`,
     height: `${size}px`,
     transform: 'rotate(-8deg)',
-    filter: `drop-shadow(0 1px 2px ${palette.rim}59)`,
+    filter: `drop-shadow(0 1px 2px color-mix(in srgb, ${palette.rim} 35%, transparent))`,
     ...style,
   };
 
@@ -166,6 +194,15 @@ export const WaxSeal = (props: WaxSealProps) => {
         strokeLinecap="round"
         strokeWidth="2"
       />
+      {broken && (
+        <path
+          d="M47 2 L39 17 L47 29 L36 43 L44 55 L35 66 L38 80"
+          fill="none"
+          stroke="var(--sheet, #c2ad7c)"
+          strokeLinejoin="round"
+          strokeWidth="3"
+        />
+      )}
     </svg>
   );
 };

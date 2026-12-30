@@ -52,6 +52,9 @@
 				if("onbelt")
 					return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
+/obj/item/paper/scroll/is_open()
+	return open && ..()
+
 /obj/item/paper/scroll/attack_self(mob/user)
 	if(mailer)
 		user.visible_message(span_notice("[user] opens the missive from [mailer]."))
@@ -272,6 +275,10 @@
 							rebuild_info()
 				if("No")
 					return
+
+/// An order is signed by its buyer and never written on.
+/obj/item/paper/scroll/cargo/can_use_writer(mob/user)
+	return FALSE
 
 /obj/item/paper/scroll/cargo/proc/rebuild_info()
 	info = null

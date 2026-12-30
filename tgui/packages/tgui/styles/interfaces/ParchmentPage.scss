@@ -1,0 +1,195 @@
+.ParchmentPage {
+  --sheet: var(--p-bg, #cbb78a);
+
+  flex: none;
+  box-sizing: border-box;
+  padding: 18px 26px 24px;
+  background: var(--sheet) url('../assets/ratwood/parchment.jpg');
+  background-blend-mode: soft-light;
+  box-shadow: inset 0 0 50px rgba(90, 60, 20, 0.3);
+  color: #281a07;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: text;
+
+  .theme-parchment-leatherbound & {
+    --sheet: #cbb78a;
+  }
+
+  &:last-child {
+    flex: 1 0 auto;
+  }
+
+  & + & {
+    border-top: 2px solid rgba(80, 50, 10, 0.45);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0.4em 0;
+    color: inherit;
+    line-height: 1.25;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+
+  h3 {
+    font-size: 20px;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-size: 17px;
+  }
+
+  hr {
+    height: 0;
+    margin: 0.6em 0;
+    border: 0;
+    border-top: 1px solid rgba(60, 35, 5, 0.8);
+  }
+
+  ul,
+  ol {
+    margin: 0.3em 0;
+    padding-left: 1.6em;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  font[size='1'] {
+    font-size: 12px;
+  }
+}
+
+.ParchmentPage__blank {
+  display: inline-block;
+  min-width: 6em;
+  height: 1.3em;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #281a07;
+  background: transparent;
+  vertical-align: baseline;
+}
+
+button.ParchmentPage__blank {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(122, 86, 22, 0.25);
+  }
+}
+
+.ParchmentPage__blank--selected {
+  background: rgba(122, 86, 22, 0.35);
+}
+
+.PaperReader__pages,
+.PaperWriter__preview {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.PaperReader__seal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 18px;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.PaperReader__number {
+  margin-top: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.PaperReader__input,
+.PaperWriter__input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  resize: none;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.PaperReader__input {
+  border: 1px solid var(--p-ink-faint);
+  background: var(--p-button-bg);
+  color: var(--p-ink);
+
+  &:focus {
+    border-color: var(--p-ink);
+  }
+
+  &::placeholder {
+    color: var(--p-ink-soft);
+  }
+}
+
+.PaperWriter__preview {
+  height: 100%;
+}
+
+.PaperWriter__input {
+  height: 100%;
+}
+
+.PaperWriter__input,
+.PaperWriter__font {
+  border: 1px solid var(--input-border-color);
+  background-color: var(--input-background);
+  color: var(--color-text);
+
+  &:focus {
+    border-color: var(--input-border-color-focus);
+  }
+}
+
+.PaperWriter__font option {
+  background-color: var(--color-base);
+}
+
+.PaperWriter__tools {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px 8px;
+  margin-bottom: 6px;
+}
+
+.PaperWriter__help td {
+  padding: 1px 12px 1px 0;
+  vertical-align: top;
+}
+
+.PaperWriter__ink {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+}
