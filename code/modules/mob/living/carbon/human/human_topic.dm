@@ -58,18 +58,22 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		else
 			usr.visible_message("<span class='warning'>[usr] attempts to remove [I] from [src]'s [L.name].</span>","<span class='warning'>I attempt to remove [I] from [src]'s [L.name]...</span>")
 		if(do_after(usr, time_taken, needhand = TRUE, target = src))
-			if(QDELETED(I) || QDELETED(L) || !L.remove_embedded_object(I))
+			if(QDELETED(I) || QDELETED(L))
 				return
-			var/hort = FALSE
-			hort = L.receive_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class)//It hurts to rip it out, get surgery you dingus.
-			usr.put_in_hands(I)
+			var/removal_damage = I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class
+			var/removal_name = "[I]"
+			if(!L.remove_embedded_object(I))
+				return
+			var/hort = L.receive_damage(removal_damage)//It hurts to rip it out, get surgery you dingus.
+			if(!QDELETED(I))
+				usr.put_in_hands(I)
 			if (hort && L.is_organic_limb())
 				emote("pain", TRUE)
 			playsound(loc, L.is_organic_limb() ? 'sound/foley/flesh_rem.ogg' : 'sound/foley/stone_scrape.ogg', 100, TRUE, -2)
 			if(usr == src)
-				usr.visible_message("<span class='notice'>[usr] rips [I] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [I] from my [L.name].</span>")
+				usr.visible_message("<span class='notice'>[usr] rips [removal_name] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [removal_name] from my [L.name].</span>")
 			else
-				usr.visible_message("<span class='notice'>[usr] rips [I] out of [src]'s [L.name]!</span>", "<span class='notice'>I successfully remove [I] from [src]'s [L.name].</span>")
+				usr.visible_message("<span class='notice'>[usr] rips [removal_name] out of [src]'s [L.name]!</span>", "<span class='notice'>I successfully remove [removal_name] from [src]'s [L.name].</span>")
 
 	if(href_list["bandage"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
 		var/obj/item/bodypart/L = locate(href_list["bandaged_limb"]) in bodyparts

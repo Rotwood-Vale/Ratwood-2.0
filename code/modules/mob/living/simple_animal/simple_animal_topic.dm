@@ -17,14 +17,18 @@
 
 	if(href_list["embedded_object"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
 		var/obj/item/I = locate(href_list["embedded_object"]) in simple_embedded_objects
-		if(QDELETED(I) || !simple_remove_embedded_object(I))
+		if(QDELETED(I))
 			return
-		usr.put_in_hands(I)
+		var/removal_name = "[I]"
+		if(!simple_remove_embedded_object(I))
+			return
+		if(!QDELETED(I))
+			usr.put_in_hands(I)
 		playsound(loc, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 		if(usr == src)
-			usr.visible_message(span_notice("[usr] rips [I] out of [usr.p_them()]self!"), span_notice("I remove [I] from myself."))
+			usr.visible_message(span_notice("[usr] rips [removal_name] out of [usr.p_them()]self!"), span_notice("I remove [removal_name] from myself."))
 		else
-			usr.visible_message(span_notice("[usr] rips [I] out of [src]!"), span_notice("I rip [I] from [src]."))
+			usr.visible_message(span_notice("[usr] rips [removal_name] out of [src]!"), span_notice("I rip [removal_name] from [src]."))
 
 /mob/living/simple_animal/pet/familiar/Topic(href, href_list)
 	. = ..()

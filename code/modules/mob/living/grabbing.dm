@@ -612,30 +612,40 @@
 	if(iscarbon(M))
 		var/mob/living/carbon/C = M
 		var/obj/item/I = locate(sublimb_grabbed) in L.embedded_objects
-		if(QDELETED(I) || QDELETED(L) || !L.remove_embedded_object(I))
+		if(QDELETED(I) || QDELETED(L))
 			return FALSE
-		L.receive_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class) //It hurts to rip it out, get surgery you dingus.
+		var/removal_damage = I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class
+		var/removal_name = "[I]"
+		if(!L.remove_embedded_object(I))
+			return FALSE
+		L.receive_damage(removal_damage) //It hurts to rip it out, get surgery you dingus.
 		user.dropItemToGround(src) // this will unset vars like limb_grabbed
-		user.put_in_hands(I)
+		if(!QDELETED(I))
+			user.put_in_hands(I)
 		C.emote("paincrit", forced = TRUE)
 		playsound(C, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 		if(user == C)
-			user.visible_message(span_notice("[user] rips [I] out of [user.p_their()] [L.name]!"), span_notice("I rip [I] from my [L.name]."))
+			user.visible_message(span_notice("[user] rips [removal_name] out of [user.p_their()] [L.name]!"), span_notice("I rip [removal_name] from my [L.name]."))
 		else
-			user.visible_message(span_notice("[user] rips [I] out of [C]'s [L.name]!"), span_notice("I rip [I] from [C]'s [L.name]."))
+			user.visible_message(span_notice("[user] rips [removal_name] out of [C]'s [L.name]!"), span_notice("I rip [removal_name] from [C]'s [L.name]."))
 	else if(HAS_TRAIT(M, TRAIT_SIMPLE_WOUNDS))
 		var/obj/item/I = locate(sublimb_grabbed) in M.simple_embedded_objects
-		if(QDELETED(I) || !M.simple_remove_embedded_object(I))
+		if(QDELETED(I))
 			return FALSE
-		M.apply_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class, BRUTE) //It hurts to rip it out, get surgery you dingus.
+		var/removal_damage = I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class
+		var/removal_name = "[I]"
+		if(!M.simple_remove_embedded_object(I))
+			return FALSE
+		M.apply_damage(removal_damage, BRUTE) //It hurts to rip it out, get surgery you dingus.
 		user.dropItemToGround(src) // this will unset vars like limb_grabbed
-		user.put_in_hands(I)
+		if(!QDELETED(I))
+			user.put_in_hands(I)
 		M.emote("paincrit", forced = TRUE)
 		playsound(M, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
 		if(user == M)
-			user.visible_message(span_notice("[user] rips [I] out of [user.p_them()]self!"), span_notice("I remove [I] from myself."))
+			user.visible_message(span_notice("[user] rips [removal_name] out of [user.p_them()]self!"), span_notice("I remove [removal_name] from myself."))
 		else
-			user.visible_message(span_notice("[user] rips [I] out of [M]!"), span_notice("I rip [I] from [src]."))
+			user.visible_message(span_notice("[user] rips [removal_name] out of [M]!"), span_notice("I rip [removal_name] from [src]."))
 	user.update_grab_intents(grabbed)
 	return TRUE
 

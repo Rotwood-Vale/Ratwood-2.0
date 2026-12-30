@@ -2153,17 +2153,20 @@
 
 //Projectile struck our protected limb. Unlike regular Riposte, this will deflect the projectile at no cost.
 /datum/status_effect/buff/clash/limbguard/guard_struck_by_projectile(mob/living/target, obj/P, hit_zone)
+	if(check_zone(hit_zone) != protected_zone)
+		return
 	var/obj/IP = P
 	if(istype(P, /obj/projectile/bullet/reusable))
-		var/obj/projectile/bullet/reusable/RP = P	//This will ensure it gets dropped as an item first. Otherwise a non-reusable projectile will get poofed in a cloud of sparks.
-		IP = RP.handle_drop()
-	if(check_zone(hit_zone) == protected_zone)
-		do_sparks(2, TRUE, get_turf(IP))
-		target.visible_message(span_warning("[target] deflects \the [IP]!"))
-		if(istype(IP, /obj/item))
-			var/obj/item/I = IP
-			I.throw_at(get_step(target, get_dir(target, I)), 3, 1, target)
-		return COMPONENT_CANCEL_THROW //Also returns COMPONENT_ATOM_BLOCK_BULLET
+		var/obj/projectile/bullet/reusable/RP = P
+		var/obj/item/recovered = RP.handle_drop()
+		if(recovered)
+			IP = recovered
+	do_sparks(2, TRUE, get_turf(IP))
+	target.visible_message(span_warning("[target] deflects \the [IP]!"))
+	if(istype(IP, /obj/item))
+		var/obj/item/I = IP
+		I.throw_at(get_step(target, get_dir(target, I)), 3, 1, target)
+	return COMPONENT_CANCEL_THROW //Also returns COMPONENT_ATOM_BLOCK_BULLET
 
 /datum/status_effect/buff/clash/limbguard/process_touch(mob/living/carbon/human/parent, mob/living/carbon/human/attacker, mob/living/carbon/human/defender)
 	if(attacker && check_zone(attacker.zone_selected) == protected_zone)

@@ -491,3 +491,57 @@
 	TEST_ASSERT(!experimental_retainer_unstamped_donation(helmet), "Nested town-stamped equipment accepted")
 	G.retainer_destroy_bound_gear()
 	TEST_ASSERT(G.retainer_blacksteel_allowed(helmet), "Destroyed equipment still occupies allowance")
+
+/datum/unit_test/housing_retainer_spent_projectiles/Run()
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = allocate(/mob/living/carbon/human/species/human/northern/household_guard)
+	G.retainer_outfit_ready = TRUE
+	var/mob/living/carbon/human/H = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/bodypart/limb = H.get_bodypart(BODY_ZONE_CHEST)
+	TEST_ASSERT(limb, "Test victim lacks a chest")
+	for(var/ammo_path in list(/obj/item/ammo_casing/caseless/rogue/arrow/iron, /obj/item/ammo_casing/caseless/rogue/heavy_bolt))
+		var/obj/item/ammo_casing/casing = allocate(ammo_path)
+		G.retainer_bind_gear(casing)
+		casing.ready_proj(H, G, FALSE, BODY_ZONE_CHEST)
+		var/obj/projectile/bullet/reusable/P = casing.BB
+		TEST_ASSERT(P && P.retainer_spent_projectile && P.ammo_type == ammo_path, "Firing retainer ammunition removed its native embedding type")
+		casing.BB = null
+		P.forceMove(get_turf(H))
+		P.on_hit(H, 0)
+		var/obj/item/I = P.dropped
+		TEST_ASSERT(I && I.type == ammo_path && I.retainer_spent_ammo, "Retainer shot did not prepare a spent item")
+		TEST_ASSERT(!I.experimental_can_persist_in_property() && !I.experimental_can_persist_in_safe(), "Spent ammunition can persist")
+		TEST_ASSERT(!I.retainer_gear_accessible_to(H) && !I.retainer_gear_accessible_to(G) && I.craft_blocked && !I.sellprice && I.atc_sealed, "Spent ammo is accessible or valuable")
+		P.embedchance = 100
+		P.damage = 30
+		P.struck_armor_tier = 0
+		TEST_ASSERT(H.check_projectile_embed(P, BODY_ZONE_CHEST, 0), "Retainer ammunition cannot embed using the native hit path")
+		TEST_ASSERT(!QDELETED(I) && I.loc == limb && limb.is_object_embedded(I), "Spent ammunition was deleted while embedding")
+		I.forceMove(limb)
+		TEST_ASSERT(!QDELETED(I) && limb.is_object_embedded(I), "Same-location movement destroyed a lodged arrow")
+		qdel(P)
+		TEST_ASSERT(!QDELETED(I) && limb.is_object_embedded(I), "Projectile cleanup deleted a lodged arrow")
+		if(ammo_path == /obj/item/ammo_casing/caseless/rogue/arrow/iron)
+			TEST_ASSERT(limb.remove_embedded_object(I), "Native extraction failed")
+		else
+			I.forceMove(get_turf(H))
+		TEST_ASSERT(QDELETED(I) && !limb.is_object_embedded(I), "Extracted or forcibly moved ammunition survived or left a stale wound")
+
+	var/obj/projectile/bullet/reusable/arrow/miss = allocate(/obj/projectile/bullet/reusable/arrow)
+	miss.retainer_spent_projectile = TRUE
+	TEST_ASSERT(!miss.handle_drop() && !miss.dropped, "Missed or deflected retainer shot produced loot")
+
+	var/obj/projectile/bullet/reusable/arrow/glance = allocate(/obj/projectile/bullet/reusable/arrow)
+	glance.retainer_spent_projectile = TRUE
+	glance.on_hit(H, 0)
+	var/obj/item/unembedded = glance.dropped
+	TEST_ASSERT(unembedded && !QDELETED(unembedded), "Glancing hit did not prepare ammunition")
+	TEST_ASSERT(!glance.handle_drop() && QDELETED(unembedded), "Unembedded ammunition survived impact")
+	TEST_ASSERT(!glance.handle_drop(), "Repeat impact produced loot")
+
+	var/obj/projectile/bullet/reusable/arrow/ordinary = allocate(/obj/projectile/bullet/reusable/arrow)
+	ordinary.on_hit(H, 0)
+	var/obj/item/regular = ordinary.dropped
+	TEST_ASSERT(regular && !regular.retainer_spent_ammo, "Ordinary arrows were incorrectly marked as retainer ammo")
+	TEST_ASSERT(limb.add_embedded_object(regular, silent = TRUE), "Ordinary arrow could not embed")
+	TEST_ASSERT(limb.remove_embedded_object(regular) && !QDELETED(regular) && isturf(regular.loc), "Ordinary arrows can no longer be recovered")
+	qdel(regular)
