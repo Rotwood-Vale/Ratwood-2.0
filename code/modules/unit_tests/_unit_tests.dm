@@ -92,7 +92,6 @@
 #include "arachnid_weaving.dm"
 #include "baseturfs.dm"
 #include "colorblind_hud_palette.dm"
-#include "colorblind_variants.dm"
 #include "component_tests.dm"
 #include "create_and_destroy.dm"
 #include "credits_capture.dm"

@@ -119,9 +119,6 @@
 	colour = list(rgb(77,77,77), rgb(150,150,150), rgb(28,28,28), rgb(0,0,0))
 	priority = INFINITY //we can't see colors anyway!
 
-// Approximate color-vision simulations using BYOND's RGB matrix (source channels as rows).
-// Human variants use the full-severity matrices of Machado et al. (2009).
-// Monochrome effects such as death retain their existing higher priority.
 /datum/client_colour/colorblind
 	priority = 3
 
