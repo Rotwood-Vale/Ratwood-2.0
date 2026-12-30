@@ -725,9 +725,7 @@ SUBSYSTEM_DEF(job)
 		var/spawn_rank = rank
 		var/handled_resident_spawn = FALSE
 		if(istype(H, /mob/living/carbon/human))
-			if(try_estate_spawn(H, M?.client, job))
-				handled_resident_spawn = TRUE
-			else if(should_use_towner_spawn(H, M?.client))
+			if(should_use_towner_spawn(H, M?.client))
 				if(spawn_resident_in_tavern(H))
 					handled_resident_spawn = TRUE
 				else
@@ -1154,17 +1152,3 @@ SUBSYSTEM_DEF(job)
 			if((other_role in list("Adventurer", "Mercenary", "Court Agent")) && HAS_TRAIT(other, TRAIT_RESIDENT))
 				H.mind.i_know_person(other.mind)
 				H.mind.person_knows_me(other.mind)
-
-/// Only free-start roles may bypass their normal spawn; forced/admin starts win.
-/datum/controller/subsystem/job/proc/try_estate_spawn(mob/living/carbon/human/H, client/C, datum/job/job)
-	if(!ishuman(H) || !C?.prefs?.spawn_at_estate || !job || job.antag_job || H.mind?.special_role)
-		return FALSE
-	if(!(job.title in list("Towner", "Adventurer", "Mercenary")))
-		return FALSE
-	if(length(GLOB.jobspawn_overrides[job.title]) || (should_use_towner_spawn(H, C) && length(GLOB.jobspawn_overrides["Towner"])))
-		return FALSE
-	var/turf/destination = SShousing.get_estate_spawn_turf(C.ckey)
-	if(!destination)
-		return FALSE
-	H.forceMove(destination)
-	return TRUE

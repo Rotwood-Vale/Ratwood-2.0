@@ -329,8 +329,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/lastclass
 
 	var/uplink_spawn_loc = UPLINK_PDA
-	/// Opt in to the estate start for this character slot.
-	var/spawn_at_estate = FALSE
 
 	var/list/exp = list()
 	var/list/menuoptions
@@ -880,7 +878,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br><a href='?_src_=prefs;preference=manifest'>ACTORS</a>"
 			dat += " - <a href='?_src_=prefs;preference=observe'>SPECTATE</a>"
 			dat += "<br><a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
-		dat += "<br><b>Spawn at owned estate:</b> <a href='?_src_=prefs;preference=estate_spawn'>[spawn_at_estate ? "Enabled" : "Disabled"]</a>"
 	else
 		dat += "<a href='?_src_=prefs;preference=finished'>DONE</a>"
 
@@ -1490,12 +1487,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		else
 			process_loadout_link(user, href_list)
 		return
-	else if(href_list["preference"] == "estate_spawn")
-		if(!istype(user, /mob/dead/new_player) || user.client != parent)
-			return 1
-		spawn_at_estate = !spawn_at_estate
-		if(spawn_at_estate)
-			to_chat(user, span_notice("You will start at your paid estate as a Towner, Adventurer or Mercenary if a safe estate spawn is available. Save your character to keep this preference."))
 	else if(href_list["preference"] == "tgui_ui_prefs")
 		tgui_pref = !tgui_pref
 	else if(href_list["preference"] == "triumphs")
