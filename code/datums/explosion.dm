@@ -1,11 +1,12 @@
 #define EXPLOSION_THROW_SPEED 4
 
 GLOBAL_LIST_EMPTY(explosions)
+GLOBAL_VAR(explosion_origin)
 //Against my better judgement, I will return the explosion datum
 //If I see any GC errors for it I will find you
 //and I will gib you
-/proc/explosion(atom/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, smoke = FALSE, soundin)
-	return new /datum/explosion(epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin)
+/proc/explosion(atom/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog = TRUE, ignorecap = FALSE, flame_range = 0, silent = FALSE, smoke = FALSE, soundin, cause, culprit)
+	return new /datum/explosion(epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin, cause, culprit)
 
 //This datum creates 3 async tasks
 //1 GatherSpiralTurfsProc runs spiral_range_turfs(tick_checked = TRUE) to populate the affected_turfs list
@@ -15,6 +16,7 @@ GLOBAL_LIST_EMPTY(explosions)
 /datum/explosion
 	var/explosion_id
 	var/atom/explosion_source
+	var/origin
 	var/started_at
 	var/running = TRUE
 	var/stopped = 0		//This is the number of threads stopped !DOESN'T COUNT THREAD 2!
@@ -33,7 +35,7 @@ GLOBAL_LIST_EMPTY(explosions)
 		EX_PREPROCESS_EXIT_CHECK\
 	}
 
-/datum/explosion/New(atom/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin = 'sound/misc/explode/explosion.ogg')
+/datum/explosion/New(atom/epicenter, devastation_range, heavy_impact_range, light_impact_range, flash_range, adminlog, ignorecap, flame_range, silent, smoke, soundin = 'sound/misc/explode/explosion.ogg', atom/cause, culprit)
 	set waitfor = FALSE
 
 	var/id = ++id_counter
@@ -45,6 +47,29 @@ GLOBAL_LIST_EMPTY(explosions)
 		return
 
 	GLOB.explosions += src
+
+	if(!cause && !isturf(explosion_source))
+		cause = explosion_source
+
+	origin = GLOB.explosion_origin
+	if(isitem(cause))
+		var/obj/item/I = cause
+		origin ||= I.explosion_origin
+	else if(istype(cause, /obj/projectile))
+		var/obj/projectile/P = cause
+		culprit ||= P.firer
+
+	var/blame = "#[id] [cause || "unknown"]"
+	if(culprit)
+		blame += " by [key_name(culprit)]"
+	else if(isatom(cause) && cause.fingerprintslast)
+		blame += " last touched by [key_name(cause.fingerprintslast)]"
+
+	if(origin)
+		blame += ", set off by [origin]"
+	else
+		origin = blame
+
 	if(isnull(flame_range))
 		flame_range = light_impact_range
 	if(isnull(flash_range))
@@ -85,8 +110,11 @@ GLOBAL_LIST_EMPTY(explosions)
 	var/max_range = max(devastation_range, heavy_impact_range, light_impact_range, flame_range)
 
 	if(adminlog)
-		message_admins("Explosion with size ([devastation_range], [heavy_impact_range], [light_impact_range], [flame_range]) in [ADMIN_VERBOSEJMP(epicenter)]")
-		log_game("Explosion with size ([devastation_range], [heavy_impact_range], [light_impact_range], [flame_range]) in [loc_name(epicenter)]")
+		var/size_text = "Explosion with size ([devastation_range], [heavy_impact_range], [light_impact_range], [flame_range])"
+		var/admin_text = "[size_text] in [ADMIN_VERBOSEJMP(epicenter)]. Cause: [blame]"
+		message_admins(admin_text)
+		log_game("[size_text] in [loc_name(epicenter)]. Cause: [blame]")
+		GLOB.bombers += "\[[time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)]\] [admin_text]"
 
 	var/x0 = epicenter.x
 	var/y0 = epicenter.y
@@ -200,6 +228,7 @@ GLOBAL_LIST_EMPTY(explosions)
 
 		//------- EX_ACT AND TURF FIRES -------
 
+		GLOB.explosion_origin = origin
 		if(T == epicenter) // Ensures explosives detonating from bags trigger other explosives in that bag
 			var/list/items = list()
 			for(var/I in T)
@@ -223,6 +252,7 @@ GLOBAL_LIST_EMPTY(explosions)
 			else
 				T.ex_act(dist)
 			exploded_this_tick += T
+		GLOB.explosion_origin = null
 
 		//--- THROW STUFF AROUND ---
 /*
@@ -405,12 +435,12 @@ GLOBAL_LIST_EMPTY(explosions)
 		A.color = null
 		A.maptext = ""
 
-/proc/dyn_explosion(turf/epicenter, power, flash_range, adminlog = TRUE, ignorecap = TRUE, flame_range = 0, silent = FALSE, smoke = TRUE)
+/proc/dyn_explosion(turf/epicenter, power, flash_range, adminlog = TRUE, ignorecap = TRUE, flame_range = 0, silent = FALSE, smoke = TRUE, cause, culprit)
 	if(!power)
 		return
 	var/range = 0
 	range = round((2 * power)**GLOB.DYN_EX_SCALE)
-	explosion(epicenter, round(range * 0.25), round(range * 0.5), round(range), flash_range*range, adminlog, ignorecap, flame_range*range, silent, smoke)
+	explosion(epicenter, round(range * 0.25), round(range * 0.5), round(range), flash_range*range, adminlog, ignorecap, flame_range*range, silent, smoke, null, cause, culprit)
 
 // Using default dyn_ex scale:
 // 100 explosion power is a (5, 10, 20) explosion.

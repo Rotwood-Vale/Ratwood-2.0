@@ -668,6 +668,7 @@
 	else
 		affecting_level = 1
 
+	var/origin = GLOB.explosion_origin
 	for(var/V in contents)
 		var/atom/A = V
 		if(!QDELETED(A) && A.level >= affecting_level)
@@ -675,7 +676,9 @@
 				var/atom/movable/AM = A
 				if(!AM.ex_check(explosion_id))
 					continue
+			GLOB.explosion_origin = origin
 			A.ex_act(severity, target, epicenter, devastation_range, heavy_impact_range, light_impact_range, flame_range)
+			GLOB.explosion_origin = null
 			CHECK_TICK
 
 /turf/narsie_act(force, ignore_mobs, probability = 20)
