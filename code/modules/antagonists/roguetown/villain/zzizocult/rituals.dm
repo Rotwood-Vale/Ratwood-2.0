@@ -2379,7 +2379,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 		return
 	spelltarget.revive(full_heal = TRUE, admin_revive = TRUE)
 	spelltarget.visible_message(span_notice("[user] mends [spelltarget] in a flash of light!"))
-	explosion(get_turf(spelltarget), flash_range = 7)
+	explosion(get_turf(spelltarget), flash_range = 7, cause = src, culprit = user)
 	attached_spell.remove_hand()
 
 /obj/effect/proc_holder/spell/targeted/touch/true_resurrection
@@ -2416,7 +2416,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 	spelltarget.revive(full_heal = TRUE, admin_revive = TRUE)
 	ADD_TRAIT(spelltarget, TRAIT_ROTMAN, TRAIT_GENERIC)
 	spelltarget.visible_message(span_notice("[user] drags [spelltarget] back from death!"))
-	explosion(get_turf(spelltarget), flash_range = 7)
+	explosion(get_turf(spelltarget), flash_range = 7, cause = src, culprit = user)
 	attached_spell.remove_hand()
 
 /obj/effect/decal/cleanable/sigil

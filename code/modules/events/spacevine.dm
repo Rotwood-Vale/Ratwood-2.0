@@ -126,7 +126,7 @@
 		QDEL_IN(holder, 5)
 
 /datum/vine_mutation/explosive/on_death(obj/structure/vine/holder, mob/hitter, obj/item/I)
-	explosion(holder.loc, 0, 0, severity, 0, 0)
+	explosion(holder.loc, 0, 0, severity, 0, 0, cause = holder)
 
 /datum/vine_mutation/fire_proof
 	name = "fire proof"
