@@ -255,64 +255,119 @@ export const LoadoutCard = (props: {
   );
 };
 
-/** Three saved sets of traits and loadout in one row. */
+/** What a preset holds, for a tooltip. */
+const PresetSummary = (props: {
+  preset: TraitPreset;
+  options: TraitOptions;
+}) => (
+  <>
+    {summarizePreset(props.preset, props.options).map(([label, names]) => (
+      <Box key={label}>
+        <b>{label}:</b> {names || 'none'}
+      </Box>
+    ))}
+  </>
+);
+
+/** Three saved sets of traits and loadout in one row. None is selected at first, so that Save can't overwrite one nobody chose. */
 const Presets = (props: {
   presets: (TraitPreset | null)[] | null;
+  /** What each preset held before it was last overwritten or cleared. */
+  replacedPresets: (TraitPreset | null)[] | null;
   options: TraitOptions | undefined;
 }) => {
-  const { presets, options } = props;
+  const { presets, replacedPresets, options } = props;
   const { act } = useBackend();
-  const [selected, setSelected] = useState(0);
-  const preset = presets?.[selected];
+  const [selected, setSelected] = useState<number | null>(null);
+  const preset = selected === null ? null : presets?.[selected];
+  const replaced = selected === null ? null : replacedPresets?.[selected];
+  const presetName = (index: number) =>
+    presets?.[index]?.name || `Preset ${index + 1}`;
   const change = (task: string, name?: string) =>
+    selected !== null &&
     act('trait_preset', { task, slot: selected + 1, name });
   return (
-    <Stack align="center" className="PreferencesWindow__presets">
-      {presets?.map((entry, index) => (
-        <Stack.Item key={index} grow basis={0}>
-          <Button
-            fluid
-            ellipsis
-            selected={index === selected}
-            color={entry ? undefined : 'transparent'}
-            tooltip={
-              entry && options
-                ? summarizePreset(entry, options).map(([label, names]) => (
-                    <Box key={label}>
-                      <b>{label}:</b> {names || 'none'}
-                    </Box>
-                  ))
-                : 'Empty. Save keeps the current statpack, virtues, quirks, vices, loadout and extra language here.'
-            }
-            tooltipPosition="bottom"
-            onClick={() => setSelected(index)}
-          >
-            {entry?.name || `Preset ${index + 1}`}
-          </Button>
-        </Stack.Item>
-      ))}
-      <Stack.Item className="PreferencesWindow__actions">
+    <>
+      <Stack className="PreferencesWindow__presets">
+        {presets?.map((entry, index) => (
+          <Stack.Item key={index} grow basis={0}>
+            <Button
+              fluid
+              ellipsis
+              selected={index === selected}
+              color={entry ? undefined : 'transparent'}
+              tooltip={
+                entry && options ? (
+                  <PresetSummary preset={entry} options={options} />
+                ) : (
+                  'Empty. Save keeps the current statpack, virtues, quirks, vices, loadout and extra language here.'
+                )
+              }
+              tooltipPosition="bottom"
+              onClick={() => setSelected(index)}
+            >
+              {presetName(index)}
+            </Button>
+          </Stack.Item>
+        ))}
+      </Stack>
+      <Box mt={0.5} className="PreferencesWindow__actions">
         <Button
           icon="upload"
           disabled={!preset}
-          tooltip="Replaces the current traits and loadout with this preset. Save the character to keep them."
+          tooltip={
+            selected === null
+              ? 'Choose a preset first.'
+              : 'Replaces the current traits and loadout with this preset. Save the character to keep them.'
+          }
           tooltipPosition="bottom-end"
           onClick={() => change('load')}
         >
           Load
         </Button>
+        {preset && selected !== null ? (
+          <Button.Confirm
+            key={`save${selected}`}
+            icon="save"
+            tooltip="Overwrites this preset with the current traits and loadout, at once."
+            tooltipPosition="bottom-end"
+            confirmContent={`Overwrite ${presetName(selected)}?`}
+            onClick={() => change('save')}
+          >
+            Save
+          </Button.Confirm>
+        ) : (
+          <Button
+            icon="save"
+            disabled={selected === null}
+            tooltip={
+              selected === null
+                ? 'Choose a preset first.'
+                : 'Keeps the current traits and loadout here, at once.'
+            }
+            tooltipPosition="bottom-end"
+            onClick={() => change('save')}
+          >
+            Save
+          </Button>
+        )}
         <Button
-          icon="save"
+          icon="undo"
+          disabled={!replaced}
           tooltip={
-            preset
-              ? 'Overwrites this preset with the current traits and loadout, at once.'
-              : 'Keeps the current traits and loadout here, at once.'
+            replaced && options ? (
+              <>
+                Brings back what this preset held before it was last overwritten
+                or cleared. Click again to switch back.
+                <PresetSummary preset={replaced} options={options} />
+              </>
+            ) : (
+              'Brings back an overwritten or cleared preset.'
+            )
           }
           tooltipPosition="bottom-end"
-          onClick={() => change('save')}
-        >
-          Save
-        </Button>
+          onClick={() => change('restore')}
+        />
         <Tooltip
           key={`rename${selected}`}
           content="Rename"
@@ -337,8 +392,8 @@ const Presets = (props: {
           confirmIcon="check"
           onClick={() => change('clear')}
         />
-      </Stack.Item>
-    </Stack>
+      </Box>
+    </>
   );
 };
 
@@ -856,8 +911,10 @@ export const LoadoutPage = (props: {
   /** Null until the server has sent it. */
   loadout: LoadoutData | null;
   presets: (TraitPreset | null)[] | null;
+  /** What each preset held before it was last overwritten or cleared. */
+  replacedPresets: (TraitPreset | null)[] | null;
 }) => {
-  const { traits, loadout, presets } = props;
+  const { traits, loadout, presets, replacedPresets } = props;
   const options = useTraitOptions();
   const [showItems, setShowItems] = useState(false);
   const [picking, setPicking] = useState<TraitKind | null>(null);
@@ -878,7 +935,11 @@ export const LoadoutPage = (props: {
   return (
     <Stack fill vertical>
       <Stack.Item>
-        <Presets presets={presets} options={options} />
+        <Presets
+          presets={presets}
+          replacedPresets={replacedPresets}
+          options={options}
+        />
       </Stack.Item>
       <Stack.Item>
         <Tabs fluid textAlign="center">

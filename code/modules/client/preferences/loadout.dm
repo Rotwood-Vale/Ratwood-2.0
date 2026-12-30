@@ -204,12 +204,11 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 			return TRUE
 	return FALSE
 
-/// Returns the presets of this character for the preferences window, null for an empty one. The names are in the trait_options asset
-/datum/preferences/proc/compile_trait_presets()
-	var/list/presets = list()
-	for(var/list/preset as anything in trait_presets)
-		presets += list(preset && compile_trait_preset(preset))
-	return presets
+/// Returns trait_presets or replaced_trait_presets for the preferences window, null for an empty one. The names are in the trait_options asset
+/datum/preferences/proc/compile_trait_presets(list/presets)
+	. = list()
+	for(var/list/preset as anything in presets)
+		. += list(preset && compile_trait_preset(preset))
 
 /// Returns the current traits and loadout in the same form as a preset, for the Identity category
 /datum/preferences/proc/compile_loadout_summary()
@@ -242,7 +241,7 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 		"items" = items,
 	)
 
-/// Saves, loads, renames or clears a preset: the traits, loadout and extra language, kept in the character's slot. Only loading one waits for Save, as it changes the character. Returns whether it did
+/// Saves, loads, renames, clears or restores a preset: the traits, loadout and extra language, kept in the character's slot. Only loading one waits for Save, as it changes the character. Returns whether it did
 /datum/preferences/proc/change_trait_preset(task, slot, name)
 	if(!isnum(slot) || !(slot in 1 to PRESET_SLOTS))
 		return FALSE
@@ -252,7 +251,10 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 			save_traits(preset)
 			var/list/overwritten = trait_presets[slot]
 			preset["preset_name"] = overwritten?["preset_name"]
-			trait_presets[slot] = json_decode(json_encode(preset))
+			var/stored = json_encode(preset)
+			if(overwritten && json_encode(overwritten) != stored)
+				replaced_trait_presets[slot] = overwritten
+			trait_presets[slot] = json_decode(stored)
 			save_trait_presets_now()
 			return TRUE
 		if("load")
@@ -271,7 +273,18 @@ GLOBAL_LIST_INIT(loadout_categories, list(
 			save_trait_presets_now()
 			return TRUE
 		if("clear")
+			if(!trait_presets[slot])
+				return FALSE
+			replaced_trait_presets[slot] = trait_presets[slot]
 			trait_presets[slot] = null
+			save_trait_presets_now()
+			return TRUE
+		if("restore")
+			var/list/restored = replaced_trait_presets[slot]
+			if(!restored)
+				return FALSE
+			replaced_trait_presets[slot] = trait_presets[slot]
+			trait_presets[slot] = restored
 			save_trait_presets_now()
 			return TRUE
 	return FALSE

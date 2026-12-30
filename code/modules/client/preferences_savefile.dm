@@ -386,17 +386,22 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		pref_species = new default_species
 
-/// Reads the presets, each stored as JSON text
+/// Reads the presets and what they replaced, each stored as JSON text
 /datum/preferences/proc/load_trait_presets(list/save_data)
 	for(var/i in 1 to PRESET_SLOTS)
-		var/stored = save_data["loadout_preset_[i]"]
-		var/list/preset = stored && safe_json_decode(stored)
-		trait_presets[i] = length(preset) ? preset : null
+		trait_presets[i] = decode_trait_preset(save_data["loadout_preset_[i]"])
+		replaced_trait_presets[i] = decode_trait_preset(save_data["loadout_preset_[i]_replaced"])
 
-/// Writes the presets, each as JSON text
+/// Returns a preset from its JSON text, null for an empty or broken one
+/datum/preferences/proc/decode_trait_preset(stored)
+	var/list/preset = stored && safe_json_decode(stored)
+	return length(preset) ? preset : null
+
+/// Writes the presets and what they replaced, each as JSON text
 /datum/preferences/proc/save_trait_presets(list/save_data)
 	for(var/i in 1 to PRESET_SLOTS)
 		save_data["loadout_preset_[i]"] = trait_presets[i] && json_encode(trait_presets[i])
+		save_data["loadout_preset_[i]_replaced"] = replaced_trait_presets[i] && json_encode(replaced_trait_presets[i])
 
 /datum/preferences/proc/_load_height(S)
 	var/preview_height

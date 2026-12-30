@@ -23,6 +23,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/commendedsomeone = FALSE
 	/// Saved sets of traits and loadout of this character, in the form save_traits() writes. Null for an empty one
 	var/list/trait_presets[PRESET_SLOTS]
+	/// What each of the trait_presets held before it was last overwritten or cleared, to bring it back
+	var/list/replaced_trait_presets[PRESET_SLOTS]
 
 	//Antag preferences
 	var/list/be_special = list()		//Special role selection

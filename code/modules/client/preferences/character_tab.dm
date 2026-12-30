@@ -49,7 +49,8 @@
 	.["description"] = current_category == "Description" ? prefs.compile_description_page() : null
 	.["traits"] = current_category == "Loadout" ? prefs.compile_traits() : null
 	.["loadout"] = current_category == "Loadout" ? prefs.compile_loadout() : null
-	.["trait_presets"] = (current_category in list("Loadout", "Identity")) ? prefs.compile_trait_presets() : null
+	.["trait_presets"] = (current_category in list("Loadout", "Identity")) ? prefs.compile_trait_presets(prefs.trait_presets) : null
+	.["replaced_presets"] = current_category == "Loadout" ? prefs.compile_trait_presets(prefs.replaced_trait_presets) : null
 	.["loadout_summary"] = current_category == "Identity" ? prefs.compile_loadout_summary() : null
 	.["classes"] = current_category == "Classes" ? prefs.compile_class_page() : null
 	.["outfits"] = prefs.compile_preview_outfits()
@@ -257,6 +258,7 @@
 		family_links = list()
 		family_ad = null
 		trait_presets = new /list(PRESET_SLOTS)
+		replaced_trait_presets = new /list(PRESET_SLOTS)
 		random_character(null, FALSE, FALSE)
 		save_character()
 	SSfamilytree.RestoreAd(src)

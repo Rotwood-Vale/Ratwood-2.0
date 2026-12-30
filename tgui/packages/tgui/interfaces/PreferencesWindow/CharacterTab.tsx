@@ -108,6 +108,8 @@ type Data = {
     loadout: LoadoutData | null;
     /** Null for an empty one. Only sent while the Loadout or Identity category is shown. */
     trait_presets: (TraitPreset | null)[] | null;
+    /** What each preset held before it was last overwritten or cleared. Only sent while the Loadout category is shown. */
+    replaced_presets: (TraitPreset | null)[] | null;
     /** The current traits and loadout. Only sent while the Identity category is shown. */
     loadout_summary: TraitPreset | null;
     /** Only sent while its category is shown. */
@@ -292,9 +294,11 @@ export const CharacterTab = () => {
               )) ||
               (shown?.name === 'Loadout' && (
                 <LoadoutPage
+                  key={data.tab_data.character_name}
                   traits={data.tab_data.traits}
                   loadout={data.tab_data.loadout}
                   presets={data.tab_data.trait_presets}
+                  replacedPresets={data.tab_data.replaced_presets}
                 />
               )) ||
               (shown?.name === 'Gnoll' && (
