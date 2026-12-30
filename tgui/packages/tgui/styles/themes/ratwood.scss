@@ -134,12 +134,16 @@
   .TitleBar__title {
     padding-left: 3.75rem;
     font-family: 'Nosfer';
-    font-size: 1.3rem;
+    font-size: 1.6rem;
     text-align: center;
 
     &:last-child {
       padding-right: 3.75rem;
     }
+  }
+
+  .Window--compact .TitleBar__title {
+    font-size: 1.3rem;
   }
 
   .Section {
