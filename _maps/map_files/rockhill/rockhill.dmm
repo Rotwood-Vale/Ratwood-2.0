@@ -59514,13 +59514,6 @@
 /obj/structure/fluff/railing/corner/south_east,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors)
-"llP" = (
-/obj/structure/well/fountain{
-	pixel_x = -13;
-	pixel_y = 13
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/outdoors/town/rockhill)
 "llU" = (
 /turf/open/floor/rogue/rooftop/green{
 	dir = 8
@@ -84143,8 +84136,10 @@
 /turf/open/water/cleanshallow,
 /area/rogue/under/dungeon/drowfort)
 "pSI" = (
-/obj/structure/roguemachine/atm{
-	location_tag = "Guild Engineer's Workshop"
+/obj/structure/roguemachine/scomm/l{
+	scom_tag = "Guild - Engineer's Workshop";
+	pixel_x = 0;
+	pixel_y = 32
 	},
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors/town/engineerworkshop)
@@ -92618,6 +92613,13 @@
 "rBs" = (
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/cell/warden)
+"rBt" = (
+/obj/structure/roguemachine/vendor{
+	keycontrol = "street_shop02";
+	name = "PEDDLER - Utility Shop"
+	},
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors/town)
 "rBC" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /turf/open/floor/rogue/grass,
@@ -116931,6 +116933,12 @@
 /area/rogue/outdoors/town/rockhill)
 "woQ" = (
 /obj/structure/table/wood/poor,
+/obj/item/roguekey{
+	desc = "This old key opens the peddler for the hightown street shop.";
+	icon_state = "brownkey";
+	lockid = "street_shop02";
+	name = "Street Shop Peddler Key"
+	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town)
 "woR" = (
@@ -120902,11 +120910,6 @@
 	},
 /obj/effect/decal/shadow_floor{
 	dir = 8
-	},
-/obj/structure/roguemachine/scomm/l{
-	scom_tag = "Guild - Engineer's Workshop";
-	pixel_x = 0;
-	pixel_y = 32
 	},
 /obj/effect/decal/edge/desert_gray{
 	dir = 1
@@ -425456,7 +425459,7 @@ oAn
 hAv
 wbg
 fnA
-iEJ
+fnA
 cwm
 sco
 tkp
@@ -425888,7 +425891,7 @@ qJq
 fnA
 fnA
 wbg
-mPc
+fnA
 qeW
 qZh
 cMD
@@ -426751,7 +426754,7 @@ aXS
 srT
 aOv
 aOv
-llP
+fnA
 fnA
 qeW
 rKk
@@ -429765,7 +429768,7 @@ wbg
 vbM
 cZA
 cZA
-evo
+rBt
 woH
 iiK
 dEL
