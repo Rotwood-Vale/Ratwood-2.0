@@ -111,6 +111,7 @@ SUBSYSTEM_DEF(lobbymenu)
 		"time_left" = round(SSticker.GetTimeLeft() / 10),
 		"total_ready" = SSticker.totalPlayersReady,
 		"ready" = user.ready == PLAYER_READY_TO_PLAY,
+		"character" = user.client?.prefs?.read_preference(/datum/preference/text/name/character),
 		"departments" = ready_departments,
 	)
 

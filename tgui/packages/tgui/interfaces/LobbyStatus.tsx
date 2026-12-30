@@ -1,11 +1,12 @@
+import type { ReactNode } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
   Box,
-  Button,
-  Divider,
   Section,
+  Stack,
   TimeDisplay,
+  Tooltip,
 } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
@@ -21,6 +22,8 @@ type Data = {
   time_left: number;
   total_ready: number;
   ready: BooleanLike;
+  /** The name of the player's own character, to point it out. */
+  character: string;
   departments: Department[];
 };
 
@@ -31,68 +34,125 @@ const BONUSES = [
   '+1 Triumph',
 ];
 
+/** A caption with its value below. */
+const Stat = (props: { label: string; children: ReactNode }) => (
+  <Stack.Item grow basis={0}>
+    <Box color="label">{props.label}</Box>
+    <Box className="LobbyStatus__value">{props.children}</Box>
+  </Stack.Item>
+);
+
+/** The countdown to the round and whether the player is ready for it. */
+const Status = () => {
+  const { data } = useBackend<Data>();
+  const { time_left, total_ready, ready } = data;
+
+  return (
+    <Section>
+      <Stack textAlign="center">
+        <Stat label="Time to start">
+          {time_left < 0 ? (
+            'Delayed'
+          ) : (
+            <TimeDisplay
+              auto="down"
+              value={time_left * 10}
+              format={(left) => `${left / 10}s`}
+            />
+          )}
+        </Stat>
+        <Stat label="Players ready">{total_ready}</Stat>
+        <Stat label="Ready bonus">
+          <Tooltip
+            content={
+              <>
+                Ready up before the round starts to gain:
+                {BONUSES.map((bonus) => (
+                  <Box key={bonus}>{bonus}</Box>
+                ))}
+              </>
+            }
+          >
+            <Box inline color={ready ? 'good' : 'bad'}>
+              {ready ? 'Yes' : 'No'}
+            </Box>
+          </Tooltip>
+        </Stat>
+      </Stack>
+    </Section>
+  );
+};
+
+const DepartmentList = (props: { department: Department }) => {
+  const { name, color, classes } = props.department;
+  const { data } = useBackend<Data>();
+
+  return (
+    <>
+      <div
+        className="LobbyStatus__heading"
+        style={{ color: `color-mix(in oklab, ${color} 65%, white)` }}
+      >
+        {name} (
+        {classes.reduce((total, { players }) => total + players.length, 0)})
+      </div>
+      {classes.map(({ name, players }) => (
+        <div key={name} className="LobbyStatus__class">
+          <Box color="label">
+            {name} ({players.length})
+          </Box>
+          <div>
+            {players.map((player, index) => (
+              <span key={index}>
+                <span className="LobbyStatus__name">
+                  <span
+                    className={
+                      player === data.character ? 'LobbyStatus__own' : undefined
+                    }
+                  >
+                    {player}
+                  </span>
+                  {index < players.length - 1 && ','}
+                </span>{' '}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+};
+
 /** The countdown to the round and who is ready for it. */
 export const LobbyStatus = () => {
   const { data } = useBackend<Data>();
-  const { time_left, total_ready, ready, departments } = data;
+  const { departments } = data;
 
   return (
-    <Window title="Lobby" width={330} height={430} canClose={false}>
+    <Window title="Lobby" width={540} height={600} canClose={false}>
       <Window.Content>
-        <Section fill scrollable>
-          <Box textAlign="center">
-            <Box>
-              Time To Start:{' '}
-              {time_left < 0 ? (
-                'DELAYED'
-              ) : (
-                <TimeDisplay
-                  auto="down"
-                  value={time_left * 10}
-                  format={(left) => `${left / 10}s`}
-                />
-              )}
-            </Box>
-            <Box>Total players ready: {total_ready}</Box>
-            <Box color={ready ? 'good' : 'label'}>
-              {ready ? 'Ready Bonus!' : 'No bonus! Ready up!'}
-            </Box>
-            <Button
-              mt={0.5}
-              tooltip={
-                <>
-                  Ready up before the round starts to gain:
-                  {BONUSES.map((bonus) => (
-                    <Box key={bonus}>{bonus}</Box>
-                  ))}
-                </>
-              }
-            >
-              What is the Bonus(?)
-            </Button>
-            <Box bold mt={1}>
-              Classes:
-            </Box>
-          </Box>
-          <Divider />
-          {departments.map((department) => (
-            <Box key={department.name} mb={1}>
-              <Box
-                bold
-                my={0.5}
-                textAlign="center"
-                textColor={department.color}
-              >
-                ----- {department.name} -----
-              </Box>
-              {department.classes.map(({ name, players }) => (
-                <Box key={name}>
-                  <b>{name}</b> ({players.length}) - {players.join(', ')}
+        <Stack fill vertical>
+          <Stack.Item>
+            <Status />
+          </Stack.Item>
+          <Stack.Item grow>
+            <Section fill scrollable>
+              {!departments.length && (
+                <Box color="label" textAlign="center">
+                  Nobody has readied up yet.
                 </Box>
-              ))}
-            </Box>
-          ))}
-        </Section>
+              )}
+              <div className="LobbyStatus__list">
+                {departments.map((department) => (
+                  <DepartmentList
+                    key={department.name}
+                    department={department}
+                  />
+                ))}
+              </div>
+            </Section>
+          </Stack.Item>
+        </Stack>
       </Window.Content>
     </Window>
   );

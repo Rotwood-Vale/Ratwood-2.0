@@ -1,0 +1,44 @@
+.LobbyStatus__value {
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+.LobbyStatus__list {
+  display: grid;
+  grid-template-columns: 11.25rem minmax(0, 1fr);
+  gap: 0.15rem 1rem;
+  padding: 0 0.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.LobbyStatus__heading {
+  grid-column: 1 / -1;
+  margin-bottom: 0.1rem;
+  border-bottom: 1px solid;
+  font-size: 1.15rem;
+  font-weight: bold;
+
+  &:not(:first-child) {
+    margin-top: 0.5rem;
+  }
+}
+
+.LobbyStatus__class {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+
+  & + & {
+    padding-top: 0.21rem;
+  }
+}
+
+.LobbyStatus__name {
+  display: inline-block;
+}
+
+.LobbyStatus__own {
+  font-weight: bold;
+  text-decoration: underline;
+}
