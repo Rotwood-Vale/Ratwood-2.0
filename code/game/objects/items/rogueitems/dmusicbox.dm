@@ -61,7 +61,7 @@ GLOBAL_VAR_INIT(musicboxes_last_play, 0) //last time of the last played track, t
 			return
 	. = ..()
 
-/obj/item/dmusicbox/rmb_self(mob/user)
+/obj/item/dmusicbox/rmb_self(mob/user, keybind = FALSE)
 	attack_right(user)
 	return
 

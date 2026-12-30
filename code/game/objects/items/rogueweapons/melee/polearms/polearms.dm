@@ -278,6 +278,7 @@
 	anvilrepair = /datum/skill/craft/carpentry
 	resistance_flags = FLAMMABLE
 	twirly = SKILL_LEVEL_JOURNEYMAN
+	twirl_speed = 6
 
 // Allows blind carbons to examine if they click on an object using a wooden staff
 /obj/item/rogueweapon/woodstaff/pre_attack(atom/A, mob/living/user, params)
@@ -423,6 +424,7 @@
 	resistance_flags = FLAMMABLE
 	special = /datum/special_intent/polearm_backstep
 	twirly = SKILL_LEVEL_EXPERT // safely twirling like, a halberd, is going to be harder than a blunt staff
+	twirl_speed = 6
 
 /obj/item/rogueweapon/spear/ancient
 	name = "ancient spear"

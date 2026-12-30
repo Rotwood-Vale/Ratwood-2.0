@@ -210,103 +210,41 @@
 	var/list/hands = list()
 	var/list/behindhands = list()
 
-	for(var/obj/item/I in held_items)
+	for(var/obj/item/held_item in held_items)
 		if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD)
-			if(I.bigboy)
-				if(I.wielded)
-					I.screen_loc = "WEST-4:16,SOUTH+7:-16"
+			if(held_item.bigboy)
+				if(held_item.wielded)
+					held_item.screen_loc = "WEST-4:16,SOUTH+7:-16"
 				else
-					if(get_held_index_of_item(I) == 1)
-						I.screen_loc = "WEST-4:0,SOUTH+7:-16"
+					if(get_held_index_of_item(held_item) == 1)
+						held_item.screen_loc = "WEST-4:0,SOUTH+7:-16"
 					else
-						I.screen_loc = "WEST-3:0,SOUTH+7:-16"
+						held_item.screen_loc = "WEST-3:0,SOUTH+7:-16"
 			else
-				if(I.wielded)
-					I.screen_loc = "WEST-3:0,SOUTH+7"
+				if(held_item.wielded)
+					held_item.screen_loc = "WEST-3:0,SOUTH+7"
 				else
-					I.screen_loc = ui_hand_position(get_held_index_of_item(I))
-			client.screen += I
+					held_item.screen_loc = ui_hand_position(get_held_index_of_item(held_item))
+			client.screen += held_item
 			if(observers && observers.len)
-				for(var/M in observers)
-					var/mob/dead/observe = M
+				for(var/observer in observers)
+					var/mob/dead/observe = observer
 					if(observe.client && observe.client.eye == src)
-						observe.client.screen += I
+						observe.client.screen += held_item
 					else
-						observers -= observe
+						observers -= observer
 						if(!observers.len)
 							observers = null
 							break
 
-		var/mutable_appearance/inhand_overlay
-		var/mutable_appearance/behindhand_overlay
-		if(I.experimental_inhand && !hide_experimental)
-			var/used_prop
-			var/list/prop
-			if(I.altgripped)
-				used_prop = "altgrip"
-				prop = I.getonmobprop(used_prop)
-			if(!prop && I.wielded)
-				used_prop = "wielded"
-				prop = I.getonmobprop(used_prop)
-			if(!prop)
-				used_prop = "gen"
-				prop = I.getonmobprop(used_prop)
-			if(I.force_reupdate_inhand)
-				if(I.onprop?[used_prop])
-					prop = I.onprop[used_prop]
-				else
-					LAZYSET(I.onprop, used_prop, prop)
-			if(!prop)
-				continue
-			var/flipsprite = FALSE
-			if(!(get_held_index_of_item(I) % 2 == 0)) //righthand
-				flipsprite = TRUE
-			inhand_overlay = mutable_appearance(I.getmoboverlay(used_prop,prop,mirrored=flipsprite), layer=-HANDS_LAYER)
-			behindhand_overlay = mutable_appearance(I.getmoboverlay(used_prop,prop,behind=TRUE,mirrored=flipsprite), layer=-HANDS_BEHIND_LAYER)
+		if(held_item.inhand_spinning)
+			continue
 
-			inhand_overlay = center_image(inhand_overlay, I.inhand_x_dimension, I.inhand_y_dimension)
-			behindhand_overlay = center_image(behindhand_overlay, I.inhand_x_dimension, I.inhand_y_dimension)
-			if(I.icon_y_offset)
-				behindhand_overlay.pixel_y += I.icon_y_offset
-				inhand_overlay.pixel_y += I.icon_y_offset
-			if(I.icon_x_offset)
-				behindhand_overlay.pixel_x += I.icon_x_offset
-				inhand_overlay.pixel_x += I.icon_x_offset
-			if(ishuman(src))
-				var/mob/living/carbon/human/H = src
-				if(H.dna && H.dna.species)
-					if(gender == MALE)
-						if(OFFSET_HANDS in H.dna.species.offset_features)
-							inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS][1]
-							inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS][2]
-							behindhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS][1]
-							behindhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS][2]
-					else
-						if(OFFSET_HANDS_F in H.dna.species.offset_features)
-							inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS_F][1]
-							inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS_F][2]
-							behindhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS_F][1]
-							behindhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS_F][2]
-
-			hands += inhand_overlay
-			behindhands += behindhand_overlay
-		else
-			var/icon_file = I.lefthand_file
-			if(get_held_index_of_item(I) % 2 == 0)
-				icon_file = I.righthand_file
-			inhand_overlay = I.build_worn_icon(default_layer = HANDS_LAYER, default_icon_file = icon_file, isinhands = TRUE)
-			if(ishuman(src))
-				var/mob/living/carbon/human/H = src
-				if(H.dna && H.dna.species.sexes)
-					if(gender == MALE)
-						if(OFFSET_HANDS in H.dna.species.offset_features)
-							inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS][1]
-							inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS][2]
-					else
-						if(OFFSET_HANDS_F in H.dna.species.offset_features)
-							inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS_F][1]
-							inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS_F][2]
-			hands += inhand_overlay
+		var/list/built = build_inhand_overlays(held_item, hide_experimental)
+		if(built[INHAND_FRONT])
+			hands += built[INHAND_FRONT]
+		if(built[INHAND_BEHIND])
+			behindhands += built[INHAND_BEHIND]
 
 	update_inv_cloak() //cloak held items
 
@@ -315,6 +253,109 @@
 	apply_overlay(HANDS_BEHIND_LAYER)
 	apply_overlay(HANDS_LAYER)
 	resume_overlay_vision_updates()
+
+/mob/living/carbon/proc/build_inhand_overlays(obj/item/held_item, hide_experimental = FALSE)
+	. = list(null, null)
+	var/mutable_appearance/inhand_overlay
+	var/mutable_appearance/behindhand_overlay
+	if(held_item.experimental_inhand && !hide_experimental)
+		var/list/resolved = held_item.onmob_prop()
+		var/used_prop = resolved[ONMOB_TAG]
+		var/list/prop = resolved[ONMOB_PROP]
+		if(held_item.force_reupdate_inhand)
+			if(held_item.onprop?[used_prop])
+				prop = held_item.onprop[used_prop]
+			else
+				LAZYSET(held_item.onprop, used_prop, prop)
+		if(!prop)
+			return
+		var/flipsprite = FALSE
+		if(!(get_held_index_of_item(held_item) % 2 == 0)) //lefthand
+			flipsprite = TRUE
+		inhand_overlay = mutable_appearance(held_item.getmoboverlay(used_prop,prop,mirrored=flipsprite), layer=-HANDS_LAYER)
+		behindhand_overlay = mutable_appearance(held_item.getmoboverlay(used_prop,prop,behind=TRUE,mirrored=flipsprite), layer=-HANDS_BEHIND_LAYER)
+
+		inhand_overlay = center_image(inhand_overlay, held_item.inhand_x_dimension, held_item.inhand_y_dimension)
+		behindhand_overlay = center_image(behindhand_overlay, held_item.inhand_x_dimension, held_item.inhand_y_dimension)
+		if(held_item.icon_y_offset)
+			behindhand_overlay.pixel_y += held_item.icon_y_offset
+			inhand_overlay.pixel_y += held_item.icon_y_offset
+		if(held_item.icon_x_offset)
+			behindhand_overlay.pixel_x += held_item.icon_x_offset
+			inhand_overlay.pixel_x += held_item.icon_x_offset
+		if(ishuman(src))
+			var/mob/living/carbon/human/human = src
+			if(human.dna && human.dna.species)
+				if(gender == MALE)
+					if(OFFSET_HANDS in human.dna.species.offset_features)
+						inhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS][1]
+						inhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS][2]
+						behindhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS][1]
+						behindhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS][2]
+				else
+					if(OFFSET_HANDS_F in human.dna.species.offset_features)
+						inhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS_F][1]
+						inhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS_F][2]
+						behindhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS_F][1]
+						behindhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS_F][2]
+	else
+		var/icon_file = held_item.lefthand_file
+		if(get_held_index_of_item(held_item) % 2 == 0)
+			icon_file = held_item.righthand_file
+		inhand_overlay = held_item.build_worn_icon(default_layer = HANDS_LAYER, default_icon_file = icon_file, isinhands = TRUE)
+		if(ishuman(src))
+			var/mob/living/carbon/human/human = src
+			if(human.dna && human.dna.species.sexes)
+				if(gender == MALE)
+					if(OFFSET_HANDS in human.dna.species.offset_features)
+						inhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS][1]
+						inhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS][2]
+				else
+					if(OFFSET_HANDS_F in human.dna.species.offset_features)
+						inhand_overlay.pixel_x += human.dna.species.offset_features[OFFSET_HANDS_F][1]
+						inhand_overlay.pixel_y += human.dna.species.offset_features[OFFSET_HANDS_F][2]
+
+	.[INHAND_FRONT] = inhand_overlay
+	.[INHAND_BEHIND] = behindhand_overlay
+
+/mob/living/carbon/proc/start_spin(obj/item/held_item, speed = 4)
+	if(QDELETED(held_item) || held_item.inhand_spinning || !(held_item in held_items))
+		return
+	var/mirrored = !(get_held_index_of_item(held_item) % 2 == 0)
+	var/list/built = build_inhand_overlays(held_item)
+	var/index = held_item.inhand_index(dir, mirrored)
+	var/mutable_appearance/spin_appearance = built[index]
+	if(!spin_appearance)
+		spin_appearance = built[INHAND_FRONT] || built[INHAND_BEHIND]
+	if(!spin_appearance)
+		return
+
+	held_item.inhand_spinning = TRUE
+	update_inv_hands()
+
+	var/list/grip = held_item.grip_offset(dir, mirrored)
+
+	spin_appearance.layer = layer + (index == INHAND_FRONT ? 0.1 : -0.1)
+
+	var/atom/movable/flick_visual/spin = flick_overlay_view(spin_appearance, speed + 2)
+	if(spin)
+		spin.vis_flags |= VIS_INHERIT_PLANE
+		spin.dir = dir
+		spin.SpinAnimationAround(grip[1], grip[2], speed, 1)
+		held_item.spin_visual = spin
+
+	addtimer(CALLBACK(held_item, TYPE_PROC_REF(/obj/item, end_spin)), speed)
+
+/obj/item/proc/end_spin()
+	if(!inhand_spinning)
+		return
+	inhand_spinning = FALSE
+	qdel(spin_visual)
+	spin_visual = null
+
+	var/mob/living/carbon/holder = loc
+	if(istype(holder))
+		holder.update_inv_hands()
 
 /mob/living/carbon/update_warning(datum/intent/I)
 	remove_overlay(HALO_LAYER) //yoink

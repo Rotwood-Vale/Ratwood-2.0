@@ -1286,6 +1286,7 @@
 #include "code\game\objects\items\threes_away.dm"
 #include "code\game\objects\items\toys.dm"
 #include "code\game\objects\items\trash.dm"
+#include "code\game\objects\items\twirling.dm"
 #include "code\game\objects\items\weaponry.dm"
 #include "code\game\objects\items\devices\flashlight.dm"
 #include "code\game\objects\items\devices\reverse_bear_trap.dm"

@@ -70,7 +70,7 @@
 	..()
 	user.update_inv_hands()
 
-/obj/item/paper/scroll/rmb_self(mob/user)
+/obj/item/paper/scroll/rmb_self(mob/user, keybind = FALSE)
 	attack_right(user)
 	return
 

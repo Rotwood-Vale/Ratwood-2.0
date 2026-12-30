@@ -540,7 +540,7 @@
 			playsound(loc, 'sound/blank.ogg', 50, TRUE)
 			addtimer(CALLBACK(src, PROC_REF(reset_spamflag)), 20)
 
-/obj/item/paper/rmb_self(mob/user)
+/obj/item/paper/rmb_self(mob/user, keybind = FALSE)
 	attack_right(user)
 	return
 

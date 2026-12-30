@@ -72,7 +72,7 @@ GLOBAL_LIST_INIT(wisdoms, world.file2list("strings/rt/wisdoms.txt"))
 	new /obj/effect/decal/cleanable/debris/glassy(get_turf(T))
 	qdel(src)
 
-/obj/item/reagent_containers/glass/bottle/rmb_self(mob/user)
+/obj/item/reagent_containers/glass/bottle/rmb_self(mob/user, keybind = FALSE)
 	. = ..()
 	toggle_cork(user)
 
