@@ -187,6 +187,7 @@ export const FlavorTextPage = (props: FlavorTextPageProps) => {
             )}
             <Stack.Item grow>
               <Section
+                className="ExaminePanel__text"
                 scrollable
                 fill
                 title="OOC Notes"
@@ -250,6 +251,7 @@ export const FlavorTextPage = (props: FlavorTextPageProps) => {
       {!collapsed && (
         <Stack.Item grow>
           <Section
+            className="ExaminePanel__text"
             scrollable
             fill
             preserveWhitespace

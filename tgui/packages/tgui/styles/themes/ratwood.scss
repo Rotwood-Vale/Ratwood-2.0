@@ -82,6 +82,7 @@
 
   .Window--dark {
     --color-section: #000000d9;
+    --section-background: var(--color-section);
 
     .ExamineGallery {
       outline: 1px solid #7b535366;
@@ -89,6 +90,19 @@
       border-radius: var(--panel-border-radius);
       background: var(--color-section);
     }
+  }
+
+  .ExaminePanel__text {
+    --section-background: #000000;
+
+    .Section__content {
+      font-family: 'Pterra';
+      font-synthesis-weight: auto;
+    }
+  }
+
+  .PreferencesWindow__longText {
+    --input-background: #000000;
   }
 
   .Layout__content {
