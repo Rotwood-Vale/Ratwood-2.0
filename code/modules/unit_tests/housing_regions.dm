@@ -519,6 +519,7 @@
 		I.forceMove(limb)
 		TEST_ASSERT(!QDELETED(I) && limb.is_object_embedded(I), "Same-location movement destroyed a lodged arrow")
 		qdel(P)
+		TEST_ASSERT(!P.dropped, "Deleted projectile retains its recovered ammunition")
 		TEST_ASSERT(!QDELETED(I) && limb.is_object_embedded(I), "Projectile cleanup deleted a lodged arrow")
 		if(ammo_path == /obj/item/ammo_casing/caseless/rogue/arrow/iron)
 			TEST_ASSERT(limb.remove_embedded_object(I), "Native extraction failed")
@@ -540,8 +541,13 @@
 
 	var/obj/projectile/bullet/reusable/arrow/ordinary = allocate(/obj/projectile/bullet/reusable/arrow)
 	ordinary.on_hit(H, 0)
-	var/obj/item/regular = ordinary.dropped
+	var/obj/item/ammo_casing/regular = ordinary.dropped
 	TEST_ASSERT(regular && !regular.retainer_spent_ammo, "Ordinary arrows were incorrectly marked as retainer ammo")
 	TEST_ASSERT(limb.add_embedded_object(regular, silent = TRUE), "Ordinary arrow could not embed")
 	TEST_ASSERT(limb.remove_embedded_object(regular) && !QDELETED(regular) && isturf(regular.loc), "Ordinary arrows can no longer be recovered")
+	qdel(ordinary)
+	TEST_ASSERT(!ordinary.dropped && !QDELETED(regular), "Projectile cleanup retained or deleted recoverable ammo")
+	var/obj/projectile/loaded = regular.BB
+	TEST_ASSERT(loaded && !QDELETED(loaded), "Recovered player arrow cannot be fired again")
 	qdel(regular)
+	TEST_ASSERT(!regular.BB && QDELETED(loaded), "Destroyed casing retained its deleted projectile")

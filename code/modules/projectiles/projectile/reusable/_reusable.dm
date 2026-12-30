@@ -40,7 +40,9 @@
 /obj/projectile/bullet/reusable/Destroy()
 	// Do not delete ammunition that has already lodged in a victim.
 	if(retainer_spent_projectile && dropped?.loc == src)
-		QDEL_NULL(dropped)
+		qdel(dropped)
+	// A surviving casing belongs to the world or its victim, not this shot.
+	dropped = null
 	return ..()
 
 /obj/projectile/bullet/reusable/on_range()
