@@ -1,3 +1,5 @@
+@use 'ratwood_shades' as ratwood;
+
 @font-face {
   font-family: 'Pterra';
   src: url('~roguefont/pterra.ttf');
@@ -13,19 +15,27 @@
   src: url('~roguefont/nosfer.ttf');
 }
 
-.theme-ratwood:root {
-  --color-base: #100000;
-  --color-base-start: #100000;
-  --color-base-end: #100000;
+@each $theme, $hue in ratwood.$hues {
+  .theme-#{$theme}:root {
+    @each $name, $_ in ratwood.$shades {
+      --ratwood-#{$name}: #{ratwood.shade($name, $hue)};
+    }
+  }
+}
+
+[class*='theme-ratwood']:root {
+  --color-base: var(--ratwood-base);
+  --color-base-start: var(--ratwood-base);
+  --color-base-end: var(--ratwood-base);
   --color-section: #00000066;
   --panel-border-radius: 6px;
-  --color-border: #7b5353;
-  --color-primary: #7b5353;
+  --color-border: var(--ratwood-border);
+  --color-primary: var(--ratwood-border);
   --color-text: #c4b0a4;
   --color-label: #c9a96e;
-  --color-scrollbar-thumb: #7b5353;
+  --color-scrollbar-thumb: var(--ratwood-border);
 
-  --color-hyperlink: #c06060;
+  --color-hyperlink: var(--ratwood-light);
   --color-hyperlink-visited: #c4b0a4;
 
   --font-size: 14px;
@@ -34,20 +44,20 @@
   font-synthesis-weight: none;
 
   --titlebar-background: #000000;
-  --titlebar-text: #cf4a3f;
+  --titlebar-text: var(--ratwood-title);
 
-  --section-title-color: #cf4a3f;
-  --section-separator-color: #7b535366;
+  --section-title-color: var(--ratwood-title);
+  --section-separator-color: rgb(from var(--ratwood-border) r g b / 40%);
   --section-separator-thickness: 1px;
 
   --button-color: #c4b0a4;
   --button-color-transparent: #c4b0a4bf;
-  --button-background-default: #3e1717;
-  --button-background-selected: #7f2525;
+  --button-background-default: var(--ratwood-button);
+  --button-background-selected: var(--ratwood-button-selected);
   --button-border-radius: 4px;
 
   --input-background: #00000080;
-  --input-border-color: #7b535399;
+  --input-border-color: rgb(from var(--ratwood-border) r g b / 60%);
   --input-border-color-focus: #c9a96e;
   --input-border-radius: 4px;
   --input-font-family: 'Pterra';
@@ -56,18 +66,20 @@
   --tab-color-selected: #c9a96e;
   --tab-background-hover: #00000080;
 
-  --progress-bar-fill: #7b2a2a;
+  --progress-bar-fill: var(--ratwood-accent);
   --progress-bar-border-radius: 4px;
 
   --dimmer-background: #000000d9;
   --notice-box-background: #c9a96e;
   --tooltip-background: #000000f2;
   --tooltip-border-radius: 6px;
-  --dropdown-menu-background: #0a0000f2;
+  --dropdown-menu-background: rgb(from var(--ratwood-menu) r g b / 95%);
   --dropdown-menu-border-radius: 6px;
 
   .Window {
-    background: #100000 url('../assets/ratwood/flowers.png') repeat;
+    background: var(--ratwood-flowers) url('../assets/ratwood/flowers.png')
+      repeat;
+    background-blend-mode: multiply;
 
     &::after {
       content: '';
@@ -85,7 +97,7 @@
     --section-background: var(--color-section);
 
     .ExamineGallery {
-      outline: 1px solid #7b535366;
+      outline: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
       outline-offset: -1px;
       border-radius: var(--panel-border-radius);
       background: var(--color-section);
@@ -115,7 +127,7 @@
   }
 
   .TitleBar {
-    border-bottom: 1px solid #7b535366;
+    border-bottom: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
     box-shadow: none;
   }
 
@@ -131,7 +143,7 @@
   }
 
   .Section {
-    border: 1px solid #7b535366;
+    border: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
     border-radius: var(--panel-border-radius);
     box-shadow: 0 2px 8px #00000080;
   }
@@ -195,7 +207,10 @@
     --button-color-transparent: #d8c3a5;
 
     border-top-color: #c9a96e80;
-    background: linear-gradient(#260d0dcc, #140606cc);
+    background: linear-gradient(
+      rgb(from var(--ratwood-bar-top) r g b / 80%),
+      rgb(from var(--ratwood-bar-bottom) r g b / 80%)
+    );
   }
 
   .ProgressBar__fill {
@@ -223,7 +238,7 @@
         content: '';
         position: absolute;
         inset: calc(50% - 0.2rem) 0;
-        border: 1px solid #7b535366;
+        border: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
         border-radius: 0.2rem;
       }
     }
@@ -231,14 +246,18 @@
     .ProgressBar__fill {
       inset: calc(50% - 0.2rem) auto calc(50% - 0.2rem) 0;
       border-radius: 0.2rem;
-      background: linear-gradient(90deg, #451212, #7b2a2a);
+      background: linear-gradient(
+        90deg,
+        var(--ratwood-deep),
+        var(--ratwood-accent)
+      );
     }
 
     .Slider__cursor {
       inset: calc(50% - 0.4rem) -0.4rem auto auto;
       width: 0.8rem;
       height: 0.8rem;
-      border: 1px solid #1a0707;
+      border: 1px solid var(--ratwood-outline);
       border-radius: 50%;
       background: #a88d5c;
       transition: background 0.15s;
@@ -256,24 +275,24 @@
 
   .Button--color--default,
   .Button--color--primary {
-    background-color: #7b2a2a33;
-    box-shadow: inset 0 0 0 1px #7b535340;
+    background-color: rgb(from var(--ratwood-accent) r g b / 20%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-border) r g b / 25%);
     text-shadow: 0 1px 2px #000000b3;
 
     &:hover {
       color: #f0dcc0;
-      background-color: #7b2a2a66;
+      background-color: rgb(from var(--ratwood-accent) r g b / 40%);
     }
   }
 
   .Button--color--default.Button--selected,
   .Button--color--primary.Button--selected {
     color: #f0dcc0;
-    background-color: #a8303066;
-    box-shadow: inset 0 0 0 1px #c0606066;
+    background-color: rgb(from var(--ratwood-selected) r g b / 40%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 40%);
 
     &:hover {
-      background-color: #a8303099;
+      background-color: rgb(from var(--ratwood-selected) r g b / 60%);
     }
   }
 
@@ -288,9 +307,9 @@
     text-shadow: 0 1px 2px #000000b3;
 
     &.Button--selected {
-      --button-background: #a8303099;
+      --button-background: rgb(from var(--ratwood-selected) r g b / 60%);
       --button-color: #f0dcc0;
-      box-shadow: inset 0 0 0 1px #c06060b3;
+      box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 70%);
     }
   }
 
@@ -338,7 +357,7 @@
 
     &:hover {
       color: #f0dcc0;
-      background-color: #240d0d;
+      background-color: var(--ratwood-hover);
     }
   }
 
@@ -355,17 +374,17 @@
   }
 
   .Tooltip {
-    border: 1px solid #7b535399;
+    border: 1px solid rgb(from var(--ratwood-border) r g b / 60%);
   }
 
   .Divider {
-    border-color: #7b535366;
+    border-color: rgb(from var(--ratwood-border) r g b / 40%);
   }
 
   .input-button {
     &__submit,
     &__cancel {
-      color: #cf4a3f;
+      color: var(--ratwood-title);
     }
 
     &__submit:hover {

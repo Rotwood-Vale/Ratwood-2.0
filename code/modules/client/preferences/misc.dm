@@ -65,6 +65,9 @@
 	default_value = "ratwood"
 	choices = list(
 		"ratwood" = "Ratwood",
+		"ratwood_green" = "Ratwood Green",
+		"ratwood_blue" = "Ratwood Blue",
+		"ratwood_purple" = "Ratwood Purple",
 		"azure_default" = "Ascendant",
 		"azure_green" = "Undivided",
 		"azure_lane" = "Cerulean",

@@ -1,0 +1,45 @@
+/// The colors of the Ratwood themes. Every version is the red one turned to another hue, equally light and strong
+
+@use 'sass:color';
+@use 'sass:map';
+
+$shades: (
+  'border': #7b5353,
+  'title': #cf4a3f,
+  'light': #c06060,
+  'selected': #a83030,
+  'accent': #7b2a2a,
+  'button-selected': #7f2525,
+  'button': #3e1717,
+  'deep': #451212,
+  'base': #100000,
+  'bar-top': #260d0d,
+  'bar-bottom': #140606,
+  'hover': #240d0d,
+  'outline': #1a0707,
+  'menu': #0a0000,
+  'flowers': #170003,
+);
+
+$hues: (
+  'ratwood': null,
+  'ratwood_green': 145deg,
+  'ratwood_blue': 255deg,
+  'ratwood_purple': 310deg,
+);
+
+/// Returns a color of the version with the given hue, or the red one without a hue
+@function shade($name, $hue: null) {
+  $shade: map.get($shades, $name);
+  @if not $hue {
+    @return $shade;
+  }
+  @return color.to-space(
+    color.to-gamut(
+      color.change($shade, $hue: $hue, $space: oklch),
+      $space: rgb,
+      $method: local-minde
+    ),
+    rgb
+  );
+}

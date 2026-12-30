@@ -1,4 +1,5 @@
 @use 'sass:meta';
+@use '~tgui/styles/themes/ratwood_shades' as ratwood;
 
 @include meta.load-css('~tgui/styles/reset');
 
@@ -39,8 +40,17 @@ body {
     pointer-events: none;
   }
 
-  &.theme-ratwood {
-    background: #100000 url('~tgui/assets/ratwood/flowers.png') repeat;
+  @each $theme, $hue in ratwood.$hues {
+    &.theme-#{$theme} {
+      --say-background: #{ratwood.shade('flowers', $hue)};
+      --say-border: #{ratwood.shade('border', $hue)};
+    }
+  }
+
+  &[class*='theme-ratwood'] {
+    background: var(--say-background) url('~tgui/assets/ratwood/flowers.png')
+      repeat;
+    background-blend-mode: multiply;
 
     &::after {
       border: 20px solid transparent;
