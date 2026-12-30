@@ -2880,12 +2880,15 @@
 	name = "sawtoothed slab-sword"
 	desc = "A slab of steel with a set of jagged, serrated protrusions haphazardly melded into the blade; \
 	The perforations are irregular and uneven, suggesting that its length was hewn out of several mismatched blades melted and attached to a hefty hilt."
-	possible_item_intents = list(/datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/cut, /datum/intent/sword/strike)
-	gripped_intents = list(/datum/intent/sword/cut/militia, /datum/intent/maul/spiked, /datum/intent/axe/split,	/datum/intent/sword/cut/rend)
+	possible_item_intents = list(/datum/intent/sword/chop/militia, /datum/intent/sword/thrust/heavy, /datum/intent/sword/chop/heavy, /datum/intent/sword/strike)
+	gripped_intents = list(/datum/intent/sword/chop/militia, /datum/intent/maul/spiked, /datum/intent/axe/split, /datum/intent/sword/cut/rend)
+	force = 30
+	force_wielded = 35
 	alt_grips = null
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "sawtooth"
 	minstr = 12
+	wdefense = 8 //Handguard gives better flexibility on 1H defense
 	wdefense_wbonus = 5
 	wbalance = WBALANCE_HEAVY
 	slot_flags = ITEM_SLOT_BACK
