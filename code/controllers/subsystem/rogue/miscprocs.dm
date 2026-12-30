@@ -360,6 +360,8 @@
 	set name = "Toggle Colorblindness"
 	set category = "IC"
 
+	if(HAS_TRAIT(src, TRAIT_DICHROMATIC))
+		return
 	if(!get_client_color(/datum/client_colour/monochrome))
 		add_client_colour(/datum/client_colour/monochrome)
 	else

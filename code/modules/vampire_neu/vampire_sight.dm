@@ -316,6 +316,7 @@ GLOBAL_VAR_INIT(blood_sight_viewers, 0)
 		var/atom/movable/screen/plane_master/PM = hud_used.plane_masters?[planekey]
 		if(PM)
 			PM.backdrop(src)
+	hud_used.update_dichromatic_vision()
 
 /datum/vampire_sight/proc/refresh_planes()
 	owner?.refresh_world_planes()

@@ -23,3 +23,6 @@
 #define UI_BOXCRAFT "EAST-4:22,SOUTH+1:6"
 #define UI_BOXAREA "EAST-4:6,SOUTH+1:6"
 #define UI_BOXLANG "EAST-5:22,SOUTH+1:6"
+
+/// A stylized canine-like blue-yellow palette: merge red and green, preserve blue, alpha and neutral greys.
+#define DICHROMATIC_VISION_MATRIX list(0.3,0.3,0,0, 0.7,0.7,0,0, 0,0,1,0, 0,0,0,1, 0,0,0,0)

@@ -17,6 +17,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Cyclops (L) (+2 Q-Points)"=/datum/charflaw/noeyel,
 	"Cyclops (R) (+2 Q-Points)"=/datum/charflaw/noeyer,
 	"Devout Follower"=/datum/charflaw/addiction/godfearing,
+	"Dichromatic (+2 Q-Points)"=/datum/charflaw/dichromatic,
 	"Greedy"=/datum/charflaw/greedy,
 	"Indebted"=/datum/charflaw/indebted,
 	"Isolationist"=/datum/charflaw/isolationist,
@@ -181,7 +182,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Bad Eyesight"
 	desc = "I need spectacles to see normally from my years spent reading books."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind, /datum/charflaw/dichromatic)
 
 /datum/charflaw/badsight/flaw_on_life(mob/user)
 	if(!ishuman(user))
@@ -302,7 +303,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Cyclops (R)"
 	desc = "I lost my right eye long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind, /datum/charflaw/dichromatic)
 
 /datum/charflaw/noeyer/on_mob_creation(mob/user)
 	..()
@@ -319,7 +320,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Cyclops (L)"
 	desc = "I lost my left eye long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyeall, /datum/charflaw/colorblind, /datum/charflaw/dichromatic)
 
 /datum/charflaw/noeyel/on_mob_creation(mob/user)
 	..()
@@ -336,7 +337,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Blindness"
 	desc = "I lost both of my eyes long ago."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind)
+	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/colorblind, /datum/charflaw/dichromatic)
 
 /datum/charflaw/noeyeall/on_mob_creation(mob/user)
 	..()
@@ -354,11 +355,25 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	name = "Colorblind"
 	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Incompatible with Night-eyed virtue."
 	point_value = 2
-	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall)
+	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/dichromatic)
 
 /datum/charflaw/colorblind/on_mob_creation(mob/user)
 	..()
 	user.add_client_colour(/datum/client_colour/monochrome)
+
+/datum/charflaw/dichromatic
+	name = "Dichromatic"
+	desc = "I see the world in shades of blue and yellow, much like a hound. Reds and greens are difficult for me to distinguish. Incompatible with other eyesight flaws and the Night-eyed virtue."
+	point_value = 2
+	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall, /datum/charflaw/colorblind)
+
+/datum/charflaw/dichromatic/on_mob_creation(mob/user)
+	..()
+	ADD_TRAIT(user, TRAIT_DICHROMATIC, "[type]")
+
+/datum/charflaw/dichromatic/on_removal(mob/user)
+	..()
+	REMOVE_TRAIT(user, TRAIT_DICHROMATIC, "[type]")
 
 /datum/charflaw/compliant
 	name = "Compliant"

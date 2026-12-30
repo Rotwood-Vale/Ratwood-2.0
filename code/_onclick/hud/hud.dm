@@ -112,6 +112,8 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	var/list/inv_slots[SLOTS_AMT] // /atom/movable/screen/inventory objects, ordered by their slot ID.
 	var/list/hand_slots // /atom/movable/screen/inventory/hand objects, assoc list of "[held_index]" = object
 	var/list/atom/movable/screen/plane_master/plane_masters = list() // see "appearance_flags" in the ref, assoc list of "[plane]" = object
+	/// Whether the world planes currently have the dichromatic palette applied.
+	var/dichromatic_vision_enabled = FALSE
 
 	var/atom/movable/screen/action_button_toggle
 	var/action_buttons_hidden = FALSE
@@ -160,6 +162,8 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 		var/atom/movable/screen/plane_master/instance = new mytype()
 		plane_masters["[instance.plane]"] = instance
 		instance.backdrop(mymob)
+	RegisterSignal(mymob, list(SIGNAL_ADDTRAIT(TRAIT_DICHROMATIC), SIGNAL_REMOVETRAIT(TRAIT_DICHROMATIC)), PROC_REF(update_dichromatic_vision))
+	update_dichromatic_vision()
 
 /datum/hud/new_player/New(mob/owner)
 	..()
@@ -178,6 +182,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 		grain.alpha = 55
 
 /datum/hud/Destroy()
+	UnregisterSignal(mymob, list(SIGNAL_ADDTRAIT(TRAIT_DICHROMATIC), SIGNAL_REMOVETRAIT(TRAIT_DICHROMATIC)))
 	if(mymob.hud_used == src)
 		mymob.hud_used = null
 
@@ -333,6 +338,25 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 		var/atom/movable/screen/plane_master/PM = plane_masters[thing]
 		PM.backdrop(mymob)
 		mymob.client?.screen += PM
+	update_dichromatic_vision()
+
+/// Restrict this palette to the visible world planes; HUD, screen overlays and render masks are untouched.
+/datum/hud/proc/update_dichromatic_vision()
+	SIGNAL_HANDLER
+	var/enabled = HAS_TRAIT(mymob, TRAIT_DICHROMATIC)
+	// Supernatural blood sight must take precedence over ordinary colour perception.
+	if(enabled)
+		var/obj/item/organ/eyes/night_vision/vampire/eyes = mymob.getorganslot(ORGAN_SLOT_EYES)
+		if(istype(eyes) && eyes.sight_owns_planes())
+			enabled = FALSE
+	if(enabled == dichromatic_vision_enabled)
+		return
+	dichromatic_vision_enabled = enabled
+	for(var/plane_key in plane_masters)
+		var/atom/movable/screen/plane_master/PM = plane_masters[plane_key]
+		switch(PM.plane)
+			if(PLANE_SPACE_PARALLAX, OPENSPACE_PLANE, OPENSPACE_BACKDROP_PLANE, FLOOR_PLANE, WALL_PLANE, GAME_PLANE_LOWER, GAME_PLANE, GAME_PLANE_FOV_HIDDEN, GAME_PLANE_UPPER, GAME_PLANE_HIGHEST, GAME_PLANE_FOV_SELF, WEATHER_PLANE, WEATHER_EFFECT_PLANE, LIGHTING_PLANE, O_LIGHTING_VISUAL_PLANE)
+				PM.color = enabled ? DICHROMATIC_VISION_MATRIX : initial(PM.color)
 
 /datum/hud/human/show_hud(version = 0,mob/viewmob)
 	. = ..()
