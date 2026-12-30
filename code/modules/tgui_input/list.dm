@@ -124,7 +124,8 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "ListInputModal")
-		ui.open()
+		if(!ui.open())
+			closed = TRUE
 
 /datum/tgui_list_input/ui_close(mob/user)
 	. = ..()
