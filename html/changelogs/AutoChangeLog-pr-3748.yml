@@ -1,0 +1,4 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - balance: "Rebalanced the wdef, weapon intents, 1H damage, and swingdelays on Gronnic Merc weapons."
