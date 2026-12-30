@@ -2152,17 +2152,21 @@
 	owner.remove_status_effect(/datum/status_effect/buff/clash/limbguard)
 
 //Projectile struck our protected limb. Unlike regular Riposte, this will deflect the projectile at no cost.
-/datum/status_effect/buff/clash/limbguard/guard_struck_by_projectile(mob/living/target, obj/P, hit_zone)
-	var/obj/IP = P
-	if(istype(P, /obj/projectile/bullet/reusable))
-		var/obj/projectile/bullet/reusable/RP = P	//This will ensure it gets dropped as an item first. Otherwise a non-reusable projectile will get poofed in a cloud of sparks.
-		IP = RP.handle_drop()
+/datum/status_effect/buff/clash/limbguard/guard_struck_by_projectile(mob/living/target, obj/projectile_or_item, hit_zone)
+	var/obj/impact_object = projectile_or_item
+	if(istype(impact_object, /obj/item))
+		var/obj/item/thrown_item = impact_object
+		if(!thrown_item.can_be_deflected)
+			return
+	if(istype(projectile_or_item, /obj/projectile/bullet/reusable))
+		var/obj/projectile/bullet/reusable/reusable_projectile = projectile_or_item	//This will ensure it gets dropped as an item first. Otherwise a non-reusable projectile will get poofed in a cloud of sparks.
+		impact_object = reusable_projectile.handle_drop()
 	if(check_zone(hit_zone) == protected_zone)
-		do_sparks(2, TRUE, get_turf(IP))
-		target.visible_message(span_warning("[target] deflects \the [IP]!"))
-		if(istype(IP, /obj/item))
-			var/obj/item/I = IP
-			I.throw_at(get_step(target, get_dir(target, I)), 3, 1, target)
+		do_sparks(2, TRUE, get_turf(impact_object))
+		target.visible_message(span_warning("[target] deflects \the [impact_object]!"))
+		if(istype(impact_object, /obj/item))
+			var/obj/item/thrown_item = impact_object
+			thrown_item.throw_at(get_step(target, get_dir(target, thrown_item)), 3, 1, target)
 		return COMPONENT_CANCEL_THROW //Also returns COMPONENT_ATOM_BLOCK_BULLET
 
 /datum/status_effect/buff/clash/limbguard/process_touch(mob/living/carbon/human/parent, mob/living/carbon/human/attacker, mob/living/carbon/human/defender)

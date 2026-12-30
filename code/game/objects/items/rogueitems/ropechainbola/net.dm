@@ -23,10 +23,10 @@
 
 /obj/item/net/proc/remove_effect()
 	if(iscarbon(loc))
-		var/mob/living/carbon/M = loc
-		if(M.legcuffed == src)
-			M.set_legcuffed(null)
-		forceMove(M.loc)
+		var/mob/living/carbon/carbon_mob = loc
+		if(carbon_mob.legcuffed == src)
+			carbon_mob.set_legcuffed(null)
+		forceMove(carbon_mob.loc)
 
 /obj/item/net/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback)
 	playsound(src.loc,'sound/combat/bolathrow.ogg', 75, TRUE)
@@ -40,9 +40,9 @@
 
 /obj/item/net/proc/auto_release()
 	if(iscarbon(loc))
-		var/mob/living/carbon/C = loc
-		if(C.legcuffed == src)
-			C.visible_message(span_warning("[C] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"))
+		var/mob/living/carbon/carbon_mob = loc
+		if(carbon_mob.legcuffed == src)
+			carbon_mob.visible_message(span_warning("[carbon_mob] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"))
 	remove_effect()
 
 /obj/item/net/proc/ensnare(mob/living/carbon/victim, dist_travelled)
