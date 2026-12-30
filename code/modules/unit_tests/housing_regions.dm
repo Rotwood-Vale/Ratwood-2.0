@@ -229,7 +229,7 @@
 /datum/unit_test/housing_retainer_bound_gear/Run()
 	var/mob/living/carbon/human/species/human/northern/household_guard/G = allocate(/mob/living/carbon/human/species/human/northern/household_guard)
 	G.retainer_outfit_ready = TRUE // Do not deploy a test contract or delayed outfit.
-	var/mob/living/carbon/human/H = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/H = allocate(/mob/living/carbon/human/consistent)
 	var/obj/item/clothing/head/roguetown/helmet/leather/helmet = allocate(/obj/item/clothing/head/roguetown/helmet/leather)
 	G.retainer_bind_gear(helmet)
 	TEST_ASSERT(helmet.retainer_gear_accessible_to(G), "Retainer cannot access own gear")
