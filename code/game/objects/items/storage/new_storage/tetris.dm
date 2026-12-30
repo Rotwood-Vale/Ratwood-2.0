@@ -233,6 +233,12 @@
 		return FALSE //No paradoxes for you
 	if(storing.retainer_gear_owner && (!storing.retainer_gear_accessible_to(user) || !storing.retainer_gear_location_allowed(real_location())))
 		return FALSE
+	// Bound containers must not provide a second route for equipment donations.
+	var/obj/item/bound_parent = parent
+	if(user && istype(bound_parent) && bound_parent.retainer_gear_owner)
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = bound_parent.retainer_gear_owner.resolve()
+		if(G && ((!storing.retainer_gear_owner && !experimental_retainer_unstamped_donation(storing)) || !G.retainer_blacksteel_allowed(storing)))
+			return FALSE
 	var/atom/host = parent
 	var/atom/real_location = real_location()
 	if(real_location == storing.loc)

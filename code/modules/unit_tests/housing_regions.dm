@@ -462,3 +462,32 @@
 		SShousing.property_records -= estate_id
 	QDEL_NULL(record)
 	return ..()
+
+/datum/unit_test/housing_retainer_donation_limits/Run()
+	var/mob/living/carbon/human/species/human/northern/household_guard/G = allocate(/mob/living/carbon/human/species/human/northern/household_guard)
+	G.retainer_outfit_ready = TRUE
+	var/obj/item/plate = allocate(/obj/item/clothing/suit/roguetown/armor/plate/blacksteel_full_plate)
+	var/obj/item/helmet = allocate(/obj/item/clothing/head/roguetown/helmet/blacksteel/bucket)
+	var/obj/item/sword = allocate(/obj/item/rogueweapon/sword/long/blacksteel)
+	var/obj/item/shield = allocate(/obj/item/rogueweapon/shield/tower/metal/blacksteel)
+	var/obj/item/steel = allocate(/obj/item/rogueweapon/mace/steel)
+	TEST_ASSERT(experimental_retainer_unstamped_donation(plate), "Unstamped armour rejected")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(plate), "First blacksteel armour rejected")
+	G.retainer_bind_gear(plate)
+	G.retainer_donated_equipment["armor"] = plate
+	TEST_ASSERT(!experimental_retainer_unstamped_donation(plate), "Bound town-stamped gear treated as a fresh donation")
+	TEST_ASSERT(!G.retainer_blacksteel_allowed(helmet), "Second blacksteel armour allowed while first is on the ground")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(helmet, "armor", plate), "Retiring the existing armour did not release its allowance")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(sword), "Armour allowance incorrectly counted as weapon")
+	G.retainer_bind_gear(sword)
+	G.retainer_donated_equipment["r_hand"] = sword
+	TEST_ASSERT(!G.retainer_blacksteel_allowed(shield), "Second blacksteel weapon allowed")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(steel), "Ordinary steel weapon rejected")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(shield, "r_hand", sword), "Retiring a weapon did not release its allowance")
+	TEST_ASSERT(G.retainer_blacksteel_allowed(plate), "Existing bound equipment counted twice")
+	steel.atc_sealed = TRUE
+	TEST_ASSERT(!experimental_retainer_unstamped_donation(steel), "Town-stamped donation accepted")
+	steel.forceMove(helmet)
+	TEST_ASSERT(!experimental_retainer_unstamped_donation(helmet), "Nested town-stamped equipment accepted")
+	G.retainer_destroy_bound_gear()
+	TEST_ASSERT(G.retainer_blacksteel_allowed(helmet), "Destroyed equipment still occupies allowance")

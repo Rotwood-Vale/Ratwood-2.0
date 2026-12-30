@@ -2093,6 +2093,55 @@
 		return 1
 	return 0
 
+// Town stamps are checked only on incoming donations, never on a retainer's
+// own bound gear or contract restoration (both deliberately apply the stamp).
+/proc/experimental_retainer_unstamped_donation(obj/item/I)
+	if(QDELETED(I))
+		return FALSE
+	for(var/obj/item/part in I.GetAllContents(/obj/item))
+		if(part.atc_sealed)
+			return FALSE
+	return TRUE
+
+// Material, rather than a player-editable name, determines the allowance.
+// Include the blacksteel religious ornaments and bracers that smelt as steel.
+/proc/experimental_retainer_blacksteel_category(obj/item/I)
+	if(QDELETED(I) || I.obj_destroyed)
+		return null
+	if(istype(I, /obj/item/clothing))
+		if(I.smeltresult == /obj/item/ingot/blacksteel || istype(I, /obj/item/clothing/head/roguetown/helmet/blacksteel) || istype(I, /obj/item/clothing/wrists/roguetown/bracers/psythorns) || istype(I, /obj/item/clothing/wrists/roguetown/bracers/arbiter))
+			return "armor"
+	else if(I.smeltresult == /obj/item/ingot/blacksteel && (istype(I, /obj/item/rogueweapon) || istype(I, /obj/item/gun)))
+		return "weapon"
+	return null
+
+// Count owned pieces even when disarmed, holstered or set aside for sleep.
+// A replacement may retire the previous piece in that same equipment slot.
+/mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_blacksteel_allowed(obj/item/incoming, slot = null, obj/item/old = null)
+	if(QDELETED(incoming))
+		return FALSE
+	var/list/items = GetAllContents(/obj/item) | retainer_bound_items
+	if(slot)
+		var/obj/item/previous = retainer_donated_equipment[slot]
+		if(!previous)
+			previous = retainer_issued_equipment[slot]
+		if(!QDELETED(previous))
+			items -= previous.GetAllContents(/obj/item)
+	if(!QDELETED(old))
+		items -= old.GetAllContents(/obj/item)
+	items |= incoming.GetAllContents(/obj/item)
+	var/armor_count = 0
+	var/weapon_count = 0
+	for(var/obj/item/I as anything in items)
+		switch(experimental_retainer_blacksteel_category(I))
+			if("armor")
+				if(++armor_count > 1)
+					return FALSE
+			if("weapon")
+				if(++weapon_count > 1)
+					return FALSE
+	return TRUE
+
 /proc/experimental_retainer_equipment_value(obj/item/I, two_handed = FALSE, mage_implement = FALSE)
 	if(!I || QDELETED(I) || I.obj_broken || I.obj_destroyed)
 		return 0
@@ -2170,6 +2219,8 @@
 	if(!istype(G))
 		return TRUE
 	if(!experimental_retainer_is_decoration(S, I) || G.retainer_equipment_rejection(I) || !experimental_retainer_valid_equipment("head", experimental_retainer_serialize_equipment(I)))
+		return FALSE
+	if(!G.retainer_blacksteel_allowed(I) || (user && !experimental_retainer_unstamped_donation(I)))
 		return FALSE
 	if(!user)
 		return TRUE // contract restoration
@@ -2387,7 +2438,7 @@
 			continue
 		retainer_issued_equipment -= slot
 		retainer_donated_equipment -= slot
-		if(!istype(I, /obj/item/clothing) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot))
+		if(!istype(I, /obj/item/clothing) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot) || (!I.retainer_gear_owner && !experimental_retainer_unstamped_donation(I)) || !retainer_blacksteel_allowed(I))
 			continue
 		if(experimental_retainer_valid_equipment(slot, experimental_retainer_serialize_equipment(I)))
 			retainer_bind_gear(I)
@@ -2400,6 +2451,9 @@
 		return FALSE
 	if(!Adjacent(H) || I.loc != H || !H.get_held_index_of_item(I) || !retainer_contains(get_turf(src)) || !retainer_contains(get_turf(H)) || H.cmode || H.incapacitated() || cmode || mode != NPC_AI_IDLE || retainer_warned || retainer_practicing || retainer_spar_partner || retainer_gear_busy || retainer_rest_until || retainer_rest_equipment || IsDeadOrIncap())
 		retainer_answer("assignment_busy")
+		return FALSE
+	if(!experimental_retainer_unstamped_donation(I))
+		to_chat(H, span_warning("[src] refuses town-stamped equipment."))
 		return FALSE
 	if(experimental_retainer_marksman(retainer_profile) && (istype(I, /obj/item/ammo_casing/caseless/rogue) || istype(I, /obj/item/quiver)))
 		return retainer_offer_ammunition(H, I)
@@ -2416,6 +2470,7 @@
 	retainer_gear_busy = TRUE
 	var/accepted = FALSE
 	var/upgrade = FALSE
+	var/blacksteel_rejected = FALSE
 	for(var/slot in slots)
 		if(!experimental_retainer_equipment_matches(I, slot) || ((experimental_retainer_marksman(retainer_profile) || experimental_retainer_twohanded(retainer_profile)) && slot == "l_hand"))
 			continue
@@ -2431,6 +2486,9 @@
 			var/old_value = experimental_retainer_equipment_value(old, (retainer_profile in list("knight", "castellan")), experimental_retainer_mage(retainer_profile))
 			if(value <= old_value && !(is_garment && value <= 0 && old_value <= 0))
 				continue
+		if(!retainer_blacksteel_allowed(I, slot, old))
+			blacksteel_rejected = TRUE
+			continue
 		upgrade = TRUE
 		if(retainer_swap_equipment(H, I, old, slot))
 			accepted = TRUE
@@ -2439,6 +2497,9 @@
 			break
 	retainer_gear_busy = FALSE
 	if(!accepted)
+		if(blacksteel_rejected)
+			to_chat(H, span_warning("[src] may carry only one blacksteel armour piece and one blacksteel weapon."))
+			return FALSE
 		retainer_answer(upgrade ? "gear_unfit" : "gear_not_better")
 		return FALSE
 	if(value > 0 && !dress_override)
@@ -2455,7 +2516,7 @@
 
 /mob/living/carbon/human/species/human/northern/household_guard/proc/retainer_swap_equipment(mob/living/carbon/human/H, obj/item/I, obj/item/old, slot)
 	var/hand = H.get_held_index_of_item(I)
-	if(!hand || I.loc != H || !Adjacent(H) || QDELETED(I))
+	if(!hand || I.loc != H || !Adjacent(H) || QDELETED(I) || !experimental_retainer_unstamped_donation(I) || !retainer_blacksteel_allowed(I, slot, old))
 		return FALSE
 	var/turf/T = get_turf(src)
 	// A disarmed item can still be assigned to this slot even if it is not worn.
@@ -2584,7 +2645,7 @@
 			continue
 		var/item_path = text2path(data["type"])
 		var/obj/item/I = new item_path(get_turf(src))
-		if(QDELETED(I) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot))
+		if(QDELETED(I) || retainer_equipment_rejection(I) || !experimental_retainer_equipment_matches(I, slot) || !retainer_blacksteel_allowed(I))
 			if(!QDELETED(I))
 				qdel(I)
 			log_world("EXPERIMENTAL HOUSING: Could not restore equipment '[data["type"]]' for '[real_name]'.")
@@ -2687,7 +2748,7 @@
 		for(var/list/data as anything in entries)
 			var/item_path = text2path(data["type"])
 			var/obj/item/clothing/C = new item_path(get_turf(src))
-			if(!experimental_retainer_is_decoration(S, C) || retainer_equipment_rejection(C) || !retainer_restore_item_data(C, data))
+			if(!experimental_retainer_is_decoration(S, C) || retainer_equipment_rejection(C) || !retainer_blacksteel_allowed(C) || !retainer_restore_item_data(C, data))
 				if(!QDELETED(C))
 					qdel(C)
 				continue
@@ -3205,7 +3266,7 @@
 			retainer_answer("ammo_quiver_missing")
 			return FALSE
 		for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows)
-			if(!experimental_retainer_arrow_usable(A, retainer_profile) || (A.loc && A.loc != supply))
+			if(!experimental_retainer_arrow_usable(A, retainer_profile) || A.atc_sealed || (A.loc && A.loc != supply))
 				retainer_answer("ammo_unsuitable")
 				return FALSE
 		if(!H.transferItemToLoc(I, get_turf(src)))
@@ -3228,7 +3289,7 @@
 		var/received = 0
 		if(istype(supply))
 			for(var/obj/item/ammo_casing/caseless/rogue/A in supply.arrows.Copy())
-				if(!experimental_retainer_arrow_usable(A, retainer_profile) || (A.loc && A.loc != supply))
+				if(!experimental_retainer_arrow_usable(A, retainer_profile) || A.atc_sealed || (A.loc && A.loc != supply))
 					continue
 				A.forceMove(Q)
 				supply.arrows -= A
@@ -3239,7 +3300,7 @@
 			supply.update_icon()
 		else
 			var/obj/item/ammo_casing/caseless/rogue/A = I
-			if(experimental_retainer_arrow_usable(A, retainer_profile) && H.transferItemToLoc(A, Q))
+			if(experimental_retainer_arrow_usable(A, retainer_profile) && !A.atc_sealed && H.transferItemToLoc(A, Q))
 				Q.arrows += A
 				received++
 		if(!received)
