@@ -11,7 +11,7 @@ export const ClassDescription = (props: {
 }) => {
   const { needs, desc, children } = props;
   return (
-    <>
+    <div className="ReadingText">
       {!!needs.length && (
         <Box mb={0.5} bold color="bad">
           {"You can't pick this yet:"}
@@ -22,6 +22,6 @@ export const ClassDescription = (props: {
       )}
       {desc && <Box dangerouslySetInnerHTML={{ __html: desc }} />}
       {children}
-    </>
+    </div>
   );
 };

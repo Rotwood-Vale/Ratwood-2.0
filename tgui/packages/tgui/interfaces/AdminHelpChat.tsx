@@ -103,7 +103,7 @@ export const AdminHelpChat = (props) => {
           </Stack.Item>
 
           <Stack.Item grow>
-            <Section fill scrollable title="Messages">
+            <Section className="ReadingText" fill scrollable title="Messages">
               <Stack vertical>
                 {messages.length === 0 ? (
                   <Stack.Item>
@@ -186,7 +186,7 @@ export const AdminHelpChat = (props) => {
           </Stack.Item>
 
           <Stack.Item>
-            <Section>
+            <Section className="ReadingText">
               <Stack>
                 <Stack.Item grow>
                   <textarea

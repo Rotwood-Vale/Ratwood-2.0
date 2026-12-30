@@ -113,6 +113,7 @@ export const TextInputModal = (props) => {
       <Stack.Item grow>
         {/* height:100% propagates the Stack.Item's grown height down to the TextArea */}
         <div
+          className="ReadingText"
           style={{ height: '100%' }}
           onDrop={handleBlockedInput}
           onPaste={handleBlockedInput}

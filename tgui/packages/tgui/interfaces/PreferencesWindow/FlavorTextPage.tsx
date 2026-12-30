@@ -235,7 +235,7 @@ const LongText = (props: {
         {entry.desc}
       </Box>
       <textarea
-        className="Input Input--fluid TextArea"
+        className="ReadingText Input Input--fluid TextArea"
         aria-label={entry.name}
         autoComplete="off"
         spellCheck={false}

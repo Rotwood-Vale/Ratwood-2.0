@@ -140,7 +140,7 @@ export const ClassDetails = () => {
     <Window width={subclasses.length > 1 ? 640 : 475} height={550}>
       <Window.Content>
         {riddle ? (
-          <Section fill textAlign="center">
+          <Section className="ReadingText" fill textAlign="center">
             <Box dangerouslySetInnerHTML={{ __html: riddle }} />
           </Section>
         ) : (
@@ -163,7 +163,7 @@ export const ClassDetails = () => {
               </Stack.Item>
             )}
             <Stack.Item grow basis={0}>
-              <Section key={selected} fill scrollable>
+              <Section key={selected} className="ReadingText" fill scrollable>
                 {!!subclasses.length && (
                   <SubclassPage {...subclasses[selected]} />
                 )}

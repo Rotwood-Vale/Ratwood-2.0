@@ -108,17 +108,20 @@
     }
   }
 
-  .ExaminePanel__text {
+  .ReadingText {
     --section-background: #000000;
+    --input-background: #000000;
 
+    &:not(.Section),
     .Section__content {
       font-family: 'Pterra';
       font-synthesis-weight: auto;
     }
-  }
 
-  .PreferencesWindow__longText {
-    --input-background: #000000;
+    .Section__title {
+      font-family: var(--font-family);
+      font-synthesis-weight: none;
+    }
   }
 
   .Layout__content {

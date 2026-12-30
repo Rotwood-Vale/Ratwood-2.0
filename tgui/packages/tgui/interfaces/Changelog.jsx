@@ -183,7 +183,7 @@ export class Changelog extends Component {
     );
 
     const header = (
-      <Section>
+      <Section className="ReadingText">
         <h1>Ratwood Keep</h1>
         <p>
           <b>Thanks to: </b>
@@ -210,7 +210,7 @@ export class Changelog extends Component {
     );
 
     const footer = (
-      <Section>
+      <Section className="ReadingText">
         {dateDropdown}
         <h3>GoonStation 13 Development Team</h3>
         <p>
@@ -302,7 +302,7 @@ export class Changelog extends Component {
       Object.entries(data)
         .reverse()
         .map(([date, authors]) => (
-          <Section key={date} title={dateformat(date, 'd mmmm yyyy', true)}>
+          <Section key={date} className="ReadingText" title={dateformat(date, 'd mmmm yyyy', true)}>
             <Box ml={3}>
               {Object.entries(authors).map(([name, changes]) => (
                 <Fragment key={name}>
