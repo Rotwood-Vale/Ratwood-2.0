@@ -299,7 +299,7 @@ SUBSYSTEM_DEF(migrants)
 		GLOB.character_ckey_list[character.real_name] = character.ckey
 		// no actors_list write here, EquipRank above already filed them under Wanderers in after_spawn().
 		// this used to be Azure's flat actors_list[mobid] = list("name"=..., "rank"=...), but ours is
-		// actors_list[department][mobid] = "<html>", so it made a bogus "mob1234" department full of "NameMigrant".
+		// actors_list[department][mobid] = list("name", "species", "title", "order"), so it made a bogus "mob1234" department full of "NameMigrant".
 		log_character("[character.ckey] ([fakekey]) - [character.real_name] - [rank]")
 	if(GLOB.respawncounts[character.ckey])
 		var/AN = GLOB.respawncounts[character.ckey]

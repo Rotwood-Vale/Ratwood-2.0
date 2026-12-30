@@ -1391,6 +1391,7 @@
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], body.mobid)
 	else
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(mob_job.department_flag, mob_job.obsfuscated_job)], body.mobid)
+	SStgui.update_uis(GLOB.actors_window)
 	LAZYREMOVE(GLOB.roleplay_ads, body.mobid)
 	if(delete_character)
 		body.far_travel_cleanup(mind, player_key && ckey(player_key))

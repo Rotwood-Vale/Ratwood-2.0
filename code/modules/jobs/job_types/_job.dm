@@ -263,10 +263,7 @@
 		to_chat(H.mind, span_smallnotice("The Guild left something for me. I should check HERMES for my delivery."))
 
 	if(H.islatejoin && announce_latejoin)
-		var/used_title = display_title || title
-		if((H.pronouns == SHE_HER || H.pronouns == THEY_THEM_F) && f_title)
-			used_title = f_title
-		scom_announce("[H.real_name] the [used_title] arrives from Kingsfield.")
+		scom_announce("[H.real_name] the [get_shown_title(H)] arrives from Kingsfield.")
 
 	if(give_bank_account)
 		if(give_bank_account > 1)
@@ -293,14 +290,26 @@
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if(!hidden_job)
 		var/mob/living/carbon/human/human = H
-		var/species = istype(human) ? "the [human.dna.species.name] " : ""
-		var/actor = "[H.real_name] as [species][obsfuscated_job ? "Adventurer" : H.mind.assigned_role]"
+		var/datum/job/shown_job = obsfuscated_job ? SSjob.GetJob("Adventurer") : src
+		var/list/actor = list(
+			"name" = H.real_name,
+			"species" = istype(human) ? human.dna.species.name : null,
+			"title" = shown_job?.get_shown_title(H) || "Adventurer",
+			"order" = shown_job?.display_order || 0,
+		)
 		GLOB.actors_list[department] += list("[H.mobid]" = actor)
+		SStgui.update_uis(GLOB.actors_window)
 
 	if(islist(advclass_cat_rolls))
 		hugboxify_for_class_selection(H)
 
 	log_admin("[department] >> [H.key]/([H.real_name]) has joined as [H.mind.assigned_role].")
+
+/// The title others see for someone with this job.
+/datum/job/proc/get_shown_title(mob/living/holder)
+	if(f_title && (holder.pronouns == SHE_HER || holder.pronouns == THEY_THEM_F))
+		return f_title
+	return display_title || title
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 

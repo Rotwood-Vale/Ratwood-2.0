@@ -100,6 +100,7 @@
 #include "encyclopedia_pages.dm"
 #include "focus_only_tests.dm"
 #include "harddels.dm"
+#include "known_people.dm"
 #include "mountable_climb_clicks.dm"
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"

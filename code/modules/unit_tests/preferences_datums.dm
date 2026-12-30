@@ -1333,11 +1333,11 @@
 
 /datum/unit_test/actors_window/Run()
 	var/list/old_actors = GLOB.actors_list
-	GLOB.actors_list = list("Church" = list("mob1" = "Aldric as the Humen Bishop"), "Noblemen" = list())
+	GLOB.actors_list = list("Church" = list("mob1" = list("name" = "Aldric", "species" = "Humen", "title" = "Bishop", "order" = 1)), "Noblemen" = list())
 	var/list/departments = GLOB.actors_window.ui_data()["departments"]
 	GLOB.actors_list = old_actors
 	TEST_ASSERT_EQUAL(length(departments), 1, "Empty departments must be left out.")
-	TEST_ASSERT_EQUAL(departments[1]["actors"][1], "Aldric as the Humen Bishop", "The actor must be listed.")
+	TEST_ASSERT_EQUAL(departments[1]["actors"][1]["name"], "Aldric", "The actor must be listed.")
 
 /// The class details window can show every class, and none has stats that would add up with those of its subclasses
 /datum/unit_test/class_details

@@ -20,7 +20,7 @@
 /// The window listing who is in the round, by department. Shared by every player
 GLOBAL_DATUM_INIT(actors_window, /datum/actors_window, new)
 
-/// Lists GLOB.actors_list. It shows who was there when it was opened, and opening it again refreshes it
+/// Lists GLOB.actors_list, and is refreshed when someone joins or leaves the round
 /datum/actors_window
 
 /datum/actors_window/ui_state(mob/user)
@@ -38,7 +38,7 @@ GLOBAL_DATUM_INIT(actors_window, /datum/actors_window, new)
 	for(var/department in JCOLOR_BY_DEPARTMENT)
 		var/list/actors = list()
 		for(var/mobid in GLOB.actors_list[department])
-			actors += GLOB.actors_list[department][mobid]
+			actors += list(GLOB.actors_list[department][mobid])
 		if(length(actors))
 			departments += list(list("name" = department, "color" = get_department_color(department), "actors" = actors))
 	return list("departments" = departments)
