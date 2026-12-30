@@ -61889,6 +61889,11 @@
 "lGK" = (
 /turf/open/water/swamp,
 /area/rogue/under/town/basement)
+"lGL" = (
+/obj/effect/abstract/floor_breach_blocker,
+/obj/effect/abstract/floor_breach_blocker,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/rtfield/rockhill)
 "lGM" = (
 /obj/structure/stairs{
 	dir = 1
@@ -62022,6 +62027,7 @@
 /area/rogue/outdoors/rtfield/rockhill)
 "lHU" = (
 /obj/item/grown/log/tree/small,
+/obj/effect/abstract/floor_breach_blocker,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/rtfield/rockhill)
 "lHW" = (
@@ -93120,6 +93126,13 @@
 /obj/item/natural/feather,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/pestra/innersanctum)
+"rAG" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/obj/effect/abstract/floor_breach_blocker,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/rtfield/rockhill)
 "rAK" = (
 /obj/structure/fluff/walldeco/stone,
 /turf/closed/wall/mineral/rogue/stone/blue_moss,
@@ -104592,12 +104605,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "tJF" = (
-/obj/structure/curtain/directional/blue{
-	color = "#415e96";
-	dir = 4
-	},
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/town/physician)
+/obj/effect/abstract/floor_breach_blocker,
+/turf/open/floor/rogue/blocks,
+/area/rogue/outdoors/rtfield/rockhill)
 "tJI" = (
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/dirt/nospawn,
@@ -310945,7 +310955,7 @@ hNi
 hNi
 cQc
 rso
-tJF
+ftP
 feZ
 feZ
 ftP
@@ -313516,11 +313526,11 @@ gvb
 ruz
 gvb
 lHU
-wFe
-fxx
+rAG
+tRm
 qJc
-wOr
-fDB
+tJF
+cDu
 qJc
 ruz
 nrs
@@ -313948,11 +313958,11 @@ aWq
 gvb
 qJc
 ruz
-hUD
-fDB
-fDB
-wOr
-hUD
+uVI
+cDu
+cDu
+tJF
+uVI
 gvb
 qJc
 uaL
@@ -314379,11 +314389,11 @@ uAt
 gvb
 kLe
 gvb
-fDB
-hUD
+cDu
+uVI
 sBL
-wOr
-fxx
+tJF
+lGL
 ruz
 aWq
 gvb
@@ -314811,12 +314821,12 @@ aWq
 aWq
 gvb
 gvb
-hUD
-hUD
-fDB
-fDB
-hUD
-fDB
+uVI
+uVI
+cDu
+cDu
+uVI
+cDu
 gvb
 uAt
 uaL
