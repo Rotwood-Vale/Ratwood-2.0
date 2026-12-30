@@ -485,7 +485,7 @@
 	reach = 2
 	no_early_release = TRUE
 	blade_class = BCLASS_PICK
-	swingdelay = 0.8 SECONDS
+	swingdelay = 0.5 SECONDS
 	swingdelay_type = SWINGDELAY_PENALTY
 	effective_range = 2
 	effective_range_type = EFF_RANGE_EXACT

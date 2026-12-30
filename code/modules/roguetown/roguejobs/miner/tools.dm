@@ -48,7 +48,7 @@
 	force_wielded = 25
 	icon_state = "bronzepick"
 	possible_item_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/axe/cut, /datum/intent/irrigate)
-	gripped_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/till, /datum/intent/flailthresh)
+	gripped_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/till, /datum/intent/axe/bash)
 	max_integrity = 500
 	max_blade_int = 225
 	sharpness = IS_SHARP
@@ -59,12 +59,12 @@
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "copperdolabra"
 	gripsprite = TRUE
-	force = 20
+	force = 22
 	force_wielded = 30
 	desc = "you shouldn't be seeing this, scream at a coder!"
 	dropshrink = 0.7
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
-	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra, /datum/intent/till, /datum/intent/axe/bash)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/till)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra, /datum/intent/axe/cut/long/, /datum/intent/axe/bash)
 	max_integrity = 450
 	max_blade_int = 150
 	associated_skill = /datum/skill/combat/axes // Should not receive mining
@@ -85,8 +85,8 @@
 	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one is made of copper - a flimsy metal, but reliable nonetheless."
 	max_integrity = 250
 	max_blade_int = 100
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
-	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/copper, /datum/intent/till, /datum/intent/axe/bash)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/till)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/copper, /datum/intent/axe/cut/long, /datum/intent/axe/bash)
 	wdefense = 3
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/copper
@@ -157,8 +157,8 @@
 	Fitted with a frame of pure gold and adorned with a silver shaft, it would look nicely on a display case."
 	max_integrity = 50 //you won't be using this in combat ever
 	max_blade_int = 75 // will retain its blade however
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
-	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/gold, /datum/intent/till, /datum/intent/axe/bash)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/till)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/gold, /datum/intent/axe/cut/long, /datum/intent/axe/bash)
 	smeltresult = /obj/item/ingot/gold
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/blacksteel
@@ -169,11 +169,11 @@
 	With a gleaming edge on both ends of its toolhead, it will withstand whatever you throw at it - this, you are sure of."
 	force = 30
 	force_wielded = 34
-	max_integrity = 800 // same as a blacksteel pickaxe
+	max_integrity = 800 // same as a blacksteel pickaxe, the antethis to the eleonora
 	wdefense = 6
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
-	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/pick/ranged/dolabra/pioneer, /datum/intent/till, /datum/intent/axe/bash)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/till)
+	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/mace/strike, /datum/intent/pick/ranged/dolabra/pioneer)
 	smeltresult = /obj/item/ingot/blacksteel
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/pioneer
