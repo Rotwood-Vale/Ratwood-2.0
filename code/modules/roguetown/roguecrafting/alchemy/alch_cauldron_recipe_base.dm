@@ -18,5 +18,5 @@
 	var/required_base_amount = 60
 	/// Associative list of rune colors and counts required from ingredients.
 	var/list/required_runes = list()
-	/// Whether this recipe requires a rainbow-mutated ingredient  only in the Grand Laboratory.
+	/// Whether this recipe requires a rainbow-mutated ingredient  only in the Grand Laboratory
 	var/requires_rainbow = FALSE
