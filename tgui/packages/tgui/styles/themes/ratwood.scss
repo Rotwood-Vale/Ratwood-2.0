@@ -28,7 +28,7 @@
   --color-base-start: var(--ratwood-base);
   --color-base-end: var(--ratwood-base);
   --color-section: #00000066;
-  --panel-border-radius: 6px;
+  --panel-border-radius: 2px;
   --color-border: var(--ratwood-border);
   --color-primary: var(--ratwood-border);
   --color-text: #c4b0a4;
@@ -54,12 +54,12 @@
   --button-color-transparent: #c4b0a4bf;
   --button-background-default: var(--ratwood-button);
   --button-background-selected: var(--ratwood-button-selected);
-  --button-border-radius: 4px;
+  --button-border-radius: var(--panel-border-radius);
 
   --input-background: #00000080;
   --input-border-color: rgb(from var(--ratwood-border) r g b / 60%);
   --input-border-color-focus: #c9a96e;
-  --input-border-radius: 4px;
+  --input-border-radius: var(--panel-border-radius);
   --input-font-family: 'Pterra';
 
   --tab-color: #c4b0a4;
@@ -67,14 +67,14 @@
   --tab-background-hover: #00000080;
 
   --progress-bar-fill: var(--ratwood-accent);
-  --progress-bar-border-radius: 4px;
+  --progress-bar-border-radius: var(--panel-border-radius);
 
   --dimmer-background: #000000d9;
   --notice-box-background: #c9a96e;
   --tooltip-background: #000000f2;
-  --tooltip-border-radius: 6px;
+  --tooltip-border-radius: var(--panel-border-radius);
   --dropdown-menu-background: rgb(from var(--ratwood-menu) r g b / 95%);
-  --dropdown-menu-border-radius: 6px;
+  --dropdown-menu-border-radius: var(--panel-border-radius);
 
   .Window {
     background: var(--ratwood-flowers) url('../assets/ratwood/flowers.png')
@@ -176,7 +176,7 @@
     --tab-background: transparent;
     --tab-background-selected: transparent;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--panel-border-radius);
 
     &:not(.Tab--selected):hover {
       color: #f0dcc0;
@@ -218,7 +218,7 @@
   }
 
   .ProgressBar__fill {
-    border-radius: 3px;
+    border-radius: var(--panel-border-radius);
   }
 
   .DragSlider {
@@ -371,7 +371,7 @@
 
   .NoticeBox {
     border: 1px solid rgb(from var(--noticebox-background) r g b / 45%);
-    border-radius: 4px;
+    border-radius: var(--panel-border-radius);
     background: rgb(from var(--noticebox-background) r g b / 15%);
     color: var(--color-text);
     font-style: normal;

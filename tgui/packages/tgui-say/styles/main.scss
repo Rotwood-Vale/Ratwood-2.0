@@ -22,6 +22,7 @@ body {
   --say-background: #000000;
   --say-border: #7b5353;
   --say-text: #c4b0a4;
+  --say-radius: 4px;
 
   box-sizing: border-box;
   height: 100vh;
@@ -48,6 +49,8 @@ body {
   }
 
   &[class*='theme-ratwood'] {
+    --say-radius: 2px;
+
     background: var(--say-background) url('~tgui/assets/ratwood/flowers.png')
       repeat;
     background-blend-mode: multiply;
@@ -82,7 +85,7 @@ body {
     height: 100%;
     padding: 2px 4px;
     border: 1px solid color-mix(in srgb, var(--say-border) 60%, transparent);
-    border-radius: 4px;
+    border-radius: var(--say-radius);
     background: #000000b3;
   }
 
@@ -108,7 +111,7 @@ body {
     margin: 0 6px 2px 0;
     padding: 0;
     border: 1px solid color-mix(in srgb, var(--say-border) 60%, transparent);
-    border-radius: 4px;
+    border-radius: var(--say-radius);
     background: none;
     color: inherit;
     font: inherit;
