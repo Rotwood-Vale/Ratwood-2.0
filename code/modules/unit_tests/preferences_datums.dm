@@ -1619,6 +1619,7 @@
 					TEST_FAIL("The hat moved the character at [x], [y].")
 	TEST_ASSERT(hat_pixels, "The hat must be in the picture.")
 
+#ifdef UNIT_TESTS
 /// The parts of an animated accessory are separate images, so they only stay in step if their animations have the same timing
 /datum/unit_test/accessory_animations/Run()
 	var/checked = 0
@@ -1643,6 +1644,7 @@
 					if(animations[part] != animations[first_part])
 						TEST_FAIL("[part] in [accessory.icon] runs at [animations[part]], but [first_part] at [animations[first_part]].")
 	TEST_ASSERT(checked, "There must be animated accessories to check.")
+#endif
 
 /// The speech window must open the right channel for each key, leave other keys alone and say what was typed
 /datum/unit_test/speech_window
