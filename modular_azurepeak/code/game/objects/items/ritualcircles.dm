@@ -1155,6 +1155,9 @@
 	if(!target.mind) // run the revive, but in ritual form!
 		to_chat(user, "This one is inert.")
 		return
+	if(HAS_TRAIT(target, TRAIT_DNR))
+		to_chat(user, span_danger("They extrude a pale aura. Their soul was not clean. This is it for them."))
+		return
 	if(!target.mind.active)
 		to_chat(user, "Necra is not done with [target], yet.")
 		return

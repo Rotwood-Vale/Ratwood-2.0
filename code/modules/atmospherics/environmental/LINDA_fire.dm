@@ -30,6 +30,7 @@
 	var/visual_update_tick = 0
 	var/life = 20
 	var/firelevel = 1 //RTD new firehotspot mechanics
+	var/explosion_origin
 
 //obj/effect/hotspot/extinguish() handled in other_reagents
 //	if(isturf(loc))
@@ -39,6 +40,7 @@
 /obj/effect/hotspot/Initialize(mapload, starting_volume, starting_temperature, life)
 	. = ..()
 	SShotspots.hotspots += src
+	explosion_origin = GLOB.explosion_origin
 
 	if(!isnull(starting_volume))
 		volume = starting_volume
@@ -56,7 +58,13 @@
 
 /obj/effect/hotspot/proc/try_fire_act(atom/target, added, maxstacks)
 	SHOULD_CALL_PARENT(FALSE)
-	target.fire_act(added, maxstacks)
+	if(!explosion_origin)
+		target.fire_act(added, maxstacks)
+		return
+	var/old_origin = GLOB.explosion_origin
+	GLOB.explosion_origin = explosion_origin
+	INVOKE_ASYNC(target, TYPE_PROC_REF(/atom, fire_act), added, maxstacks)
+	GLOB.explosion_origin = old_origin
 
 /obj/effect/hotspot/proc/perform_exposure()
 
@@ -181,7 +189,7 @@
 			can_break = FALSE
 		if(!can_break)
 			continue
-		object.fire_act(temperature * firelevel)
+		try_fire_act(object, temperature * firelevel)
 
 	var/burn_power = 0
 	var/modifier = 1
@@ -204,7 +212,9 @@
 					continue
 				var/obj/effect/hotspot/located_fire = locate() in ranged_floor
 				if(prob(ranged_floor.spread_chance * modifier) && !located_fire)
+					GLOB.explosion_origin = explosion_origin
 					new /obj/effect/hotspot(ranged_floor, volume, temperature)
+					GLOB.explosion_origin = null
 
 /obj/effect/hotspot/proc/change_firelevel(level = 1)
 	firelevel = level

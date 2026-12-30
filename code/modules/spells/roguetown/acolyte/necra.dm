@@ -82,7 +82,7 @@
 				vamp_prob -= 59
 			if(prob(vamp_prob))
 				L.visible_message("<span class='warning'>[L] has been churned by Necra's grip!", "<span class='danger'>I've been churned by Necra's grip!")
-				explosion(get_turf(L), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+				explosion(get_turf(L), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = "churn undead", culprit = user, adminlog = FALSE)
 				L.Stun(50)
 			else
 				L.visible_message(span_warning("[L] resists being churned!"), span_userdanger("I resist being churned!"))
