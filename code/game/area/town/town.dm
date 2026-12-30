@@ -143,7 +143,7 @@
 	converted_type = /area/rogue/outdoors/exposed/magiciantower
 	keep_area = TRUE
 	// detail_text = DETAIL_TEXT_UNIVERSITY_OF_ROTWOOD
-	
+
 /area/rogue/indoors/town/magician/arcynefortress
 	name = "arcyne fortress"
 	first_time_text = "Arcyne Fortress"
@@ -188,6 +188,24 @@
 	droning_sound_dusk = null
 	droning_sound_night = null
 	deathsight_message = "a structure of pained wails and practiced surgeons"
+
+/area/rogue/indoors/town/pestra
+	name = "Pestra's Sanctum"
+	icon_state = "chapel"
+	droning_sound = 'sound/music/area/morosewaters.ogg'
+	droning_sound_dusk = null
+	droning_sound_night = null
+	first_time_text = "PESTRA'S SANCTUM"
+	deathsight_message = "the bubbling of cauldrons under a curious gaze"
+
+/area/rogue/indoors/town/pestra/innersanctum
+	name = "Inner Sanctum"
+	icon_state = "vault"
+	droning_sound = 'sound/music/area/catacombs.ogg'
+	droning_sound_dusk = null
+	droning_sound_night = null
+	first_time_text = "INNER SANCTUM"
+	deathsight_message = "the lair of an ancient, sacred beast"
 
 /area/rogue/indoors/town/academy
 	name = "Academy"
