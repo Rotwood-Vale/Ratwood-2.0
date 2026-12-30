@@ -155,7 +155,7 @@
 		if(ishuman(player))
 			pierces_left = 1
 			player.death()
-			explosion(turf, devastation_range = 0, heavy_impact_range = 3, light_impact_range = 6, flame_range = 0, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+			explosion(turf, devastation_range = 0, heavy_impact_range = 3, light_impact_range = 6, flame_range = 0, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 
 	else if(istype(target, /turf/closed) || istype(target, /obj/structure) || istype(target, /obj/machinery))
 		target.ex_act(EXPLODE_DEVASTATE)
@@ -218,7 +218,7 @@
 			debris.p_y = 16
 			debris.fire()
 
-		explosion(turf, devastation_range = 0, heavy_impact_range = 3, light_impact_range = 6, flame_range = 0, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+		explosion(turf, devastation_range = 0, heavy_impact_range = 3, light_impact_range = 6, flame_range = 0, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 
 		qdel(src)
 		return BULLET_ACT_HIT
@@ -475,6 +475,7 @@
 			grapeshotpellets.fire()
 	else
 		var/obj/projectile/bullet/cannonball_straight/powder = new(start_turf)
+		powder.fingerprintslast = fingerprintslast
 		if(target_turf)
 			powder.preparePixelProjectile(target_turf, src)
 
@@ -495,5 +496,5 @@
 
 	if(barrel_integrity <= 0)
 		src.visible_message(span_danger("[src] It breaks apart due to severe barrel wear!"))
-		explosion(get_turf(src), 1, 2, 4, 0, TRUE, FALSE, 2)
+		explosion(get_turf(src), 1, 2, 4, 0, TRUE, FALSE, 2, cause = src)
 		qdel(src)
