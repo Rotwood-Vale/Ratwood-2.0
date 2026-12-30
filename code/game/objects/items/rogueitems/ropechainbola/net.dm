@@ -12,7 +12,7 @@
 	legcuff_slowdown = 3
 	gender = NEUTER
 	inv_storage_delay = 2 SECONDS
-	throw_speed = 0.8
+	throw_speed = 2
 
 /obj/item/net/Initialize(mapload)
 	. = ..()
