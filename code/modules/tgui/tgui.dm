@@ -184,6 +184,7 @@
 	hidden = TRUE
 	window.visible = FALSE
 	window.send_message("hide")
+	window.hide_control()
 	src_object.ui_hide(user)
 
 /// Brings back a hidden window, with current data

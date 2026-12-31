@@ -241,6 +241,7 @@
 		visible = FALSE
 		status = TGUI_WINDOW_READY
 		send_message("suspend")
+		hide_control()
 		return
 	log_tgui(client,
 		context = "[id]/close",
@@ -253,6 +254,11 @@
 	// to read the error message.
 	if(!fatally_errored)
 		client << browse(null, "window=[id]")
+
+/// Hides the window through BYOND, so that it goes away even when its page is too busy or stuck to hide itself
+/datum/tgui_window/proc/hide_control()
+	if(client)
+		winset(client, id, "is-visible=false")
 
 /**
  * public
