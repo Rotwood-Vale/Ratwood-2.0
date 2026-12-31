@@ -338,6 +338,8 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_icon_state = "biglegsstanced_s"
 	taur_icon_state_male = "biglegsstanced_male"
 	taur_markings_state = "biglegs_stanced"
+	clip_mask_state = null
+	clip_mask_legs_state = "taur_clip_mask_def"
 	leg_fit_shape = "digi"
 
 	has_taur_color = TRUE
@@ -350,6 +352,8 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	taur_icon_state = "biglegsplantigrade_s"
 	taur_icon_state_male = "biglegsplantigrade_male"
 	taur_markings_state = "biglegs_plantigrade"
+	clip_mask_state = null
+	clip_mask_legs_state = "taur_clip_mask_def"
 	leg_fit_shape = "planti"
 
 	has_taur_color = TRUE

@@ -20,4 +20,9 @@ GLOBAL_LIST_INIT(leg_fit_sheets, list(
 	'modular_rmh/icons/clothing/vladegeg/onmob/desert_sorceress.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/sorceress.dmi',
 	'modular_rmh/icons/clothing/vladegeg/onmob/explorer.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/explorer.dmi',
 	'modular_rmh/icons/clothing/vladegeg/onmob/formal.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/formal.dmi',
+	'icons/roguetown/clothing/special/onmob/hammerhold.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/hammerhold.dmi',
+	'icons/roguetown/clothing/special/onmob/baotha.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/baotha.dmi',
+	'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/onmob/courtphys.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/courtphys.dmi',
+	'modular_rmh/icons/clothing/vladegeg/onmob/heels.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/heels.dmi',
+	'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_courtphys.dmi' = 'icons/roguetown/clothing/onmob/leg_fit/sleeves_courtphys.dmi',
 ))
