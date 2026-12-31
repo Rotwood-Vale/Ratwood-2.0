@@ -13,9 +13,8 @@
 	maximum_possible_slots = 2 // Team rocket!!!
 	class_select_category = CLASS_CAT_MAGE
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_ARCYNE)
+	traits_applied = list(TRAIT_ARCYNE)
 	subclass_stats = list(
-		STATKEY_STR = 1,
 		STATKEY_INT = 1, // Weighted 7. But a very nice statblock
 		STATKEY_PER = 1,
 		STATKEY_CON = 1,
@@ -58,7 +57,6 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	gloves = /obj/item/clothing/gloves/roguetown/chain
 	belt = /obj/item/storage/belt/rogue/leather
-	neck = /obj/item/clothing/neck/roguetown/chaincoif
 	backl = /obj/item/storage/backpack/rogue/satchel
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
@@ -76,13 +74,24 @@
 	var/chant_faction = "zizite"
 	var/extra_blade_weapon
 	if(istype(H.patron, /datum/patron/inhumen/zizo))
-		extra_blade_weapon = "Avantyne Arming Sword"
-	else if(istype(H.patron, /datum/patron/divine/noc))
+		extra_blade_weapon = "Avantyne-Threaded Longsword"
+	if(istype(H.patron, /datum/patron/inhumen/matthios))
+		extra_blade_weapon = "Emancipator"	
+	var/extra_phalanx_weapon
+	if(istype(H.patron, /datum/patron/inhumen/zizo))
+		extra_phalanx_weapon = "Avantyne Billhook"
+	if(istype(H.patron, /datum/patron/inhumen/baotha))
+		extra_phalanx_weapon = "Saccharine Swordspear"		
+	var/extra_mace_weapon
+	if(istype(H.patron, /datum/patron/inhumen/graggar))
+		extra_mace_weapon = "Vicious Tomahawk"	
+	else if(istype(H.patron, /datum/patron/divine) \
+	|| istype(H.patron, /datum/patron/old_god))
 		chant_faction = "noccite"
 
 	// Trigger the UI window and wait for the player to select a stance
 	subclass_selected = null
-	var/selection_html = get_spellblade_chant_html(src, H, chant_faction, extra_blade_weapon)
+	var/selection_html = get_spellblade_chant_html(src, H, chant_faction, extra_blade_weapon, extra_phalanx_weapon, extra_mace_weapon)
 	H << browse(selection_html, "window=spellblade_chant;size=1100x900")
 	onclose(H, "spellblade_chant", src)
 
@@ -133,14 +142,17 @@
 			// Inject patron-specific weapon
 			if(istype(H.patron, /datum/patron/inhumen/zizo))
 				weapons.Insert(1, "Avantyne-Threaded Longsword")
+			if(istype(H.patron, /datum/patron/inhumen/matthios))
+				weapons.Insert(1, "Emancipator")			
 			var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 			beltr = /obj/item/rogueweapon/scabbard/sword
 			switch(weapon_choice)
 				if("Avantyne-Threaded Longsword")
 					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long/zizo/threaded
+				if("Emancipator")
+					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long/matthios				
 				if("Kriegmesser")
 					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long/kriegmesser
-					backr = /obj/item/rogueweapon/scabbard/gwstrap
 				if("Longsword")
 					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long
 				if("Rapier")
@@ -155,10 +167,18 @@
 				if("Steel Dagger")
 					beltr = granted_weapon = /obj/item/rogueweapon/huntingknife/idagger/steel
 		if("phalangite")
-			var/polearm_weapons = list("Halberd", "Bardiche", "Boar Spear", "Dory", "Naginata", "Avantyne Billhook")
+			var/list/polearm_weapons = list("Halberd", "Bardiche", "Boar Spear", "Dory", "Naginata")
+			if(istype(H.patron, /datum/patron/inhumen/zizo))
+				polearm_weapons.Insert(1, "Avantyne Billhook")
+			if(istype(H.patron, /datum/patron/inhumen/baotha))
+				polearm_weapons.Insert(1, "Saccharine Swordspear")			
 			var/polearm_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in polearm_weapons
 			backr = /obj/item/rogueweapon/scabbard/gwstrap
 			switch(polearm_choice)
+				if("Avantyne Billhook")
+					r_hand = granted_weapon = /obj/item/rogueweapon/spear/billhook/zizo
+				if("Saccharine Swordspear")
+					r_hand = granted_weapon = /obj/item/rogueweapon/spear/partizan/baotha			
 				if("Halberd")
 					r_hand = granted_weapon = /obj/item/rogueweapon/halberd
 				if("Bardiche")
@@ -171,12 +191,14 @@
 				if("Naginata")
 					r_hand = granted_weapon = /obj/item/rogueweapon/spear/naginata
 					eastern = TRUE
-				if("Avantyne Billhook")
-					r_hand = granted_weapon = /obj/item/rogueweapon/spear/billhook/zizo
 		if("macebearer")
-			var/mace_weapons = list("Steel Mace", "Steel Warhammer", "Grand Mace", "Battle Axe", "Steel Greataxe")
+			var/list/mace_weapons = list("Steel Mace", "Steel Warhammer", "Grand Mace", "Battle Axe", "Steel Greataxe")
+			if(istype(H.patron, /datum/patron/inhumen/graggar))
+				mace_weapons.Insert(1, "Vicious Tomahawk")			
 			var/mace_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in mace_weapons
 			switch(mace_choice)
+				if("Vicious Tomahawk")
+					r_hand = granted_weapon = /obj/item/rogueweapon/stoneaxe/woodcut/steel/graggar				
 				if("Steel Mace")
 					r_hand = granted_weapon = /obj/item/rogueweapon/mace/steel
 				if("Steel Warhammer")
@@ -193,16 +215,21 @@
 		H.adjust_skillrank_up_to(granted_weapon::associated_skill, SKILL_LEVEL_EXPERT, TRUE)
 
 	// Armor choice: Discretion (light, like adventurer) vs Progress (medium armor set with helmet)
-	var/armor_style = list("Discretion (Spellblade Disguise)", "Confrontation (Medium Armor)")
+	var/armor_style = list("Discretion (Dodge Expert (+1 SPD)", "Confrontation (Medium Armor (+1 STR)")
 	var/armor_choice = input(H, "Choose your armament philosophy.", "LIGHT SHINES THROUGH") as anything in armor_style
 	switch(armor_choice)
-		if("Discretion (Spellblade Disguise)")
-			head = /obj/item/clothing/head/roguetown/roguehood
+		if("Discretion (Dodge Expert (+1 SPD)")
+			ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+			H.change_stat(STATKEY_SPD, 1)
+			neck = /obj/item/clothing/neck/roguetown/coif/heavypadding
 			if(eastern)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
 			else
 				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
-		if("Confrontation (Medium Armor)")
+		if("Confrontation (Medium Armor (+1 STR)")
+			ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+			H.change_stat(STATKEY_STR, 1)
+			neck = /obj/item/clothing/neck/roguetown/chaincoif/full
 			armor = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk
 			shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 			pants = /obj/item/clothing/under/roguetown/chainlegs
