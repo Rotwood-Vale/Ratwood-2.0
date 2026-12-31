@@ -2,12 +2,14 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Box, Button, Section, Stack, Tabs } from 'tgui-core/components';
 
+import { applyFormat, type Format, pressedFormat } from '../common/formatText';
 import {
   type PreferenceGroup,
   PreferenceTable,
   type PreferenceValues,
   type TextEntry,
 } from '../common/preferences';
+import { FormattingBar, TOOLS } from './FormattingBar';
 
 /** How long typing has to pause before the text is sent. */
 const SEND_DELAY_MS = 1000;
@@ -67,11 +69,26 @@ export const FlavorTextPage = (props: {
   const [groupName, setGroupName] = useState(groups[0]?.name);
   const [showFormats, setShowFormats] = useState(false);
   const [sending, setSending] = useState<Record<string, boolean>>({});
+  /** The long texts, and the text box last used, which the buttons act on. */
+  const texts = useRef<HTMLDivElement>(null);
+  const lastUsed = useRef<HTMLTextAreaElement>(null);
   const isSending = Object.values(sending).some(Boolean);
   const group = groups.find((entry) => entry.name === groupName) ?? groups[0];
 
   useEffect(() => onSending(isSending), [isSending]);
   useEffect(() => () => onSending(false), []);
+
+  const getTextBox = () =>
+    lastUsed.current?.isConnected
+      ? lastUsed.current
+      : texts.current?.querySelector('textarea');
+
+  const format = (chosen: Format) => {
+    const node = getTextBox();
+    if (node) {
+      applyFormat(node, chosen);
+    }
+  };
 
   if (!group) {
     return null;
@@ -115,12 +132,21 @@ export const FlavorTextPage = (props: {
                     Preview in Chat
                   </Button>
                 )}
+                {!!form && group.name !== 'Rumours' && (
+                  <Button
+                    icon="eye"
+                    tooltip="Shows it as others see it, and keeps up as you write"
+                    onClick={() => act('preview_examine', { form })}
+                  >
+                    Preview Examine
+                  </Button>
+                )}
                 <Button
                   icon="paragraph"
                   selected={showFormats}
                   onClick={() => setShowFormats(!showFormats)}
                 >
-                  Formatting
+                  Codes
                 </Button>
               </Box>
             )
@@ -137,6 +163,12 @@ export const FlavorTextPage = (props: {
           )}
           {longTexts.length > 0 && (
             <Stack fill vertical>
+              <Stack.Item>
+                <FormattingBar
+                  onFormat={format}
+                  getText={() => getTextBox()?.value ?? ''}
+                />
+              </Stack.Item>
               {showFormats && (
                 <Stack.Item>
                   <div className="PreferencesWindow__formatting">
@@ -149,17 +181,23 @@ export const FlavorTextPage = (props: {
                   </div>
                 </Stack.Item>
               )}
-              {longTexts.map((entry) => (
-                <Stack.Item key={entry.key} grow basis={0}>
-                  <LongText
-                    entry={entry}
-                    value={String(values[entry.key] ?? '')}
-                    onSending={(now) =>
-                      setSending((all) => ({ ...all, [entry.key]: now }))
-                    }
-                  />
-                </Stack.Item>
-              ))}
+              <Stack.Item grow>
+                <div ref={texts} className="PreferencesWindow__longTexts">
+                  {longTexts.map((entry) => (
+                    <LongText
+                      key={entry.key}
+                      entry={entry}
+                      value={String(values[entry.key] ?? '')}
+                      onSending={(now) =>
+                        setSending((all) => ({ ...all, [entry.key]: now }))
+                      }
+                      onUse={(node) => {
+                        lastUsed.current = node;
+                      }}
+                    />
+                  ))}
+                </div>
+              </Stack.Item>
             </Stack>
           )}
         </Section>
@@ -173,8 +211,10 @@ const LongText = (props: {
   entry: TextEntry;
   value: string;
   onSending: (sending: boolean) => void;
+  /** Told which text box it is when the player goes to it. */
+  onUse: (node: HTMLTextAreaElement) => void;
 }) => {
-  const { entry, value, onSending } = props;
+  const { entry, value, onSending, onUse } = props;
   const { act } = useBackend();
   const [draft, setDraft] = useState(value);
   /** Sent texts the server has not answered yet, oldest first. */
@@ -245,6 +285,14 @@ const LongText = (props: {
           setDraft(text);
           clearTimeout(timer.current);
           timer.current = setTimeout(() => send(text), SEND_DELAY_MS);
+        }}
+        onFocus={(event) => onUse(event.currentTarget)}
+        onKeyDown={(event) => {
+          const pressed = pressedFormat(event, TOOLS);
+          if (pressed) {
+            event.preventDefault();
+            applyFormat(event.currentTarget, pressed);
+          }
         }}
         onBlur={() => send(draft)}
       />

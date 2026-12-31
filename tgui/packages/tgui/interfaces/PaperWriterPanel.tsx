@@ -9,8 +9,13 @@ import { Box, Button, Section, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import {
+  applyFormat,
+  type Format,
+  pressedFormat,
+  typeOver,
+} from './common/formatText';
 import { ParchmentPage } from './common/ParchmentPage';
-import { toggleWrap } from './common/toggleWrap';
 
 type Data = {
   draft: string;
@@ -25,26 +30,10 @@ type Data = {
   action_seq: number;
 };
 
-type Format = {
-  label: string;
-  tooltip: string;
-  /** Text put around the selection, or taken off if it is there already. */
-  wrap?: [string, string];
-  /** Start of every selected line, by its position in the selection. */
-  line?: (index: number) => string;
-  /** Text put in at the cursor. */
-  text?: string;
-  /** Key that does the same together with Ctrl. */
-  hotkey?: string;
-  /** Color of the ink, drawn on the button. */
-  ink?: string;
-};
-
 const inkFormat = (label: string, hex: string): Format => ({
   label,
   tooltip: 'Colors the selected text',
-  wrap: [`-=${hex}`, '=-'],
-  ink: `#${hex}`,
+  color: hex,
 });
 
 const FORMATS: Record<string, Format[]> = {
@@ -177,48 +166,14 @@ export const PaperWriterPanel = () => {
     setDirty(true);
   };
 
-  /** Types over a part of the draft, so that Ctrl+Z can take it back. Does nothing if the result is too long. */
-  const typeOver = (start: number, end: number, text: string) => {
-    if (draft.length - (end - start) + text.length > maxlen) {
-      return;
-    }
-    input.current?.focus();
-    input.current?.setSelectionRange(start, end);
-    document.execCommand(text ? 'insertText' : 'delete', false, text);
-  };
-
-  const apply = ({ wrap, line, text }: Format) => {
-    const node = input.current;
-    if (!node) {
-      return;
-    }
-    const { value, selectionStart: start, selectionEnd: end } = node;
-    if (wrap) {
-      const {
-        from,
-        to,
-        text: next,
-        select,
-      } = toggleWrap(value, start, end, wrap);
-      typeOver(from, to, next);
-      const length = Math.min(next.length, end - start);
-      node.setSelectionRange(select, select + length);
-    } else if (line) {
-      const from = start && value.lastIndexOf('\n', start - 1) + 1;
-      const next = value.indexOf('\n', end);
-      const to = next < 0 ? value.length : next;
-      const lines = value.slice(from, to).split('\n');
-      typeOver(from, to, lines.map((row, i) => line(i) + row).join('\n'));
-    } else if (text) {
-      typeOver(end, end, text);
+  const apply = (format: Format) => {
+    if (input.current) {
+      applyFormat(input.current, format, maxlen);
     }
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!event.ctrlKey || event.altKey || event.shiftKey) {
-      return;
-    }
-    const format = FORMATS.Text.find(({ hotkey }) => hotkey === event.code);
+    const format = pressedFormat(event, FORMATS.Text);
     if (format) {
       event.preventDefault();
       apply(format);
@@ -247,10 +202,10 @@ export const PaperWriterPanel = () => {
                               tooltip={format.tooltip}
                               onClick={() => apply(format)}
                             >
-                              {format.ink && (
+                              {format.color && (
                                 <span
                                   className="PaperWriter__ink"
-                                  style={{ background: format.ink }}
+                                  style={{ background: `#${format.color}` }}
                                 />
                               )}
                               {format.label}
@@ -339,7 +294,10 @@ export const PaperWriterPanel = () => {
                   <Button
                     icon="eraser"
                     disabled={!draft}
-                    onClick={() => typeOver(0, draft.length, '')}
+                    onClick={() =>
+                      input.current &&
+                      typeOver(input.current, 0, draft.length, '')
+                    }
                     tooltip="Ctrl+Z brings the text back"
                   >
                     Clear
