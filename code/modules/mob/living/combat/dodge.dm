@@ -150,6 +150,8 @@
 
 	if(!human_dodger)
 		prob2defend = clamp(prob2defend, 5, 90)
+		if(get_defense_water())
+			prob2defend = max(prob2defend - 50, 0)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
 		if(!prob(prob2defend))
@@ -238,11 +240,17 @@
 		if(dualwield_penalty)
 			prob2defend = max(prob2defend - 5, 0)
 
+		var/water_penalty = !!get_defense_water()
+		if(water_penalty)
+			prob2defend = max(prob2defend - 50, 0)
+
 		if(client?.prefs.showrolls)
 			var/text = "Roll to dodge... [guarded_roll(prob2defend, attacker)]%"
 
 			if(dualwield_penalty)
 				text += " (-5%)"
+			if(water_penalty)
+				text += " (-50% from shallow water)"
 
 			to_chat(src, span_info(text))
 
