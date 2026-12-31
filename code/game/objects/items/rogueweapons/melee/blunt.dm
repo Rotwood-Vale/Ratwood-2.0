@@ -831,6 +831,7 @@
 	name = "Kargrund Maul"
 	desc = "Forged from the legacy of dwarven rock-hammers, this maul’s holy steel and divine runes grant it immense power. \
 	Unwieldy to those weak of arm or faith, its mighty blows have the strength to shatter both stone and skull alike."
+	gripped_intents = list(/datum/intent/mace/smash/crush/demolish, /datum/intent/mace/strike/reach, /datum/intent/mace/sweep, /datum/intent/effect/hobble)
 	icon_state = "malumhammer"
 	is_silver = TRUE
 	minstr = 8//Handled by the unique interaction below. Inverted to start, since they spawn with it, and funny stuff can happen.
@@ -885,6 +886,13 @@
 	icon_state = "ravoxhammer"
 	gripped_intents = list(/datum/intent/mace/smash/crush/demolish, /datum/intent/mace/strike/reach, /datum/intent/mace/sweep, /datum/intent/effect/hobble)
 	max_integrity = 400 // I am reluctant to give a steel goden more force as it breaks weapon so durability it is.
+
+/obj/item/rogueweapon/mace/maul/grand/ravox/pickup(mob/living/user)
+	if(HAS_TRAIT(user, TRAIT_SHARPER_BLADES))
+		src.minstr = 8//-10, if you have the ability to use this.
+	else
+		src.minstr = 18
+	..()
 
 //Psydonite reliquary maul. Intended for FUCKING SHIT UP.
 /obj/item/rogueweapon/mace/maul/grand/psy
