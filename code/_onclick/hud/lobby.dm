@@ -1,5 +1,5 @@
 /// How long the lobby menu takes to slide away or back
-#define LOBBY_SLIDE_TIME (1.25 SECONDS)
+#define LOBBY_SLIDE_TIME (0.4 SECONDS)
 /// How far the lobby menu slides up, which leaves only the collapse button on screen
 #define LOBBY_SLIDE_DISTANCE 290
 #define LOBBY_COLLAPSE_LAYER HUD_LAYER
@@ -60,13 +60,30 @@
 
 /// Sets the look of the button from the state of the round and the player
 /atom/movable/screen/lobby/button/proc/update_button(mob/dead/new_player/player)
-	enabled = is_enabled(player)
+	enabled = !get_lock_reason(player)
+	mouse_over_pointer = enabled ? MOUSE_HAND_POINTER : MOUSE_INACTIVE_POINTER
 	icon_state = highlighted && enabled ? "[button_state]_highlighted" : button_state
 	alpha = enabled ? initial(alpha) : 90
 
-/// Returns whether the button can be used now
-/atom/movable/screen/lobby/button/proc/is_enabled(mob/dead/new_player/player)
-	return TRUE
+/// Returns why the button can't be used now, as told to the player, or null if it can
+/atom/movable/screen/lobby/button/proc/get_lock_reason(mob/dead/new_player/player)
+	return null
+
+/// Shows and sounds that the button was pressed, as soon as the mouse button goes down. What it does waits for the click
+/atom/movable/screen/lobby/button/proc/press_down(mob/dead/new_player/player)
+	if(player.spawning || !allow_click_from(player))
+		return
+	update_button(player)
+	if(!enabled)
+		return
+	flick("[button_state]_pressed", src)
+	player.playsound_local(null, 'sound/menu/button_press.ogg', 50, TRUE)
+
+/// Shows and sounds that the button did nothing
+/atom/movable/screen/lobby/button/proc/refuse(mob/dead/new_player/player)
+	player.playsound_local(null, 'sound/misc/fail.ogg', 30, TRUE)
+	color = "#ff5050"
+	animate(src, color = "#ffffff", time = 0.4 SECONDS, flags = ANIMATION_PARALLEL)
 
 /// Does what the button is for
 /atom/movable/screen/lobby/button/proc/on_pressed(mob/dead/new_player/player)
@@ -78,9 +95,9 @@
 		return FALSE
 	update_button(player)
 	if(!enabled)
+		to_chat(player, span_warning(get_lock_reason(player)))
+		refuse(player)
 		return FALSE
-	flick("[button_state]_pressed", src)
-	player.playsound_local(null, 'sound/menu/button_press.ogg', 50, TRUE)
 	on_pressed(player)
 	if(!QDELETED(src))
 		update_button(player)
@@ -103,8 +120,8 @@
 	button_state = "character_sheet"
 	screen_loc = "WEST:19,TOP:-10"
 
-/atom/movable/screen/lobby/button/character/is_enabled(mob/dead/new_player/player)
-	return SSatoms.initialized == INITIALIZATION_INNEW_REGULAR
+/atom/movable/screen/lobby/button/character/get_lock_reason(mob/dead/new_player/player)
+	return SSatoms.initialized == INITIALIZATION_INNEW_REGULAR ? null : "The game is still loading. This opens once it is done."
 
 /atom/movable/screen/lobby/button/character/on_pressed(mob/dead/new_player/player)
 	player.client.prefs.toggle_preferences_window(player, "character")
@@ -127,8 +144,8 @@
 /atom/movable/screen/lobby/button/play/on_pressed(mob/dead/new_player/player)
 	if(SSticker.current_state > GAME_STATE_PREGAME)
 		INVOKE_ASYNC(player, TYPE_PROC_REF(/mob/dead/new_player, try_late_join))
-	else
-		player.toggle_ready()
+	else if(!player.toggle_ready())
+		refuse(player)
 
 /// Opens the migrant waves
 /atom/movable/screen/lobby/button/migration
@@ -136,8 +153,8 @@
 	button_state = "migration"
 	screen_loc = "WEST:20,TOP:-101"
 
-/atom/movable/screen/lobby/button/migration/is_enabled(mob/dead/new_player/player)
-	return SSticker.current_state > GAME_STATE_PREGAME
+/atom/movable/screen/lobby/button/migration/get_lock_reason(mob/dead/new_player/player)
+	return SSticker.current_state > GAME_STATE_PREGAME ? null : "You can migrate once the round has started."
 
 /atom/movable/screen/lobby/button/migration/on_pressed(mob/dead/new_player/player)
 	player.client.prefs.migrant.show_ui()
@@ -148,8 +165,8 @@
 	button_state = "actors"
 	screen_loc = "WEST:20,TOP:-134"
 
-/atom/movable/screen/lobby/button/actors/is_enabled(mob/dead/new_player/player)
-	return SSticker.current_state > GAME_STATE_PREGAME
+/atom/movable/screen/lobby/button/actors/get_lock_reason(mob/dead/new_player/player)
+	return SSticker.current_state > GAME_STATE_PREGAME ? null : "The actors are listed once the round has started."
 
 /atom/movable/screen/lobby/button/actors/on_pressed(mob/dead/new_player/player)
 	GLOB.actors_window.ui_interact(player)
@@ -160,8 +177,8 @@
 	button_state = "villains"
 	screen_loc = "WEST:20,TOP:-167"
 
-/atom/movable/screen/lobby/button/villains/is_enabled(mob/dead/new_player/player)
-	return SSatoms.initialized == INITIALIZATION_INNEW_REGULAR
+/atom/movable/screen/lobby/button/villains/get_lock_reason(mob/dead/new_player/player)
+	return SSatoms.initialized == INITIALIZATION_INNEW_REGULAR ? null : "The game is still loading. This opens once it is done."
 
 /atom/movable/screen/lobby/button/villains/on_pressed(mob/dead/new_player/player)
 	player.open_villains()
@@ -172,8 +189,8 @@
 	button_state = "spectate"
 	screen_loc = "WEST:20,TOP:-200"
 
-/atom/movable/screen/lobby/button/spectate/is_enabled(mob/dead/new_player/player)
-	return SSticker.current_state > GAME_STATE_PREGAME
+/atom/movable/screen/lobby/button/spectate/get_lock_reason(mob/dead/new_player/player)
+	return SSticker.current_state > GAME_STATE_PREGAME ? null : "You can spectate once the round has started."
 
 /atom/movable/screen/lobby/button/spectate/on_pressed(mob/dead/new_player/player)
 	INVOKE_ASYNC(player, TYPE_PROC_REF(/mob/dead/new_player, try_observe))

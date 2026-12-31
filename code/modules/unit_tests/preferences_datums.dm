@@ -1196,6 +1196,20 @@
 			for(var/look in list("", "_highlighted", "_pressed"))
 				if(!icon_exists(button.icon, "[button.button_state][look]"))
 					TEST_FAIL("[button_type] has no icon state [button.button_state][look].")
+	var/atom/movable/screen/lobby/button/spectate/spectate = allocate(/atom/movable/screen/lobby/button/spectate)
+	SSticker.current_state = GAME_STATE_PREGAME
+	spectate.update_button()
+	TEST_ASSERT(!spectate.enabled && istext(spectate.get_lock_reason()), "Spectate must be locked before the round and say why.")
+	var/mob/dead/new_player/player = allocate(/mob/dead/new_player)
+	var/ready_before = SSticker.totalPlayersReady
+	player.set_ready(PLAYER_READY_TO_PLAY)
+	player.set_ready(PLAYER_READY_TO_PLAY)
+	TEST_ASSERT_EQUAL(SSticker.totalPlayersReady, ready_before + 1, "Readying must count the player once.")
+	TEST_ASSERT(player.toggle_ready(), "A ready player must be able to take it back.")
+	TEST_ASSERT_EQUAL(SSticker.totalPlayersReady, ready_before, "Taking it back must lower the count.")
+	SSticker.current_state = GAME_STATE_PLAYING
+	spectate.update_button()
+	TEST_ASSERT(spectate.enabled, "Spectate must open once the round has started.")
 	SSticker.current_state = old_state
 
 /// A class says everything about a character that rules it out, with what it allows instead

@@ -133,22 +133,40 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return min(hpc, epc)
 	return max(hpc, epc)
 
-/// Readies the player for the start of the round or takes it back, unless something is missing or it is too late
+/// Shows a lobby button as pressed when the mouse button goes down on it
+/mob/dead/new_player/proc/on_mouse_down(client/source, atom/movable/screen/lobby/button/button)
+	SIGNAL_HANDLER
+	if(istype(button))
+		button.press_down(src)
+
+/// Readies the player for the start of the round or takes it back. Returns whether it did, and tells the player what is missing or that it is too late
 /mob/dead/new_player/proc/toggle_ready()
 	if(SSticker.current_state > GAME_STATE_PREGAME)
-		return
+		return FALSE
 	if(ready == PLAYER_READY_TO_PLAY)
-		if(!SSticker.job_change_locked)
-			ready = PLAYER_NOT_READY
-		return
+		if(SSticker.job_change_locked)
+			to_chat(src, span_boldwarning("The round is starting. It is too late to take it back."))
+			return FALSE
+		set_ready(PLAYER_NOT_READY)
+		return TRUE
 	if(length(client.prefs.read_preference(/datum/preference/text/profile/long/flavor_text)) < MINIMUM_FLAVOR_TEXT)
 		to_chat(src, span_boldwarning("You need a minimum of [MINIMUM_FLAVOR_TEXT] characters in your flavor text in order to play."))
-		return
+		client.prefs.open_preferences_window(src, "character", "Flavor Text")
+		return FALSE
 	if(length(client.prefs.read_preference(/datum/preference/text/profile/long/ooc_notes)) < MINIMUM_OOC_NOTES)
 		to_chat(src, span_boldwarning("You need at least a few words in your OOC notes in order to play."))
-		return
-	ready = PLAYER_READY_TO_PLAY
+		client.prefs.open_preferences_window(src, "character", "Flavor Text")
+		return FALSE
+	set_ready(PLAYER_READY_TO_PLAY)
 	log_game("([key || "NO KEY"]) readied as ([client.prefs.read_preference(/datum/preference/text/name/character)])")
+	return TRUE
+
+/// Readies the player or takes it back, and shows it in their lobby window at once. The other players see it when SSlobbymenu next runs
+/mob/dead/new_player/proc/set_ready(new_ready)
+	SSticker.totalPlayersReady += (new_ready == PLAYER_READY_TO_PLAY) - (ready == PLAYER_READY_TO_PLAY)
+	ready = new_ready
+	if(client && SSlobbymenu.is_counting_down())
+		SSlobbymenu.update_window(src)
 
 /// Joins the round as a class, or tells the player why they can't
 /mob/dead/new_player/proc/try_join_as(title)

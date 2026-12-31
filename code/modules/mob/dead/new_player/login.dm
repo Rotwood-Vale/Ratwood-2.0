@@ -11,6 +11,7 @@
 
 	if(client)
 		client.update_ooc_verb_visibility()
+		RegisterSignal(client, COMSIG_CLIENT_MOUSEDOWN, PROC_REF(on_mouse_down), override = TRUE)
 
 	sight |= SEE_TURFS
 
