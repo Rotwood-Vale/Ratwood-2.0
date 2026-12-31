@@ -481,6 +481,14 @@
 	name = "porcelain bauble"
 	result_type = /obj/item/natural/clay/porcelain/bauble
 
+/datum/pottery_wheel_recipe/porcelain/advanced/ring
+	name = "porcelain ring"
+	result_type = /obj/item/natural/clay/porcelain/ring
+
+/datum/pottery_wheel_recipe/porcelain/advanced/amulet
+	name = "porcelain amulet"
+	result_type = /obj/item/natural/clay/porcelain/amulet
+
 /datum/pottery_wheel_recipe/porcelain/advanced/rungu
 	name = "porcelain rungu"
 	result_type = /obj/item/natural/clay/porcelain/rungu

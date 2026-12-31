@@ -268,7 +268,7 @@
 			target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 			target.ignite_mob()
 			playsound(user, 'sound/magic/churn.ogg', 100, TRUE)
-			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = "churn wealthy", culprit = user, adminlog = FALSE)
 			return
 		if(totalvalue >=1001) //THE POWER OF MY STAND: 'EXPLODE AND DIE INSTANTLY'
 			target.visible_message(span_danger("[target]'s skin begins to SLOUGH AND BURN HORRIFICALLY, glowing like molten metal!"), span_userdanger("MY LIMBS BURN IN AGONY..."))
@@ -279,13 +279,13 @@
 			target.adjust_fire_stacks(9, /datum/status_effect/fire_handler/fire_stacks/divine)
 			target.ignite_mob()
 			playsound(user, 'sound/magic/churn.ogg', 100, TRUE)
-			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = "churn wealthy", culprit = user, adminlog = FALSE)
 			sleep(80)
 
 			target.visible_message(span_danger("[target]'s limbs REND into coin and gem!"), span_userdanger("WEALTH. POWER. THE FINAL SIGHT UPON MYNE EYE IS A DRAGON'S MAW TEARING ME IN TWAIN. MY ENTRAILS ARE OF GOLD AND SILVER."))
 			playsound(user, 'sound/magic/churn.ogg', 100, TRUE)
 			playsound(user, 'sound/magic/whiteflame.ogg', 100, TRUE)
-			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = "churn wealthy", culprit = user, adminlog = FALSE)
 			new /obj/item/roguecoin/silver/pile(target.loc)
 			new /obj/item/roguecoin/gold/pile(target.loc)
 			new /obj/item/roguegem/random(target.loc)

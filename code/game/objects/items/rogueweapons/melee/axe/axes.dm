@@ -67,6 +67,18 @@
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 	return ..()
 
+/obj/item/rogueweapon/stoneaxe/battle/holyseeaxe
+	name = "holy see axe"
+	desc = "A blessed axe, wielded by the Holy See's crusaders to keep the forces of evil at bay, \
+			it is oft rumored these axes are commonplace amongst the greater crusades of the See against \
+			Heathenry and Heretic alyke, often used to tear down walls and fortifications that heretics hide within, \
+			a ceremonial manifestation of Malum's destruction and Astrata's all-reaching grasp of authority."
+	icon_state = "churchaxe"
+	wdefense = 5
+	max_blade_int = 260
+	max_integrity = 150
+	is_silver = TRUE
+
 /obj/item/rogueweapon/stoneaxe/battle/blacksteel
 	name = "blacksteel axe"
 	desc = "A magnificent battle axe of blacksteel, fitted to counter both unarmored assailants and heavy infantry. The edge might be fluted with nobler alloys, but it is no less wicked when introduced to maille-and-bone."
@@ -821,7 +833,7 @@
 	icon_state = "saigasplitter"
 	max_blade_int = 300
 	minstr = 12
-	force = 25
+	force = 30
 	force_wielded = 35
 	wdefense = 8
 	wbalance = WBALANCE_HEAVY
@@ -847,7 +859,6 @@
 	desc = "Heft your ungodly implement of Malum above your head, and bring it crashing down upon your foe. Keeping the attack ready costs stamina."
 	attack_verb = list("brutishly swings", "piledrives the axe into")
 	chargetime = 7
-	swingdelay = 9
 	min_intent_damage = 30
 	max_intent_damage = 40
 	penfactor = PEN_MEDIUM
@@ -901,8 +912,8 @@
 	attack_verb = list("furiously slams", "fearsomely lunges at")
 	intent_effect = /datum/status_effect/debuff/dazed/saigasplitter
 	target_parts = list(BODY_ZONE_PRECISE_MOUTH, BODY_ZONE_PRECISE_NECK)
-	swingdelay = 10
 	misscost = 5
+	accuracy_modifier = 25
 
 ////////////////////////////////////////
 // Unique loot axes; mostly from mobs //

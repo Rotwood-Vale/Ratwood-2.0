@@ -39,21 +39,25 @@
 /datum/outfit/job/roguetown/adventurer/noble/pre_equip(mob/living/carbon/human/H)
 	..()
 	to_chat(H, span_warning("You are a traveling noble visiting foreign lands. With wealth, come the poor, ready to pilfer you of your hard earned (inherited) coin, so tread lightly unless you want to meet a grizzly end."))
-	shoes = /obj/item/clothing/shoes/roguetown/boots
-	belt = /obj/item/storage/belt/rogue/leather/black
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltr = /obj/item/flashlight/flare/torch/lantern
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	backl = /obj/item/storage/backpack/rogue/satchel
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	id = /obj/item/clothing/ring/silver
 	beltl = /obj/item/rogueweapon/sword/sabre/dec
 	l_hand = /obj/item/rogueweapon/scabbard/sword/noble
 	if(should_wear_masc_clothes(H))
-		cloak = /obj/item/clothing/cloak/half/red
-		shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/red
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat/four
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/ten
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/ten
 		pants = /obj/item/clothing/under/roguetown/tights/black
+		head = /obj/item/clothing/head/roguetown/circlet
 	if(should_wear_femme_clothes(H))
-		shirt = /obj/item/clothing/suit/roguetown/shirt/dress/gen/purple
-		cloak = /obj/item/clothing/cloak/raincloak/purple
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosa/four
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/four
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/four
+		head = /obj/item/clothing/head/roguetown/rosa
 	// backpack_contents = list(/obj/item/recipe_book/survival = 1)//superceded by tgui
 	H.set_blindness(0)
 

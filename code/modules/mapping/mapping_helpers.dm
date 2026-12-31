@@ -204,3 +204,37 @@ INITIALIZE_IMMEDIATE(/obj/effect/mapping_helpers/no_lava)
 	else
 		log_mapping("[src] is not on a wall at [AREACOORD(src)]")
 	. = ..()
+
+/**
+ * Place on a floor tile to stop it ever opening into the level below.
+ * Digging stops at a full pit, and explosions, collapses and smashed platforms leave the floor in place.
+ * Walls on the tile can still be broken down to their floor.
+ * Goes on the upper tile, the one being dug, and not on the tile underneath it.
+ * Stays on the tile for the whole round, because digging replaces the turf and would lose anything stored on it.
+ */
+/obj/effect/abstract/floor_breach_blocker
+	name = "floor breach blocker (no digging or breaking through)"
+	icon = 'icons/effects/floor_breach_blocker.dmi'
+	icon_state = "floor_breach_blocker"
+	invisibility = INVISIBILITY_ABSTRACT
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = POINT_LAYER
+
+/obj/effect/abstract/floor_breach_blocker/Initialize(mapload)
+	. = ..()
+	return INITIALIZE_HINT_LATELOAD
+
+// Late, because walls turn the open space above them into a floor as they initialize
+/obj/effect/abstract/floor_breach_blocker/LateInitialize()
+	if(isopenspace(loc))
+		log_mapping("[src] is on open space at [AREACOORD(src)]")
+		qdel(src)
+
+/// Whether a mapper has marked this turf as unable to open into the level below
+/turf/proc/has_breach_blocker()
+	return !!(locate(/obj/effect/abstract/floor_breach_blocker) in src)
+
+/// Whether scraping away this turf would open it, rather than uncover another floor
+/turf/proc/scrapes_to_openspace()
+	var/next_turf = islist(baseturfs) ? baseturfs[length(baseturfs)] : baseturfs
+	return ispath(next_turf, /turf/baseturf_openspace) || ispath(next_turf, /turf/open/transparent/openspace)
