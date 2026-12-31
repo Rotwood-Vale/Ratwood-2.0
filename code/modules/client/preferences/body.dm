@@ -88,7 +88,7 @@
 	default_value = BODY_SIZE_NORMAL
 	minimum = BODY_SIZE_MIN
 	maximum = BODY_SIZE_MAX
-	step = 0.01
+	step = 0.001
 	unit = "x"
 	redraws_character = TRUE
 	group = /datum/preference_group/body
