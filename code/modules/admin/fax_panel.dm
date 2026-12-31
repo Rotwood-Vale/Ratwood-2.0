@@ -23,8 +23,8 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	/// Copies of mail delivered to the Kingsfield HERMES, keyed by id, so admins can still read them if the original is gone.
 	var/list/kingsfield_mail = list()
 	var/kingsfield_mail_count = 0
-	/// Sender ckey -> world.time they can next trigger a Kingsfield popup.
-	var/list/kingsfield_popup_times = list()
+	/// Sender ckey -> world.time they can next make admins' clients ping for outgoing mail.
+	var/list/kingsfield_ping_times = list()
 	/// Running id for archive entries, so the UI can key them stably.
 	var/archive_count = 0
 
@@ -137,18 +137,22 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	if(kingsfield_mail.len > 200)
 		kingsfield_mail.Cut(1, 2)
 
-	var/route = courier == LETTER_COURIER_BIRD ? "sent by messenger bird to" : "delivered to"
-	message_admins("New [kind] [route] [destination] from '[mail.mailer]', sent by [key_name_admin(sender)] [ADMIN_FLW(sender)]. <a href='?src=[REF(src)];open_kingsfield=[id]'>(OPEN)</a>")
-	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]'[courier == LETTER_COURIER_BIRD ? " by messenger bird" : ""].")
+	var/route = courier == LETTER_COURIER_BIRD ? "by messenger bird" : "by HERMES"
+	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]' [route].")
 
+	// Ping sound and taskbar flash, at most once a minute per sender so spam stays quiet.
 	var/sender_ckey = sender.ckey || "unknown"
-	if(world.time < kingsfield_popup_times[sender_ckey])
-		return
-	kingsfield_popup_times[sender_ckey] = world.time + 1 MINUTES
-	var/message = "[capitalize(kind)] to [destination] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])[courier == LETTER_COURIER_BIRD ? "<br>Answer it by messenger bird from the Letter Panel." : ""]"
-	for(var/client/C in GLOB.admins)
-		if(check_rights_for(C, R_ADMIN))
-			show_kingsfield_popup(C.mob, id, message, destination)
+	var/should_ping = world.time >= kingsfield_ping_times[sender_ckey]
+	if(should_ping)
+		kingsfield_ping_times[sender_ckey] = world.time + 1 MINUTES
+	var/notice = span_adminnotice("<b>[key_name_admin(sender)] sent a [kind] to [destination] [route]</b>, signed '[mail.mailer]'. [ADMIN_FLW(sender)] <a href='?src=[REF(src)];open_kingsfield=[id]'>(READ)</a>")
+	for(var/client/admin_client in GLOB.admins)
+		if(!check_rights_for(admin_client, R_ADMIN))
+			continue
+		to_chat(admin_client, type = MESSAGE_TYPE_PRAYER, html = notice)
+		if(should_ping)
+			SEND_SOUND(admin_client, 'sound/misc/mail.ogg')
+			window_flash(admin_client)
 
 /datum/fax_panel/proc/kingsfield_mail_copy(obj/item/mail)
 	if(istype(mail, /obj/item/paper))
@@ -160,13 +164,6 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	for(var/item_name in package_item_names(package))
 		item_names += html_encode(item_name)
 	return "[note_text]<hr><b>Package contents:</b> [item_names.len ? jointext(item_names, ", ") : "nothing"]"
-
-/datum/fax_panel/proc/show_kingsfield_popup(mob/admin, id, message, destination = "Kingsfield")
-	set waitfor = FALSE
-	SEND_SOUND(admin, 'sound/misc/mail.ogg')
-	window_flash(admin.client)
-	if(askuser(admin, message, "Letter sent to [destination]", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
-		open_kingsfield_mail(admin, id)
 
 /// Shows an admin the saved copy, leaving the real letter sealed, and opens the Letter Panel.
 /datum/fax_panel/proc/open_kingsfield_mail(mob/user, id)
