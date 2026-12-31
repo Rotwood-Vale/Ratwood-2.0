@@ -50,14 +50,15 @@ SUBSYSTEM_DEF(lobbymenu)
 	sent_start = start
 	window_revision++
 
-/// Opens the lobby window of a player, or refreshes it if it shows something old
+/// Opens the lobby window of a player, or refreshes it if it shows something old. Opening waits for an answer from the client, which must not hold up the other players
 /datum/controller/subsystem/lobbymenu/proc/update_window(mob/dead/new_player/player)
+	set waitfor = FALSE
 	var/datum/tgui/ui = SStgui.get_open_ui(player, src)
 	var/shown = "[window_revision]-[player.ready]"
 	if(ui?.initialized && player.lobby_window_shown == shown)
 		return
-	ui_interact(player, ui)
 	player.lobby_window_shown = ui?.initialized ? shown : null
+	ui_interact(player, ui)
 
 /// Returns whether the round has yet to start, so the lobby window has something to show. The time left is negative while the start is delayed
 /datum/controller/subsystem/lobbymenu/proc/is_counting_down()
