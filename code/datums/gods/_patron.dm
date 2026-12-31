@@ -21,6 +21,8 @@ GLOBAL_LIST_EMPTY(prayers)
 	var/sins = "Spaghetti coding"
 	/// Faith this god belongs to
 	var/datum/faith/associated_faith = /datum/faith
+	/// The unique knife associated with this patron
+	var/obj/item/holy_knife
 	/// Whether or not we are accessible in preferences
 	var/preference_accessible = TRUE
 	/// Is this disabled for most uses? Hides it from both list and sets patron to the default.

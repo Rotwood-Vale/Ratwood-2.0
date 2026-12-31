@@ -457,6 +457,36 @@ There are several things that need to be remembered:
 
 	apply_overlay(NECK_LAYER)
 
+/// Returns a worn ring sprite with its front and back views moved 1 pixel away from the body
+/proc/get_wide_ring_icon(ring_icon, ring_state)
+	var/static/list/wide_icons = list()
+	var/key = "[ring_icon]-[ring_state]"
+	if(!wide_icons[key])
+		var/icon/wide = icon(ring_icon, ring_state)
+		var/icon/front = icon(ring_icon, ring_state, SOUTH)
+		front.Shift(WEST, 1)
+		wide.Insert(front, "", SOUTH)
+		var/icon/back = icon(ring_icon, ring_state, NORTH)
+		back.Shift(EAST, 1)
+		wide.Insert(back, "", NORTH)
+		wide_icons[key] = fcopy_rsc(wide)
+	return wide_icons[key]
+
+/// Returns the worn overlay of a ring, fitted to our body. Used for the ring slot and for rings slotted into gloves
+/mob/living/carbon/human/proc/build_ring_overlay(obj/item/ring)
+	if(!dna?.species.sexes)
+		return
+	var/female = (gender == FEMALE && !dna.species.use_m) || dna.species.use_f
+	var/mutable_appearance/ring_overlay = ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = female)
+	if((gender in dna.species.wide_ring_genders) && icon_exists(ring_overlay.icon, ring_overlay.icon_state))
+		ring_overlay.icon = get_wide_ring_icon(ring_overlay.icon, ring_overlay.icon_state)
+		ring_overlay.icon_state = ""
+	var/list/offset = dna.species.offset_features[gender == MALE ? OFFSET_ID : OFFSET_ID_F]
+	if(offset)
+		ring_overlay.pixel_x += offset[1]
+		ring_overlay.pixel_y += offset[2]
+	return ring_overlay
+
 /mob/living/carbon/human/update_inv_wear_id()
 	remove_overlay(RING_LAYER)
 
@@ -464,27 +494,12 @@ There are several things that need to be remembered:
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_RING]
 		inv.update_icon()
 
-	var/mutable_appearance/id_overlay
-
 	if(wear_ring)
 		wear_ring.screen_loc = rogueui_ringr
 		if(client && hud_used && hud_used.hud_shown)
 			client.screen += wear_ring
 		update_observer_view(wear_ring)
-		if(dna && dna.species.sexes)
-			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE)
-			else
-				id_overlay = wear_ring.build_worn_icon(default_layer = RING_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE)
-		if(gender == MALE)
-			if(OFFSET_ID in dna.species.offset_features)
-				id_overlay.pixel_x += dna.species.offset_features[OFFSET_ID][1]
-				id_overlay.pixel_y += dna.species.offset_features[OFFSET_ID][2]
-		else
-			if(OFFSET_ID_F in dna.species.offset_features)
-				id_overlay.pixel_x += dna.species.offset_features[OFFSET_ID_F][1]
-				id_overlay.pixel_y += dna.species.offset_features[OFFSET_ID_F][2]
-		overlays_standing[RING_LAYER] = id_overlay
+		overlays_standing[RING_LAYER] = build_ring_overlay(wear_ring)
 
 	apply_overlay(RING_LAYER)
 
@@ -545,7 +560,7 @@ There are several things that need to be remembered:
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			if(gloves.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(GLOVESLEEVE_LAYER))
-				sleeves = get_sleeves_layer(gloves,armsindex,GLOVESLEEVE_LAYER)
+				sleeves = get_sleeves_layer(gloves, armsindex, GLOVESLEEVE_LAYER, dna.species.offset_features[gender == MALE ? OFFSET_GLOVES : OFFSET_GLOVES_F]?[2])
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -557,6 +572,9 @@ There are several things that need to be remembered:
 						if(OFFSET_GLOVES_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_GLOVES_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_GLOVES_F][2]
+			for(var/obj/item/clothing/ring/ring in gloves)
+				LAZYADD(sleeves, build_ring_overlay(ring))
+			if(sleeves)
 				overlays_standing[GLOVESLEEVE_LAYER] = sleeves
 	rebuild_obscured_flags()
 	apply_overlay(GLOVES_LAYER)
@@ -605,7 +623,7 @@ There are several things that need to be remembered:
 			var/list/sleeves = list()
 			var/wristsleevelayer = (wear_wrists.alternate_worn_layer == OVER_ARMOR_LAYER) ? OVER_GLOVES_LAYER : WRISTSLEEVE_LAYER
 			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(wristsleevelayer))
-				sleeves = get_sleeves_layer(wear_wrists,armsindex,wristsleevelayer)
+				sleeves = get_sleeves_layer(wear_wrists, armsindex, wristsleevelayer, dna.species.offset_features[gender == MALE ? OFFSET_WRISTS : OFFSET_WRISTS_F]?[2])
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -1836,7 +1854,16 @@ generate/load female uniform sprites matching all previously decided variables
 				return TRUE
 	return FALSE
 
-/mob/living/carbon/proc/get_sleeves_layer(obj/item/I,sleeveindex,layer2use)
+/**
+ * Builds the sleeve overlays of a worn item.
+ *
+ * Arguments:
+ * * I - The worn item
+ * * sleeveindex - Which arms or legs are present, from get_limbloss_index()
+ * * layer2use - Layer of the overlays
+ * * shifted - TRUE if the caller moves the normal female sprites to fit the body, so the race's own sprites must not be used
+ */
+/mob/living/carbon/proc/get_sleeves_layer(obj/item/I, sleeveindex, layer2use, shifted = FALSE)
 	if(!I)
 		return
 	var/list/sleeves = list()
@@ -1849,10 +1876,11 @@ generate/load female uniform sprites matching all previously decided variables
 		if(sleeveindex == 4 || sleeveindex == 3)
 			sleeveindex -= 2
 
+	var/female = (gender == FEMALE && !dna.species.use_m) || dna.species.use_f
 	var/racecustom
-	if(dna.species.custom_clothes)
+	if(dna.species.custom_clothes && !(female && shifted))
 		racecustom = dna.species.clothes_id
-	var/index = "[I.icon_state][((gender == FEMALE && !dna.species.use_m)|| dna.species.use_f) ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
+	var/index = "[I.icon_state][female ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
 	var/static/list/bloody_r = list()
 	var/static/list/bloody_l = list()
 	if(I.nodismemsleeves && sleeveindex) //armor pauldrons that show up above arms but don't get dismembered
@@ -1946,7 +1974,7 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01, shifted)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/under/roguetown))

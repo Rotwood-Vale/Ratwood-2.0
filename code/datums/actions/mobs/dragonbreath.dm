@@ -48,7 +48,7 @@
 			var/exp_light = 4
 			var/exp_flash = 0
 			var/exp_fire = 1
-			explosion(target_turf, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound)
+			explosion(target_turf, -1, exp_heavy, exp_light, exp_flash, 0, flame_range = exp_fire, soundin = explode_sound, cause = "fire breath", culprit = owner)
 			return
 		burn_turf(target_turf, hit_list, owner)
 		sleep(fire_delay)

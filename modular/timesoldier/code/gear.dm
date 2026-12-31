@@ -204,7 +204,8 @@
 		light_impact_range = 1,
 		flash_range = 0,
 		smoke = FALSE,
-		soundin = 'sound/misc/explode/bomb.ogg'
+		soundin = 'sound/misc/explode/bomb.ogg',
+		cause = src
 	)
 
 	qdel(src)
