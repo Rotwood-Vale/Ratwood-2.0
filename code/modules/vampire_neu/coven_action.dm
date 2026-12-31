@@ -17,7 +17,6 @@
 	coven.coven_action = src
 
 /datum/action/coven/Destroy()
-	. = ..()
 	if(coven?.coven_action == src)
 		coven.coven_action = null
 	coven = null
