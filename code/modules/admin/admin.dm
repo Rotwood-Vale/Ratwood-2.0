@@ -1412,12 +1412,12 @@
 		qdel(src)
 	return TRUE
 
-/// Clears what outlives a character leaving the round for good: mercenary statue listings, the lord omen and embedded objects.
+/// Clears what outlives a character leaving the round for good: mercenary statue listings, the ruler's court, the lord omen and embedded objects.
 /// The mind and ckey may come from the form the player is in rather than this body.
 /mob/living/carbon/human/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
-	// A departing ruler takes their court with them; the next ruler picks their own.
+	// The next ruler picks their own court.
 	if(SSticker.rulermob == src)
-		close_ducal_court(SSjob.GetJob("Consort"), SSjob.GetJob("Suitor"))
+		close_ducal_court()
 		SSticker.rulermob = null
 	if(departing_mind && departing_ckey)
 		if(departing_mind.assigned_role == "Mercenary")

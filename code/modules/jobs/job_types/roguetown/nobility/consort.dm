@@ -31,15 +31,15 @@
 		/datum/advclass/lady/gutterdarling
 	)
 
-/datum/job/roguetown/lady/special_check_latejoin(client/C)
+/datum/job/roguetown/lady/special_check_latejoin(client/applicant)
 	if(!..())
 		return FALSE
-	if(!C?.prefs)
+	if(!applicant?.prefs)
 		return FALSE
-	// Applicants awaiting the Grand Duke's answer hold their slots.
-	if(current_positions + count_pending_ducal_consorts(C.ckey) >= total_positions)
+	// Pending applicants hold their slots.
+	if(current_positions + count_pending_ducal_consorts(applicant.ckey) >= total_positions)
 		return FALSE
-	return ducal_consort_pronoun_allowed(C.prefs.pronouns)
+	return applicant.prefs.pronouns in GLOB.ducal_consort_pronouns
 
 /datum/advclass/lady/heartthrob
 // swords-themed consort. since there's only one of them, it's better than suitor and prince. this will be a running theme.

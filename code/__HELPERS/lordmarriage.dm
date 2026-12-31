@@ -9,24 +9,22 @@
 #define DUCAL_HEIR_RELATIONSHIP_SIBLINGS "Siblings"
 #define DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS "Nieces & Nephews"
 #define DUCAL_HEIR_RELATIONSHIP_WARDS "Wards"
-/// How long the Grand Duke has to answer a consort's request before it is accepted on their behalf.
+/// How long the ruler has to answer a consort before its auto accepted.
 #define DUCAL_CONSORT_APPROVAL_TIMEOUT (2 MINUTES)
-/// How many suitor slots open when the ruler's relationship allows suitors.
+/// Suitor slots for a single or polygamous ruler.
 #define DUCAL_SUITOR_SLOTS 3
-/// How many consort slots open for a married ruler.
+/// Consort slots for a married ruler.
 #define DUCAL_CONSORT_SLOTS_MARRIED 1
-/// How many consort slots open for a polygamous ruler.
+/// Consort slots for a polygamous ruler.
 #define DUCAL_CONSORT_SLOTS_POLYGAMOUS 2
 
-/// How the current ruler's heirs are related to them, one of the DUCAL_HEIR_RELATIONSHIP_* defines.
+/// How the heirs are related to the ruler, a DUCAL_HEIR_RELATIONSHIP_* define. Null until a lineage is recorded.
 GLOBAL_VAR(ducal_heir_relationship)
-/// Real name of the ruler who last recorded a lineage.
-GLOBAL_VAR(ducal_lineage_ruler)
-/// Mind of the ruler who last recorded a lineage, used to recognize them on examine.
+/// Mind of the ruler who recorded the lineage, for examine.
 GLOBAL_VAR(ducal_lineage_ruler_mind)
-/// The current ruler's relationship status, one of the DUCAL_RELATIONSHIP_* defines.
+/// The ruler's relationship status, a DUCAL_RELATIONSHIP_* define.
 GLOBAL_VAR(ducal_relationship_status)
-/// Bumped each time a lineage is recorded, so heirs are told about each new one exactly once.
+/// Goes up with each recorded lineage, so heirs are only told once.
 GLOBAL_VAR_INIT(ducal_lineage_revision, 0)
 /// Relationship statuses the ruler can pick.
 GLOBAL_LIST_INIT(ducal_relationship_choices, list(DUCAL_RELATIONSHIP_MARRIED, DUCAL_RELATIONSHIP_POLYGAMOUS, DUCAL_RELATIONSHIP_SINGLE, DUCAL_RELATIONSHIP_WIDOWED))
@@ -34,29 +32,29 @@ GLOBAL_LIST_INIT(ducal_relationship_choices, list(DUCAL_RELATIONSHIP_MARRIED, DU
 GLOBAL_LIST_INIT(ducal_affection_choices, list(DUCAL_AFFECTION_MEN, DUCAL_AFFECTION_WOMEN, DUCAL_AFFECTION_NONBINARY))
 /// Heir relationships the ruler can pick.
 GLOBAL_LIST_INIT(ducal_heir_choices, list(DUCAL_HEIR_RELATIONSHIP_CHILDREN, DUCAL_HEIR_RELATIONSHIP_SIBLINGS, DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS, DUCAL_HEIR_RELATIONSHIP_WARDS))
-/// Pronoun sets the ruler will accept from a consort.
-GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
+/// Pronouns the ruler accepts from a consort.
+GLOBAL_LIST_EMPTY(ducal_consort_pronouns)
 
-/// This mob's open lineage menu, if it is the ruler and has yet to confirm one.
+/// The ruler's lineage menu, until they confirm it.
 /mob/var/datum/ducal_lineage_menu/ducal_lineage_menu
-/// The lineage revision this heir was last told about.
-/mob/living/var/ducal_lineage_notified_revision = 0
-/// This royal's pending offer to take the ruler's surname.
+/// The last lineage revision this heir was told about.
+/mob/living/carbon/human/var/ducal_lineage_notified_revision = 0
+/// Pending offer to take the ruler's surname.
 /mob/living/carbon/human/var/datum/ducal_surname_offer/ducal_surname_offer
-/// The royal job this mob queued its spawn setup for, so it only runs once.
+/// The ducal job spawn setup was queued for, so it only runs once.
 /mob/living/carbon/human/var/ducal_spawn_setup_role
-/// Set once this royal has finished class selection and may receive lineage messages.
+/// TRUE once class selection is done and lineage messages can show.
 /mob/living/carbon/human/var/ducal_spawn_ready = FALSE
 
-/// Queues the ducal family setup for after class selection, if this mob holds a royal job.
+/// Queues ducal family setup after class selection.
 /mob/living/carbon/human/proc/queue_ducal_spawn_setup()
 	if(ducal_spawn_setup_role || !(job in list("Grand Duke", "Prince", "Consort")) || mind?.assigned_role != job)
 		return
 	ducal_spawn_setup_role = job
-	// Allow the class selection handler to close before displaying royal choices.
+	// Let the class selection window close first.
 	addtimer(CALLBACK(src, PROC_REF(finish_ducal_spawn_setup)), 1)
 
-/// Opens the lineage menu for the ruler, or tells heirs and consorts about the lineage and offers the surname.
+/// Opens the ruler's lineage menu, or offers heirs and consorts the surname.
 /mob/living/carbon/human/proc/finish_ducal_spawn_setup()
 	if(QDELETED(src) || job != ducal_spawn_setup_role || mind?.assigned_role != ducal_spawn_setup_role)
 		return
@@ -66,32 +64,32 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			open_ducal_lineage()
 		if("Prince")
 			RegisterSignal(src, COMSIG_MOB_LOGIN, PROC_REF(on_ducal_heir_login))
-			notify_ducal_heir(src, src)
+			notify_ducal_heir(src)
 			offer_ducal_surname()
 		if("Consort")
 			offer_ducal_surname()
 
-/// Tells a reconnecting heir about any lineage recorded while they were away.
+/// Catches a reconnecting heir up on the lineage.
 /mob/living/carbon/human/proc/on_ducal_heir_login()
 	SIGNAL_HANDLER
-	notify_ducal_heir(src, src)
+	notify_ducal_heir(src)
 
-/// Offers this royal the ruler's surname, replacing any earlier offer.
+/// Offers the ruler's surname, replacing any earlier offer.
 /mob/living/carbon/human/proc/offer_ducal_surname()
 	if(ducal_surname_offer)
 		qdel(ducal_surname_offer)
 	ducal_surname_offer = new(src)
 	ducal_surname_offer.show_prompt()
 
-/// A pending chat prompt offering a royal the ruler's surname.
+/// A chat prompt offering the ruler's surname.
 /datum/ducal_surname_offer
-	/// The royal being offered the surname.
+	/// Who is being offered the surname.
 	var/mob/living/carbon/human/owner
-	/// The job the owner held when the offer was made. The offer lapses if it changes.
+	/// The owner's job when offered. The offer lapses if it changes.
 	var/role
-	/// The ruler's surname, filled in once a ruler exists.
+	/// The ruler's surname, set once there is a ruler.
 	var/surname
-	/// Whether the owner has been told to wait for a ruler.
+	/// TRUE once the owner was told to wait for a ruler.
 	var/warned_waiting = FALSE
 
 /datum/ducal_surname_offer/New(mob/living/carbon/human/new_owner)
@@ -110,23 +108,23 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	UnregisterSignal(SSdcs, COMSIG_TICKER_RULERMOB_SET)
 	return ..()
 
-/// Shows the prompt again when the owner reconnects.
+/// Shows the prompt again on reconnect.
 /datum/ducal_surname_offer/proc/on_login()
 	SIGNAL_HANDLER
 	show_prompt()
 
-/// Cleans up the offer when its owner is deleted.
+/// Drops the offer with its owner.
 /datum/ducal_surname_offer/proc/on_owner_deleted()
 	SIGNAL_HANDLER
 	qdel(src)
 
-/// Shows the prompt once a ruler arrives, if the owner was waiting on one.
+/// Shows the prompt once a ruler arrives.
 /datum/ducal_surname_offer/proc/on_ruler_set()
 	SIGNAL_HANDLER
 	if(!surname)
 		show_prompt()
 
-/// Sends the owner the yes or no surname prompt, or tells them to wait for a ruler.
+/// Sends the surname prompt, or tells the owner to wait for a ruler.
 /datum/ducal_surname_offer/proc/show_prompt()
 	if(!owner.client)
 		return
@@ -134,7 +132,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		qdel(src)
 		return
 	if(role == "Prince" && SSticker.rulermob)
-		// Heirs wait for the lineage, since wards keep their own house name.
+		// Wards keep their own house name, so wait for the lineage.
 		if(!GLOB.ducal_heir_relationship)
 			return
 		if(GLOB.ducal_heir_relationship == DUCAL_HEIR_RELATIONSHIP_WARDS)
@@ -149,7 +147,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			return
 		surname = get_lord_surname(ruler.real_name)
 		if(!surname)
-			// A ruler with a one word name has no surname to offer.
+			// One word names have no surname.
 			qdel(src)
 			return
 		UnregisterSignal(SSdcs, COMSIG_TICKER_RULERMOB_SET)
@@ -171,7 +169,7 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		to_chat(owner, span_notice("I will keep my own name."))
 	qdel(src)
 
-/// Opens the lineage menu for the ruler, retrying until they have a client.
+/// Opens the lineage menu, retrying untill the ruler has a client.
 /mob/proc/open_ducal_lineage()
 	if(SSticker.rulermob != src)
 		if(ducal_lineage_menu)
@@ -184,22 +182,21 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		ducal_lineage_menu = new(src)
 	ducal_lineage_menu.ui_interact(src)
 
-/// The ruler's spawn menu for choosing their relationship status, consort genders and heirs.
+/// Menu where the ruler picks their relationship status, consort genders and heirs.
 /datum/ducal_lineage_menu
 	/// The ruler using this menu.
 	var/mob/owner
-	/// The chosen relationship status.
+	/// Chosen relationship status.
 	var/relationship
-	/// The chosen consort genders.
-	var/list/affections
-	/// The chosen heir relationship.
+	/// Chosen consort genders.
+	var/list/affections = list()
+	/// Chosen heir relationship.
 	var/heirs
-	/// Set once the ruler confirms, so closing the window does not reopen it.
+	/// TRUE once confirmed, so closing doesnt reopen it.
 	var/confirmed = FALSE
 
 /datum/ducal_lineage_menu/New(mob/new_owner)
 	owner = new_owner
-	affections = list()
 
 /datum/ducal_lineage_menu/Destroy()
 	SStgui.close_uis(src)
@@ -208,25 +205,24 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	owner = null
 	return ..()
 
-/datum/ducal_lineage_menu/ui_state(mob/user)
-	return GLOB.always_state
+/datum/ducal_lineage_menu/ui_status(mob/user, datum/ui_state/state)
+	return (user == owner && SSticker.rulermob == owner) ? UI_INTERACTIVE : UI_CLOSE
 
 /datum/ducal_lineage_menu/ui_interact(mob/user, datum/tgui/ui)
-	if(user != owner || SSticker.rulermob != owner)
-		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "DucalLineage", "Your Story and Lineage")
+		ui.set_autoupdate(FALSE)
 		if(!ui.open())
 			qdel(ui)
 			addtimer(CALLBACK(user, TYPE_PROC_REF(/mob, open_ducal_lineage)), 5 SECONDS)
 
 /datum/ducal_lineage_menu/ui_close(mob/user)
 	. = ..()
-	var/reopen = !confirmed && !QDELETED(src) && user == owner && SSticker.rulermob == owner
+	// The window may have moved to a ghost, so go by the owner and not the user.
+	if(!confirmed && !QDELETED(src) && !QDELETED(owner) && SSticker.rulermob == owner)
+		addtimer(CALLBACK(owner, TYPE_PROC_REF(/mob, open_ducal_lineage)), 5 SECONDS)
 	qdel(src)
-	if(reopen)
-		addtimer(CALLBACK(user, TYPE_PROC_REF(/mob, open_ducal_lineage)), 5 SECONDS)
 
 /datum/ducal_lineage_menu/ui_static_data(mob/user)
 	return list(
@@ -242,8 +238,6 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 
 /datum/ducal_lineage_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
-		return TRUE
-	if(usr != owner || SSticker.rulermob != owner)
 		return TRUE
 
 	switch(action)
@@ -271,36 +265,20 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 			return TRUE
 	return FALSE
 
-/// Whether a relationship status opens a consort slot.
+/// If this status opens consort slots.
 /proc/ducal_relationship_has_consort(relationship)
 	return relationship == DUCAL_RELATIONSHIP_MARRIED || relationship == DUCAL_RELATIONSHIP_POLYGAMOUS
 
-/// Whether a relationship status opens suitor slots.
+/// If this status opens suitor slots.
 /proc/ducal_relationship_has_suitors(relationship)
 	return relationship == DUCAL_RELATIONSHIP_SINGLE || relationship == DUCAL_RELATIONSHIP_POLYGAMOUS
 
-/// Whether a consort gender selection is non-empty and made only of valid choices.
-/proc/valid_ducal_affection_selection(list/affections)
-	if(!islist(affections) || !length(affections))
-		return FALSE
-	for(var/choice in affections)
-		if(!(choice in GLOB.ducal_affection_choices))
-			return FALSE
-	return TRUE
-
-/// Whether a full set of lineage choices is valid.
-/proc/valid_ducal_lineage(relationship, list/affections, heirs)
-	if(!(relationship in GLOB.ducal_relationship_choices) || !(heirs in GLOB.ducal_heir_choices))
-		return FALSE
-	if(ducal_relationship_has_consort(relationship))
-		return valid_ducal_affection_selection(affections)
-	return TRUE
-
-/// Records the ruler's lineage choices, opens the matching court slots and tells any heirs. Returns TRUE on success.
+/// Records the lineage, opens the court slots and tells the heirs. Returns TRUE on success.
 /proc/apply_ducal_lineage(mob/owner, relationship, list/affections, heirs)
 	if(SSticker.rulermob != owner)
 		return FALSE
-	if(!valid_ducal_lineage(relationship, affections, heirs))
+	// ui_act only stores valid choices, so just check nothing was skipped.
+	if(!relationship || !heirs || (ducal_relationship_has_consort(relationship) && !length(affections)))
 		to_chat(owner, span_warning("Your court choices are invalid. Please choose them again."))
 		return FALSE
 	var/datum/job/consort = SSjob.GetJob("Consort")
@@ -308,62 +286,52 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	if(!consort || !suitor)
 		to_chat(owner, span_warning("The court positions could not be found. Please notify an administrator."))
 		return FALSE
-	if(!configure_ducal_court(consort, suitor, relationship, affections))
-		to_chat(owner, span_warning("Your court choices are invalid. Please choose them again."))
-		return FALSE
+	configure_ducal_court(consort, suitor, relationship, affections)
 	GLOB.ducal_heir_relationship = heirs
-	GLOB.ducal_lineage_ruler = owner.real_name
 	GLOB.ducal_lineage_ruler_mind = owner.mind
 	GLOB.ducal_relationship_status = relationship
 	GLOB.ducal_lineage_revision++
 	for(var/mob/living/carbon/human/heir as anything in GLOB.human_list)
 		if(heir.job == "Prince" && heir.mind?.assigned_role == "Prince")
-			notify_ducal_heir(heir, heir)
+			notify_ducal_heir(heir)
 			heir.ducal_surname_offer?.show_prompt()
 	to_chat(owner, span_notice("Your story and lineage have been recorded."))
 	return TRUE
 
-/// Sets the consort and suitor slots and the accepted consort pronouns for a relationship status. Returns TRUE on success.
+/// Sets the consort and suitor slots and the accepted consort pronouns.
 /proc/configure_ducal_court(datum/job/consort, datum/job/suitor, relationship, list/affections)
-	if(!(relationship in GLOB.ducal_relationship_choices))
-		return FALSE
-	var/has_consort = ducal_relationship_has_consort(relationship)
-	var/has_suitors = ducal_relationship_has_suitors(relationship)
-	if(has_consort && !valid_ducal_affection_selection(affections))
-		return FALSE
 	GLOB.ducal_consort_pronouns = list()
-	if(has_consort)
+	consort.total_positions = 0
+	if(ducal_relationship_has_consort(relationship))
+		consort.total_positions = relationship == DUCAL_RELATIONSHIP_POLYGAMOUS ? DUCAL_CONSORT_SLOTS_POLYGAMOUS : DUCAL_CONSORT_SLOTS_MARRIED
 		if(DUCAL_AFFECTION_MEN in affections)
 			GLOB.ducal_consort_pronouns += list(HE_HIM, HE_HIM_F)
 		if(DUCAL_AFFECTION_WOMEN in affections)
 			GLOB.ducal_consort_pronouns += list(SHE_HER, SHE_HER_M)
 		if(DUCAL_AFFECTION_NONBINARY in affections)
 			GLOB.ducal_consort_pronouns += list(THEY_THEM, THEY_THEM_F, IT_ITS)
-	if(!has_consort)
-		consort.total_positions = 0
-	else if(relationship == DUCAL_RELATIONSHIP_POLYGAMOUS)
-		consort.total_positions = DUCAL_CONSORT_SLOTS_POLYGAMOUS
-	else
-		consort.total_positions = DUCAL_CONSORT_SLOTS_MARRIED
 	consort.spawn_positions = consort.total_positions
-	suitor.total_positions = has_suitors ? DUCAL_SUITOR_SLOTS : 0
+	suitor.total_positions = ducal_relationship_has_suitors(relationship) ? DUCAL_SUITOR_SLOTS : 0
 	suitor.spawn_positions = suitor.total_positions
-	return TRUE
 
-/// Whether the ruler will accept a consort with these pronouns.
-/proc/ducal_consort_pronoun_allowed(pronouns)
-	return pronouns in GLOB.ducal_consort_pronouns
-
-/// Closes the consort and suitor slots, as when the ruler leaves the round.
-/proc/close_ducal_court(datum/job/consort, datum/job/suitor)
+/// Closes the consort and suitor slots and drops pending requests when the ruler leaves.
+/proc/close_ducal_court()
+	var/datum/job/consort = SSjob.GetJob("Consort")
+	var/datum/job/suitor = SSjob.GetJob("Suitor")
 	if(consort)
 		consort.total_positions = 0
 		consort.spawn_positions = 0
 	if(suitor)
 		suitor.total_positions = 0
 		suitor.spawn_positions = 0
+	for(var/request_ckey in GLOB.ducal_consort_requests.Copy())
+		var/datum/ducal_consort_request/request = GLOB.ducal_consort_requests[request_ckey]
+		if(request.approved)
+			continue
+		to_chat(request.applicant, span_warning("The Grand Duke has left the realm, and my suit with them. I may choose another role."))
+		qdel(request)
 
-/// Returns "Ruler", "Consort" or "Heir" for a member of the ducal family, or null for anyone else.
+/// Returns "Ruler", "Consort" or "Heir", or null if not ducal family.
 /proc/ducal_family_role(mob/living/carbon/human/person)
 	if(!person.mind)
 		return null
@@ -375,8 +343,10 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		return "Heir"
 	return null
 
-/// Returns the examine line one royal sees on another, such as "My sister.", or null if they are not related.
+/// Returns the examine line between ducal family, like "My sister.", or null.
 /proc/ducal_family_relationship(viewer_role, target_role, heirs, target_pronouns)
+	if(!viewer_role || !target_role || !heirs)
+		return null
 	var/list/terms
 	if(viewer_role == "Heir" && target_role == "Heir")
 		if(heirs == DUCAL_HEIR_RELATIONSHIP_WARDS)
@@ -414,28 +384,26 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 		term_index = 2
 	return "My [terms[term_index]]."
 
-/// Returns the flavor message telling an heir how they are related to the ruler.
+/// Returns the flavor text for how an heir is related to the ruler.
 /proc/get_ducal_heir_message(relationship)
 	switch(relationship)
 		if(DUCAL_HEIR_RELATIONSHIP_CHILDREN)
 			return "Whether by birth or merely adopted into the ducal family, you are counted among the Grand Duke's children, raised as their own and entrusted with the legacy of the crown."
 		if(DUCAL_HEIR_RELATIONSHIP_SIBLINGS)
-			return "You are the Grand Duke's sibling, kin to the reigning house and a member of the royal bloodline. The Grand Duke has yet to produce any children of their own, and in their passing, the crown will fall to you."
+			return "You are the Grand Duke's sibling, kin to the reigning house and a member of the ducal bloodline. The Grand Duke has yet to produce any children of their own, and in their passing, the crown will fall to you."
 		if(DUCAL_HEIR_RELATIONSHIP_NIECES_NEPHEWS)
 			return "You are the Grand Duke's niece or nephew, born to their late sibling. With no living siblings or children of their own, the Grand Duke has named you next in line to inherit the crown."
 		if(DUCAL_HEIR_RELATIONSHIP_WARDS)
 			return "You are a ward of the Grand Duke, born to another noble house and fostered at court. You share no blood with the ruling family, yet you were raised at their side, and by the Grand Duke's decree, the crown will pass to you."
 	return null
 
-/// Returns the heir message for the latejoin menu, or a fallback if no lineage is recorded.
+/// Heir message for the latejoin menu, with a fallback if theres no lineage.
 /proc/get_ducal_heir_preview(relationship)
 	return get_ducal_heir_message(relationship) || "The Grand Duke is away. Make your own story until they return."
 
-/// Tells an heir about the current lineage once per revision and stores it in their memory.
-/proc/notify_ducal_heir(mob/living/carbon/human/heir, mob/recipient)
-	if(heir.job != "Prince" || heir.mind?.assigned_role != "Prince" || !heir.ducal_spawn_ready || !recipient?.client)
-		return
-	if(!GLOB.ducal_heir_relationship || !GLOB.ducal_lineage_ruler)
+/// Tells an heir about the lineage once per revision and saves it to memory.
+/proc/notify_ducal_heir(mob/living/carbon/human/heir)
+	if(heir.job != "Prince" || heir.mind?.assigned_role != "Prince" || !heir.ducal_spawn_ready || !heir.client)
 		return
 	if(heir.ducal_lineage_notified_revision == GLOB.ducal_lineage_revision)
 		return
@@ -443,21 +411,23 @@ GLOBAL_LIST_INIT(ducal_consort_pronouns, list())
 	if(!message)
 		return
 	heir.ducal_lineage_notified_revision = GLOB.ducal_lineage_revision
-	heir.mind?.store_memory(message)
-	to_chat(recipient, span_notice(message))
+	heir.mind.store_memory(message)
+	to_chat(heir, span_notice(message))
 
-/// Pending consort requests awaiting the Grand Duke's answer, keyed by the applicant's ckey.
+/// Pending consort requests, keyed by applicant ckey.
 GLOBAL_LIST_EMPTY(ducal_consort_requests)
 
-/// Counts pending consort requests other than the given ckey's, so waiting applicants hold their slots.
+/// Counts pending consort requests besides this ckey's.
 /proc/count_pending_ducal_consorts(excluded_ckey)
-	. = 0
-	for(var/request_ckey in GLOB.ducal_consort_requests)
-		if(request_ckey != excluded_ckey)
-			.++
+	return length(GLOB.ducal_consort_requests) - (excluded_ckey in GLOB.ducal_consort_requests)
 
-/// Returns TRUE if this player may spawn as Consort now. Otherwise sends their request to the Grand Duke and returns FALSE.
+/// Returns TRUE if this player can spawn as Consort now, otherwise asks the ruler and returns FALSE.
 /mob/dead/new_player/proc/check_ducal_consort_approval()
+	// AttemptLateSpawn() skips this check, so an old lobby link could get past it.
+	var/datum/job/consort = SSjob.GetJob("Consort")
+	if(!consort.special_check_latejoin(client))
+		to_chat(src, span_warning(get_job_unavailable_error_message(JOB_UNAVAILABLE_GENERIC, consort.title)))
+		return FALSE
 	var/datum/ducal_consort_request/existing = GLOB.ducal_consort_requests[ckey]
 	if(existing)
 		if(existing.approved)
@@ -465,27 +435,26 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 		to_chat(src, span_warning("My suit is already before the Grand Duke. I must await their answer."))
 		return FALSE
 	var/mob/living/ruler = SSticker.rulermob
-	if(!ruler || QDELETED(ruler))
-		// There is no ruler to ask.
+	if(QDELETED(ruler)) // Nobody to ask
 		return TRUE
 	new /datum/ducal_consort_request(src, ruler)
 	return FALSE
 
-/// A latejoining player's request to join as Consort, waiting on the Grand Duke's answer.
+/// A latejoiner's request to be Consort, waiting on the ruler.
 /datum/ducal_consort_request
 	/// The lobby mob asking to join.
 	var/mob/dead/new_player/applicant
-	/// The applicant's ckey, the key this request is stored under.
+	/// The applicant's ckey, used as the key for this request.
 	var/applicant_ckey
 	/// The ruler who must answer.
 	var/mob/living/ruler
-	/// Set once the request is accepted, so the applicant's spawn skips approval.
+	/// TRUE once accepted, so spawning skips approval.
 	var/approved = FALSE
-	/// The timer that accepts the request if the ruler does not answer.
+	/// Timer that auto accepts the request.
 	var/timeout_timer
-	/// A snapshot of the applicant's character from SSfamilytree.PrefInfo(), for the ruler to review.
+	/// The applicant's character from SSfamilytree.PrefInfo(), for the ruler to review.
 	var/list/profile
-	/// The browser window id of the ruler's review card.
+	/// Window id of the review card.
 	var/window_id
 
 /datum/ducal_consort_request/New(mob/dead/new_player/new_applicant, mob/living/new_ruler)
@@ -496,6 +465,7 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 	profile = SSfamilytree.PrefInfo(applicant.client.prefs)
 	GLOB.ducal_consort_requests[applicant_ckey] = src
 	RegisterSignal(applicant, COMSIG_PARENT_QDELETING, PROC_REF(on_applicant_deleted))
+	RegisterSignal(ruler, COMSIG_PARENT_QDELETING, PROC_REF(on_ruler_deleted))
 	timeout_timer = addtimer(CALLBACK(src, PROC_REF(on_timeout)), DUCAL_CONSORT_APPROVAL_TIMEOUT, TIMER_STOPPABLE)
 	to_chat(applicant, span_notice("My suit has been sent to the Grand Duke. If they do not answer within [DisplayTimeText(DUCAL_CONSORT_APPROVAL_TIMEOUT)], I will be welcomed at court."))
 	to_chat(ruler, span_love("<b>[html_encode(profile["name"])]</b> seeks to join the court as my consort. <a href='?src=[REF(src)];ducal_consort=review'>\[Review\]</a> | <a href='?src=[REF(src)];ducal_consort=accept'>\[Accept\]</a> | <a href='?src=[REF(src)];ducal_consort=reject'>\[Reject\]</a>"))
@@ -509,13 +479,15 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 		GLOB.ducal_consort_requests -= applicant_ckey
 	if(applicant)
 		UnregisterSignal(applicant, COMSIG_PARENT_QDELETING)
-	if(ruler?.client)
-		ruler << browse(null, "window=[window_id]")
+	if(ruler)
+		UnregisterSignal(ruler, COMSIG_PARENT_QDELETING)
+		if(ruler.client)
+			ruler << browse(null, "window=[window_id]")
 	applicant = null
 	ruler = null
 	return ..()
 
-/// Opens a card for the ruler with the applicant's headshot and details, and links to review, accept or reject them.
+/// Shows the ruler a card to view, accept or reject the applicant.
 /datum/ducal_consort_request/proc/show_card()
 	if(!ruler?.client)
 		return
@@ -537,7 +509,12 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 	SIGNAL_HANDLER
 	qdel(src)
 
-/// Accepts the request when the ruler has not answered in time.
+/// Forgets a deleted ruler. The timeout still answers the request.
+/datum/ducal_consort_request/proc/on_ruler_deleted()
+	SIGNAL_HANDLER
+	ruler = null
+
+/// Accepts the request if the ruler never answered.
 /datum/ducal_consort_request/proc/on_timeout()
 	timeout_timer = null
 	if(ruler)
@@ -567,6 +544,12 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 	if(QDELETED(applicant) || !applicant.client)
 		qdel(src)
 		return
+	if(applicant.client.prefs.real_name != profile["name"])
+		to_chat(applicant, span_warning("I am no longer the one who sought the Grand Duke's hand. I must send my suit again."))
+		if(ruler)
+			to_chat(ruler, span_warning("The suitor is no longer who they claimed to be, so their suit has been dismissed."))
+		qdel(src)
+		return
 	approved = TRUE
 	deltimer(timeout_timer)
 	timeout_timer = null
@@ -584,7 +567,7 @@ GLOBAL_LIST_EMPTY(ducal_consort_requests)
 		joining.AttemptLateSpawn("Consort")
 	qdel(src)
 
-/// Turns the applicant away. They stay in the lobby and may pick another role.
+/// Turns the applicant away, back to picking a role.
 /datum/ducal_consort_request/proc/reject()
 	if(!QDELETED(applicant))
 		to_chat(applicant, span_warning("The Grand Duke has declined my suit. I may choose another role."))

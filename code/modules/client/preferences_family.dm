@@ -416,7 +416,7 @@
 /datum/preferences/family_snapshot/New()
 	return
 
-/// Opens the full character examine panel for a profile list from SSfamilytree.PrefInfo().
+/// Opens the examine panel for a profile from SSfamilytree.PrefInfo().
 /proc/open_family_profile_panel(mob/user, list/profile)
 	// whole ass flavor text
 	var/datum/preferences/family_snapshot/snap = new
