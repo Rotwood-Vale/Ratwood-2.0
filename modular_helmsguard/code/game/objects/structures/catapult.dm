@@ -257,7 +257,7 @@
 
 
 /obj/item/boulder/proc/delayed_burst()
-	explosion(get_turf(src), 1, -1, 2, 0)
+	explosion(get_turf(src), 1, -1, 2, 0, cause = src)
 	do_shrapnel_effect(get_turf(src))
 	qdel(src)
 

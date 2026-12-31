@@ -17,7 +17,7 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 
 	if(user.mob_biotypes & MOB_UNDEAD)
 		user.visible_message(span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(user), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+		explosion(get_turf(user), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = src, culprit = user)
 		return
 
 	exit_deaths_door(user, user)
@@ -29,7 +29,7 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 
 	if(target.mob_biotypes & MOB_UNDEAD)
 		target.visible_message(span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+		explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = src, culprit = user)
 		return
 
 	if(user.incapacitated())
@@ -170,7 +170,7 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 
 	if(M.mob_biotypes & MOB_UNDEAD)
 		to_chat(user, span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(M), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+		explosion(get_turf(M), light_impact_range = 1, flame_range = 1, smoke = FALSE, cause = src, culprit = user)
 		return
 
 	enter_portal(M, user)

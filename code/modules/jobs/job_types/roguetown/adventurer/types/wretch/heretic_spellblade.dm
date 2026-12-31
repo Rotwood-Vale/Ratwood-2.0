@@ -132,12 +132,12 @@
 			var/list/weapons = list("Kriegmesser", "Longsword", "Rapier", "Sabre", "Steel Arming Sword", "Steel Greatsword", "Steel Dagger")
 			// Inject patron-specific weapon
 			if(istype(H.patron, /datum/patron/inhumen/zizo))
-				weapons.Insert(1, "Avantyne Arming Sword")
+				weapons.Insert(1, "Avantyne-Threaded Longsword")
 			var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 			beltr = /obj/item/rogueweapon/scabbard/sword
 			switch(weapon_choice)
-				if("Avantyne Arming Sword")
-					r_hand = granted_weapon = /obj/item/rogueweapon/sword/arming/zizo
+				if("Avantyne-Threaded Longsword")
+					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long/zizo/threaded
 				if("Kriegmesser")
 					r_hand = granted_weapon = /obj/item/rogueweapon/sword/long/kriegmesser
 					backr = /obj/item/rogueweapon/scabbard/gwstrap
@@ -223,6 +223,8 @@
 				"Volfskulle Bascinet"   = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate,
 				"None"
 			)
+			if(istype(H.patron, /datum/patron/inhumen/zizo))
+				helmets["Avantyne-Threaded Barbute"] = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor/avantyne
 			var/helmchoice = input(H, "Choose your Helm.", "LIGHT SHINES THROUGH") as anything in helmets
 			if(helmchoice != "None")
 				head = helmets[helmchoice]
