@@ -685,7 +685,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		to_chat(target, span_warning("You refuse the call, and the warmth curdles into something volatile."))
 	var/turf/target_turf = get_turf(target)
 	if(target_turf)
-		explosion(target_turf, light_impact_range = 4, flame_range = 8, smoke = TRUE)
+		explosion(target_turf, light_impact_range = 4, flame_range = 8, smoke = TRUE, cause = src, culprit = user)
 	qdel(src)
 	return TRUE
 
