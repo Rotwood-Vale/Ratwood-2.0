@@ -275,6 +275,8 @@
 #define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer)
 #define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer)
 #define COMSIG_MOB_SENSE_ECHOES "mob_sense_echoes"				//from /proc/broadcast_blind_echoes() and anything that outlines what it touched: (list/echoes)
+#define COMSIG_MOB_SENSE_TYPING "mob_sense_typing"				//from base of /mob/proc/display_typing_indicator(), on each blind mob in view: (mob/typer, mutable_appearance/indicator)
+#define COMSIG_MOB_TYPING_INDICATOR_CLEARED "mob_typing_indicator_cleared"	//from base of /mob/proc/clear_typing_indicator(), when one was showing: ()
 #define COMSIG_MOB_UPDATE_SIGHT "mob_update_sight"				//from base of /mob/update_sight(): ()
 
 #define COMSIG_MOB_KISS "comsig_mob_kiss"				//from base of /datum/emote/living/kiss/adjacentaction(mob/user, mob/target)

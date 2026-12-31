@@ -99,6 +99,10 @@
 	var/list/voice_familiarity = list()
 	/// Real names of everyone whose face we have traced in full, who we can picture in our mind from then on.
 	var/list/traced_faces = list()
+	/// Copies of typing indicators drawn above our darkness, keyed by the mob typing.
+	var/list/typing_images = list()
+	/// The client each typing indicator copy was shown to, keyed by the mob typing, so it comes off the right one.
+	var/list/typing_viewers = list()
 
 /datum/component/blind_senses/Initialize()
 	if(!isliving(parent))
@@ -117,6 +121,7 @@
 	RegisterSignal(owner, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, PROC_REF(on_perceive_audible_message))
 	RegisterSignal(owner, COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME, PROC_REF(on_perceive_speaker_name))
 	RegisterSignal(owner, COMSIG_MOB_SENSE_ECHOES, PROC_REF(on_sense_echoes))
+	RegisterSignal(owner, COMSIG_MOB_SENSE_TYPING, PROC_REF(on_sense_typing))
 	ADD_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
 	ADD_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
 	// A blindfold or hurt eyes would otherwise black out the screen we replace.
@@ -142,6 +147,7 @@
 		COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE,
 		COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME,
 		COMSIG_MOB_SENSE_ECHOES,
+		COMSIG_MOB_SENSE_TYPING,
 	))
 	REMOVE_TRAIT(owner, TRAIT_NOFLASH, BLIND_SENSES_TRAIT)
 	REMOVE_TRAIT(owner, TRAIT_BLIND_SENSES, BLIND_SENSES_TRAIT)
@@ -150,11 +156,13 @@
 	owner.clear_fullscreen(BLIND_SENSES_SCREEN)
 	darkness = null
 	clear_all_echoes()
+	clear_all_typing()
 
 /datum/component/blind_senses/Destroy(force, silent)
 	// UnregisterFromParent() is skipped when our parent is deleted, so processing is stopped here as well.
 	STOP_PROCESSING(SSprocessing, src)
 	clear_all_echoes()
+	clear_all_typing()
 	return ..()
 
 /// Clears every echo still showing from every client, since the timers that would have faded them die with us.
@@ -490,6 +498,36 @@
 /datum/component/blind_senses/proc/on_sense_echoes(datum/source, list/echoes)
 	SIGNAL_HANDLER
 	show_echoes(echoes)
+
+/// Someone in view started typing: show their typing indicator above our darkness until they stop.
+/datum/component/blind_senses/proc/on_sense_typing(datum/source, mob/typer, mutable_appearance/indicator)
+	SIGNAL_HANDLER
+	var/mob/living/owner = parent
+	if(!owner.client || typing_images[typer])
+		return
+	var/image/typing_copy = image(null, typer)
+	typing_copy.appearance = indicator
+	typing_copy.plane = BLIND_SENSES_ECHO_PLANE
+	typing_copy.layer = BLIND_SENSES_ECHO_LAYER
+	typing_copy.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	owner.client.images += typing_copy
+	typing_images[typer] = typing_copy
+	typing_viewers[typer] = owner.client
+	RegisterSignals(typer, list(COMSIG_MOB_TYPING_INDICATOR_CLEARED, COMSIG_PARENT_QDELETING), PROC_REF(on_typing_cleared))
+
+/// Someone we showed typing has stopped or is gone: take their indicator back off the client it was shown to.
+/datum/component/blind_senses/proc/on_typing_cleared(mob/typer)
+	SIGNAL_HANDLER
+	UnregisterSignal(typer, list(COMSIG_MOB_TYPING_INDICATOR_CLEARED, COMSIG_PARENT_QDELETING))
+	var/client/viewer_client = typing_viewers[typer]
+	viewer_client?.images -= typing_images[typer]
+	typing_images -= typer
+	typing_viewers -= typer
+
+/// Takes every typing indicator copy off, for when we lose this component.
+/datum/component/blind_senses/proc/clear_all_typing()
+	for(var/mob/typer as anything in typing_images.Copy())
+		on_typing_cleared(typer)
 
 /// Hearing a stranger speak up close counts toward learning their voice.
 /datum/component/blind_senses/proc/listen_to_voice(mob/living/carbon/human/speaker)

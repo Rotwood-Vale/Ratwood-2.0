@@ -41,6 +41,10 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	log_message("started typing", LOG_ATTACK, log_globally = FALSE)
 	add_overlay(state_override)
 	update_vision_cone()
+	// The blind cannot see the overlay under their darkness, so they are given their own copy of it above.
+	for(var/mob/living/blind_watcher in get_hearers_in_view(world.view, src))
+		if(blind_watcher != src && HAS_TRAIT(blind_watcher, TRAIT_BLIND_SENSES))
+			SEND_SIGNAL(blind_watcher, COMSIG_MOB_SENSE_TYPING, src, state_override)
 	typing_indicator_timerid = addtimer(CALLBACK(src, PROC_REF(clear_typing_indicator), "timed out"), timeout_override, TIMER_STOPPABLE)
 
 /**
@@ -49,6 +53,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /mob/proc/clear_typing_indicator(reason)
 	if(typing_indicator_current)
 		log_message("stopped typing[reason ? " ([reason])" : ""]", LOG_ATTACK, log_globally = FALSE)
+		SEND_SIGNAL(src, COMSIG_MOB_TYPING_INDICATOR_CLEARED)
 	cut_overlay(typing_indicator_current)
 	update_vision_cone()
 	typing_indicator_current = null
