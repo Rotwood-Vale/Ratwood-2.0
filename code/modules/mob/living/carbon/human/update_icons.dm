@@ -1329,6 +1329,8 @@ There are several things that need to be remembered:
 			var/list/sleeves = list()
 			if(wear_shirt.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(SHIRTSLEEVE_LAYER))
 				sleeves = get_sleeves_layer(wear_shirt,armsindex,SHIRTSLEEVE_LAYER)
+			if(armsindex > 0 && !should_hide_sleeves_for_layer(SHIRTSLEEVE_LAYER))
+				sleeves += get_attached_sleeves(wear_shirt, armsindex, SHIRTSLEEVE_LAYER)
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -1425,6 +1427,8 @@ There are several things that need to be remembered:
 			var/list/sleeves = list()
 			if(wear_armor.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(ARMORSLEEVE_LAYER))
 				sleeves = get_sleeves_layer(wear_armor,armsindex,ARMORSLEEVE_LAYER)
+			if(armsindex > 0)
+				sleeves += get_attached_sleeves(wear_armor, armsindex, ARMORSLEEVE_LAYER)
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -1987,7 +1991,7 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/shoes))
@@ -2000,10 +2004,29 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved)
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	return sleeves
+
+/**
+ * Builds the sleeve overlays of the cosmetic items attached to a worn armor.
+ * Separate from get_sleeves_layer() because armor without sleeves of its own can still hold sleeved clothes.
+ * Cloaks with holding sprites get no sleeveindex, the same as in the cloak slot.
+ *
+ * Arguments:
+ * * armor - The worn item, anything but armor has no attachments
+ * * sleeveindex - Which arms are present, from get_limbloss_index()
+ * * layer2use - Layer of the armor's own sleeves, the attached ones are drawn just above it
+ */
+/mob/living/carbon/proc/get_attached_sleeves(obj/item/clothing/suit/roguetown/armor/armor, sleeveindex, layer2use)
+	. = list()
+	if(!istype(armor) || !armor.attachment_component)
+		return
+	var/datum/component/storage/concrete/roguetown/storage = armor.GetComponent(armor.attachment_component)
+	for(var/obj/item/thing as anything in storage?.item_to_grid_coordinates)
+		if(thing.sleeved)
+			. += get_sleeves_layer(thing, thing.inhand_mod ? 0 : sleeveindex, layer2use - 0.01)
 
 
 /obj/item/proc/get_held_offsets()
