@@ -75,6 +75,8 @@
 /obj/item/clothing/mask/rogue/spectacles/onyxa_lesser_summoned
 	name = "summoned smokey onyxa spectacles"
 	icon_state = "sglasses"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/masks.dmi'
 	desc = "Death has come to your little town, Sheriff. Now, you can either ignore it, or you can help me to stop it." //KEEPING IT, ITS PEAK SIRE
 
 // Golden spectacles summonable lesser varient - with no mechanical effects

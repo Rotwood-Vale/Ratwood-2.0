@@ -9,6 +9,7 @@
 	var/mammonsiphoned = 0
 	var/drilling = FALSE
 	var/drilled = FALSE
+	var/can_be_drilled = TRUE
 	var/has_reported = FALSE
 	var/location_tag
 
@@ -114,6 +115,16 @@
 				return
 			if(mammonsiphoned >499)
 				to_chat(user, "<font color='red'>This one has already been siphoned dry...</font>")
+				return
+			if(can_be_drilled == FALSE)
+				var/def_zone = "[(H.active_hand_index == 2) ? "r" : "l" ]_arm"
+				playsound(src, 'sound/items/beartrap.ogg', 100, TRUE)
+				H.Stun(80)
+				H.apply_damage(150, BRUTE, def_zone)
+				playsound(src, 'sound/vo/male/gen/agony (11).ogg', 100, TRUE)
+				playsound(src, 'sound/vo/mobs/ghost/laugh (5).ogg', 100, TRUE)
+				to_chat(user, "<font color='red'>My arm, the agony! This ones been reinforced I need to pay closer attention damn it!</font>")
+				//anti chudling prevention for remote areas
 				return
 			else
 				user.visible_message(span_warning("[user] is mounting the Crown onto the Nervelock!"))

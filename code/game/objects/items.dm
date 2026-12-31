@@ -8,6 +8,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 /obj/item
 	name = "item"
 	var/original_name = null // Stores the original name if item was renamed
+	var/explosion_origin
 	icon = 'icons/obj/items_and_weapons.dmi'
 	///icon state name for inhand overlays
 	var/item_state = null
