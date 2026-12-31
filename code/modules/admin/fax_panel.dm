@@ -23,8 +23,6 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	/// Copies of mail delivered to the Kingsfield HERMES, keyed by id, so admins can still read them if the original is gone.
 	var/list/kingsfield_mail = list()
 	var/kingsfield_mail_count = 0
-	/// Sender ckey -> world.time they can next make admins' clients ping for outgoing mail.
-	var/list/kingsfield_ping_times = list()
 	/// Ckeys of admins who muted letter notices for this round only. Kept by ckey so a reconnect does not unmute them.
 	var/list/round_letter_mutes = list()
 	/// Running id for archive entries, so the UI can key them stably.
@@ -144,9 +142,10 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 
 	// Ping sound and taskbar flash, at most once a minute per sender so spam stays quiet.
 	var/sender_ckey = sender.ckey || "unknown"
-	var/should_ping = world.time >= kingsfield_ping_times[sender_ckey]
+	var/ping_cooldown = "letter_ping_[sender_ckey]"
+	var/should_ping = TIMER_COOLDOWN_FINISHED(src, ping_cooldown)
 	if(should_ping)
-		kingsfield_ping_times[sender_ckey] = world.time + 1 MINUTES
+		TIMER_COOLDOWN_START(src, ping_cooldown, 1 MINUTES)
 	var/notice = span_adminnotice("<b><font color='#d4a017'>LETTER:</font> [key_name_admin(sender)] sent a [kind] to [destination] [route]</b>, signed '[mail.mailer]'. [ADMIN_FLW(sender)] <a href='?src=[REF(src)];open_kingsfield=[id]'>(READ)</a> <a href='?src=[REF(src)];mute_letters_round=1'>(MUTE ROUND)</a>")
 	for(var/client/admin_client in GLOB.admins)
 		if(!check_rights_for(admin_client, R_ADMIN))

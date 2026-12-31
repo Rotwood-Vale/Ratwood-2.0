@@ -109,8 +109,8 @@
 
 /datum/quirk/messenger_bird
 	name = "Messenger Bird"
-	desc = "I keep a clever bird that carries my letters to family, faith and far-off courts beyond the Vale."
-	custom_text = "Grants Call Messenger Bird. Give the bird a written letter outdoors to send it anywhere in the world."
+	desc = "I keep a clever bird that carries my letters to friends, family, faith and far-off courts beyond the Vale."
+	custom_text = "Grants Call Messenger Bird. Give the bird a written letter outdoors to send it anywhere in the world, to anyone you know in the Vale, or to anyone else who keeps a messenger bird."
 	warning_text = "Nobles already have this. Taking it on a noble role wastes the points!"
 	point_cost = 2
 
