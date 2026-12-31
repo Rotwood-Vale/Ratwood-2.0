@@ -1,8 +1,14 @@
 import { hexToHsva, hsvaToHex } from 'common/colorpicker';
 import { type ReactNode, useRef, useState } from 'react';
-import { Box, Button, Floating } from 'tgui-core/components';
+import { Box, Button, Floating, RestrictedInput } from 'tgui-core/components';
 
 import { HexColorInput, Hue, SaturationValue } from '../ColorPickerModal';
+import {
+  type Channel,
+  CHANNELS,
+  readChannels,
+  writeChannel,
+} from '../common/colorChannels';
 import { type Format, usedColors } from '../common/formatText';
 
 /** Colors that are easy to read on a black background. */
@@ -17,6 +23,16 @@ const READABLE = [
   '6FC3C3',
   '8BC48A',
   'B8B8B8',
+];
+
+/** Laid out like the numbers of BYOND's own color dialog. */
+const FIELDS: [Channel, string][] = [
+  ['h', 'Hue'],
+  ['r', 'Red'],
+  ['s', 'Sat'],
+  ['g', 'Green'],
+  ['l', 'Lum'],
+  ['b', 'Blue'],
 ];
 
 type Handle = { close: () => void };
@@ -98,6 +114,28 @@ const Swatches = (props: {
   </>
 );
 
+const ChannelInput = (props: {
+  label: string;
+  value: number;
+  max: number;
+  onChange: (value: number) => void;
+}) => {
+  const { label, value, max, onChange } = props;
+  const [visits, setVisits] = useState(0);
+  return (
+    <label>
+      {label}
+      <RestrictedInput
+        key={visits}
+        value={value}
+        maxValue={max}
+        onChange={(typed, event) => event?.target.value && onChange(typed)}
+        onBlur={() => setVisits(visits + 1)}
+      />
+    </label>
+  );
+};
+
 const ColorPanel = (props: {
   used: string[];
   onPick: (color: string | null) => void;
@@ -106,6 +144,7 @@ const ColorPanel = (props: {
   const [color, setColor] = useState(() =>
     hexToHsva(used.at(-1) ?? READABLE[0]),
   );
+  const channels = readChannels(color);
   const hex = hsvaToHex(color).slice(1).toUpperCase();
 
   return (
@@ -115,16 +154,31 @@ const ColorPanel = (props: {
       )}
       <Swatches title="Easy to read" colors={READABLE} onPick={onPick} />
       <Box color="label">Your own</Box>
-      <div className="react-colorful">
-        <SaturationValue
-          hsva={color}
-          onChange={(change) => setColor((now) => ({ ...now, ...change }))}
-        />
-        <Hue
-          hue={color.h}
-          onChange={(change) => setColor((now) => ({ ...now, ...change }))}
-          className="react-colorful__last-control"
-        />
+      <div className="FormattingBar__mixer">
+        <div className="react-colorful">
+          <SaturationValue
+            hsva={color}
+            onChange={(change) => setColor((now) => ({ ...now, ...change }))}
+          />
+          <Hue
+            hue={color.h}
+            onChange={(change) => setColor((now) => ({ ...now, ...change }))}
+            className="react-colorful__last-control"
+          />
+        </div>
+        <div className="FormattingBar__channels">
+          {FIELDS.map(([channel, label]) => (
+            <ChannelInput
+              key={channel}
+              label={label}
+              value={channels[channel]}
+              max={CHANNELS[channel]}
+              onChange={(value) =>
+                setColor((now) => writeChannel(now, channel, value))
+              }
+            />
+          ))}
+        </div>
       </div>
       <div
         className="ReadingText FormattingBar__sample"
@@ -138,9 +192,7 @@ const ColorPanel = (props: {
           color={hex}
           onChange={(value) => setColor(hexToHsva(value))}
         />
-        <Button color="good" onClick={() => onPick(hex)}>
-          Use
-        </Button>
+        <Button onClick={() => onPick(hex)}>Use</Button>
       </div>
       <Button fluid icon="eraser" onClick={() => onPick(null)}>
         Remove Color

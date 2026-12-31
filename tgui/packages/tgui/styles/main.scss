@@ -33,6 +33,7 @@
 @include meta.load-css('./interfaces/AspectPicker.scss');
 @include meta.load-css('./interfaces/AudioSettings.scss');
 @include meta.load-css('./components/DragSlider.scss');
+@include meta.load-css('./components/RestrictedInput.scss');
 @include meta.load-css('./components/TextArea.scss');
 @include meta.load-css('./interfaces/Changelog.scss');
 @include meta.load-css('./interfaces/CharacterGallery.scss');
