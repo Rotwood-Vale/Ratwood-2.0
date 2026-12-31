@@ -2889,3 +2889,14 @@
 		return
 	if(!istype(owner.get_active_held_item(), held_dagger))
 		owner.remove_status_effect(/datum/status_effect/buff/dagger_boost)
+
+/datum/status_effect/buff/bogfury
+	id = "bog fury"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/bogfury
+	effectedstats = list(STATKEY_STR = 3, STATKEY_PER = 3, STATKEY_INT = 3, STATKEY_CON = 3, STATKEY_WIL = 3, STATKEY_LCK = 3)
+	duration = 1 MINUTES
+
+/atom/movable/screen/alert/status_effect/buff/bogfury
+	name = "Wrath of the Mire"
+	desc = "The ancient strength of the bog flows through me."
+	icon_state = "buff"

@@ -39,6 +39,8 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 		guy.apply_status_effect(/datum/status_effect/buff/dungeoneerbuff)
 	if((src.holy_area == TRUE) && HAS_TRAIT(guy, TRAIT_VOTARY))//Top Church guys get a buff. Opposite to overt heretics.
 		guy.add_stress(/datum/stressevent/seeblessed)
+	if((src.warden_area == FALSE) && HAS_TRAIT(guy, TRAIT_BOGBOUND) && !guy.has_status_effect(/datum/status_effect/debuff/bogbound))
+		guy.apply_status_effect(/datum/status_effect/debuff/bogbound)	
 	if((src.holy_area == TRUE) && HAS_TRAIT(guy, TRAIT_HOLYWARRIOR))
 		guy.apply_status_effect(/datum/status_effect/debuff/holy_blessing)
 	if((src.necra_area == TRUE) && !(guy.has_status_effect(/datum/status_effect/debuff/necrandeathdoorwilloss)||(guy.has_status_effect(/datum/status_effect/debuff/deathdoorwilloss)))) //Necra saps at wil
@@ -250,6 +252,15 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 	ambientnight = AMB_BEACH
 	spookysounds = SPOOKY_CAVE
 	spookynight = SPOOKY_GEN
+
+/area/rogue/under/frontier
+	name = "Frontier"
+	icon_state = "bogpost"
+	first_time_text = "No gods or kings. Only man"
+	droning_sound = 'sound/music/area/hamlet.ogg'
+	droning_sound_dusk = 'sound/music/area/hamlet.ogg'
+	droning_sound_night = 'sound/music/area/hamlet.ogg'
+	deathsight_message = "a lawless settlement on the edge of the swamp"
 
 /area/rogue/under/cave/dungeon1
 	name = "smalldungeon1"
