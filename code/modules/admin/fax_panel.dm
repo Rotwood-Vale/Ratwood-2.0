@@ -25,6 +25,8 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	var/kingsfield_mail_count = 0
 	/// Sender ckey -> world.time they can next make admins' clients ping for outgoing mail.
 	var/list/kingsfield_ping_times = list()
+	/// Ckeys of admins who muted letter notices for this round only. Kept by ckey so a reconnect does not unmute them.
+	var/list/round_letter_mutes = list()
 	/// Running id for archive entries, so the UI can key them stably.
 	var/archive_count = 0
 
@@ -145,9 +147,11 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	var/should_ping = world.time >= kingsfield_ping_times[sender_ckey]
 	if(should_ping)
 		kingsfield_ping_times[sender_ckey] = world.time + 1 MINUTES
-	var/notice = span_adminnotice("<b>[key_name_admin(sender)] sent a [kind] to [destination] [route]</b>, signed '[mail.mailer]'. [ADMIN_FLW(sender)] <a href='?src=[REF(src)];open_kingsfield=[id]'>(READ)</a>")
+	var/notice = span_adminnotice("<b><font color='#d4a017'>LETTER:</font> [key_name_admin(sender)] sent a [kind] to [destination] [route]</b>, signed '[mail.mailer]'. [ADMIN_FLW(sender)] <a href='?src=[REF(src)];open_kingsfield=[id]'>(READ)</a> <a href='?src=[REF(src)];mute_letters_round=1'>(MUTE ROUND)</a>")
 	for(var/client/admin_client in GLOB.admins)
 		if(!check_rights_for(admin_client, R_ADMIN))
+			continue
+		if((admin_client.prefs?.admin_chat_toggles & ADMIN_MUTE_LETTERS) || (admin_client.ckey in round_letter_mutes))
 			continue
 		to_chat(admin_client, type = MESSAGE_TYPE_PRAYER, html = notice)
 		if(should_ping)
@@ -185,6 +189,9 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		return
 	if(href_list["open_kingsfield"])
 		open_kingsfield_mail(usr, href_list["open_kingsfield"])
+	if(href_list["mute_letters_round"] && usr.ckey)
+		round_letter_mutes |= usr.ckey
+		to_chat(usr, span_info("Letter notices are muted until the round ends. They still reach the Letter Archive, and Show/Hide Letter Notices undoes this."))
 
 /datum/fax_panel/ui_data(mob/user)
 	var/list/data = list()

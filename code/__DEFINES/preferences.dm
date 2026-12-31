@@ -66,6 +66,8 @@
 //Admin toggles, stored in admin_chat_toggles
 #define ADMIN_SPLIT_TABS		(1<<14)
 #define ADMIN_FAST_MC_REFRESH	(1<<15)
+/// Hides the chat notice and ping for letters sent beyond to Admins. A mute flag so existing saves keep seeing them.
+#define ADMIN_MUTE_LETTERS		(1<<16)
 
 #define TOGGLES_DEFAULT_CHAT (CHAT_OOC|CHAT_DSAY|CHAT_PRAYER|CHAT_RADIO|CHAT_PULLR|CHAT_GHOSTPDA|CHAT_BANKCARD)
 #define TOGGLES_DEFAULT_CHAT_ADMIN (CHAT_ADMINSPAWN|CHAT_ADMINLOOC)
