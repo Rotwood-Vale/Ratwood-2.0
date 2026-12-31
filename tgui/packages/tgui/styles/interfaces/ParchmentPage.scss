@@ -150,7 +150,8 @@ button.ParchmentPage__blank {
 }
 
 .PaperWriter__preview {
-  height: 100%;
+  position: absolute;
+  inset: var(--space-ml) var(--space-m);
 }
 
 .PaperWriter__input {
