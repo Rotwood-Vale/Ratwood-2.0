@@ -20,6 +20,9 @@
 	var/allowed_ammo_type = /obj/item/ammo_casing/caseless/rogue/arrow
 	sewrepair = TRUE
 	dropshrink = 0.9
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
+	fiber_salvage = 1
 
 /obj/item/quiver/attack_turf(turf/T, mob/living/user)
 	if(arrows.len >= max_storage)
@@ -409,6 +412,7 @@
 	grid_height = 64
 	grid_width = 32
 	dropshrink = 0.5
+	salvage_result = null
 
 /obj/item/quiver/zigs/attackby(obj/A, loc, params)
 	if(A.type in subtypesof(/obj/item/clothing/mask/cigarette/rollie))

@@ -79004,7 +79004,7 @@
 "nXJ" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "garrison";
+	lockid = "veteran";
 	name = "veterans house"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -79858,7 +79858,7 @@
 "ofl" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "garrison";
+	lockid = "veteran";
 	name = "veterans house"
 	},
 /turf/open/floor/rogue/cobblerock,
@@ -88187,6 +88187,19 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison)
+"pDF" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/exposed/town/keep)
 "pDH" = (
 /obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/ruinedwood,
@@ -462759,7 +462772,7 @@ vxe
 dMG
 afY
 afY
-cgJ
+pDF
 oQG
 vAw
 eRa

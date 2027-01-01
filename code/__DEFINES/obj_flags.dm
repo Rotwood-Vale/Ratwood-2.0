@@ -36,6 +36,7 @@
 #define FRESH_FOOD_ITEM			(1<<14) // Currently only used for fresh meat from butchering to differentiate it from stockpile magic meat.
 #define NOT_SHOW_IN_STORAGE	(1<<15)	// Whether we'll show up if we're held in aesthetic storage.
 #define PREVENTS_DESTRUCTION (1<<16) // Item cannot be destroyed, allows for all other interactions
+#define SKIN_ARMOR (1<<17) // Part of the wearer's own body, such as natural hide. Destroyed when dropped, so it must not be stripped off
 
 // Flags for the clothing_flags var on /obj/item/clothing
 

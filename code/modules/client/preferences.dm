@@ -223,7 +223,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/remaining = get_quirk_points_remaining()
 	if(remaining >= 0)
 		return 0
-	return -remaining * 2
+	return -remaining
 
 /datum/preferences/proc/get_quirk_typepaths()
 	var/list/types = list()

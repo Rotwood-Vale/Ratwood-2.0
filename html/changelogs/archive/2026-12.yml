@@ -685,3 +685,12 @@
       apart of the guild
   - code_imp: Adds a variable for meisters that prevents siphoning alongside hurting
       the one who tried to siphon
+2026-12-31:
+  IronDragoon:
+  - map: fixed a few small bits on Rockhill
+  - bugfix: Fixes the spike pit bugs
+  Mr_yourface13:
+  - rscadd: Adds an icon for when people use Grimorian Sign Speak
+  SirSwagmeyer:
+  - balance: Rebalanced the wdef, weapon intents, 1H damage, and swingdelays on Gronnic
+      Merc weapons.

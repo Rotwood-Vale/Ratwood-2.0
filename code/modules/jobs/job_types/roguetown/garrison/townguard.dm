@@ -83,10 +83,10 @@
 		/datum/skill/combat/polearms = 3,
 		/datum/skill/combat/axes = 3,
 		/datum/skill/combat/whipsflails = 3,
-		/datum/skill/combat/wrestling = 4,
-		/datum/skill/combat/unarmed = 4,
+		/datum/skill/combat/wrestling = 3,
+		/datum/skill/combat/unarmed = 3,
 		/datum/skill/combat/knives = 3,
-		/datum/skill/combat/shields = 4,
+		/datum/skill/combat/shields = 3,
 		/datum/skill/combat/crossbows = 2,
 		/datum/skill/combat/bows = 2,
 		/datum/skill/combat/slings = 2,
@@ -103,7 +103,7 @@
 	..()
 	guard.adjust_blindness(-3)
 	if(guard.mind)
-		var/weapons = list("Mace & Shield","Lucerne", "Quarterstaff", "Crossbow - +SPD, -STR")
+		var/weapons = list("Mace & Shield","Lucerne", "Quarterstaff", "Crossbow - +1 PER, -1 CON")
 		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		guard.set_blindness(0)
 		switch(weapon_choice)
@@ -111,24 +111,20 @@
 				r_hand = /obj/item/rogueweapon/mace
 				backl = /obj/item/rogueweapon/shield/iron
 				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
-				guard.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
 			if("Lucerne")
 				r_hand = /obj/item/rogueweapon/eaglebeak/lucerne
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
 				guard.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
 			if("Quarterstaff")
 				r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
 				guard.adjust_skillrank_up_to(/datum/skill/combat/staves, 4, TRUE)
-			if("Crossbow - +SPD, -STR")
+			if("Crossbow - +1 PER, -1 CON")
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				backl = /obj/item/quiver/heavybluntbolts
-				guard.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 5, TRUE)
-				guard.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
-				guard.change_stat(STATKEY_SPD, 1)
-				guard.change_stat(STATKEY_STR, -1)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 4, TRUE)
+				guard.change_stat(STATKEY_PER, 1)
+				guard.change_stat(STATKEY_CON, -1)
 
 		backpack_contents = list(
 			/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
