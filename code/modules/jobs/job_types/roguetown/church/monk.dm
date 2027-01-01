@@ -198,6 +198,7 @@ Wrestling and Fistfighting start at level 2."}, "Acolyte Doctrine", "Loyalist", 
 			shoes = /obj/item/clothing/shoes/roguetown/boots
 			pants = /obj/item/clothing/under/roguetown/trou/leather/mourning
 			cloak = /obj/item/clothing/cloak/templar/pestran
+			backpack_contents[/obj/item/roguekey/keeper] = 1
 		if(/datum/patron/divine/eora) //Eora content from Stonekeep
 			head = /obj/item/clothing/head/roguetown/eoramask
 			neck = /obj/item/clothing/neck/roguetown/psicross/eora

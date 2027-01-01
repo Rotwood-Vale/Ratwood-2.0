@@ -79,7 +79,10 @@
 		/obj/item/storage/keyring/grenzelhoftenvoy = 1,
 		)
 	H.cmode_music = 'sound/music/combat_grenzelhoft.ogg'
-
+	switch(H.patron?.type)
+		if (/datum/patron/divine/pestra)
+			backpack_contents[/obj/item/roguekey/keeper] = 1
+		
 /datum/migrant_role/grenzel/bodyguard
 	name = "Leibwächter"
 	allowed_sexes = list(MALE, FEMALE)

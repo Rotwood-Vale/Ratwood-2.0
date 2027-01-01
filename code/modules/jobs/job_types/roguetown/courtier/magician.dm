@@ -125,3 +125,6 @@
 		/obj/item/rogueweapon/huntingknife/idagger/silver/arcyne,
 		/obj/item/chalk
 	)
+	switch(H.patron?.type)
+		if (/datum/patron/divine/pestra)
+			backpack_contents[/obj/item/roguekey/keeper] = 1

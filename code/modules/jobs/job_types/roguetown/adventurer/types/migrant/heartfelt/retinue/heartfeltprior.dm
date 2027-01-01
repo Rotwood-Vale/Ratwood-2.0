@@ -54,7 +54,9 @@
 		/obj/item/needle/pestra = 1,
 		/obj/item/ritechalk = 1,
 	)
-
+	switch(H.patron?.type)
+		if (/datum/patron/divine/pestra)
+			backpack_contents[/obj/item/roguekey/keeper] = 1
 	if(H.age == AGE_OLD)
 		H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)

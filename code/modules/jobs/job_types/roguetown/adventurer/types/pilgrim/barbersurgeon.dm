@@ -54,6 +54,9 @@
 						/obj/item/heart_blood_canister/filled = 2,
 						/obj/item/bait/leech = 4
 						)
+	switch(H.patron?.type)
+		if (/datum/patron/divine/pestra)
+			backpack_contents[/obj/item/roguekey/keeper] = 1
 	if(H.age == AGE_OLD)
 		H.change_stat(STATKEY_SPD, -1)
 		H.change_stat(STATKEY_INT, 1)
