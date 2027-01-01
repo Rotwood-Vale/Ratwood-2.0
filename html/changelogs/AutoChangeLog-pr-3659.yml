@@ -1,0 +1,4 @@
+author: "SirSwagmeyer"
+delete-after: True
+changes:
+  - bugfix: "fixed a bug that was causing arming jackets and breastplates to not properly show someone's underwear when wearing hosen."
