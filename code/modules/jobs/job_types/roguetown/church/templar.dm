@@ -173,6 +173,14 @@
 
 /datum/outfit/job/roguetown/templar/crusader/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
+	var/stat_choices = list("Bulwark - +II CON / +II WIL", "Vigilant - +II INT / +II PER")
+	var/stat_choice = input(H, "Choose your discipline.", "TAKE UP YOUR MANTLE.") as anything in stat_choices
+	if(stat_choice == "Vigilant - +II INT / +II PER")
+		H.change_stat(STATKEY_INT, 2)
+		H.change_stat(STATKEY_PER, 2)
+		H.change_stat(STATKEY_CON, -2)
+		H.change_stat(STATKEY_WIL, -2)
+
 	var/weapons = list("Arming Sword","Longsword","Flail","Mace","Battle Axe","Spear","Crossbow + Shortsword")
 	switch(H.patron?.type)
 		if(/datum/patron/divine/astrata) //Unique patron weapons, more can be added here if wanted.
