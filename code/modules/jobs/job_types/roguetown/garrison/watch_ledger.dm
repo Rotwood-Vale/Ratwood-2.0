@@ -395,6 +395,7 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 
 /// Warrant for this person or lock, signed or not
 /datum/watch_ledger/proc/find_warrant(mob/living/carbon/human/suspect, door_hash)
+	RETURN_TYPE(/datum/watch_request/warrant)
 	for(var/datum/watch_request/warrant/warrant as anything in warrants)
 		if((suspect && warrant.target == suspect) || (door_hash && warrant.door_hash == door_hash))
 			return warrant
