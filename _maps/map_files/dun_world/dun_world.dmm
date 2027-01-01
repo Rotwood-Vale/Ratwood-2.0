@@ -65798,11 +65798,12 @@
 /turf/open/floor/rogue/church,
 /area/rogue/under/cave/scarymaze)
 "lHD" = (
-/obj/structure/bed/rogue,
 /obj/structure/fluff/railing/border/north{
 	pixel_x = -6
 	},
 /obj/effect/landmark/start/guardsman,
+/obj/structure/bed/rogue/inn/wool,
+/obj/item/bedsheet/rogue/cloth,
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/garrison)
 "lHF" = (
@@ -98498,11 +98499,12 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep)
 "rsR" = (
-/obj/structure/bed/rogue,
 /obj/structure/fluff/railing/border/north{
 	pixel_x = 6
 	},
 /obj/effect/landmark/start/guardsman,
+/obj/structure/bed/rogue/inn/wool,
+/obj/item/bedsheet/rogue/cloth,
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/garrison)
 "rsU" = (
@@ -120234,11 +120236,12 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods/northeast)
 "vgj" = (
-/obj/structure/bed/rogue,
 /obj/effect/landmark/start/guardsman,
 /obj/machinery/light/roguestreet/orange/walllamp{
 	dir = 1
 	},
+/obj/structure/bed/rogue/inn/wool,
+/obj/item/bedsheet/rogue/cloth,
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/garrison)
 "vgk" = (
