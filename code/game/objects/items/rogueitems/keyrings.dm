@@ -301,7 +301,7 @@
 	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault, /obj/item/roguekey/painterleader)
 
 /obj/item/storage/keyring/keeper
-	keys = list(/obj/item/roguekey/keeper, /obj/item/roguekey/keeper2, /obj/item/roguekey/physician)
+	keys = list(/obj/item/roguekey/keeper, /obj/item/roguekey/keeper_inner, /obj/item/roguekey/physician)
 
 /obj/item/storage/keyring/puritan
 	keys = list(/obj/item/roguekey/puritan, /obj/item/roguekey/inquisition)
