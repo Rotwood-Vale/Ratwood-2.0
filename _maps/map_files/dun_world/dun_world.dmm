@@ -3240,9 +3240,7 @@
 /turf/open/floor/rogue/woodturned/nosmooth,
 /area/rogue/indoors)
 "aFp" = (
-/turf/closed/wall/mineral/rogue/pipe{
-	icon_state = "iron_corner"
-	},
+/turf/closed/wall/mineral/rogue/pipe/line,
 /area/rogue/indoors/town/physician)
 "aFq" = (
 /obj/structure/fluff/railing/corner/north_east,
@@ -7389,6 +7387,9 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/outdoors/exposed/town/keep)
+"brS" = (
+/turf/closed/wall/mineral/rogue/pipe/corners,
+/area/rogue/indoors/town/physician)
 "brU" = (
 /obj/structure/minecart_rail{
 	dir = 4
@@ -39784,6 +39785,13 @@
 	color = "#FFA3A3"
 	},
 /area/rogue/indoors/town/bath)
+"hcZ" = (
+/obj/machinery/light/rogue/torchholder/c{
+	dir = 1;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/pestra)
 "hdc" = (
 /obj/structure/ladder,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -40669,6 +40677,14 @@
 /mob/living/carbon/human/species/skeleton/npc/no_equipment,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/cave/skeletoncrypt)
+"hlt" = (
+/obj/structure/fluff/railing/corner/north_east,
+/obj/machinery/light/rogue/torchholder/c{
+	dir = 1;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/pestra)
 "hlv" = (
 /obj/structure/flora/roguegrass/herb/mentha,
 /obj/structure/flora/roguegrass/herb/rosa{
@@ -42724,10 +42740,7 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/tavern)
 "hDL" = (
-/turf/closed/wall/mineral/rogue/pipe{
-	dir = 4;
-	icon_state = "iron_corner"
-	},
+/turf/closed/wall/mineral/rogue/pipe/joint/one,
 /area/rogue/indoors/town/physician)
 "hDU" = (
 /obj/structure/fluff/walldeco/customflag{
@@ -51165,6 +51178,10 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
+"jfy" = (
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/pestra)
 "jfA" = (
 /obj/effect/decal/remains/human,
 /turf/open/floor/rogue/dirt,
@@ -75711,6 +75728,9 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"nvy" = (
+/turf/closed/wall/mineral/rogue/pipe/corners/eight,
+/area/rogue/indoors/town/physician)
 "nvB" = (
 /obj/machinery/light/rogue/torchholder/l,
 /turf/open/floor/rogue/dirt,
@@ -93433,6 +93453,7 @@
 /area/rogue/outdoors/rtfield)
 "qzJ" = (
 /obj/structure/fermentation_keg/beer,
+/obj/machinery/light/rogue/torchholder/l,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/pestra)
 "qzN" = (
@@ -94853,6 +94874,7 @@
 /obj/item/roguekey/keeper,
 /obj/item/roguekey/keeper_inner,
 /obj/item/roguekey/keeper_inner,
+/obj/machinery/light/rogue/candle/green/l,
 /turf/open/floor/rogue/blocks/flipped,
 /area/rogue/indoors/town/pestra/innersanctum)
 "qMg" = (
@@ -96301,6 +96323,10 @@
 	},
 /turf/closed/wall/mineral/rogue/decostone/cand,
 /area/rogue/indoors/town/garrison)
+"qZk" = (
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/town/physician)
 "qZl" = (
 /obj/structure/chair/bench/coucha,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -101719,6 +101745,9 @@
 /area/rogue/indoors/town/garrison)
 "rYB" = (
 /obj/structure/table/wood/map/two,
+/obj/machinery/light/rogue/candle/floorcandle{
+	pixel_y = 12
+	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/pestra)
 "rYI" = (
@@ -117753,6 +117782,10 @@
 /obj/machinery/gear_painter,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
+"uJi" = (
+/obj/machinery/light/rogue/torchholder/l,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/town/physician)
 "uJl" = (
 /obj/structure/flora/bush,
 /turf/open/floor/rogue/grass,
@@ -209601,9 +209634,9 @@ wrX
 wrX
 wrX
 hDL
-sGj
-sGj
-sGj
+aFp
+aFp
+brS
 sGj
 sGj
 dDG
@@ -210042,20 +210075,20 @@ rry
 hhJ
 qxI
 hhJ
-qxI
+hlt
 cqm
 mMx
 rYI
 vqh
 vJb
 vJb
+qZk
 vJb
 vJb
 vJb
 vJb
-vJb
-vJb
-sGj
+uJi
+nvy
 sGj
 vkQ
 jRH
@@ -210505,7 +210538,7 @@ wrX
 wrX
 wrX
 aFp
-sGj
+brS
 vJb
 vJb
 oPA
@@ -210936,7 +210969,7 @@ dAE
 qXQ
 geB
 wxX
-wxX
+jfy
 wxX
 wxX
 wxX
@@ -210957,9 +210990,9 @@ edq
 qoe
 wRH
 sGj
-sGj
-sGj
-sGj
+nvy
+aFp
+aFp
 sGj
 lHN
 jRH
@@ -211850,7 +211883,7 @@ qPt
 rWI
 uLl
 tOv
-wxX
+hcZ
 cqm
 mMx
 ylh

@@ -68677,9 +68677,8 @@
 	pixel_y = 13;
 	pixel_x = 5
 	},
-/obj/machinery/light/rogue/firebowl/standing/green{
-	pixel_y = 2;
-	pixel_x = -3
+/obj/machinery/light/rogue/torchholder{
+	dir = 1
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/pestra)
