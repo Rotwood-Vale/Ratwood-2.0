@@ -353,6 +353,31 @@ GLOBAL_LIST(admin_objective_list) //Prefilled admin assignable objective list
 	testing("duke is not marriagepartner")
 	return FALSE
 
+/// The Proxy wins by contract, not by marrying the ruler themselves
+/datum/objective/marry/proxy
+	name = "secure betrothal"
+	explanation_text = "Have the local Duke/Duchess sign my employer's betrothal contract with a feather - or alternatively have one of the ducal heirs sign it and ensure they are coronated by the week's end. The contract must stay intact and its signer must marry nobody but my employer."
+	team_explanation_text = "Have the local Duke/Duchess sign the employer's betrothal contract with a feather - or alternatively have one of the ducal heirs sign it and ensure they are coronated by the week's end. The contract must stay intact and its signer must marry nobody but the employer."
+	/// The contract that has to be signed
+	var/datum/weakref/contract_ref
+	/// Mind of the employer, if somebody arrived as them
+	var/datum/mind/employer
+
+/// If the ruler married the employer
+/datum/objective/marry/proxy/proc/employer_wed()
+	var/mob/living/carbon/human/spouse = employer?.current
+	var/mob/living/carbon/human/ruler = SSticker.rulermob
+	return istype(spouse) && istype(ruler) && spouse.marriedto == ruler.real_name
+
+/datum/objective/marry/proxy/check_completion()
+	if(employer_wed())
+		return TRUE
+	var/obj/item/paper/scroll/betrothal_contract/contract = contract_ref?.resolve()
+	var/mob/living/carbon/human/ruler = SSticker.rulermob
+	if(!contract?.signer_ref || !istype(ruler) || QDELETED(ruler))
+		return FALSE
+	return contract.signer_ref.resolve() == ruler && !ruler.marriedto
+
 /datum/objective/dungeoneer
 	name = "protect"
 	explanation_text = "Keep the prisoner alive and in their cell."

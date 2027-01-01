@@ -122,7 +122,7 @@ Outlaws and undead are shunned by Astrata outside of her order. They may not inv
 
 /// Returns the vote weight for a noble: resident nobles count full, foreign nobles count half.
 /datum/usurpation_rite/solar_succession/proc/get_vote_weight(mob/living/carbon/human/noble)
-	if((noble.job in GLOB.foreign_positions) || HAS_TRAIT(noble, TRAIT_HEARTFELT))
+	if(noble.is_foreigner() || HAS_TRAIT(noble, TRAIT_HEARTFELT))
 		return SOLAR_VOTE_FOREIGNER
 	return SOLAR_VOTE_RESIDENT
 
