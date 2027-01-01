@@ -92,10 +92,10 @@
 			victim.visible_message(span_warning("[victim] breaks free of the tendrils!"))
 			continue
 		var/def_zone = H.zone_selected || BODY_ZONE_CHEST
-		if(arcyne_strike(H, victim, null, base_damage, def_zone, BCLASS_BLUNT, spell_name = "Grasp of Psydon") == ARCYNE_STRIKE_WARDED)
+		if(arcyne_strike(H, victim, null, base_damage, def_zone, BCLASS_BLUNT, spell_name = name) == ARCYNE_STRIKE_WARDED)
 			continue
 		if(empowered)
-			if(arcyne_strike(H, victim, null, empowered_damage, def_zone, BCLASS_BLUNT, spell_name = "Grasp of Psydon (Empowered)") == ARCYNE_STRIKE_WARDED)
+			if(arcyne_strike(H, victim, null, empowered_damage, def_zone, BCLASS_BLUNT, spell_name = "[name] (Empowered)") == ARCYNE_STRIKE_WARDED)
 				continue
 		victim.throw_at(caster_turf, pull_distance, 4)
 
@@ -106,7 +106,7 @@
 	if(hit_count)
 		H.visible_message(span_danger("[H] clenches [H.p_their()] fist, pulling [hit_count > 1 ? "enemies" : "an enemy"] toward [H.p_them()]!"))
 
-	log_combat(H, null, "used Grasp of Psydon[empowered ? " (empowered)" : ""]")
+	log_combat(H, null, "used [name][empowered ? " (empowered)" : ""]")
 
 /obj/effect/temp_visual/grasp_telegraph
 	icon = 'icons/effects/effects.dmi'

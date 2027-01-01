@@ -84,7 +84,7 @@
 			if(spell_guard_check(victim, FALSE, H, punish_caster = deflected ? FALSE : null))
 				deflected = TRUE
 				continue
-			if(arcyne_strike(H, victim, null, damage, def_zone, BCLASS_BLUNT, spell_name = "Fist of Psydon") == ARCYNE_STRIKE_WARDED)
+			if(arcyne_strike(H, victim, null, damage, def_zone, BCLASS_BLUNT, spell_name = name) == ARCYNE_STRIKE_WARDED)
 				continue
 			hit_count++
 
@@ -96,5 +96,5 @@
 	else
 		H.visible_message(span_notice("[H] slams [H.p_their()] fist down, sending a shockwave into empty ground!"))
 
-	log_combat(H, null, "used Fist of Psydon[empowered ? " (empowered)" : ""]")
+	log_combat(H, null, "used [name][empowered ? " (empowered)" : ""]")
 	return TRUE
