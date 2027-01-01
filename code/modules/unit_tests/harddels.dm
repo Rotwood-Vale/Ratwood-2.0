@@ -55,4 +55,23 @@
 	TEST_ASSERT_COLLECTABLE(victim, "a mob on an enemies list")
 	qdel(aggressor)
 
+/// Seeker orbs share a list holding the whole volley, which must not keep them or their trajectories alive.
+/datum/unit_test/harddel_seeker_volley/Run()
+	var/obj/projectile/magic/seeker_orb/greater/first = new(run_loc_floor_bottom_left)
+	var/obj/projectile/magic/seeker_orb/greater/second = new(run_loc_floor_bottom_left)
+	first.volley = list(first, second)
+	second.volley = first.volley
+	first.fire(45)
+	second.fire(45)
+	var/datum/point/vector/trajectory = first.trajectory
+	TEST_ASSERT_NOTNULL(trajectory, "the orb has no trajectory after being fired")
+
+	qdel(first)
+	qdel(second)
+
+	TEST_ASSERT_NULL(first.volley, "a destroyed orb still points at its volley")
+	TEST_ASSERT_NULL(second.volley, "a destroyed orb still points at its volley")
+	TEST_ASSERT_NULL(first.trajectory, "a destroyed orb still points at its trajectory")
+	TEST_ASSERT_COLLECTABLE(trajectory, "a projectile's trajectory")
+
 #undef TEST_ASSERT_COLLECTABLE
