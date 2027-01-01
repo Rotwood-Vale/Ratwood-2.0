@@ -94,3 +94,5 @@
 
 #define MOVESPEED_ID_CELERITY                           "CELERITY_BUFF"
 #define MOVESPEED_ID_FOTV                               "FOTV_BUFF"
+
+#define MOVESPEED_ID_BELLYRIDE "BELLYRIDE"

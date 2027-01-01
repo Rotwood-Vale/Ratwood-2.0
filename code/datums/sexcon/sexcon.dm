@@ -1409,6 +1409,14 @@
 		dat += "<center>Doing unto yourself</center>"
 	else
 		dat += "<center>Doing unto [target]'s</center>"
+	var/datum/component/bellyriding/harness = user.GetComponent(/datum/component/bellyriding)
+	if(harness?.current_victim && harness.current_victim == target)
+		dat += "<center>HARNESS: <a href='?src=[REF(src)];task=belly_toggle'>[harness.enable_interactions ? "ACTIVE" : "PAUSED"]</a> | <a href='?src=[REF(src)];task=belly_release'>RELEASE</a></center><center>"
+		dat += "<a class='[harness.selected_action_type ? "" : "linkOn"]' href='?src=[REF(src)];task=belly_action'>AUTO</a>"
+		for(var/belly_type in subtypesof(/datum/sex_action/bellyriding))
+			var/datum/sex_action/belly_action = SEX_ACTION(belly_type)
+			dat += " <a class='[harness.selected_action_type == belly_type ? "linkOn" : ""]' href='?src=[REF(src)];task=belly_action;action_type=[belly_type]'>[belly_action.name]</a>"
+		dat += "</center>"
 	if(current_action && !desire_stop)
 		dat += "<center><a href='?src=[REF(src)];task=stop'>Stop</a></center>"
 	else
@@ -1461,6 +1469,16 @@
 			try_start_action(action_path)
 		if("stop")
 			try_stop_current_action()
+		if("belly_toggle")
+			var/datum/component/bellyriding/harness = user.GetComponent(/datum/component/bellyriding)
+			if(harness)
+				harness.enable_interactions = !harness.enable_interactions
+		if("belly_release")
+			var/datum/component/bellyriding/harness = user.GetComponent(/datum/component/bellyriding)
+			harness?.unbuckle_victim()
+		if("belly_action")
+			var/datum/component/bellyriding/harness = user.GetComponent(/datum/component/bellyriding)
+			harness?.set_selected_action(href_list["action_type"] ? text2path(href_list["action_type"]) : null, user)
 		if("speed_up")
 			adjust_speed(1)
 		if("speed_down")
