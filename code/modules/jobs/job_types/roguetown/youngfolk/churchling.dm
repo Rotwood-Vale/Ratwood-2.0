@@ -68,6 +68,9 @@
 	belt = /obj/item/storage/belt/rogue/leather/rope
 	shoes = /obj/item/clothing/shoes/roguetown/simpleshoes
 	beltl = /obj/item/storage/keyring/churchie
+	switch(H.patron?.type)
+		if (/datum/patron/divine/pestra)
+			backpack_contents[/obj/item/roguekey/keeper] = 1
 
 /datum/outfit/job/roguetown/churchling/basic/post_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
