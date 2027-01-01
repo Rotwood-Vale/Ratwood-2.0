@@ -45,7 +45,7 @@
 	beltl = /obj/item/rogueweapon/sword/decorated
 	guard.adjust_blindness(-3)
 	if(guard.mind)
-		var/weapons = list("Warhammer & Shield","Axe & Shield","Halberd","Greataxe","Poleaxe")
+		var/weapons = list("Warhammer & Shield","Axe & Shield","Halberd","Greataxe")
 		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		guard.set_blindness(0)
 		switch(weapon_choice)
@@ -60,9 +60,6 @@
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Greataxe")
 				r_hand = /obj/item/rogueweapon/greataxe
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
-			if("Poleaxe")
-				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
