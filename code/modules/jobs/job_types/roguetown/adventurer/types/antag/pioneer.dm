@@ -18,7 +18,7 @@
 	)
 	subclass_skills = list(
 		/datum/skill/combat/firearms = SKILL_LEVEL_EXPERT,//He works with explosives. And firearms are otherwise unobtanium. Just fluff.
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,//Bare minimum for dedicated classes. Here because handyman Joe wrastling is funny.
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/axes = SKILL_LEVEL_EXPERT,//For the shovel...
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,//For the backup knives.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,//For when his backup knives run out of backups.
@@ -115,9 +115,10 @@
 	for(var/obj/structure/trap/bogtrap/BT in T)
 		qdel(BT)
 
-/obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_spawn_bogtrap(turf/T, trap_path)
+/obj/effect/proc_holder/spell/targeted/pioneer/plant_bogtrap_delayed/proc/_spawn_bogtrap(turf/T, trap_path, mob/living/user)
 	if(!T || !trap_path) return
 	var/obj/structure/trap/bogtrap/B = new trap_path(T)
+	B.add_fingerprint(user)
 	B.armed = TRUE
 	B.alpha = 100
 	B.update_icon()
@@ -181,7 +182,7 @@
 		return FALSE
 
 	_clear_existing_bogtrap(T)
-	_spawn_bogtrap(T, trap_path)
+	_spawn_bogtrap(T, trap_path, user)
 
 	user.visible_message(
 		span_warning("A hidden mechanism clicks into place under [user]!"),

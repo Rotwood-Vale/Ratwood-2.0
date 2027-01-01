@@ -38,8 +38,7 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 	if(src.dna && src.dna.species)
 		src.dna.species.species_traits |= NOBLOOD
 		src.dna.species.soundpack_m = new /datum/voicepack/skeleton()
-	if(src.charflaw)
-		QDEL_NULL(src.charflaw)
+	remove_charflaw()
 	mob_biotypes = MOB_UNDEAD
 	job = "Dwarf Skeleton"
 	real_name = "Dwarven Skeleton"
@@ -62,8 +61,8 @@ GLOBAL_LIST_INIT(dwarfskeleton_aggro, world.file2list("strings/rt/dskeletonaggro
 		QDEL_NULL(eyes)
 	eyes = new /obj/item/organ/eyes/night_vision/zombie
 	eyes.Insert(src)
-	for(var/obj/item/bodypart/B in src.bodyparts)
-		B.skeletonize(FALSE)
+	for(var/obj/item/bodypart/body_part in src.bodyparts)
+		body_part.skeletonize(FALSE)
 	queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	if(skel_outfit)
 		var/datum/outfit/OU = new skel_outfit

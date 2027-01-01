@@ -1,5 +1,0 @@
-author: "WitchLilly"
-delete-after: True
-changes:
-  - balance: "Restricts the Steward and Clerk from the miners apprentice virtue"
-  - balance: "applies all of the Steward's virtue restrictions to all Councillor classes"

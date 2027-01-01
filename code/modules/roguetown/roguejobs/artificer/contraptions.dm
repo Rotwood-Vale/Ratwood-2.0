@@ -114,7 +114,7 @@
 
 /obj/item/contraption/proc/misfire_result(atom/A, mob/living/user)
 	misfiring = TRUE
-	explosion(src, light_impact_range = 3, flame_range = 1, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(src, light_impact_range = 3, flame_range = 1, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), culprit = user, adminlog = FALSE)
 	qdel(src)
 
 /obj/item/contraption/proc/charge_deduction(atom/A, mob/living/user, deduction)
@@ -307,14 +307,14 @@
 		misfire(O, user)
 	return
 
-/obj/item/contraption/wood_metalizer/misfire_result()
+/obj/item/contraption/wood_metalizer/misfire_result(atom/A, mob/living/user)
 	misfiring = TRUE
 	for(var/obj/object in oview(3, src))
 		if(object.metalizer_result)  // Check if the object is within the flame range
 			new object.metalizer_result(get_turf(object))
 			playsound(object, 'sound/magic/swap.ogg', 100, TRUE)
 			qdel(object)
-	explosion(src, light_impact_range = 3, flame_range = 1, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(src, light_impact_range = 3, flame_range = 1, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), culprit = user, adminlog = FALSE)
 	qdel(src)
 
 /obj/item/contraption/smelter
@@ -330,7 +330,7 @@
 	charge_per_source = 10
 	max_stored_charge = 20
 
-/obj/item/contraption/smelter/misfire_result()
+/obj/item/contraption/smelter/misfire_result(atom/A, mob/living/user)
 	misfiring = TRUE
 	for(var/obj/object in oview(3, src))
 		if(object.smeltresult)  // Check if the object is within the flame range
@@ -344,7 +344,7 @@
 				continue
 			object.popcorn_smelt()
 
-	explosion(src, flame_range = 3, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(src, flame_range = 3, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), culprit = user, adminlog = FALSE)
 	qdel(src)
 
 /obj/proc/popcorn_smelt()
@@ -480,6 +480,15 @@
 		limb_snip_candidate.drop_limb(TRUE)
 		user.visible_message(span_danger("[src] violently slams shut, amputating [patient]'s [limb_snip_candidate.name]."), span_notice("You amputate [patient]'s [limb_snip_candidate.name] with [src]."))
 		charge_deduction(amputee, user, 1)
+
+/obj/item/contraption/shears/pre_attack(atom/target, mob/living/user, params)
+	if(user.used_intent?.type == /datum/intent/snip && isitem(target))
+		var/obj/item/item = target
+		var/sewing = user.get_skill_level(/datum/skill/craft/sewing)
+		var/time_skill = max(sewing, user.get_skill_level(/datum/skill/craft/engineering))
+		if(item.try_salvage(user, time_skill, clamp(sewing + 1, 1, 6)))
+			return TRUE
+	return ..()
 
 /obj/item/contraption/shears/attack_obj(obj/O, mob/living/user)
 	if(user.used_intent.type == /datum/intent/snip && isitem(O))

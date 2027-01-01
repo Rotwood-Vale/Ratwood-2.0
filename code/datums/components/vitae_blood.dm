@@ -15,9 +15,9 @@
 /datum/component/vitae_blood/UnregisterFromParent()
 	UnregisterSignal(parent, COMSIG_LIVING_BLOOD_VOLUME_CHANGED)
 
-/datum/component/vitae_blood/proc/on_blood_volume_changed(mob/living/source, new_volume, old_volume)
+/datum/component/vitae_blood/proc/on_blood_volume_changed(mob/living/source, new_volume, old_volume, vitae_covers)
 	SIGNAL_HANDLER
-	if(refunding || new_volume >= old_volume || vitae_per_blood <= 0)
+	if(refunding || !vitae_covers || new_volume >= old_volume || vitae_per_blood <= 0)
 		return
 	if(HAS_TRAIT(source, TRAIT_BLOODLOSS_IMMUNE))
 		return
