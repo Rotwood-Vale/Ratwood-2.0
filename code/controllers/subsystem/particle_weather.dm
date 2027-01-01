@@ -10,7 +10,12 @@ SUBSYSTEM_DEF(ParticleWeather)
 	var/queued_weather_start_time  //Used by barometers to know when the next storm is coming
 	var/datum/particle_weather/queued_weather
 	var/particles/weather/particleEffect
-	var/obj/weatherEffect
+	/// Draws the current particles once per client, for the picture to copy
+	var/obj/effect/abstract/weather_patch/patch
+	/// The weather over the world, shown by every weather plane
+	var/obj/effect/abstract/weather_part/picture/picture
+	/// Weather planes of every HUD
+	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes = list()
 
 	var/list/turfs_to_process = list()
 	var/list/weathered_turfs = list()
@@ -34,6 +39,10 @@ SUBSYSTEM_DEF(ParticleWeather)
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
 /datum/controller/subsystem/ParticleWeather/Initialize()
+	patch = new
+	picture = new
+	for(var/atom/movable/screen/plane_master/weather_effect/plane as anything in weather_planes)
+		plane.backdrop(plane.hud?.mymob)
 	for(var/V in subtypesof(/datum/particle_weather))
 		var/datum/particle_weather/W = V
 		var/probability = initial(W.probability)
@@ -96,38 +105,12 @@ SUBSYSTEM_DEF(ParticleWeather)
 	elligble_weather = possible_weather
 // 	next_hit = null
 
-/datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
-	if(!weatherEffect)
-		weatherEffect = new /obj()
-		weatherEffect.particles = particleEffect
-		weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-		weatherEffect.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	return weatherEffect
-
-/datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/P, blend_type, filter_type, color, secondary_filter_type)
-	particleEffect = P
-	getweatherEffect()
-	weatherEffect.particles = particleEffect
-	if(color)
-		weatherEffect.color = color
-	if(!blend_type)
-		weatherEffect.blend_mode = BLEND_DEFAULT
-	else
-		weatherEffect.blend_mode = blend_type
-	weatherEffect.filters = list()
-	weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	if(filter_type)
-		weatherEffect.filters += filter_type
-	if(secondary_filter_type)
-		weatherEffect.filters += secondary_filter_type
-
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
 	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
 		if(!act_on)	//guard against nulls from deletions
 			continue
 		act_on.weather = FALSE
-	if(weatherEffect)
-		weatherEffect.particles = null
+	patch.emitter.particles = null
 	QDEL_NULL(runningWeather)
 	QDEL_NULL(particleEffect)
 

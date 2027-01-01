@@ -2,24 +2,25 @@
 /particles/weather/sand
 	icon_state = "dot"
 	color      = "#c2b280" // sandy tan
-	position   = generator("box", list(-600,-256,5), list(600,500,0))
-	spin       = null
+	lifespan   = 14
 
 	// Mostly horizontal movement
-	gravity = list(0.3, 0, 0)
-	drift = list( generator("num", 2, 4), generator("num", -0.5, 0.5), 0)
+	gravity = list(3.3, 0, 0)
+	drift = list( generator("num", -1, 1), generator("num", -0.5, 0.5), 0)
 	fade = 0.5
 	fadein = 1
 	friction   = 0.05 //
 	transform = null
 	// Weather tuning
-	maxSpawning = 80
-	minSpawning = 20
-	wind        = 20
+	maxSpawning = 13.5
+	minSpawning = 3.4
+	wind        = 2
+	wind_sign   = 1
 
 /particles/weather/sand/gentle
-	wind        = 5
-	count                  = 150 // 15 particles
+	wind        = 0.5
+	maxSpawning = 3.7
+	minSpawning = 3.7
 /datum/particle_weather/sand_gentle
 	name = "Dry gusts"
 	desc = "A dry wind kicks sand through the air."

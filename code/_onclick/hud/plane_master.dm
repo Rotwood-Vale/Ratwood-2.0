@@ -175,12 +175,12 @@
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET, flags = MASK_INVERSE)
+	filters += filter(type = "layer", render_source = GAME_PLANE_FOV_SELF_RENDER_TARGET)
 	apply_vampire_sight(mymob)
 
 /atom/movable/screen/plane_master/game_world_above
 	name = "above game world plane master"
 	plane = GAME_PLANE_UPPER
-	render_target = GAME_PLANE_UPPER_RENDER_TARGET
 	appearance_flags = PLANE_MASTER
 	blend_mode = BLEND_OVERLAY
 
@@ -245,7 +245,7 @@
 	mouse_opacity = 0
 	appearance_flags = PLANE_MASTER
 
-/// The part of the viewer's own mob that the fov blocker cuts off the mob plane, drawn back over the game planes.
+/// The part of the viewer's own mob that the fov blocker cuts off the mob plane, drawn back by that same plane.
 /atom/movable/screen/plane_master/game_world_fov_self
 	name = "game world fov self plane master"
 	plane = GAME_PLANE_FOV_SELF
@@ -259,8 +259,6 @@
 	if(istype(mymob) && mymob.eye_blurry)
 		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET)
-	// This plane is drawn above the upper game plane, so whatever is there has to cover it by hand.
-	filters += filter(type = "alpha", render_source = GAME_PLANE_UPPER_RENDER_TARGET, flags = MASK_INVERSE)
 
 /atom/movable/screen/plane_master/o_light_visual
 	name = "overlight light visual plane master"
@@ -343,15 +341,32 @@
 	blend_mode = BLEND_OVERLAY
 	screen_loc = "CENTER-2:-16, CENTER"
 	//render_relay_plane = RENDER_PLANE_GAME
+	/// Shows the weather on outdoor turfs only
+	var/obj/effect/abstract/weather_mask/outdoor_mask
+	/// Shifts the weather against the camera when the viewer looks into the distance
+	var/obj/effect/abstract/weather_part/camera_offset
+	/// Shifts the weather against the viewer's movement
+	var/obj/effect/abstract/weather_part/turf_offset
+	/// Turf that turf_offset was last set for
+	var/turf/last_turf
 
 /atom/movable/screen/plane_master/weather_effect/Initialize(mapload)
 	. = ..()
 	//filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	SSoutdoor_effects.weather_planes_need_vis |= src
+	SSParticleWeather.weather_planes += src
+
+/atom/movable/screen/plane_master/weather_effect/backdrop(mob/mymob)
+	if(!outdoor_mask && SSParticleWeather.picture && !isnewplayer(mymob))
+		add_picture()
+	follow_eye()
 
 /atom/movable/screen/plane_master/weather_effect/Destroy()
 	. = ..()
-	SSoutdoor_effects.weather_planes_need_vis -= src
+	SSParticleWeather.weather_planes -= src
+	last_turf = null
+	QDEL_NULL(turf_offset)
+	QDEL_NULL(camera_offset)
+	QDEL_NULL(outdoor_mask)
 /*
  * Our sunlight planemaster mashes all of our sunlight overlays together into one
  * The fullscreen then grabs the plane_master with a layer filter, and colours it

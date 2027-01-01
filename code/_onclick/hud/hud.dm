@@ -159,6 +159,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 	for(var/mytype in subtypesof(/atom/movable/screen/plane_master))
 		var/atom/movable/screen/plane_master/instance = new mytype()
 		plane_masters["[instance.plane]"] = instance
+		instance.hud = src
 		instance.backdrop(mymob)
 
 /datum/hud/new_player/New(mob/owner)

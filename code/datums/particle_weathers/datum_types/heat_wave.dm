@@ -1,31 +1,26 @@
 /particles/weather/heat
-	icon_state = "heatwave"
-	color      = "#453723" // VERY faint brown
+	icon = 'icons/effects/96x96.dmi'
+	icon_state = "smoke-static-lowtrans"
+	color      = "#ffc88a"
 
-	position   = generator("box", list(-600,-256,5), list(600,500,0))
-
-	spin = null
 
 	// Slow vertical lift
-	gravity = list(0, 0.02, 0)
+	gravity = list(0, 0.1, 0)
 
 	// Gentle wobble drift
-	drift = list(
-		generator("num", -0.2, 0.2),
-		generator("num", 0.2, 0.6),
-		0
-	)
+	drift = generator("circle", 0, 0.3)
 
-	fade = 1.5
-	fadein = 2
+	lifespan = 60
+	fade = 20
+	fadein = 20
 
-	friction = 0.02
+	friction = 0.1
 
 	transform = null
 
-	maxSpawning = 40
-	minSpawning = 10
-	wind = 2
+	maxSpawning = 1.45
+	minSpawning = 0.6
+	wind = 0.1
 
 /datum/particle_weather/heat_wave
 	name = "Heatwave"
@@ -47,7 +42,6 @@
 
 
 	probability = 1
-	COOLDOWN_DECLARE(heat_ripple_spawn)
 
 /datum/particle_weather/heat_wave/weather_act(mob/living/L)
 	if(ishuman(L))
@@ -55,105 +49,3 @@
 		H.apply_weather_temperature(rand(1.5,4))
 	else
 		L.adjust_bodytemperature(rand(1.5,4))
-/datum/particle_weather/heat_wave/tick()
-
-	if(!COOLDOWN_FINISHED(src, heat_ripple_spawn))
-		return
-
-	var/ripple_count = clamp(round(severity / 40), 1, 3)
-
-	var/list/viable_players = list()
-
-	for(var/client/C in GLOB.clients)
-		if(!C.mob)
-			continue
-		if(!isliving(C.mob))
-			continue
-		viable_players += C.mob
-
-	if(!viable_players.len)
-		return
-
-	for(var/i = 1 to ripple_count)
-
-		var/mob/M = pick(viable_players)
-		if(!M)
-			continue
-
-		var/list/valid_turfs = list()
-
-		for(var/turf/T in range(M, 6))
-			if(!T)
-				continue
-			if(!(T in SSParticleWeather.weathered_turfs))
-				continue
-			if(T.outdoor_effect && T.outdoor_effect.weatherproof)
-				continue
-			valid_turfs += T
-
-		if(!valid_turfs.len)
-			continue
-
-		var/turf/spawn_turf = pick(valid_turfs)
-		new /obj/effect/temp_visual/heat_ripple(spawn_turf)
-
-	COOLDOWN_START(src, heat_ripple_spawn, rand(2,6) SECONDS)
-/obj/effect/temp_visual/heat_ripple
-	name = "heat shimmer"
-	icon = 'icons/effects/effects.dmi'
-	icon_state = "heatwave"
-
-	layer = ABOVE_MOB_LAYER
-	plane = GAME_PLANE
-
-	alpha = 0
-	duration = 20
-
-/obj/effect/temp_visual/heat_ripple/Initialize(mapload)
-
-	. = ..()
-
-	start_ripple()
-	fade_in()
-
-	QDEL_IN(src, duration)
-/obj/effect/temp_visual/heat_ripple/proc/start_ripple()
-	addtimer(CALLBACK(src, PROC_REF(ripple_loop)), rand(0,5))
-
-/**
- * Animates the heat shimmer until it is deleted.
- *
- * Sleep for the combined duration of both animations so each pass starts after they finish.
- */
-/obj/effect/temp_visual/heat_ripple/proc/ripple_loop()
-	while(!QDELETED(src))
-
-		var/matrix/M1 = matrix()
-		var/matrix/M2 = matrix()
-
-		M1.Scale(1.02, 0.98)
-		M1.Translate(rand(-0.3,0.3), rand(0,0.6))
-
-		M2.Scale(0.98, 1.02)
-		M2.Translate(rand(-0.3,0.3), rand(0,0.6))
-
-		var/first_step_time = rand(6,10)
-		animate(src,
-			transform = M1,
-			time = first_step_time,
-			easing = SINE_EASING)
-
-		var/second_step_time = rand(6,10)
-		animate(src,
-			transform = M2,
-			time = second_step_time,
-			easing = SINE_EASING)
-
-		sleep(first_step_time + second_step_time)
-
-/obj/effect/temp_visual/heat_ripple/proc/fade_in()
-	animate(src, alpha = rand(20,40), time = 5)
-
-/obj/effect/temp_visual/heat_ripple/Destroy()
-	animate(src, alpha = 0, time = 5)
-	return ..()

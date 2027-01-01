@@ -2463,7 +2463,7 @@
 		to_chat(src, message)
 	else
 		visible_message(message)
-	animate(client, pixel_x = world.icon_size*_x, pixel_y = world.icon_size*_y, ttime)
+	client.shift_camera(world.icon_size*_x, world.icon_size*_y, ttime)
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 	update_cone_show()
 
@@ -2509,7 +2509,7 @@
 /mob/living/proc/stop_looking()
 	if(!client)
 		return
-	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
+	client.shift_camera(0, 0, 2, SINE_EASING)
 	if(client)
 		client.pixel_x = 0
 		client.pixel_y = 0

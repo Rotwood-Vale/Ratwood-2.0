@@ -1,18 +1,17 @@
 //Hail - Goes down
 /particles/weather/ash
 	icon_state				= list("ember"=2, "ash"=5, "ash2"=4)
-	position				= generator("box", list(-500,-256,0), list(400,500,0))
 	grow					= list(-0.01,-0.01)
 	gravity					= list(0, -1, 0.5)
 	drift					= generator("circle", 0, 1) // Some random movement for variation
 	friction				= 0.3  // shed 30% of velocity and drift every 0.1s
 	transform				= null // Rain is directional - so don't make it "3D"
 	//Weather effects, max values
-	maxSpawning				= 250
-	minSpawning				= 50
+	maxSpawning				= 96
+	minSpawning				= 19
 	wind					= 2
 	spin					= 0 // explicitly set spin to 0 - there is a bug that seems to carry generators over from old particle effects
-	lifespan               = 285   // live for 30s max (fadein + lifespan + fade)
+	lifespan               = 12
 	fade = 1.5
 	fadein = 1
 /datum/particle_weather/ashstorm

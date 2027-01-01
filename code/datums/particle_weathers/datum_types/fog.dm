@@ -1,44 +1,34 @@
-//Fog
-/particles/weather/fog
-	icon 				   = 'icons/effects/96x96.dmi'
-	icon_state             = list("smoke-static" = 5, "smoke-static-alt" = 5)
-	gradient               = list(0,"#a1a1a1e3",100,"#e2dcd8e3","loop")
-	color                  = 0
-	color_change		   = generator("num",0,3)
-	position               = generator("box", list(-500,-256,0), list(500,500,0))
-	gravity                = list(-1, 0.1)
-	drift                  = generator("circle", 0, 3) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	//Weather effects, max values
-	maxSpawning           = 35
-	wind                   = 5
+/// Time fog takes to fade in or out
+#define FOG_FADE_TIME (10 SECONDS)
 
-/particles/weather/fog/bloodfog
-	gradient               = list(0,"#5e0101",100,"#230000","loop")
+/// Two layers of a repeating fog texture that drift past each other
+/obj/effect/abstract/weather_part/fog_bank
+	alpha = 0
 
-//Fog
-/particles/weather/fog/swamp
-	gradient               = list(0,"#3f5e0fe3",100,"#158832e3","loop")
+/obj/effect/abstract/weather_part/fog_bank/Initialize(mapload)
+	. = ..()
+	for(var/start_x in list(0, WEATHER_PATCH_SIZE))
+		var/obj/effect/abstract/weather_part/layer = new
+		layer.pixel_w = start_x
+		layer.pixel_z = start_x / 2
+		for(var/copy_x in -3 to 2)
+			for(var/copy_y in -3 to 2)
+				var/mutable_appearance/copy = mutable_appearance('icons/effects/weather_fog.dmi')
+				copy.pixel_x = copy_x * WEATHER_PATCH_SIZE
+				copy.pixel_y = copy_y * WEATHER_PATCH_SIZE
+				layer.overlays += copy
+		vis_contents += layer
+		animate(layer, pixel_w = WEATHER_PATCH_SIZE - start_x, time = start_x ? 65 SECONDS : 40 SECONDS, loop = -1)
+		animate(pixel_w = start_x, time = 0)
 
-//straight up darkness
-/particles/weather/dark
-	icon 				   = 'icons/effects/96x96.dmi'
-	icon_state             = list("smoke-static" = 5)
-	gradient               = "#a1a1a1e3"
-	color                  = 0
-	color_change		   = generator("num",0,3)
-	position               = generator("box", list(-500,-256,0), list(500,500,0))
-	gravity                = list(-5 -1, 0.1)
-	drift                  = generator("circle", 0, 3) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	//Weather effects, max values
-	maxSpawning           = 120
-	maxSpawning           = 40
-	wind                   = 1
+/obj/effect/abstract/weather_part/fog_bank/Destroy()
+	QDEL_LIST(vis_contents)
+	return ..()
 
 /obj/effect/fog_parter
 	icon = 'icons/effects/light_overlays/light_288.dmi'
-	icon_state = "light2"
+	icon_state = "light"
+	alpha = 165
 	plane = PLANE_FOG_CUTTER
 	invisibility = INVISIBILITY_LIGHTING
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -62,8 +52,10 @@
 	. = ..()
 	set_range(range)
 
+/// Sizes the hole in the fog to a light range. A range of 0, as for a light that is out, closes it
 /obj/effect/fog_parter/proc/set_range(range)
 	if(range <= 0)
+		icon = null
 		return
 	range = clamp(CEILING(range, 0.5), 1, 6)
 	var/pixel_bounds = ((range - 1) * 64) + 32
@@ -79,7 +71,7 @@
 /datum/particle_weather/fog
 	name = "Fog"
 	desc = "Gentle fog, la la description."
-	particleEffectType = /particles/weather/fog
+	particleEffectType = null
 	warning_message = span_greenannounce("The air is thick and damp, and a rush of cool dry air foretells what approachs.")
 	late_warning_message = span_greenannounce("A cold mist rolls in, swallowing the horizon.")
 	scale_vol_with_severity = TRUE
@@ -101,6 +93,24 @@
 	#endif
 
 	var/old_plane
+	/// Color of the fog
+	var/fog_color = "#c2bfbd"
+	/// The fog on everyone's screen while it lasts
+	var/obj/effect/abstract/weather_part/fog_bank/fog_bank
+
+/datum/particle_weather/fog/Destroy()
+	QDEL_NULL(fog_bank)
+	return ..()
+
+/datum/particle_weather/fog/show_visuals(color)
+	fog_bank = new
+	fog_bank.color = color || fog_color
+	SSParticleWeather.picture.vis_contents += fog_bank
+	animate(fog_bank, alpha = 255, time = FOG_FADE_TIME)
+
+/datum/particle_weather/fog/wind_down()
+	animate(fog_bank, alpha = 0, time = FOG_FADE_TIME)
+	addtimer(CALLBACK(src, PROC_REF(end)), FOG_FADE_TIME)
 
 /datum/particle_weather/fog/start()
 	. = ..()
@@ -127,14 +137,16 @@
 
 /datum/particle_weather/fog/swamp
 	name = "Swamp Fog"
-	particleEffectType = /particles/weather/fog/swamp
+	fog_color = "#2a732b"
 	probability = 10
 
 /datum/particle_weather/fog/darkness
 	name = "Omen of Darkness Fog"
-	particleEffectType = /particles/weather/dark
+	fog_color = "#000000"
 	probability = 1
 /datum/particle_weather/fog/blood
 	name = "Omen of Blood Feat Fog"
-	particleEffectType = /particles/weather/fog/bloodfog
+	fog_color = "#400000"
 	probability = 1
+
+#undef FOG_FADE_TIME

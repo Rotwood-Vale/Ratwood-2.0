@@ -5,6 +5,9 @@
 #define CEILING_SKY_VISIBLE (1<<0)
 #define CEILING_WEATHERPROOF (1<<1)
 
+/// Side of the patch that weather repeats across the world, in pixels. Must be a multiple of world.icon_size
+#define WEATHER_PATCH_SIZE 512
+
 #define PARTICLEWEATHER_RAIN "weather_rain"
 #define PARTICLEWEATHER_SNOW "weather_snow"
 #define PARTICLEWEATHER_BLOODRAIN "weather_blood"
