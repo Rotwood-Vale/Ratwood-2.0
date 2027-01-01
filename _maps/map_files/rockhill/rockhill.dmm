@@ -24707,6 +24707,10 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/mountains/decap/rockhill)
+"eDU" = (
+/obj/structure/plasticflaps,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/cavewet)
 "eDW" = (
 /obj/structure/fluff/traveltile/magicportal/unstable{
 	aportalgoesto = "wizdunhell2";
@@ -26014,7 +26018,6 @@
 /area/rogue/indoors/town)
 "ePV" = (
 /turf/closed/wall/mineral/rogue/pipe{
-	density = 0;
 	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
 	dir = 4;
 	max_integrity = 2000;
@@ -37274,6 +37277,7 @@
 "gXT" = (
 /obj/machinery/light/rogue/torchholder/c,
 /obj/effect/decal/cleanable/blood,
+/obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cavewet)
 "gXU" = (
@@ -83637,8 +83641,7 @@
 /area/rogue/outdoors/bograt/west)
 "pNK" = (
 /obj/effect/decal/cleanable/blood,
-/obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/cobblerock,
+/turf/closed/mineral/random/rogue,
 /area/rogue/under/cavewet)
 "pNQ" = (
 /obj/machinery/light/rogue/campfire/fireplace{
@@ -111696,6 +111699,14 @@
 /obj/structure/deadbody/rogue,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/sunken)
+"vnY" = (
+/mob/living/simple_animal/grenchensnacker{
+	name = "Fritz the Grenchensnacker";
+	health = 300000;
+	desc = "Fritz, the guild's pet grenchensnacker, not even they are too sure where he came from."
+	},
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "vnZ" = (
 /obj/structure/table/wood/long_table,
 /obj/item/reagent_containers/glass/bottle/rogue/redwine{
@@ -112361,6 +112372,10 @@
 	dir = 1
 	},
 /obj/effect/decal/shadow_floor,
+/mob/living/simple_animal/pet/familiar/ripplefox{
+	name = "Mimi the Fox";
+	desc = "Mimi the guild's pet fox."
+	},
 /turf/open/floor/rogue/deserttile{
 	name = "tile"
 	},
@@ -115208,6 +115223,18 @@
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/warden)
+"vYs" = (
+/obj/effect/mapping_helpers/secret_door_creator{
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Engineer's Workshop"
+	},
+/turf/closed/wall/mineral/rogue/pipe{
+	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
+	dir = 4;
+	max_integrity = 2000;
+	name = "suspicious metal wall"
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "vYu" = (
 /obj/structure/curtain/brown{
 	icon_state = "curtain-closed";
@@ -125491,6 +125518,29 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/rooftop/green/corner1,
 /area/rogue/outdoors/beach/harbor)
+"xQI" = (
+/obj/structure/fluff/nest,
+/obj/structure/fluff/nest{
+	pixel_y = 10
+	},
+/obj/structure{
+	icon_state = "oresilv1";
+	icon = 'icons/roguetown/items/ore.dmi';
+	name = "raw silver";
+	desc = "This piece of silver ore looks off...";
+	pixel_y = 4;
+	pixel_x = 4
+	},
+/obj/structure{
+	icon_state = "oregold1";
+	icon = 'icons/roguetown/items/ore.dmi';
+	name = "raw silver";
+	desc = "This piece of gold ore looks off...";
+	pixel_y = -7;
+	pixel_x = -7
+	},
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "xQN" = (
 /obj/item/grown/log/tree/small,
 /turf/open/floor/rogue/churchrough{
@@ -127137,15 +127187,8 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woodsafe)
 "ygp" = (
-/obj/structure/closet/crate/chest/neu_fancy{
-	locked = 1;
-	lockid = "craftermaster";
-	name = "Customer Service";
-	max_integrity = 300000
-	},
-/obj/item/gun/ballistic/firearm/arquebus,
-/turf/open/floor/rogue/metal/barograte,
-/area/rogue/indoors/town/dwarfin/rockhill)
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "ygq" = (
 /obj/item/rogueweapon/pick,
 /turf/open/floor/rogue/naturalstone,
@@ -200889,7 +200932,7 @@ whb
 whb
 whb
 whb
-rqt
+dSD
 whb
 whb
 whb
@@ -202615,8 +202658,8 @@ whb
 whb
 whb
 rqt
-ikY
-whb
+rqt
+rqt
 whb
 whb
 whb
@@ -203046,13 +203089,13 @@ whb
 whb
 whb
 whb
-jvZ
+tdR
 whb
-whb
-whb
-whb
-whb
-whb
+ikY
+rqt
+ikY
+rqt
+rqt
 whb
 tdR
 whb
@@ -203480,11 +203523,11 @@ whb
 whb
 rqt
 whb
-whb
-whb
-whb
-whb
-whb
+mrN
+lzK
+lzK
+mPl
+rqt
 whb
 tdR
 whb
@@ -203912,10 +203955,10 @@ whb
 whb
 gXT
 whb
-whb
-rqt
-rqt
-ikY
+pWD
+vnY
+ygp
+pWD
 rqt
 whb
 rqt
@@ -204344,10 +204387,10 @@ pNK
 rqt
 rqt
 ikY
-rqt
-whb
-rqt
-whb
+pWD
+xQI
+ygp
+pWD
 rqt
 ikY
 rqt
@@ -204772,14 +204815,14 @@ whb
 whb
 whb
 gRs
-gRs
+eDU
 gRs
 mrN
 lzK
+oHC
 lzK
-lzK
-ggT
-lzK
+vYs
+oHC
 wmF
 wmF
 lzK
@@ -205204,7 +205247,7 @@ mle
 rqt
 rqt
 sSG
-rqt
+whb
 whb
 pWD
 nSa
@@ -320560,7 +320603,7 @@ rSC
 rSC
 gLf
 iov
-ygp
+aWw
 aWw
 aWw
 cLG
