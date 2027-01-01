@@ -72,12 +72,16 @@
 
 	if(guard.mind)
 		var/armors = list(
+			"Light Brigandine Set"	= /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue,
 			"Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine/retinue,
 			"Steel Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/half,
 			"Scalemail"			= /obj/item/clothing/suit/roguetown/armor/plate/scale,
 		)
 		var/armor_choice = input(guard, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		armor = armors[armor_choice]
+		if(armor_choice == "Light Brigandine Set")
+			wrists = /obj/item/clothing/wrists/roguetown/splintarms
+			pants = /obj/item/clothing/under/roguetown/splintlegs
 
 		var/helmets = list(
 		"Simple Helmet" 	= /obj/item/clothing/head/roguetown/helmet,
