@@ -416,6 +416,9 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	for(var/mob/living/listener in get_hearers_in_view(THROAT_SILENCE_RANGE, user))
 		if(listener == user || listener.stat != CONSCIOUS)
 			continue
+		// The bishop answers to the Ten, not the crown
+		if(listener.job == "Bishop")
+			continue
 		listener.face_atom(user)
 		listener.do_alert_effect()
 		if(prob(40))
