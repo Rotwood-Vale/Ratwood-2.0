@@ -283,13 +283,13 @@
 
 /obj/item/roguekey/keeper
 	name = "beast sanctum key"
-	desc = "This key should open and close the heart beast's sanctum."
+	desc = "This key should open and close pestra's sanctum."
 	icon_state = "beastkey"
 	lockid = "keeper"
 
 /obj/item/roguekey/keeper_inner
 	name = "beast inner sanctum key"
-	desc = "This key should open and close the iron gates within the beast's sanctum."
+	desc = "This key should open and close the iron gates and inner doors of pestra's sanctum."
 	icon_state = "beastkey2"
 	lockid = "keeper2"
 
@@ -620,6 +620,12 @@
 	icon_state = "greenkey"
 	lockid = "physician"
 
+/obj/item/roguekey/physicianchair
+	name = "revivificatorium key"
+	desc = "This key opens the doors leading to the fulmenor chair and the physician's private rooms."
+	icon_state = "rustkey"
+	lockid = "physicianchair"
+
 /obj/item/roguekey/courtphysician
 	name = "court physician key"
 	desc = "The key smells of herbs, feeling soothing to the touch. This one is especially prestigious"
@@ -634,7 +640,7 @@
 
 /obj/item/roguekey/inquisition
 	name = "inquisition key"
-	desc = "This key opens the doors leading into the church's basement, where the inquisition dwells."
+	desc = "This key opens the doors leading into the otavan manor, where the inquisition dwells."
 	icon_state = "brownkey"
 	lockid = "inquisition"
 
@@ -856,7 +862,7 @@
 			name = input + " key"
 			to_chat(user, span_notice("You rename the key to [name]."))
 
-/obj/item/roguekey/lord/attack(mob/M, mob/user, def_zone) // lord's key opens any chastity device without checks and never breaks, because the lord is merciful like that. Petition the duke to have your cage unlocked unlucky squire! 
+/obj/item/roguekey/lord/attack(mob/M, mob/user, def_zone) // lord's key opens any chastity device without checks and never breaks, because the lord is merciful like that. Petition the duke to have your cage unlocked unlucky squire!
 	var/handled = chastity_attack(M, user, def_zone)
 	if(!isnull(handled))
 		return handled

@@ -292,7 +292,7 @@
 	keys = list(/obj/item/roguekey/priest, /obj/item/roguekey/church, /obj/item/roguekey/graveyard, /obj/item/seal/prelate)
 
 /obj/item/storage/keyring/churchie
-	keys = list(/obj/item/roguekey/church, /obj/item/roguekey/graveyard, /obj/item/roguekey/keeper)
+	keys = list(/obj/item/roguekey/church, /obj/item/roguekey/graveyard)
 
 /obj/item/storage/keyring/painter
 	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault)
@@ -301,7 +301,7 @@
 	keys = list(/obj/item/roguekey/painter, /obj/item/roguekey/paintervault, /obj/item/roguekey/painterleader)
 
 /obj/item/storage/keyring/keeper
-	keys = list(/obj/item/roguekey/keeper)
+	keys = list(/obj/item/roguekey/keeper, /obj/item/roguekey/keeper2, /obj/item/roguekey/physician)
 
 /obj/item/storage/keyring/puritan
 	keys = list(/obj/item/roguekey/puritan, /obj/item/roguekey/inquisition)
@@ -353,7 +353,10 @@
 	keys = list(/obj/item/roguekey/manor, /obj/item/roguekey/archive, /obj/item/roguekey/tower)
 
 /obj/item/storage/keyring/physician
-	keys = list(/obj/item/roguekey/manor, /obj/item/roguekey/garrison, /obj/item/roguekey/physician, /obj/item/roguekey/courtphysician, /obj/item/roguekey/keeper)
+	keys = list(/obj/item/roguekey/manor, /obj/item/roguekey/garrison, /obj/item/roguekey/physician, /obj/item/roguekey/physicianchair, /obj/item/roguekey/courtphysician, /obj/item/roguekey/keeper)
+
+/obj/item/storage/keyring/apothecary
+	keys = list(/obj/item/roguekey/physician, /obj/item/roguekey/physicianchair, /obj/item/roguekey/keeper)
 
 /obj/item/storage/keyring/royal
 	keys = list(/obj/item/roguekey/manor, /obj/item/roguekey/royal, /obj/item/roguekey/garrison, /obj/item/roguekey/servant)

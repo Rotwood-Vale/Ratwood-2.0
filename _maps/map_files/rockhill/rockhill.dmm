@@ -27094,7 +27094,7 @@
 "eZb" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "physician";
+	lockid = "physicianchair";
 	name = "Apothecary's Office"
 	},
 /turf/open/floor/rogue/wood,
@@ -52377,7 +52377,7 @@
 "jRN" = (
 /obj/structure/mineral_door/wood/donjon{
 	name = "Revivificatorium";
-	lockid = "physician";
+	lockid = "physicianchair";
 	locked = 1;
 	dir = 8
 	},

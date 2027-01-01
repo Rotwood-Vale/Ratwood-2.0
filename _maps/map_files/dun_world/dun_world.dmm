@@ -55916,7 +55916,7 @@
 "jXF" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "physician";
+	lockid = "cphysician";
 	name = "Physician's office"
 	},
 /turf/open/floor/rogue/concrete,
@@ -64494,6 +64494,14 @@
 /obj/item/grown/log/tree/small,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods/north)
+"lxZ" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "physicianchair";
+	name = "Physician's office"
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/town/physician)
 "lya" = (
 /obj/structure/table/wood/poor,
 /obj/item/ammo_casing/caseless/rogue/javelin{
@@ -127607,7 +127615,7 @@
 /obj/structure/mineral_door/wood/donjon{
 	dir = 1;
 	locked = 1;
-	lockid = "physician";
+	lockid = "physicianchair";
 	name = "Revivificatorium"
 	},
 /turf/open/floor/rogue/churchrough,
@@ -132322,7 +132330,7 @@
 "xpL" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
-	lockid = "physician";
+	lockid = "physicianchair";
 	name = "Apothecary's office"
 	},
 /turf/open/floor/rogue/concrete,
@@ -555828,7 +555836,7 @@ xhN
 xhN
 xhN
 xhN
-jXF
+lxZ
 hoS
 qko
 rqW
