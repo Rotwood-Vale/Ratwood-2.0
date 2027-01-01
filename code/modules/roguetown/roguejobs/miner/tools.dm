@@ -160,6 +160,8 @@
 	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/till)
 	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/gold, /datum/intent/axe/cut/long, /datum/intent/axe/bash)
 	smeltresult = /obj/item/ingot/gold
+	anvilrepair = null //Ceremonial. This should break comedically easily, but still have just enough toughness to work with a few strikes.
+	unenchantable = TRUE
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/blacksteel
 	name = "blacksteel dolabra"
