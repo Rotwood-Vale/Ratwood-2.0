@@ -1,23 +1,21 @@
-//A subtype of the melee goon. You're given the stunmace, which allows access off of Rockhill.
-//Additionally, one of the rarer weapon types, the maul, as a choice.
-//Expert unarmed to top it off. Make sah proud.
-//In exchange, you're slower. Much slower. Both in matters of speed or otherwise.
-/datum/advclass/manorguard/gormless
-	name = "Catchpole"
-	tutorial = "Not quite the professional. Not quite the soldier. More akin to a brute they've given a hammer, some leftover equipment and told to face the enemy. \
-	Yet, you've proven yourself more reliable than disposable. More than most can say."
-	outfit = /datum/outfit/job/roguetown/manorguard/gormless
+//Grappler. Slow, strong and hard to put down.
+//Takes over from the Catchpole, who went to the City Watch.
+/datum/advclass/manorguard/bruiser
+	name = "Bruiser"
+	tutorial = "Every line needs someone to break the other one. You were never quick, and nobody asks you to be clever. \
+	You are here to knock them down with a maul, and to hold them there with your hands if that isn't enough."
+	outfit = /datum/outfit/job/roguetown/manorguard/bruiser
 
 	category_tags = list(CTAG_MENATARMS)
 	traits_applied = list(TRAIT_MEDIUMARMOR)
-	subclass_stats = list(//This is more like +4/+2/+3/-2/-1
+	subclass_stats = list(
 		STATKEY_CON = 3,//+1 from guard bonus, so +4 in town.
 		STATKEY_STR = 2,
 		STATKEY_WIL = 2,//+1 from guard bonus, so +3 in town.
 		STATKEY_INT = -2,
 		STATKEY_SPD = -2,//+1 from guard bonus, so -1 in town.
 	)
-	subclass_skills = list(//You get no reading, m'lord. Go smack a dummy with a book, if you don't like soul.
+	subclass_skills = list(
 		/datum/skill/combat/maces = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
@@ -28,8 +26,9 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
 	)
+	extra_context = "This subclass is an expert wrestler. The maul cannot be used properly below 14 STR."
 
-/datum/outfit/job/roguetown/manorguard/gormless/pre_equip(mob/living/carbon/human/guard)
+/datum/outfit/job/roguetown/manorguard/bruiser/pre_equip(mob/living/carbon/human/guard)
 	..()
 
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
@@ -40,23 +39,24 @@
 	beltl = /obj/item/rogueweapon/mace/cudgel
 	guard.adjust_blindness(-3)
 	if(guard.mind)
-		var/weapons = list("Stunmace & Shield","Maul - 14STR Minimum")
+		var/weapons = list("Maul - +1 STR, -1 SPD/INT, 14 STR Minimum","Warhammer & Shield")
 		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		guard.set_blindness(0)
 		switch(weapon_choice)
-			if("Stunmace & Shield")
-				r_hand = /obj/item/rogueweapon/mace/stunmace
+			if("Warhammer & Shield")
+				beltr = /obj/item/rogueweapon/mace/warhammer
 				backl = /obj/item/rogueweapon/shield/iron
-			if("Maul - 14STR Minimum")
+			if("Maul - +1 STR, -1 SPD/INT, 14 STR Minimum")
 				r_hand = /obj/item/rogueweapon/mace/maul
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				guard.change_stat(STATKEY_STR, 1) /// so even without a strength-specific statpack, you can at least use the weapon. With one, it allows great maul just like on city guard.
+				guard.change_stat(STATKEY_STR, 1) //10 base + 3, so a stat pack or race has to cover the last point
 				guard.change_stat(STATKEY_SPD, -1)
 				guard.change_stat(STATKEY_INT, -1)
 
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/rope/chain = 1,
+		/obj/item/net = 1,
 		/obj/item/storage/keyring/guardcastle = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
