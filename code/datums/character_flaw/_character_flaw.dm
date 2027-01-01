@@ -355,7 +355,9 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Choose the type of colorblindness. Incompatible with Night-eyed virtue."
 	point_value = 2
 	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall)
+#ifndef PREFERENCE_CHARACTER
 	configurable = TRUE
+#endif
 	var/vision_variant = "Monochromacy"
 	var/static/list/vision_types = list(
 		"Monochromacy" = /datum/client_colour/monochrome,
@@ -365,6 +367,13 @@ GLOBAL_LIST_INIT(character_flaws, list(
 		"Canine dichromacy" = /datum/client_colour/colorblind/canine,
 	)
 
+#ifdef PREFERENCE_CHARACTER
+/datum/charflaw/colorblind/get_controls()
+	var/list/options = list()
+	for(var/variant in vision_types)
+		options[variant] = variant
+	return list(feature_control("vision_variant", "Vision", "choiced", vision_variant, list("options" = compile_named_options(options))))
+#else
 /datum/charflaw/colorblind/configure(mob/user)
 	var/choice = tgui_input_list(user, "Which colors can you see?", "Colorblindness", vision_types, vision_variant)
 	if(choice in vision_types)
@@ -372,6 +381,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/colorblind/config_summary()
 	return "<b>Vision</b>: [vision_variant]"
+#endif
 
 /datum/charflaw/colorblind/save_config()
 	return list("vision_variant" = vision_variant)
