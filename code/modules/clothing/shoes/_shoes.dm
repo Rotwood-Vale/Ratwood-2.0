@@ -76,10 +76,6 @@
 
 	var/hide_base = FALSE
 
-/obj/item/clothing/shoes/ComponentInitialize()
-	. = ..()
-	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
-
 /obj/item/clothing/shoes/MiddleClick(mob/user, params)
 	if(!ishuman(user))
 		return ..()
@@ -159,6 +155,7 @@
 
 /obj/item/clothing/shoes/Initialize(mapload)
 	. = ..()
+	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
 	if(attachment_component)
 		AddComponent(attachment_component)
 
