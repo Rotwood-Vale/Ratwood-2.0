@@ -1,6 +1,6 @@
 /datum/book_entry/brewing
 	name = "How to Brew"
-	category = "Instructions"
+	category = ENCYCLOPEDIA_CAT_INSTRUCTIONS
 
 /datum/book_entry/brewing/inner_book_html(mob/user)
 	return {"

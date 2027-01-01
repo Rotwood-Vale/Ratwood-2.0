@@ -471,6 +471,24 @@
 	icon_state = "brownkey"
 	lockid = "church"
 
+/obj/item/roguekey/painter
+	name = "painter's key"
+	desc = "This key is used to open almost all doors in the painter's cove."
+	icon_state = "brownkey"
+	lockid = "painter"
+
+/obj/item/roguekey/paintervault
+	name = "painter's vault key"
+	desc = "This key is used to open the painter's vault."
+	icon_state = "brownkey"
+	lockid = "paintervault"
+
+/obj/item/roguekey/painterleader
+	name = "painter's leader key"
+	desc = "This key is used to open the Painter's room."
+	icon_state = "cheesekey"
+	lockid = "painterleader"
+
 /obj/item/roguekey/priest
 	name = "Bishop's key"
 	desc = "This is the master key of the church."
@@ -595,6 +613,12 @@
 /obj/item/roguekey/mercenary/bedrooms/viii
 	name = "mercenary bunk viii key"
 	lockid = "merc_bunk_viii"
+
+/obj/item/roguekey/veteran
+	name = "veteran's keys"
+	desc = "A key to the private residence of the town's grumpy battlemaster."
+	icon_state = "greenkey"
+	lockid = "veteran"
 
 /obj/item/roguekey/physician
 	name = "town physician key"

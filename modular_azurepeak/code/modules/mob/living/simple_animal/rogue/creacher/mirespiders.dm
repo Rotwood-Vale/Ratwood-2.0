@@ -326,10 +326,10 @@
 	qdel(src)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mirespider/angry
-	faction = list("mad", "zombie")
+	faction = list("mad", "zombie", "spiders")
 
 /mob/living/simple_animal/hostile/rogue/mirespider_paralytic/angry
-	faction = list("mad", "zombie")
+	faction = list("mad", "zombie", "spiders")
 
 /mob/living/simple_animal/hostile/rogue/mirespider_lurker/angry
-	faction = list("mad", "zombie")
+	faction = list("mad", "zombie", "spiders")

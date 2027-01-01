@@ -331,6 +331,7 @@
 	desc = "More form over function, this armor is fit for demonstration of might rather than open combat. The aged gilding slowly tarnishes away."
 	icon_state = "shadowplate"
 	item_state = "shadowplate"
+	flags_inv = HIDEBOOB
 	armor_class = ARMOR_CLASS_MEDIUM
 	allowed_race = NON_DWARVEN_RACE_TYPES
 
@@ -430,12 +431,18 @@
 	body_parts_covered = COVERAGE_TORSO
 	icon_state = "corsethalfplate"
 	item_state = "corsethalfplate"
-	adjustable = CAN_CADJUST
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#5058c1"
+	adjust_states = /datum/clothing_adjust_state/otavan_corset_off
+	adjust_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	var/swapped_color // holder for corset colour when the corset is toggled off.
+
+/datum/clothing_adjust_state/otavan_corset_off
+	coverage = CHEST|GROIN|VITALS
+	flags_inv = HIDEBOOB|HIDECROTCH
+	icon_state = "fancyhalfplate"
 
 /obj/item/clothing/suit/roguetown/armor/plate/otavan/update_icon()
 	cut_overlays()
@@ -446,31 +453,17 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
-/obj/item/clothing/suit/roguetown/armor/plate/otavan/AdjustClothes(mob/user)
-	if(is_worn_or_stored_by(user))
-		playsound(user, "sound/foley/dropsound/cloth_drop.ogg", 100, TRUE, -1)
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			icon_state = "fancyhalfplate"
-			body_parts_covered = CHEST|GROIN|VITALS
-			flags_cover = null
-			emote_environment = 0
-			swapped_color = detail_color
-			detail_color = "#ffffff"
-			update_icon()
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_armor()
-			block2add = null
-		else if(adjustable == CADJUSTED)
-			ResetAdjust(user)
+/obj/item/clothing/suit/roguetown/armor/plate/otavan/on_adjusted(state_type)
+	if(state_type == /datum/clothing_adjust_state/otavan_corset_off)
+		swapped_color = detail_color
+		detail_color = "#ffffff"
+		emote_environment = 0
+	else
+		if(swapped_color)
 			detail_color = swapped_color
-			emote_environment = 3
-			update_icon()
-			if(user)
-				if(ishuman(user))
-					var/mob/living/carbon/H = user
-					H.update_inv_armor()
+			swapped_color = null
+		emote_environment = initial(emote_environment)
+	update_icon()
 
 /obj/item/clothing/suit/roguetown/armor/plate/hussar
 	name = "Winged Plate"
@@ -506,6 +499,7 @@
 	name = "steel cuirass"
 	desc = "A basic cuirass of steel. Lightweight and durable. A crossbow bolt will probably go right through this, but not an arrow."
 	body_parts_covered = COVERAGE_VEST
+	flags_inv = HIDEBOOB
 	icon_state = "cuirass"
 	item_state = "cuirass"
 	armor = ARMOR_PLATE
@@ -567,6 +561,7 @@
 	is_gold = TRUE
 	name = "golden cuirass"
 	icon_state = "goldcuirass"
+	flags_inv = HIDEBOOB
 	desc = "A resplendant cuirass of pure gold, fitted with tassets for additional coverage. It is dressed atop a besilked arming \
 	jacket to ensure the absolute comfort of its wearer, and the holy sigil has been meticulously formed from its slanted plates."
 	armor = ARMOR_INDESTRUCTIBLE //Renders its wearer completely invulnerable to damage. The caveat is, however..
@@ -743,6 +738,7 @@
 	desc = "A chiseled breastplate of bronze, further padded with hide to comfort its championing bod. The plates have been carefully \
 	forged to mimic the statuesque physiques of Psydonia's ancient heroes. Wearing it bolsters you with determination."
 	body_parts_covered = CHEST | VITALS | LEGS
+	flags_inv = HIDEBOOB
 	icon_state = "bronzecuirass"
 	armor = ARMOR_BRONZE
 	smeltresult = /obj/item/ingot/bronze
@@ -842,7 +838,7 @@
 	item_state = "citywatch"
 	blocksound = PLATEHIT
 	body_parts_covered = CHEST|GROIN|VITALS|ARMS
-	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL
 	armor_class = ARMOR_CLASS_MEDIUM
 	smelt_bar_num = 2
 	sewrepair = FALSE

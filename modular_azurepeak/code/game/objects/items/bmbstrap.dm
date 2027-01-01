@@ -26,6 +26,8 @@
 		/obj/item/impact_grenade
 	)
 	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/hide/cured
 
 /obj/item/bmbstrap/proc/can_store(obj/item/I)
 	for(var/typepath in storable_types)

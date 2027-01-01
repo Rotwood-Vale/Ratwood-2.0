@@ -8,7 +8,7 @@
 	allowed_races = NON_DWARVEN_RACE_TYPES // Clothing has no dwarf sprites.
 	outfit = /datum/outfit/job/roguetown/adventurer/kazengun
 	class_select_category = CLASS_CAT_NOMAD
-	traits_applied = list(TRAIT_STEELHEARTED, TRAIT_NOPAINSTUN)
+	traits_applied = list(TRAIT_STEELHEARTED, TRAIT_NOPAINSTUN, TRAIT_TRAINED_COMBATANT)
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT, CTAG_LICKER_WRETCH)
 	subclass_languages = list(/datum/language/kazengunese)
 	cmode_music = 'sound/music/combat_kazengite.ogg'
@@ -43,7 +43,7 @@
 		)
 	H.set_blindness(0)
 	if(H.mind)
-		var/weapons = list("Naginata","Quarterstaff","Hwando","Nodachi")
+		var/weapons = list("Naginata","Quarterstaff","Hwando","Nodachi","Ssangsudo","Kanabo")
 		var/weapon_choice = input(H, "Choose your weapon", "TAKE UP ARMS") as anything in weapons
 		switch(weapon_choice)
 			if("Naginata")
@@ -65,6 +65,16 @@
 				r_hand = /obj/item/rogueweapon/greatsword/nodachi
 				backr = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+			if("Ssangsudo")
+				beltl = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
+				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+			if("Kanabo")
+				r_hand = /obj/item/rogueweapon/mace/goden/kanabo
+				backr = /obj/item/rogueweapon/scabbard/gwstrap
+				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				armor = /obj/item/clothing/suit/roguetown/armor/basiceast
 /datum/advclass/foreigner/yoruku
 	name = "Eastern Assassin"

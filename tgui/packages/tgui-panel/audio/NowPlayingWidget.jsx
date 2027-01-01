@@ -4,20 +4,21 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
+import { useAtomValue } from 'jotai';
 import { Button, Collapsible, Flex, Section } from 'tgui-core/components';
 
-import { selectAudio } from './selectors';
+import { metaAtom, playingAtom } from './atoms';
+import { stopMusic } from './handlers';
 
 export const NowPlayingWidget = (props) => {
-  const audio = useSelector(selectAudio),
-    dispatch = useDispatch(),
-    title = audio.meta?.title,
-    URL = audio.meta?.link,
-    Artist = audio.meta?.artist || 'Unknown Artist',
-    upload_date = audio.meta?.upload_date || 'Unknown Date',
-    album = audio.meta?.album || 'Unknown Album',
-    duration = audio.meta?.duration,
+  const meta = useAtomValue(metaAtom),
+    playing = useAtomValue(playingAtom),
+    title = meta?.title,
+    URL = meta?.link,
+    Artist = meta?.artist || 'Unknown Artist',
+    upload_date = meta?.upload_date || 'Unknown Date',
+    album = meta?.album || 'Unknown Album',
+    duration = meta?.duration,
     date = !isNaN(upload_date)
       ? upload_date?.substring(0, 4) +
         '-' +
@@ -28,7 +29,7 @@ export const NowPlayingWidget = (props) => {
 
   return (
     <Flex align="center">
-      {(audio.playing && (
+      {(playing && (
         <Flex.Item
           mx={0.5}
           grow={1}
@@ -49,7 +50,8 @@ export const NowPlayingWidget = (props) => {
                 {duration !== 'Song Duration Hidden' && (
                   <Flex.Item grow={1} color="label">
                     Duration: {duration}
-                  </Flex.Item>)}
+                  </Flex.Item>
+                )}
                 {Artist !== 'Song Artist Hidden' &&
                   Artist !== 'Unknown Artist' && (
                     <Flex.Item grow={1} color="label">
@@ -76,17 +78,9 @@ export const NowPlayingWidget = (props) => {
           Nothing to play.
         </Flex.Item>
       )}
-      {audio.playing && (
+      {playing && (
         <Flex.Item mx={0.5} fontSize="0.9em">
-          <Button
-            tooltip="Stop"
-            icon="stop"
-            onClick={() =>
-              dispatch({
-                type: 'audio/stopMusic',
-              })
-            }
-          />
+          <Button tooltip="Stop" icon="stop" onClick={stopMusic} />
         </Flex.Item>
       )}
       <Flex.Item mx={0.5} fontSize="0.9em">

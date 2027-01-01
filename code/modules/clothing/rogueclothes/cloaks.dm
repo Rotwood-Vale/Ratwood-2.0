@@ -1594,7 +1594,7 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/blkknight.dmi'
 
 /obj/item/clothing/head/roguetown/helmet/heavy/blkknight/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, (HEAD|EARS|HAIR), (HIDEEARS|HIDEHAIR), null, 'sound/items/visor.ogg', null, UPD_HEAD)
+	return
 
 /obj/item/clothing/head/roguetown/helmet/heavy/blkknight/attackby(obj/item/W, mob/living/user, params)
 	..()
@@ -1788,6 +1788,11 @@
 	min_cold_protection_temperature = 50
 	heat_protection =  CHEST | GROIN | ARM_LEFT | ARM_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+
+// Warden cloak without the Baron's pin, for the Huntmaster
+/obj/item/clothing/cloak/wardencloak/huntmaster
+	name = "huntmaster's cloak"
+	desc = "A heavy hunting cloak, cut long to keep off the brambles and the rain. It is clasped with a plain bronze pin."
 
 /obj/item/clothing/cloak/poachercloak
 	name = "weathered warden cloak"

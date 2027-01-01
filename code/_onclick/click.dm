@@ -325,8 +325,11 @@
 						return
 */
 
+	// Food in a pan on a hearth sits one level deeper than a box on the ground, so it needs its own exception
+	var/in_hearth_pan = istype(A.loc, /obj/item/cooking/pan) && istype(A.loc.loc, /obj/machinery/light/rogue/hearth)
+
 	// Allows you to click on a box's contents, if that box is on the ground, but no deeper than that
-	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)))
+	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)) || in_hearth_pan)
 		if(CanReach(A) || CanReach(A, W))
 			if(isopenturf(A))
 				var/turf/T = A
@@ -1025,20 +1028,29 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /atom/proc/rmb_self(mob/user)
 	return
 
+/// Called on the held item when its holder right-clicks a turf, near or far. Return TRUE to handle the click and skip the usual right-click.
+/obj/item/proc/rmb_on_turf(turf/target, mob/user)
+	return FALSE
+
 /mob/proc/rmb_on(atom/A, params)
 	return
 
-/mob/proc/RightClickOn(atom/A, params)
-	if(A.Adjacent(src))
-		if(A.loc == src && (A == get_active_held_item()) )
-			A.rmb_self(src)
+/mob/proc/RightClickOn(atom/target, params)
+	// The held item gets first say over right-clicks on the ground, at any distance.
+	if(isturf(target))
+		var/obj/item/held_item = get_active_held_item()
+		if(held_item?.rmb_on_turf(target, src))
+			return
+	if(target.Adjacent(src))
+		if(target.loc == src && (target == get_active_held_item()) )
+			target.rmb_self(src)
 		else
-			rmb_on(A, params)
+			rmb_on(target, params)
 	else if(used_intent?.rmb_ranged)
-		used_intent.rmb_ranged(A, src) //get the message from the intent
+		used_intent.rmb_ranged(target, src) //get the message from the intent
 	changeNext_move(CLICK_CD_RAPID)
-	if(isturf(A.loc))
-		face_atom(A)
+	if(isturf(target.loc))
+		face_atom(target)
 
 /mob/proc/TargetMob(mob/target)
 	if(ismob(target))

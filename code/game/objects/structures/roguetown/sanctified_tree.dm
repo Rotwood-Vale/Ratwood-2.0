@@ -745,7 +745,23 @@
 		/obj/item/seeds/lime                         = 4,
 		/obj/item/seeds/tangerine                    = 4,
 		/obj/item/seeds/pumpkin                      = 3,
-		/obj/item/seeds/berryrogue                   = 3
+		/obj/item/seeds/berryrogue                   = 3,
+		/obj/item/seeds/beans                        = 5,
+		/obj/item/seeds/lentils                      = 5,
+		/obj/item/seeds/maize                        = 5,
+		/obj/item/seeds/avocado                      = 3,
+		/obj/item/seeds/mango                        = 3,
+		/obj/item/seeds/mangosteen                   = 3,
+		/obj/item/seeds/ollie                        = 3,
+		/obj/item/seeds/dragonfruit                  = 3,
+		/obj/item/seeds/pineapple                    = 3,
+		/obj/item/seeds/cocaudo                      = 3,
+		/obj/item/seeds/spore/borowiki               = 2,
+		/obj/item/seeds/spore/capillus               = 2,
+		/obj/item/seeds/spore/caveweep               = 2,
+		/obj/item/seeds/spore/drowsbane              = 2,
+		/obj/item/seeds/spore/merkel                 = 2,
+		/obj/item/seeds/spore/waddle                 = 2
 	))
 	new misc(user_turf)
 	// Tree seed: 5% sakura, 10% pine, 85% regular

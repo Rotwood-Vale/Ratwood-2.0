@@ -378,29 +378,23 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 					say("NOT YET!")
 					return
 				playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
-				var/infile = input(user, "CHOOSE A NEW SONG", src) as null|file
-
-				if(!infile)
+				var/newfile = music_upload(user, src)
+				if(!newfile)
 					return
 				if(playing || !(src in user.held_items) && !(not_held) || user.get_inactive_held_item() && !can_play_with_occupied_offhand)
 					return
 
-				var/filename = "[infile]"
-				var/file_ext = LOWER_TEXT(copytext(filename, -4))
-				var/file_size = length(infile)
-				message_admins("[ADMIN_LOOKUPFLW(user)] uploaded a song [filename] of size [file_size / 1000000] (~MB).")
-				if(file_ext != ".ogg")
-					to_chat(user, span_warning("SONG MUST BE AN OGG."))
-					return
-				if(file_size > 6485760)
-					to_chat(user, span_warning("TOO BIG. 6 MEGS OR LESS."))
-					return
 				lastfilechange = world.time
-				fcopy(infile,"[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
-				curfile = file("[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
-				var/songname = input(user, "Name your song:", "Song Name") as text|null
-				if(songname)
-					song_list[songname] = curfile
+				curfile = newfile
+
+				var/path = "[curfile]"
+				var/entry = input(user, "Name your song:", "Song Name") as text|null
+				if(QDELETED(src))
+					return
+				var/songname = strip_html(entry, MAX_NAME_LEN)
+				if(!songname || songname == "Upload New Song")
+					songname = copytext(path, findlasttext(path, "/") + 1)
+				song_list[songname] = newfile
 				return
 			curfile = song_list[choice]
 			last_played = choice

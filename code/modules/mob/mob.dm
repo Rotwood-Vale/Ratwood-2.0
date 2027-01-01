@@ -204,8 +204,8 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * ignored_mob (optional) doesn't show any message to a given mob if TRUE.
  */
 /atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null)
-	var/turf/T = get_turf(src)
-	if(!T)
+	var/turf/source_turf = get_turf(src)
+	if(!source_turf)
 		return
 	if(!islist(ignored_mobs))
 		ignored_mobs = list(ignored_mobs)
@@ -218,18 +218,24 @@ GLOBAL_VAR_INIT(mobids, 1)
 	hearers -= ignored_mobs
 	if(self_message)
 		hearers -= src
-	for(var/mob/M in hearers)
-		if(!M.client)
+	for(var/mob/viewer in hearers)
+		if(!viewer.client)
+			continue
+		var/msg = message
+		var/heard_message = blind_message
+		// Lets the viewer reword what they perceive, or only hear it, such as the blind beyond their small circle.
+		if(SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, source_turf, &msg, &heard_message) & COMPONENT_PERCEIVE_HEARD_ONLY)
+			if(heard_message)
+				viewer.show_message(heard_message, MSG_AUDIBLE)
 			continue
 		//This entire if/else chain could be in two lines but isn't for readibilties sake.
-		var/msg = message
-		if(M.see_invisible < invisibility)//if src is invisible to M
-			msg = blind_message
+		if(viewer.see_invisible < invisibility)//if src is invisible to viewer
+			msg = heard_message
 		if(!msg)
 			continue
-		M.show_message(msg, MSG_VISUAL, blind_message, MSG_AUDIBLE)
-		if(runechat_message && M.can_hear())
-			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
+		viewer.show_message(msg, MSG_VISUAL, heard_message, MSG_AUDIBLE)
+		if(runechat_message && viewer.can_hear())
+			viewer.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
@@ -256,10 +262,13 @@ GLOBAL_VAR_INIT(mobids, 1)
 	hearers -= ignored_mobs
 	if(self_message)
 		hearers -= src
-	for(var/mob/M in hearers)
-		M.show_message(message, MSG_AUDIBLE, deaf_message, MSG_VISUAL)
-		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = runechat_message, spans = custom_spans)
+	for(var/mob/listener in hearers)
+		var/heard_message = message
+		// Lets the listener reword what they hear, such as the blind not knowing a stranger's laugh.
+		SEND_SIGNAL(listener, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message)
+		listener.show_message(heard_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL)
+		if(runechat_message && listener.can_see_runechat(src) && listener.can_hear())
+			listener.create_chat_message(src, raw_message = runechat_message, spans = custom_spans)
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
@@ -513,6 +522,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
+		return
+
+	if(SEND_SIGNAL(src, COMSIG_MOB_PRE_EXAMINATE, A) & COMPONENT_DENY_EXAMINATE)
 		return
 
 	if(is_blind(src))
@@ -1306,6 +1318,28 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	var/datum/language_holder/H = get_language_holder()
 	H.open_language_menu(usr)
+
+///Show the sleep level up screen if available
+/mob/living/verb/open_sleep_adv_menu()
+	set name = "Open Dream Menu"
+	set category = "IC"
+	set hidden = FALSE
+
+	if(!mind || !mind.sleep_adv)
+		to_chat(src, span_warning("You have no dreams to contemplate."))
+		return
+
+	if(!IsSleeping())
+		to_chat(src, span_warning("You must be asleep to enter your dreams."))
+		return
+
+	var/datum/sleep_adv/SA = mind.sleep_adv
+
+	if(SA.sleep_adv_points <= 0)
+		to_chat(src, span_warning("You lack the inspiration granted by a proper rest in order to contemplate your dreams."))
+		return
+
+	SA.show_ui(src)
 
 ///Adjust the nutrition of a mob
 /mob/proc/adjust_nutrition(change) //Honestly FUCK the oldcoders for putting nutrition on /mob someone else can move it up because holy hell I'd have to fix SO many typechecks

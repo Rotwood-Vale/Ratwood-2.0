@@ -130,6 +130,8 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 				listeners += get_hearers_in_range(maxdistance, below_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
 
 	var/occlude = ignore_walls ? travel : SOUND_TRAVEL_UNRESTRICTED
+	// Silent stand-ins, like the blank step of silent shoes, must not tell anyone a sound was made.
+	var/is_audible = (soundfile != 'sound/blank.ogg')
 	for(var/mob/listening_mob in listeners) // Ignore null entries in the gathered listener list
 		var/turf/mob_turf = get_turf(listening_mob)
 		// A headless dullahan hears from wherever the head is
@@ -154,6 +156,8 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 			if(isnull(muffled))
 				continue
 		listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp)
+		if(is_audible)
+			SEND_SIGNAL(listening_mob, COMSIG_MOB_HEARD_SOUND, source, turf_source, vol, maxdistance, muffled)
 
 	return listeners
 

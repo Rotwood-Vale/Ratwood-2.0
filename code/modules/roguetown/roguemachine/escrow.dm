@@ -151,6 +151,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 		ITEM_CAT_TOOLS_ROGUE,
 		ITEM_CAT_VALUABLES_RINGS,
 		ITEM_CAT_VALUABLES_HOLY,
+		ITEM_CAT_VALUABLES_JEWELLERY,
 		ITEM_CAT_COMPONENTS,
 		ITEM_CAT_SMITHING_MISC,
 		ITEM_CAT_ENG_MACHINERY,
@@ -541,6 +542,8 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 	ui_interact(user)
 
 /obj/structure/roguemachine/escrow/ui_interact(mob/user, datum/tgui/ui)
+	if(!isliving(user)) // Ghost clicks land here too, and would play the beep for everyone nearby
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)

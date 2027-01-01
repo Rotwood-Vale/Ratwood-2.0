@@ -41,19 +41,23 @@
 			if(d_type != "piercing")
 				if(armor_penetration >= protection)
 					consume_debuff = FALSE
-					intdamage = damage * (1 - (pen_info * PEN_PASSTHROUGH_RATIO))
+					intdamage = damage * max(0.5, 1 - (pen_info * PEN_PASSTHROUGH_RATIO))
 			else
-				if(armor_penetration == protection)
+				// Projectiles can set their own share of damage that goes into the armor (arrows do).
+				var/obj/projectile/proj = istype(used_weapon, /obj/projectile) ? used_weapon : null
+				if(armor_penetration >= protection)
 					consume_debuff = FALSE
-					intdamage = damage * PEN_PASSTHROUGH_PROJ_EQUAL
-				if(armor_penetration > protection)
-					consume_debuff = FALSE
-					intdamage = damage * PEN_PASSTHROUGH_PROJ_MORE
+					if(proj && !isnull(proj.pen_integrity_factor))
+						intdamage = damage * proj.pen_integrity_factor
+					else
+						intdamage = damage * (armor_penetration > protection ? PEN_PASSTHROUGH_PROJ_MORE : PEN_PASSTHROUGH_PROJ_EQUAL)
+				else if(proj && !isnull(proj.blocked_integrity_factor))
+					intdamage = damage * proj.blocked_integrity_factor
 
 			if(intdamfactor != 1)
 				intdamage *= intdamfactor
 
-			if(istype(used_weapon) && used_weapon.is_silver && ((used.smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || used.GetComponent(/datum/component/cursed_item) || used.is_cult))
+			if(istype(used_weapon) && used_weapon.is_silver && ((used.smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || istype(used, /obj/item/clothing/gloves/roguetown/chain/ancient) || used.GetComponent(/datum/component/cursed_item) || used.is_cult))
 				var/datum/component/silverbless/bless = used_weapon.GetComponent(/datum/component/silverbless)
 				if(bless.is_blessed)
 					intdamage = round(intdamage * bless.cursed_item_intdamage)
@@ -143,6 +147,10 @@
 
 	if(physiology)
 		protection += physiology.armor.getRating(d_type)
+
+	if(istype(used_weapon, /obj/projectile))
+		var/obj/projectile/struck_by = used_weapon
+		struck_by.struck_armor_tier = protection
 
 	if(dr_armor_present && protection < 1)
 		return protection + 1
@@ -300,7 +308,7 @@
 			if(can_embed(I) && prob(I.embedding.embed_chance) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
 				var/obj/item/bodypart/L = pick(bodyparts)
-				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE)
+				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE, entry_side = get_embed_entry_side(throwingdatum?.get_thrower() || I.get_thrownby()))
 				if(L.is_organic_limb())
 					emote("embed")
 				L.receive_damage(I.w_class*I.embedding.embedded_impact_pain_multiplier)

@@ -278,15 +278,129 @@
 	anvilrepair = /datum/skill/craft/carpentry
 	resistance_flags = FLAMMABLE
 
-// Allows blind carbons to examine if they click on an object using a wooden staff
-/obj/item/rogueweapon/woodstaff/pre_attack(atom/A, mob/living/user, params)
-	if(HAS_TRAIT(user, TRAIT_BLIND) && !user.cmode) //if is not used by a blind mob in combat mode it won't examine
-		var/list/exam = A.examine(user) //directly extracts the examine string without using the examinate proc
-		if(A != user) // avoids the message of user poking themselves
-			src.visible_message(span_notice("[user] pokes [A] with [user.p_their()] wooden staff"))
-		if(exam)
-			to_chat(user, exam.Join("\n"))//relays the examine string to the user
-		return TRUE
+/// How many tiles ahead a staff tap reaches.
+#define STAFF_TAP_REACH 3
+/// How many lanes a staff tap sweeps to each side of the one straight ahead.
+#define STAFF_TAP_SWEEP 1
+/// How far away a blind listener can hear a staff tap and picture what it struck.
+#define STAFF_TAP_HEARING 7
+/// A tapped tile with nothing that stops the tap.
+#define STAFF_TAP_CLEAR 0
+/// A tapped tile that stops the tap, like a wall or closed door.
+#define STAFF_TAP_BLOCKED 1
+/// A tapped tile with no ground, like a hole or the top of a stairwell.
+#define STAFF_TAP_DROP 2
+
+// Lets the blind feel things out of arm's reach by poking them with a staff, outside of combat mode.
+// Anything within arm's reach is used as normal, so the staff can still be set on tables or put away.
+/obj/item/rogueweapon/woodstaff/pre_attack(atom/target, mob/living/user, params)
+	// Anyone who cannot see can feel their way like this, eyeless or born blind.
+	if(!(HAS_TRAIT(user, TRAIT_BLIND) || HAS_TRAIT(user, TRAIT_BLIND_SENSES)) || user.cmode || user.Adjacent(target))
+		return ..()
+	user.changeNext_move(CLICK_CD_MELEE)
+	var/description = target.get_touch_description(user)
+	user.visible_message(span_notice("[user] pokes [target] with [user.p_their()] [name]."), span_notice(description))
+	SEND_SIGNAL(user, COMSIG_MOB_SENSE_ECHOES, list(build_blind_echo(target)))
+	return TRUE
+
+/// Right-clicking a staff in hand taps the ground ahead.
+/obj/item/rogueweapon/woodstaff/rmb_self(mob/user)
+	if(has_altgrip_modes() || !isliving(user))
+		return ..()
+	tap_ahead(user)
+
+/**
+ * Right-clicking the ground with a staff in hand turns toward the spot and taps that way.
+ *
+ * Combat mode, and floors within reach that have their own right-click like water, are left to their usual right-click.
+ * The click delay already spaces out taps.
+ */
+/obj/item/rogueweapon/woodstaff/rmb_on_turf(turf/target, mob/user)
+	if(!isliving(user) || user.cmode || has_altgrip_modes())
+		return FALSE
+	if(!isfloorturf(target) && user.Adjacent(target))
+		return FALSE
+	if(target != get_turf(user))
+		user.face_atom(target)
+	tap_ahead(user)
+	return TRUE
+
+/**
+ * Sweeps the ground in a short, three-tile-wide band just past what the blind can sense on their own.
+ *
+ * Every blind mob in earshot, the user included, briefly sees an outline of the walls,
+ * doors and furniture the tap struck. A sighted person tapping can guide the blind this way.
+ */
+/obj/item/rogueweapon/woodstaff/proc/tap_ahead(mob/living/user)
+	var/turf/origin = get_turf(user)
+	if(!origin)
+		return
+	user.changeNext_move(CLICK_CD_MELEE)
+	playsound(origin, 'sound/misc/woodhit.ogg', 35, TRUE, -2)
+	user.visible_message(span_notice("[user] taps [user.p_their()] [name] along the ground ahead."), \
+		span_notice("I tap my [name] along the ground ahead."))
+
+	var/facing = user.dir
+	var/list/echoes = list()
+	var/found_drop = FALSE
+	var/found_stairs_down = FALSE
+	for(var/lane_offset in -STAFF_TAP_SWEEP to STAFF_TAP_SWEEP)
+		var/turf/lane_turf = origin
+		// The side lanes start beside the user, so a wall at their shoulder still answers and stops the sweep that way.
+		var/side_dir = turn(facing, lane_offset > 0 ? -90 : 90)
+		var/lane_open = TRUE
+		for(var/tiles_aside in 1 to abs(lane_offset))
+			lane_turf = get_step(lane_turf, side_dir)
+			if(!lane_turf || tap_turf(lane_turf, echoes) != STAFF_TAP_CLEAR)
+				lane_open = FALSE
+				break
+		if(!lane_open)
+			continue
+		for(var/tiles_out in 1 to STAFF_TAP_REACH)
+			lane_turf = get_step(lane_turf, facing)
+			if(!lane_turf)
+				break
+			var/tap_result = tap_turf(lane_turf, echoes)
+			if(tap_result == STAFF_TAP_DROP)
+				var/turf/below = GET_TURF_BELOW(lane_turf)
+				if(below && (locate(/obj/structure/stairs) in below))
+					found_stairs_down = TRUE
+				else
+					found_drop = TRUE
+			if(tap_result != STAFF_TAP_CLEAR)
+				break
+
+	broadcast_blind_echoes(origin, echoes, STAFF_TAP_HEARING)
+	if(!(HAS_TRAIT(user, TRAIT_BLIND) || HAS_TRAIT(user, TRAIT_BLIND_SENSES)))
+		return
+	if(found_stairs_down)
+		to_chat(user, span_notice("My [name] finds steps leading down ahead."))
+	if(found_drop)
+		to_chat(user, span_warning("My [name] finds no ground ahead!"))
+
+/// Adds echoes for whatever the tap strikes on this tile, and returns whether the tap goes on past it.
+/obj/item/rogueweapon/woodstaff/proc/tap_turf(turf/tapped, list/echoes)
+	if(isopenspace(tapped))
+		return STAFF_TAP_DROP
+	if(isclosedturf(tapped) || tapped.density)
+		echoes += build_blind_echo(tapped)
+		return STAFF_TAP_BLOCKED
+	. = STAFF_TAP_CLEAR
+	for(var/obj/structure/thing in tapped)
+		if(thing.invisibility || thing.alpha < 50)
+			continue
+		if(!thing.density && !istype(thing, /obj/structure/stairs))
+			continue
+		echoes += build_blind_echo(thing)
+		if(thing.opacity)
+			. = STAFF_TAP_BLOCKED
+
+#undef STAFF_TAP_REACH
+#undef STAFF_TAP_SWEEP
+#undef STAFF_TAP_HEARING
+#undef STAFF_TAP_CLEAR
+#undef STAFF_TAP_BLOCKED
+#undef STAFF_TAP_DROP
 
 /obj/item/rogueweapon/woodstaff/getonmobprop(tag)
 	. = ..()
@@ -892,6 +1006,16 @@
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
+/obj/item/rogueweapon/halberd/pestran
+	name = "\"Lance of Boils\""
+	desc = "For when a scalpel is too short, and you still need to perform Pestra's holy work."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
+	icon_state = "pestranhalberd"
+	possible_item_intents = list(/datum/intent/spear/thrust/bad, SPEAR_BASH)
+	gripped_intents = list(/datum/intent/spear/cut/glaive, /datum/intent/spear/cut/glaive/sweep, /datum/intent/spear/thrust, SPEAR_BASH)
+	force_wielded = 35
+	wdefense = 10
+
 /obj/item/rogueweapon/spear/holysee
 	name = "see spear"
 	desc = "A blessed spear, wielded by the Holy See's templars to keep the forces of evil at bay. The design is remarkably well-balanced, allowing it for effective off-handed use with a shield. The prongs seem to catch even the tiniest glimmer of daelight, magnifying it into a blinding glare. </br>'I fear no evil, my Gods, for thou art with me!'"
@@ -899,10 +1023,11 @@
 	force = 25 // better in one hand. Use it with the shield.
 	max_blade_int = 225
 	smeltresult = /obj/item/ingot/steel
+	is_silver = TRUE
 
 /obj/item/rogueweapon/halberd/bardiche
 	possible_item_intents = list(/datum/intent/spear/thrust/bad, SPEAR_BASH) //bash is for nonlethal takedowns, only targets limbs
-	gripped_intents = list(/datum/intent/spear/cut, /datum/intent/spear/cut/bardiche/cleave, /datum/intent/spear/cut/glaive/sweep, SPEAR_BASH)
+	gripped_intents = list(/datum/intent/spear/cut/bardiche, /datum/intent/spear/cut/bardiche/cleave, /datum/intent/spear/cut/glaive/sweep, SPEAR_BASH)
 	name = "bardiche"
 	desc = "A beautiful variant of the halberd. Its reinforced shaft provides it with greater durability against attacks."
 	icon_state = "bardiche"
@@ -1342,7 +1467,7 @@
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff"
 	associated_skill = /datum/skill/combat/staves
-	max_integrity = 150
+	max_integrity = 250
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 	name = "iron quarterstaff"
@@ -1351,7 +1476,8 @@
 	force_wielded = 22
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_iron"
-	max_integrity = 200
+	wdefense = 6
+	max_integrity = 350
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/steel
 	name = "steel quarterstaff"
@@ -1360,7 +1486,8 @@
 	force_wielded = 25
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_steel"
-	max_integrity = 200
+	wdefense = 6
+	max_integrity = 450
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/blacksteel
 	name = "blacksteel quarterstaff"
@@ -1370,9 +1497,10 @@
 	force_wielded = 30
 	icon_state = "quarterstaff_blacksteel"
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
-	max_integrity = 350
+	max_integrity = 500
 	smeltresult = /obj/item/ingot/blacksteel
-	wdefense_wbonus = 7	//12 when wielded.
+	wdefense = 7
+	wdefense_wbonus = 7	//14 when wielded.
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/silver
 	name = "silver quarterstaff"
@@ -1381,7 +1509,7 @@
 	force_wielded = 27
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_silver"
-	max_integrity = 250
+	max_integrity = 350
 	is_silver = TRUE
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/silver/ComponentInitialize()
@@ -1402,7 +1530,7 @@
 	force_wielded = 27
 	gripped_intents = list(/datum/intent/spear/bash/ranged/quarterstaff, /datum/intent/spear/thrust/quarterstaff)
 	icon_state = "quarterstaff_silver"
-	max_integrity = 250
+	max_integrity = 350
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 
@@ -1455,6 +1583,12 @@
 	wdefense = 6 // A little bit extra
 	max_blade_int = 200
 	smeltresult = /obj/item/ingot/steel
+
+/obj/item/rogueweapon/spear/boar/noc
+	name = "moonlight spear"
+	desc = "A spear with a wide head and a pair of wings below the head. The wings are designed to prevent a boar from charging past the spearhead. \
+	It is also useful for parrying and stopping a charging opponent. This one in particular is made of blued steel."
+	icon_state = "nocspear"
 
 /obj/item/rogueweapon/spear/blacksteel
 	name = "blacksteel spear"

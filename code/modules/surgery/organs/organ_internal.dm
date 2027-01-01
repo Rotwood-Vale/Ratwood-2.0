@@ -57,7 +57,7 @@
 	/// Full real name of the mob who branded this organ, if it was branded as owned property
 	var/brand_owner_name = ""
 	/// Reference to the mob who branded this organ, if it was branded as owned property
-	var/mob/living/brand_owner = null
+	var/datum/weakref/brand_owner = null
 
 	grid_width = 32
 	grid_height = 32

@@ -9,7 +9,7 @@
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT)
 	class_select_category = CLASS_CAT_CLERIC
 	subclass_social_rank = SOCIAL_RANK_YEOMAN
-	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_OUTLANDER)
+	traits_applied = list(TRAIT_CIVILIZEDBARBARIAN, TRAIT_OUTLANDER, TRAIT_TRAINED_COMBATANT)
 	subclass_stats = list(
 		STATKEY_WIL = 2,
 		STATKEY_CON = 1,
@@ -726,6 +726,13 @@
 	if(istype(H.patron, /datum/patron/inhumen/matthios))
 		H.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/wingsoffreedom) // WE DO NOT WANT ADVENTURERS TURNING INTO DRAGONS DO WE?
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
+	// Painters get healing brush
+	var/datum/patron/divine/abyssor/abyssor = H.patron
+	if(istype(abyssor))
+		for(var/spell_type in abyssor.paint_miracles - abyssor.miracles)
+			if(H.mind?.has_spell(spell_type))
+				backr = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
+				break
 	if(H.mind)
 		var/weapons = list("Path of the Preacher", "Path of the Shepard")
 		var/weapon_choice = input(H, "Choose your path.", "CHOOSE YOUR DISCIPLINE.") as anything in weapons

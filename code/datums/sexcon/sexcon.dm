@@ -1490,6 +1490,8 @@
 				options["Testicles"] = ORGAN_SLOT_TESTICLES
 			if(user.getorganslot(ORGAN_SLOT_VAGINA))
 				options["Vagina"] = ORGAN_SLOT_VAGINA
+			if(user.getorganslot(ORGAN_SLOT_BREASTS))
+				options["Breasts"] = ORGAN_SLOT_BREASTS
 			var/choice = input(user, "Toggle which genital?", "Genitals") as null|anything in options
 			if(choice)
 				if(options[choice] in hidden_genitals)
@@ -1739,9 +1741,17 @@
 
 /datum/sex_controller/proc/set_target(mob/living/carbon/human/new_target)
 	//remove_from_target_receiving()
+	if(target)
+		UnregisterSignal(target, COMSIG_QDELETING)
 	target = new_target
+	if(target)
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(clear_target))
 	//var/datum/sex_controller/target_con = new_target.sexcon
 	//target_con.receiving += user
+
+/datum/sex_controller/proc/clear_target(datum/source)
+	SIGNAL_HANDLER
+	set_target(null)
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)

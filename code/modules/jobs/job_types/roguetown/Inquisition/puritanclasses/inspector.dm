@@ -20,7 +20,8 @@
 		TRAIT_SLEUTH,
 		TRAIT_PURITAN,
 		TRAIT_OUTLANDER,
-		TRAIT_NOBLE
+		TRAIT_NOBLE,
+		TRAIT_TRAINED_COMBATANT,
 		)
 	subclass_stats = list(
 		STATKEY_WIL = 2,
@@ -37,7 +38,7 @@
 		/datum/skill/misc/climbing = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/crossbows = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/magic/holy = SKILL_LEVEL_JOURNEYMAN,
@@ -68,7 +69,7 @@
 	head = /obj/item/clothing/head/roguetown/inqhat
 	mask = /obj/item/clothing/mask/rogue/spectacles/inq/spawnpair
 	gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves
-	wrists = /obj/item/clothing/wrists/roguetown/sheathebracers
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/sheathed
 	id = /obj/item/clothing/ring/signet/silver/inqscomm
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat
 	backpack_contents = list(

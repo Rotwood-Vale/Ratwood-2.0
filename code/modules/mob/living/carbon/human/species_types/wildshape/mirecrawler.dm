@@ -13,23 +13,25 @@
 /mob/living/carbon/human/species/wildshape/mirecrawler/gain_inherent_skills()
 	. = ..()
 	if(src.mind)
-		src.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-		src.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/wrestling, 2, TRUE)
+		src.adjust_skillrank(/datum/skill/combat/unarmed, 4, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/swimming, 2, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/tracking, 2, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/sneaking, 5, TRUE)
 		src.adjust_skillrank(/datum/skill/misc/climbing, 6, TRUE) //I am in your walls
 //Give it miracles maybe as well if needed, but this boi is already good
-		src.STASTR = 7
+		src.STASTR = 8
 		src.STACON = 8
 		src.STAINT = 9 //Tiny spider brain.
-		src.STAPER = 15
+		src.STAPER = 13
 		src.STASPD = 15
 		update_move_intent_slowdown() // Apply speed changes
 
 		AddSpell(new /obj/effect/proc_holder/spell/self/spiderfangs/mire)
-		AddSpell(new /obj/effect/proc_holder/spell/self/weaveweb)
+		AddSpell(new /obj/effect/proc_holder/spell/self/spin_web)
+		AddSpell(new /obj/effect/proc_holder/spell/self/spin_silk_bed)
+		AddSpell(new /obj/effect/proc_holder/spell/targeted/weave_rescue_cocoon)
 		real_name = "lesser mire crawler"
 
 
@@ -47,8 +49,11 @@
 		TRAIT_PIERCEIMMUNE, //Prevents weapon dusting and caltrop effects due to them transforming when killed/stepping on shards.
 		TRAIT_LONGSTRIDER,
 		TRAIT_LEAPER,
+		TRAIT_NOFALLDAMAGE1,
+		TRAIT_DODGEEXPERT,
 		TRAIT_WEBWALK, //It IS a spider
 		TRAIT_NIGHT_VISION,
+		TRAIT_ORGAN_EATER,
 	)
 	inherent_biotypes = MOB_HUMANOID
 	no_equip = list(SLOT_SHIRT, SLOT_HEAD, SLOT_WEAR_MASK, SLOT_ARMOR, SLOT_GLOVES, SLOT_SHOES, SLOT_PANTS, SLOT_CLOAK, SLOT_BELT, SLOT_BACK_R, SLOT_BACK_L, SLOT_S_STORE)

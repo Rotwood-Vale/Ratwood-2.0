@@ -141,7 +141,7 @@
 	sewrepair = TRUE
 	smeltresult = null
 	dropshrink = null
-	salvage_amount = 0 // sry
+	salvage_amount = 1
 	salvage_result = /obj/item/natural/hide/cured
 	color = "#684338"
 	cold_protection = ARM_LEFT | ARM_RIGHT
@@ -179,6 +179,9 @@
 	slot_flags = ITEM_SLOT_WRISTS
 	icon_state = "wrappings"
 	item_state = "wrappings"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 	nudist_approved = TRUE
 
 /obj/item/clothing/wrists/roguetown/nocwrappings
@@ -186,6 +189,9 @@
 	slot_flags = ITEM_SLOT_WRISTS
 	icon_state = "nocwrappings"
 	item_state = "nocwrappings"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 	nudist_approved = TRUE
 
 /obj/item/clothing/wrists/roguetown/allwrappings
@@ -194,6 +200,9 @@
 	slot_flags = ITEM_SLOT_WRISTS
 	icon_state = "nocwrappings" //Greyscale. Accessable in the loadout.
 	item_state = "nocwrappings"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 	nudist_approved = TRUE
 
 /obj/item/clothing/wrists/roguetown/bracers/cloth
@@ -218,18 +227,27 @@
 	name = "monk's wrappings"
 	desc = "Sheared burlap and cloth, meticulously fashioned around the forearms. Taut fibers turn weeping gashes into mere tears along the cloth, allowing for Monks to more confidently parry blades with their bare hands."
 	color = "#BFB8A9"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 	nudist_approved = TRUE
 
 /obj/item/clothing/wrists/roguetown/bracers/cloth/naledi
 	name = "sojourner's wrappings"
 	desc = "Sheared burlap and cloth, meticulously fashioned around the forearms. Naledian-trained monks rarely share the same fatalistic mindset as their Otavan cousins, and - consequency - tend to be averse with binding their wrists in jagged thorns. Unbloodied fingers tend to work far better with the arcyne, too. </br>'..And so, the great tears that they wept when it took it's last breath, the rain of the Weeper, is what marked this era of silence. Fools would tell you that Psydon has died, that they splintered into ‘ten smaller fragments', but that does not make sense. They are everything within and without, they are beyond size and shape. How can everything become something? No, they have merely turned their ear from us. They mourn, for their greatest child and their worst..'"
 	color = "#48443B"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 	nudist_approved = TRUE
 
 /obj/item/clothing/wrists/roguetown/bracers/cloth/gladiator
 	name = "padded wrappings"
 	desc = "Sheared burlap and cloth, meticulously fashioned around the forearms. Taut fibers turn weeping gashes into mere tears along the cloth. </br>"
 	color = "#BFB8A9"
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 
 //Queensleeves
 /obj/item/clothing/wrists/roguetown/royalsleeves
@@ -240,6 +258,9 @@
 	item_state = "royalsleeves"
 	detail_tag = "_detail"
 	detail_color = CLOTHING_BLACK
+	sewrepair = TRUE
+	salvage_amount = 1
+	salvage_result = /obj/item/natural/cloth
 
 /obj/item/clothing/wrists/roguetown/royalsleeves/update_icon()
 	cut_overlays()
@@ -609,16 +630,28 @@
 	. = ..()
 	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
 
+/obj/item/clothing/wrists/roguetown/bracers/sheathed
+	name = "fluted bracers"
+	desc = "A pair of fluted bracers with a carefully-smithed sheath molded along the outer forearm - a lesser replication of what the Arbiters wear beneath their monastic sleeves."
+	color = null
+	armor = ARMOR_MAILLE
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/sheathed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
+
 /obj/item/clothing/wrists/roguetown/artificedbracers
 	name = "bracers"
-	desc = "Steel bracers that protect the arms."
+	desc = "Darkened steel bracers that protect the arms - there's a cleverly-attached sheath forged into the outer forearm. The peculiar design leaves them slightly less durable."
 	body_parts_covered = ARMS
-	icon_state = "artibracers"
-	item_state = "bracers"
+	icon_state = "bracersheath"
+	item_state = "bracersheath"
 	armor = ARMOR_PLATE
 	blocksound = PLATEHIT
 	resistance_flags = FIRE_PROOF
-	max_integrity = ARMOR_INT_SIDE_STEEL
+	max_integrity = ARMOR_INT_SIDE_IRON
 	pickup_sound = 'sound/foley/equip/equip_armor_plate.ogg'
 	equip_sound = 'sound/foley/equip/equip_armor_plate.ogg'
 	anvilrepair = /datum/skill/craft/armorsmithing
@@ -626,55 +659,28 @@
 	smeltresult = /obj/item/ingot/steel
 
 /obj/item/clothing/wrists/roguetown/artificedbracers/ComponentInitialize()
-	AddComponent(/datum/component/hidden_blades, 'sound/misc/grapple_attach.ogg', 'sound/misc/grapple_reel.ogg', "The inner mechanisms are jammed!", "The sounds of artificed mechanisms echo from the [src]!")
+	. = ..()
+	AddComponent(/datum/component/holster, /obj/item/rogueweapon/huntingknife, null, list(/obj/item/rogueweapon/huntingknife/idagger/stake, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
 
-/obj/item/clothing/wrists/roguetown/artificedbracers/attackby(obj/item/storing_item, mob/living/carbon/user, params)
-	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
-	if(hidden_blades && hidden_blades.stow(storing_item, user))
-		return TRUE
-	return ..()
+/obj/item/clothing/wrists/roguetown/metalbracelet
+	name = "metal bracelets"
+	anvilrepair = /datum/skill/craft/armorsmithing
+	sewrepair = FALSE
+	resistance_flags = FIRE_PROOF
+	nudist_approved = TRUE
 
-/obj/item/clothing/wrists/roguetown/artificedbracers/attack_right(mob/user)
-	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
-	if(hidden_blades)
-		return hidden_blades.deploy(user)
-	return ..()
+/obj/item/clothing/wrists/roguetown/metalbracelet/gold
+	name = "gold bracelets"
+	desc = "A pair of gold bracelets."
+	icon_state = "braceletg"
+	item_state = "braceletg"
+	sellprice = 60
+	is_gold = TRUE
 
-/obj/item/clothing/wrists/roguetown/sheathebracers
-	name = "leather bracers"
-	desc = "Standard leather bracers that offer some meager protection for the arms."
-	body_parts_covered = ARMS
-	icon_state = "hiddenbracers"
-	item_state = "lbracers"
-	max_integrity = ARMOR_INT_SIDE_LEATHER
-	armor = ARMOR_LEATHER
-	blocksound = SOFTHIT
-	blade_dulling = DULLING_BASHCHOP
-	equip_sound = 'sound/foley/equip/rummaging-01.ogg'
-	break_sound = 'sound/foley/cloth_rip.ogg'
-	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
-	anvilrepair = null
-	smeltresult = null
-	sewrepair = TRUE
-	smeltresult = null
-	dropshrink = null
-	salvage_amount = 0 // sry
-	salvage_result = /obj/item/natural/hide/cured
-	color = "#684338"
-	cold_protection = ARM_LEFT | ARM_RIGHT
-	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
-
-/obj/item/clothing/wrists/roguetown/sheathebracers/ComponentInitialize()
-	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg', "The sheath is jammed!", "Sounds of unsheathing ring out from the [src]!")
-
-/obj/item/clothing/wrists/roguetown/sheathebracers/attackby(obj/item/storing_item, mob/living/carbon/user, params)
-	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
-	if(hidden_blades && hidden_blades.stow(storing_item, user))
-		return TRUE
-	return ..()
-
-/obj/item/clothing/wrists/roguetown/sheathebracers/attack_right(mob/user)
-	var/datum/component/hidden_blades/hidden_blades = GetComponent(/datum/component/hidden_blades)
-	if(hidden_blades)
-		return hidden_blades.deploy(user)
-	return ..()
+/obj/item/clothing/wrists/roguetown/metalbracelet/silver
+	name = "silver bracelets"
+	desc = "A pair of silver bracelets."
+	icon_state = "bracelets"
+	item_state = "bracelets"
+	sellprice = 45
+	is_silver = TRUE

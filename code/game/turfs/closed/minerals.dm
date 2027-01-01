@@ -17,7 +17,7 @@
 	var/turf/open/floor/turf_type = /turf/open/floor
 	var/obj/item/mineralType = null
 	var/obj/item/natural/rock/rockType = null
-	var/mob/living/lastminer //for xp gain and luck shenanigans
+	var/datum/weakref/lastminer //for xp gain and luck shenanigans
 	var/mineralAmt = 3
 	var/spread = 0 //will the seam spread?
 	var/spreadChance = 0 //the percentual chance of an ore spreading to the neighbouring tiles
@@ -85,7 +85,7 @@
 	if (!user.IsAdvancedToolUser())
 		to_chat(usr, span_warning("I don't have the dexterity to do this!"))
 		return
-	lastminer = user
+	lastminer = WEAKREF(user)
 	..()
 	if(istype(item, /obj/item/rogueweapon/pick))
 		if(!isliving(user))
@@ -152,10 +152,11 @@
 		else
 			return
 	else
-		if(lastminer.goodluck(2) && mineralType)
+		var/mob/living/miner = lastminer?.resolve()
+		if(miner?.goodluck(2) && mineralType)
 	//		to_chat(lastminer, span_notice("Bonus ducks!"))
 			new mineralType(src)
-		gets_drilled(lastminer)
+		gets_drilled(miner)
 		queue_smooth_neighbors(src)
 	..()
 

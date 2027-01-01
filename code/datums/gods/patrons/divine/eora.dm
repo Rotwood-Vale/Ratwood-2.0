@@ -1,5 +1,6 @@
 /datum/patron/divine/eora
 	name = "Eora"
+	holy_knife = /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/eora_misericorde
 	domain = "Love, Family, Beauty"
 	desc = "The Lady of the Hearth blesses our Love, unconditional of for whom it is for. Marriage is Astrata's Tyranny encroaching on Eora's domain. Her followers are oft promiscuous, bards especially so."
 	worshippers = "Lovers, Doting Parents, Bards, Hopeless Romantics"

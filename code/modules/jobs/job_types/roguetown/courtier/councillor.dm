@@ -21,11 +21,18 @@
 	round_contrib_points = 2
 	cmode_music = 'sound/music/combat_noble.ogg'
 	social_rank = SOCIAL_RANK_NOBLE
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor, /datum/virtue/utility/mining)
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE, TRAIT_SEEPRICES_SHITTY)
 	job_subclasses = list(
 		/datum/advclass/councillor,
-		/datum/advclass/councillor/huntmaster
+		/datum/advclass/councillor/huntmaster,
+		/datum/advclass/councillor/chamberlain,
+		/datum/advclass/councillor/magistrate,
+		/datum/advclass/councillor/envoy,
+		/datum/advclass/councillor/taster,
+		/datum/advclass/councillor/works,
+		/datum/advclass/councillor/thaumaturge
 	)
 
 /datum/advclass/councillor
@@ -82,52 +89,63 @@
 /datum/outfit/job/roguetown/councillor
 	job_bitflag = BITFLAG_ROYALTY
 
-/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/councillor)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
-	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
-	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/random
-	pants = /obj/item/clothing/under/roguetown/tights/random
-	shoes = /obj/item/clothing/shoes/roguetown/boots
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
+	if(should_wear_masc_clothes(councillor))
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/seven
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/seven
+		pants = /obj/item/clothing/under/roguetown/tights/black
+	if(should_wear_femme_clothes(councillor))
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosa/five
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/five
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/five
+		head = /obj/item/clothing/head/roguetown/rosa/five
 	backl = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather/plaquesilver
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	beltl = /obj/item/storage/keyring/steward // If this turns out to be overbearing re:stewardry bump down to the clerk keyring instead.
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel
-	cloak = /obj/item/clothing/cloak/stabard/surcoat/councillor
 	backpack_contents = list()
 	if(SSmapping.current_map.map_name == "Rockhill")
-		armor = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/councillor
-		cloak = null
+		backpack_contents += /obj/item/clothing/suit/roguetown/armor/leather/newkeep/councillor
 	if(SSmapping.current_map.map_name == "Desert Town")
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/hierophant
 		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		cloak = null
 	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
-		H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, H)
+		councillor.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, councillor)
 
-/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/huntmaster)
 	..()
-	neck = /obj/item/storage/belt/rogue/pouch/coins/mid
-	head = /obj/item/clothing/head/roguetown/roguehood/shalal/heavyhood
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
-	pants = /obj/item/clothing/under/roguetown/trou/beltpants
-	shoes = /obj/item/clothing/shoes/roguetown/boots
+	head = /obj/item/clothing/head/roguetown/roguehood/warden/huntmaster
+	neck = /obj/item/clothing/neck/roguetown/coif
+	// Dwarves can't wear the winter dress
+	if(should_wear_femme_clothes(huntmaster) && !isdwarf(huntmaster))
+		armor = /obj/item/clothing/suit/roguetown/armor/armordress/winterdress
+	else
+		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
+		pants = /obj/item/clothing/under/roguetown/trou/leather
+	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 	backr = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather
-	beltl = /obj/item/roguekey/manor
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
+	beltl = /obj/item/storage/keyring/steward
 	beltr = /obj/item/quiver/arrows
-	cloak = /obj/item/clothing/cloak/half/red
+	cloak = /obj/item/clothing/cloak/wardencloak/huntmaster
 	backpack_contents = list(
+		/obj/item/storage/belt/rogue/pouch/coins/mid = 1,
 		/obj/item/hunting_map/white_stag = 1,
 		/obj/item/hunting_map/boars = 1,
-		/obj/item/storage/keyring = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
 	)
 	if(SSmapping.current_map.map_name == "Desert Town")
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		head = /obj/item/clothing/head/roguetown/tagelmust
+	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
+		huntmaster.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, huntmaster)
 
 // ===== MINISTRIES =====
 
@@ -309,11 +327,20 @@ GLOBAL_LIST_INIT(ministry_charters, list(
 	)
 	ring_type = /obj/item/clothing/ring/minister/mage
 
-/datum/ministry/mage/archive_bonus(mob/living/carbon/human/H)
-	if(!H.mind)
+/datum/ministry/mage/archive_bonus(mob/living/carbon/human/minister)
+	if(!minister.mind)
 		return
-	H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4))
-	to_chat(H, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
+	var/list/ministry_config = list("mastery" = FALSE, "major" = 0, "minor" = 2, "utilities" = 4)
+	// Councillors who are already mages, like the Thaumaturge, keep whichever value is higher instead of being overwritten.
+	var/list/existing_config = minister.mind.mage_aspect_config
+	if(LAZYLEN(existing_config))
+		var/list/merged_config = existing_config.Copy()
+		for(var/config_key in ministry_config)
+			if(isnum(ministry_config[config_key]) && ministry_config[config_key] > (merged_config[config_key] || 0))
+				merged_config[config_key] = ministry_config[config_key]
+		ministry_config = merged_config
+	minister.mind.setup_mage_aspects(ministry_config)
+	to_chat(minister, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
 
 /datum/ministry/physician
 	name = "Physician Ministry"

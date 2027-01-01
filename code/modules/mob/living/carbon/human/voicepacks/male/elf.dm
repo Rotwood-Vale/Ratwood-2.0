@@ -9,6 +9,8 @@
 			used = getmsilenced(soundin)
 	if(!used)
 		switch(soundin)
+			if("superagony") // to bypass painless override, use responsibly
+				used = 'sound/vo/male/elf/agony.ogg'
 			if("agony")
 				used = 'sound/vo/male/elf/agony.ogg'
 			if("chuckle")

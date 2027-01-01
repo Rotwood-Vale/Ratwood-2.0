@@ -1,6 +1,8 @@
 /datum/voicepack/male/knight/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("superagony") // to bypass painless override, use responsibly
+			used = list('sound/vo/male/knight/agony (1).ogg','sound/vo/male/knight/agony (2).ogg','sound/vo/male/knight/agony (3).ogg')
 		if("agony")
 			used = list('sound/vo/male/knight/agony (1).ogg','sound/vo/male/knight/agony (2).ogg','sound/vo/male/knight/agony (3).ogg')
 		if("firescream")

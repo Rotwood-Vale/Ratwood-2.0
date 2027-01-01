@@ -940,23 +940,33 @@
 /datum/status_effect/debuff/harpy_flight
 	id = "harpy_flight"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/harpy_flight
-	tick_interval = 10
+	/// The shadow that shows up on the turf the harpy is over
 	var/obj/effect/flyer_shadow/shadow
+	/// Stores a ref to the owner, basically just a lazy way to type cast
 	var/mob/living/carbon/human/harpy
+	/// The poor victim that a harpy decides to grab with their talons
 	var/mob/living/carbon/human/passenger
+	/// How much stamina is drained per tick. Baseline number, affected by new_stamcost and if you are grabbing with talons
 	var/stamcost = 9
-	var/obj/item/organ/wings/harpy/harpy_wings
 	/// Buckled mob if someone decides to mount the flying harpy
 	var/datum/weakref/buckled_mob
+	/// How much armor the harpy is wearing when they began flight. Anything above ARMOR_CLASS_NONE is only temporary flight
+	var/armor_class
 
-/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost)
+/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost, armor_class)
 	stamcost = new_stamcost
-	harpy_wings = new_owner.getorganslot(ORGAN_SLOT_WINGS)
+	src.armor_class = armor_class
+	if(armor_class > ARMOR_CLASS_NONE)
+		duration = 30 SECONDS - (10 SECONDS * (armor_class - 1)) // 30s in light, 20s in med, 10s in heavy
 	return ..()
 
 /datum/status_effect/debuff/harpy_flight/on_apply()
 	. = ..()
 	harpy = owner
+	var/obj/item/organ/wings/harpy/harpy_wings = harpy.getorganslot(ORGAN_SLOT_WINGS)
+	if(!harpy_wings)
+		return FALSE // How the fuck are you flying with no wings
+
 	animate(harpy, pixel_y = harpy.pixel_y + 3, time = 6, loop = -1) // thank you shadowdeath6
 	animate(pixel_y = harpy.pixel_y - 3, time = 6) // thank you oog
 	harpy.drop_all_held_items()

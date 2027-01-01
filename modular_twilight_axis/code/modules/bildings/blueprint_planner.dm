@@ -2027,7 +2027,10 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 		"layer_type" = "obj",
 		"build_order" = 3,
 		"path" = /obj/structure/spike_pit,
+		//This is a temp fix for spike pits. Ideally we want to have the blueprint planner take reqs direct from recipes. 
 		"reqs" = /datum/crafting_recipe/roguetown/structure/spike_pit,
+		"required_turf" = /turf/open/floor/rogue/dirt, 
+		"one_per_turf" = TRUE,
 		"icon_file" = 'icons/turf/roguefloor.dmi',
 		"icon_state" = "spike_pit"
 	),
@@ -2425,6 +2428,28 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 				to_chat(user, span_warning("[info["name"]] at ([target_turf.x], [target_turf.y]) requires a solid floor underneath!"))
 				return FALSE
 
+		var/turf/required_turf = info["required_turf"]
+		if(required_turf)
+			var/valid_turf = istype(target_turf, required_turf)
+			// Turfs in the design are built first, so they must be valid ground as well.
+			for(var/planned_type in future_types["[dx]_[dy]_[dz]"])
+				var/planned_path = GLOB.blueprint_buildable_types[planned_type]["path"]
+				if(ispath(planned_path, /turf) && !ispath(planned_path, required_turf))
+					valid_turf = FALSE
+					break
+			if(!valid_turf)
+				to_chat(user, span_warning("[info["name"]] at ([target_turf.x], [target_turf.y]) can only be built on [initial(required_turf.name)]!"))
+				return FALSE
+
+		if(info["one_per_turf"])
+			var/planned_count = 0
+			for(var/planned_type in future_types["[dx]_[dy]_[dz]"])
+				if(planned_type == b_type)
+					planned_count++
+			if(planned_count > 1 || (locate(info["path"]) in target_turf))
+				to_chat(user, span_warning("There can only be one [info["name"]] at ([target_turf.x], [target_turf.y])!"))
+				return FALSE
+
 		if(isclosedturf(target_turf))
 			to_chat(user, span_warning("Cannot build: there is already a wall ([target_turf.name]) at ([target_turf.x], [target_turf.y])!"))
 			return FALSE
@@ -2531,6 +2556,15 @@ GLOBAL_LIST_INIT(blueprint_buildable_types, init_blueprint_buildable_types())
 		if(!isfloorturf(target_turf) || istype(target_turf, /turf/open/transparent/openspace) || istype(target_turf, /turf/open/water))
 			to_chat(user, span_warning("[info["name"]] cannot be erected without a solid floor underneath!"))
 			return FALSE
+
+	var/turf/required_turf = info?["required_turf"]
+	if(required_turf && !istype(target_turf, required_turf))
+		to_chat(user, span_warning("[info["name"]] can only be built on [initial(required_turf.name)]!"))
+		return FALSE
+
+	if(info?["one_per_turf"] && (locate(info["path"]) in target_turf))
+		to_chat(user, span_warning("There is already a [info["name"]] here!"))
+		return FALSE
 
 	for(var/mob/living/M in target_turf)
 		to_chat(user, span_warning("A creature ([M.name]) at ([target_turf.x], [target_turf.y]) is obstructing construction! Ask it to move."))

@@ -1,3 +1,5 @@
+// Foods this file makes by hand are listed for the Encyclopedia in code/modules/crafting/recipe_books/encyclopedia_hand_made.dm: keep that table in step.
+
 /obj/item/reagent_containers/glass/bucket/pot
 	force = 10
 	name = "pot"
@@ -45,14 +47,70 @@
 			add_overlay(filling)
 
 
-/obj/item/reagent_containers/glass/bucket/pot/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/reagent_containers/glass/bowl))
+/obj/item/reagent_containers/glass/bucket/pot/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/reagent_containers/glass/bowl))
 		to_chat(user, "<span class='notice'>Filling the bowl...</span>")
 		playsound(user, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 70, FALSE)
 		if(do_after(user,2 SECONDS, target = src))
-			reagents.trans_to(I, reagents.total_volume)
+			reagents.trans_to(attacking_item, reagents.total_volume)
+		return TRUE
+	if(try_make_juice(attacking_item, user) || try_make_lemonade(attacking_item, user))
 		return TRUE
 	return ..()
+
+/// Crushes a fruit into the pot, turning clean water into juice. Returns TRUE if the item was a juiceable fruit.
+/obj/item/reagent_containers/glass/bucket/pot/proc/try_make_juice(obj/item/reagent_containers/food/snacks/grown/fruit, mob/living/user)
+	if(!istype(fruit) || !length(fruit.juice_results))
+		return FALSE
+	if(!reagents.has_reagent(/datum/reagent/water, POT_JUICE_VOLUME))
+		to_chat(user, span_warning("I need [POT_JUICE_VOLUME] drams of clean water in [src] for each fruit."))
+		return TRUE
+	update_cooktime(user)
+	if(!do_after(user, short_cooktime, target = isturf(loc) ? src : loc))
+		return TRUE
+	if(QDELETED(fruit) || fruit.loc != user || !reagents.has_reagent(/datum/reagent/water, POT_JUICE_VOLUME))
+		return TRUE
+	user.visible_message(span_notice("[user] crushes [fruit] into [src]."), span_notice("I crush [fruit] into [src]."))
+	playsound(src, 'modular/Neu_Food/sound/splishy.ogg', 60, TRUE, -1)
+	reagents.remove_reagent(/datum/reagent/water, POT_JUICE_VOLUME)
+	fruit.on_juice()
+	fruit.remove_natural_reagents()
+	fruit.reagents?.trans_to(src, fruit.reagents.total_volume, transfered_by = user)
+	var/total_yield = 0
+	for(var/juice_type in fruit.juice_results)
+		total_yield += fruit.juice_results[juice_type]
+	for(var/juice_type in fruit.juice_results)
+		reagents.add_reagent(juice_type, POT_JUICE_VOLUME * fruit.juice_results[juice_type] / total_yield)
+	qdel(fruit)
+	add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT * 0.5)
+	update_icon()
+	return TRUE
+
+/// Stirs sugar into lemon juice and water to make lemonade. Returns TRUE if the item was sugar and the pot has lemon juice in it.
+/obj/item/reagent_containers/glass/bucket/pot/proc/try_make_lemonade(obj/item/reagent_containers/food/snacks/sugar/sweetener, mob/living/user)
+	if(!istype(sweetener) || !reagents.has_reagent(/datum/reagent/consumable/juice/lemon))
+		return FALSE
+	if(!can_make_lemonade())
+		to_chat(user, span_warning("I need [POT_JUICE_VOLUME] drams of lemon juice and [POT_JUICE_VOLUME] drams of clean water in [src] for each sugar."))
+		return TRUE
+	update_cooktime(user)
+	if(!do_after(user, short_cooktime, target = isturf(loc) ? src : loc))
+		return TRUE
+	if(QDELETED(sweetener) || sweetener.loc != user || !can_make_lemonade())
+		return TRUE
+	user.visible_message(span_notice("[user] stirs [sweetener] into [src]."), span_notice("I stir [sweetener] into [src], making lemonade."))
+	playsound(src, 'modular/Neu_Food/sound/splishy.ogg', 60, TRUE, -1)
+	reagents.remove_reagent(/datum/reagent/consumable/juice/lemon, POT_JUICE_VOLUME)
+	reagents.remove_reagent(/datum/reagent/water, POT_JUICE_VOLUME)
+	reagents.add_reagent(/datum/reagent/consumable/virgin_drink/lemonade, POT_JUICE_VOLUME * 2)
+	qdel(sweetener)
+	add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT * 0.5)
+	update_icon()
+	return TRUE
+
+/// Whether the pot holds enough lemon juice and clean water to use up one sugar.
+/obj/item/reagent_containers/glass/bucket/pot/proc/can_make_lemonade()
+	return reagents.has_reagent(/datum/reagent/consumable/juice/lemon, POT_JUICE_VOLUME) && reagents.has_reagent(/datum/reagent/water, POT_JUICE_VOLUME)
 
 /obj/item/reagent_containers/glass/bucket/pot/decrepit
 	name = "decrepit pot"
@@ -94,6 +152,8 @@
 	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
 	volume = 120
 	sellprice = 20
+	/// Whether a dye brush can glaze this into the fancy ceramic teapot
+	var/glazeable = TRUE
 
 /obj/item/reagent_containers/glass/bucket/pot/teapot/getonmobprop(tag)
 	if(tag)
@@ -182,10 +242,11 @@
 
 /obj/item/reagent_containers/glass/bucket/pot/teapot/examine()
 	. = ..()
-	. += span_info("It can be brushed with a dye brush to glaze it.")
+	if(glazeable)
+		. += span_info("It can be brushed with a dye brush to glaze it.")
 
 /obj/item/reagent_containers/glass/bucket/pot/teapot/attackby(obj/item/I, mob/living/carbon/human/user)
-	if(istype(I, /obj/item/dye_brush))
+	if(glazeable && istype(I, /obj/item/dye_brush))
 		if(reagents.total_volume)
 			to_chat(user, span_notice("I can't glaze the teapot while it has liquid in it."))
 			return
@@ -199,6 +260,38 @@
 /obj/item/reagent_containers/glass/bucket/pot/teapot/fancy
 	icon_state = "teapot_fancy"
 	sellprice = 24
+
+/obj/item/reagent_containers/glass/bucket/pot/teapot/gold
+	name = "gold teapot"
+	desc = "A dainty gold teapot. The perfect item for a noble's tea party."
+	icon = 'icons/roguetown/items/precious_objects.dmi'
+	icon_state = "teapot_gold"
+	dropshrink = 1
+	sellprice = 120
+	smeltresult = /obj/item/ingot/gold
+	glazeable = FALSE
+	is_gold = TRUE
+
+/obj/item/reagent_containers/glass/bucket/pot/teapot/silver
+	name = "silver teapot"
+	desc = "A dainty silver teapot. The perfect item for a noble's tea party."
+	icon = 'icons/roguetown/items/precious_objects.dmi'
+	icon_state = "teapot_silv"
+	dropshrink = 1
+	sellprice = 90
+	smeltresult = /obj/item/ingot/silver
+	glazeable = FALSE
+	is_silver = TRUE
+
+/obj/item/reagent_containers/glass/bucket/pot/teapot/bronze
+	name = "bronze teapot"
+	desc = "A dainty bronze teapot. The perfect item for a noble's tea party."
+	icon = 'icons/roguetown/items/precious_objects.dmi'
+	icon_state = "teapot_bronze"
+	dropshrink = 1
+	sellprice = 20
+	smeltresult = /obj/item/ingot/bronze
+	glazeable = FALSE
 
 /obj/item/reagent_containers/glass/bucket/pot/teapot/update_icon(dont_fill=FALSE)
 	return FALSE // There's no filling for teapot

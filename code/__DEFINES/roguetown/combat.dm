@@ -9,11 +9,13 @@
 #define BASE_RCLICK_CD 30 SECONDS
 #define FEINT_RCLICK_CD 20 SECONDS
 
-#define BIND_HANDS 1
-#define BIND_FEET 2
-#define BIND_HEAD 3
-#define BIND_TORSO 4
-#define BIND_NECK 5
+#define BIND_HAND_L 1
+#define BIND_HAND_R 2
+#define BIND_FOOT_L 3
+#define BIND_FOOT_R 4
+#define BIND_HEAD 5
+#define BIND_TORSO 6
+#define BIND_NECK 7
 
 /* SWIFT BALANCE DEFINES */
 #define SWIFTCAP_CHEST 10
@@ -40,7 +42,7 @@ Misc. Category. Spin it out if needed
 #define CRIT_RESISTANCE_STACKS_PLAYER 3
 #define CRIT_RESISTANCE_STACKS_NPC 2
 #define CRIT_RESISTANCE_STACKS_OP 1 // Noblood / Revenant etc.
-#define CRIT_RESISTANCE_EFFECTIVE_BLEEDRATE 0.8 // How much CR reduce bleedrate by. Inverse values are higher. Was 0.5, now 0.8.
+#define CRIT_RESISTANCE_EFFECTIVE_BLEEDRATE 0.4 // How much CR reduce bleedrate by. Inverse values are higher. Was 0.5, now 0.8.
 #define CRIT_RESISTANCE_TIMER_CD 30 SECONDS // Cooldown between guaranteed CR procs. DOES NOT APPLY TO DISMEMBERMENT.
 
 #define PROJ_PARRY_TIMER	0.65 SECONDS	//The time after an attack (swinging in the air counts) when a thrown item would be deflected at a higher chance.

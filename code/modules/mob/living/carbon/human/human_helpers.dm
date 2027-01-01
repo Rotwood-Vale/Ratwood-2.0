@@ -69,6 +69,10 @@
 		return face_name
 	if(id_name)
 		return id_name
+	return get_descriptor_name()
+
+/// Returns the name a stranger knows us by when they cannot tell who we are, built from our trait and stature descriptors, like "Scarred Brute".
+/mob/living/carbon/human/proc/get_descriptor_name()
 	if(HAS_TRAIT(src, TRAIT_ANONYMOUS))
 		return "Unknown"
 	var/list/d_list = get_mob_descriptors()
@@ -128,7 +132,7 @@
 		neck_bodypart.branded_writing_on_neck = branding_text
 	neck_bodypart.enslavement_mark = TRUE
 	neck_bodypart.brand_owner_name = owner_display_name
-	neck_bodypart.brand_owner = owner_to_use
+	neck_bodypart.brand_owner = WEAKREF(owner_to_use)
 
 	branded = TRUE
 	update_owned_slave_trait()
@@ -141,13 +145,13 @@
 		if(slave == owner_to_use)
 			continue
 		for(var/obj/item/bodypart/bodypart as anything in slave.bodyparts)
-			if(bodypart.enslavement_mark && (!bodypart.brand_owner || is_slaver_owner(bodypart.brand_owner) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
+			if(bodypart.enslavement_mark && (!bodypart.brand_owner?.resolve() || is_slaver_owner(bodypart.brand_owner.resolve()) || bodypart.brand_owner_name == "the Slaver" || !length(bodypart.brand_owner_name)))
 				bodypart.brand_owner_name = owner_display_name
-				bodypart.brand_owner = owner_to_use
+				bodypart.brand_owner = WEAKREF(owner_to_use)
 		for(var/obj/item/organ/organ as anything in slave.internal_organs)
-			if(organ.enslavement_mark && (!organ.brand_owner || is_slaver_owner(organ.brand_owner) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
+			if(organ.enslavement_mark && (!organ.brand_owner?.resolve() || is_slaver_owner(organ.brand_owner.resolve()) || organ.brand_owner_name == "the Slaver" || !length(organ.brand_owner_name)))
 				organ.brand_owner_name = owner_display_name
-				organ.brand_owner = owner_to_use
+				organ.brand_owner = WEAKREF(owner_to_use)
 
 	return TRUE
 
@@ -236,9 +240,9 @@
 		if(bodypart.enslavement_mark)
 			if(length(bodypart.brand_owner_name))
 				info["name"] = bodypart.brand_owner_name
-				info["owner"] = bodypart.brand_owner
+				info["owner"] = bodypart.brand_owner?.resolve()
 				return info
-			if(!bodypart.brand_owner)
+			if(!bodypart.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info
@@ -246,9 +250,9 @@
 		if(organ.enslavement_mark)
 			if(length(organ.brand_owner_name))
 				info["name"] = organ.brand_owner_name
-				info["owner"] = organ.brand_owner
+				info["owner"] = organ.brand_owner?.resolve()
 				return info
-			if(!organ.brand_owner)
+			if(!organ.brand_owner?.resolve())
 				info["name"] = "the Slaver"
 				info["owner"] = null
 				return info

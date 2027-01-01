@@ -12,7 +12,7 @@
 	blade_dulling = DULLING_BASHCHOP
 	sewrepair = FALSE
 	max_integrity = 675
-	item_flags = DROPDEL
+	item_flags = DROPDEL | SKIN_ARMOR
 	repair_time = 14 SECONDS
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/Initialize(mapload)
@@ -239,7 +239,6 @@
 	item_d_type = "slash"
 	swingdelay = 1 SECONDS
 	clickcd = CLICK_CD_CHARGED
-	parriable_intent = FALSE
 	swingdelay_type = SWINGDELAY_PENALTY
 
 /datum/intent/mace/strike/gnoll
