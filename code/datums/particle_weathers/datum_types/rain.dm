@@ -351,7 +351,7 @@
 	tornado_check()
 
 //Makes you a bit chilly
-/datum/particle_weather/rain_storm/weather_act(mob/living/L)
+/datum/particle_weather/hurricane/weather_act(mob/living/L)
 	if(L.bodytemperature > BODYTEMP_COLD_LEVEL_ONE_MAX + 5)
 		if(ishuman(L))
 			var/mob/living/carbon/human/H = L
