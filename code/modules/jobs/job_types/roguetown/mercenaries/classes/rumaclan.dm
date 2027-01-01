@@ -71,6 +71,53 @@
 				l_hand = /obj/item/clothing/suit/roguetown/shirt/undershirt/eastshirt1
 			if("Bare-Chested")
 				shirt = /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/easttats/ruma //light brigadine.
+		var/weapons = list("Ruma Hwando (Onehanded sabre)","Golden Ruma Hwando","Ssangsudo (Heavy sword)", "Nodachi (Two-Handed sword)", "Naginata & Tanto (Polearm & dagger)","Kodachi & Tanto (Shortsword & dagger)","Longbow & Kodachi","Longbow & Tanto")
+		var/weapon_choice = tgui_input_list(H, "Choose your weapon.", "WHEN STEEL MUST SPEAK...", weapons)
+		switch(weapon_choice)
+			if("Ruma Hwando (Onehanded sabre)")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/steel
+				beltl = /obj/item/rogueweapon/sword/sabre/mulyeog/rumahench
+			if("Golden Ruma Hwando")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/gold
+				beltl = /obj/item/rogueweapon/sword/sabre/mulyeog/rumacaptain
+			if("Ssangsudo (Heavy sword)")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				beltr = /obj/item/rogueweapon/scabbard/sword/kazengun/noparry
+				beltl = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+			if("Nodachi (Two-Handed sword)")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				r_hand = /obj/item/rogueweapon/greatsword/nodachi
+				backl = /obj/item/rogueweapon/scabbard/gwstrap/nodachi
+			if("Naginata & Tanto (Polearm & dagger)")
+				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE) //j-man suffices for the knife here.
+				r_hand = /obj/item/rogueweapon/spear/naginata
+				backl = /obj/item/rogueweapon/scabbard/gwstrap
+				beltr = /obj/item/rogueweapon/scabbard/sheath/kazengun
+				beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
+			if("Kodachi & Tanto (Shortsword & dagger)")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE) //Gets two expert skills due to taking the weaker sword.
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				r_hand = /obj/item/rogueweapon/sword/short/kazengun
+				backl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
+				beltr = /obj/item/rogueweapon/scabbard/sheath/kazengun
+				beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
+			if("Longbow & Kodachi") //You lack the speed to skirmish, so engage with the bow and finish with the blade.
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_JOURNEYMAN, TRUE) //Balancing for the hefty damage.
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				beltr = /obj/item/quiver/arrows
+				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow //Note that you lack the perception to aim this well.
+				beltl = /obj/item/rogueweapon/scabbard/sword/kazengun/kodachi
+				r_hand = /obj/item/rogueweapon/sword/short/kazengun
+			if("Longbow & Tanto") //If you really want to lean into being a ranged combatant.
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE) //Still not as good as a sasu with a recurve.
+				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_EXPERT, TRUE)
+				beltr = /obj/item/quiver/arrows
+				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow
+				beltl = /obj/item/rogueweapon/scabbard/sheath/kazengun
+				r_hand = /obj/item/rogueweapon/huntingknife/idagger/steel/kazengun
+
 
 /datum/advclass/mercenary/rumaclan/sasu
 	name = "Ruma Clan Sasu"
