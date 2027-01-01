@@ -49,7 +49,7 @@
 			L.adjust_bodytemperature(-rand(1,3))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_WEAK)
+	wash(L, CLEAN_WEAK)
 
 /datum/particle_weather/rain_storm
 	name = "Rain Storm"
@@ -197,7 +197,7 @@
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash(L, CLEAN_STRONG)
 
 /obj/effect/temp_visual/lightning/storm
 	icon = 'icons/effects/32x200.dmi'
@@ -360,4 +360,4 @@
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash(L, CLEAN_STRONG)

@@ -16,6 +16,10 @@
 #define PARTICLEWEATHER_SAND "weather_sand"
 #define PARTICLEWEATHER_FIREFLY "weather_firefly"
 #define PARTICLEWEATHER_ASH "weather_ashstorm"
+/// Evenly sized slices that a weather pass is split into, one per subsystem fire
+#define WEATHER_PASS_SLICES 5
+/// Weather passes it takes to check every object in weather_act_upon_list once
+#define WEATHER_OBJECT_PASSES 5
 GLOBAL_LIST_EMPTY(weather_act_upon_list)
 
 /// Weather immunities, also protect mobs inside them.

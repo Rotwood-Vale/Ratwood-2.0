@@ -172,6 +172,9 @@
 	//assoc list of mob=timestamp -> Next time we can send a message
 	var/list/messagedMobs = list()
 
+	/// Assoc list of mob = world.time from which it can be washed again
+	var/list/next_wash = list()
+
 	var/last_message = ""
 
 	var/filter_type
@@ -343,8 +346,6 @@
  * If we are affected by weather (i.e damage), do effect and send severity message
  */
 /datum/particle_weather/proc/try_weather_act(mob/living/L)
-	if(!L.mind)
-		return
 	if(isnull(messagedMobs[L]))
 		messagedMobs[L] = 0
 		RegisterSignal(L, COMSIG_QDELETING, PROC_REF(forget_mob), override = TRUE)
@@ -363,16 +364,28 @@
 /datum/particle_weather/proc/weather_act(mob/living/L)
 	return
 
+/// Washes a mob and what it holds or carries on its back, once every few seconds
+/datum/particle_weather/proc/wash(mob/living/L, clean)
+	if(next_wash[L] > world.time)
+		return
+	next_wash[L] = world.time + rand(3 SECONDS, 5 SECONDS)
+	wash_atom(L, clean)
+	var/list/carried = L.held_items.Copy()
+	if(iscarbon(L))
+		var/mob/living/carbon/C = L
+		carried += list(C.backr, C.backl)
+	for(var/obj/item/I in carried)
+		wash_obj(I, clean)
+
 //weather effects for objects
 /datum/particle_weather/proc/weather_obj_act(obj/L)
-	if(!L || QDELETED(L))
+	if(QDELETED(L))
 		return
 
-	if(can_weather_act_obj(L))
-		L.weather = TRUE
+	var/turf/obj_turf = get_turf(L)
+	var/datum/outdoor_info/outdoors = obj_turf?.outdoor_effect
+	if(outdoors && !outdoors.weatherproof)
 		L.weather_act_on(target_trait, severity)
-	else
-		L.weather = FALSE
 
 //Not using looping_sounds properly. somebody smart should fix this //actually this kind of works, just done a bit backwards
 /datum/particle_weather/proc/weather_sound_effect(mob/living/L, outside = TRUE)
@@ -412,22 +425,13 @@
 	SIGNAL_HANDLER
 	stop_weather_sound_effect(source)
 	messagedMobs -= source
+	next_wash -= source
 
 /datum/particle_weather/proc/weather_message(mob/living/L)
 	messagedMobs[L] = world.time + 30 SECONDS //Chunky delay - this spams otherwise - Severity changes and going indoors resets this timer
 	last_message = scale_range_pick(minSeverity, maxSeverity, severity, weather_messages)
 	if(last_message)
 		to_chat(L, last_message)
-
-/datum/particle_weather/proc/can_weather_act_obj(obj/obj_to_check)
-	var/turf/obj_turf = get_turf(obj_to_check)
-	if(!obj_turf)
-		return FALSE
-	if(!obj_turf.outdoor_effect)
-		return FALSE
-	if(obj_turf.outdoor_effect?.weatherproof)
-		return FALSE
-	return TRUE
 
 /client/proc/run_particle_weather()
 	set category = "Game Master.Events"

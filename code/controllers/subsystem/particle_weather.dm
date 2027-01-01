@@ -2,7 +2,7 @@ GLOBAL_LIST_INIT(vanderlin_weather, list(PARTICLEWEATHER_RAIN, PARTICLEWEATHER_B
 SUBSYSTEM_DEF(ParticleWeather)
 	name = "Particle Weather"
 	ss_flags = SS_BACKGROUND
-	wait = 10
+	wait = 1 SECONDS / WEATHER_PASS_SLICES
 	runlevels = RUNLEVEL_GAME
 	var/list/elligble_weather = list()
 	var/datum/particle_weather/runningWeather
@@ -17,25 +17,69 @@ SUBSYSTEM_DEF(ParticleWeather)
 	/// Weather planes of every HUD
 	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes = list()
 
+	/// Mobs left to check in the current pass
+	var/list/mobs_to_process = list()
+	/// Objects left to check before weather_act_upon_list is copied again
+	var/list/objects_to_process = list()
+	/// Slices left in the current pass over the mobs
+	var/mob_slices_left = 0
+	/// Slices left until every object was checked
+	var/object_slices_left = 0
+	/// Mobs left to check in the current slice
+	var/mobs_left = 0
+	/// Objects left to check in the current slice
+	var/objects_left = 0
 	var/list/turfs_to_process = list()
 	var/list/weathered_turfs = list()
 
 	var/datum/forecast/selected_forecast
-/datum/controller/subsystem/ParticleWeather/fire()
-	// process active weather
-	if(runningWeather)
-		if(runningWeather.running)
-			runningWeather.tick()
-			for(var/mob/act_on as anything in GLOB.mob_living_list) //yikes. this should probably be a client scan not all mobs. it already checks for minds
-				if(!runningWeather)
-					break
-				runningWeather.try_weather_act(act_on)
-			if(runningWeather?.target_trait == PARTICLEWEATHER_RAIN)	//also a bit of a yikes- but none of our other weather needs to affect objects. No sense in running the for loop every single weather that doesn't even use it
-				for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-					if(!runningWeather)
-						break
-					runningWeather.weather_obj_act(act_on)
+/datum/controller/subsystem/ParticleWeather/fire(resumed)
+	var/datum/particle_weather/weather = runningWeather
+	if(!weather?.running)
+		return
+	if(!resumed)
+		if(!mob_slices_left)
+			start_pass()
+			if(!weather.running)
+				return
+		mobs_left = CEILING(length(mobs_to_process) / mob_slices_left, 1)
+		mob_slices_left--
+		if(object_slices_left)
+			objects_left = CEILING(length(objects_to_process) / object_slices_left, 1)
+			object_slices_left--
 
+	while(weather.running && mobs_left > 0)
+		var/mob/living/target = mobs_to_process[length(mobs_to_process)]
+		mobs_to_process.len--
+		mobs_left--
+		if(!QDELETED(target))
+			weather.try_weather_act(target)
+		if(MC_TICK_CHECK)
+			return
+
+	while(weather.running && objects_left > 0)
+		var/obj/target = objects_to_process[length(objects_to_process)]
+		objects_to_process.len--
+		objects_left--
+		weather.weather_obj_act(target)
+		if(MC_TICK_CHECK)
+			return
+
+/// Runs the weather's own effects and lines up the mobs and objects to check
+/datum/controller/subsystem/ParticleWeather/proc/start_pass()
+	runningWeather.tick()
+	if(!runningWeather?.running)
+		return
+	mob_slices_left = WEATHER_PASS_SLICES
+	mobs_to_process.Cut()
+	for(var/mob/living/candidate as anything in GLOB.mob_living_list)
+		if(candidate?.mind)
+			mobs_to_process += candidate
+	if(runningWeather.target_trait != PARTICLEWEATHER_RAIN)	//none of our other weather needs to affect objects
+		return
+	if(!object_slices_left)
+		object_slices_left = WEATHER_PASS_SLICES * WEATHER_OBJECT_PASSES
+		objects_to_process = GLOB.weather_act_upon_list.Copy()
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
 /datum/controller/subsystem/ParticleWeather/Initialize()
@@ -106,10 +150,12 @@ SUBSYSTEM_DEF(ParticleWeather)
 // 	next_hit = null
 
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
-	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-		if(!act_on)	//guard against nulls from deletions
-			continue
-		act_on.weather = FALSE
+	mobs_to_process.Cut()
+	objects_to_process.Cut()
+	mob_slices_left = 0
+	object_slices_left = 0
+	mobs_left = 0
+	objects_left = 0
 	patch.emitter.particles = null
 	QDEL_NULL(runningWeather)
 	QDEL_NULL(particleEffect)

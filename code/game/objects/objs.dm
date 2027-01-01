@@ -72,8 +72,6 @@
 	var/ai_path_weight = 0
 	/// Whether this object is weatherproof. If TRUE, it will resist weather effects.
 	var/weatherproof = FALSE
-	/// Whether this object is currently affected by weather. Set to TRUE during weather_act_on() calls.
-	var/weather = FALSE
 	/// Timestamp when the object was set on fire. Used to auto-extinguish after 30 seconds.
 	var/fire_burn_start
 
