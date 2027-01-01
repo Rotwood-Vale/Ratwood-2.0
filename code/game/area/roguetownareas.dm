@@ -120,7 +120,7 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 /area/rogue/indoors/ravoxarena/proc/cleanthearena(turf/returnzone)
 	for(var/obj/item/trash in src)
 		do_teleport(trash, returnzone)
-	GLOB.arenafolks.len = list()
+	GLOB.arenafolks.Cut()
 
 /area/rogue/indoors/deathsedge
 	name = "Death's Precipice"

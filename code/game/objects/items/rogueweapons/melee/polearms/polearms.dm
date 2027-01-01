@@ -1375,6 +1375,18 @@
 	wdefense = 6
 	max_integrity = 450
 
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/astrata
+	name = "solar scepter"
+	desc = "A quarterstaff bearing the symbol of Astrata, Her rule given form in a scepter atop a reinforced shaft."
+	icon_state = "quarterstaff_astrata"
+	wdefense = 8 // 2 more compared to steel
+
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/noc
+	name = "lunar crescent"
+	desc = "A quarterstaff bearing the symbol of Noc, His moonlight taken form atop a reinforced shaft."
+	icon_state = "quarterstaff_noc"
+	wdefense = 8 // 2 more compared to steel
+
 /obj/item/rogueweapon/woodstaff/quarterstaff/blacksteel
 	name = "blacksteel quarterstaff"
 	desc = "A quarterstaff reinforced with blacksteel tips. One might imagine that the elegance of such a design hardly befits the people \

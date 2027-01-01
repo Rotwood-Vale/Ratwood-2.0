@@ -135,8 +135,8 @@
 	if(!target.smeltresult) return
 	var/obj/item/itemtospawn = target.smeltresult
 	show_visible_message(user, "After [user]'s incantation, [target] glows brightly and melts into an ingot.", null)
-	new itemtospawn(get_turf(target))
-	sparks.set_up(1, 1, get_turf(target))
+	new itemtospawn(target.loc)
+	sparks.set_up(1, 1, target.loc)
 	sparks.start()
 	qdel(target)
 
@@ -213,7 +213,10 @@
 	sparks.start()
 
 /proc/should_heat_in_hand(mob/user, mob/target, obj/item/targeteditem, list/nosmeltore)
-	return ((user.zone_selected == BODY_ZONE_PRECISE_L_HAND && target.held_items[1]) || (user.zone_selected == BODY_ZONE_PRECISE_R_HAND && target.held_items[2])) && !(targeteditem in nosmeltore) && targeteditem.smeltresult
+	for(var/item_type in nosmeltore)
+		if(istype(targeteditem, item_type))
+			return FALSE
+	return ((user.zone_selected == BODY_ZONE_PRECISE_L_HAND && target.held_items[1]) || (user.zone_selected == BODY_ZONE_PRECISE_R_HAND && target.held_items[2])) && targeteditem.smeltresult
 
 /proc/apply_damage_to_hands(mob/living/carbon/target, mob/user)
 	var/obj/item/bodypart/affecting
@@ -433,3 +436,559 @@ GLOBAL_LIST_INIT(anvil_recipe_prices, initialize_anvil_recipe_prices())
 /obj/effect/temp_visual/lavastaff
 	icon_state = "lavastaff_warn"
 	duration = 50
+
+/datum/action/cooldown/spell/malum
+	background_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon = 'icons/mob/actions/malummiracles.dmi'
+	spell_color = COLOR_PATRON_MALUM
+	associated_stat = null
+	associated_skill = /datum/skill/magic/holy
+	primary_resource_type = SPELL_COST_DEVOTION
+	secondary_resource_type = SPELL_COST_STAMINA
+	ignore_armor_penalty = TRUE
+	required_items = list(/obj/item/clothing/neck/roguetown/psicross/malum, /obj/item/clothing/neck/roguetown/psicross/undivided, /obj/item/clothing/neck/roguetown/psicross/silver/undivided)
+
+/datum/action/cooldown/spell/malum/reconstruction
+	name = "Reconstruction"
+	desc = "Restore integrity to a damaged structure."
+	button_icon_state = "restoration"
+	sound = 'sound/magic/timestop.ogg'
+	glow_intensity = GLOW_INTENSITY_LOW
+	click_to_activate = TRUE
+	cast_range = SPELL_RANGE_GROUND
+	self_cast_possible = FALSE
+	primary_resource_cost = SPELLCOST_MIRACLE_MAJOR - 10
+	secondary_resource_cost = SPELLCOST_MINOR_PROJECTILE
+	invocation_type = INVOCATION_NONE
+	charge_required = FALSE
+	cooldown_time = 20 SECONDS
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
+
+/datum/action/cooldown/spell/malum/reconstruction/cast(atom/cast_on)
+	. = ..()
+	if(!cast_on)
+		return FALSE
+
+	var/mob/living/user = owner
+	if(!istype(user))
+		return FALSE
+
+	var/skill = max(1, user.get_skill_level(associated_skill))
+	var/repair_points = 50 * skill
+	var/repair_time = max(1, round(150 / skill))
+
+	if(istype(cast_on, /obj/structure))
+		var/obj/structure/structure = cast_on
+		if(structure.max_integrity <= 0 || structure.obj_integrity >= structure.max_integrity)
+			return FALSE
+		if(!do_after(user, repair_time, target = structure))
+			return FALSE
+
+		if(istype(structure, /obj/structure/mineral_door))
+			var/obj/structure/mineral_door/door = structure
+			door.icon_state = door.base_state
+			door.density = TRUE
+			door.set_opacity(TRUE)
+			door.brokenstate = FALSE
+			door.obj_broken = FALSE
+			door.repair_state = 0
+		else if(istype(structure, /obj/structure/roguewindow))
+			var/obj/structure/roguewindow/window = structure
+			window.icon_state = window.base_state
+			window.density = TRUE
+			window.brokenstate = FALSE
+			window.obj_broken = FALSE
+
+		structure.obj_integrity = min(structure.obj_integrity + repair_points, structure.max_integrity)
+		user.visible_message(
+			span_notice("[user] restores [structure] with Malum's power."),
+			span_notice("I restore [structure] with Malum's power.")
+		)
+		return TRUE
+
+	if(istype(cast_on, /turf/closed/wall/mineral))
+		var/turf/closed/wall/mineral/wall = cast_on
+		if(wall.max_integrity <= 0 || wall.turf_integrity >= wall.max_integrity)
+			return FALSE
+		if(!do_after(user, repair_time, target = wall))
+			return FALSE
+		wall.turf_integrity = min(wall.turf_integrity + repair_points, wall.max_integrity)
+		return TRUE
+
+	return FALSE
+
+/datum/action/cooldown/spell/mending/malum
+	name = "Reforge"
+	desc = "Use divine power to mend an item, prosthetic, or artificial being."
+	background_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon_state = "repair"
+	spell_color = COLOR_PATRON_MALUM
+	invocations = list("Malum, let Thy hammer strike me and grant me shape.")
+	invocation_type = INVOCATION_SHOUT
+	repair_percent = 0.30
+	point_cost = 0
+	primary_resource_type = SPELL_COST_DEVOTION
+	primary_resource_cost = SPELLCOST_MIRACLE_MINOR
+	secondary_resource_type = SPELL_COST_STAMINA
+	secondary_resource_cost = SPELLCOST_CANTRIP
+	associated_stat = null
+	associated_skill = /datum/skill/magic/holy
+	required_items = list(/obj/item/clothing/neck/roguetown/psicross/malum, /obj/item/clothing/neck/roguetown/psicross/undivided, /obj/item/clothing/neck/roguetown/psicross/silver/undivided)
+
+/datum/action/cooldown/spell/malum/fortress
+	name = "Fortress"
+	desc = "Erect a 5x5 ring of arrow wards. The walls block enemy projectiles from outside and last until destroyed or the cooldown expires."
+	button_icon_state = "fortress"
+	sound = 'sound/magic/whiteflame.ogg'
+	glow_intensity = GLOW_INTENSITY_VERY_HIGH
+	click_to_activate = FALSE
+	self_cast_possible = TRUE
+	primary_resource_cost = SPELLCOST_MIRACLE_LEGENDARY
+	secondary_resource_cost = SPELLCOST_ULTIMATE
+	invocations = list("Malum lead me against the dark towards the light!")
+	invocation_type = INVOCATION_SHOUT
+	charge_required = TRUE
+	charge_time = CHARGETIME_HEAVY
+	charge_slowdown = CHARGING_SLOWDOWN_HEAVY
+	charge_sound = 'sound/magic/charging.ogg'
+	cooldown_time = 90 SECONDS
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
+
+/datum/action/cooldown/spell/malum/fortress/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/carbon/human/H = owner
+	if(!istype(H))
+		return FALSE
+
+	var/turf/center = get_turf(H)
+	if(!center)
+		return FALSE
+
+	var/list/perimeter_data = list()
+	for(var/turf/T in range(2, center))
+		var/dx = T.x - center.x
+		var/dy = T.y - center.y
+		if(abs(dx) != 2 && abs(dy) != 2)
+			continue
+		if(T.density)
+			continue
+
+		var/outward_dir
+		if(abs(dx) == 2 && abs(dy) == 2)
+			outward_dir = get_dir(center, T)
+		else if(abs(dx) == 2)
+			outward_dir = dx > 0 ? EAST : WEST
+		else
+			outward_dir = dy > 0 ? NORTH : SOUTH
+		perimeter_data += list(list(T, outward_dir))
+
+	if(!length(perimeter_data))
+		return FALSE
+
+	H.visible_message(
+		span_boldwarning("[H] channels a massive ward inscription as the air crackles with arcyne energy!"),
+		span_notice("I erect the Fortress!")
+	)
+	playsound(center, 'sound/magic/whiteflame.ogg', 80, TRUE, 5)
+
+	for(var/list/entry in perimeter_data)
+		var/turf/T = entry[1]
+		var/outward_dir = entry[2]
+		var/obj/structure/arrow_ward/malum/wall = new(T, H, cooldown_time)
+		wall.set_shield_dir(outward_dir)
+
+	return TRUE
+
+/obj/structure/arrow_ward/malum
+	icon_state = "malum_ward"
+	max_integrity = 200
+
+/datum/component/malum_reinforcement/limited
+	dupe_mode = COMPONENT_DUPE_UNIQUE
+	var/list/repairing_items = list()
+	var/total_repair_budget = 300
+	var/total_repaired = 0
+	var/lifetime = 15 MINUTES
+	var/accumulated_damage = 0
+	var/shard_threshold = 100
+	var/shard_repair_value = 25
+
+/datum/component/malum_reinforcement/limited/Initialize(repair_budget = 300, time_limit = 15 MINUTES)
+	. = ..()
+	if(!ishuman(parent))
+		return COMPONENT_INCOMPATIBLE
+
+	total_repair_budget = repair_budget
+	lifetime = time_limit
+	var/mob/living/carbon/human/H = parent
+	to_chat(H, span_notice("Your armor hums with a temporary protective resonance."))
+	for(var/obj/item/I in H.contents)
+		if(I.armor)
+			add_item(I)
+
+	RegisterSignal(H, COMSIG_MOB_EQUIPPED_ITEM, PROC_REF(on_item_equipped))
+	RegisterSignal(H, COMSIG_MOB_DROPITEM, PROC_REF(on_item_dropped))
+	addtimer(CALLBACK(src, PROC_REF(expire)), lifetime)
+	H.apply_status_effect(/datum/status_effect/buff/malum_reinforcement)
+
+/datum/component/malum_reinforcement/limited/proc/on_item_equipped(mob/user, obj/item/source, slot)
+	SIGNAL_HANDLER
+	if(source.armor)
+		add_item(source)
+
+/datum/component/malum_reinforcement/limited/proc/on_item_dropped(mob/user, obj/item/source)
+	SIGNAL_HANDLER
+	remove_item(source)
+
+/datum/component/malum_reinforcement/limited/proc/add_item(obj/item/I)
+	if(I in repairing_items)
+		return
+	repairing_items += I
+	RegisterSignal(I, COMSIG_OBJ_TAKE_DAMAGE, PROC_REF(on_gear_damaged))
+
+/datum/component/malum_reinforcement/limited/proc/remove_item(obj/item/I)
+	if(!(I in repairing_items))
+		return
+	repairing_items -= I
+	UnregisterSignal(I, COMSIG_OBJ_TAKE_DAMAGE)
+
+/datum/component/malum_reinforcement/limited/proc/on_gear_damaged(obj/item/source, damage_amount)
+	SIGNAL_HANDLER
+	if(damage_amount <= 0)
+		return
+	accumulated_damage += damage_amount
+	if(accumulated_damage >= shard_threshold)
+		spawn_shard()
+		accumulated_damage -= shard_threshold
+
+/datum/component/malum_reinforcement/limited/proc/spawn_shard()
+	var/mob/living/L = parent
+	var/turf/center = get_turf(L)
+	if(!center)
+		return
+	new /obj/effect/temp_visual/malum_repair_shard(center, 10 SECONDS, shard_repair_value)
+	playsound(L, 'sound/combat/sharpness_loss1.ogg', 75, TRUE)
+	if(prob(40))
+		L.visible_message(span_boldnotice("[L.name] sheds a fragile shard of armor that yearns to return to the whole."))
+
+/datum/component/malum_reinforcement/limited/proc/repair_from_shard(amount)
+	var/remaining_repair = min(amount, total_repair_budget - total_repaired)
+	while(remaining_repair > 0)
+		var/obj/item/most_broken
+		var/lowest_ratio = 1
+		for(var/obj/item/I in repairing_items)
+			if(I.max_integrity <= 0 || I.obj_integrity >= I.max_integrity)
+				continue
+			var/integrity_ratio = I.obj_integrity / I.max_integrity
+			if(integrity_ratio < lowest_ratio)
+				lowest_ratio = integrity_ratio
+				most_broken = I
+
+		if(!most_broken)
+			break
+
+		var/needed = most_broken.max_integrity - most_broken.obj_integrity
+		var/applied = min(remaining_repair, needed)
+		most_broken.obj_integrity += applied
+		remaining_repair -= applied
+		total_repaired += applied
+		if(most_broken.obj_broken && most_broken.obj_integrity > 0)
+			most_broken.obj_fix(null, FALSE)
+		most_broken.update_icon()
+		if(needed > applied)
+			break
+
+	if(total_repaired >= total_repair_budget)
+		qdel(src)
+
+/datum/component/malum_reinforcement/limited/proc/expire()
+	if(!QDELETED(src))
+		qdel(src)
+
+/datum/component/malum_reinforcement/limited/Destroy()
+	var/mob/living/L = parent
+	if(L)
+		UnregisterSignal(L, COMSIG_MOB_EQUIPPED_ITEM)
+		UnregisterSignal(L, COMSIG_MOB_DROPITEM)
+		L.remove_status_effect(/datum/status_effect/buff/malum_reinforcement)
+		to_chat(L, span_boldnotice("The protective resonance fades away!"))
+	for(var/obj/item/I in repairing_items)
+		UnregisterSignal(I, COMSIG_OBJ_TAKE_DAMAGE)
+	repairing_items = null
+	return ..()
+
+/obj/effect/temp_visual/malum_repair_shard
+	name = "Malum shard"
+	desc = "A jagged shard of armor pulsing with restorative energy."
+	icon = 'icons/effects/malum_shards.dmi'
+	icon_state = "malum_shards"
+	layer = ABOVE_OBJ_LAYER
+	plane = GAME_PLANE
+	anchored = TRUE
+	mouse_opacity = 1
+	duration = 10 SECONDS
+	var/repair_value = 25
+
+/obj/effect/temp_visual/malum_repair_shard/Initialize(mapload, set_duration, amount)
+	if(set_duration)
+		duration = set_duration
+	if(amount)
+		repair_value = amount
+	return ..()
+
+/obj/effect/temp_visual/malum_repair_shard/proc/consume_shard(mob/living/carbon/human/H)
+	if(!H || QDELETED(src))
+		return FALSE
+	var/datum/component/malum_reinforcement/limited/reinforcement = H.GetComponent(/datum/component/malum_reinforcement/limited)
+	if(!reinforcement)
+		return FALSE
+	reinforcement.repair_from_shard(repair_value)
+	playsound(H, 'sound/magic/magic_nulled.ogg', 70, TRUE)
+	qdel(src)
+	return TRUE
+
+/obj/effect/temp_visual/malum_repair_shard/Crossed(atom/movable/AM)
+	if(ishuman(AM))
+		var/mob/living/carbon/human/H = AM
+		consume_shard(H)
+
+/obj/effect/temp_visual/malum_repair_shard/attack_hand(mob/living/carbon/human/user, list/modifiers)
+	if(consume_shard(user))
+		return TRUE
+	return ..()
+
+/datum/status_effect/buff/malum_reinforcement
+	id = "malum_reinforcement"
+	duration = 10 MINUTES
+	needs_processing = TRUE
+	alert_type = /atom/movable/screen/alert/status_effect/buff/malum_reinforcement
+
+/atom/movable/screen/alert/status_effect/buff/malum_reinforcement
+	name = "Malum's Resonance"
+	desc = "Shards fly from your armor when it is damaged. Collect them to restore its integrity."
+	icon_state = "buff"
+
+/datum/action/cooldown/spell/apply_malum
+	name = "Invoke Malum Reinforcement"
+	desc = "Call upon Malum's power to reinforce your armor."
+	background_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon_state = "invoke_malum"
+	cast_range = SPELL_RANGE_GROUND
+	self_cast_possible = TRUE
+	cooldown_time = 1 HOURS
+	charge_time = 2 SECONDS
+	associated_skill = /datum/skill/magic/holy
+	primary_resource_type = SPELL_COST_STAMINA
+	primary_resource_cost = SPELLCOST_STAT_BUFF
+	spell_color = COLOR_PATRON_MALUM
+
+/datum/action/cooldown/spell/apply_malum/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/L = owner
+	if(!L)
+		return FALSE
+	if(!ishuman(L))
+		to_chat(L, span_warning("Malum's reinforcement can only be invoked by a human."))
+		return FALSE
+	if(L.GetComponent(/datum/component/malum_reinforcement/limited))
+		to_chat(L, span_warning("You are already reinforced!"))
+		return FALSE
+
+	L.AddComponent(/datum/component/malum_reinforcement/limited)
+	if(!L.GetComponent(/datum/component/malum_reinforcement/limited))
+		to_chat(L, span_warning("Malum's reinforcement could not take hold."))
+		return FALSE
+	L.visible_message(span_notice("[L]'s armor begins to hum with a dark, metallic resonance."))
+	addtimer(CALLBACK(src, PROC_REF(self_consume), L), 1)
+	return TRUE
+
+/datum/action/cooldown/spell/apply_malum/proc/self_consume(mob/living/L)
+	if(L && L.mind)
+		L.mind.RemoveSpell(src)
+
+/datum/action/cooldown/spell/malum_blessing
+	name = "Gift of Malum"
+	desc = "Grant another person the ability to invoke a temporary armor reinforcement."
+	background_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon_state = "malum_gift"
+	sound = 'sound/magic/bless.ogg'
+	spell_color = COLOR_PATRON_MALUM
+	primary_resource_type = SPELL_COST_DEVOTION
+	primary_resource_cost = SPELLCOST_MIRACLE_MAJOR + 20
+	secondary_resource_type = SPELL_COST_STAMINA
+	secondary_resource_cost = SPELLCOST_MIRACLE
+	ignore_armor_penalty = TRUE
+	cooldown_time = 10 MINUTES
+	charge_time = 0.1 SECONDS
+	invocations = list("Malum's hand will heed you from harm!")
+	invocation_type = INVOCATION_SHOUT
+	cast_range = SPELL_RANGE_GROUND
+	associated_stat = null
+	associated_skill = /datum/skill/magic/holy
+	required_items = list(/obj/item/clothing/neck/roguetown/psicross/malum, /obj/item/clothing/neck/roguetown/psicross/undivided, /obj/item/clothing/neck/roguetown/psicross/silver/undivided)
+
+/datum/action/cooldown/spell/malum_blessing/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/user = owner
+	if(!user)
+		return FALSE
+	if(!ishuman(user))
+		to_chat(user, span_warning("Only a human can invoke this blessing."))
+		return FALSE
+	if(!ishuman(cast_on) || cast_on == user)
+		to_chat(user, span_warning("This blessing must be cast on another human."))
+		return FALSE
+
+	var/mob/living/carbon/human/target = cast_on
+	if(!target.mind)
+		to_chat(user, span_warning("[target] cannot receive the blessing."))
+		return FALSE
+	if(target.GetComponent(/datum/component/malum_reinforcement/limited) || target.mind.has_spell(/datum/action/cooldown/spell/apply_malum))
+		to_chat(user, span_warning("[target] already holds Malum's blessing."))
+		return FALSE
+
+	var/datum/action/cooldown/spell/apply_malum/reinforcement_spell = new
+	target.mind.AddSpell(reinforcement_spell, target)
+	target.visible_message(span_warning("A shadow settles over [target], promising protection."))
+	to_chat(target, span_notice("Malum has gifted you an ability to reinforce your armor."))
+	return TRUE
+
+/datum/action/cooldown/spell/malum/hammerfall
+	name = "Hammerfall"
+	desc = "Heave a conjured maul overhead, then bring it crashing down on the ground before you, leaving any struck stumbling.\n\n\
+	Deals 50 brute damage and applies immobilize for 2 seconds. Against structures, it deals triple damage."
+	background_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon = 'icons/mob/actions/malummiracles.dmi'
+	button_icon_state = "hammerfall_ap"
+	spell_color = COLOR_PATRON_MALUM
+	expose_caster_on_deflect = FALSE
+	blade_class = BCLASS_BLUNT
+	windup_time = TELEGRAPH_HIGH_IMPACT
+	damage = 50
+	structure_damage = 150
+	sweep_step = 0
+	impact_delay = 4
+	detonate_sound = null
+	immobilize_on_hit = 2 SECONDS
+	stop_at_dense = TRUE
+	var/hammer_scale = 1.9
+	parent_type = /datum/action/cooldown/spell/telegraphed_strike
+	sound = 'sound/magic/scrapeblade.ogg'
+	glow_intensity = GLOW_INTENSITY_MEDIUM
+	primary_resource_type = SPELL_COST_DEVOTION
+	primary_resource_cost = SPELLCOST_MIRACLE_MAJOR + 20
+	secondary_resource_type = SPELL_COST_STAMINA
+	secondary_resource_cost = SPELLCOST_MIRACLE
+	ignore_armor_penalty = TRUE
+	invocations = list("Let my hammer fall in righteousness on the brows of heathens and miscreants!")
+	invocation_type = INVOCATION_SHOUT
+	cooldown_time = 45 SECONDS
+	charge_slowdown = 1
+	spell_impact_intensity = SPELL_IMPACT_MEDIUM
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN
+	associated_stat = null
+	associated_skill = /datum/skill/magic/holy
+	required_items = list(/obj/item/clothing/neck/roguetown/psicross/malum, /obj/item/clothing/neck/roguetown/psicross/undivided, /obj/item/clothing/neck/roguetown/psicross/silver/undivided)
+	telegraph_type = /obj/effect/temp_visual/telegraph/hammerfall
+
+/datum/action/cooldown/spell/malum/hammerfall/get_pattern_offsets()
+	return list(
+		list(-1, 1), list(0, 1), list(1, 1),
+		list(-1, 2), list(0, 2), list(1, 2),
+		list(-1, 3), list(0, 3), list(1, 3),
+	)
+
+/datum/action/cooldown/spell/malum/hammerfall/do_blade_animation(mob/living/carbon/human/H, facing)
+	var/obj/effect/temp_visual/ferramancy_hammer/malum/hammer = new(null)
+	hammer.vis_holder = H
+	H.vis_contents += hammer
+	var/rest_y = round(6.5 * hammer_scale - 4)
+	var/fwd_x = 0
+	var/fwd_y = 0
+	switch(facing)
+		if(NORTH)
+			fwd_y = 32
+		if(SOUTH)
+			fwd_y = -32
+		if(EAST)
+			fwd_x = 32
+		if(WEST)
+			fwd_x = -32
+	var/matrix/upright = matrix()
+	upright.Scale(hammer_scale)
+	upright.Turn(180)
+	var/matrix/airborne = matrix()
+	airborne.Scale(hammer_scale, hammer_scale * 1.4)
+	airborne.Turn(180)
+	hammer.transform = airborne
+	hammer.pixel_x = fwd_x
+	hammer.pixel_y = fwd_y + rest_y + 176
+	hammer.alpha = 0
+	animate(hammer, pixel_y = fwd_y + rest_y, transform = upright, time = impact_delay, easing = CUBIC_EASING | EASE_IN)
+	animate(hammer, alpha = 255, time = 1, flags = ANIMATION_PARALLEL)
+	return hammer
+
+/datum/action/cooldown/spell/malum/hammerfall/on_impact(mob/living/carbon/human/H, facing, atom/movable/visual)
+	var/turf/T = get_step(get_turf(H), facing) || get_turf(H)
+	if(!T)
+		return
+	playsound(T, pick('sound/combat/hits/blunt/metalblunt (1).ogg', 'sound/combat/hits/blunt/metalblunt (2).ogg', 'sound/combat/hits/blunt/metalblunt (3).ogg'), 90, TRUE, 4)
+	playsound(T, 'sound/magic/repulse.ogg', 55, TRUE, 3)
+	for(var/mob/M in range(5, T))
+		shake_camera(M, 2, 1)
+	new /obj/effect/temp_visual/spell_impact(T, spell_color, SPELL_IMPACT_HIGH)
+	if(QDELETED(visual))
+		return
+	var/rest = visual.pixel_y
+	animate(visual, pixel_y = rest + 4, time = 1, easing = SINE_EASING | EASE_OUT)
+	animate(pixel_y = rest, time = 1, easing = SINE_EASING | EASE_IN)
+	animate(alpha = 0, time = 3)
+
+/obj/effect/temp_visual/telegraph/hammerfall
+	light_color = COLOR_PATRON_MALUM
+	duration = 3 SECONDS
+
+/obj/effect/temp_visual/ferramancy_hammer/malum
+	icon = 'icons/mob/actions/malummiracles.dmi'
+	icon_state = "hammer_of_malum"
+
+/datum/action/cooldown/spell/malum/heatmetal
+	name = "Heat Metal"
+	desc = "Damages armor, forces targets to drop metallic weapons, heats ingots in tongs, or smelts a single item."
+	button_icon_state = "heatmetal"
+	sound = 'sound/items/bsmithfail.ogg'
+	glow_intensity = GLOW_INTENSITY_LOW
+	click_to_activate = TRUE
+	cast_range = SPELL_RANGE_GROUND
+	self_cast_possible = FALSE
+	primary_resource_cost = SPELLCOST_MIRACLE + 10
+	secondary_resource_cost = SPELLCOST_MIRACLE
+	invocations = list("With heat I wield, with flame I claim, Let metal serve in Malum's name!")
+	invocation_type = INVOCATION_SHOUT
+	charge_required = TRUE
+	charge_time = 1 SECONDS
+	charge_slowdown = CHARGING_SLOWDOWN_SMALL
+	charge_sound = 'sound/magic/holycharging.ogg'
+	cooldown_time = 90 SECONDS
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
+
+/datum/action/cooldown/spell/malum/heatmetal/cast(atom/cast_on)
+	. = ..()
+	var/list/nosmeltore = list(/obj/item/rogueore/coal)
+	var/datum/effect_system/spark_spread/sparks = new()
+	if(!cast_on)
+		return FALSE
+	if(istype(cast_on, /obj/item/rogueore/coal))
+		return FALSE
+	if(istype(cast_on, /obj/item))
+		handle_item_smelting(cast_on, owner, sparks, nosmeltore)
+	else if(iscarbon(cast_on))
+		if(spell_guard_check(cast_on, TRUE))
+			var/mob/living/carbon/C = cast_on
+			C.visible_message(span_warning("[C] resists the searing heat!"))
+			return TRUE
+		handle_living_entity(cast_on, owner, nosmeltore)
+	return TRUE

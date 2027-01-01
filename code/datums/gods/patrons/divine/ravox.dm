@@ -8,13 +8,16 @@
 	sins = "Cowardice, Sadism, Sexual Violence"
 	mob_traits = list(TRAIT_SHARPER_BLADES)
 	miracles = list(/obj/effect/proc_holder/spell/targeted/touch/orison			= CLERIC_ORI,
-					/obj/effect/proc_holder/spell/invoked/tug_of_war			= CLERIC_T0,
-					/obj/effect/proc_holder/spell/invoked/lesser_heal 			= CLERIC_T1,
+					/datum/action/cooldown/spell/ravox/judgement				= CLERIC_T0,
 					/obj/effect/proc_holder/spell/invoked/blood_heal			= CLERIC_T1,
-					/obj/effect/proc_holder/spell/self/divine_strike			= CLERIC_T1,
-					/obj/effect/proc_holder/spell/self/call_to_arms				= CLERIC_T2,
-					/obj/effect/proc_holder/spell/invoked/challenge				= CLERIC_T2,
-					/obj/effect/proc_holder/spell/invoked/persistence			= CLERIC_T3,
+					/obj/effect/proc_holder/spell/invoked/lesser_heal 			= CLERIC_T1,
+					/datum/action/cooldown/spell/projectile/ravox_tug			= CLERIC_T1,
+					/datum/action/cooldown/spell/ravox/aegis					= CLERIC_T1,
+					/datum/action/cooldown/spell/ravox/trial_choice				= CLERIC_T2,					
+					/datum/action/cooldown/spell/ravox/battlecry				= CLERIC_T2,
+					/datum/action/cooldown/spell/ravox/challenge				= CLERIC_T2,
+					/datum/action/cooldown/spell/ravox/withstand				= CLERIC_T2,
+					/datum/action/cooldown/spell/ravox/persistence				= CLERIC_T3,
 					/obj/effect/proc_holder/spell/invoked/resurrect/ravox		= CLERIC_T4,
 	)
 	energy_color = COLOR_PATRON_RAVOX
