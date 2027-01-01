@@ -473,7 +473,7 @@
 	examine_text = "<font color='yellow'>SUBJECTPRONOUN is the Champion Of [owner.mind.ward.real_name]!</font>"
 
 /datum/status_effect/buff/champion/tick()
-	if(!ward || ward.stat == DEAD || !(ward in view(5, owner)))
+	if(!ward || ward.stat == DEAD || !(ward in view(world.view, owner)))
 		return
 	owner.apply_status_effect(/datum/status_effect/buff/champion_near)
 	if(!owner.has_stress_event(/datum/stressevent/champion))
@@ -495,6 +495,7 @@
 /// Short bonus the champion keeps while their ward is in sight. Refreshed every tick by the champion buff.
 /datum/status_effect/buff/champion_near
 	id = "heir_champion_near"
+	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/buff/champion_near
 	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
 	duration = 3 SECONDS
@@ -505,12 +506,17 @@
 	icon_state = "buff"
 
 
-/// Granted to a champion who watches their ward die.
+/// Granted to a champion who watches their ward die. Leaves permanent stress once it ends.
 /datum/status_effect/buff/champion_vengeance
 	id = "heir_champion_vengeance"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/champion_vengeance
 	effectedstats = list(STATKEY_STR = 2, STATKEY_WIL = 2)
 	duration = 3 MINUTES
+
+/datum/status_effect/buff/champion_vengeance/on_remove()
+	. = ..()
+	to_chat(owner, span_userdanger("My fury fades, and only the shame is left. I failed them."))
+	owner.add_stress(/datum/stressevent/ward_died)
 
 /atom/movable/screen/alert/status_effect/buff/champion_vengeance
 	name = "Vengeance"
@@ -544,7 +550,8 @@
 	RegisterSignal(owner, COMSIG_LIVING_DEATH, PROC_REF(on_ward_death))
 
 /datum/status_effect/buff/ward/tick()
-	if(!champion || !(champion in view(5, owner)))
+	check_ward_revived()
+	if(!champion || !(champion in view(world.view, owner)))
 		return
 	if(!owner.has_stress_event(/datum/stressevent/ward))
 		owner.add_stress(/datum/stressevent/ward)
@@ -575,16 +582,29 @@
 		return
 	alert_champion("has collapsed")
 
-/// Tells the champion their ward has died, and grants Vengeance if they saw it happen.
+/// Tells the champion their ward has died. Grants Vengeance if they saw it, otherwise the stress hits right away.
 /datum/status_effect/buff/ward/proc/on_ward_death(datum/source, gibbed)
 	SIGNAL_HANDLER
 	if(!champion || champion.stat == DEAD)
 		return
-	if(!(owner in view(7, champion)))
-		to_chat(champion, span_userdanger("My golden ribbon goes cold. [owner.real_name] is dead!"))
+	champion.remove_stress(/datum/stressevent/ward_revived)
+	if(!(owner in view(world.view, champion)))
+		to_chat(champion, span_userdanger("My golden ribbon goes cold. [owner.real_name] is dead, and I was not there!"))
+		champion.add_stress(/datum/stressevent/ward_died)
 		return
 	to_chat(champion, span_userdanger("I watched [owner.real_name] fall! Their killer will pay for this!"))
 	champion.apply_status_effect(/datum/status_effect/buff/champion_vengeance)
+
+/// Eases the champion's stress once the ward is alive again.
+/datum/status_effect/buff/ward/proc/check_ward_revived()
+	var/mob/living/carbon/heir = owner
+	if(!champion || heir.stat == DEAD || heir.is_risen_deadite())
+		return
+	if(!champion.has_stress_event(/datum/stressevent/ward_died))
+		return
+	champion.remove_stress(/datum/stressevent/ward_died)
+	champion.add_stress(/datum/stressevent/ward_revived)
+	to_chat(champion, span_boldnotice("My golden ribbon grows warm again. [owner.real_name] lives! I cannot fail again."))
 
 /// Sends the champion a rate-limited danger message with the ward's direction.
 /datum/status_effect/buff/ward/proc/alert_champion(reason)

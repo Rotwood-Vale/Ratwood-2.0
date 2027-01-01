@@ -497,6 +497,18 @@
 	desc = span_red("I have failed my ward! My ribbon fades in color!")
 	timer = 25 MINUTES
 
+/// Permanent, for a champion whose ward died.
+/datum/stressevent/ward_died
+	stressadd = 10
+	desc = span_boldred("My ward is dead. I swore to protect them, and I failed.")
+	timer = INFINITY
+
+/// Replaces ward_died once the ward is revived.
+/datum/stressevent/ward_revived
+	stressadd = 5
+	desc = span_red("My ward lives, no thanks to me. I cannot fail again.")
+	timer = INFINITY
+
 
 /datum/stressevent/necrarevive
 	stressadd = 15
