@@ -52632,6 +52632,9 @@
 	pixel_y = -32
 	},
 /obj/item/flashlight/flare/torch/lantern,
+/obj/item/roguekey/physicianchair,
+/obj/item/roguekey/physicianchair,
+/obj/item/roguekey/physicianchair,
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/physician)
 "jTM" = (

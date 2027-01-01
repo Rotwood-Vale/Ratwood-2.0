@@ -49506,6 +49506,9 @@
 /obj/item/roguekey/physician,
 /obj/item/clothing/neck/roguetown/psicross/pestra,
 /obj/structure/closet/crate/drawer,
+/obj/item/roguekey/physicianchair,
+/obj/item/roguekey/physicianchair,
+/obj/item/roguekey/physicianchair,
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/physician)
 "iQp" = (
