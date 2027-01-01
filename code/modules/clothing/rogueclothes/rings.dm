@@ -35,6 +35,7 @@
 	name = "bronze ring"
 	desc = "A ring of bronzen resiliance."
 	icon_state = "ring_b"
+	sellprice = 10
 
 /obj/item/clothing/ring/gold
 	is_gold = TRUE
@@ -46,6 +47,24 @@
 	name = "blacksteel ring"
 	icon_state = "ring_bs"
 	sellprice = 70
+
+/obj/item/clothing/ring/porcelain
+	name = "porcelain ring"
+	desc = "A ring of shining porcelain."
+	icon_state = "ring_porcelain"
+	obj_flags = CAN_BE_HIT|UNIQUE_RENAME
+	pottery_fragile = TRUE
+	sellprice = 30
+
+/obj/item/clothing/ring/porcelain/throw_impact(atom/hit_atom, datum/thrownthing/thrownthing)
+	if(pottery_throw_shatter(hit_atom, thrownthing))
+		return
+	return ..()
+
+/obj/item/clothing/ring/porcelain/attackby(obj/item/I, mob/living/carbon/human/user)
+	if(porcelain_glaze(I, user))
+		return
+	return ..()
 
 /obj/item/clothing/ring/jade
 	name = "jade ring"
@@ -146,13 +165,13 @@
 
 /obj/item/clothing/ring/active/nomag/activate(mob/user)
 	. = ..()
-	AddComponent(/datum/component/anti_magic, TRUE, FALSE, FALSE, ITEM_SLOT_RING, ITEM_SLOT_HANDS, INFINITY, FALSE)
+	var/datum/component/anti_magic/null_ward = AddComponent(/datum/component/anti_magic, TRUE, FALSE, FALSE, ITEM_SLOT_RING|ITEM_SLOT_HANDS, INFINITY, FALSE)
+	// The ring is already on the user, so the equip signal the component waits for has long since fired.
+	null_ward.on_equip(src, user, user.is_holding(src) ? SLOT_HANDS : SLOT_RING)
 
 /obj/item/clothing/ring/active/nomag/demagicify()
 	. = ..()
-	var/datum/component/magcom = GetComponent(/datum/component/anti_magic)
-	if(magcom)
-		magcom.ClearFromParent()
+	qdel(GetComponent(/datum/component/anti_magic)) // Must be deleted, or it keeps protecting the wearer
 
 //gold rings
 /obj/item/clothing/ring/emerald
@@ -349,6 +368,19 @@
 	name = "bronze weddingband"
 	desc = "A resilient weddingband of bronze, ornately decorated with the engravings of a lover's name."
 	icon_state = "b_ring_wedding"
+	is_silver = FALSE
+
+/obj/item/clothing/ring/band/gold
+	name = "gold weddingband"
+	desc = "A beautiful weddingband of gold, ornately decorated with the engravings of a lover's name."
+	icon_state = "g_ring_wedding"
+	is_silver = FALSE
+	is_gold = TRUE
+
+/obj/item/clothing/ring/band/ancient
+	name = "ancient weddingband"
+	desc = "An enchanting weddingband of polished gilbranze, ornately decorated with the engravings of a lover's name."
+	icon_state = "a_ring_wedding"
 	is_silver = FALSE
 
 //blacksteel rings

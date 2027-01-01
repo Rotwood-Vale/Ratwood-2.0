@@ -43,8 +43,8 @@
 			for(var/skill_type in SSskills.all_skills)
 				var/datum/skill/skill = GetSkillRef(skill_type)
 				if(skill in teacher.skills?.known_skills)
-					teacher_skill = teacher.get_skill_level(skill_type)
-					user_skill = user.get_skill_level(skill_type)
+					teacher_skill = teacher.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
+					user_skill = user.get_skill_level(skill_type, ignore_squire_bonus = TRUE)
 					if(teacher_skill > user_skill)//only add it to the list of teachable stuff if the spellcaster can gain skill in it
 						LAZYADD(skill_names, skill)
 						LAZYADD(known_skills,skill_type)
@@ -70,8 +70,8 @@
 							revert_cast()
 							return
 
-						teacher_skill = teacher.get_skill_level(real_skill)
-						user_skill = user.get_skill_level(real_skill)
+						teacher_skill = teacher.get_skill_level(real_skill, ignore_squire_bonus = TRUE)
+						user_skill = user.get_skill_level(real_skill, ignore_squire_bonus = TRUE)
 						if(teacher_skill - user_skill > 2) //if the teacher has over two levels over the user, add 2 levels of skill to the user
 							user.adjust_skillrank(real_skill, 2, FALSE)
 							user.visible_message(span_notice("[teacher] teaches [user] about [skill_choice]."), span_notice("I grow much more proficient in [skill_choice]!"))
