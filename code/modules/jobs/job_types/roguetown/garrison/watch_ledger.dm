@@ -115,7 +115,7 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 		if(!warrant.approved)
 			continue
 		any_warrant = TRUE
-		page += "<b>[warrant.door_hash ? "Search" : "Arrest"]: [html_encode(warrant.target_name)]</b><br>For: [warrant.reason]<br><i>Signed by [html_encode(warrant.signed_by)], good [warrant.door_hash ? "for [DisplayTimeText(COOLDOWN_TIMELEFT(warrant, expires_in), 60)]" : "until they are booked"]</i> <a href='?src=[REF(src)];tear_warrant=[REF(warrant)]'>Tear it up</a><hr>"
+		page += "<b>[warrant.door_hash ? "Search" : "Arrest"]: [html_encode(warrant.target_name)]</b><br>For: [warrant.reason]<br>[warrant.seized_goods ? "To seize: [warrant.seized_goods]<br>" : ""]<i>Signed by [html_encode(warrant.signed_by)], good [warrant.door_hash ? "for [DisplayTimeText(COOLDOWN_TIMELEFT(warrant, expires_in), 60)]" : "until they are booked"]</i> <a href='?src=[REF(src)];tear_warrant=[REF(warrant)]'>Tear it up</a><hr>"
 	if(!any_warrant)
 		page += "No warrants.<br>"
 	if(is_watch)
@@ -314,6 +314,8 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	name = "warrant"
 	/// Covers every door this key opens, null if it's for a person
 	var/door_hash
+	/// What a search warrant lets them seize, already html encoded
+	var/seized_goods
 	/// Marshal or Duke who signed it
 	var/signed_by
 	/// Time left on a search warrant
@@ -492,13 +494,13 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 
 /datum/watch_request/warrant/get_request_text()
 	if(door_hash)
-		return "[officer.real_name] of the Watch asks for a search warrant on [target_name] for: [html_decode(reason)]. The Watch could break down every door that key opens for the next [DisplayTimeText(WARRANT_LIFETIME)]."
+		return "[officer.real_name] of the Watch asks for a search warrant on [target_name], to seize: [html_decode(seized_goods)]. Reason: [html_decode(reason)]. The Watch could break down every door that key opens for the next [DisplayTimeText(WARRANT_LIFETIME)]."
 	return "[officer.real_name] of the Watch asks for an arrest warrant on [target_name] for: [html_decode(reason)]. Signing it declares them an outlaw until they are booked. The Watch could search them faster and break into their home."
 
 /datum/watch_request/warrant/approve(mob/living/carbon/human/noble)
 	. = ..()
 	signed_by = noble.real_name
-	notify_watch(span_userdanger("[signed_by] signed [door_hash ? "a search" : "an arrest"] warrant for [target_name]. Reason: [reason]."))
+	notify_watch(span_userdanger("[signed_by] signed [door_hash ? "a search" : "an arrest"] warrant for [target_name]. [door_hash ? "To seize: [seized_goods]. " : ""]Reason: [reason]."))
 	if(!door_hash)
 		declare_outlaw()
 		to_chat(target, span_userdanger("There is a warrant out for my arrest! I am accused of: [reason]. It is signed by [signed_by]."))
@@ -506,6 +508,27 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 		return
 	COOLDOWN_START(src, expires_in, WARRANT_LIFETIME)
 	addtimer(CALLBACK(src, PROC_REF(expire)), WARRANT_LIFETIME)
+	if(officer)
+		officer.put_in_hands(new /obj/item/paper/scroll/search_warrant(get_turf(officer), src))
+		to_chat(officer, span_notice("I have the signed warrant in writing, [officer == noble ? "to hand to the Watch" : "to show at the door"]."))
+
+/// Written copy of a search warrant, only for show. The ledger is what counts
+/obj/item/paper/scroll/search_warrant
+	name = "search warrant"
+	desc = "A signed warrant of the City Watch."
+	slot_flags = ITEM_SLOT_HIP
+
+/obj/item/paper/scroll/search_warrant/Initialize(mapload, datum/watch_request/warrant/warrant)
+	. = ..()
+	if(!warrant)
+		return
+	info = "<center><h3>SEARCH WARRANT</h3></center><hr>By this warrant the City Watch may enter and search <b>[html_encode(warrant.target_name)]</b>.<br><br><b>To be seized:</b> [warrant.seized_goods]<br><b>Reason:</b> [warrant.reason]<br><br>[warrant.officer.real_name == warrant.signed_by ? "" : "Asked for by [html_encode(warrant.officer.real_name)] of the City Watch.<br>"]Signed by <b>[html_encode(warrant.signed_by)]</b>.<br><br><i>Good for [DisplayTimeText(WARRANT_LIFETIME)] from signing.</i>"
+	update_icon_state()
+
+/obj/item/paper/scroll/search_warrant/update_icon_state()
+	. = ..()
+	if(!mailer)
+		name = initial(name)
 
 /// Ends a search warrant that ran its time
 /datum/watch_request/warrant/proc/expire()
@@ -612,16 +635,40 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	if(GLOB.watch_ledger.find_warrant(suspect, place_hash))
 		to_chat(src, span_warning("There already is a warrant for that, signed or waiting."))
 		return
+	var/seized_goods
+	if(place_hash)
+		seized_goods = stripped_input(src, "What are we there to seize? It will be written on the warrant.", "WARRANT", "", 120)
+		if(!seized_goods)
+			return
 	var/reason = stripped_input(src, "Why do we need it?", "WARRANT", "", 200)
 	if(!reason || stat != CONSCIOUS || (!place_hash && QDELETED(suspect)))
 		return
 	if(!COOLDOWN_FINISHED(src, watch_warrant_cooldown) || GLOB.watch_ledger.find_warrant(suspect, place_hash))
 		return
 	var/datum/watch_request/warrant/warrant = new(src, suspect, reason, place, place_hash)
+	warrant.seized_goods = seized_goods
+	// The Marshal and the Duke sign their own
+	if(job == "Marshal" || job == "Grand Duke")
+		COOLDOWN_START(src, watch_warrant_cooldown, 2 MINUTES)
+		to_chat(src, span_notice("I sign the warrant. The Watch will see to it."))
+		warrant.approve(src)
+		return
 	if(!warrant.request_approval())
 		return
 	COOLDOWN_START(src, watch_warrant_cooldown, 2 MINUTES)
 	to_chat(src, span_notice("I ask for a warrant. It needs the Marshal or the Duke to sign it."))
+
+/// For the Marshal and the Duke, needs nobody elses signature
+/mob/living/carbon/human/proc/issue_warrant()
+	set name = "Issue Warrant"
+	set category = "RoleUnique.Voice of Command"
+	if(stat != CONSCIOUS)
+		return
+	// Old dukes keep the verb
+	if(job != "Marshal" && job != "Grand Duke")
+		to_chat(src, span_warning("My signature means nothing to the Watch anymore."))
+		return
+	ask_warrant()
 
 /// Reads a signed warrant to someone next to us
 /mob/living/carbon/human/proc/serve_warrant()

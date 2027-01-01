@@ -50,7 +50,7 @@
 		/obj/item/inqhound = 1,
 		/obj/item/inqscanner = 1,
 		)
-	add_verb(noble, list(/mob/proc/haltyell, /mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge, /mob/living/carbon/human/proc/open_watch_ledger))
+	add_verb(noble, list(/mob/proc/haltyell, /mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge, /mob/living/carbon/human/proc/open_watch_ledger, /mob/living/carbon/human/proc/issue_warrant))
 
 /datum/advclass/marshal/classic
 	name = "Marshal"	//One focused on crossbows and maces. And knives. Just in case.

@@ -110,7 +110,8 @@
 /// Signed, subtypes do the rest
 /datum/watch_request/proc/approve(mob/living/carbon/human/noble)
 	approved = TRUE
-	tell_officer(span_notice("[noble.real_name] approved the [name] for [target_name]."))
+	if(noble != officer)
+		tell_officer(span_notice("[noble.real_name] approved the [name] for [target_name]."))
 	log_game("WATCH: [key_name(noble)] approved a [name] for [target_name] by [key_name(officer)] ([reason])")
 
 #undef WATCH_SIGN_TIME

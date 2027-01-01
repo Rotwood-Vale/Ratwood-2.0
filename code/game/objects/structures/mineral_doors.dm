@@ -84,7 +84,10 @@
 				var/mob/living/kicker = user
 				if(kicker.STASTR >= initial(kickthresh))
 					kickthresh--
-				if(GLOB.watch_ledger.can_break_in(kicker, src) || ((prob(kicker.STASTR * 0.5) || kickthresh == 0) && (kicker.STASTR >= initial(kickthresh))))
+				var/has_warrant = GLOB.watch_ledger.can_break_in(kicker, src)
+				if(has_warrant || ((prob(kicker.STASTR * 0.5) || kickthresh == 0) && (kicker.STASTR >= initial(kickthresh))))
+					if(has_warrant)
+						kicker.say("CITY WATCH, WE HAVE A WARRANT!!", forced = "warrant")
 					playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 					if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						user.visible_message(span_warning("[user] slams [src] open with [user.p_their()] tail!"), \
