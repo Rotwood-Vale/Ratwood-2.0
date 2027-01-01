@@ -18,8 +18,6 @@
 		/datum/job/roguetown/azebagha,
 		/datum/job/roguetown/slavemaster,
 		/datum/job/roguetown/dtchaplain,
-		/datum/job/roguetown/guardsman,
-		/datum/job/roguetown/watchcaptain,
 		
 		/datum/job/roguetown/tribalchieftain,
 		/datum/job/roguetown/tribalshaman,

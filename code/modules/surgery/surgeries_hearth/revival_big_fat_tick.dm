@@ -23,6 +23,14 @@
 	success_sound = 'sound/surgery/organ1.ogg'
 	possible_locs = list(BODY_ZONE_CHEST)
 
+/datum/surgery_step/infuse_tick/validate_user(mob/user, mob/living/target, target_zone, datum/intent/intent)
+	. = ..()
+	if(!.)
+		return
+	if(HAS_TRAIT(user, TRAIT_CHIRURGEONS_MATE))
+		to_chat(user, span_warning("My training did not cover how to spite Necra!"))
+		return FALSE
+
 /datum/surgery_step/infuse_tick/validate_target(mob/user, mob/living/carbon/target, target_zone, datum/intent/intent)
 	. = ..()
 	if(!target.looks_dead())

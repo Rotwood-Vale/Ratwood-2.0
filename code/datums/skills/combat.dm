@@ -8,6 +8,7 @@
 	max_skillbook_level = 3
 	max_untraited_level = SKILL_LEVEL_EXPERT
 	trait_uncap = list(TRAIT_MARTIAL_PROWESS = SKILL_LEVEL_LEGENDARY) //if the veteran trains you and then you find a vampire knight with legendary i guess
+	trait_limit = list(TRAIT_CHIRURGEONS_MATE = SKILL_LEVEL_JOURNEYMAN)
 
 /datum/skill/combat/knives
 	name = "Knife-fighting"
@@ -101,6 +102,7 @@
 	"...the dirt gets in your lungs and you can feel your legs quiver. You can't stand. You hear the clanking of plate, and see mighty boots stop in front of you. With a yank at their leg, your would-be killer is brought tumbling to the ground..."
 	)
 	expert_name = "Wrestler"
+	trait_limit = null //not a weapon
 
 /datum/skill/combat/unarmed
 	name = "Unarmed"

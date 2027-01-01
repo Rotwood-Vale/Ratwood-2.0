@@ -45,6 +45,8 @@
 	daily_payments["Knight Captain"] = 40
 	if(SSmapping.current_map.map_name == "Dun World")
 		daily_payments["Sergeant"] = 40 //Garrison
+		daily_payments["Watch Captain"] = 35
+		daily_payments["City Guard"] = 30
 	if(SSmapping.current_map.map_name == "Desert Town")
 		daily_payments["Slave Master"] = 50
 		daily_payments["Cataphract"] = 40

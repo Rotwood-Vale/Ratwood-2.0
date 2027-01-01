@@ -268,7 +268,7 @@
 			level += 1
 	if(S.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
 		level -= 2
-	level = clamp(level, SKILL_LEVEL_NONE, SKILL_LEVEL_LEGENDARY)
+	level = clamp(level, SKILL_LEVEL_NONE, get_trait_skill_limit(S))
 	return level
 
 /datum/skill_holder/proc/get_effective_skill_cap(datum/skill/skill_ref)
@@ -282,7 +282,17 @@
 	#ifndef USES_TRAIT_SKILL_GATING
 	cap = SKILL_LEVEL_LEGENDARY
 	#endif
-	return cap
+	return min(cap, get_trait_skill_limit(skill_ref))
+
+/// Highest level our traits allow in this skill. Legendary if nothing limits it
+/datum/skill_holder/proc/get_trait_skill_limit(datum/skill/skill_ref)
+	var/limit = SKILL_LEVEL_LEGENDARY
+	if(!current)
+		return limit
+	for(var/trait_name in skill_ref.trait_limit)
+		if(HAS_TRAIT(current, trait_name))
+			limit = min(limit, skill_ref.trait_limit[trait_name])
+	return limit
 
 /datum/skill_holder/proc/get_xp_brackets(skill_level)
 	switch(skill_level)

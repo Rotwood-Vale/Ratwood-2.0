@@ -47,15 +47,15 @@
 
 /datum/outfit/job/roguetown/guardsman
 	neck = /obj/item/clothing/neck/roguetown/gorget
-	pants = /obj/item/clothing/under/roguetown/chainlegs
+	pants = /obj/item/clothing/under/roguetown/chainlegs/iron
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/citywatch
 	head = /obj/item/clothing/head/roguetown/helmet/citywatch
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
-	gloves = /obj/item/clothing/gloves/roguetown/chain
+	gloves = /obj/item/clothing/gloves/roguetown/chain/iron
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	belt = /obj/item/storage/belt/rogue/leather/black
-	wrists = /obj/item/clothing/wrists/roguetown/bracers
-	beltr = /obj/item/rogueweapon/mace/cudgel
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/iron
+	beltr = /obj/item/rogueweapon/mace/stunmace
 	belt = /obj/item/storage/belt/rogue/leather
 	backr = /obj/item/storage/backpack/rogue/satchel
 	id = /obj/item/scomstone/bad/garrison
@@ -99,41 +99,36 @@
 		/datum/skill/misc/tracking = 3,//Looking for Clues
 	)
 
-/datum/outfit/job/roguetown/guardsman/cityguard/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/guardsman/cityguard/pre_equip(mob/living/carbon/human/guard)
 	..()
-	H.adjust_blindness(-3)
-	if(H.mind)
-		var/weapons = list("Stunmace & Shield","Lucerne", "Maul - +STR/CON, -SPD/PER/INT", "Crossbow - +SPD/PER, -STR/CON")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
-		H.set_blindness(0)
+	guard.adjust_blindness(-3)
+	if(guard.mind)
+		var/weapons = list("Mace & Shield","Lucerne", "Quarterstaff", "Crossbow - +SPD, -STR")
+		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		guard.set_blindness(0)
 		switch(weapon_choice)
-			if("Stunmace & Shield")
-				r_hand = /obj/item/rogueweapon/mace/stunmace
+			if("Mace & Shield")
+				r_hand = /obj/item/rogueweapon/mace
 				backl = /obj/item/rogueweapon/shield/iron
-				H.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
 			if("Lucerne")
 				r_hand = /obj/item/rogueweapon/eaglebeak/lucerne
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				H.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
-			if("Maul - +STR/CON, -SPD/PER/INT")
-				r_hand = /obj/item/rogueweapon/mace/maul
+				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
+			if("Quarterstaff")
+				r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/iron
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				H.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)
-				H.change_stat(STATKEY_STR, 1)
-				H.change_stat(STATKEY_CON, 1)
-				H.change_stat(STATKEY_SPD, -1)
-				H.change_stat(STATKEY_PER, -1)
-				H.change_stat(STATKEY_INT, -1)
-			if("Crossbow - +SPD/PER, -STR/CON")
+				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, 4, TRUE)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/staves, 4, TRUE)
+			if("Crossbow - +SPD, -STR")
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
 				backl = /obj/item/quiver/heavybluntbolts
-				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 5, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
-				H.change_stat(STATKEY_SPD, 1)
-				H.change_stat(STATKEY_STR, -1)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/crossbows, 5, TRUE)
+				guard.adjust_skillrank_up_to(/datum/skill/combat/bows, 4, TRUE)
+				guard.change_stat(STATKEY_SPD, 1)
+				guard.change_stat(STATKEY_STR, -1)
 
 		backpack_contents = list(
 			/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
@@ -142,4 +137,4 @@
 			/obj/item/rogueweapon/scabbard/sheath = 1,
 			)
 
-	add_verb(H, /mob/proc/haltyell)
+	add_verb(guard, /mob/proc/haltyell)

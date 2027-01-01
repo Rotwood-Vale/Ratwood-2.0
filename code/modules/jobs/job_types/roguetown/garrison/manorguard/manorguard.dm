@@ -31,7 +31,8 @@
 		/datum/advclass/manorguard/cavalry,
 		/datum/advclass/manorguard/gormless,
 		/datum/advclass/manorguard/retainer,
-		/datum/advclass/manorguard/standard_bearer
+		/datum/advclass/manorguard/standard_bearer,
+		/datum/advclass/manorguard/field_surgeon
 	)
 
 /datum/outfit/job/roguetown/manorguard

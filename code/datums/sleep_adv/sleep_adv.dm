@@ -151,6 +151,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	#ifndef USES_TRAIT_SKILL_GATING
 		trait_capped_level = SKILL_LEVEL_LEGENDARY
 	#endif
+	trait_capped_level = min(trait_capped_level, L.ensure_skills().get_trait_skill_limit(skillref))
 
 	// Using this prevent a bug where you can bank xp to go one beyond cap
 	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill)))
@@ -396,6 +397,9 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		to_chat(mind.current, span_warning("My dreams turn to nitemares."))
 		return
 	var/datum/skill/skill = GetSkillRef(skill_type)
+	if(get_next_level_for_skill(skill_type) > mind.current.ensure_skills().get_trait_skill_limit(skill))
+		to_chat(mind.current, span_warning("I can't learn anything more about [LOWER_TEXT(skill.name)]."))
+		return
 	var/dream_text = skill.get_random_dream()
 	if(dream_text)
 		to_chat(mind.current, span_notice(dream_text))
