@@ -411,7 +411,6 @@
 #define TRAIT_SPELL_DISPERSION "Barrier Dispersion"
 #define TRAIT_CONVICTION "Conviction" //Can hear Tennite prayers. Praying heals and provides nutrition.
 #define TRAIT_STANDARD_BEARER "Standard Bearer"//Can use the keep's standard to provide buffs and rally the retinue.
-#define TRAIT_CHIRURGEONS_MATE "Chirurgeon's Mate" //Cant revive the dead. Weapon skills stop at journeyman.
 #define TRAIT_THIEF_TAKER "Thief-Taker" //Reads clues with a magnifying glass, takes prints with a casebook.
 #define TRAIT_CITY_WATCH "City Watch" //Ties people up faster, better town buff, hears the watch horn, sees unpaid fines.
 #define TRAIT_KNOWN_FACES "Known Faces" //City Watch who see bounties on a bare face.
@@ -748,7 +747,6 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_WAGES_SUSPENDED = span_warning("The Stewardry has halted my daily wages!"),
 	TRAIT_SCALEARMOR = span_info("My scales can protect me from harm every so often."),
 	TRAIT_STANDARD_BEARER = span_info("The banner is my lifeline. Just as I am to it. The retinue know to rally around me, so long as I keep it safe."),
-	TRAIT_CHIRURGEONS_MATE = span_warning("I'm a chirurgeon's mate, not a chirurgeon. I can't bring back the dead, and my weapon skills will never pass Journeyman."),
 	TRAIT_THIEF_TAKER = span_info("I know how to read a scene. A magnifying glass shows me clues and prints, and a casebook lets me match them to a bare hand."),
 	TRAIT_CITY_WATCH = span_info("These are my streets. I move faster here, I tie people up quicker than most, and I know who owes the Watch a fine."),
 	TRAIT_KNOWN_FACES = span_info("I never forget a wanted face, so long as it isn't covered."),

@@ -33,45 +33,42 @@
 	)
 	extra_context = "Chooses between Light Armor (Dodge Expert) & Medium Armor. Additionally, this subclass can set traps."
 
-/datum/outfit/job/roguetown/manorguard/skirmisher/pre_equip(mob/living/carbon/human/guard)
+/datum/outfit/job/roguetown/manorguard/skirmisher/pre_equip(mob/living/carbon/human/H)
 	..()
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
-	neck = /obj/item/clothing/neck/roguetown/gorget
+	neck = /obj/item/clothing/neck/roguetown/chaincoif
 	pants = /obj/item/clothing/under/roguetown/splintlegs
 	wrists = /obj/item/clothing/wrists/roguetown/splintarms
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue
 	gloves = /obj/item/clothing/gloves/roguetown/fingerless_leather
 	beltl = /obj/item/rogueweapon/mace/cudgel
-	guard.adjust_blindness(-3)
-	if(guard.mind)
+	H.adjust_blindness(-3)
+	if(H.mind)
 		var/weapons = list("Crossbow","Bow","Sling")
-		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		var/armor_options = list("Light Armor", "Medium Armor")
-		var/armor_choice = input(guard, "Choose your armor.", "TAKE UP ARMS") as anything in armor_options
-		guard.set_blindness(0)
+		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMS") as anything in armor_options
+		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Crossbow")
 				beltr = /obj/item/quiver/bolts
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
-				guard.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_MASTER, TRUE)
 			if("Bow") // They can head down to the armory to sideshift into one of the other bows.
 				beltr = /obj/item/quiver/arrows
 				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
-				guard.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_MASTER, TRUE)
 			if("Sling")
 				beltr = /obj/item/quiver/sling/iron
 				r_hand = /obj/item/gun/ballistic/revolver/grenadelauncher/sling // Both are belt slots and it's not worth setting where the cugel goes for everyone else, sad.
-				guard.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/slings, SKILL_LEVEL_MASTER, TRUE)
 
 		switch(armor_choice)
 			if("Light Armor")
-				ADD_TRAIT(guard, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
+				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
+				ADD_TRAIT(H, TRAIT_DODGEEXPERT, TRAIT_GENERIC)
 			if("Medium Armor")
-				armor = /obj/item/clothing/suit/roguetown/armor/brigandine/retinue
-				pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
-				wrists = /obj/item/clothing/wrists/roguetown/bracers
-				gloves = /obj/item/clothing/gloves/roguetown/plate/iron
-				ADD_TRAIT(guard, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
+				shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/iron
+				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
 
 		backpack_contents = list(
 			/obj/item/rogueweapon/huntingknife/combat/messer = 1,
@@ -80,9 +77,9 @@
 			/obj/item/rogueweapon/scabbard/sheath = 1,
 			/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 			)
-		add_verb(guard, /mob/proc/haltyell)
+		add_verb(H, /mob/proc/haltyell)
 		//Skirmishers get funny spells. Wowzers.
-		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/skirmisher_trap)
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/skirmisher_trap)
 
 		var/helmets = list(
 		"Simple Helmet" 	= /obj/item/clothing/head/roguetown/helmet,
@@ -93,7 +90,7 @@
 		"Skull Cap"			= /obj/item/clothing/head/roguetown/helmet/skullcap,
 		"None"
 		)
-		var/helmchoice = input(guard, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
+		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
 		if(helmchoice != "None")
 			head = helmets[helmchoice]
 

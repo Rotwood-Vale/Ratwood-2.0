@@ -35,19 +35,17 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/manorguard/retainer/pre_equip(mob/living/carbon/human/guard)
+/datum/outfit/job/roguetown/manorguard/retainer/pre_equip(mob/living/carbon/human/H)
 	..()
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	neck = /obj/item/clothing/neck/roguetown/gorget
 	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
-	pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
-	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	beltl = /obj/item/rogueweapon/sword/decorated
-	guard.adjust_blindness(-3)
-	if(guard.mind)
+	H.adjust_blindness(-3)
+	if(H.mind)
 		var/weapons = list("Warhammer & Shield","Axe & Shield","Halberd","Greataxe")
-		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
-		guard.set_blindness(0)
+		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Warhammer & Shield")
 				beltr = /obj/item/rogueweapon/mace/warhammer
@@ -68,16 +66,24 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 		)
-	add_verb(guard, /mob/proc/haltyell)
+	add_verb(H, /mob/proc/haltyell)
 
-	if(guard.mind)
-		var/armors = list(
-			"Brigandine"		= /obj/item/clothing/suit/roguetown/armor/brigandine/retinue,
-			"Steel Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/half,
-			"Scalemail"			= /obj/item/clothing/suit/roguetown/armor/plate/scale,
-		)
-		var/armor_choice = input(guard, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
-		armor = armors[armor_choice]
+	if(H.mind)
+		var/armor_options = list("Brigandine Set", "Maille Set")
+		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMS") as anything in armor_options
+
+		switch(armor_choice)
+			if("Brigandine Set")
+				armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue
+				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
+				wrists = /obj/item/clothing/wrists/roguetown/splintarms
+				pants = /obj/item/clothing/under/roguetown/splintlegs
+
+			if("Maille Set")
+				armor = /obj/item/clothing/suit/roguetown/armor/plate/scale
+				shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/iron
+				wrists = /obj/item/clothing/wrists/roguetown/bracers
+				pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/ducal
 
 		var/helmets = list(
 		"Simple Helmet" 	= /obj/item/clothing/head/roguetown/helmet,
@@ -89,6 +95,6 @@
 		"Iron Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/iron/aventail,
 		"None"
 		)
-		var/helmchoice = input(guard, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
+		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
 		if(helmchoice != "None")
 			head = helmets[helmchoice]

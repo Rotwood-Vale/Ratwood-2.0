@@ -27,11 +27,11 @@
 	)
 	maximum_possible_slots = 1//Haha... no... unless...?
 
-/datum/outfit/job/roguetown/manorguard/standard_bearer/pre_equip(mob/living/carbon/human/guard)
+/datum/outfit/job/roguetown/manorguard/standard_bearer/pre_equip(mob/living/carbon/human/H)
 	..()
-	guard.adjust_blindness(-3)
+	H.adjust_blindness(-3)
 	neck = /obj/item/clothing/neck/roguetown/gorget
-	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
+	gloves = /obj/item/clothing/gloves/roguetown/chain/iron
 	head = /obj/item/clothing/head/roguetown/helmet/kettle
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light/retinue
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
@@ -46,12 +46,12 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 		)
-	add_verb(guard, /mob/proc/haltyell)
+	add_verb(H, /mob/proc/haltyell)
 
-	if(guard.mind)
+	if(H.mind)
 		var/weapons = list("Pike","Poleaxe")
-		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
-		guard.set_blindness(0)
+		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Pike")
 				r_hand = /obj/item/rogueweapon/spear/keep_standard

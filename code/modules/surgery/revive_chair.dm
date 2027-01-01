@@ -270,22 +270,18 @@
 	if(!ishuman(user))
 		return ..()
 
-	var/mob/living/carbon/human/physician = user
+	var/mob/living/carbon/human/H = user
 
 	// Check medical skill requirement
-	if(physician.get_skill_level(/datum/skill/misc/medicine) < chair_skill_level)
-		to_chat(physician, span_warning("I don't have the medical expertise to operate this device!"))
-		return
-
-	if(HAS_TRAIT(physician, TRAIT_CHIRURGEONS_MATE))
-		to_chat(physician, span_warning("My training did not cover how to spite Necra!"))
+	if(H.get_skill_level(/datum/skill/misc/medicine) < chair_skill_level)
+		to_chat(H, span_warning("I don't have the medical expertise to operate this device!"))
 		return
 
 	// Check if chair is occupied
 	var/mob/living/carbon/occupant
-	for(var/mob/living/carbon/candidate in get_turf(src))
-		if(candidate != user)
-			occupant = candidate
+	for(var/mob/living/carbon/C in get_turf(src))
+		if(C != user)
+			occupant = C
 			break
 
 	//OV edit
@@ -296,15 +292,15 @@
 	//OV edit end
 
 	if(!occupant)
-		to_chat(physician, span_warning("The chair needs an occupant to perform reanimation!"))
+		to_chat(H, span_warning("The chair needs an occupant to perform reanimation!"))
 		return
 
 	// Check resources
 	if(current_brew < brew_required)
-		to_chat(physician, span_warning("Insufficient fluid!"))
+		to_chat(H, span_warning("Insufficient fluid!"))
 		return
 	if(charge < max_charge)
-		to_chat(physician, span_warning("Insufficient charge!"))
+		to_chat(H, span_warning("Insufficient charge!"))
 		return
 
 	//OV edit
@@ -323,11 +319,11 @@
 		var/mob/living/carbon/human/human_occupant = occupant
 		binding_foreign = human_occupant.has_foreign_brain()
 	if(binding_foreign)
-		if(physician.get_skill_level(/datum/skill/misc/medicine) < SKILL_LEVEL_MASTER)
-			to_chat(physician, span_warning("Binding a soul to stranger's flesh is beyond my skill. Only a master of medicine could attempt it."))
+		if(H.get_skill_level(/datum/skill/misc/medicine) < SKILL_LEVEL_MASTER)
+			to_chat(H, span_warning("Binding a soul to stranger's flesh is beyond my skill. Only a master of medicine could attempt it."))
 			return
 		if(current_brew < max_brew)
-			to_chat(physician, span_warning("Binding a stranger's soul to this flesh would drink the entire tank. It must be filled to the brim!"))
+			to_chat(H, span_warning("Binding a stranger's soul to this flesh would drink the entire tank. It must be filled to the brim!"))
 			return
 
 	// Check if occupant is valid
@@ -340,7 +336,7 @@
 
 	// Verify occupant is still valid
 	if(occupant.stat != DEAD || occupant.loc != get_turf(src) || !occupant.buckled)
-		to_chat(physician, span_warning("The subject is no longer properly buckled to the chair!"))
+		to_chat(H, span_warning("The subject is no longer properly buckled to the chair!"))
 		return
 
 	// The alert above blocks on the occupant's player, so anything checked before it can be stale
@@ -349,15 +345,15 @@
 		var/mob/living/carbon/human/rechecked_occupant = occupant
 		still_foreign = rechecked_occupant.has_foreign_brain()
 	if(still_foreign && !binding_foreign)	// Became foreign mid-prompt, the binding gates above never ran
-		to_chat(physician, span_warning("The flesh's bond shifted while the spirit deliberated! It must begin anew."))
+		to_chat(H, span_warning("The flesh's bond shifted while the spirit deliberated! It must begin anew."))
 		return
 	binding_foreign = still_foreign	// The rightful brain returning mid-prompt downgrades this to an ordinary revival
 	if(current_brew < (binding_foreign ? max_brew : brew_required) || charge < max_charge)
-		to_chat(physician, span_warning("The chair's reserves dwindled while the spirit deliberated!"))
+		to_chat(H, span_warning("The chair's reserves dwindled while the spirit deliberated!"))
 		return
 
 	if(alert_result != "I need to wake up")
-		to_chat(physician, span_warning("[occupant] refuses to return."))
+		to_chat(H, span_warning("[occupant] refuses to return."))
 		return
 
 	// Animation and sound
