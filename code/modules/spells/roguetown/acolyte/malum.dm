@@ -609,12 +609,12 @@ GLOBAL_LIST_INIT(anvil_recipe_prices, initialize_anvil_recipe_prices())
 	var/list/repairing_items = list()
 	var/total_repair_budget = 300
 	var/total_repaired = 0
-	var/lifetime = 15 MINUTES
+	var/lifetime = 10 MINUTES
 	var/accumulated_damage = 0
 	var/shard_threshold = 100
 	var/shard_repair_value = 25
 
-/datum/component/malum_reinforcement/limited/Initialize(repair_budget = 300, time_limit = 15 MINUTES)
+/datum/component/malum_reinforcement/limited/Initialize(repair_budget = 300, time_limit = 10 MINUTES)
 	. = ..()
 	if(!ishuman(parent))
 		return COMPONENT_INCOMPATIBLE
