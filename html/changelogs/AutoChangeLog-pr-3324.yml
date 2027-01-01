@@ -1,4 +1,0 @@
-author: "ariaworld"
-delete-after: True
-changes:
-  - rscadd: "Added Chained Defense, a buff that triggers while parrying successfuly in defend intent. It will make group fighting more possible and cinematic, more info is available in the description of Defend intent."
