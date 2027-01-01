@@ -69703,7 +69703,9 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/exposed/town/keep)
 "nbV" = (
-/obj/structure/fluff/wallclock/r,
+/obj/machinery/light/rogue/campfire/fireplace{
+	pixel_x = 32
+	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/pestra)
 "nbZ" = (
@@ -208560,7 +208562,7 @@ bIu
 caq
 vqx
 lOY
-vBA
+lOY
 lOY
 vqx
 huj

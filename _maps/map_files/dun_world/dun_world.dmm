@@ -3158,13 +3158,11 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town)
 "aEt" = (
-/obj/structure/flora/junglebush{
-	pixel_y = -2;
-	pixel_x = -3
+/obj/structure/flora/roguegrass/bush/jungle/large{
+	pixel_y = -7
 	},
-/obj/structure/flora/junglebush/c{
-	pixel_y = 5;
-	pixel_x = 4
+/obj/structure/flora/roguegrass/bush/jungle{
+	pixel_y = -2
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/pestra)
@@ -128292,7 +128290,9 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/underdarker/dunsouth)
 "wDL" = (
-/obj/structure/fluff/wallclock/r,
+/obj/machinery/light/rogue/campfire/fireplace{
+	pixel_x = 32
+	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/pestra)
 "wDR" = (
@@ -213680,7 +213680,7 @@ miF
 miF
 ofJ
 kjJ
-vjH
+kjJ
 kjJ
 ofJ
 uLl
