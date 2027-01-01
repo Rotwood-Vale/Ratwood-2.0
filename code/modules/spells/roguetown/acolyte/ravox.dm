@@ -681,14 +681,14 @@ GLOBAL_LIST_EMPTY(arenafolks) // we're just going to use a list and add to it. S
 
 /datum/action/cooldown/spell/ravox/trial/glory
 	name = "Trial of Glory"
-	desc = "Set myself and my foe upon Ravox's scales and level our brawn. The stronger of us is brought down and the weaker brought up, in strength and constitution alike. Lasts 20 seconds. Both of us must be ready to fight.."
+	desc = "Set myself and my foe upon Ravox's scales and level our brawn. The stronger of us is brought down and the weaker brought up, in strength and constitution alike. Lasts 1.2 minutes. Both of us must be ready to fight.."
 	fluff_desc = "There is no glory in felling a man who could never have felled you."
 	weighed_stats = list(STATKEY_STR, STATKEY_CON)
 	invocations = list("By Ravox, stand and face me!")
 
 /datum/action/cooldown/spell/ravox/trial/wits
 	name = "Trial of Wits"
-	desc = "Set myself and my foe upon Ravox's scales and level our minds. The sharper of us is dulled and the duller sharpened, in intelligence and perception alike. Lasts 20 seconds. Both of us must be ready to fight.."
+	desc = "Set myself and my foe upon Ravox's scales and level our minds. The sharper of us is dulled and the duller sharpened, in intelligence and perception alike. Lasts 1.2 minutes. Both of us must be ready to fight.."
 	fluff_desc = "A justicar who wins only because his foe was a fool has proven nothing at all."
 	weighed_stats = list(STATKEY_INT, STATKEY_PER)
 	invocations = list("By Ravox, match me in wit!")

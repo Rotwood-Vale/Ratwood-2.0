@@ -901,6 +901,18 @@ GLOBAL_LIST_INIT(anvil_recipe_prices, initialize_anvil_recipe_prices())
 		list(-1, 3), list(0, 3), list(1, 3),
 	)
 
+/datum/action/cooldown/spell/malum/hammerfall/damage_obstacles(turf/T)
+	if(!T || (T in struck_obstacles))
+		return
+	..()
+	if(istype(T, /turf/closed/wall))
+		var/turf/closed/wall/wall = T
+		wall.take_damage(structure_damage, BRUTE, "blunt", TRUE)
+	if(istype(T, /turf/closed/mineral))
+		var/turf/closed/mineral/mineral = T
+		mineral.lastminer = WEAKREF(owner)
+		mineral.take_damage(structure_damage, BRUTE, "blunt", TRUE)
+
 /datum/action/cooldown/spell/malum/hammerfall/do_blade_animation(mob/living/carbon/human/H, facing)
 	var/obj/effect/temp_visual/ferramancy_hammer/malum/hammer = new(null)
 	hammer.vis_holder = H

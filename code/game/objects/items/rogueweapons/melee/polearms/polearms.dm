@@ -1378,12 +1378,14 @@
 /obj/item/rogueweapon/woodstaff/quarterstaff/steel/astrata
 	name = "solar scepter"
 	desc = "A quarterstaff bearing the symbol of Astrata, Her rule given form in a scepter atop a reinforced shaft."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "quarterstaff_astrata"
 	wdefense = 8 // 2 more compared to steel
 
 /obj/item/rogueweapon/woodstaff/quarterstaff/steel/noc
 	name = "lunar crescent"
 	desc = "A quarterstaff bearing the symbol of Noc, His moonlight taken form atop a reinforced shaft."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "quarterstaff_noc"
 	wdefense = 8 // 2 more compared to steel
 

@@ -54,24 +54,44 @@
 	)
 	switch(H.patron?.type)
 		if(/datum/patron/divine/astrata)
+			mask = /obj/item/clothing/head/roguetown/roguehood/astrata
+			cloak = /obj/item/clothing/cloak/templar/astratancleric
 			beltl = /obj/item/clothing/neck/roguetown/psicross/astrata
 		if(/datum/patron/divine/abyssor)
+			mask = /obj/item/clothing/head/roguetown/roguehood/abyssor
+			cloak = /obj/item/clothing/cloak/abyssortabard
 			beltl = /obj/item/clothing/neck/roguetown/psicross/abyssor
 		if(/datum/patron/divine/xylix)
+			mask = /obj/item/clothing/head/roguetown/roguehood
+			cloak = /obj/item/clothing/cloak/templar/xylix
 			beltl = /obj/item/clothing/neck/roguetown/psicross/xylix
 		if(/datum/patron/divine/dendor)
+			mask = /obj/item/clothing/head/roguetown/dendormask
+			cloak = /obj/item/clothing/cloak/tabard/crusader/dendor
 			beltl = /obj/item/clothing/neck/roguetown/psicross/dendor
 		if(/datum/patron/divine/necra)
+			mask = /obj/item/clothing/head/roguetown/necrahood
+			cloak = /obj/item/clothing/cloak/templar/necra
 			beltl = /obj/item/clothing/neck/roguetown/psicross/necra
 		if(/datum/patron/divine/pestra)
+			mask = /obj/item/clothing/head/roguetown/roguehood/phys
+			cloak = /obj/item/clothing/cloak/templar/pestra
 			beltl = /obj/item/clothing/neck/roguetown/psicross/pestra
 		if(/datum/patron/divine/eora)
+			mask = /obj/item/clothing/head/roguetown/eoramask
+			cloak = /obj/item/clothing/cloak/templar/eora
 			beltl = /obj/item/clothing/neck/roguetown/psicross/eora
 		if(/datum/patron/divine/noc)
+			mask = /obj/item/clothing/head/roguetown/nochood
+			cloak = /obj/item/clothing/cloak/tabard/crusader/noc
 			beltl = /obj/item/clothing/neck/roguetown/psicross/noc
 		if(/datum/patron/divine/ravox)
+			mask = /obj/item/clothing/head/roguetown/roguehood/ravox
+			cloak = /obj/item/clothing/cloak/templar/ravox
 			beltl = /obj/item/clothing/neck/roguetown/psicross/ravox
 		if(/datum/patron/divine/malum)
+			mask = /obj/item/clothing/head/roguetown/roguehood
+			cloak = /obj/item/clothing/cloak/templar/malum
 			beltl = /obj/item/clothing/neck/roguetown/psicross/malum
 		if(/datum/patron/old_god)
 			beltl = /obj/item/clothing/neck/roguetown/psicross
@@ -107,7 +127,7 @@
 		if("Barotrauma")
 			H.put_in_hands(new /obj/item/rogueweapon/katar/abyssor(H))
 		if("Arbiter")
-			H.put_in_hands(new /obj/item/rogueweapon/katar/ravox(H))
+			H.put_in_hands(new /obj/item/rogueweapon/handclaw/ravox(H))
 		if("Judge and Jury")
 			H.put_in_hands(new /obj/item/clothing/gloves/roguetown/knuckles/ravox(H))
 		if("Quarterstaff")
