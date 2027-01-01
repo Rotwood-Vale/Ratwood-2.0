@@ -107,7 +107,7 @@
 	name = "albranze dolabra"
 	icon_state = "bronzedolabra"
 	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one has an axe-blade of albranze, a colloquial term for the bronze-steel alloy favored by engineers for its sturdy properties.\
-	At the very least, it makes for an exceedingly-reliable omnitool."
+	At the very least, it makes for an exceedingly-reliable tool."
 	wdefense = 6
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/bronze
