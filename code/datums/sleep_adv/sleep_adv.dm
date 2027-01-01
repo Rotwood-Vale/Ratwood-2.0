@@ -126,18 +126,18 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	return needed_xp
 
 /datum/sleep_adv/proc/add_sleep_experience(skill, amt, silent = FALSE, _show_xp = TRUE)
-	var/mob/living/L = mind.current
+	var/mob/living/learner = mind.current
 	var/show_xp = _show_xp
-	if(!(L.client?.prefs.floating_text_toggles & XP_TEXT))
+	if(!(learner.client?.prefs.floating_text_toggles & XP_TEXT))
 		show_xp = FALSE
-	if((L.get_skill_level(skill, ignore_squire_bonus = TRUE) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
-		var/org_lvl = L.get_skill_level(skill, ignore_squire_bonus = TRUE)
-		L.adjust_experience(skill, amt)
-		var/new_lvl = L.get_skill_level(skill, ignore_squire_bonus = TRUE)
+	if((learner.get_skill_level(skill, ignore_squire_bonus = TRUE) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
+		var/org_lvl = learner.get_skill_level(skill, ignore_squire_bonus = TRUE)
+		learner.adjust_experience(skill, amt)
+		var/new_lvl = learner.get_skill_level(skill, ignore_squire_bonus = TRUE)
 		var/capped_post_check = enough_sleep_xp_to_advance(skill, 2)
 		if(COOLDOWN_FINISHED(src, xp_show))
 			if(org_lvl == new_lvl && !capped_post_check && show_xp)
-				L.balloon_alert(L, "[amt] XP")
+				learner.balloon_alert(learner, "[amt] XP")
 				COOLDOWN_START(src, xp_show, XP_SHOW_COOLDOWN)
 		return
 	var/datum/skill/skillref = GetSkillRef(skill)
@@ -151,21 +151,22 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	#ifndef USES_TRAIT_SKILL_GATING
 		trait_capped_level = SKILL_LEVEL_LEGENDARY
 	#endif
+	trait_capped_level = min(trait_capped_level, learner.ensure_skills().get_trait_skill_limit(skillref))
 
 	// Using this prevent a bug where you can bank xp to go one beyond cap
 	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill, ignore_squire_bonus = TRUE)))
 		amt = 0
 
-		if(L.client?.prefs.skillcap_notifs)
+		if(learner.client?.prefs.skillcap_notifs)
 			// Notifying you on a cooldown if you actually hit the cap
 			var/skillname = skillref.name ? skillref.name : "ERROR"
-			var/captimer = LAZYACCESS(L.mob_timers, "skillcap_[skillname]")
+			var/captimer = LAZYACCESS(learner.mob_timers, "skillcap_[skillname]")
 
 			if(!captimer || world.time > (captimer + SKILLCAP_NOTIF_COOLDOWN))
-				L.mob_timers["skillcap_[skillname]"] = world.time
-				to_chat(L, span_warning("I can't learn anything more about [skillname]."))
+				learner.mob_timers["skillcap_[skillname]"] = world.time
+				to_chat(learner, span_warning("I can't learn anything more about [skillname]."))
 				if(show_xp)
-					L.balloon_alert(L, "<font color = '#bb2b2b'>Skill cap!</font>")
+					learner.balloon_alert(learner, "<font color = '#bb2b2b'>Skill cap!</font>")
 
 	var/capped_pre = enough_sleep_xp_to_advance(skill, 2)
 	var/can_advance_pre = enough_sleep_xp_to_advance(skill, 1)
@@ -176,7 +177,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/can_advance_post = enough_sleep_xp_to_advance(skill, 1)
 	var/capped_post = enough_sleep_xp_to_advance(skill, 2)
 
-	if(capped_post || capped_pre || L.get_skill_level(skill, ignore_squire_bonus = TRUE) == SKILL_LEVEL_LEGENDARY)
+	if(capped_post || capped_pre || learner.get_skill_level(skill, ignore_squire_bonus = TRUE) == SKILL_LEVEL_LEGENDARY)
 		show_xp = FALSE
 	if(!can_advance_pre && can_advance_post && !silent)
 		to_chat(mind.current, span_nicegreen(pick(list(
@@ -185,9 +186,9 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			"[skillref.name] starts making more sense to me...",
 		))))
 		if(!COOLDOWN_FINISHED(src, level_up))
-			if((L.client?.prefs.floating_text_toggles & XP_TEXT))
-				L.balloon_alert(L, "<font color = '#9BCCD0'>Level up...</font>")
-			L.playsound_local(L, pick(LEVEL_UP_SOUNDS), 100, TRUE)
+			if((learner.client?.prefs.floating_text_toggles & XP_TEXT))
+				learner.balloon_alert(learner, "<font color = '#9BCCD0'>Level up...</font>")
+			learner.playsound_local(learner, pick(LEVEL_UP_SOUNDS), 100, TRUE)
 			COOLDOWN_START(src, level_up, XP_SHOW_COOLDOWN)
 		show_xp = FALSE
 	if(!capped_pre && capped_post && !silent)
@@ -196,14 +197,14 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			return
 		to_chat(mind.current, span_nicegreen("My [LOWER_TEXT(skillref.name)] can no longer improve without some rest and meditation..."))
 		if(!COOLDOWN_FINISHED(src, level_up))
-			if((L.client?.prefs.floating_text_toggles & XP_TEXT))
-				L.balloon_alert(L, "<font color = '#9BCCD0'>Level up...</font>")
-			L.playsound_local(L, pick(LEVEL_UP_SOUNDS), 100, TRUE)
+			if((learner.client?.prefs.floating_text_toggles & XP_TEXT))
+				learner.balloon_alert(learner, "<font color = '#9BCCD0'>Level up...</font>")
+			learner.playsound_local(learner, pick(LEVEL_UP_SOUNDS), 100, TRUE)
 			COOLDOWN_START(src, level_up, XP_SHOW_COOLDOWN)
 		show_xp = FALSE
 	if(COOLDOWN_FINISHED(src, xp_show))
-		if(amt && show_xp && (L.client?.prefs.floating_text_toggles & XP_TEXT))
-			L.balloon_alert(L, "[amt] XP")
+		if(amt && show_xp && (learner.client?.prefs.floating_text_toggles & XP_TEXT))
+			learner.balloon_alert(learner, "[amt] XP")
 			COOLDOWN_START(src, xp_show, XP_SHOW_COOLDOWN)
 //Combat roles don't get to use community points,
 /proc/is_community_contribution_eligible(mob/living/carbon/human/Human)
@@ -396,6 +397,9 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		to_chat(mind.current, span_warning("My dreams turn to nitemares."))
 		return
 	var/datum/skill/skill = GetSkillRef(skill_type)
+	if(get_next_level_for_skill(skill_type) > mind.current.ensure_skills().get_trait_skill_limit(skill))
+		to_chat(mind.current, span_warning("I can't learn anything more about [LOWER_TEXT(skill.name)]."))
+		return
 	var/dream_text = skill.get_random_dream()
 	if(dream_text)
 		to_chat(mind.current, span_notice(dream_text))
