@@ -3,6 +3,12 @@
 #define WATCH_CLOSED_MAX 30
 #define WATCH_ARRESTS_SHOWN 30
 #define WARRANT_LIFETIME (30 MINUTES)
+/// Pause after each line of the arrest speech
+#define ARREST_LINE_TIME (3 SECONDS)
+/// How far they can drift from where the speech began
+#define ARREST_FLEE_RANGE 3
+/// How far the watchman can be and still be heard
+#define ARREST_HEARING_RANGE 7
 
 GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 
@@ -314,6 +320,10 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	COOLDOWN_DECLARE(expires_in)
 	/// Stops it being read over and over
 	COOLDOWN_DECLARE(serve_cooldown)
+	/// Where they stood when the speech began, null when nobody is reading
+	var/turf/speech_spot
+	/// The watchman reading it
+	var/mob/living/carbon/human/speaker
 
 /datum/watch_request/warrant/New(mob/living/carbon/human/new_officer, mob/living/carbon/human/new_target, new_reason, place, place_hash)
 	. = ..()
@@ -323,6 +333,7 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	GLOB.watch_ledger.warrants += src
 
 /datum/watch_request/warrant/close()
+	end_speech()
 	GLOB.watch_ledger.warrants -= src
 	return ..()
 
@@ -356,11 +367,99 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	COOLDOWN_START(src, serve_cooldown, 1 MINUTES)
 	watchman.visible_message(span_danger("[watchman] reads out a warrant for the arrest of [target]!"), span_notice("I read out the warrant for [target]."))
 	to_chat(target, span_userdanger("I am under arrest for: [reason]. It is signed by [signed_by]."))
+	to_chat(target, span_warning("If I run or attack them before they finish, guilt will weigh on my legs."))
 	log_game("WATCH: [key_name(watchman)] served a warrant to [key_name(target)]")
+	if(!give_speech(watchman))
+		return
 	var/choice = tgui_alert(target, "[watchman.real_name] of the Watch arrests you for: [html_decode(reason)]. Come quietly and you yield on the spot. Resist, or say nothing, and the whole Watch will know.", "ARREST WARRANT", list("Come quietly", "Resist"), 20 SECONDS, FALSE)
 	answer(choice)
 
-/// What they do once it is read
+/// Speaks the warrant aloud. TRUE if they stayed for all of it
+/datum/watch_request/warrant/proc/give_speech(mob/living/carbon/human/watchman)
+	var/list/speech = list(
+		"[target_name]! By warrant of [signed_by], you are under arrest!",
+		"You stand accused of this: [html_decode(reason)]",
+		"Come quietly, and you will answer to the law and not to my mace.",
+		"Run, and the whole Watch will be at your heels. What say you?",
+	)
+	speech_spot = get_turf(target)
+	speaker = watchman
+	RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(check_flight))
+	RegisterSignal(target, COMSIG_MOB_KICKED, PROC_REF(check_kick))
+	speaker.AddElement(/datum/element/relay_attackers)
+	RegisterSignal(speaker, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_MOB_ATTACKED_BY_BITE), PROC_REF(check_attack))
+	for(var/line in speech)
+		watchman.say(line, forced = "arrest warrant")
+		sleep(ARREST_LINE_TIME)
+		// They ran or fought, or the warrant is gone
+		if(!speech_spot)
+			return FALSE
+		if(!can_be_heard(watchman))
+			end_speech()
+			to_chat(target, span_notice("The warrant was never read to the end."))
+			if(!QDELETED(watchman))
+				to_chat(watchman, span_warning("I didn't get to finish reading the warrant."))
+			return FALSE
+	end_speech()
+	return TRUE
+
+/// The watchman has to stay close and awake
+/datum/watch_request/warrant/proc/can_be_heard(mob/living/carbon/human/watchman)
+	if(QDELETED(watchman) || watchman.stat != CONSCIOUS)
+		return FALSE
+	return watchman.z == target.z && get_dist(watchman, target) <= ARREST_HEARING_RANGE
+
+/// Stops watching what they do
+/datum/watch_request/warrant/proc/end_speech()
+	if(!speech_spot)
+		return
+	speech_spot = null
+	UnregisterSignal(target, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_KICKED))
+	UnregisterSignal(speaker, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_MOB_ATTACKED_BY_BITE))
+	speaker = null
+
+/// Did they walk out on the speech. Being dragged off doesnt count
+/datum/watch_request/warrant/proc/check_flight()
+	SIGNAL_HANDLER
+	if(target.pulledby || target.stat != CONSCIOUS)
+		return
+	var/turf/target_turf = get_turf(target)
+	if(target_turf?.z == speech_spot.z && get_dist(target_turf, speech_spot) <= ARREST_FLEE_RANGE)
+		return
+	end_speech()
+	INVOKE_ASYNC(src, PROC_REF(defy_speech), "Run")
+
+/// Did the suspect go for whoever is reading. Friends of theirs dont count
+/datum/watch_request/warrant/proc/check_attack(mob/living/victim, mob/living/attacker)
+	SIGNAL_HANDLER
+	if(attacker != target)
+		return
+	end_speech()
+	INVOKE_ASYNC(src, PROC_REF(defy_speech), "Attack")
+
+/// Kicks only tell us through the one kicking
+/datum/watch_request/warrant/proc/check_kick(mob/living/kicker, mob/living/victim)
+	SIGNAL_HANDLER
+	if(victim && victim == speaker)
+		check_attack(victim, kicker)
+
+/// Slows them down and counts as resisting
+/datum/watch_request/warrant/proc/defy_speech(choice)
+	target.apply_status_effect(/datum/status_effect/debuff/defied_arrest)
+	answer(choice)
+
+/datum/status_effect/debuff/defied_arrest
+	id = "defied_arrest"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/defied_arrest
+	effectedstats = list(STATKEY_SPD = -3)
+	duration = 20 SECONDS
+
+/atom/movable/screen/alert/status_effect/debuff/defied_arrest
+	name = "Defying the Law"
+	desc = "I wouldn't hear my warrant out. My legs feel like lead."
+	icon_state = "restrained"
+
+/// What they do once it is read, or instead of hearing it out
 /datum/watch_request/warrant/proc/answer(choice)
 	if(closed || target.stat != CONSCIOUS)
 		return
@@ -368,7 +467,27 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 		target.visible_message(span_notice("[target] comes quietly."), span_notice("I come quietly."))
 		target.submit(TRUE)
 		return
-	target.visible_message(span_danger("[target] refuses to come quietly!"), span_userdanger("I refuse to come quietly!"))
+	if(choice == "Run")
+		target.visible_message(span_danger("[target] runs from the warrant!"), span_userdanger("I run from the warrant! My legs feel heavy."))
+	else if(choice == "Attack")
+		target.visible_message(span_danger("[target] attacks instead of hearing the warrant!"), span_userdanger("I attack instead of hearing them out! My legs feel heavy."))
+	else
+		target.visible_message(span_danger("[target] refuses to come quietly!"), span_userdanger("I refuse to come quietly!"))
+	// Saying nothing at all stays quiet
+	if(choice)
+		var/static/list/parting_words = list(
+			"You'll never take me alive!",
+			"Catch me if you can, tin-heads!",
+			"Tell it to the rats!",
+			"I've done nothing wrong! Nothing you can prove!",
+			"That's not even my name!",
+			"Your warrant isn't worth the parchment!",
+			"Not todae, watchman!",
+			"You'll have to be faster than that!",
+			"I have somewhere else to be!",
+			"Hang your own self!",
+		)
+		target.say(pick(parting_words), forced = "resisting arrest")
 	notify_watch(span_userdanger("[target_name] is resisting arrest at [get_area_name(target)]!"))
 
 /datum/watch_request/warrant/get_request_text()
@@ -382,6 +501,8 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	notify_watch(span_userdanger("[signed_by] signed [door_hash ? "a search" : "an arrest"] warrant for [target_name]. Reason: [reason]."))
 	if(!door_hash)
 		declare_outlaw()
+		to_chat(target, span_userdanger("There is a warrant out for my arrest! I am accused of: [reason]. It is signed by [signed_by]."))
+		to_chat(target, span_warning("The Watch can search me and break into my home. I will be an outlaw until they book me."))
 		return
 	COOLDOWN_START(src, expires_in, WARRANT_LIFETIME)
 	addtimer(CALLBACK(src, PROC_REF(expire)), WARRANT_LIFETIME)
@@ -524,6 +645,9 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	var/datum/watch_request/warrant/warrant = GLOB.watch_ledger.find_warrant(suspect)
 	if(!warrant?.approved)
 		return
+	if(!can_speak_vocal())
+		to_chat(src, span_warning("I can't read it out like this."))
+		return
 	if(!COOLDOWN_FINISHED(warrant, serve_cooldown))
 		to_chat(src, span_warning("They only just had it read to them."))
 		return
@@ -539,3 +663,6 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 #undef WATCH_CLOSED_MAX
 #undef WATCH_ARRESTS_SHOWN
 #undef WARRANT_LIFETIME
+#undef ARREST_LINE_TIME
+#undef ARREST_FLEE_RANGE
+#undef ARREST_HEARING_RANGE
