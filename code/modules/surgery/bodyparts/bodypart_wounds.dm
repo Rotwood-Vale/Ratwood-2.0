@@ -169,6 +169,7 @@
 	RETURN_TYPE(/datum/wound)
 	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
 		return null
+	owner.note_case_mark(bclass, dam, user, zone_precise, weapon)
 	var/do_crit = TRUE
 	var/acheck_dflag
 	switch(bclass)
@@ -184,8 +185,8 @@
 	if((owner.mind || HAS_TRAIT(owner, TRAIT_CRIT_THRESHOLD)) && (get_damage() <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))) //No crits unless the limb is at 90%+ damage.
 		do_crit = FALSE
 	if(do_crit && acheck_dflag && ishuman(owner) && bclass != BCLASS_PICK) // Armor with integrity prevents crits; burn/pierce/etc. have no armor flag mapped - possibly needs a more thorough fix, TODO on a balance pass
-		var/mob/living/carbon/human/H = owner
-		var/obj/item/clothing/worn_armor = H.get_best_worn_armor(zone_precise, acheck_dflag)
+		var/mob/living/carbon/human/human_owner = owner
+		var/obj/item/clothing/worn_armor = human_owner.get_best_worn_armor(zone_precise, acheck_dflag)
 		if(worn_armor)
 			do_crit = FALSE
 	if(user)

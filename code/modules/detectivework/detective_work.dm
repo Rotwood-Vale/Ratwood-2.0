@@ -77,12 +77,16 @@
 /atom/proc/add_forensic_action(mob/user, action, routine = FALSE, only_if_tracked = FALSE)
 	if(!user?.ckey || QDELETED(src))
 		return
-	var/datum/component/forensics/D = GetComponent(/datum/component/forensics)
-	if(!D)
+	var/datum/component/forensics/forensics = GetComponent(/datum/component/forensics)
+	if(!forensics)
 		if(only_if_tracked)
 			return
-		D = AddComponent(/datum/component/forensics)
-	if(D.add_action(user, action, routine) && !routine)
+		forensics = AddComponent(/datum/component/forensics)
+	// Bare hands leave a print. Kicks and weapon blows dont.
+	var/static/list/handled_actions = list("lockpicked", "tried to lockpick", "used a skeleton key", "tried to pry the latch", "broke prying the latch", "pried the latch open", "pried the latch shut")
+	if(routine || (action in handled_actions))
+		add_fingerprint(user)
+	if(forensics.add_action(user, action, routine) && !routine)
 		user.log_message("forensics on [src] ([type]): [action]", LOG_GAME)
 
 /// add_forensic_action() for something no player did, such as a fire, an explosion or a mob without a player. Always evidence.

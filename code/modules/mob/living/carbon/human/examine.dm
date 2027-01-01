@@ -35,6 +35,7 @@
 	var/list/ext_lines = human_modular_examine_extension(user, observer_privilege, m1, m2, m3)
 	if(length(ext_lines))
 		lines += ext_lines
+	lines += get_watch_examine_lines(user, m2, m3)
 	return lines
 
 /mob/living/carbon/human/proc/get_examine_item_name_with_hover(mob/user, obj/item/I)

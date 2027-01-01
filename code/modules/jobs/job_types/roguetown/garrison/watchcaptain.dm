@@ -22,7 +22,7 @@
 	min_pq = 6
 	max_pq = null
 	cmode_music = 'sound/music/combat_citywatch.ogg'
-	job_traits = list(TRAIT_GUARDSMAN, TRAIT_STEELHEARTED, TRAIT_MEDIUMARMOR, TRAIT_PERFECT_TRACKER, TRAIT_SLEUTH) // No evil shall escape my sight
+	job_traits = list(TRAIT_GUARDSMAN, TRAIT_STEELHEARTED, TRAIT_MEDIUMARMOR, TRAIT_PERFECT_TRACKER, TRAIT_SLEUTH, TRAIT_THIEF_TAKER, TRAIT_CITY_WATCH, TRAIT_KNOWN_FACES) // No evil shall escape my sight
 	job_subclasses = list(
 		/datum/advclass/watchcaptain/watchcaptain
 	)
@@ -36,14 +36,20 @@
 	cloak = /obj/item/clothing/cloak/citywatchcaptain
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/citywatch/captain
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
-	belt = /obj/item/storage/belt/rogue/leather/steel/tasset
+	belt = /obj/item/storage/belt/rogue/leather/steel/tasset/watchcaptain
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	beltr = /obj/item/rogueweapon/mace/stunmace
+	beltl = /obj/item/watch_horn
 	backr = /obj/item/storage/backpack/rogue/satchel
 	id = /obj/item/scomstone/garrison
+
+/// Starts with the casebook and magnifying glass inside
+/obj/item/storage/belt/rogue/leather/steel/tasset/watchcaptain/PopulateContents()
+	new /obj/item/casebook(src)
+	new /obj/item/magnifying_glass(src)
 
 /datum/advclass/watchcaptain/watchcaptain
 	name = "Watch Captain"
@@ -89,6 +95,7 @@
 		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/focustarget)
 		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/cityguard)
 	add_verb(guard, list(/mob/living/carbon/human/proc/request_outlaw, /mob/proc/haltyell, /mob/living/carbon/human/mind/proc/setorders))
+	guard.add_watch_verbs()
 	backpack_contents = list(
 			/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 			/obj/item/rope/chain = 1,

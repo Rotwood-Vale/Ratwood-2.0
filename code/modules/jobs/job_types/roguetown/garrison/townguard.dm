@@ -9,7 +9,7 @@
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = ACCEPTED_RACES
 	allowed_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)
-	job_traits = list(TRAIT_GUARDSMAN, TRAIT_STEELHEARTED)
+	job_traits = list(TRAIT_GUARDSMAN, TRAIT_STEELHEARTED, TRAIT_CITY_WATCH)
 	tutorial = "Responsible for the safety of the city and the enforcement of the law, \
 	you patrol the city streets, on the look out for crime and disorder. \
 	Armed with chains and a trusty beating stick, you are charged with catching \
@@ -70,7 +70,7 @@
 	outfit = /datum/outfit/job/roguetown/guardsman/cityguard
 
 	category_tags = list(CTAG_WATCH)
-	traits_applied = list(TRAIT_MEDIUMARMOR)
+	traits_applied = list(TRAIT_MEDIUMARMOR, TRAIT_KNOWN_FACES)
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_CON = 1,
@@ -98,10 +98,12 @@
 		/datum/skill/misc/athletics = 4,//Chasin' suspects
 		/datum/skill/misc/tracking = 3,//Looking for Clues
 	)
+	extra_context = "This subclass recognizes people with a bounty on their head."
 
 /datum/outfit/job/roguetown/guardsman/cityguard/pre_equip(mob/living/carbon/human/guard)
 	..()
 	guard.adjust_blindness(-3)
+	beltl = /obj/item/watch_horn
 	if(guard.mind)
 		var/weapons = list("Mace & Shield","Lucerne", "Quarterstaff", "Crossbow - +1 PER, -1 CON")
 		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
@@ -134,3 +136,102 @@
 			)
 
 	add_verb(guard, /mob/proc/haltyell)
+	guard.add_watch_verbs()
+
+//The Watch's grabber. Nets, chains and fists, no real weapon past the stunmace.
+//Slow, so the nets are there to even the odds.
+/datum/advclass/guardsman/catchpole
+	name = "Catchpole"
+	tutorial = "Not quite the professional. Not quite the soldier. The Watch hands you a net, a chain and a name, and you drag back whoever it belongs to. \
+	You were never asked to win a battle, only to make sure nobody walks away from one owing the city."
+	outfit = /datum/outfit/job/roguetown/guardsman/catchpole
+
+	category_tags = list(CTAG_WATCH)
+	traits_applied = list(TRAIT_MEDIUMARMOR)
+	subclass_stats = list(
+		STATKEY_CON = 3,//+1 from watch bonus, so +4 in town.
+		STATKEY_STR = 2,
+		STATKEY_WIL = 2,//+2 from watch bonus, so +4 in town.
+		STATKEY_INT = -2,
+		STATKEY_SPD = -2,//+2 from watch bonus, so 0 in town.
+	)
+	subclass_skills = list(//You get no reading, m'lord. Go smack a dummy with a book, if you don't like soul.
+		/datum/skill/combat/maces = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/sneaking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
+	)
+	extra_context = "This subclass carries nets for catching people, and has no weapon besides its stunmace and a dagger."
+
+/datum/outfit/job/roguetown/guardsman/catchpole/pre_equip(mob/living/carbon/human/guard)
+	..()
+	beltl = /obj/item/net
+	backl = /obj/item/rogueweapon/shield/iron
+	backpack_contents = list(
+		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
+		/obj/item/rope/chain = 1,
+		/obj/item/net = 1,
+		/obj/item/watch_horn = 1,
+		/obj/item/storage/keyring/guardcastle = 1,
+		/obj/item/rogueweapon/scabbard/sheath = 1,
+		)
+	add_verb(guard, /mob/proc/haltyell)
+	guard.add_watch_verbs()
+
+//The Watch's investigator. Finds out who did it, leaves the fighting to the others.
+/datum/advclass/guardsman/thief_taker
+	name = "Thief-Taker"
+	tutorial = "Any brute can swing a cudgel. The Watch keeps you for what comes before that: the picked lock, the cold body, the print left on a cup. \
+	Find out whose hand it was, write it in your casebook, and let the Catchpole do the running."
+	outfit = /datum/outfit/job/roguetown/guardsman/thief_taker
+
+	category_tags = list(CTAG_WATCH)
+	traits_applied = list(TRAIT_THIEF_TAKER, TRAIT_PERFECT_TRACKER, TRAIT_SLEUTH)
+	subclass_stats = list(
+		STATKEY_PER = 2,
+		STATKEY_INT = 2,
+		STATKEY_SPD = 1,
+	)
+	subclass_skills = list(
+		/datum/skill/misc/tracking = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/lockpicking = SKILL_LEVEL_JOURNEYMAN,//To know a picked lock, you have to pick a few.
+		/datum/skill/misc/sneaking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/medicine = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/maces = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
+	)
+	maximum_possible_slots = 1
+	extra_context = "This subclass studies scenes with a magnifying glass and matches prints with a casebook. Gloves hide prints."
+
+/datum/outfit/job/roguetown/guardsman/thief_taker/pre_equip(mob/living/carbon/human/guard)
+	..()
+	head = /obj/item/clothing/head/roguetown/brimmed
+	cloak = /obj/item/clothing/suit/roguetown/armor/longcoat/brown
+	armor = /obj/item/clothing/suit/roguetown/armor/leather
+	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
+	gloves = /obj/item/clothing/gloves/roguetown/angle
+	beltl = /obj/item/casebook
+	r_hand = /obj/item/magnifying_glass
+	backpack_contents = list(
+		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
+		/obj/item/rope/chain = 1,
+		/obj/item/lockpickring/mundane = 1,
+		/obj/item/watch_horn = 1,
+		/obj/item/storage/keyring/guardcastle = 1,
+		/obj/item/rogueweapon/scabbard/sheath = 1,
+		)
+	add_verb(guard, /mob/proc/haltyell)
+	guard.add_watch_verbs()
