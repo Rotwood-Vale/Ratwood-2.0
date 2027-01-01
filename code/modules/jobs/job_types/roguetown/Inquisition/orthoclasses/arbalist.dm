@@ -43,7 +43,6 @@
 	subclass_stashed_items = list(
 		"Tome of Psydon" = /obj/item/book/rogue/bibble/psy
 	)
-	maximum_possible_slots = 1
 
 /datum/outfit/job/roguetown/arbalist
 	job_bitflag = BITFLAG_HOLY_WARRIOR
