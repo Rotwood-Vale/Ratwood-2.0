@@ -59633,6 +59633,9 @@
 	pixel_y = 11;
 	pixel_x = -7
 	},
+/obj/structure/fluff/railing/border/east{
+	pixel_x = 6
+	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/pestra)
 "ljt" = (
@@ -62950,7 +62953,6 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/engineerworkshop)
 "lQM" = (
-/obj/structure/fluff/railing/border/west,
 /obj/machinery/light/rogue/candle/green{
 	pixel_y = -32
 	},
@@ -68679,6 +68681,9 @@
 	},
 /obj/machinery/light/rogue/torchholder{
 	dir = 1
+	},
+/obj/structure/fluff/railing/border/east{
+	pixel_x = 6
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/pestra)
@@ -80439,7 +80444,6 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/eora)
 "pfQ" = (
-/obj/structure/fluff/railing/border/west,
 /obj/machinery/light/rogue/candle/green,
 /turf/open/lava/acid,
 /area/rogue/indoors/town/pestra)
@@ -87507,6 +87511,9 @@
 	pixel_x = -7;
 	pixel_y = 1
 	},
+/obj/structure/fluff/railing/border/east{
+	pixel_x = 6
+	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/pestra)
 "qyx" = (
@@ -92046,10 +92053,6 @@
 /obj/item/clothing/wrists/roguetown/wrappings,
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/church/chapel)
-"rqA" = (
-/obj/structure/fluff/railing/border/west,
-/turf/open/lava/acid,
-/area/rogue/indoors/town/pestra)
 "rqD" = (
 /obj/structure/mineral_door/wood/fancywood{
 	name = "Guest Room";
@@ -207691,7 +207694,7 @@ uJW
 iUL
 vBA
 pfQ
-rqA
+sPJ
 lQM
 vBA
 aNC
