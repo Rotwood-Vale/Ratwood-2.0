@@ -260,7 +260,7 @@
 			_y += offset
 		else if(_y != 0)
 			_y -= offset
-		H.client?.shift_camera(world.icon_size*_x, world.icon_size*_y, ttime)
+		animate(H.client, pixel_x = world.icon_size*_x, pixel_y = world.icon_size*_y, ttime)
 		H.update_cone_show()
 		return TRUE
 	revert_cast()

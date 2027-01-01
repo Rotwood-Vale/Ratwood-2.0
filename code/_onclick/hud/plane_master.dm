@@ -341,14 +341,6 @@
 	blend_mode = BLEND_OVERLAY
 	screen_loc = "CENTER-2:-16, CENTER"
 	//render_relay_plane = RENDER_PLANE_GAME
-	/// Shows the weather on outdoor turfs only
-	var/obj/effect/abstract/weather_mask/outdoor_mask
-	/// Shifts the weather against the camera when the viewer looks into the distance
-	var/obj/effect/abstract/weather_part/camera_offset
-	/// Shifts the weather against the viewer's movement
-	var/obj/effect/abstract/weather_part/turf_offset
-	/// Turf that turf_offset was last set for
-	var/turf/last_turf
 
 /atom/movable/screen/plane_master/weather_effect/Initialize(mapload)
 	. = ..()
@@ -356,17 +348,15 @@
 	SSParticleWeather.weather_planes += src
 
 /atom/movable/screen/plane_master/weather_effect/backdrop(mob/mymob)
-	if(!outdoor_mask && SSParticleWeather.picture && !isnewplayer(mymob))
-		add_picture()
-	follow_eye()
+	update_masks()
+	if(SSParticleWeather.patch && !isnewplayer(mymob))
+		vis_contents |= SSParticleWeather.patch
+	mymob?.client?.follow_weather()
 
 /atom/movable/screen/plane_master/weather_effect/Destroy()
 	. = ..()
 	SSParticleWeather.weather_planes -= src
-	last_turf = null
-	QDEL_NULL(turf_offset)
-	QDEL_NULL(camera_offset)
-	QDEL_NULL(outdoor_mask)
+
 /*
  * Our sunlight planemaster mashes all of our sunlight overlays together into one
  * The fullscreen then grabs the plane_master with a layer filter, and colours it

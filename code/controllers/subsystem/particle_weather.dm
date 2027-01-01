@@ -12,7 +12,7 @@ SUBSYSTEM_DEF(ParticleWeather)
 	var/particles/weather/particleEffect
 	/// Draws the current particles once per client, for the picture to copy
 	var/obj/effect/abstract/weather_patch/patch
-	/// The weather over the world, shown by every weather plane
+	/// The weather over the world, shown to every client through their weather_image
 	var/obj/effect/abstract/weather_part/picture/picture
 	/// Weather planes of every HUD
 	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes = list()

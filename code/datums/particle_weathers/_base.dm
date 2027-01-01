@@ -231,7 +231,9 @@
 
 	show_visuals(color)
 	for(var/atom/movable/screen/plane_master/weather_effect/plane as anything in PW.weather_planes)
-		plane.update_weather()
+		plane.update_masks()
+	for(var/client/viewer as anything in GLOB.clients)
+		viewer.follow_weather()
 
 	//Always step severity to start
 	ChangeSeverity()
