@@ -1,6 +1,6 @@
 /datum/advclass/templar/spellfist
 	name = "Ascetic"
-	tutorial = "You forsook everything, wealth, status, armor and weapons, all in the pursuit of your God's worship. However, you are no acolyte, clutching at a quivering amulet, no churchling baking bread or brewing wine... You are an Ascetic, the will of the Gods channeled through only the most meager of weapons. You are a living testament that the truest instrument to battle evil is FAITH, in your GOD and your WILL."
+	tutorial = "You forsook everything, wealth, status, armor and weapons, all in the pursuit of your God's worship. However, you are no acolyte, clutching at a quivering amulet, no churchling baking bread or brewing wine... You are an Ascetic, the pummeling arms of the Gods. Though you lack the more noble arms of your brethren templars, you make up for it through sheer FAITH alone, in your GODS, YOURSELF and the sheer onslaught of strikes the enemies of the ten shall RECEIVE."
 	outfit = /datum/outfit/job/roguetown/templar/spellfist
 	category_tags = list(CTAG_TEMPLAR)
 	allowed_races = ALL_BUT_BLOODLESS
@@ -29,6 +29,7 @@
 		/datum/skill/misc/sneaking = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/stealing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/lockpicking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 	)
 	subclass_stashed_items = list(
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
@@ -106,16 +107,17 @@
 			beltl = /obj/item/clothing/neck/roguetown/psicross/malum
 		if(/datum/patron/old_god)
 			beltl = /obj/item/clothing/neck/roguetown/psicross
+	if(H.patron?.holy_knife)
+		backpack_contents += H.patron.holy_knife
+		backpack_contents += /obj/item/rogueweapon/scabbard/sheath
 	if(H.mind)
 		var/datum/action/cooldown/spell/fist_of_psydon/fist_spell = new
 		var/datum/action/cooldown/spell/grasp_of_psydon/grasp_spell = new
 		var/datum/action/cooldown/spell/storm_of_psydon/storm_spell = new
-		var/datum/action/cooldown/spell/blade_of_psydon/blade_spell = new
 		if(H.patron)
 			fist_spell.name = "Fist of [H.patron.name]"
 			grasp_spell.name = "Grasp of [H.patron.name]"
 			storm_spell.name = "Storm of [H.patron.name]"
-			blade_spell.name = "Blade of [H.patron.name]"
 		H.mind.AddSpell(fist_spell)
 		H.mind.AddSpell(grasp_spell)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/shadowstep)
