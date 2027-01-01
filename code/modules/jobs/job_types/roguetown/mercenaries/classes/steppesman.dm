@@ -251,7 +251,7 @@
 				wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 				neck = /obj/item/clothing/neck/roguetown/chaincoif	//Better neckpiece for slightly less skill variety. Based it off a cool piece of art...				H.adjust_skillrank(/datum/skill/combat/whipsflails, 2, TRUE)
 				H.adjust_skillrank(/datum/skill/misc/athletics, 4, TRUE)
-				H.adjust_skillrank(/datum/skill/combat/wrestling, 4, TRUE)		//Bit high but he doesn't get huge strength boons so makes up for it. Same as a guard.
+				H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/unarmed, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/swords, 3, TRUE)
 				H.adjust_skillrank(/datum/skill/combat/knives, 2, TRUE)
