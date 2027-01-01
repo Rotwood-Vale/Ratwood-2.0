@@ -1,6 +1,6 @@
 //Frontline medic. Patches people up so the line holds.
-//No STR, worse weapon skills and light armour in exchange.
-//Chirurgeon's Mate trait stops them reviving the dead and keeps weapon skills at journeyman. Real surgery is the physicians' job.
+//No STR and light armour in exchange. Expert only in the weapon they pick.
+//Chirurgeon's Mate trait stops them reviving the dead. They keep people alive until a real healer can take over.
 /datum/advclass/manorguard/field_surgeon
 	name = "Field Surgeon"
 	tutorial = "You've sewn shut more men than you've cut down. When the line buckles, you're the one dragging them back to it. \
@@ -29,7 +29,7 @@
 		/datum/skill/misc/tracking = SKILL_LEVEL_NOVICE,
 	)
 	maximum_possible_slots = 1
-	extra_context = "This subclass cannot revive the dead, and their weapon skills cannot pass Journeyman."
+	extra_context = "This subclass cannot revive the dead, but bandages twice as fast and stops more bleeding. They become an expert in the weapon they choose."
 
 /datum/outfit/job/roguetown/manorguard/field_surgeon/pre_equip(mob/living/carbon/human/guard)
 	..()
@@ -58,9 +58,11 @@
 		switch(weapon_choice)
 			if("Mace & Shield")
 				beltr = /obj/item/rogueweapon/mace
+				guard.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 			if("Arming Sword & Shield")
 				beltr = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword
+				guard.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 
 		var/helmets = list(
 		"Simple Helmet" 	= /obj/item/clothing/head/roguetown/helmet,

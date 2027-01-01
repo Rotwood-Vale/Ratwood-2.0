@@ -256,23 +256,23 @@
 	return S.get_skill_speed_modifier(get_skill_level(skill))
 
 /datum/skill_holder/proc/get_skill_level(skill, ignore_squire_bonus = FALSE)
-	var/datum/skill/skill_ref = GetSkillRef(skill)
-	var/level = known_skills[skill_ref] || SKILL_LEVEL_NONE
-	if(skill_ref?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
+	var/datum/skill/S = GetSkillRef(skill)
+	var/level = known_skills[S] || SKILL_LEVEL_NONE
+	if(S?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
 		level += current?.get_inspirational_bonus() || 0
 	if(!ignore_squire_bonus && current?.has_status_effect(/datum/status_effect/buff/squire_training))
-		switch(skill_ref.type)
+		switch(S.type)
 			if(/datum/skill/combat/swords, /datum/skill/combat/axes, /datum/skill/combat/polearms, /datum/skill/combat/maces)
 				level = max(level, SKILL_LEVEL_EXPERT)
 	// Fallback patron bonuses for paths where rank adjustment timing is missed.
 	if(current)
-		if(istype(skill_ref, /datum/skill/misc/lockpicking) && HAS_TRAIT(current, TRAIT_COMMIE))
+		if(istype(S, /datum/skill/misc/lockpicking) && HAS_TRAIT(current, TRAIT_COMMIE))
 			level += 1
-		if(istype(skill_ref, /datum/skill/misc/music) && HAS_TRAIT(current, TRAIT_XYLIX))
+		if(istype(S, /datum/skill/misc/music) && HAS_TRAIT(current, TRAIT_XYLIX))
 			level += 1
-	if(skill_ref.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
+	if(S.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
 		level -= 2
-	level = clamp(level, SKILL_LEVEL_NONE, get_trait_skill_limit(skill_ref))
+	level = clamp(level, SKILL_LEVEL_NONE, SKILL_LEVEL_LEGENDARY)
 	return level
 
 /datum/skill_holder/proc/get_effective_skill_cap(datum/skill/skill_ref)
@@ -286,17 +286,7 @@
 	#ifndef USES_TRAIT_SKILL_GATING
 	cap = SKILL_LEVEL_LEGENDARY
 	#endif
-	return min(cap, get_trait_skill_limit(skill_ref))
-
-/// Highest level our traits allow in this skill. Legendary if nothing limits it
-/datum/skill_holder/proc/get_trait_skill_limit(datum/skill/skill_ref)
-	var/limit = SKILL_LEVEL_LEGENDARY
-	if(!current)
-		return limit
-	for(var/trait_name in skill_ref.trait_limit)
-		if(HAS_TRAIT(current, trait_name))
-			limit = min(limit, skill_ref.trait_limit[trait_name])
-	return limit
+	return cap
 
 /datum/skill_holder/proc/get_xp_brackets(skill_level)
 	switch(skill_level)
