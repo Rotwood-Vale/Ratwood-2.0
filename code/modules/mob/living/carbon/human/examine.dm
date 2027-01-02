@@ -1085,13 +1085,21 @@
 		var/datum/status_effect/facial/external/external = has_status_effect(/datum/status_effect/facial/external)
 		var/datum/status_effect/facial/internal/creampie = null
 		var/datum/status_effect/creampie_leak/drip = null
+		var/datum/status_effect/debuff/cumflated/cumflation = has_status_effect(/datum/status_effect/debuff/cumflated)
+		var/cumflation_examine_text
+		if(cumflation && user?.client && !user.client.prefs?.excessive_cum_cumflation)
+			cumflation = null
 		if(observer_privilege || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 			creampie = has_status_effect(/datum/status_effect/facial/internal)
-			drip = has_status_effect(/datum/status_effect/creampie_leak/long)
+			drip = has_status_effect(/datum/status_effect/creampie_leak/cumflation)
+			if(istype(drip, /datum/status_effect/creampie_leak/cumflation) && user?.client && !user.client.prefs?.excessive_cum_cumflation)
+				drip = null
+			if(!drip)
+				drip = has_status_effect(/datum/status_effect/creampie_leak/long)
 			if(!drip)
 				drip = has_status_effect(/datum/status_effect/creampie_leak)
 		var/any_cum_effect = facial || external || creampie
-		if(any_cum_effect || drip)
+		if(any_cum_effect || drip || cumflation)
 			var/show_detail = (user == src) || observer_privilege
 			if(!show_detail && isliving(user))
 				var/mob/living/living_user = user
@@ -1106,6 +1114,10 @@
 					. += span_aiprivradio("[capitalize(m2)] face is [!facial.has_dried_up ? "glazed with cum" : "plastered with dried cum"]!")
 				if(creampie && (!drip || !(drip.orifice & ~SEX_PART_TAIL_MAW)))
 					. += span_aiprivradio("[capitalize(m2)] crotch is [!creampie.has_dried_up ? "a cummy mess" : "stained with dried cum"]!")
+				// Stuffed requires an exposed torso; Bulging and Overfilled are visible through clothing.
+				if(cumflation?.stage >= 5 || (cumflation?.stage >= 4 && !wear_shirt && !wear_armor))
+					cumflation_examine_text = user == src ? "My middle carries a noticeable, rounded swell." : "[capitalize(m2)] middle carries a noticeable, rounded swell."
+					. += span_aiprivradio(cumflation_examine_text)
 				if(drip && drip.orifice != SEX_PART_TAIL_MAW)
 					var/is_long = istype(drip, /datum/status_effect/creampie_leak/long)
 					switch(drip.orifice & ~SEX_PART_TAIL_MAW)

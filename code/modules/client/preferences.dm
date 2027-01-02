@@ -122,6 +122,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/chastenable = FALSE
 	var/chastity_hardmode = CHASTITY_HARDMODE_DISABLED
 	var/extreme_erp = FALSE
+	var/excessive_cum_cumflation = FALSE
 	var/edging = FALSE
 	var/oviposition = FALSE
 	var/free_use_default = FALSE
