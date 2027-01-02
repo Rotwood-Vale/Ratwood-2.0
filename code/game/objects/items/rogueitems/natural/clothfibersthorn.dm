@@ -309,13 +309,13 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
-/obj/item/natural/cloth/proc/bandage(mob/living/M, mob/user)
-	if(!M.can_inject(user, TRUE))
+/obj/item/natural/cloth/proc/bandage(mob/living/target, mob/user)
+	if(!target.can_inject(user, TRUE))
 		return
-	if(!ishuman(M))
+	if(!ishuman(target))
 		return
-	var/mob/living/carbon/human/H = M
-	var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
+	var/mob/living/carbon/human/patient = target
+	var/obj/item/bodypart/affecting = patient.get_bodypart(check_zone(user.zone_selected))
 	if(!affecting)
 		return
 	if(affecting.bandage)
@@ -323,19 +323,26 @@
 		return
 	var/used_time = bandage_speed
 	used_time -= ((user.get_skill_level(/datum/skill/misc/medicine) * 0.15) * bandage_speed) //15% time reduction per level
+	var/field_trained = HAS_TRAIT(user, TRAIT_CHIRURGEONS_MATE)
+	if(field_trained)
+		used_time *= 0.5
 	playsound(loc, 'sound/foley/bandage.ogg', 100, FALSE)
-	if(!move_after(user, used_time, target = M))
+	if(!move_after(user, used_time, target = target))
 		return
 	playsound(loc, 'sound/foley/bandage.ogg', 100, FALSE)
 
+	// Set every time, a washed bandage can be tied by someone else
+	bandage_effectiveness = initial(bandage_effectiveness)
+	if(field_trained)
+		bandage_effectiveness *= 0.5
 	user.dropItemToGround(src)
 	affecting.try_bandage(src)
-	H.update_damage_overlays()
+	patient.update_damage_overlays()
 
-	if(M == user)
+	if(target == user)
 		user.visible_message(span_notice("[user] bandages [user.p_their()] [affecting]."), span_notice("I bandage my [affecting.name]."))
 	else
-		user.visible_message(span_notice("[user] bandages [M]'s [affecting]."), span_notice("I bandage [M]'s [affecting.name]."))
+		user.visible_message(span_notice("[user] bandages [target]'s [affecting]."), span_notice("I bandage [target]'s [affecting.name]."))
 
 /obj/item/natural/thorn
 	name = "thorn"

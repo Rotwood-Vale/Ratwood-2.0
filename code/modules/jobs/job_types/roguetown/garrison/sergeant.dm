@@ -42,7 +42,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	belt = /obj/item/storage/belt/rogue/leather
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
-	gloves = /obj/item/clothing/gloves/roguetown/plate/iron
+	gloves = /obj/item/clothing/gloves/roguetown/plate
 	backr = /obj/item/storage/backpack/rogue/satchel
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 	id = /obj/item/scomstone/garrison
@@ -82,24 +82,24 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_EXPERT,
 	)
 
-/datum/outfit/job/roguetown/sergeant/sergeant/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/sergeant/sergeant/pre_equip(mob/living/carbon/human/guard)
 	..()
 	var/visages = list(
 		"Standard"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored,
 		"Snouted"	= /obj/item/clothing/head/roguetown/helmet/sallet/visored/snouted,
 		"Volf-Face" = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate,
 	)
-	var/visage_choice = input(H, "Choose your helm's visage.", "TAKE UP HELMS") as anything in visages
+	var/visage_choice = input(guard, "Choose your helm's visage.", "TAKE UP HELMS") as anything in visages
 	head = visages[visage_choice]
 
-	if(H.mind)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/movemovemove)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/takeaim)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/onfeet)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/hold)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/focustarget)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/guard) // We'll just use Watchmen as sorta conscripts yeag?
-	add_verb(H, list(/mob/living/carbon/human/proc/request_outlaw, /mob/proc/haltyell, /mob/living/carbon/human/mind/proc/setorders))
+	if(guard.mind)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/movemovemove)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/takeaim)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/onfeet)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/hold)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/focustarget)
+		guard.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/guard) // We'll just use Watchmen as sorta conscripts yeag?
+	add_verb(guard, list(/mob/living/carbon/human/proc/request_outlaw, /mob/proc/haltyell, /mob/living/carbon/human/mind/proc/setorders))
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/rope/chain = 1,
@@ -107,11 +107,11 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 		)
-	H.adjust_blindness(-3)
-	if(H.mind)
+	guard.adjust_blindness(-3)
+	if(guard.mind)
 		var/weapons = list("Rhomphaia","Flail & Shield","Halberd","Poleaxe","Sabre & Crossbow")	//Bit more unique than footsman, you are a jack-of-all-trades + slightly more 'elite'.
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
-		H.set_blindness(0)
+		var/weapon_choice = input(guard, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		guard.set_blindness(0)
 		switch(weapon_choice)
 			if("Rhomphaia")			//Rare-ish anti-armor two hander sword. Kinda alternative of a bastard sword type. Could be cool.
 				backl = /obj/item/rogueweapon/scabbard/sword
@@ -139,7 +139,7 @@
 			"Steel Cuirass"		= /obj/item/clothing/suit/roguetown/armor/plate/half,
 			"Scalemail"	= /obj/item/clothing/suit/roguetown/armor/plate/scale,
 		)
-		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
+		var/armorchoice = input(guard, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		armor = armors[armorchoice]
 
 /obj/effect/proc_holder/spell/invoked/order
