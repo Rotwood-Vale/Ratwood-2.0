@@ -107,6 +107,26 @@
 /datum/quirk/hobbyistmusician/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
 
+/datum/quirk/talented_singer
+	name = "Talented Singer"
+	desc = "My voice has always been melodic. I have the innate ability to project my voice through song."
+	custom_text = "Grants the harpy's song organ and its singing ability. Harpies cannot take this quirk."
+
+/datum/quirk/talented_singer/fits_preferences(datum/preferences/prefs)
+	if(ispath(prefs.pref_species.type, /datum/species/harpy))
+		return FALSE
+	return ..()
+
+/datum/quirk/talented_singer/fits_or_warn(mob/living/carbon/human/recipient)
+	if(ispath(recipient.dna.species.type, /datum/species/harpy))
+		to_chat(recipient, span_warning("[name] is already innate to harpies. It will not be applied."))
+		return FALSE
+	return ..()
+
+/datum/quirk/talented_singer/apply_to_human(mob/living/carbon/human/recipient)
+	var/obj/item/organ/vocal_cords/harpy/singing_cords = new()
+	singing_cords.Insert(recipient, drop_if_replaced = FALSE)
+
 /datum/quirk/ovipositor
 	name = "Oviposition"
 	desc = "My species reproduces via egg-laying. Getting pregnant will fill me with eggs. If I have a penis, I shall deposit eggs inside my partner during climax."
