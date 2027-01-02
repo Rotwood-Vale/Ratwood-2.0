@@ -65,6 +65,7 @@
 		/datum/customizer/bodypart_feature/accessory,
 		/datum/customizer/bodypart_feature/face_detail,
 		/datum/customizer/bodypart_feature/underwear,
+		/datum/customizer/organ/snout/arachnid,
 		/datum/customizer/organ/tail_feature/anthro,
 		/datum/customizer/organ/frills/anthro,
 		/datum/customizer/organ/testicles/anthro,
@@ -141,7 +142,7 @@
 		/obj/item/bodypart/taur/ant,
 		/obj/item/bodypart/taur/wasp
 	)
-	forced_taur = TRUE
+	forced_taur = FALSE
 
 /datum/species/arachnid/check_roundstart_eligible()
 	return TRUE
