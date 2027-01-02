@@ -95,12 +95,12 @@
 
 /datum/vision_quest/tier_1/royal_tick
 	name = "A Terrible Disease"
-	description = "The royal family, endangered. But they know naught."
-	target_description = "a member of the royal family"
+	description = "The ducal family, endangered. But they know naught."
+	target_description = "a member of the ducal family"
 	summary = "Leechticks are a danger to the world."
 	vision_text = "The mists part to reveal a tiny image of a creeping, crawling tick. \
 	It is too small to be observed by the naked eye, but you've seen the truth. \
-	Our great Ferentian royalty, endangered by the smallest of foes. \
+	Our great ducal family, endangered by the smallest of foes. \
 	Between the toes, vile and unending, the tick seeks to suck out their lux. \
 	It is not the almighty hordes from the north. But one of the smallest pieces of divinity that threatens the realm. \
 	How was this evil left unnoticed for so long? Their grace ails, but all are blinded, all but you. \

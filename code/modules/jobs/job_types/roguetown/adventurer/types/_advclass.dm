@@ -163,6 +163,7 @@
 			apply_character_post_equipment(H)
 	// equipme can sleep on class choices; start at its actual end, not in its caller.
 	H.mind?.start_spawn_triumph_refund()
+	H.queue_ducal_spawn_setup()
 
 /datum/advclass/proc/post_equip(mob/living/carbon/human/H)
 	SScrediticons.queue_capture(H)

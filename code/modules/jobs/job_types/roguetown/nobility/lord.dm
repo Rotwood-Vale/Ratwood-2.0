@@ -52,12 +52,11 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	. = ..()
 	if(L)
 		var/realmname = SSmapping.map_adjustment.realm_name
-		var/list/chopped_name = splittext(L.real_name, " ")
-		if(length(chopped_name) > 1)
-			chopped_name -= chopped_name[1]
-			GLOB.lordsurname = jointext(chopped_name, " ")
-		else
-			GLOB.lordsurname = "of [L.real_name]"
+		GLOB.lordsurname = get_lord_surname(L.real_name)
+		// Clear the old lineage before set_ruler_mob() tells anyone about the new ruler.
+		GLOB.ducal_heir_relationship = null
+		GLOB.ducal_lineage_ruler_mind = null
+		GLOB.ducal_relationship_status = null
 		SSticker.set_ruler_mob(L)
 		to_chat(world, "<b><span class='notice'><span class='big'>[L.real_name] is [SSticker.rulertype] of [realmname].</span></span></b>")
 		if(istype(SSticker.regentmob, /mob/living/carbon/human))
@@ -65,7 +64,6 @@ GLOBAL_LIST_EMPTY(lord_titles)
 			to_chat(L, span_notice("Word reached me on the approach that [regentbuddy.real_name], the [regentbuddy.job], served as regent in my absence."))
 		SSticker.regentmob = null //Time for regent to give up the position.
 
-		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, lord_marriage_choice)), 50)
 		// if(STATION_TIME_PASSED() <= 10 MINUTES) //Late to the party? Stuck with default colors, sorry!
 		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, lord_color_choice)), 50)
 
@@ -302,17 +300,33 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	..()
 	head = /obj/item/clothing/head/roguetown/crown/fakecrown //Prevents the crown of woe from happening again.
 
-/proc/give_lord_surname(mob/living/carbon/human/family_guy, preserve_original = FALSE)
-	if(!GLOB.lordsurname)
+/// Returns everything after the first word of a name, or null for one word names.
+/proc/get_lord_surname(lord_name)
+	if(!lord_name)
+		return null
+	var/list/chopped_name = splittext(lord_name, " ")
+	if(length(chopped_name) <= 1)
+		return null
+	chopped_name.Cut(1, 2)
+	return jointext(chopped_name, " ")
+
+/// Gives a mob the ruler's surname and updates everything kept under their old name.
+/proc/give_lord_surname(mob/living/carbon/human/family_guy, preserve_original = FALSE, surname = GLOB.lordsurname)
+	if(!surname)
 		return
-	if(preserve_original)
-		family_guy.fully_replace_character_name(family_guy.real_name, family_guy.real_name + " " + GLOB.lordsurname)
-		return family_guy.real_name
-	var/list/chopped_name = splittext(family_guy.real_name, " ")
-	if(length(chopped_name) > 1)
-		family_guy.fully_replace_character_name(family_guy.real_name, chopped_name[1] + " " + GLOB.lordsurname)
-	else
-		family_guy.fully_replace_character_name(family_guy.real_name, family_guy.real_name + " " + GLOB.lordsurname)
+	var/old_name = family_guy.real_name
+	var/list/chopped_name = splittext(old_name, " ")
+	var/new_name = "[preserve_original ? old_name : chopped_name[1]] [surname]"
+	if(new_name != old_name)
+		var/name_index = GLOB.chosen_names.Find(old_name)
+		if(name_index)
+			GLOB.chosen_names[name_index] = new_name
+		for(var/mob/living/carbon/human/spouse as anything in GLOB.human_list)
+			if(family_guy.marriedto == spouse.real_name && spouse.marriedto == old_name)
+				spouse.marriedto = new_name
+		family_guy.fully_replace_character_name(old_name, new_name)
+		rename_character_records(old_name, new_name)
+		SStreasury?.rename_account(family_guy, new_name)
 	return family_guy.real_name
 
 /obj/effect/proc_holder/spell/self/grant_title
