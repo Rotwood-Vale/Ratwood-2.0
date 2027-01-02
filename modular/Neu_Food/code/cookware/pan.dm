@@ -24,6 +24,9 @@
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	obj_flags = CAN_BE_HIT
 
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_cmode = TRUE
+
 /obj/item/cooking/pan/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/grid/pan)
@@ -139,6 +142,7 @@
 	. += span_info("Using a loaded pan in your hand flips its contents onto the tile in front of you. If there is a tray there, the food lands on the tray.")
 	. += span_info("Meats, cackleberries, and sliced vegetables are the ideal choices for frying. Other ingredients and recipes might require the gentle caress of an oven, instead.")
 	. += span_info("Leaving a fully baked item on the pan for too long will cause it to burn away.")
+	. += span_info("Right-click in combat mode to twirl it one-handed. Safe at Expert skill.")
 
 /datum/intent/mace/strike/pan
 	hitsound = list('sound/combat/hits/blunt/frying_pan(1).ogg', 'sound/combat/hits/blunt/frying_pan(2).ogg', 'sound/combat/hits/blunt/frying_pan(3).ogg', 'sound/combat/hits/blunt/frying_pan(4).ogg')
@@ -157,3 +161,6 @@
 	icon_state = "bronzepan"
 	throwforce = 30 //We both know why.
 	max_integrity = 200
+
+/obj/item/cooking/pan/twirl_fumble(mob/living/user)
+	return twirl_fumble_bonk(user, 'sound/combat/hits/blunt/frying_pan(1).ogg')

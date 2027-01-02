@@ -35,7 +35,7 @@
 	// Baseline PER 10, softcap 20. Scales 5% per point up to 20, and 2.5% per point after.
 	return max(0.5, 1 + ((min(user.STAPER, 20) - 10) * 0.05) + (max(0, user.STAPER - 20) * 0.025))
 
-/obj/item/gun/ballistic/revolver/rune/rmb_self(mob/user)
+/obj/item/gun/ballistic/revolver/rune/rmb_self(mob/user, keybind = FALSE)
 	if(!has_altgrip_modes())
 		return ..()
 	if(wielded && !altgripped)

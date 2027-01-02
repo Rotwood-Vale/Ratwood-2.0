@@ -78,6 +78,12 @@
 #define TURF_LAYER				1		//If you're on fire
 #define TOTAL_LAYERS			57		//KEEP THIS UP-TO-DATE OR SHIT WILL BREAK ;_;
 
+#define INHAND_FRONT		1
+#define INHAND_BEHIND		2
+
+#define ONMOB_TAG		1
+#define ONMOB_PROP		2
+
 /// Name given to blood overlays on worn clothing and hands, so snapshots (credits portraits) can strip them.
 #define BLOOD_OVERLAY_NAME "blood overlay"
 

@@ -13,6 +13,8 @@
 	slot_flags = ITEM_SLOT_BACK
 	walking_stick = TRUE
 	smeltresult = /obj/item/ash
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_sound = 'sound/combat/sidesweep_hit.ogg'
 
 /obj/item/broom/getonmobprop(tag)
 	. = ..()
@@ -24,6 +26,9 @@
 				return list("shrink" = 0.6,"sx" = 4,"sy" = -2,"nx" = -3,"ny" = -2,"wx" = -5,"wy" = -1,"ex" = 3,"ey" = -2,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"nturn" = 7,"sturn" = -7,"wturn" = 16,"eturn" = -22,"nflip" = 8,"sflip" = 0,"wflip" = 8,"eflip" = 0)
 			if("onback")
 				return list("shrink" = 0.5,"sx" = -1,"sy" = 2,"nx" = 0,"ny" = 2,"wx" = 2,"wy" = 1,"ex" = 0,"ey" = 1,"nturn" = 0,"sturn" = 0,"wturn" = 70,"eturn" = 15,"nflip" = 1,"sflip" = 1,"wflip" = 1,"eflip" = 1,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)
+
+/obj/item/broom/twirl_fumble(mob/living/user)
+	return twirl_fumble_bonk(user)
 
 /obj/item/broom/attack_obj(obj/O, mob/living/user)
 	testing("attackobj")

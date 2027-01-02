@@ -27,6 +27,28 @@
 		//doesn't have an object argument because this is "Stacking" with the animate call above
 		//3 billion% intentional
 
+/atom/proc/SpinAnimationAround(offset_x = 0, offset_y = 0, speed = 10, loops = -1, clockwise = 1, segments = 12)
+	if(!segments)
+		return
+	if(!offset_x && !offset_y)
+		return SpinAnimation(speed, loops, clockwise, segments)
+	var/segment = 360/segments
+	if(!clockwise)
+		segment = -segment
+	var/list/matrices = list()
+	for(var/segment_index in 1 to segments)
+		var/matrix/segment_matrix = matrix()
+		segment_matrix.Translate(-offset_x, -offset_y)
+		segment_matrix.Turn(segment*segment_index)
+		segment_matrix.Translate(offset_x, offset_y)
+		matrices += segment_matrix
+
+	speed /= segments
+
+	animate(src, transform = matrices[1], time = speed, loops, flags = ANIMATION_PARALLEL)
+	for(var/segment_index in 2 to segments)
+		animate(transform = matrices[segment_index], time = speed)
+
 //Dumps the matrix data in format a-f
 /matrix/proc/tolist()
 	. = list()

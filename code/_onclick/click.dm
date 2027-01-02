@@ -1025,7 +1025,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 
 /* RightClickOn */
 
-/atom/proc/rmb_self(mob/user)
+/atom/proc/rmb_self(mob/user, keybind = FALSE)
 	return
 
 /// Called on the held item when its holder right-clicks a turf, near or far. Return TRUE to handle the click and skip the usual right-click.
