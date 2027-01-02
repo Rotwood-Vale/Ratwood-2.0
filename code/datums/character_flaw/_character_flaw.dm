@@ -384,13 +384,52 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/colorblind
 	name = "Colorblind"
-	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Incompatible with Night-eyed virtue."
+	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Choose the type of colorblindness. Incompatible with Night-eyed virtue."
 	point_value = 2
 	incompatible_vices = list(/datum/charflaw/badsight, /datum/charflaw/noeyer, /datum/charflaw/noeyel, /datum/charflaw/noeyeall)
+#ifndef PREFERENCE_CHARACTER
+	configurable = TRUE
+#endif
+	var/vision_variant = "Monochromacy"
+	var/static/list/vision_types = list(
+		"Monochromacy" = /datum/client_colour/monochrome,
+		"Protanopia" = /datum/client_colour/colorblind/protanopia,
+		"Deuteranopia" = /datum/client_colour/colorblind/deuteranopia,
+		"Tritanopia" = /datum/client_colour/colorblind/tritanopia,
+		"Canine dichromacy" = /datum/client_colour/colorblind/canine,
+	)
+
+#ifdef PREFERENCE_CHARACTER
+/datum/charflaw/colorblind/get_controls()
+	var/list/options = list()
+	for(var/variant in vision_types)
+		options[variant] = variant
+	return list(feature_control("vision_variant", "Vision", "choiced", vision_variant, list("options" = compile_named_options(options))))
+#else
+/datum/charflaw/colorblind/configure(mob/user)
+	var/choice = tgui_input_list(user, "Which colors can you see?", "Colorblindness", vision_types, vision_variant)
+	if(choice in vision_types)
+		vision_variant = choice
+
+/datum/charflaw/colorblind/config_summary()
+	return "<b>Vision</b>: [vision_variant]"
+#endif
+
+/datum/charflaw/colorblind/save_config()
+	return list("vision_variant" = vision_variant)
+
+/datum/charflaw/colorblind/load_config(list/data)
+	vision_variant = initial(vision_variant)
+	if(islist(data) && (data["vision_variant"] in vision_types))
+		vision_variant = data["vision_variant"]
 
 /datum/charflaw/colorblind/on_mob_creation(mob/user)
 	..()
-	user.add_client_colour(/datum/client_colour/monochrome)
+	user.add_client_colour(vision_types[vision_variant])
+
+/datum/charflaw/colorblind/on_removal(mob/user)
+	..()
+	user.remove_client_colour(vision_types[vision_variant])
 
 /datum/charflaw/compliant
 	name = "Compliant"

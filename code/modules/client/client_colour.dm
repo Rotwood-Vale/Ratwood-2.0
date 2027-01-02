@@ -119,6 +119,21 @@
 	colour = list(rgb(77,77,77), rgb(150,150,150), rgb(28,28,28), rgb(0,0,0))
 	priority = INFINITY //we can't see colors anyway!
 
+/datum/client_colour/colorblind
+	priority = 3
+
+/datum/client_colour/colorblind/protanopia
+	colour = list(0.152286, 0.114503, -0.003882, 1.052583, 0.786281, -0.048116, -0.204868, 0.099216, 1.051998)
+
+/datum/client_colour/colorblind/deuteranopia
+	colour = list(0.367322, 0.280085, -0.011820, 0.860646, 0.672501, 0.042940, -0.227968, 0.047413, 0.968881)
+
+/datum/client_colour/colorblind/tritanopia
+	colour = list(1.255528, -0.078411, 0.004733, -0.076749, 0.930809, 0.691367, -0.178779, 0.147602, 0.303900)
+
+/datum/client_colour/colorblind/canine
+	colour = list(0.3, 0.3, 0, 0.7, 0.7, 0, 0, 0, 1)
+
 /datum/client_colour/test1
 	colour = list(1,1,1,0.5, 1,1,1,0.5, 1,1,1,0.5)
 	priority = 2
