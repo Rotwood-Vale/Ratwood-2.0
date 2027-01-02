@@ -30,6 +30,28 @@
 		SIGNAL_ADDTRAIT(TRAIT_GARGLE_SPEECH),
 		SIGNAL_REMOVETRAIT(TRAIT_GARGLE_SPEECH),
 	), PROC_REF(on_spell_availability_trait_changed))
+	RegisterSignals(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_DARKVISION),
+		SIGNAL_REMOVETRAIT(TRAIT_DARKVISION),
+		SIGNAL_ADDTRAIT(TRAIT_LIGHT_SENSITIVITY),
+		SIGNAL_REMOVETRAIT(TRAIT_LIGHT_SENSITIVITY),
+		SIGNAL_ADDTRAIT(TRAIT_NOCSHADES),
+		SIGNAL_REMOVETRAIT(TRAIT_NOCSHADES),
+		SIGNAL_ADDTRAIT(TRAIT_GILDED_SIGHT),
+		SIGNAL_REMOVETRAIT(TRAIT_GILDED_SIGHT),
+		SIGNAL_ADDTRAIT(TRAIT_SANDSTORMED),
+		SIGNAL_REMOVETRAIT(TRAIT_SANDSTORMED),
+		SIGNAL_ADDTRAIT(TRAIT_SANDSTORM_GOGGLES),
+		SIGNAL_REMOVETRAIT(TRAIT_SANDSTORM_GOGGLES),
+		SIGNAL_ADDTRAIT(TRAIT_THERMAL_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_THERMAL_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_XRAY_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_XRAY_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_ZIZOSIGHT),
+		SIGNAL_REMOVETRAIT(TRAIT_ZIZOSIGHT),
+		SIGNAL_ADDTRAIT(TRAIT_NOCSIGHT),
+		SIGNAL_REMOVETRAIT(TRAIT_NOCSIGHT),
+	), PROC_REF(on_sight_trait_changed))
 
 /mob/living/carbon/proc/on_body_render_trait_changed(datum/source)
 	SIGNAL_HANDLER
@@ -38,6 +60,11 @@
 /mob/living/carbon/proc/on_spell_availability_trait_changed(datum/source, trait)
 	SIGNAL_HANDLER
 	update_mob_action_buttons()
+
+/// Refreshes our sight when a trait read by [/mob/living/carbon/proc/update_sight] is gained or lost.
+/mob/living/carbon/proc/on_sight_trait_changed(datum/source)
+	SIGNAL_HANDLER
+	update_sight()
 
 /mob/living/carbon/Destroy()
 	//This must be done first, so the mob ghosts correctly before DNA etc is nulled

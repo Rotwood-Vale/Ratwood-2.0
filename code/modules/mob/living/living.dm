@@ -2523,8 +2523,8 @@
 /mob/living/proc/stop_looking()
 	if(!client)
 		return
-	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
-	if(client)
+	if(client.pixel_x || client.pixel_y)
+		animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 		client.pixel_x = 0
 		client.pixel_y = 0
 	if(isdullahan(src))
@@ -2536,7 +2536,8 @@
 			reset_perspective(head)
 			update_cone_show()
 			return
-	reset_perspective()
+	if(client.eye != src || client.perspective != MOB_PERSPECTIVE || !isturf(loc))
+		reset_perspective()
 	update_cone_show()
 //	UnregisterSignal(src, COMSIG_MOVABLE_PRE_MOVE)
 
