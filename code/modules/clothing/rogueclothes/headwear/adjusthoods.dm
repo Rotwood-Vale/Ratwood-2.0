@@ -32,11 +32,6 @@
 	adjust_states = /datum/clothing_adjust_state/pulled_down	//Standard hood
 	adjust_sound = 'sound/foley/equip/cloak (3).ogg'
 
-/obj/item/clothing/head/roguetown/roguehood/MiddleClick(mob/user)
-	..()
-	if(ishuman(user))
-		user.update_inv_wear_mask()
-
 /obj/item/clothing/head/roguetown/roguehood/AltRightClick(mob/user)
 	. = ..()
 	if(. || loc != user)

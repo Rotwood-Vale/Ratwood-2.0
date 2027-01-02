@@ -24,16 +24,24 @@
 	return base_state
 
 /obj/item/clothing/head/roguetown/equipped(mob/user, slot)
+	flags_inv = adjust_inv_flags(initial(flags_inv))
 	. = ..()
 	user.update_fov_angles()
-	flags_inv = adjust_inv_flags(initial(flags_inv))
 	restore_snout()
 
+///Whether it is pulled down off the head. Lifted veils and raised visors still sit on it.
+/obj/item/clothing/head/roguetown/proc/is_lowered()
+	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
+	return adjust && adjust.stage != 1 && !adjust.states[adjust.stage].flags_inv
+
+///Lowered headwear hides nothing. In the mask slot only the face and whatever the wearer tucked in by hand are hidden, anywhere else off the head nothing is.
 /obj/item/clothing/head/roguetown/adjust_inv_flags(base)
+	if(is_lowered())
+		return NONE
 	if(!mask_override && ishuman(loc))
 		var/mob/living/carbon/human/H = loc
 		if(H.head != src)
-			return NONE
+			return H.wear_mask == src ? ..(base & HIDEFACE) : NONE
 	return ..()
 
 /obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
@@ -44,7 +52,7 @@
 	if(!ishuman(user) || loc != user)
 		return
 	var/mob/living/carbon/human/H = user
-	if(H.head != src && !mask_override)
+	if((H.head != src && H.wear_mask != src) || is_lowered())
 		return
 	cycle_headtop(user)
 
@@ -76,7 +84,10 @@
 		else
 			to_chat(user, span_info("I pull my hair out from under \the [src]."))
 	persist_inv_flags(HIDE_HEADTOP|SHOWHORNS)
-	user.update_inv_head()
+	if(H.wear_mask == src)
+		user.update_inv_wear_mask()
+	else
+		user.update_inv_head()
 
 /obj/item/clothing/head/roguetown/dropped(mob/user)
 	. = ..()
