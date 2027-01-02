@@ -1,0 +1,4 @@
+author: "ophaq"
+delete-after: True
+changes:
+  - qol: "Changes instrument options. Default volume is now 70. Song loop is set to ON."
