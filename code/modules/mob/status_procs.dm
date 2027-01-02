@@ -48,7 +48,11 @@
 
 /// proc that adds and removes blindness overlays when necessary
 /mob/proc/update_blindness()
-	if(stat == UNCONSCIOUS || HAS_TRAIT(src, TRAIT_BLIND) || eye_blind) // UNCONSCIOUS or has blind trait, or has temporary blindness
+	var/eyes_blinded = HAS_TRAIT(src, TRAIT_BLIND) || eye_blind
+	// Those who already get by without sight lose nothing more when their eyes are covered or hurt.
+	if(HAS_TRAIT(src, TRAIT_BLIND_SENSES))
+		eyes_blinded = FALSE
+	if(stat == UNCONSCIOUS || eyes_blinded) // UNCONSCIOUS or has blind trait, or has temporary blindness
 		if(stat == CONSCIOUS)
 //			throw_alert("blind", /atom/movable/screen/alert/blind)
 			overlay_fullscreen("blind", /atom/movable/screen/fullscreen/blind)

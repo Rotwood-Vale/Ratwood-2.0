@@ -208,13 +208,17 @@ TRAIT UNIQUE PROCS
 	if(penalized)
 		to_chat(user, span_info("Free at last of [parent]. ([required_trait])"))
 
-/datum/component/armour_filtering/proc/user_has_required_trait(mob/M)
+/datum/component/armour_filtering/proc/user_has_required_trait(mob/wearer)
+	if(!positive && HAS_TRAIT(wearer, TRAIT_DREAMWALKER)) // Dream plate must stay usable whatever class they rolled
+		return FALSE
 	if(required_trait == TRAIT_MAGEDEXTERITY)
-		return M.has_active_magedex()
-	return HAS_TRAIT(M, required_trait)
+		return wearer.has_active_magedex()
+	return HAS_TRAIT(wearer, required_trait)
 
 /mob/proc/has_active_magedex()
 	if(!HAS_TRAIT(src, TRAIT_MAGEDEXTERITY))
+		return FALSE
+	if(HAS_TRAIT(src, TRAIT_DREAMWALKER)) // Their arcyne spells are gone, and dream powers are not hindered by plate
 		return FALSE
 	if(mind?.has_aspect(/datum/magic_aspect/ferramancy))
 		return FALSE
