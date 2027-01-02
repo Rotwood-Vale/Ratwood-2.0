@@ -164,12 +164,13 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/riding = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/lord/warrior/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/warrior/pre_equip(mob/living/carbon/human/ruler)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
+	beltr = /obj/item/servant_bell/lord
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/seal/crown = 1)
-	if(H.age == AGE_OLD)
-		H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
+	if(ruler.age == AGE_OLD)
+		ruler.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
 
 /**
 	Merchant Lord subclass. Consider this an evolution from Sheltered Aristocrat.
@@ -209,16 +210,17 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/lord/merchant/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/merchant/pre_equip(mob/living/carbon/human/ruler)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
 	beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
 	backr = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/quiver/bullet/lead,
-		/obj/item/powderflask,)
-	if(H.mind)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
+		/obj/item/powderflask,
+		/obj/item/servant_bell/lord = 1,)
+	if(ruler.mind)
+		ruler.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 
 /**
 	Wizard duke! We still want the court mage to be the most powerful wizard,
@@ -250,11 +252,11 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/lord/wizard/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/wizard/pre_equip(mob/living/carbon/human/ruler)
 	..()
 	backr = /obj/item/storage/backpack/rogue/satchel
 	l_hand = /obj/item/rogueweapon/lordscepter
-	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/roguegem/amethyst = 1, /obj/item/rogueweapon/spellbook = 1)
+	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1, /obj/item/roguegem/amethyst = 1, /obj/item/rogueweapon/spellbook = 1, /obj/item/servant_bell/lord = 1)
 
 /**
 	Inbred Lord subclass. A joke class, evolution of the Inbred Wastrel.
@@ -285,18 +287,19 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		/datum/skill/craft/sewing = SKILL_LEVEL_NOVICE,
 	)
 
-/datum/outfit/job/roguetown/lord/inbred/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/lord/inbred/pre_equip(mob/living/carbon/human/ruler)
 	..()
 	l_hand = /obj/item/rogueweapon/lordscepter
 	backr = /obj/item/storage/backpack/rogue/satchel
 	beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
 	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
 		/obj/item/quiver/bullet/lead,
-		/obj/item/powderflask,)
-	H.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/combat/firearms, pick(0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,1), TRUE)
-	H.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
+		/obj/item/powderflask,
+		/obj/item/servant_bell/lord = 1,)
+	ruler.adjust_skillrank(/datum/skill/combat/crossbows, pick(0,1), TRUE)
+	ruler.adjust_skillrank(/datum/skill/combat/firearms, pick(0,1), TRUE)
+	ruler.adjust_skillrank(/datum/skill/misc/climbing, pick(0,0,1), TRUE)
+	ruler.adjust_skillrank(/datum/skill/misc/athletics, pick(0,1), TRUE)
 
 /datum/outfit/job/roguetown/lord/visuals/pre_equip(mob/living/carbon/human/H)
 	..()

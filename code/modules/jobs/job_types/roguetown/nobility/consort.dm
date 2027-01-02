@@ -80,6 +80,7 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
 	// Expert knives had nothing to use them with.
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
 	)
 //		SSticker.rulermob = H
@@ -131,6 +132,7 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
 		cloak = /obj/item/clothing/cloak/darkcloak/bear
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/storage/belt/rogue/pouch/medicine,
 		/obj/item/lockpick/goldpin,
 	)
@@ -183,6 +185,7 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
 		cloak = /obj/item/clothing/cloak/darkcloak/bear
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/rogueweapon/huntingknife/scissors/steel,
 		/obj/item/needle,
 		/obj/item/kitchen/rollingpin,
@@ -239,6 +242,7 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
 		cloak = /obj/item/clothing/cloak/darkcloak/bear
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
 		/obj/item/rogueweapon/spellbook = 1,
 		/obj/item/roguegem/amethyst = 1,
@@ -297,6 +301,7 @@
 		armor = /obj/item/clothing/suit/roguetown/armor/longcoat
 		cloak = /obj/item/clothing/cloak/darkcloak/bear
 	backpack_contents = list(
+		/obj/item/servant_bell/lord = 1,
 		/obj/item/lockpickring/mundane = 1,
 		/obj/item/storage/pill_bottle/dice = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
