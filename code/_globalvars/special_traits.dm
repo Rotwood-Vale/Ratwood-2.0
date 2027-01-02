@@ -126,7 +126,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		else
 			to_chat(character, "Incorrect Second Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
 
-// Quirks are paid for with quirk points first, then real TRIUMPH for any shortfall at two per point.
+// Quirks are paid for with quirk points first, then real TRIUMPH for any shortfall at one per point.
 // Skip a quirk if your untriumphant broke ass still can't afford it. Bank excess points for the roundend rebate.
 /proc/apply_prefs_quirks(mob/living/carbon/human/character, client/player)
 	if(!player)
@@ -139,27 +139,26 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	var/datum/job/job = SSjob.GetJob(character.job)
 	var/available_points = player.prefs.get_quirk_points_earned()
 	var/triumphs_spent = 0
-	for(var/datum/quirk/Q in player.prefs.quirks)
-		if(job && length(job.quirk_restrictions) && (Q.type in job.quirk_restrictions))
-			to_chat(character, span_warning("My duties as \a [character.job] leave no room for [Q.name]. It will not be applied."))
+	for(var/datum/quirk/chosen_quirk in player.prefs.quirks)
+		if(job && length(job.quirk_restrictions) && (chosen_quirk.type in job.quirk_restrictions))
+			to_chat(character, span_warning("My duties as \a [character.job] leave no room for [chosen_quirk.name]. It will not be applied."))
 			continue
-		var/conflicting_trait = Q.blocked_by_incompatible_traits(character)
+		var/conflicting_trait = chosen_quirk.blocked_by_incompatible_traits(character)
 		if(conflicting_trait)
-			to_chat(character, span_warning("[Q.name] conflicts with [conflicting_trait], something I already have. It will not be applied."))
+			to_chat(character, span_warning("[chosen_quirk.name] conflicts with [conflicting_trait], something I already have. It will not be applied."))
 			continue
-		if(!Q.fits_or_warn(character))
+		if(!chosen_quirk.fits_or_warn(character))
 			continue
 
-		if(available_points >= Q.point_cost)
-			available_points -= Q.point_cost
+		if(available_points >= chosen_quirk.point_cost)
+			available_points -= chosen_quirk.point_cost
 		else
-			var/points_short = Q.point_cost - available_points
-			var/triumph_cost = points_short * 2
+			var/triumph_cost = chosen_quirk.point_cost - available_points
 			if(character.get_triumphs() < triumphs_spent + triumph_cost)
 				continue
 			triumphs_spent += triumph_cost
 			available_points = 0
-		apply_quirk(character, Q)
+		apply_quirk(character, chosen_quirk)
 
 	if(triumphs_spent)
 		character.spend_spawn_triumphs(triumphs_spent)

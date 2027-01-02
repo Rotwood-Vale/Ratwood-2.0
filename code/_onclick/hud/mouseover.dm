@@ -23,6 +23,9 @@
 /atom/MouseEntered(location,control,params)
 	. = ..()
 	if(!nomouseover && name && ismob(usr) && usr.client)
+		// The hovering mob may be unable to make this out, such as the blind beyond their small circle.
+		if(SEND_SIGNAL(usr, COMSIG_MOB_HOVER_NAME_CHECK, src) & COMPONENT_HIDE_HOVER_NAME)
+			return
 		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
 
 /atom/MouseExited(params)
@@ -50,6 +53,7 @@
 		var/offset_x = 8 - (AT.x - x) - (p.client.pixel_x / world.icon_size)
 		var/offset_y = 8 - (AT.y - y) - (p.client.pixel_y / world.icon_size)
 		var/list/PM = list("screen-loc" = "[offset_x]:0,[offset_y]:0")
+		p.client.mouseovertext.maptext_height = 32
 		if(!isturf(loc))
 			PM = params2list(params)
 			p.client.mouseovertext.movethis(PM, TRUE)
@@ -74,11 +78,6 @@
 		var/offset_x = 8 - (AT.x - x) - (p.client.pixel_x / world.icon_size)
 		var/offset_y = 8 - (AT.y - y) - (p.client.pixel_y / world.icon_size)
 		var/list/PM = list("screen-loc" = "[offset_x]:0,[offset_y]:0")
-		if(!isturf(loc))
-			PM = params2list(params)
-			p.client.mouseovertext.movethis(PM, TRUE)
-		else
-			p.client.mouseovertext.movethis(PM)
 		//if((((rotation_structure && rotation_network) || istype(src, /obj/structure/water_pipe)) || accepts_water_input) && HAS_TRAIT(p, TRAIT_ENGINEERING_GOGGLES))	
 		if(((rotation_structure && rotation_network)) && (HAS_TRAIT(p, TRAIT_ENGINEERING_GOGGLES))) //changing this to just look at rotations and removing the trait, users just need over 3 engineering.
 			var/rotation_chat = return_rotation_chat(p.client.mouseovertext)
@@ -89,6 +88,11 @@
 			p.client.mouseovertext.maptext_height = 32
 			p.client.mouseovertext.maptext_width = 96
 			p.client.mouseovertext.maptext = {"<span style='font-size:8pt;font-family:"Pterra";color:#ddd7df;text-shadow:0 0 10px #fff, 0 0 20px #fff, 0 0 30px #e60073, 0 0 40px #e60073, 0 0 50px #e60073, 0 0 60px #e60073, 0 0 70px #e60073;' class='center maptext '>[name]"}
+		if(!isturf(loc))
+			PM = params2list(params)
+			p.client.mouseovertext.movethis(PM, TRUE)
+		else
+			p.client.mouseovertext.movethis(PM)
 
 /atom/proc/return_rotation_chat(atom/movable/screen/movable/mouseover/mouseover)
 	return
@@ -136,9 +140,8 @@
 			return FALSE
 		var/offset_x = 8 - (AT.x - x) - (p.client.pixel_x / world.icon_size)
 		var/offset_y = 8 - (AT.y - y) - (p.client.pixel_y / world.icon_size)
-		if(offset_x < 1 || offset_x > 15 || offset_y < 1 || offset_x > 15)
-			return FALSE
 		var/list/PM = list("screen-loc" = "[offset_x]:0,[offset_y]:0")
+		p.client.mouseovertext.maptext_height = 32
 		p.client.mouseovertext.maptext = {"<span style='font-size:8pt;font-family:"Pterra";color:#607d65;text-shadow:0 0 10px #fff, 0 0 20px #fff, 0 0 30px #e60073, 0 0 40px #e60073, 0 0 50px #e60073, 0 0 60px #e60073, 0 0 70px #e60073;' class='center maptext '>[name]"}
 		p.client.mouseovertext.movethis(PM)
 		p.client.screen |= p.client.mouseovertext
@@ -161,6 +164,7 @@
 		var/offset_x = 8 - (AT.x - x) - (p.client.pixel_x / world.icon_size)
 		var/offset_y = 8 - (AT.y - y) - (p.client.pixel_y / world.icon_size)
 		var/list/PM = list("screen-loc" = "[offset_x]:0,[offset_y]:0")
+		p.client.mouseovertext.maptext_height = 32
 		p.client.mouseovertext.maptext = {"<span style='font-size:8pt;font-family:"Pterra";color:#6b3f3f;text-shadow:0 0 10px #fff, 0 0 20px #fff, 0 0 30px #e60073, 0 0 40px #e60073, 0 0 50px #e60073, 0 0 60px #e60073, 0 0 70px #e60073;' class='center maptext '>[name]"}
 		p.client.mouseovertext.movethis(PM)
 		p.client.screen |= p.client.mouseovertext
@@ -191,9 +195,7 @@
 			return FALSE
 		p.client.mouseovertext.maptext_height = mouseover_data["height"]
 		p.client.mouseovertext.maptext = mouseover_data["text"]
-		p.client.mouseovertext.movethis(PM)
-		if(mouseover_data["y_shift"])
-			p.client.mouseovertext.maptext_y += mouseover_data["y_shift"]
+		p.client.mouseovertext.movethis(PM, y_shift = mouseover_data["y_shift"])
 		p.client.screen |= p.client.mouseovertext
 	return TRUE
 
@@ -204,6 +206,13 @@
 	)
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer)
+	// The viewer may know us by another name, such as the blind sensing a stranger's build, with no colour or role to give us away.
+	var/perceived_name = name
+	if(viewer && (SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_NAME, src, &perceived_name) & COMPONENT_NAME_PERCEIVED))
+		var/list/stranger_data = ..()
+		stranger_data["text"] = replacetextEx(stranger_data["text"], "[name]", perceived_name)
+		return stranger_data
+
 	var/mousecolor = "#c1aaaa"
 	if(voice_color && !HAS_TRAIT(src, TRAIT_ANONYMOUS))
 		if(name == real_name)
@@ -254,7 +263,8 @@
 	maptext_width = 96
 	alpha = 150
 
-/atom/movable/screen/movable/mouseover/proc/movethis(list/PM, hudobj = FALSE)
+/// Moves the hover text to the screen-loc in PM, keeping its whole text box inside the view and the HUD to its left so the map doesn't rescale. Set maptext_height first.
+/atom/movable/screen/movable/mouseover/proc/movethis(list/PM, hudobj = FALSE, y_shift = 0)
 	if(locked) //no! I am locked! begone!
 		return
 
@@ -269,6 +279,9 @@
 	//Split X+Pixel_X up into list(X, Pixel_X)
 	var/list/screen_loc_X = splittext(screen_loc_params[1],":")
 
+	if(length(screen_loc_X) != 2)
+		return
+
 	//Split Y+Pixel_Y up into list(Y, Pixel_Y)
 	var/list/screen_loc_Y = splittext(screen_loc_params[2],":")
 
@@ -276,20 +289,20 @@
 	var/pix_X = text2num(screen_loc_X[2])
 	var/pix_Y = text2num(screen_loc_Y[2])
 
+	maptext_y = 28 + y_shift
 	if(hudobj)
-		maptext_y = 28
 		maptext_x = -48
 		pix_Y = 0
 	else
-		maptext_y = 28
 		maptext_x = -32
 
-	if(text2num(screen_loc_X[1]) <= -3)
-		screen_loc_X[1] = -3
-	if(text2num(screen_loc_Y[1]) <= 0)
-		screen_loc_Y[1] = 1
+	var/list/view_size = view_to_pixels(usr.client.view)
+	pix_X += (text2num(screen_loc_X[1]) - 1) * ICON_SIZE_X
+	pix_Y += (text2num(screen_loc_Y[1]) - 1) * ICON_SIZE_Y
+	pix_X = clamp(round(pix_X, 1), -5 * ICON_SIZE_X - maptext_x, view_size[1] - maptext_width - maptext_x)
+	pix_Y = clamp(round(pix_Y, 1), 0, view_size[2] - maptext_height - maptext_y)
 
-	screen_loc = "[screen_loc_X[1]]:[pix_X],[screen_loc_Y[1]]:[pix_Y]"
+	screen_loc = "1:[pix_X],1:[pix_Y]"
 
 	moved = screen_loc
 

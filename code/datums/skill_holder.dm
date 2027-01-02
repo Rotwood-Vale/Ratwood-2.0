@@ -8,8 +8,8 @@
 		skills.set_current(src)
 	return skills
 
-/mob/proc/get_skill_level(skill)
-	return ensure_skills().get_skill_level(skill)
+/mob/proc/get_skill_level(skill, ignore_squire_bonus = FALSE)
+	return ensure_skills().get_skill_level(skill, ignore_squire_bonus)
 
 /mob/proc/adjust_experience(skill, amt, silent=FALSE, check_apprentice=TRUE)
 	return ensure_skills().adjust_experience(skill, amt, silent, check_apprentice)
@@ -238,7 +238,7 @@
 			var/list/jobnames = list()
 			for(var/skillt in SSskills.all_skills)
 				var/datum/skill/sk = GetSkillRef(skillt)
-				if(current.get_skill_level(sk.type) >= SKILL_LEVEL_EXPERT)
+				if(current.get_skill_level(sk.type, ignore_squire_bonus = TRUE) >= SKILL_LEVEL_EXPERT)
 					jobnames.Add(initial(sk.expert_name))
 			if(length(jobnames))
 				if(length(jobnames) == 1)
@@ -255,11 +255,15 @@
 	var/datum/skill/S = GetSkillRef(skill)
 	return S.get_skill_speed_modifier(get_skill_level(skill))
 
-/datum/skill_holder/proc/get_skill_level(skill)
+/datum/skill_holder/proc/get_skill_level(skill, ignore_squire_bonus = FALSE)
 	var/datum/skill/S = GetSkillRef(skill)
 	var/level = known_skills[S] || SKILL_LEVEL_NONE
 	if(S?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
 		level += current?.get_inspirational_bonus() || 0
+	if(!ignore_squire_bonus && current?.has_status_effect(/datum/status_effect/buff/squire_training))
+		switch(S.type)
+			if(/datum/skill/combat/swords, /datum/skill/combat/axes, /datum/skill/combat/polearms, /datum/skill/combat/maces)
+				level = max(level, SKILL_LEVEL_EXPERT)
 	// Fallback patron bonuses for paths where rank adjustment timing is missed.
 	if(current)
 		if(istype(S, /datum/skill/misc/lockpicking) && HAS_TRAIT(current, TRAIT_COMMIE))
@@ -320,6 +324,9 @@
 	for(var/i in known_skills)
 		if(known_skills[i]) //Do we actually have a level in this?
 			shown_skills += i
+	if(current?.has_status_effect(/datum/status_effect/buff/squire_training))
+		for(var/skill_type in list(/datum/skill/combat/swords, /datum/skill/combat/axes, /datum/skill/combat/polearms, /datum/skill/combat/maces))
+			shown_skills |= GetSkillRef(skill_type)
 	var/datum/skill/lockpick_skill = GetSkillRef(/datum/skill/misc/lockpicking)
 	if(get_skill_level(/datum/skill/misc/lockpicking) > SKILL_LEVEL_NONE)
 		shown_skills |= lockpick_skill
@@ -342,8 +349,9 @@
 		var/skill_level = get_skill_level(i.type)
 		var/raw_skill_level = known_skills[i]
 		var/effective_cap = get_effective_skill_cap(i)
-		var/is_legendary = (skill_level >= SKILL_LEVEL_LEGENDARY)
-		var/is_capped = !is_legendary && (skill_level >= effective_cap)
+		var/progression_level = get_skill_level(i.type, ignore_squire_bonus = TRUE)
+		var/is_legendary = (progression_level >= SKILL_LEVEL_LEGENDARY)
+		var/is_capped = !is_legendary && (progression_level >= effective_cap)
 
 		var/can_advance_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 1)
 		var/capped_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 2)

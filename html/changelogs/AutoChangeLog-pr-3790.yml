@@ -1,6 +1,0 @@
-author: "SirSwagmeyer"
-delete-after: True
-changes:
-  - bugfix: "Fixed the Ravox Maul NOT having the patron-based strength requirement reduction and blessing mechanic that all the other holy mauls had."
-  - bugfix: "Fixed the Malum Maul NOT having the same weapon intents that the other holy mauls had."
-  - bugfix: "Fixed both mauls not having equivalent durability as the other holy maul."
