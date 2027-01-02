@@ -258,7 +258,8 @@
 /datum/skill_holder/proc/get_skill_level(skill, ignore_squire_bonus = FALSE)
 	var/datum/skill/S = GetSkillRef(skill)
 	var/level = known_skills[S] || SKILL_LEVEL_NONE
-	if(S?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
+	var/skill_category = S?.abstract_type
+	if(skill_category == /datum/skill/labor || skill_category == /datum/skill/craft)
 		level += current?.get_inspirational_bonus() || 0
 	if(!ignore_squire_bonus && current?.has_status_effect(/datum/status_effect/buff/squire_training))
 		switch(S.type)
