@@ -600,3 +600,81 @@
 	desc = "A formal Writ of Esteem used to showcase an envoy's authenticity. This one bears the seal of the Principality of Otava."
 	info = "By word of the Prince Henri the Silver-Blooded, and with the Seal of Approval by High Inquisitor Archibald, does this writ gain power only given to the men and women truly blessed by PSYDON. The bearer of this writ is empowered to speak, negotiate, and act in the Principality's name, and to act with the full support of the Otavan Holy See. Furthermore, any true believer of PSYDON and HIS name shall provide any aid to its bearer, for they bring forth HIS will and carry HIS strength. Let it be known that should this edict be honored, favor and respect is forever earned. Should any individual wrong the men and women of PSYDON and the Holy See, however, will have HIS wrath driven unto their land."
 	icon_state = "contractsigned"
+
+/// The Proxy's contract. The ruler or an heir signs it with a feather, and it has to survive the round.
+/obj/item/paper/scroll/betrothal_contract
+	name = "betrothal contract"
+	desc = "A marriage contract on heavy parchment, drawn up on behalf of an absent suitor."
+	icon_state = "contractunsigned"
+	open = TRUE
+	textper = 150
+	info = "<center><b>Contract of Betrothal</b></center><hr/>\
+	Let it be known that the undersigned, of the ducal house of these lands, does pledge their hand in marriage to the suitor represented by the bearer of this contract.<br/><br/>\
+	The undersigned shall take no other spouse. The suitor shall arrive to be wed as soon as their health, their affairs and the condition of the roads permit.<br/><br/>\
+	Any further terms agreed between the parties shall be written below, before signing.<hr/>"
+	/// The Proxy this contract belongs to, who cant sign it
+	var/datum/weakref/proxy_ref
+	/// The ruler or heir who signed, null until then
+	var/datum/weakref/signer_ref
+
+/obj/item/paper/scroll/betrothal_contract/examine(mob/user)
+	. = ..()
+	if(!open)
+		return
+	if(signer_ref)
+		. += span_notice("It has been signed. Tearing or burning it would void the match.")
+	else
+		. += span_notice("It awaits the signature of the ruler or one of their heirs. A feather would do, and terms may still be added.")
+
+/obj/item/paper/scroll/betrothal_contract/update_icon_state()
+	..()
+	if(open)
+		icon_state = signer_ref ? "contractsigned" : "contractunsigned"
+
+/obj/item/paper/scroll/betrothal_contract/can_use_writer(mob/living/carbon/human/user, obj/item/P)
+	if(signer_ref)
+		return FALSE
+	return ..()
+
+/obj/item/paper/scroll/betrothal_contract/attackby(obj/item/tool, mob/living/carbon/human/user, params)
+	if(mailer || !open || !(istype(tool, /obj/item/natural/feather) || istype(tool, /obj/item/natural/thorn)))
+		return ..()
+	if(signer_ref)
+		to_chat(user, span_warning("The contract is already signed. Its terms are settled."))
+		return
+	if(!can_sign(user))
+		return ..()
+	switch(tgui_alert(user, "Pledge my hand to the absent suitor? Marrying anyone else would break this contract.", "Contract of Betrothal", list("Sign", "Add Terms", "Not Yet")))
+		if("Sign")
+			if(can_sign(user) && user.is_holding(tool))
+				sign_contract(user)
+		if("Add Terms")
+			if(!signer_ref && open && user.is_holding(tool))
+				return ..()
+
+/// If this person is the unwed ruler or an unwed heir, and in reach of the open contract
+/obj/item/paper/scroll/betrothal_contract/proc/can_sign(mob/living/carbon/human/user)
+	if(signer_ref || !open || user == proxy_ref?.resolve())
+		return FALSE
+	if(user != SSticker.rulermob && user.job != "Prince")
+		return FALSE
+	if(user.incapacitated() || !user.Adjacent(src))
+		return FALSE
+	if(user.marriedto)
+		to_chat(user, span_warning("I am already married. I cannot promise my hand twice."))
+		return FALSE
+	return TRUE
+
+/// Signs the contract and locks its terms
+/obj/item/paper/scroll/betrothal_contract/proc/sign_contract(mob/living/carbon/human/signer)
+	signer_ref = WEAKREF(signer)
+	var/realm = SSmapping.map_adjustment?.realm_name || "these lands"
+	var/signer_title = signer == SSticker.rulermob ? "[SSticker.rulertype] of [realm]" : "heir to [realm]"
+	info += "<br/><br/>SIGNED,<br/><i>[html_encode(signer.real_name)], [signer_title]</i>"
+	playsound(src, 'sound/items/write.ogg', 100, FALSE)
+	signer.visible_message(span_notice("[signer] signs [src]."), span_notice("I sign [src]. My hand is promised."))
+	update_icon_state()
+	var/mob/living/proxy = proxy_ref?.resolve()
+	var/datum/antagonist/suitor/proxy/proxy_antag = proxy?.mind?.has_antag_datum(/datum/antagonist/suitor/proxy)
+	if(proxy_antag)
+		INVOKE_ASYNC(proxy_antag, TYPE_PROC_REF(/datum/antagonist/suitor/proxy, call_employer), signer)

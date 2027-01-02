@@ -144,7 +144,7 @@
 
 /// Returns the vote weight: resident faithful count full, foreign/wanderer count half.
 /datum/usurpation_rite/sacred_supercession/proc/get_vote_weight(mob/living/carbon/human/faithful)
-	if(faithful.job in GLOB.foreign_positions)
+	if(faithful.is_foreigner())
 		return BISHOPRIC_VOTE_FOREIGNER
 	return BISHOPRIC_VOTE_RESIDENT
 

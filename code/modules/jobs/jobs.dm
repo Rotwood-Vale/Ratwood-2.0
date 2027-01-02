@@ -235,6 +235,10 @@ GLOBAL_LIST_INIT(foreign_positions, list(
 	"Migrant",
 ))
 
+/// If their job is foreign and they arent local gentry
+/mob/living/carbon/human/proc/is_foreigner()
+	return (job in GLOB.foreign_positions) && !HAS_TRAIT(src, TRAIT_VALE_GENTRY)
+
 GLOBAL_LIST_INIT(test_positions, list(
 	"Tester",
 ))
