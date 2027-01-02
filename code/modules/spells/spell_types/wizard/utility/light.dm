@@ -1,3 +1,21 @@
+GLOBAL_LIST_INIT(orb_light_tints, list(
+	"white" = "#ffffff",
+	"salt-gold" = "#ffe9a8",
+	"copper-green" = "#b8f0c8",
+	"tin-blue" = "#cfe8ff",
+	"cinnabar-rose" = "#ffd0ca",
+	"manganese-violet" = "#e4d0ff"
+))
+
+GLOBAL_LIST_INIT(orb_tint_messages, list(
+	"white" = "The orb settles into a plain, pure white glow.",
+	"salt-gold" = "Flecks of salt-gold drift through the orb, warming its glow.",
+	"copper-green" = "A verdigris sheen creeps across the orb, turning its glow a soft copper-green.",
+	"tin-blue" = "The orb cools to a pale tin-blue, like frost catching the light.",
+	"cinnabar-rose" = "The orb blushes a pale cinnabar-rose.",
+	"manganese-violet" = "A lilac haze gathers in the orb, tinging its glow with manganese-violet."
+))
+
 /datum/action/cooldown/spell/light
 	button_icon = 'icons/mob/actions/roguespells.dmi'
 	name = "Light"
@@ -31,9 +49,10 @@
 
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
-	var/obj/item/item
+	var/obj/item/flashlight/flare/light/item
 	var/item_type = /obj/item/flashlight/flare/light
 	var/delete_old = TRUE
+	var/tint_index = 1
 
 /datum/action/cooldown/spell/light/cast(atom/cast_on)
 	. = ..()
@@ -42,6 +61,7 @@
 		return FALSE
 
 	if(delete_old && item && !QDELETED(item))
+		tint_index = item.tint_index
 		QDEL_NULL(item)
 	if(user.dropItemToGround(user.get_active_held_item()))
 		user.put_in_hands(make_item(), TRUE)
@@ -55,8 +75,7 @@
 
 /datum/action/cooldown/spell/light/proc/make_item()
 	item = new item_type
-	var/mutable_appearance/magic_overlay = mutable_appearance('icons/obj/projectiles.dmi', "gumball")
-	item.add_overlay(magic_overlay)
+	item.set_tint(tint_index)
 	return item
 
 /obj/item/flashlight/flare/light
@@ -78,6 +97,24 @@
 	slot_flags = ITEM_SLOT_HIP
 	max_integrity = 200
 	fuel = 10 MINUTES
+	var/tint_index = 1
+	var/mutable_appearance/orb_overlay
+
+/obj/item/flashlight/flare/light/proc/set_tint(index)
+	tint_index = WRAP(index, 1, length(GLOB.orb_light_tints) + 1)
+	var/tint_name = GLOB.orb_light_tints[tint_index]
+	set_light_color(GLOB.orb_light_tints[tint_name])
+	if(orb_overlay)
+		cut_overlay(orb_overlay)
+	orb_overlay = mutable_appearance('icons/obj/projectiles.dmi', "gumball")
+	orb_overlay.color = light_color
+	add_overlay(orb_overlay)
+	return tint_name
+
+/obj/item/flashlight/flare/light/attack_self(mob/user)
+	var/tint_name = set_tint(tint_index + 1)
+	to_chat(user, span_notice(GLOB.orb_tint_messages[tint_name]))
+	return TRUE
 
 /obj/item/flashlight/flare/light5e/getonmobprop(tag)
 	. = ..()

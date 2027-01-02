@@ -1,8 +1,8 @@
 /datum/action/cooldown/spell/arcyne_fortress
 	button_icon = 'icons/mob/actions/mage_battlewardry.dmi'
 	name = "Arcyne Fortress"
-	desc = "Channel an immense surge of arcyne energy to erect a 5x5 fortress of arrow wards around yourself. \
-	Each wall segment blocks incoming projectiles from the outside while allowing you and allies to shoot out freely. \
+	desc = "Channel an immense surge of arcyne energy to erect a solid 5x5 fortress around yourself. \
+	Only you can walk through its walls. They block incoming projectiles from the outside while allowing anyone inside to shoot out freely. \
 	The fortress lasts until its cooldown expires or until the walls are destroyed."
 	button_icon_state = "arcyne_fortress"
 	sound = 'sound/magic/whiteflame.ogg'
@@ -74,7 +74,17 @@
 	for(var/list/entry in perimeter_data)
 		var/turf/T = entry[1]
 		var/outward_dir = entry[2]
-		var/obj/structure/arrow_ward/wall = new(T, H, cooldown_time)
+		var/obj/structure/arrow_ward/fortress/wall = new(T, H, cooldown_time)
 		wall.set_shield_dir(outward_dir)
 
 	return TRUE
+
+/obj/structure/arrow_ward/fortress
+	name = "arcyne fortress"
+	desc = "A solid wall of arcyne force. Projectiles cannot pass through from the front."
+	density = TRUE
+
+/obj/structure/arrow_ward/fortress/CanPass(atom/movable/mover, turf/target)
+	if(isprojectile(mover))
+		return ..()
+	return mover == caster

@@ -27,6 +27,7 @@
 	damage_type = BRUTE
 	woundclass = BCLASS_BLUNT
 	flag = "blunt"
+	def_zone = BODY_ZONE_CHEST
 	range = SPELL_RANGE_PROJECTILE
 	speed = MAGE_PROJ_SLOW
 	guard_deflectable = TRUE

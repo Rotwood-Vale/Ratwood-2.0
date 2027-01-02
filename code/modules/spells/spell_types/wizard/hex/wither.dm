@@ -13,7 +13,7 @@
 	cast_range = SPELL_RANGE_GROUND
 
 	primary_resource_type = SPELL_COST_STAMINA
-	primary_resource_cost = SPELLCOST_MAJOR_AOE
+	primary_resource_cost = 50
 
 	invocations = list("Arescentem!")
 	invocation_type = INVOCATION_SHOUT
@@ -51,34 +51,37 @@
 		to_chat(H, span_warning("I can't cast where I can't see!"))
 		return FALSE
 
-	var/list/affected_turfs = list()
+	var/list/visible_turfs = get_hear(cast_range, source_turf)
+	var/tile_index = 0
+	var/struck = 0
 	for(var/turf/line_turf in getline(source_turf, target_turf))
 		if(line_turf == source_turf)
 			continue
-		if(!(line_turf in get_hear(cast_range, source_turf)))
+		tile_index++
+		if(!(line_turf in visible_turfs))
 			continue
-		affected_turfs += line_turf
-		new /obj/effect/temp_visual/telegraph/wither_line(line_turf, strike_delay)
+		struck++
+		var/delay = strike_delay + tile_index
+		new /obj/effect/temp_visual/telegraph/wither_line(line_turf, delay)
+		addtimer(CALLBACK(src, PROC_REF(strike_turf), line_turf), delay)
 
-	if(!length(affected_turfs))
+	if(!struck)
 		return FALSE
-
-	addtimer(CALLBACK(src, PROC_REF(strike_line), affected_turfs), strike_delay)
 	return TRUE
 
-/datum/action/cooldown/spell/wither/proc/strike_line(list/turfs)
-	for(var/turf/damage_turf as anything in turfs)
-		new /obj/effect/temp_visual/wither_strike(damage_turf)
-		playsound(damage_turf, 'sound/magic/shadowstep_destination.ogg', 50)
-		for(var/mob/living/L in damage_turf.contents)
-			if(L.anti_magic_check())
-				L.visible_message(span_warning("The dark magic fades away around [L]!"))
-				playsound(damage_turf, 'sound/magic/magic_nulled.ogg', 100)
-				continue
-			if(spell_guard_check(L, TRUE))
-				L.visible_message(span_warning("[L] resists the withering curse!"))
-				continue
-			L.apply_status_effect(/datum/status_effect/buff/witherd)
+/datum/action/cooldown/spell/wither/proc/strike_turf(turf/damage_turf)
+	new /obj/effect/temp_visual/wither_strike(damage_turf)
+	playsound(damage_turf, 'sound/magic/shadowstep_destination.ogg', 50)
+	for(var/mob/living/L in damage_turf.contents)
+		if(L.anti_magic_check())
+			L.visible_message(span_warning("The dark magic fades away around [L]!"))
+			playsound(damage_turf, 'sound/magic/magic_nulled.ogg', 100)
+			continue
+		if(spell_guard_check(L, TRUE))
+			L.visible_message(span_warning("[L] resists the withering curse!"))
+			continue
+		L.adjustFireLoss(40)
+		L.apply_status_effect(/datum/status_effect/buff/witherd)
 
 /obj/effect/temp_visual/telegraph/wither_line
 	icon = 'icons/effects/effects.dmi'

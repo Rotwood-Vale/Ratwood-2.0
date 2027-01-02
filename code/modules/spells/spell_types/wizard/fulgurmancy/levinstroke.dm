@@ -17,13 +17,13 @@
 	invocation_type = INVOCATION_SHOUT
 
 	charge_required = TRUE
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_MINOR
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
 	charge_sound = 'sound/magic/charging.ogg'
-	cooldown_time = 30 SECONDS
+	cooldown_time = 24 SECONDS
 
 	associated_skill = /datum/skill/magic/arcane
 	spell_tier = 2
@@ -52,7 +52,7 @@
 		to_chat(H, span_warning("Invalid target!"))
 		return FALSE
 
-	dest = arcyne_find_max_blink_dest(H, dest, max_range)
+	dest = arcyne_find_max_blink_dest(H, dest, max_range, TRUE)
 	if(!dest)
 		to_chat(H, span_warning("I can't surge there!"))
 		return FALSE
@@ -121,6 +121,7 @@
 		else
 			victim.electrocute_act(strike_damage, src, 1, SHOCK_NOSTUN)
 		victim.electrocute_act(0, src, 1, SHOCK_NOSTUN|SHOCK_VISUAL_ONLY)
+		apply_charged_stack(victim, 1, def_zone)
 		new /obj/effect/temp_visual/spell_impact(get_turf(victim), spell_color, spell_impact_intensity)
 
 /datum/action/cooldown/spell/levinstroke/proc/create_levin_visual(mob/living/carbon/human/user, turf/start, turf/dest)

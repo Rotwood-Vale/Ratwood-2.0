@@ -27,8 +27,18 @@
 	var/list/unbinding_chants = list()
 	/// The choice spell that was actually picked during attunement. Set by grant_choice_spell().
 	var/chosen_spell
+	var/novice = FALSE
 	var/list/incompatible_aspects = list()
 	var/list/passive_effects = list()
+
+/datum/magic_aspect/New()
+	. = ..()
+	if(novice)
+		choice_spells = list()
+		mastery_choice_spells = list()
+		pointbuy_spells = list()
+		spell_order = list()
+		variants = list()
 
 /datum/magic_aspect/proc/is_incompatible_with(aspect_path)
 	if(aspect_path in incompatible_aspects)
@@ -96,6 +106,12 @@
 	if(!variant_name || !length(variants) || !(variant_name in variants))
 		return
 	applied_variant = variant_name
+	if(variant_name == VARIANT_TRUE_MASTERY && ("mastery" in variants))
+		grant_variant_swaps(target, "mastery")
+	grant_variant_swaps(target, variant_name)
+	target.rebuild_action_order()
+
+/datum/magic_aspect/proc/grant_variant_swaps(datum/mind/target, variant_name)
 	var/list/swaps = variants[variant_name]
 	if(!length(swaps))
 		return
@@ -103,9 +119,12 @@
 		var/upgrade_path = swaps[base_path]
 		if(base_path == VARIANT_ADDITIVE)
 			// Additive mastery - grant new spell without removing anything
-			var/datum/added = new upgrade_path
-			mark_aspect_spell(added)
-			target.AddSpell(added)
+			for(var/added_path in islist(upgrade_path) ? upgrade_path : list(upgrade_path))
+				if(target.has_spell(added_path))
+					continue
+				var/datum/added = new added_path
+				mark_aspect_spell(added)
+				target.AddSpell(added)
 			continue
 		var/datum/existing = target.get_spell(base_path)
 		if(existing)
@@ -122,14 +141,18 @@
 				upgraded.Grant(target.current)
 			else
 				target.AddSpell(upgraded)
-	target.rebuild_action_order()
 
 /// Resolve a base choice-spell path to the spell actually granted, accounting for the applied variant swap.
 /datum/magic_aspect/proc/resolve_variant_spell(base_path)
 	if(!base_path || !applied_variant || !(applied_variant in variants))
 		return base_path
 	var/list/swaps = variants[applied_variant]
-	return swaps[base_path] || base_path
+	if(swaps[base_path])
+		return swaps[base_path]
+	if(applied_variant == VARIANT_TRUE_MASTERY && ("mastery" in variants))
+		var/list/mastery_swaps = variants["mastery"]
+		return mastery_swaps[base_path] || base_path
+	return base_path
 
 /// Revoke all spells granted by this aspect.
 /// skip_spells: flat list of spell paths that should NOT be removed (granted by another source).
@@ -149,12 +172,13 @@
 	for(var/variant_name in variants)
 		var/list/swaps = variants[variant_name]
 		for(var/base_path in swaps)
-			var/upgrade_path = swaps[base_path]
-			if(LAZYLEN(skip_spells) && (upgrade_path in skip_spells))
-				continue
-			var/datum/existing = target.get_spell(upgrade_path)
-			if(existing)
-				target.RemoveSpell(existing)
+			var/upgrade_value = swaps[base_path]
+			for(var/upgrade_path in islist(upgrade_value) ? upgrade_value : list(upgrade_value))
+				if(LAZYLEN(skip_spells) && (upgrade_path in skip_spells))
+					continue
+				var/datum/existing = target.get_spell(upgrade_path)
+				if(existing)
+					target.RemoveSpell(existing)
 	for(var/spell_path in pointbuy_spells)
 		if(LAZYLEN(skip_spells) && (spell_path in skip_spells))
 			continue
@@ -219,13 +243,14 @@
 
 GLOBAL_LIST_INIT(magic_aspects_major, init_magic_aspects(ASPECT_MAJOR))
 GLOBAL_LIST_INIT(magic_aspects_minor, init_magic_aspects(ASPECT_MINOR))
+GLOBAL_LIST_INIT(magic_aspects_novice, init_magic_aspects(ASPECT_MAJOR, TRUE))
 GLOBAL_LIST_INIT(magic_aspect_singletons, init_magic_aspect_singletons())
 
-/proc/init_magic_aspects(filter_type)
+/proc/init_magic_aspects(filter_type, novice = FALSE)
 	var/list/result = list()
 	for(var/path in subtypesof(/datum/magic_aspect))
 		var/datum/magic_aspect/A = path
-		if(initial(A.aspect_type) == filter_type)
+		if(initial(A.aspect_type) == filter_type && initial(A.novice) == novice)
 			result += path
 	return result
 

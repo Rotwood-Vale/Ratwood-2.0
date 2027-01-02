@@ -11,6 +11,18 @@
 	var/wallpress = TRUE
 	var/wallclimb = FALSE
 	var/climbdiff = 0
+	flags_1 = CAN_BE_DIRTY_1 | CHECK_RICOCHET_1
+
+/turf/closed/handle_ricochet(obj/projectile/P)
+	var/turf/p_turf = get_turf(P)
+	var/face_direction = get_dir(src, p_turf)
+	var/face_angle = dir2angle(face_direction)
+	var/incidence_s = GET_ANGLE_OF_INCIDENCE(face_angle, (P.Angle + 180))
+	if(abs(incidence_s) > 90 && abs(incidence_s) < 270)
+		return FALSE
+	var/new_angle_s = SIMPLIFY_DEGREES(face_angle + incidence_s)
+	P.setAngle(new_angle_s)
+	return TRUE
 
 /turf/closed/basic
 	baseturfs = /turf/closed/basic

@@ -4,7 +4,7 @@
 	expose_caster_on_deflect = FALSE
 	desc = "Compress gravitational force over a wide area, crushing everyone within. \
 	The spell is highly telegraphed but devastating to anyone caught inside. \
-	Crushes through armor with exceptional force. Slows struck targets briefly."
+	Crushes the aimed body part through armor with exceptional force, knocking struck targets down and slowing them briefly."
 	button_icon_state = "crush"
 	sound = 'sound/magic/repulse.ogg'
 	spell_color = GLOW_COLOR_KINESIS
@@ -23,7 +23,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_HEAVY
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_HEAVY
 	charge_sound = 'sound/magic/charging.ogg'
@@ -35,8 +35,8 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
 	var/telegraph_delay = TELEGRAPH_HIGH_IMPACT
-	var/crush_damage = 60
-	displayed_damage = 60
+	var/crush_damage = 100
+	displayed_damage = 100
 	var/crush_intdamage_factor = 2
 	var/aoe_range = 2 // 5x5
 
@@ -63,10 +63,10 @@
 		new /obj/effect/temp_visual/gravity_trap(T)
 
 	playsound(centerpoint, 'sound/magic/gravity.ogg', 80, TRUE, soundping = FALSE)
-	addtimer(CALLBACK(src, PROC_REF(mass_crush_strike), centerpoint, H), telegraph_delay)
+	addtimer(CALLBACK(src, PROC_REF(mass_crush_strike), centerpoint, H, H.zone_selected), telegraph_delay)
 	return TRUE
 
-/datum/action/cooldown/spell/mass_crush/proc/mass_crush_strike(turf/centerpoint, mob/living/carbon/human/caster)
+/datum/action/cooldown/spell/mass_crush/proc/mass_crush_strike(turf/centerpoint, mob/living/carbon/human/caster, aim_zone)
 	if(QDELETED(src) || QDELETED(owner))
 		return
 	for(var/turf/T in range(aoe_range, centerpoint))
@@ -80,13 +80,14 @@
 				L.visible_message(span_warning("[L] stands firm against the crushing force!"))
 				continue
 
-			var/target_zone = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+			var/target_zone = aim_zone || BODY_ZONE_CHEST
 			if(arcyne_strike(caster, L, null, crush_damage, target_zone, BCLASS_BLUNT, \
 				spell_name = "Mass Crush", damage_type = BRUTE, \
 				skip_animation = TRUE, \
 				intdamage_factor = crush_intdamage_factor) == ARCYNE_STRIKE_WARDED)
 				continue
 			L.Slowdown(1)
+			L.Knockdown(1 SECONDS)
 			to_chat(L, span_userdanger("Gravitational force compresses around me!"))
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), spell_color, spell_impact_intensity)
 

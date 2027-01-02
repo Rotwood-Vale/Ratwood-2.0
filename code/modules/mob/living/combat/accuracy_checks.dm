@@ -254,7 +254,9 @@
 /mob/living/proc/apply_spell_accuracy(obj/projectile/P)
 	if(!P)
 		return
-	P.aim_peak = ACC_RANGED_BASE + ((STAPER - ACC_SPELL_PER_BASELINE) * ACC_SPELL_PER_STEP)
+	P.accuracy += (STAINT - 9) * 4
+	P.bonus_accuracy += (STAPER - 8) * 3
+	P.bonus_accuracy += get_skill_level(P.source_spell?.associated_skill || /datum/skill/magic/arcane) * 5
 
 /// aim_stat defaults to Perception, the archery case. Spells pass Intelligence.
 /mob/living/proc/get_ranged_lead_error(moved, aim_stat)

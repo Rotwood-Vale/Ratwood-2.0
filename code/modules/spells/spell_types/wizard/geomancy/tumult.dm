@@ -39,7 +39,7 @@
 
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
-	displayed_damage = 40
+	displayed_damage = 60
 
 	var/geo_mode = TUMULT_MODE_ERUPT
 	var/static/list/mode_labels = list(TUMULT_MODE_ERUPT = "CAIRN", TUMULT_MODE_CHARGE = "RAMSTAM")
@@ -47,8 +47,8 @@
 	var/charge_cooldown = 12 SECONDS
 
 	var/telegraph_delay = TELEGRAPH_SKILLSHOT
-	var/erupt_direct = 40
-	var/erupt_aoe = 20
+	var/erupt_direct = 60
+	var/erupt_aoe = 30
 	var/erupt_push = 1
 	var/pillar_integrity = 150
 	var/vuln_duration = 5 SECONDS
@@ -144,7 +144,7 @@
 			victim.visible_message(span_warning("[victim] braces against the eruption!"))
 			continue
 		if(arcyne_strike(caster, victim, null, erupt_direct, target_zone, BCLASS_BLUNT, \
-			spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
+			spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 			continue
 		victim.apply_status_effect(/datum/status_effect/debuff/vulnerable, vuln_duration)
 		to_chat(victim, span_userdanger("Stone erupts beneath me!"))
@@ -164,7 +164,7 @@
 			if(spell_guard_check(victim, TRUE))
 				continue
 			if(arcyne_strike(caster, victim, null, erupt_aoe, target_zone, BCLASS_BLUNT, \
-				spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE) == ARCYNE_STRIKE_WARDED)
+				spell_name = "Cairn", damage_type = BRUTE, skip_animation = TRUE, armor_passthrough = 0.3) == ARCYNE_STRIKE_WARDED)
 				continue
 			victim.apply_status_effect(/datum/status_effect/debuff/vulnerable, vuln_duration)
 			var/push_dir = get_dir(T, victim) || get_dir(caster, victim) || pick(GLOB.cardinals)

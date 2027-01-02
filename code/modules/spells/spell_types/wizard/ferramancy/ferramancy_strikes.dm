@@ -11,8 +11,6 @@
 	primary_resource_cost = SPELLCOST_MINOR_AOE
 
 	cooldown_time = 15 SECONDS
-	shared_cooldown = "ferramancy_strike"
-	shared_cooldown_mult = 0.5
 	charge_slowdown = CHARGING_SLOWDOWN_SMALL
 
 	associated_skill = /datum/skill/magic/arcane
@@ -21,6 +19,23 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN
 
 	telegraph_type = /obj/effect/temp_visual/telegraph/ferramancy
+
+/datum/action/cooldown/spell/ferramancy_strike/can_cast_spell(feedback = TRUE)
+	. = ..()
+	if(!.)
+		return
+	var/mob/living/L = owner
+	if(istype(L) && world.time < L.mob_timers["ferramancy_strike"])
+		if(feedback)
+			L.balloon_alert(L, "already striking!")
+		return FALSE
+
+/datum/action/cooldown/spell/ferramancy_strike/cast(atom/cast_on)
+	. = ..()
+	if(!.)
+		return
+	var/mob/living/L = owner
+	L.mob_timers["ferramancy_strike"] = world.time + get_strike_duration()
 
 /datum/action/cooldown/spell/ferramancy_strike/falling_crescent
 	name = "Falling Crescent"

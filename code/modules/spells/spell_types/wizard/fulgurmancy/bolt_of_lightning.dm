@@ -4,7 +4,7 @@
 /datum/action/cooldown/spell/projectile/lightning_bolt
 	button_icon = 'icons/mob/actions/mage_fulgurmancy.dmi'
 	name = "Bolt of Lightning"
-	desc = "Emit a bolt of lightning that burns a target, slowing them down and impairing their accuracy for 6 seconds. \
+	desc = "Emit a bolt of lightning that burns a target, preventing them from attacking for 2 seconds, and slowing them down and impairing their accuracy for 6 seconds. \
 	The CC effects cannot be reapplied to the same target within 15 seconds."
 	button_icon_state = "lightning_bolt"
 	sound = 'sound/magic/lightning.ogg'
@@ -26,7 +26,7 @@
 	charge_time = CHARGETIME_MAJOR
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	charge_sound = 'sound/magic/charging.ogg'
 	cooldown_time = 15 SECONDS
 
@@ -67,7 +67,9 @@
 			if(out_of_effective_range())
 				return
 			if(blocked < 100)
-				L.lightning_shock(src)
+				if(L.lightning_shock(src))
+					L.apply_status_effect(/datum/status_effect/debuff/clickcd, 2 SECONDS)
+				apply_charged_stack(L, 1, def_zone)
 	else if(isatom(target))
 		var/atom/A = target
 		A.fire_act()

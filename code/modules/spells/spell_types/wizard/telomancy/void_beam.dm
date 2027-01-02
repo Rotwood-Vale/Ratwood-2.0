@@ -37,7 +37,7 @@
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
 	var/beam_range = 8
-	var/beam_delay = 1.5 SECONDS
+	var/beam_delay = 1 SECONDS
 	var/beam_damage = 100
 	var/push_dist = 1
 	var/expose_duration = 6 SECONDS
@@ -45,7 +45,7 @@
 
 /datum/action/cooldown/spell/void_beam/get_spell_statistics(mob/living/user)
 	var/list/stats = ..()
-	stats += span_info("Riders: pushes back [push_dist], leaves the target Exposed for [expose_duration / 10]s (no lockdown).")
+	stats += span_info("Riders: pushes back [push_dist], leaves the target Exposed for [expose_duration / 10]s. Marked targets are rooted for 1s and their mark is refreshed.")
 	return stats
 
 /datum/action/cooldown/spell/void_beam/cast(atom/cast_on)
@@ -180,6 +180,9 @@
 				L.adjustBruteLoss(damage)
 				SEND_SIGNAL(L, COMSIG_ATOM_WAS_ATTACKED, caster, damage)
 			L.apply_status_effect(/datum/status_effect/debuff/exposed, expose_dur)
+			if(L.has_status_effect(/datum/status_effect/debuff/seeker_marked))
+				L.apply_status_effect(/datum/status_effect/debuff/seeker_marked)
+				L.Immobilize(1 SECONDS)
 			var/push_dir = get_dir(origin, L) || beam_dir
 			L.safe_throw_at(get_ranged_target_turf(L, push_dir, push_dist), push_dist, 1, caster, force = MOVE_FORCE_STRONG)
 			new /obj/effect/temp_visual/spell_impact(get_turf(L), GLOW_COLOR_ARCANE, SPELL_IMPACT_MEDIUM)

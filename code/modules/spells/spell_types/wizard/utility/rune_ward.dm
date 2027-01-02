@@ -1,8 +1,8 @@
 /datum/action/cooldown/spell/touch/rune_ward
 	button_icon = 'icons/mob/actions/mage_utilities.dmi'
 	name = "Rune Ward"
-	desc = "Channel arcyne energy through ash to inscribe protective runes upon the ground. The runes trigger when trespassers cross them - but can be circumvented by jumping or flying over them. Includes the following modes:\n \
-	<b>Draw</b>: Draw a rune on the ground using ash from your off-hand. Choose from Stun, Fire, Chill, Damage, or Alarm types.\n \
+	desc = "Channel arcyne energy to inscribe protective runes upon the ground. The runes trigger when trespassers cross them - but can be circumvented by jumping or flying over them. Includes the following modes:\n \
+	<b>Draw</b>: Draw a rune on the ground. Choose from Stun, Fire, Chill, Damage, or Alarm types.\n \
 	<b>Clean</b>: Scrub an existing rune from the ground. Skilled mages can do this silently.\n \
 	<b>Use</b>: Memorize or forget allies - memorized people will not trigger your runes."
 
@@ -67,11 +67,6 @@
 		to_chat(caster, span_warning("I need to be adjacent to the surface."))
 		return FALSE
 
-	var/obj/item/ash/ash_item = locate(/obj/item/ash) in caster.held_items
-	if(!ash_item)
-		to_chat(caster, span_warning("I need ash in my other hand to draw a rune."))
-		return FALSE
-
 	var/list/choices = list()
 	choices[RUNE_WARD_STUN] = image(icon = 'icons/roguetown/misc/rune_wards.dmi', icon_state = RUNE_WARD_ICON_STUN)
 	choices[RUNE_WARD_FIRE] = image(icon = 'icons/roguetown/misc/rune_wards.dmi', icon_state = RUNE_WARD_ICON_FIRE)
@@ -83,10 +78,6 @@
 	if(!choice)
 		return FALSE
 
-	if(QDELETED(ash_item) || !(ash_item in caster.held_items))
-		to_chat(caster, span_warning("I lost the ash."))
-		return FALSE
-
 	var/adjusted_time = draw_time
 	var/skill_level = caster.get_skill_level(associated_skill)
 	if(skill_level >= SKILL_LEVEL_EXPERT)
@@ -94,13 +85,9 @@
 	else if(skill_level >= SKILL_LEVEL_JOURNEYMAN)
 		adjusted_time *= 0.75
 
-	caster.visible_message(span_notice("[caster] kneels and begins tracing symbols on the ground with ash."), span_notice("I begin inscribing a rune ward..."))
+	caster.visible_message(span_notice("[caster] kneels and begins tracing symbols on the ground."), span_notice("I begin inscribing a rune ward..."))
 	if(!do_after(caster, adjusted_time, target = target_turf))
 		to_chat(caster, span_warning("My concentration breaks."))
-		return FALSE
-
-	if(QDELETED(ash_item) || !(ash_item in caster.held_items))
-		to_chat(caster, span_warning("I lost the ash."))
 		return FALSE
 
 	var/rune_path
@@ -119,7 +106,6 @@
 	if(!rune_path)
 		return FALSE
 
-	qdel(ash_item)
 	var/obj/structure/rune_ward/rune = new rune_path(target_turf)
 	rune.owner_ref = WEAKREF(caster)
 	rune.spell_ref = WEAKREF(src)

@@ -62,7 +62,7 @@
 #define SPELLCOST_CANTRIP			5
 #define SPELLCOST_MINOR_PROJECTILE	10 // Should feels good to spam and not stamcrit you
 #define SPELLCOST_MAJOR_PROJECTILE	20 // 20 seems decent
-#define SPELLCOST_SUPER_PROJECTILE	45 // Only used for GFB for now as an intermediary
+#define SPELLCOST_SUPER_PROJECTILE	50 // Only used for GFB for now as an intermediary
 #define SPELLCOST_ULTIMATE			70
 #define SPELLCOST_MINOR_AOE			15
 #define SPELLCOST_MAJOR_AOE			30
@@ -116,10 +116,10 @@
 #define CHARGETIME_BARRAGE			3 SECONDS // Barrage / Channeled spells
 
 // Standardized mage projectile speeds — lower = faster
-#define MAGE_PROJ_FAST		1.25	// Quick bolts (arcyne bolt, frost bolt)
-#define MAGE_PROJ_MEDIUM		1.75	// Mid-range projectiles (spitfire, lance)
-#define MAGE_PROJ_SLOW		2		// Heavier projectiles (gravel blast)
-#define MAGE_PROJ_VERY_SLOW	2.5	// Looming doom (fireball)
+#define MAGE_PROJ_FAST		1	// Quick bolts (arcyne bolt, frost bolt)
+#define MAGE_PROJ_MEDIUM		1.1	// Mid-range projectiles (spitfire, lance)
+#define MAGE_PROJ_SLOW		1.2		// Heavier projectiles (gravel blast)
+#define MAGE_PROJ_VERY_SLOW	1.3	// Looming doom (fireball)
 
 // Standardized spell ranges
 #define SPELL_RANGE_PROJECTILE 10	// Standard projectile travel distance and projectile spell cast range
@@ -202,6 +202,7 @@
 #define ARCYNE_WARD_TIER_GREATER 5 // Dragonhide / Crystalhide upgrades
 
 #define VARIANT_ADDITIVE "__additive__"
+#define VARIANT_TRUE_MASTERY "true mastery"
 
 // Resolves the order in which spells are sorted
 #define ASPECT_CHOICE "__choice__"
@@ -216,9 +217,9 @@
 #define IMPLEMENT_TIER_GRAND	3
 
 // Fraction of a spell's resource cost that the Residual Focus buff returns over 20 seconds.
-#define IMPLEMENT_REFUND_LESSER	0.20
-#define IMPLEMENT_REFUND_GREATER 0.275
-#define IMPLEMENT_REFUND_GRAND	0.35
+#define IMPLEMENT_REFUND_LESSER	0.50
+#define IMPLEMENT_REFUND_GREATER 0.60
+#define IMPLEMENT_REFUND_GRAND	0.70
 
 // Lightning Specific constants
 #define LIGHTNING_ADAPTATION_COOLDOWN 15 SECONDS

@@ -124,6 +124,7 @@
 	id = "scorched1"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/scorched1
 	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = -1)
 
 /atom/movable/screen/alert/status_effect/debuff/scorched1
 	name = "Scorched"
@@ -142,6 +143,7 @@
 	id = "scorched2"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/scorched2
 	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = -2)
 
 /atom/movable/screen/alert/status_effect/debuff/scorched2
 	name = "Scorched II"
@@ -160,6 +162,7 @@
 	id = "scorched3"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/scorched3
 	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = -2)
 
 /atom/movable/screen/alert/status_effect/debuff/scorched3
 	name = "Scorched III"
@@ -178,6 +181,7 @@
 	id = "scorched4"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/scorched4
 	duration = 15 SECONDS
+	effectedstats = list(STATKEY_WIL = -2)
 
 /atom/movable/screen/alert/status_effect/debuff/scorched4
 	name = "Scorched IV"

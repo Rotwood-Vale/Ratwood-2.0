@@ -21,7 +21,7 @@
 	invocation_type = INVOCATION_SHOUT
 
 	charge_required = TRUE
-	charge_swingdelay_type = SWINGDELAY_PENALTY
+	charge_swingdelay_type = SWINGDELAY_NORMAL
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_POKE
 	hold_drain = 1
@@ -41,7 +41,7 @@
 	icon_state = "fireball"
 	light_color = "#f8af07"
 	light_outer_range = 2
-	speed = MAGE_PROJ_VERY_SLOW
+	speed = MAGE_PROJ_MEDIUM
 	damage = SPITFIRE_DAMAGE
 	damage_type = BURN
 	woundclass = BCLASS_BURN

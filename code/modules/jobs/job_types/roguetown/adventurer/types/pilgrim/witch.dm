@@ -86,7 +86,7 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/arcyne, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/staves, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			if(H.mind)
-				H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 1, "minor" = 1, "utilities" = 5, "ward" = TRUE))
+				H.mind.setup_mage_aspects(list("mastery" = FALSE, "major" = 0, "novice" = 1, "minor" = 1, "utilities" = 5, "ward" = TRUE))
 			backl = /obj/item/storage/backpack/rogue/satchel
 			backr = choose_implement(H, "lesser")
 			backpack_contents = list(

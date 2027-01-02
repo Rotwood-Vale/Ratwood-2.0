@@ -19,9 +19,10 @@
 			remove_all_frost_stacks(target)
 			target.apply_status_effect(/datum/status_effect/debuff/exposed)
 			target.mob_timers[FROST_BURST_IMMUNITY_KEY] = world.time + FROST_BURST_IMMUNITY_DURATION
-			target.visible_message(span_danger("The frost on [target] exposes and slow them down!"), span_userdanger("The frost exposes my weakness and slow me down!"))
-			target.balloon_alert_to_viewers("<font color='#4cadee'>SHATTERED - EXPOSED!</font>")
+			target.visible_message(span_danger("The frost on [target] freezes them in place and exposes them!"), span_userdanger("The frost freezes me in place and exposes my weakness!"))
+			target.balloon_alert_to_viewers("<font color='#4cadee'>SHATTERED - FROZEN!</font>")
 			playsound(get_turf(target), 'sound/spellbooks/crystal.ogg', 80, TRUE)
+			target.Immobilize(1 SECONDS)
 			target.Slowdown(2)
 			final_tier = 0
 			break

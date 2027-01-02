@@ -27,7 +27,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_MAJOR
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_MEDIUM
 	charge_sound = 'sound/magic/charging.ogg'
@@ -87,7 +87,7 @@
 	if(verglas_mode == VERGLAS_MODE_SKATE)
 		var/turf/turf = get_turf(H)
 		playsound(turf, 'sound/spellbooks/crystal.ogg', 80, TRUE)
-		var/init = new /obj/effect/verglas/temp(turf)
+		var/init = new /obj/effect/verglas/temp(turf, 0, H)
 		if(init)
 			H.apply_status_effect(/datum/status_effect/verglas_concentration/skate)
 			return TRUE
@@ -118,7 +118,7 @@
 			continue
 		if(locate(/obj/effect/verglas) in T)
 			continue
-		spawned += new /obj/effect/verglas(T, hold ? 0 : VERGLAS_DURATION)
+		spawned += new /obj/effect/verglas(T, hold ? 0 : VERGLAS_DURATION, H)
 
 	if(hold && length(spawned))
 		H.apply_status_effect(/datum/status_effect/verglas_concentration, spawned, centerpoint)
@@ -134,9 +134,12 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	light_outer_range = 1
 	light_color = GLOW_COLOR_ICE
+	var/datum/weakref/caster_ref
 
-/obj/effect/verglas/Initialize(mapload, lifespan = 0)
+/obj/effect/verglas/Initialize(mapload, lifespan = 0, mob/living/caster)
 	. = ..()
+	if(caster)
+		caster_ref = WEAKREF(caster)
 	RegisterSignal(get_turf(src), COMSIG_ATOM_ENTERED, PROC_REF(on_entered))
 	if(lifespan)
 		QDEL_IN(src, lifespan)
@@ -156,6 +159,8 @@
 		return
 	if(L.has_status_effect(/datum/status_effect/ice_slide))
 		return
+	if(L.m_intent == MOVE_INTENT_RUN && caster_ref?.resolve() != L && prob(30) && L.slip(2 SECONDS, src))
+		L.balloon_alert_to_viewers("<font color='#4cadee'>slipped!</font>")
 	var/slide_dir = get_dir(get_turf(old_loc), get_turf(L)) || L.dir
 	if(!slide_dir)
 		return
@@ -269,8 +274,8 @@
 	if(!owner.stamina_add(2))
 		owner.remove_status_effect(/datum/status_effect/verglas_concentration/skate)
 
-/obj/effect/verglas/temp/Initialize(mapload, lifespan = 0)
-	. = ..(mapload, lifespan || VERGLAS_SKATE_LIFESPAN)
+/obj/effect/verglas/temp/Initialize(mapload, lifespan = 0, mob/living/caster)
+	. = ..(mapload, lifespan || VERGLAS_SKATE_LIFESPAN, caster)
 	RegisterSignal(get_turf(src), COMSIG_ATOM_EXIT, PROC_REF(on_exit))
 
 /obj/effect/verglas/temp/proc/on_exit(turf/exited, atom/movable/exiting, atom/newloc)
@@ -278,7 +283,7 @@
 	var/mob/living/carbon/human/H = exiting
 	var/turf/T = get_turf(newloc)
 	if(T && ishuman(exiting) && H.has_status_effect(/datum/status_effect/verglas_concentration) && !(locate(/obj/effect/verglas/temp) in T)) // prevents stacking so shit don't crash...!
-		new /obj/effect/verglas/temp(T)
+		new /obj/effect/verglas/temp(T, 0, H)
 
 /obj/effect/verglas/temp/Destroy()
 	UnregisterSignal(get_turf(src),	COMSIG_ATOM_EXIT)

@@ -26,7 +26,7 @@
 	charge_required = TRUE
 	weapon_cast_penalized = TRUE
 	charge_time = CHARGETIME_HEAVY
-	charge_swingdelay_type = SWINGDELAY_CANCEL
+	charge_swingdelay_type = SWINGDELAY_PENALTY
 	hold_drain = 1
 	charge_slowdown = CHARGING_SLOWDOWN_HEAVY
 	charge_sound = 'sound/magic/charging.ogg'
@@ -146,8 +146,7 @@
 			if(L.anti_magic_check())
 				continue
 			if(source_spell?.spell_guard_check(L, FALSE, caster))
-				qdel(src)
-				return
+				continue
 			if(ishuman(L) && ishuman(caster))
 				var/target_zone = caster.zone_selected || BODY_ZONE_CHEST
 				if(arcyne_strike(caster, L, null, tick_damage, target_zone, \
