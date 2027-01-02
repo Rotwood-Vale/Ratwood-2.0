@@ -1,5 +1,7 @@
 //The minimum for glide_size to be clamped to.
-#define MIN_GLIDE_SIZE 1
+//Clamped to 5 because byond's glide size scaling is actually just completely broken and "step"
+//movement is better than dealing with the awful camera juddering
+#define MIN_GLIDE_SIZE 4
 //The maximum for glide_size to be clamped to.
 //This shouldn't be higher than the icon size, and generally you shouldn't be changing this, but it's here just in case.
 #define MAX_GLIDE_SIZE 32
