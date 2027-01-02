@@ -33,7 +33,7 @@
 /datum/unit_test/mask_slot_hood_identity
 
 /datum/unit_test/mask_slot_hood_identity/Run()
-	var/mob/living/carbon/human/wearer = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/wearer = allocate(/mob/living/carbon/human/consistent)
 	wearer.real_name = "Hood Tester"
 	var/obj/item/clothing/hood = allocate(/obj/item/clothing/head/roguetown/roguehood)
 	TEST_ASSERT_EQUAL(wearer.get_face_name(""), wearer.real_name, "bare face should be recognizable")
@@ -58,11 +58,11 @@
 	adjust.on_attack_right(wearer)
 	TEST_ASSERT(wearer.obscured_flags & HIDEHAIR, "raising the hood should tuck the hair back in")
 
-	var/mob/living/carbon/human/duchess = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/duchess = allocate(/mob/living/carbon/human/consistent)
 	duchess.equip_to_slot(allocate(/obj/item/clothing/head/roguetown/duchess_hood), SLOT_WEAR_MASK)
 	TEST_ASSERT(!(duchess.obscured_flags & HIDEHAIR), "hood without adjust states should not hide hair in the mask slot either")
 
-	var/mob/living/carbon/human/head_wearer = allocate(/mob/living/carbon/human)
+	var/mob/living/carbon/human/head_wearer = allocate(/mob/living/carbon/human/consistent)
 	hood = allocate(/obj/item/clothing/head/roguetown/roguehood)
 	adjust = hood.GetComponent(/datum/component/adjustable_clothing)
 	head_wearer.equip_to_slot(hood, SLOT_HEAD)
