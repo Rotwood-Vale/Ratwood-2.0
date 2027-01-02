@@ -312,7 +312,7 @@
 			should_update = fleshcraft_change_organ_color(H, chooser, ORGAN_SLOT_PENIS, "Choose secondary penis color", "Penis Color 2", 2)
 
 		if("penis size")
-			should_update = fleshcraft_change_size(H, chooser, ORGAN_SLOT_PENIS, "Choose penis size", "Penis Size", "penis_size", GLOB.named_penis_sizes)
+			should_update = fleshcraft_change_size(H, chooser, ORGAN_SLOT_PENIS, "Choose penis size", "Penis Size", "penis_size", GLOB.named_penis_sizes + list("Massive" = MAX_PENIS_SIZE))
 
 		if("testicles")
 			should_update = fleshcraft_change_accessory_organ(H, chooser, ORGAN_SLOT_TESTICLES, /obj/item/organ/testicles, /datum/sprite_accessory/testicles, "Choose testicles type", "Testicles Customization")
@@ -781,6 +781,23 @@
 	if(!new_size)
 		return FALSE
 
-	O.vars[var_name] = size_map[new_size]
+	if(istype(O, /obj/item/organ/penis))
+		var/obj/item/organ/penis/penis = O
+		if(new_size == "Massive" && !HAS_TRAIT(H, TRAIT_MASSIVE_PINTLE))
+			if(alert(chooser, "Make [H] massive for [MASSIVE_PENIS_TRIUMPH_COST] TRIUMPHS? This can be undone and reapplied without cost.", title, "Yes", "No") != "Yes")
+				return FALSE
+			if(penis.owner != H || HAS_TRAIT(H, TRAIT_MASSIVE_PINTLE))
+				return FALSE
+			if(chooser.get_triumphs() < MASSIVE_PENIS_TRIUMPH_COST)
+				to_chat(chooser, span_warning("I don't have enough TRIUMPH ([MASSIVE_PENIS_TRIUMPH_COST] TRI) to support such a great endowment."))
+				return FALSE
+			chooser.adjust_triumphs(-MASSIVE_PENIS_TRIUMPH_COST, FALSE)
+			SStriumphs.record_triumph_sink(TRIUMPH_SINK_MASSIVE_PINTLE, MASSIVE_PENIS_TRIUMPH_COST)
+			ADD_TRAIT(H, TRAIT_MASSIVE_PINTLE, TRAIT_GENERIC)
+
+		penis.set_penis_size(size_map[new_size])
+		penis.set_massive(new_size == "Massive")
+	else
+		O.vars[var_name] = size_map[new_size]
 	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	return TRUE
