@@ -28,22 +28,37 @@
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_MAGEDEXTERITY)
 
+/obj/item/clothing/suit/roguetown/armor/brigandine/proc/choose_brigandine_color(mob/user, detail_layer, set_chunk_color = FALSE)
+	if(!user || detail_tag || colorable_colors_picked)
+		return FALSE
+
+	var/the_time = world.time
+	var/list/color_options = list("ORIGINAL" = "ORIGINAL")
+	for(var/color_name in CLOTHING_COLOR_NAMES)
+		color_options[color_name] = color_name
+	var/picked_color = input(user, "Select a color.", "Brigandine Color") as null|anything in color_options
+	if(isnull(picked_color) || world.time > (the_time + 30 SECONDS))
+		return FALSE
+
+	var/list/color_changes = list()
+	if(picked_color != "ORIGINAL")
+		color_changes["detail_tag"] = detail_layer
+		color_changes["detail_color"] = clothing_color2hex(picked_color)
+		if(set_chunk_color)
+			color_changes["chunkcolor"] = picked_color
+
+	if(!preview_color_changes(user, color_changes))
+		return FALSE
+
+	colorable_colors_picked = TRUE
+	return TRUE
+
 /obj/item/clothing/suit/roguetown/armor/brigandine/attack_right(mob/user)
 	if(detail_tag)
+		if(length(colorable_color_slots))
+			return ..()
 		return
-	var/the_time = world.time
-	var/pickedcolor = input(user, "Select a color.","Brigandine Color") as null|anything in CLOTHING_COLOR_NAMES
-	if(!pickedcolor)
-		return
-	if(world.time > (the_time + 30 SECONDS))
-		return
-	detail_tag = "_det"
-	detail_color = clothing_color2hex(pickedcolor)
-	update_icon()
-	if(ismob(loc))
-		var/mob/L = loc
-		L.update_inv_armor()
-	chunkcolor = pickedcolor
+	choose_brigandine_color(user, "_det", TRUE)
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/update_icon()
 	cut_overlays()
@@ -91,20 +106,7 @@
 	boobed_detail = FALSE
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt/attack_right(mob/user)
-	if(detail_tag)
-		return
-	var/the_time = world.time
-	var/pickedcolor = input(user, "Select a color.","Brigandine Color") as null|anything in CLOTHING_COLOR_NAMES
-	if(!pickedcolor)
-		return
-	if(world.time > (the_time + 30 SECONDS))
-		return
-	detail_tag = "_det"
-	detail_color = clothing_color2hex(pickedcolor)
-	update_icon()
-	if(ismob(loc))
-		var/mob/L = loc
-		L.update_inv_armor()
+	choose_brigandine_color(user, "_det")
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt/update_icon()
 	cut_overlays()
@@ -148,21 +150,17 @@
 	if(picked)
 		return
 	var/the_time = world.time
-	var/pickedvalue = input(user, "Select a color", "KINGSLAYER'S GARB") as null|anything in list("Khaki", "Black")
-	if(!pickedvalue)
+	var/pickedvalue = input(user, "Select a color", "KINGSLAYER'S GARB") as null|anything in list("ORIGINAL", "Khaki", "Black")
+	if(isnull(pickedvalue))
 		return
 	if(world.time > (the_time + 30 SECONDS))
 		return
-	if(pickedvalue == "Khaki")
+	var/list/color_changes = list()
+	if(pickedvalue == "Black")
+		color_changes["icon_state"] = "bleathercoat"
+		color_changes["item_state"] = "bleathercoat"
+	if(preview_color_changes(user, color_changes))
 		picked = TRUE
-	else if(pickedvalue == "Black")
-		picked = TRUE
-		icon_state = "bleathercoat"
-		item_state = "bleathercoat"
-		update_icon()
-		if(ismob(loc))
-			var/mob/L = loc
-			L.update_inv_armor()
 
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light
@@ -184,20 +182,7 @@
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_MAGEDEXTERITY)
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/attack_right(mob/user)
-	if(detail_tag)
-		return
-	var/the_time = world.time
-	var/pickedcolor = input(user, "Select a color.","Brigandine Color") as null|anything in CLOTHING_COLOR_NAMES
-	if(!pickedcolor)
-		return
-	if(world.time > (the_time + 30 SECONDS))
-		return
-	detail_tag = "_detail"
-	detail_color = clothing_color2hex(pickedcolor)
-	update_icon()
-	if(ismob(loc))
-		var/mob/L = loc
-		L.update_inv_armor()
+	choose_brigandine_color(user, "_detail")
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/light/update_icon()
 	cut_overlays()
@@ -253,21 +238,7 @@
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#FFFFFF"
-	var/picked = FALSE
-
-/obj/item/clothing/suit/roguetown/armor/brigandine/haraate/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Uniform colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_armor()
-			H.update_icon()
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/brigandine/haraate/update_icon()
 	cut_overlays()

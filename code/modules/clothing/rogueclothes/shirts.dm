@@ -29,6 +29,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	body_parts_covered = CHEST|ARMS|VITALS
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/priest
 	name = "undervestments"
@@ -44,6 +45,7 @@
 	boobed = TRUE
 	flags_inv= HIDEBOOB|HIDECROTCH
 	body_parts_covered = CHEST|GROIN|ARMS|VITALS
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/black
 	color = CLOTHING_BLACK
@@ -161,6 +163,7 @@
 	detail_color = CLOTHING_BLACK
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/artificer
 	name = "tinker suit"
@@ -185,6 +188,7 @@
 	detail_color = CLOTHING_BLACK
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/royal/update_icon()
 	cut_overlays()
@@ -248,6 +252,7 @@
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 //Is this terrible, yes, but at this point ehhhhhhhh.
 /obj/item/clothing/suit/roguetown/shirt/dress/royal/hand_m
@@ -257,6 +262,7 @@
 	icon_state = "prince"
 	boobed = TRUE
 	detail_color = CLOTHING_AZURE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/royal/hand_f
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -298,6 +304,7 @@
 	l_sleeve_status = SLEEVE_NORMAL
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
 	var/picked = FALSE
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/gown/summergown
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -310,6 +317,7 @@
 	salvage_amount = 2
 	heat_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/gown/fallgown
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -318,6 +326,7 @@
 	icon_state = "fallgown"
 	boobed = TRUE
 	detail_color = "#8b3f00"
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/gown/wintergown
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -330,6 +339,7 @@
 	salvage_amount = 2
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/sailor
 	icon_state = "sailorblues"
@@ -342,6 +352,7 @@
 	detail_color = CLOTHING_BLACK
 	boobed_detail = FALSE
 	salvage_amount = 1
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/sailor/red
 	icon_state = "sailorreds"
@@ -366,6 +377,7 @@
 	item_state = "shortshirt"
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/shortshirt/random/Initialize(mapload)
 	color = pick("#6b5445", "#435436", "#704542", "#79763f")
@@ -437,6 +449,7 @@
 	flags_inv = HIDECROTCH|HIDEBOOB
 	dropshrink = null
 	fiber_salvage = FALSE
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/tunic/green
 	color = CLOTHING_GREEN
@@ -485,6 +498,7 @@
 	body_parts_covered = CHEST|GROIN|LEGS|VITALS
 	icon_state = "dressgen"
 	item_state = "dressgen"
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/gen/black
 	color = CLOTHING_BLACK
@@ -514,6 +528,7 @@
 	heat_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 	dropshrink = null
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/dress/silkdress/princess
 	color = CLOTHING_WHITE
@@ -565,6 +580,7 @@
 	r_sleeve_status = SLEEVE_NOMOD
 	l_sleeve_status = SLEEVE_NOMOD
 	color = CLOTHING_BLACK
+	colorable_color_slots = list("Primary" = "color")
 
 /obj/item/clothing/suit/roguetown/shirt/undershirt/webs
 	name = "webbed shirt"
@@ -597,7 +613,7 @@
 	detail_color = CLOTHING_WHITE
 	color = CLOTHING_AZURE
 	altdetail_color = CLOTHING_WHITE
-
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/shirt/jester/update_icon()
 	cut_overlays()
@@ -674,6 +690,7 @@
 	body_parts_covered = CHEST|GROIN|ARMS|VITALS
 	icon_state = "nobledress"
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi'
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 
 /obj/item/clothing/suit/roguetown/shirt/dress/noble/update_icon()
@@ -1543,13 +1560,8 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
-		picked = TRUE
-		detail_tag = "_[choice]"
-		update_icon()
-		if(loc == user && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
+		if(choose_colorable_detail_variant(user, elven_colors, "Choose a color.", "Elven colors"))
+			picked = TRUE
 
 /obj/item/clothing/suit/roguetown/shirt/elven/update_icon()
 	cut_overlays()
@@ -1570,14 +1582,8 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
-		picked = TRUE
-		detail_tag = "_[choice]"
-		update_icon()
-		if(loc == user && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
-			H.update_inv_armor()
+		if(choose_colorable_detail_variant(user, elven_colors, "Choose a color.", "Elven colors"))
+			picked = TRUE
 
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/update_icon()
 	cut_overlays()
@@ -1595,14 +1601,8 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/alt/attack_right(mob/user)
 	..()
 	if(!picked)
-		var/choice = input(user, "Choose a color.", "Elven colors") as anything in elven_colors
-		picked = TRUE
-		detail_tag = "_[choice]"
-		update_icon()
-		if(loc == user && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
-			H.update_inv_armor()
+		if(choose_colorable_detail_variant(user, elven_colors, "Choose a color.", "Elven colors"))
+			picked = TRUE
 
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/alt/update_icon()
 	cut_overlays()

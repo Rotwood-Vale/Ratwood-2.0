@@ -41,6 +41,7 @@
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	salvage_result = /obj/item/natural/silk
 	salvage_amount = 2
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/armordress/winterdress/update_icon()
 	cut_overlays()

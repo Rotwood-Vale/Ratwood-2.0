@@ -89,6 +89,7 @@
 	desc = "Cheap and easy to make. It's better than leaving your neck exposed."
 	icon_state = "coif"
 	item_state = "coif"
+	colorable_color_slots = list("Primary" = "color")
 	color = CLOTHING_BROWN
 	flags_inv = HIDEHAIR
 	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HEAD
@@ -493,21 +494,7 @@
 	detail_tag = "_detail"
 	color = "#5058c1"
 	detail_color = "#e98738"
-	var/picked = FALSE
-
-/obj/item/clothing/neck/roguetown/fencerguard/attack_right(mob/user)
-	..()
-	if(!picked)
-		var/choice = input(user, "Choose a color.", "Otavan colors") as anything in GLOB.colorlist
-		var/playerchoice = GLOB.colorlist[choice]
-		picked = TRUE
-		detail_color = playerchoice
-		detail_tag = "_detail"
-		update_icon()
-		if(is_worn_or_stored_by(user) && ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_shirt()
-			H.update_icon()
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color")
 
 /obj/item/clothing/neck/roguetown/fencerguard/update_icon()
 	cut_overlays()

@@ -56,6 +56,11 @@
 	var/immune_to_genderswap = FALSE
 	var/armor_class = ARMOR_CLASS_NONE
 
+	/// List of color slots that can be changed by the user, with the key being the slot name and the value being the variable name to change. Example: list("Primary" = "color", "Detail" = "detail_color", "Tertiary" = "altdetail_color")
+	var/list/colorable_color_slots
+	/// Whether the user has already picked colors for this item. If TRUE, choose_colorable_colors() will not run again until the item is reloaded.
+	var/colorable_colors_picked = FALSE
+
 	var/naledicolor = FALSE
 	var/chunkcolor = "#5e5e5e"
 	var/is_cult = FALSE
@@ -103,6 +108,129 @@
 
 /obj/item/clothing/New()
 	..()
+
+/obj/item/clothing/proc/choose_colorable_colors(mob/user)
+	if(!length(colorable_color_slots) || colorable_colors_picked)
+		return FALSE
+
+	var/original_color = color
+	var/original_detail_color = detail_color
+	var/original_altdetail_color = altdetail_color
+	var/list/color_choices = list("ORIGINAL" = "ORIGINAL")
+	for(var/color_name in GLOB.colorlist)
+		color_choices[color_name] = GLOB.colorlist[color_name]
+	var/list/selected_colors = list()
+	for(var/slot_name in colorable_color_slots)
+		var/choice = input(user, "Choose a color for [slot_name].", "[name] colors") as null|anything in color_choices
+		if(isnull(choice))
+			return FALSE
+		if(choice == "ORIGINAL")
+			switch(colorable_color_slots[slot_name])
+				if("color")
+					selected_colors[slot_name] = original_color
+				if("detail_color")
+					selected_colors[slot_name] = original_detail_color
+				if("altdetail_color")
+					selected_colors[slot_name] = original_altdetail_color
+		else
+			selected_colors[slot_name] = color_choices[choice]
+
+	for(var/slot_name in colorable_color_slots)
+		switch(colorable_color_slots[slot_name])
+			if("color")
+				color = selected_colors[slot_name]
+			if("detail_color")
+				detail_color = selected_colors[slot_name]
+			if("altdetail_color")
+				altdetail_color = selected_colors[slot_name]
+
+	var/list/color_changes = list()
+	for(var/slot_name in colorable_color_slots)
+		var/color_field = colorable_color_slots[slot_name]
+		var/selected_color = selected_colors[slot_name]
+		if(!isnull(selected_color))
+			color_changes[color_field] = selected_color
+
+	if(!preview_color_changes(user, color_changes))
+		return FALSE
+	/// We don't want to run this again until the item is reloaded, so we set this to TRUE
+	colorable_colors_picked = TRUE
+	return TRUE
+/// returns TRUE if the user accepts the changes, FALSE if they cancel
+/obj/item/clothing/proc/preview_color_changes(mob/user, list/color_changes)
+	var/original_color = color
+	var/original_detail_color = detail_color
+	var/original_altdetail_color = altdetail_color
+	var/original_detail_tag = detail_tag
+	var/original_altdetail_tag = altdetail_tag
+	var/original_chunkcolor = chunkcolor
+	var/original_boobed_detail = boobed_detail
+	var/original_icon_state = icon_state
+	var/original_item_state = item_state
+	var/original_base_icon_state = base_icon_state
+	/// Apply the color changes to the item
+	for(var/color_field in color_changes)
+		switch(color_field)
+			if("color")
+				color = color_changes[color_field]
+			if("detail_color")
+				detail_color = color_changes[color_field]
+			if("altdetail_color")
+				altdetail_color = color_changes[color_field]
+			if("detail_tag")
+				detail_tag = color_changes[color_field]
+			if("altdetail_tag")
+				altdetail_tag = color_changes[color_field]
+			if("chunkcolor")
+				chunkcolor = color_changes[color_field]
+			if("boobed_detail")
+				boobed_detail = color_changes[color_field]
+			if("icon_state")
+				icon_state = color_changes[color_field]
+			if("item_state")
+				item_state = color_changes[color_field]
+			if("base_icon_state")
+				base_icon_state = color_changes[color_field]
+
+	update_colorable_appearance(user)
+	if(alert(user, "Keep these colors?", name, "Accept", "Cancel") == "Accept")
+		return TRUE
+
+	color = original_color
+	detail_color = original_detail_color
+	altdetail_color = original_altdetail_color
+	detail_tag = original_detail_tag
+	altdetail_tag = original_altdetail_tag
+	chunkcolor = original_chunkcolor
+	boobed_detail = original_boobed_detail
+	icon_state = original_icon_state
+	item_state = original_item_state
+	base_icon_state = original_base_icon_state
+	update_colorable_appearance(user)
+	return FALSE
+
+/obj/item/clothing/proc/choose_colorable_detail_variant(mob/user, list/variants, prompt, title, tag_prefix = "_")
+	var/list/variant_choices = list("ORIGINAL" = "ORIGINAL")
+	for(var/variant in variants)
+		var/detail_variant = variants[variant]
+		if(isnull(detail_variant))
+			detail_variant = "[tag_prefix][variant]"
+		variant_choices[variant] = detail_variant
+
+	var/choice = input(user, prompt, title) as null|anything in variant_choices
+	if(isnull(choice))
+		return FALSE
+
+	var/list/color_changes = list()
+	if(choice != "ORIGINAL")
+		color_changes["detail_tag"] = variant_choices[choice]
+	return preview_color_changes(user, color_changes)
+
+/obj/item/clothing/proc/update_colorable_appearance(mob/user)
+	update_icon()
+	if(ishuman(user) && is_worn_or_stored_by(user))
+		var/mob/living/carbon/human/wearer = user
+		wearer.regenerate_icons()
 
 /obj/item/clothing/Topic(href, href_list)
 	. = ..()

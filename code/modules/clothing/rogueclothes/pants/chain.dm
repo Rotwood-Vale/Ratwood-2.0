@@ -115,6 +115,7 @@
 	color = null
 	detail_color = CLOTHING_WHITE
 	altdetail_color = CLOTHING_WHITE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color", "Tertiary" = "altdetail_color")
 
 /obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/Initialize(mapload)
 	. = ..()
@@ -173,6 +174,7 @@
 	color = null
 	detail_color = CLOTHING_WHITE
 	altdetail_color = CLOTHING_WHITE
+	colorable_color_slots = list("Primary" = "color", "Secondary" = "detail_color", "Tertiary" = "altdetail_color")
 
 /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/Initialize(mapload)
 	. = ..()

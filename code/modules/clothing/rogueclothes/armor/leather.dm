@@ -30,6 +30,7 @@
 	detail_color = CLOTHING_BLACK
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	min_cold_protection_temperature = 50
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/leather/vest/winterjacket/update_icon()
 	cut_overlays()
@@ -67,6 +68,7 @@
 	detail_color = CLOTHING_BLACK
 	slot_flags = ITEM_SLOT_ARMOR
 	armor = ARMOR_PADDED
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket
 	name = "artificer jacket"
@@ -250,6 +252,7 @@
 	boobed = FALSE
 	heat_protection = CHEST
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/freifechter/update_icon()
 	cut_overlays()
@@ -356,14 +359,13 @@
 	item_state = "bwleathercoat"
 	boobed = TRUE
 	resistance_flags = FIRE_PROOF
-
 	slot_flags = ITEM_SLOT_ARMOR
 	armor = ARMOR_LEATHER
 	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
-
 	detail_tag = "_detail"
 	detail_color = "#FFFFFF"
+	colorable_color_slots = list("Primary" = "color", "Detail" = "detail_color")
 
 /obj/item/clothing/armor/leather/jacket/leathercoat/duelcoat/Initialize(mapload)
 	. = ..()
