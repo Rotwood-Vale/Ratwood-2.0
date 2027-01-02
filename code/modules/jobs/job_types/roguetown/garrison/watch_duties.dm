@@ -11,6 +11,10 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/watchbuff
 	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 2, STATKEY_SPD = 2, STATKEY_PER = 2)
 
+/// Lowest wrestling they have in town, get_skill_level uses it
+/datum/status_effect/buff/watchbuff/proc/get_wrestling_level()
+	return owner.job == "Watch Captain" ? SKILL_LEVEL_MASTER : SKILL_LEVEL_EXPERT
+
 /datum/status_effect/buff/watchbuff/process()
 	. = ..()
 	var/area/rogue/our_area = get_area(owner)
@@ -19,7 +23,7 @@
 
 /atom/movable/screen/alert/status_effect/buff/watchbuff
 	name = "On My Beat"
-	desc = "I know every alley and every shortcut. Nobody outruns me here."
+	desc = "I know every alley and every shortcut. Nobody outruns me here, and nobody slips my grip."
 	icon_state = "guardsman"
 
 //Watch horn

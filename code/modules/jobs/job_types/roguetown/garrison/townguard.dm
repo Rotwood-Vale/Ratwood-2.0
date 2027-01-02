@@ -83,7 +83,7 @@
 		/datum/skill/combat/polearms = 3,
 		/datum/skill/combat/axes = 3,
 		/datum/skill/combat/whipsflails = 3,
-		/datum/skill/combat/wrestling = 3,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,//Expert in town, from the watch bonus.
 		/datum/skill/combat/unarmed = 3,
 		/datum/skill/combat/knives = 3,
 		/datum/skill/combat/shields = 3,
@@ -157,7 +157,7 @@
 	)
 	subclass_skills = list(//You get no reading, m'lord. Go smack a dummy with a book, if you don't like soul.
 		/datum/skill/combat/maces = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,//Expert in town, from the watch bonus.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,
@@ -209,7 +209,7 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/combat/maces = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,//Expert in town, from the watch bonus.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
 	)
 	maximum_possible_slots = 1
