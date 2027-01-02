@@ -40,6 +40,11 @@
 		LIPS,
 		HAIR,
 	)
+	allowed_taur_types = list(
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/biglegsplantigrade,
+		/obj/item/bodypart/taur/goat
+	)
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID
 	attack_verb = "slash"
 	liked_food = GROSS | MEAT | FRIED

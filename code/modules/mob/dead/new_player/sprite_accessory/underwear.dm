@@ -108,6 +108,11 @@
 
 /datum/sprite_accessory/legwear/get_icon_state(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	var/tag = icon_state
+	// Legs with fitted wear draw the state fitted to them, with no offset
+	var/obj/item/bodypart/taur/fit_legs = owner.get_taur_tail()
+	if(fit_legs?.leg_fit_shape && icon_exists(icon, "[tag]_[fit_legs.leg_fit_shape]"))
+		pixel_y = 0
+		return fit_legs.get_leg_fit_state(tag, icon)
 	pixel_y = -1
 	if(owner.gender == FEMALE)
 		tag = tag + "_f"

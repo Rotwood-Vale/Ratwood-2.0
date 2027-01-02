@@ -30,6 +30,11 @@
 	However, the rise of humans have caused their ambitions to crumble, forcing them to work with other races, especially at the climax of the Great Sissean Uprising. \
 	Furthermore, dwindling numbers have caused Drakians to increasingly abandon the ways of old, forcing them to adapt to a more modern way of life."
 	species_traits = list(EYECOLOR,LIPS,STUBBLE,MUTCOLORS)
+	allowed_taur_types = list(
+		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/biglegsplantigrade,
+		/obj/item/bodypart/taur/goat
+	)
 	possible_ages = ALL_AGES_LIST
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | RACE_SWAP | SLIME_EXTRACT
 	limbs_icon_m = 'icons/roguetown/mob/bodies/m/mta.dmi'

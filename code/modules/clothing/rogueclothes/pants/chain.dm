@@ -326,6 +326,7 @@
 	armor_class = ARMOR_CLASS_HEAVY
 	icon = 'icons/roguetown/clothing/special/captain.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/captain.dmi'
+	sleeved = 'icons/roguetown/clothing/special/onmob/captain.dmi'
 	dropshrink = 0.8
 
 /obj/item/clothing/under/roguetown/chainlegs/grenzelhoft
