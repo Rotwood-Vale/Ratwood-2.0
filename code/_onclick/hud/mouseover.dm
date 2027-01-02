@@ -286,11 +286,11 @@
 	else
 		maptext_x = -32
 
-	var/list/view_size = getviewsize(usr.client.view)
-	pix_X += (text2num(screen_loc_X[1]) - 1) * world.icon_size
-	pix_Y += (text2num(screen_loc_Y[1]) - 1) * world.icon_size
-	pix_X = clamp(round(pix_X, 1), -5 * world.icon_size - maptext_x, view_size[1] * world.icon_size - maptext_width - maptext_x)
-	pix_Y = clamp(round(pix_Y, 1), 0, view_size[2] * world.icon_size - maptext_height - maptext_y)
+	var/list/view_size = view_to_pixels(usr.client.view)
+	pix_X += (text2num(screen_loc_X[1]) - 1) * ICON_SIZE_X
+	pix_Y += (text2num(screen_loc_Y[1]) - 1) * ICON_SIZE_Y
+	pix_X = clamp(round(pix_X, 1), -5 * ICON_SIZE_X - maptext_x, view_size[1] - maptext_width - maptext_x)
+	pix_Y = clamp(round(pix_Y, 1), 0, view_size[2] - maptext_height - maptext_y)
 
 	screen_loc = "1:[pix_X],1:[pix_Y]"
 
