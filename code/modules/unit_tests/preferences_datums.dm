@@ -1211,6 +1211,16 @@
 	spectate.update_button()
 	TEST_ASSERT(spectate.enabled, "Spectate must open once the round has started.")
 	SSticker.current_state = old_state
+	var/atoms_state = SSatoms.initialized
+	SSatoms.initialized = INITIALIZATION_INSSATOMS
+	var/datum/hud/new_player/lobby = new(player)
+	var/atom/movable/screen/lobby/button/character/character = locate() in lobby.static_inventory
+	var/locked_while_loading = !character.enabled
+	SSatoms.initialized = atoms_state
+	SEND_SIGNAL(SSatoms, COMSIG_SUBSYSTEM_POST_INITIALIZE)
+	TEST_ASSERT(locked_while_loading, "Character must be locked while the map loads.")
+	TEST_ASSERT(character.enabled, "Character must open as soon as the map has loaded.")
+	qdel(lobby)
 
 /// A class says everything about a character that rules it out, with what it allows instead
 /datum/unit_test/preference_class_requirements

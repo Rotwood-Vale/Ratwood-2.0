@@ -21,9 +21,11 @@
 		button.hud = src
 		button.update_button(owner)
 		static_inventory += button
+	RegisterSignal(SSatoms, COMSIG_SUBSYSTEM_POST_INITIALIZE, PROC_REF(update_buttons))
 
-/// Updates every button to the state of the round and the player
+/// Updates every button to the state of the round and the player. Also called once the map has loaded, as SSlobbymenu does not run until later
 /datum/hud/new_player/proc/update_buttons()
+	SIGNAL_HANDLER
 	for(var/atom/movable/screen/lobby/button/button in static_inventory)
 		button.update_button(mymob)
 
