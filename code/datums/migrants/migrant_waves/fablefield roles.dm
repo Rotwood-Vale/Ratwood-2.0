@@ -39,6 +39,8 @@
 	H.change_stat(STATKEY_PER, 2)
 	H.change_stat(STATKEY_INT, 3)	//Smart Little Shit
 	H.change_stat(STATKEY_WIL, 2)
+	var/datum/inspiration/I = new /datum/inspiration(H)
+	I.grant_inspiration(H, bard_tier = BARD_T3)
 	add_verb(H, /mob/living/carbon/human/proc/ventriloquate)
 
 	ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
@@ -98,6 +100,8 @@
 	H.change_stat(STATKEY_SPD, 2)
 	H.change_stat(STATKEY_INT, 1)
 	H.change_stat(STATKEY_WIL, 2)
+	var/datum/inspiration/I = new /datum/inspiration(H)
+	I.grant_inspiration(H, bard_tier = BARD_T3)
 
 	ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
 	ADD_TRAIT(H, TRAIT_EMPATH, TRAIT_GENERIC)
