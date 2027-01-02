@@ -90,7 +90,7 @@
 	tutorial = "You were once an individual of some note. A Noble, an envoy, a suitor. Now, either for politics, metrics or just to save your - or your beloved's, skin, you're nothing but the Grand Duke's armpiece. Smile for the people, wave for the crowds, scheme from the shadows."
 	outfit = /datum/outfit/job/roguetown/lady/trophy
 	category_tags = list(CTAG_CONSORT)
-	traits_applied = list(TRAIT_SEEPRICES, TRAIT_KEENEARS, TRAIT_LIGHT_STEP, TRAIT_NUTCRACKER, TRAIT_NOBLE, TRAIT_BEAUTIFUL, TRAIT_EMPATH, TRAIT_ROYALSERVANT)
+	traits_applied = list(TRAIT_MEDICINE_EXPERT, TRAIT_ALCHEMY_EXPERT, TRAIT_CICERONE, TRAIT_DISCERNING_PALATE, TRAIT_SEEPRICES, TRAIT_KEENEARS, TRAIT_NOBLE, TRAIT_BEAUTIFUL, TRAIT_ROYALSERVANT)
 	subclass_stats = list( // 10 stats total, 7 without the carrot. based on consort's current stat block.
 		STATKEY_INT = 2,
 		STATKEY_PER = 2,
@@ -100,12 +100,14 @@
 	)
 	subclass_skills = list(
 		/datum/skill/misc/stealing = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/misc/sneaking = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/sneaking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/lockpicking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/combat/knives = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/reading = SKILL_LEVEL_EXPERT,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/medicine = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/riding = SKILL_LEVEL_JOURNEYMAN,
 	)
@@ -133,6 +135,7 @@
 	backpack_contents = list(
 		/obj/item/storage/belt/rogue/pouch/medicine,
 		/obj/item/lockpick/goldpin,
+		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 	)
 //		SSticker.rulermob = H
 
@@ -252,7 +255,7 @@
 	tutorial = "Before the crown, you were the bathhouse's favorite. The one who knew every debt, every dealer and every back door in the city. The Duke came to you for a favor and left with a spouse. The court whispers that you married above your station. The underworld knows better, and it still comes to you when it needs something done."
 	outfit = /datum/outfit/job/roguetown/lady/gutterdarling
 	category_tags = list(CTAG_CONSORT)
-	traits_applied = list(TRAIT_NOBLE, TRAIT_LIGHT_STEP, TRAIT_KEENEARS, TRAIT_DECEIVING_MEEKNESS, TRAIT_GOODLOVER)
+	traits_applied = list(TRAIT_NOBLE, TRAIT_LIGHT_STEP, TRAIT_KEENEARS, TRAIT_NUTCRACKER, TRAIT_GOODLOVER, TRAIT_EMPATH, TRAIT_HOMESTEAD_EXPERT, TRAIT_BATHHOUSE_DANCER)
 	subclass_languages = list(/datum/language/thievescant)
 	subclass_stats = list(
 		STATKEY_SPD = 3,
@@ -265,15 +268,16 @@
 	subclass_skills = list(
 		/datum/skill/misc/sneaking = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/stealing = SKILL_LEVEL_EXPERT,
-		/datum/skill/misc/lockpicking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/lockpicking = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/reading = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/riding = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
 	)
 
 /datum/outfit/job/roguetown/lady/gutterdarling/pre_equip(mob/living/carbon/human/consort)
@@ -299,7 +303,6 @@
 	backpack_contents = list(
 		/obj/item/lockpickring/mundane = 1,
 		/obj/item/storage/pill_bottle/dice = 1,
-		/obj/item/reagent_containers/glass/bottle/rogue/berrypoison = 1,
 	)
 
 /datum/job/roguetown/exlady
