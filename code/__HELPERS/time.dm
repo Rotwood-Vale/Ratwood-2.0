@@ -64,6 +64,7 @@ GLOBAL_VAR_INIT(date_override_offset, 0)
 				GLOB.dayspassed = 1
 			scom_announce_new_dawn() // IC calendar: announce active feast/holy daes
 			SStreasury.tick_rural_tax()
+			SStreasury.tick_storehouse_levy()
 			SStreasury.distribute_estate_incomes()
 			SStreasury.evaluate_payroll_solvency() // Crown insolvency ladder: arrears -> sequestration at payroll
 			SStreasury.distribute_daily_payments()

@@ -25,7 +25,10 @@
 #define ROYAL_CUSTOM_VOLUME_PER_POP 50
 #define ROYAL_CUSTOM_DEFAULT_MARGIN 50
 
-#define ESTATE_STARTER_BONUS 30
+#define ESTATE_STARTER_BONUS 100
+#define SHREWD_INVESTOR_INCOME 25 // Rich and Shrewd daily private holdings
+#define MINOR_NOBLE_INCOME 25 // Noble quirk daily estate income
+#define MINOR_NOBLE_STARTER_BONUS 50 // Noble quirk one-time payout on spawn
 
 
 #define TREASURY_NORMAL 0
