@@ -23,6 +23,7 @@
 		return
 	if(ishuman(L))
 		var/mob/living/carbon/human/M = L
+		M.stain_with_blood_rain()
 		if(M.patron && (istype(M.patron, /datum/patron/inhumen/graggar)||istype(M.patron, /datum/patron/inhumen/zizo)))
 			M.add_stress(/datum/stressevent/bloodrevel)
 		else
@@ -53,7 +54,17 @@
 		return
 	if(ishuman(L))
 		var/mob/living/carbon/human/M = L
+		M.stain_with_blood_rain()
 		if(M.patron && (istype(M.patron, /datum/patron/inhumen/graggar)||istype(M.patron, /datum/patron/inhumen/zizo)))
 			M.add_stress(/datum/stressevent/bloodrevel)
 		else
 			M.add_stress(/datum/stressevent/bloodrain)
+
+/// Gradually bloodies the headwear, outermost clothing and hands, skipping whatever is already bloody
+/mob/living/carbon/human/proc/stain_with_blood_rain()
+	var/obj/item/outer_layer = cloak || wear_armor || wear_shirt || wear_pants
+	for(var/atom/target as anything in list(head, outer_layer, gloves || src))
+		if(target && prob(10) && !HAS_BLOOD_DNA(target))
+			target.add_blood_DNA(list("Non-human DNA" = random_blood_type()))
+			if(target == head)
+				update_inv_head()
