@@ -125,7 +125,10 @@ VERB_MANAGER_SUBSYSTEM_DEF(input)
 
 	var/moves_this_run = 0
 	for(var/mob/user in GLOB.player_list)
-		moves_this_run += user.focus?.keyLoop(user.client)//only increments if a player moves due to their own input
+		var/client/user_client = user.client
+		if(!user_client || !(user_client.intended_direction || user_client.next_move_dir_add || user_client.next_move_dir_sub || user.shifting))
+			continue
+		moves_this_run += user.focus?.keyLoop(user_client)//only increments if a player moves due to their own input
 
 	movements_per_second = MC_AVG_SECONDS(movements_per_second, moves_this_run, wait TICKS)
 

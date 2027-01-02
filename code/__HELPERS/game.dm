@@ -390,6 +390,24 @@
 	if(!length(client_schedule))
 		SSiconupdates.image_removal_schedule -= I
 
+/// Flicks an image to every client whose eye is close enough to the target to have it on screen.
+/// Ignores z, as other floors show through openspace, and allows for the view being shifted by peering.
+/proc/flick_overlay_nearby(image/I, atom/target, duration)
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf)
+		return
+	var/list/nearby_clients = list()
+	for(var/client/viewer as anything in GLOB.clients)
+		var/turf/eye_turf = get_turf(viewer?.eye)
+		if(!eye_turf)
+			continue
+		if(abs(eye_turf.x + viewer.pixel_x / world.icon_size - target_turf.x) > GHOST_MAX_VIEW_RANGE_MEMBER)
+			continue
+		if(abs(eye_turf.y + viewer.pixel_y / world.icon_size - target_turf.y) > GHOST_MAX_VIEW_RANGE_MEMBER)
+			continue
+		nearby_clients += viewer
+	flick_overlay(I, nearby_clients, duration)
+
 /proc/flick_overlay_view(image/I, atom/target, duration) //wrapper for the above, flicks to everyone who can see the target atom
 	var/list/viewing = list()
 	for(var/m in get_hearers_in_view(world.view, target, RECURSIVE_CONTENTS_CLIENT_MOBS))

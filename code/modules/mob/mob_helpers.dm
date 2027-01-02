@@ -727,6 +727,9 @@
 			SSdroning.play_area_sound(get_area(src), client)
 			// The area loop as well, which entering the area skipped in combat mode
 			SSdroning.play_loop(get_area(src), client)
+			clear_fullscreen("CMODE")
+			if(client)
+				animate(client)
 		if(hud_used)
 			if(hud_used.cmode_button)
 				hud_used.cmode_button.update_icon()
@@ -739,8 +742,8 @@
 		// The area loop as well, which entering the area skipped in combat mode
 		SSdroning.play_loop(get_area(src), client)
 		clear_fullscreen("CMODE")
-		if(client && HAS_TRAIT(src, TRAIT_SCREENSHAKE))
-			animate(client, pixel_y)
+		if(client)
+			animate(client)
 	else
 		cmode = TRUE
 		playsound_local(src, 'sound/misc/combon.ogg', 100)

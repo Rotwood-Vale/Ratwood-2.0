@@ -104,7 +104,12 @@
 	if(QDELETED(src) || QDELETED(I) || QDELETED(A) || sheathed)
 		return FALSE
 
-	A.forceMove(I)
+	if(user.is_holding(A))
+		if(!user.transferItemToLoc(A, I))
+			to_chat(user, span_warning("[A] is stuck to my hand!"))
+			return FALSE
+	else
+		A.forceMove(I)
 	sheathed = A
 	update_icon(user)
 

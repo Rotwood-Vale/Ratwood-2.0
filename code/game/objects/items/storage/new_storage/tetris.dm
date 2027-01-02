@@ -126,9 +126,7 @@
 
 				stored_item.mouse_opacity = MOUSE_OPACITY_OPAQUE
 				bound_underlay = get_bound_underlay(used_gridwidth, used_gridheight)
-				if(!bound_underlay)
-					bound_underlay = generate_bound_underlay(used_gridwidth, used_gridheight)
-					underlay_appearances_by_size["[used_gridwidth]x[used_gridheight]"] = bound_underlay
+				stored_item.underlays -= bound_underlay
 				stored_item.underlays += bound_underlay
 				screen_loc = LAZYACCESSASSOC(master.item_to_grid_coordinates, stored_item, 1)
 				screen_loc = master.grid_coordinates_to_screen_loc(screen_loc)
@@ -152,9 +150,7 @@
 				var/used_gridwidth = stored_item.grid_width
 				var/used_gridheight = stored_item.grid_height
 				bound_underlay = get_bound_underlay(used_gridwidth, used_gridheight)
-				if(!bound_underlay)
-					bound_underlay = generate_bound_underlay(used_gridwidth, used_gridheight)
-					underlay_appearances_by_size["[used_gridwidth]x[used_gridheight]"] = bound_underlay
+				stored_item.underlays -= bound_underlay
 				stored_item.underlays += bound_underlay
 				screen_loc = LAZYACCESSASSOC(master.item_to_grid_coordinates, stored_item, 1)
 				screen_loc = master.grid_coordinates_to_screen_loc(screen_loc)
@@ -545,8 +541,13 @@
 				testing("validate_grid_coordinates FAILED, coordinates already occupied, final_coordinates: ([final_coordinates])")
 				return FALSE
 	return TRUE
-/datum/component/storage/proc/get_bound_underlay(grid_width = world.icon_size, grid_height = world.icon_size, enchanted)
-	return LAZYACCESS(underlay_appearances_by_size, "[grid_width]x[grid_height]_[enchanted]")
+/// Returns the cached cell background for an item of the given size, generating it on first use.
+/datum/component/storage/proc/get_bound_underlay(grid_width = world.icon_size, grid_height = world.icon_size, enchanted = FALSE)
+	var/cache_key = "[grid_width]x[grid_height]_[enchanted]"
+	. = underlay_appearances_by_size[cache_key]
+	if(!.)
+		. = generate_bound_underlay(grid_width, grid_height, enchanted)
+		underlay_appearances_by_size[cache_key] = .
 
 /**
  * Generates and caches an underlay for the given width and height.
