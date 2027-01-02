@@ -49,6 +49,7 @@
 					/obj/item/natural/cloth = 2,
 					/obj/item/flashlight/flare/torch = 1,
 					/obj/item/bedroll = 1,
+					/obj/item/book/rogue/alchemy = 1,
 					)
 	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/free)
 	if(H.age == AGE_OLD)
