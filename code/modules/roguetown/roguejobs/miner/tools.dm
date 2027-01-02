@@ -47,8 +47,8 @@
 	force = 20
 	force_wielded = 25
 	icon_state = "bronzepick"
-	possible_item_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/axe/cut, MACE_STRIKE)
-	gripped_intents = list(/datum/intent/pick, /datum/intent/axe/chop, /datum/intent/till, /datum/intent/flailthresh)
+	possible_item_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/axe/cut, /datum/intent/irrigate)
+	gripped_intents = list(/datum/intent/pick/bad, /datum/intent/axe/chop, /datum/intent/till, /datum/intent/flailthresh)
 	max_integrity = 500
 	max_blade_int = 225
 	sharpness = IS_SHARP
@@ -60,14 +60,14 @@
 	icon_state = "copperdolabra"
 	gripsprite = TRUE
 	force = 28
-	force_wielded = 32
+	force_wielded = 30
 	desc = "you shouldn't be seeing this, scream at a coder!"
 	dropshrink = 0.7
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
-	gripped_intents = list(/datum/intent/axe/cut/long/dolabra, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra, /datum/intent/pick/ranged/dolabra)
-	max_integrity = 750
-	max_blade_int = 550
-	associated_skill = /datum/skill/combat/axes
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra, /datum/intent/till, /datum/intent/flailthresh)
+	max_integrity = 450
+	max_blade_int = 150
+	associated_skill = /datum/skill/labor/mining
 	wlength = WLENGTH_LONG
 	w_class = WEIGHT_CLASS_BULKY
 	slot_flags = ITEM_SLOT_BACK		//Needs to go on back.
@@ -76,17 +76,16 @@
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 	bigboy = TRUE
-	special = /datum/special_intent/greatsword_swing
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/copper
 	name = "copper dolabra"
 	force = 15
 	force_wielded = 18
-	desc = "A long handled dolabra axe-pick with a carved long handle of hardened oak. This one has an axe-blade of pure copper that looks rather flimsey behind it a long pick-head."
+	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one is made of copper - a flimsy metal, but reliable nonetheless."
 	max_integrity = 250
-	max_blade_int = 250
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
-	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/copper, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra/copper, /datum/intent/pick/ranged/dolabra/copper)
+	max_blade_int = 100
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/copper, /datum/intent/till, /datum/intent/flailthresh)
 	wdefense = 3
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/copper
@@ -96,10 +95,9 @@
 	icon_state = "irondolabra"
 	force = 22
 	force_wielded = 28
-	desc = "A long handled dolabra axe-pick with a carved long handle of hardened oak. This one has an axe-blade of pure iron engineered to perfection.\
-	Behind it is a long sharpened pick-head standing behind the blade as sharp as a needle."
-	max_integrity = 400
-	max_blade_int = 350
+	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one has an axe-blade of cold iron, with a sharpened pick-end to match."
+	max_integrity = 350
+	max_blade_int = 120
 	wdefense = 4
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/iron
@@ -107,8 +105,8 @@
 /obj/item/rogueweapon/pick/woodcutter/dolabra/albranze
 	name = "albranze dolabra"
 	icon_state = "bronzedolabra"
-	desc = "A long handled dolabra axe-pick with a carved long handle of hardened oak. This one has an axe-blade of precious albranze, an expensive mix of Alum and Bronze rumored to be stronger than steel.\
-	Behind it is an equally sharp pick-head standing behind it stronger than the strongest steel mixes in Psydonia."
+	desc = "A long-handled axe-pick with a carved handle of hardened oak. This one has an axe-blade of albranze, a colloquial term for the bronze-steel alloy favored by engineers for its sturdy properties.\
+	At the very least, it makes for an exceedingly-reliable omnitool."
 	wdefense = 6
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/bronze
@@ -118,10 +116,9 @@
 	icon_state = "steeldolabra"
 	force = 24
 	force_wielded = 30
-	desc = "A recent development in dolabra's this one is made of steel compared to the usual albranze, fitted with a polished axe-head of modern steel with a wicked edge, this one seems to be as strong as its older counterpart.\
-	The pick-head behind it however has seen better days, it seems that in the end Albranze still has its used which is favored by engineer's all over Psydonia"
-	max_integrity = 490
-	max_blade_int = 450
+	desc = "The most modern, standardized rendition of the antiquated dolabra design - the steeled edge holds a wicked gleam, and the pick-head yearns for work to be done."
+	max_integrity = 450
+	max_blade_int = 150
 	wdefense = 5
 	wdefense_wbonus = 2
 	smeltresult = /obj/item/ingot/steel
@@ -129,12 +126,11 @@
 /obj/item/rogueweapon/pick/woodcutter/dolabra/silver
 	name = "silver dolabra"
 	icon_state = "silverdolabra"
-	force = 24 // same as steel should be lowered if this becomes a problem
-	force_wielded = 30
-	desc = "Developed out of a need for engineer's and miners to arm themselves with silver weaponry during needs of crisis. A dolabra forged out of pure holy silver this is the bane of all the inhumen that encounter it.\
-	An axe-blade of wicked sharp silver with an equally sharp pick-head, those who see this weapon cower before it."
-	max_integrity = 500
-	max_blade_int = 450
+	force = 20
+	force_wielded = 27
+	desc = "An axe-pick contrived of silver? A curiosity of engineering, to be sure - the dense nature of the silver allows for a sturdier frame at the cost of a duller blade."
+	max_integrity = 550
+	max_blade_int = 250
 	wdefense = 6
 	wdefense_wbonus = 2
 	is_silver = TRUE
@@ -156,80 +152,61 @@
 	icon_state = "golddolabra"
 	force = 34
 	force_wielded = 42 // OUCH
-	desc = "A dolabra produced from pure gold more out of a desire to show off, this if you could call it a weapon or tool serves no practical use in or off the field.\
-	Fitted with an axe-blade as well as a long pick-head of pure gold, it has a shaft of pure silver, this should really be left in the display rack where you found it."
+	desc = "An exceedingly-gilded axe-pick, forged out of a wasteful amount of gold - a prideful engineer's tool of courtly reprisal.\
+	Fitted with a frame of pure gold and adorned with a silver shaft, it would look nicely on a display case."
 	max_integrity = 50 //you won't be using this in combat ever
 	max_blade_int = 75 // will retain its blade however
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra, /datum/intent/pick)
-	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/gold, /datum/intent/axe/chop/long/woodcutter, /datum/intent/axe/bash/dolabra/gold, /datum/intent/pick/ranged/dolabra/gold)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter, /datum/intent/pick/ranged/dolabra/gold, /datum/intent/till, /datum/intent/flailthresh)
 	smeltresult = /obj/item/ingot/gold
+	anvilrepair = null //Ceremonial. This should break comedically easily, but still have just enough toughness to work with a few strikes.
+	unenchantable = TRUE
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/blacksteel
 	name = "blacksteel dolabra"
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "blacksteeldolabra"
-	desc = " A dolabra produced from blacksteel, this is the pinnicale of materials that you can produce, a refined version of the albranze dolabra this version is a much more refined and more sturdy version.\
-	Fitted with a razor-sharp axe-blade and an needle thin pick-head of pure blacksteel, this tool will withstand whatever you throw at it."
+	desc = "The blacksteel pickaxe's elder sibling, this implement is a marvel and the pride of any self-respecting engineer.\
+	With a gleaming edge on both ends of its toolhead, it will withstand whatever you throw at it - this, you are sure of."
 	force = 30
 	force_wielded = 34
-	max_integrity = 1000 // more than a blacksteel pickaxe
+	max_integrity = 800 // same as a blacksteel pickaxe
 	wdefense = 6
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick)
-	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/ranged/dolabra/pioneer)
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
+	gripped_intents = list(/datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/pick/ranged/dolabra/pioneer, /datum/intent/till, /datum/intent/flailthresh)
 	smeltresult = /obj/item/ingot/blacksteel
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/pioneer
 	name = "gilded eleonora"
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "eleonora"
-	desc = "A long handled dolabra axe-pick with a carved grip made of hardened maple wood. This one has an axe-blade of frayed blacksteel, having lost its varnish long ago with a long pick-head behind the blade, this dolabra is decorated with golden reinforced bracers along the shaft and a heavy gold mace head at the top."
+	desc = "A long-handled axe-pick with a hand-carved grip of hardened maple wood. Although the frayed blacksteel has long-since lost its varnish, its owner has provided it with much love, nonetheless. \
+	With an adornment of golden bracers to reinforce the shaft and a mace-head to decorate the tip, it is clear that this implement is a beloved one-of-a-kind."
 	force = 30
-	force_wielded = 34
-	max_integrity = 1000
+	force_wielded = 30
+	max_integrity = 700
 	wdefense = 8
 	wdefense_wbonus = 3
-	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick)
-	gripped_intents = list(/datum/intent/axe/cut/long/dolabra/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/axe/bash/dolabra/pioneer, /datum/intent/pick/ranged/dolabra/pioneer)
-	special = /datum/special_intent/greatsword_swing
+	associated_skill = /datum/skill/combat/axes
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/irrigate, /datum/intent/pick/bad)
+	gripped_intents = list(/datum/intent/axe/cut/long/pioneer, /datum/intent/axe/chop/long/woodcutter/pioneer, /datum/intent/mace/strike, /datum/intent/pick/ranged/dolabra/pioneer)
 	smeltresult = /obj/item/ingot/gold
 
-
-/datum/intent/axe/cut/long/dolabra/copper //its copper so it gets even less demolition modifiers
-	demolition_mod = 2
-
-/datum/intent/axe/bash/dolabra/copper
-	demolition_mod = 2
-
 /datum/intent/pick/ranged/dolabra/copper
-	demolition_mod = 2
-
-/datum/intent/axe/cut/long/dolabra
-	demolition_mod = 4
-
-/datum/intent/axe/bash/dolabra
-	demolition_mod = 4
+	demolition_mod = 1.5
 
 /datum/intent/pick/ranged/dolabra
-	demolition_mod = 4
+	demolition_mod = 2
 
-/datum/intent/axe/cut/long/dolabra/pioneer
-	demolition_mod = 7
-
-/datum/intent/axe/bash/dolabra/pioneer
-	demolition_mod = 7
+/datum/intent/axe/cut/long/pioneer
+	demolition_mod = 2
 
 /datum/intent/pick/ranged/dolabra/pioneer
-	demolition_mod = 7
-
-/datum/intent/axe/cut/long/dolabra/gold
-	demolition_mod = 10
-
-/datum/intent/axe/bash/dolabra/gold
-	demolition_mod = 10
+	demolition_mod = 2
 
 /datum/intent/pick/ranged/dolabra/gold
-	demolition_mod = 10
+	demolition_mod = 4
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra/getonmobprop(tag)
 	. = ..()

@@ -479,14 +479,15 @@
 	attack_verb = list("stabs", "impales")
 	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
 	penfactor = PEN_BSTEEL
-	damfactor = 1.1
+	damfactor = 0.8
 	clickcd = CLICK_CD_CHARGED
-	releasedrain = 4
+	releasedrain = 24
 	reach = 2
 	no_early_release = TRUE
 	blade_class = BCLASS_PICK
 	effective_range = 2
 	effective_range_type = EFF_RANGE_EXACT
+	swingdelay_type = SWINGDELAY_CANCEL
 
 /datum/intent/shoot //shooting crossbows or other guns, no parrydrain
 	name = "shoot"
