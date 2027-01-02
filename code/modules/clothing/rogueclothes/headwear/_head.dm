@@ -29,11 +29,12 @@
 	flags_inv = adjust_inv_flags(initial(flags_inv))
 	restore_snout()
 
+///In the mask slot only the face stays hidden, anywhere else off the head nothing does.
 /obj/item/clothing/head/roguetown/adjust_inv_flags(base)
 	if(!mask_override && ishuman(loc))
 		var/mob/living/carbon/human/H = loc
 		if(H.head != src)
-			return NONE
+			return H.wear_mask == src ? ..() & HIDEFACE : NONE
 	return ..()
 
 /obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
