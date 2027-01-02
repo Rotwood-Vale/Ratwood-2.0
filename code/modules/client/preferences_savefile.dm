@@ -310,6 +310,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	extreme_erp = S["extreme_erp"]
 	edging = S["edging"]
 	oviposition = S["oviposition"]
+	portal_devices = S["portal_devices"]
 	free_use_default = S["free_use_default"]
 	sensitive_brands = S["sensitive_brands"]
 	facial_brands = S["facial_brands"]
@@ -525,6 +526,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["extreme_erp"] = extreme_erp
 	S["edging"] = edging
 	S["oviposition"] = oviposition
+	S["portal_devices"] = portal_devices
 	S["free_use_default"] = free_use_default
 	S["sensitive_brands"] = sensitive_brands
 	S["facial_brands"] = facial_brands

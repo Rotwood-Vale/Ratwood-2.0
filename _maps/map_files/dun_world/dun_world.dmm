@@ -10051,6 +10051,14 @@
 "bPl" = (
 /turf/closed/wall/mineral/rogue/roofwall/middle/dir1,
 /area/rogue/indoors/town/warden)
+"bPm" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town)
 "bPp" = (
 /obj/item/reagent_containers/glass/bucket{
 	pixel_x = -1;
@@ -64011,10 +64019,6 @@
 /obj/structure/fluff/walldeco/chains,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/cave/mazedungeon)
-"lwc" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/town/magician)
 "lwe" = (
 /obj/structure/fluff/railing/border/east,
 /turf/open/floor/rogue/cobble,
@@ -78582,14 +78586,6 @@
 /obj/structure/table/wood/poor/alt_alt,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
-"nXJ" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town)
 "nXK" = (
 /obj/structure/roguewindow,
 /obj/structure/bars/passage/shutter{
@@ -79436,14 +79432,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors)
-"ofl" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/town)
 "ofv" = (
 /obj/structure/fluff/railing/wood{
 	pixel_y = -8
@@ -87771,19 +87759,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison)
-"pDF" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/closet/crate/chest/old_crate,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/exposed/town/keep)
 "pDH" = (
 /obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/ruinedwood,
@@ -100178,6 +100153,14 @@
 /obj/structure/flora/roguetree/burnt,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/mountains/decap)
+"rNg" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors/town)
 "rNi" = (
 /obj/structure/table/wood{
 	icon_state = "tablewood1"
@@ -127715,6 +127698,19 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/tile/masonic/inverted,
 /area/rogue/indoors/town/bath)
+"wDv" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/exposed/town/keep)
 "wDz" = (
 /obj/effect/falling_sakura,
 /turf/open/floor/rogue/dirt,
@@ -133026,6 +133022,11 @@
 "xCK" = (
 /turf/open/water/swamp,
 /area/rogue/under/town/sewer)
+"xCO" = (
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/item/portal_pair_case,
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/magician)
 "xCS" = (
 /obj/structure/chair/wood/rogue{
 	dir = 8
@@ -340036,7 +340037,7 @@ ccv
 exD
 exD
 fTQ
-ofl
+rNg
 dra
 dra
 dra
@@ -454395,7 +454396,7 @@ bGf
 wkG
 kZk
 ptK
-nXJ
+bPm
 dra
 dra
 dra
@@ -462097,7 +462098,7 @@ vxe
 dMG
 afY
 afY
-pDF
+wDv
 oQG
 vAw
 eRa
@@ -574689,7 +574690,7 @@ ddG
 cMU
 aST
 aST
-lwc
+xCO
 ohP
 olG
 lQS

@@ -4283,19 +4283,6 @@
 /obj/item/reagent_containers/food/snacks/smallrat,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/sewer)
-"aOW" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/closet/crate/chest/old_crate,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/exposed/town/keep)
 "aOZ" = (
 /obj/structure/fluff/statue/tdummy,
 /turf/open/floor/rogue/dirt/road,
@@ -5985,6 +5972,19 @@
 /obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
+"bfQ" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/exposed/town/keep)
 "bfR" = (
 /turf/open/floor/rogue/wood,
 /area/rogue/outdoors/beach/harbor)
@@ -19535,6 +19535,14 @@
 "dFh" = (
 /turf/open/water/bath,
 /area/rogue/indoors/inq)
+"dFl" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors/town)
 "dFp" = (
 /obj/structure/stairs/stone/ccwdown{
 	dir = 1
@@ -24720,10 +24728,6 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/mountains/decap/rockhill)
-"eDU" = (
-/obj/structure/plasticflaps,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/under/cavewet)
 "eDW" = (
 /obj/structure/fluff/traveltile/magicportal/unstable{
 	aportalgoesto = "wizdunhell2";
@@ -26029,14 +26033,6 @@
 /obj/item/book/rogue/sword,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town)
-"ePV" = (
-/turf/closed/wall/mineral/rogue/pipe{
-	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
-	dir = 4;
-	max_integrity = 2000;
-	name = "suspicious metal wall"
-	},
-/area/rogue/indoors/town/bath)
 "eQf" = (
 /obj/structure/fluff/railing/wood{
 	dir = 8;
@@ -26361,6 +26357,14 @@
 "eTG" = (
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/town/physician)
+"eTH" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town)
 "eTL" = (
 /obj/structure/table/wood/poor,
 /obj/item/storage/roguebag{
@@ -26578,6 +26582,14 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
+"eVL" = (
+/turf/closed/wall/mineral/rogue/pipe{
+	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
+	dir = 4;
+	max_integrity = 2000;
+	name = "suspicious metal wall"
+	},
+/area/rogue/indoors/town/bath)
 "eVM" = (
 /obj/structure/stairs{
 	dir = 4
@@ -27329,14 +27341,6 @@
 "fcy" = (
 /obj/structure/ladder,
 /turf/open/floor/rogue/ruinedwood/herringbone,
-/area/rogue/indoors/town)
-"fcB" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/town)
 "fcE" = (
 /obj/structure/flora/rogueshroom/unhappy/random,
@@ -31618,6 +31622,17 @@
 "fSx" = (
 /turf/closed/wall/mineral/rogue/wooddark/end,
 /area/rogue/indoors/town/church)
+"fSA" = (
+/obj/structure/closet/crate/chest/neu_fancy{
+	locked = 1;
+	lockid = "mage"
+	},
+/obj/item/roguecoin/gold/pile,
+/obj/item/roguecoin/silver/pile,
+/obj/item/roguecoin/copper/pile,
+/obj/item/portal_pair_case,
+/turf/open/floor/rogue/greenstone,
+/area/rogue/indoors/town/magician/rockhill)
 "fSD" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	locked = 1;
@@ -33934,6 +33949,10 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/water/swamp,
 /area/rogue/outdoors/bograt/south)
+"gqk" = (
+/obj/effect/decal/cleanable/blood,
+/turf/closed/mineral/random/rogue,
+/area/rogue/under/cavewet)
 "gqm" = (
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
@@ -37287,12 +37306,6 @@
 	},
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/indoors/town/dwarfin/rockhill)
-"gXT" = (
-/obj/machinery/light/rogue/torchholder/c,
-/obj/effect/decal/cleanable/blood,
-/obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/dirt,
-/area/rogue/under/cavewet)
 "gXU" = (
 /obj/structure/chair/wood/rogue/chair5,
 /turf/open/floor/rogue/tile/harem1,
@@ -38762,14 +38775,6 @@
 /obj/structure/roguetent,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/above)
-"hnf" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town)
 "hnj" = (
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/grasscold,
@@ -52325,6 +52330,9 @@
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/magician/rockhill)
+"jTd" = (
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "jTf" = (
 /obj/structure/table/wood,
 /obj/item/paper/scroll,
@@ -61167,6 +61175,14 @@
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/church)
+"lDA" = (
+/mob/living/simple_animal/grenchensnacker{
+	name = "Fritz the Grenchensnacker";
+	health = 300000;
+	desc = "Fritz, the guild's pet grenchensnacker, not even they are too sure where he came from."
+	},
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "lDB" = (
 /obj/structure/drape/zybantine,
 /turf/closed/wall/mineral/rogue/decowood,
@@ -74793,16 +74809,6 @@
 /obj/structure/far_travel,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/town/rockhill)
-"ofc" = (
-/obj/structure/closet/crate/chest/neu_fancy{
-	locked = 1;
-	lockid = "mage"
-	},
-/obj/item/roguecoin/gold/pile,
-/obj/item/roguecoin/silver/pile,
-/obj/item/roguecoin/copper/pile,
-/turf/open/floor/rogue/greenstone,
-/area/rogue/indoors/town/magician/rockhill)
 "ofd" = (
 /turf/closed/wall/mineral/rogue/decostone/end,
 /area/rogue/indoors/town/church/chapel)
@@ -83652,10 +83658,6 @@
 	},
 /turf/open/water/swamp/deep,
 /area/rogue/outdoors/bograt/west)
-"pNK" = (
-/obj/effect/decal/cleanable/blood,
-/turf/closed/mineral/random/rogue,
-/area/rogue/under/cavewet)
 "pNQ" = (
 /obj/machinery/light/rogue/campfire/fireplace{
 	pixel_y = -7
@@ -86173,6 +86175,12 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grove)
+"qop" = (
+/obj/machinery/light/rogue/torchholder/c,
+/obj/effect/decal/cleanable/blood,
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/dirt,
+/area/rogue/under/cavewet)
 "qoq" = (
 /obj/effect/decal/carpet/kover_purple{
 	pixel_y = -5
@@ -87564,6 +87572,29 @@
 	dir = 1
 	},
 /area/rogue/indoors/town/magician/rockhill)
+"qAL" = (
+/obj/structure/fluff/nest,
+/obj/structure/fluff/nest{
+	pixel_y = 10
+	},
+/obj/structure{
+	icon_state = "oresilv1";
+	icon = 'icons/roguetown/items/ore.dmi';
+	name = "raw silver";
+	desc = "This piece of silver ore looks off...";
+	pixel_y = 4;
+	pixel_x = 4
+	},
+/obj/structure{
+	icon_state = "oregold1";
+	icon = 'icons/roguetown/items/ore.dmi';
+	name = "raw silver";
+	desc = "This piece of gold ore looks off...";
+	pixel_y = -7;
+	pixel_x = -7
+	},
+/turf/open/floor/rogue/hay,
+/area/rogue/indoors/town/engineerworkshop)
 "qAM" = (
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
@@ -89273,6 +89304,18 @@
 /obj/structure/bookcase/random/religion,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/outdoors/town/grove)
+"qRA" = (
+/obj/effect/mapping_helpers/secret_door_creator{
+	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
+	secret_door_locale = "Engineer's Workshop"
+	},
+/turf/closed/wall/mineral/rogue/pipe{
+	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
+	dir = 4;
+	max_integrity = 2000;
+	name = "suspicious metal wall"
+	},
+/area/rogue/indoors/town/engineerworkshop)
 "qRE" = (
 /turf/closed/wall/mineral/rogue/roofwall/outercorner{
 	dir = 8
@@ -100410,6 +100453,19 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/town/bath)
+"tdl" = (
+/obj/effect/decal/edge/desert_gray{
+	dir = 1
+	},
+/obj/effect/decal/shadow_floor,
+/mob/living/simple_animal/pet/familiar/ripplefox{
+	name = "Mimi the Fox";
+	desc = "Mimi the guild's pet fox."
+	},
+/turf/open/floor/rogue/deserttile{
+	name = "tile"
+	},
+/area/rogue/indoors/town/dwarfin/rockhill)
 "tdr" = (
 /obj/structure/flora/ausbushes/brflowers,
 /turf/open/floor/rogue/grass,
@@ -110950,6 +111006,10 @@
 "vgs" = (
 /turf/open/floor/rogue/rooftop/green/corner1/direight,
 /area/rogue/outdoors/rtfield/rockhill/above)
+"vgt" = (
+/obj/structure/plasticflaps,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/cavewet)
 "vgu" = (
 /obj/machinery/light/rogue/firebowl/standing/red,
 /turf/open/floor/rogue/cobblerock,
@@ -111712,14 +111772,6 @@
 /obj/structure/deadbody/rogue,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/sunken)
-"vnY" = (
-/mob/living/simple_animal/grenchensnacker{
-	name = "Fritz the Grenchensnacker";
-	health = 300000;
-	desc = "Fritz, the guild's pet grenchensnacker, not even they are too sure where he came from."
-	},
-/turf/open/floor/rogue/hay,
-/area/rogue/indoors/town/engineerworkshop)
 "vnZ" = (
 /obj/structure/table/wood/long_table,
 /obj/item/reagent_containers/glass/bottle/rogue/redwine{
@@ -112380,19 +112432,6 @@
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/tile/harem,
 /area/rogue/indoors/town/bath)
-"vtR" = (
-/obj/effect/decal/edge/desert_gray{
-	dir = 1
-	},
-/obj/effect/decal/shadow_floor,
-/mob/living/simple_animal/pet/familiar/ripplefox{
-	name = "Mimi the Fox";
-	desc = "Mimi the guild's pet fox."
-	},
-/turf/open/floor/rogue/deserttile{
-	name = "tile"
-	},
-/area/rogue/indoors/town/dwarfin/rockhill)
 "vtS" = (
 /obj/structure/flora/roguegrass/water,
 /turf/open/water/ocean,
@@ -115236,18 +115275,6 @@
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/warden)
-"vYs" = (
-/obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice, /datum/job/roguetown/tailor);
-	secret_door_locale = "Engineer's Workshop"
-	},
-/turf/closed/wall/mineral/rogue/pipe{
-	desc = "Solid steel made into an impenetrable obstacle. This stretch of wall however seems to have thin hairline cracks in it's bronzed coating.";
-	dir = 4;
-	max_integrity = 2000;
-	name = "suspicious metal wall"
-	},
-/area/rogue/indoors/town/engineerworkshop)
 "vYu" = (
 /obj/structure/curtain/brown{
 	icon_state = "curtain-closed";
@@ -125531,29 +125558,6 @@
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/rooftop/green/corner1,
 /area/rogue/outdoors/beach/harbor)
-"xQI" = (
-/obj/structure/fluff/nest,
-/obj/structure/fluff/nest{
-	pixel_y = 10
-	},
-/obj/structure{
-	icon_state = "oresilv1";
-	icon = 'icons/roguetown/items/ore.dmi';
-	name = "raw silver";
-	desc = "This piece of silver ore looks off...";
-	pixel_y = 4;
-	pixel_x = 4
-	},
-/obj/structure{
-	icon_state = "oregold1";
-	icon = 'icons/roguetown/items/ore.dmi';
-	name = "raw silver";
-	desc = "This piece of gold ore looks off...";
-	pixel_y = -7;
-	pixel_x = -7
-	},
-/turf/open/floor/rogue/hay,
-/area/rogue/indoors/town/engineerworkshop)
 "xQN" = (
 /obj/item/grown/log/tree/small,
 /turf/open/floor/rogue/churchrough{
@@ -127199,9 +127203,6 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woodsafe)
-"ygp" = (
-/turf/open/floor/rogue/hay,
-/area/rogue/indoors/town/engineerworkshop)
 "ygq" = (
 /obj/item/rogueweapon/pick,
 /turf/open/floor/rogue/naturalstone,
@@ -194892,7 +194893,7 @@ wpu
 wpu
 wpu
 wpu
-ePV
+eVL
 tQl
 gtW
 sDR
@@ -203966,11 +203967,11 @@ whb
 whb
 whb
 whb
-gXT
+qop
 whb
 pWD
-vnY
-ygp
+lDA
+jTd
 pWD
 rqt
 whb
@@ -204396,13 +204397,13 @@ whb
 whb
 whb
 whb
-pNK
+gqk
 rqt
 rqt
 ikY
 pWD
-xQI
-ygp
+qAL
+jTd
 pWD
 rqt
 ikY
@@ -204828,13 +204829,13 @@ whb
 whb
 whb
 gRs
-eDU
+vgt
 gRs
 mrN
 lzK
 oHC
 lzK
-vYs
+qRA
 oHC
 wmF
 wmF
@@ -419917,7 +419918,7 @@ xlm
 anZ
 wPV
 sHm
-aOW
+bfQ
 dYd
 dYd
 dYd
@@ -424259,7 +424260,7 @@ pZg
 ePN
 nNJ
 hRS
-fcB
+dFl
 xre
 wde
 nsf
@@ -428619,7 +428620,7 @@ pQV
 qBK
 apS
 ifL
-vtR
+tdl
 kMm
 kMm
 kMm
@@ -534852,7 +534853,7 @@ uVy
 tNu
 tNu
 tNu
-hnf
+eTH
 eBW
 wPw
 sIt
@@ -623392,7 +623393,7 @@ ibP
 pCx
 ruX
 eTu
-ofc
+fSA
 ibP
 mJL
 jID
