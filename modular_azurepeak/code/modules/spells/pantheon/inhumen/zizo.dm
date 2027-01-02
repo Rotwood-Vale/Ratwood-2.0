@@ -124,14 +124,34 @@
 	devotion_cost = 75
 
 // T3 Lacrima (plunge your hand into someone's ribs to rip out their impure lux for your diabolical uses)
+/datum/intent/lacrima
+	chargetime = 0
+	noaa = TRUE
+	dodgeable_intent = FALSE
+	parriable_intent = FALSE
+	misscost = 0
+	no_attack = TRUE
+	releasedrain = 0
+	blade_class = BCLASS_PUNCH
+
+/datum/intent/lacrima/luxrip_merciful
+	name = "lux acquisition"
+	desc = "Channel Lacrima against a mind-inhabited victim who is alyve, floored, and whose lux is intact. You will coax out their lux and work it into a dark crystal in a softer-handed manner, rewarding those who yield to your will. It will leave their body and mind weakened for half a dae. Unpleasant, but quite manageable."
+	icon_state = "intake"
+
+/datum/intent/lacrima/luxrip_brutal
+	name = "lux rip"
+	desc = "Channel Lacrima against a mind-inhabited victim who is alyve, floored, and whose lux is intact. Seize the target's lux to work it into a dark crystal and utterly cripple them for a full dae. A punishment for those who dare resist your ambition."
+	icon_state = "intear"
+
+/datum/intent/lacrima/convert_lux
+	name = "lux conversion"
+	desc = "Convert condensed <b>pure</b> lux back into <b>impure</b> lux, in order to deprive it from those who need it or to fuel your wicked necromantic relics."
+	icon_state = "inforge"
 
 /obj/effect/proc_holder/spell/targeted/touch/lacrima
 	name = "Lacrima"
-	desc = "Wreath your hand in inhumen energies.\n \
-	Direct it against a mind-inhabited victim who is alyve, floored, and whose lux is intact. You will plunge your hand into their chest, shattering their ribs and will alike in order to forcefully tear the lux from their chest and forge it into a dark crystal.\n \
-	USE intent will take the victim's lux in a more gentle manner, rewarding those who yield to your will. It will leave their body and mind weakened for half a dae. Unpleasant, but quite manageable.\n \
-	PUNCH intent will traumatize the target and utterly cripple them for a full dae. A punishment for those who dare resist your ambition.\n \
-	DISARM on a PURE lux to convert it into IMPURE lux, in order to deprive it of those who need it or to fuel your wicked necromantic relics."
+	desc = "Wreath your hand in inhumen energies to manipulate lux with your will alone. Wrench lux from victim's chests and turn it into a dark crystal, or taint the <i>purification</i> of globules of lux."
 	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
 	action_icon = 'icons/mob/actions/zizomiracles.dmi'
 	overlay_state = "lacrima"
@@ -154,7 +174,7 @@
 	name = "\improper lux ripper"
 	desc = "ZIZO's will is to pervert the lux of the lyving. With but a mere shred of HER power, you will do exactly that."
 	catchphrase = null
-	possible_item_intents = list(/datum/intent/use, INTENT_HARM, INTENT_DISARM)
+	possible_item_intents = list(/datum/intent/lacrima/luxrip_merciful, /datum/intent/lacrima/luxrip_brutal, /datum/intent/lacrima/convert_lux)
 	icon = 'icons/mob/roguehudgrabs.dmi'
 	icon_state = "pulling"
 	icon_state = "grabbing_greyscale"
@@ -166,11 +186,11 @@
 
 /obj/item/melee/touch_attack/lacrima/afterattack(mob/living/carbon/human/target, mob/living/carbon/human/user, proximity)
 	switch(user.used_intent.type)
-		if(/datum/intent/use)
+		if(/datum/intent/lacrima/luxrip_merciful)
 			lux_rip(target, user, FALSE)
-		if(INTENT_HARM)
+		if(/datum/intent/lacrima/luxrip_brutal)
 			lux_rip(target, user, TRUE)
-		if(INTENT_DISARM)
+		if(/datum/intent/lacrima/convert_lux)
 			if(istype(target, /obj/item/reagent_containers/lux))
 				perverse_lux(target, user)
 			else
