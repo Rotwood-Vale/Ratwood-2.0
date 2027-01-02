@@ -71,6 +71,13 @@
 	armor = ARMOR_BRONZE
 	max_integrity = ARMOR_INT_SIDE_BRONZE
 
+/obj/item/clothing/wrists/roguetown/bracers/dendor_bracer
+	name = "Holy Oak"
+	desc = "The power of nature lies within, as solid as the hardest oak in this world."
+	icon_state = "dendor_bracer"
+	item_state = "dendor_bracer"
+	smeltresult = /obj/item/ingot/steelholy
+
 /obj/item/clothing/wrists/roguetown/bracers/gold
 	is_gold = TRUE
 	name = "golden bracers"

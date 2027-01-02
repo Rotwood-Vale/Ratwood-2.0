@@ -259,3 +259,14 @@
 	//closer to metal helmet but still quite behind, same blunt resist of hardened leather helmet though.
 	armor = ARMOR_LEATHER
 
+/obj/item/clothing/head/roguetown/helmet/heavy/dendorhelm/light
+	name = "dendor ramskull helmet"
+	desc = "Lyfe finds a way."
+	icon_state = "dendorhelmet"
+	item_state = "dendorhelmet"
+	armor_class = ARMOR_CLASS_LIGHT
+	worn_x_dimension = 64
+	worn_y_dimension = 64
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/64x64/head.dmi'
+	bloody_icon = 'icons/effects/blood64.dmi'
+
