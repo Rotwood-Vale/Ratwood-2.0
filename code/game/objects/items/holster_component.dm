@@ -116,6 +116,15 @@
 	playsound(parent, sheathe_sound, 100, TRUE)
 	return TRUE
 
+/// Attempt to holster an item instantly and without feedback. Intended to reduce item juggling when a character spawns in by pre-sheathing weapons they spawn with.
+/datum/component/holster/proc/insert_item(obj/item/item_to_insert)
+	if(QDELETED(item_to_insert) || !weapon_check(null, item_to_insert))
+		return FALSE
+	item_to_insert.forceMove(parent)
+	sheathed = item_to_insert
+	var/obj/item/holder = parent
+	holder.update_icon(ismob(holder.loc) ? holder.loc : null)
+	return TRUE
 
 /datum/component/holster/proc/Entered()
 	return
@@ -207,6 +216,12 @@
 
 	if(!istype(A, /obj/item/clothing/neck/roguetown/psicross)) //snowflake that bypasses the valid_blades that i made. i will commit seppuku eventually
 		return FALSE
+
+/datum/component/holster/gwstrap/insert_item(obj/item/item_to_insert)
+	. = ..()
+	if(.)
+		var/obj/item/holder = parent
+		update_icon(ismob(holder.loc) ? holder.loc : null)
 
 /datum/component/holster/gwstrap/update_icon(mob/living/user)
 	var/obj/item/I = parent

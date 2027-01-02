@@ -79,7 +79,14 @@
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+
+/datum/outfit/job/roguetown/baron/shrewd_nobleman/post_equip(mob/living/carbon/human/H)
+	. = ..()
+	var/obj/item/rogueweapon/scabbard/sheath/royal/sheath = new(H)
+	sheath.insert_weapon(new /obj/item/rogueweapon/huntingknife/idagger/steel(H))
+	if(!H.backr || !SEND_SIGNAL(H.backr, COMSIG_TRY_STORAGE_INSERT, sheath, null, TRUE, TRUE))
+		H.put_in_hands(sheath)
 
 /datum/advclass/baron/landed_knight
 	parent_type = /datum/advclass
@@ -107,21 +114,33 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_JOURNEYMAN,
 	)
 
+/datum/outfit/job/roguetown/baron/landed_knight
+	has_loadout = TRUE
+
 /datum/outfit/job/roguetown/baron/landed_knight/pre_equip(mob/living/carbon/human/H)
 	..()
 	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/baronial
-	beltl = /obj/item/rogueweapon/scabbard/sword/royal
 	backl = /obj/item/rogueweapon/shield/iron
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/seal/baron, /obj/item/inqarticles/tallowpot, /obj/item/reagent_containers/food/snacks/tallow/soft)
 
+/datum/outfit/job/roguetown/baron/landed_knight/post_equip(mob/living/carbon/human/H)
+	. = ..()
+	var/obj/item/rogueweapon/scabbard/sheath/royal/sheath = new(H)
+	sheath.insert_weapon(new /obj/item/rogueweapon/huntingknife/idagger/steel(H))
+	if(!H.backr || !SEND_SIGNAL(H.backr, COMSIG_TRY_STORAGE_INSERT, sheath, null, TRUE, TRUE))
+		H.put_in_hands(sheath)
+
+/datum/outfit/job/roguetown/baron/landed_knight/choose_loadout(mob/living/carbon/human/H)
+	. = ..()
+	var/weapon_options = list(
+		"Decorated Saber - Elegance and Splendor"	= /obj/item/rogueweapon/sword/sabre/dec,
+		"Longsword - Balance and Pragmatism"		= /obj/item/rogueweapon/sword/long,
+		"Broadsword - Strength and Decisiveness"	= /obj/item/rogueweapon/sword/long/broadsword,
+		)
 	if(H.mind)
-		var/weapons = list("Decorated Saber - Elegance and Splendor", "Longsword - Balance and Pragmatism", "Broadsword - Strength and Decisiveness")
-		var/weapon_choice = input(H, "What approach do you prefer nowadaes?", "TAKE UP ARMS") as anything in weapons
-		switch(weapon_choice)
-			if("Decorated Saber - Elegance and Splendor")
-				r_hand = /obj/item/rogueweapon/sword/sabre/dec
-			if("Longsword - Balance and Pragmatism")
-				r_hand = /obj/item/rogueweapon/sword/long
-			if("Broadsword - Strength and Decisiveness")
-				r_hand = /obj/item/rogueweapon/sword/long/broadsword
+		var/weapon_choice = input(H, "What approach do you prefer nowadaes?", "TAKE UP ARMS") as anything in weapon_options
+		var/weapon_choice_path = weapon_options[weapon_choice]
+		var/obj/item/rogueweapon/scabbard/sword/royal/scabbard = new(H)
+		scabbard.insert_weapon(new weapon_choice_path(H))
+		H.equip_to_slot_or_del(scabbard, SLOT_BELT_L, TRUE)

@@ -54,6 +54,9 @@
 		/datum/skill/craft/weaponsmithing = SKILL_LEVEL_NOVICE,
 	)
 
+/datum/outfit/job/roguetown/baron_retainer/henchman
+	has_loadout = TRUE
+
 /datum/outfit/job/roguetown/baron_retainer/henchman/pre_equip(mob/living/carbon/human/H)
 	..()
 	pants = /obj/item/clothing/under/roguetown/chainlegs/hose/dyeable/barony
@@ -65,40 +68,56 @@
 	armor = /obj/item/clothing/suit/roguetown/armor/brigandine/heavy/henry/retinue //Come on, KCD is Retainer: The Game. 
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	gloves = /obj/item/clothing/gloves/roguetown/angle
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath = 1, /obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1, /obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,)
 	add_verb(H, list(/mob/proc/haltyell))
+
+/datum/outfit/job/roguetown/baron_retainer/henchman/post_equip(mob/living/carbon/human/H)
+	. = ..()
+	var/obj/item/rogueweapon/scabbard/sheath/sheath = new(H)
+	sheath.insert_weapon(new /obj/item/rogueweapon/huntingknife/idagger/steel(H))
+	if(!H.backr || !SEND_SIGNAL(H.backr, COMSIG_TRY_STORAGE_INSERT, sheath, null, TRUE, TRUE))
+		H.put_in_hands(sheath)
+
+/datum/outfit/job/roguetown/baron_retainer/henchman/choose_loadout(mob/living/carbon/human/H)
+	. = ..()
+	var/weapon_options = list(
+		"Polearm"			= /obj/item/rogueweapon/halberd,
+		"Poleaxe"			= /obj/item/rogueweapon/greataxe/poleaxe,
+		"Bludgeon"			= /obj/item/rogueweapon/mace/maul,
+		"Grand Mace"		= /obj/item/rogueweapon/mace/goden/steel,
+		"Sword & Shield"	= /obj/item/rogueweapon/sword,
+		"Flail & Shield"	= /obj/item/rogueweapon/flail/sflail,
+		"Greatsword"		= /obj/item/rogueweapon/greatsword/grenz,
+		)
 	if(H.mind)
-		var/weapons = list("Polearm", "Poleaxe", "Bludgeon", "Grand Mace", "Sword & Shield", "Flail & Shield", "Greatsword")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapon_options
+		var/weapon_choice_path = weapon_options[weapon_choice]
 		switch(weapon_choice)
+			if("Sword & Shield")
+				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+				var/obj/item/rogueweapon/scabbard/scabbard = new(H)
+				scabbard.insert_weapon(new weapon_choice_path(H))
+				H.equip_to_slot_or_del(scabbard, SLOT_BELT_L, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/rogueweapon/shield/iron(H), SLOT_BACK_L, TRUE)
+				return
+			if("Flail & Shield")
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				H.equip_to_slot_or_del(new weapon_choice_path(H), SLOT_BELT_L, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/rogueweapon/shield/iron(H), SLOT_BACK_L, TRUE)
+				return
 			if("Polearm")
-				r_hand = /obj/item/rogueweapon/halberd
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 			if("Poleaxe")
-				r_hand = /obj/item/rogueweapon/greataxe/poleaxe
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 			if("Bludgeon")
-				r_hand = /obj/item/rogueweapon/mace/maul
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 			if("Grand Mace")
-				r_hand = /obj/item/rogueweapon/mace/goden/steel
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
-			if("Sword & Shield")
-				r_hand = /obj/item/rogueweapon/sword
-				l_hand = /obj/item/rogueweapon/shield/iron
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-			if("Flail & Shield")
-				r_hand = /obj/item/rogueweapon/flail/sflail
-				l_hand = /obj/item/rogueweapon/shield/iron
-				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 			if("Greatsword")
-				r_hand = /obj/item/rogueweapon/greatsword/grenz
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+		var/obj/item/rogueweapon/scabbard/gwstrap/strap = new(H)
+		strap.insert_weapon(new weapon_choice_path(H))
+		H.equip_to_slot_or_del(strap, SLOT_BACK_L, TRUE)
 
 /datum/advclass/baron_retainer/duelist
 	name = "Retired Duelist"
@@ -118,9 +137,11 @@
 		/datum/skill/combat/unarmed = SKILL_LEVEL_APPRENTICE,
 	)
 
+/datum/outfit/job/roguetown/baron_retainer/duelist
+	has_loadout = TRUE
+
 /datum/outfit/job/roguetown/baron_retainer/duelist/pre_equip(mob/living/carbon/human/H)
 	..()
-	has_loadout = TRUE
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/fencer
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan/generic
@@ -128,55 +149,71 @@
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/jackchain
 	gloves = /obj/item/clothing/gloves/roguetown/plate
 	neck = /obj/item/clothing/neck/roguetown/gorget/steel
-	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel/rondel //ANTI-GRAPPLER DAGGER, ACTIVATE!!
-	beltr = /obj/item/rogueweapon/scabbard/sheath/noble
-	backl = /obj/item/rogueweapon/scabbard/sword/noble
+	var/obj/item/rogueweapon/scabbard/sheath/noble/sheath = new(H)
+	sheath.insert_weapon(new /obj/item/rogueweapon/huntingknife/idagger/steel/rondel(H)) //ANTI-GRAPPLER DAGGER, ACTIVATE!!
+	H.equip_to_slot_or_del(sheath, SLOT_BELT_R, TRUE)
 	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1)
 
 /datum/outfit/job/roguetown/baron_retainer/duelist/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
-	var/weapons = list("La Bête (Executioner)", "The Ferentian (Longsword)", "El Zorro (Rapier)", "AAVNIK (Shishka Sabre)", "Mubarizun (Shalal)", "Der Schwertkämpfer (Kriegsmesser)", "The Vagabond (Hwando)", "The Wayfarer (Nodachi)")
-	var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
-	switch(weapon_choice)
-		if("La Bête (Executioner)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/long/exe, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/sack, SLOT_WEAR_MASK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/longcoat, SLOT_CLOAK, TRUE)
-			H.change_stat(STATKEY_STR, 2)
-			H.change_stat(STATKEY_SPD, -2)
-		if("The Ferentian (Longsword)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/long, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/duelistcape, SLOT_CLOAK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/duelisthat, SLOT_HEAD, TRUE)
-		if("El Zorro (Rapier)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/rapier/vaquero, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/duelmask, SLOT_WEAR_MASK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/duelistcape, SLOT_CLOAK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/duelisthat, SLOT_HEAD, TRUE)
-		if("AAVNIK (Shishka Sabre)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/sabre/steppesman, TRUE)
-			H.put_in_hands(new /obj/item/rogueweapon/shield/buckler, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/steppesman, SLOT_WEAR_MASK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/papakha, SLOT_HEAD, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/raincloak/furcloak, SLOT_CLOAK, TRUE)
-		if("Mubarizun (Shalal)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/long/marlin, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/cape/red, SLOT_CLOAK, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/roguehood/shalal/hijab/zyb, SLOT_HEAD, TRUE)
-		if("Der Schwertkämpfer (Kriegsmesser)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/long/kriegmesser, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/caplessgrenzelhofthat, SLOT_HEAD, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/stabard/grenzelhoft, SLOT_CLOAK, TRUE)
-		if("The Vagabond (Hwando)")
-			H.put_in_hands(new /obj/item/rogueweapon/sword/sabre/mulyeog, TRUE)
-			H.put_in_hands(new /obj/item/rogueweapon/scabbard/sword/kazengun, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/mentorhat, SLOT_HEAD, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/eastcloak2, SLOT_CLOAK, TRUE)
-		if("The Wayfarer (Nodachi)")
-			H.put_in_hands(new /obj/item/rogueweapon/greatsword/nodachi, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/gwstrap/nodachi, SLOT_BACK_R, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/mentorhat, SLOT_HEAD, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/eastcloak2, SLOT_CLOAK, TRUE)
+	var/weapon_options = list(
+		"La Bête (Executioner)"				= /obj/item/rogueweapon/sword/long/exe,
+		"The Ferentian (Longsword)"			= /obj/item/rogueweapon/sword/long,
+		"El Zorro (Rapier)"					= /obj/item/rogueweapon/sword/rapier/vaquero,
+		"AAVNIK (Shishka Sabre)"			= /obj/item/rogueweapon/sword/sabre/steppesman,
+		"Mubarizun (Shalal)"				= /obj/item/rogueweapon/sword/long/marlin,
+		"Der Schwertkämpfer (Kriegsmesser)"	= /obj/item/rogueweapon/sword/long/kriegmesser,
+		"The Vagabond (Hwando)"				= /obj/item/rogueweapon/sword/sabre/mulyeog,
+		"The Wayfarer (Nodachi)"			= /obj/item/rogueweapon/greatsword/nodachi,
+		)
+	if(H.mind)
+		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapon_options
+		var/weapon_choice_path = weapon_options[weapon_choice]
+		switch(weapon_choice)
+			if("La Bête (Executioner)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/sack, SLOT_WEAR_MASK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/longcoat, SLOT_CLOAK, TRUE)
+				H.change_stat(STATKEY_STR, 2)
+				H.change_stat(STATKEY_SPD, -2)
+				var/obj/item/rogueweapon/scabbard/gwstrap/strap = new(H)
+				strap.insert_weapon(new weapon_choice_path(H))
+				H.equip_to_slot_or_del(strap, SLOT_BACK_L, TRUE)
+				return
+			if("The Vagabond (Hwando)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/mentorhat, SLOT_HEAD, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/eastcloak2, SLOT_CLOAK, TRUE)
+				var/obj/item/rogueweapon/scabbard/sword/kazengun/kazengun_scabbard = new(H)
+				kazengun_scabbard.insert_weapon(new weapon_choice_path(H))
+				H.equip_to_slot_or_del(kazengun_scabbard, SLOT_BACK_L, TRUE)
+				return
+			if("The Wayfarer (Nodachi)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/mentorhat, SLOT_HEAD, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/eastcloak2, SLOT_CLOAK, TRUE)
+				var/obj/item/rogueweapon/scabbard/gwstrap/nodachi/saya = new(H)
+				saya.insert_weapon(new weapon_choice_path(H))
+				H.equip_to_slot_or_del(saya, SLOT_BACK_L, TRUE)
+				return
+			if("AAVNIK (Shishka Sabre)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/steppesman, SLOT_WEAR_MASK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/papakha, SLOT_HEAD, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/raincloak/furcloak, SLOT_CLOAK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/rogueweapon/shield/buckler(H), SLOT_BACK_L, TRUE)
+			if("The Ferentian (Longsword)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/duelistcape, SLOT_CLOAK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/duelisthat, SLOT_HEAD, TRUE)
+			if("El Zorro (Rapier)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/duelmask, SLOT_WEAR_MASK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/duelistcape, SLOT_CLOAK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/duelisthat, SLOT_HEAD, TRUE)
+			if("Mubarizun (Shalal)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/cape/red, SLOT_CLOAK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/roguehood/shalal/hijab/zyb, SLOT_HEAD, TRUE)
+			if("Der Schwertkämpfer (Kriegsmesser)")
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/caplessgrenzelhofthat, SLOT_HEAD, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/stabard/grenzelhoft, SLOT_CLOAK, TRUE)
+		var/obj/item/rogueweapon/scabbard/sword/noble/scabbard = new(H)
+		scabbard.insert_weapon(new weapon_choice_path(H))
+		H.equip_to_slot_or_del(scabbard, SLOT_BELT_L, TRUE)
 
 /datum/advclass/baron_retainer/greyleaf
 	name = "Greyleaf"
@@ -201,6 +238,9 @@
 		/datum/skill/misc/swimming = SKILL_LEVEL_EXPERT,
 	)
 
+/datum/outfit/job/roguetown/baron_retainer/greyleaf
+	has_loadout = TRUE
+
 /datum/outfit/job/roguetown/baron_retainer/greyleaf/pre_equip(mob/living/carbon/human/H)
 	..()
 	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
@@ -210,49 +250,51 @@
 	gloves = /obj/item/clothing/gloves/roguetown/angle
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 	neck = /obj/item/clothing/neck/roguetown/coif/heavypadding
-	beltl = /obj/item/rogueweapon/huntingknife/idagger/warden_machete
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1, /obj/item/rogueweapon/scabbard/sheath = 1)
+	var/obj/item/rogueweapon/scabbard/sheath/sheath = new(H)
+	sheath.insert_weapon(new /obj/item/rogueweapon/huntingknife/idagger/warden_machete(H))
+	H.equip_to_slot_or_del(sheath, SLOT_BELT_L, TRUE)
+	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/storage/keyring/baronretainer = 1, /obj/item/flashlight/flare/torch/lantern = 1)
+
+/datum/outfit/job/roguetown/baron_retainer/greyleaf/choose_loadout(mob/living/carbon/human/H)
+	. = ..()
+	var/helmet_options = list(
+		"Warden Bearskull"				= /obj/item/clothing/head/roguetown/helmet/sallet/warden/bear,
+		"Warden Goatskull"				= /obj/item/clothing/head/roguetown/helmet/sallet/warden/goat,
+		"Warden Wolfskull"				= /obj/item/clothing/head/roguetown/helmet/sallet/warden/wolf,
+		"Warden Rouskull"				= /obj/item/clothing/head/roguetown/helmet/sallet/warden/rat,
+		"Studded Hood and Hound Mask"	= /obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced,
+		)
+	var/weapon_options = list(
+		"Crossbow"			= /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow,
+		"Blackhorn Longbow"	= /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/warden,
+		"Recurve Bow"		= /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/warden,
+		"Slurbow"			= /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow,
+		)
 	if(H.mind)
-		var/helmets = list("Warden Bearskull", "Warden Goatskull", "Warden Wolfskull", "Warden Rouskull", "Studded Hood and Hound Mask")
-		var/helmet_choice = input(H, "Choose your Outfit", "EQUIP THINESELF") as anything in helmets
+		var/helmet_choice = input(H, "Choose your Outfit", "EQUIP THINESELF") as anything in helmet_options
+		var/helmet_choice_path = helmet_options[helmet_choice]
 		switch(helmet_choice)
-			if("Warden Bearskull")
-				head = /obj/item/clothing/head/roguetown/helmet/sallet/warden/bear
-				mask = /obj/item/clothing/head/roguetown/roguehood/warden
-				cloak = /obj/item/clothing/cloak/wardencloak
-			if("Warden Goatskull")
-				head = /obj/item/clothing/head/roguetown/helmet/sallet/warden/goat
-				mask = /obj/item/clothing/head/roguetown/roguehood/warden
-				cloak = /obj/item/clothing/cloak/wardencloak
-			if("Warden Wolfskull")
-				head = /obj/item/clothing/head/roguetown/helmet/sallet/warden/wolf
-				mask = /obj/item/clothing/head/roguetown/roguehood/warden
-				cloak = /obj/item/clothing/cloak/wardencloak
-			if("Warden Rouskull")
-				head = /obj/item/clothing/head/roguetown/helmet/sallet/warden/rat
-				mask = /obj/item/clothing/head/roguetown/roguehood/warden
-				cloak = /obj/item/clothing/cloak/wardencloak
+			if("Warden Bearskull", "Warden Goatskull", "Warden Wolfskull", "Warden Rouskull")
+				H.equip_to_slot_or_del(new /obj/item/clothing/head/roguetown/roguehood/warden(H), SLOT_WEAR_MASK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/wardencloak(H), SLOT_CLOAK, TRUE)
 			if("Studded Hood and Hound Mask")
-				head = /obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced
-				mask = /obj/item/clothing/mask/rogue/facemask/steel/hound
-				cloak = /obj/item/clothing/cloak/raincloak/furcloak
-			
-		var/weapons = list("Crossbow", "Blackhorn Longbow", "Recurve Bow", "Slurbow")
-		var/weapon_choice = input(H, "Choose your weapon", "TAKE UP ARMS") as anything in weapons
+				H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask/steel/hound(H), SLOT_WEAR_MASK, TRUE)
+				H.equip_to_slot_or_del(new /obj/item/clothing/cloak/raincloak/furcloak(H), SLOT_CLOAK, TRUE)
+		H.equip_to_slot_or_del(new helmet_choice_path(H), SLOT_HEAD, TRUE)
+
+		var/weapon_choice = input(H, "Choose your weapon", "TAKE UP ARMS") as anything in weapon_options
+		var/weapon_choice_path = weapon_options[weapon_choice]
 		switch(weapon_choice)
 			if("Crossbow")
-				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow
-				beltr = /obj/item/quiver/bolts
+				H.equip_to_slot_or_del(new /obj/item/quiver/bolts(H), SLOT_BELT_R, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
 			if("Blackhorn Longbow")
-				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow/warden
-				beltr = /obj/item/quiver/poisonarrows
+				H.equip_to_slot_or_del(new /obj/item/quiver/poisonarrows(H), SLOT_BELT_R, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
 			if("Recurve Bow")
-				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve/warden
-				beltr = /obj/item/quiver/poisonarrows
+				H.equip_to_slot_or_del(new /obj/item/quiver/poisonarrows(H), SLOT_BELT_R, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/bows, SKILL_LEVEL_EXPERT, TRUE)
 			if("Slurbow")
-				backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow
-				beltr = /obj/item/quiver/bolts
+				H.equip_to_slot_or_del(new /obj/item/quiver/bolts(H), SLOT_BELT_R, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/crossbows, SKILL_LEVEL_EXPERT, TRUE)
+		H.equip_to_slot_or_del(new weapon_choice_path(H), SLOT_BACK_L, TRUE)
