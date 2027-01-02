@@ -101,8 +101,21 @@
 /datum/quirk/hobbyistmusician
 	name = "Hobbyist Musician"
 	desc = "I've dabbled in music over the years, and I've stashed away an instrument of my own."
-	custom_text = "Comes with a stashed instrument of your choice. You choose the instrument after spawning in."
+	custom_text = "Comes with a stashed instrument of your choice. Configure it before spawning, or choose after spawning."
+	configurable = TRUE
 	added_skills = list(list(/datum/skill/misc/music, 1, 6))
+
+/datum/quirk/hobbyistmusician/configure(mob/user)
+	configure_stashed_instrument(user)
+
+/datum/quirk/hobbyistmusician/config_summary()
+	return stashed_instrument_config_summary()
+
+/datum/quirk/hobbyistmusician/save_config()
+	return save_stashed_instrument_config()
+
+/datum/quirk/hobbyistmusician/load_config(list/data, list/S)
+	load_stashed_instrument_config(data)
 
 /datum/quirk/hobbyistmusician/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)

@@ -148,9 +148,22 @@
 /datum/virtue/utility/performer
 	name = "Performer"
 	desc = "Music, artistry and the act of showmanship carried me through life. I've hidden a favorite instrument of mine, know how to please anyone I touch, and how to crack the eggs of hecklers."
-	custom_text = "Comes with a stashed instrument of your choice. You choose the instrument after spawning in."
+	custom_text = "Comes with a stashed instrument of your choice. Configure it before spawning, or choose after spawning."
+	configurable = TRUE
 	added_traits = list(TRAIT_NUTCRACKER, TRAIT_GOODLOVER)
 	added_skills = list(list(/datum/skill/misc/music, 4, 6)) //Allows them uplaod custom music
+
+/datum/virtue/utility/performer/configure(mob/user)
+	configure_stashed_instrument(user)
+
+/datum/virtue/utility/performer/config_summary()
+	return stashed_instrument_config_summary()
+
+/datum/virtue/utility/performer/save_config()
+	return save_stashed_instrument_config()
+
+/datum/virtue/utility/performer/load_config(list/data)
+	load_stashed_instrument_config(data)
 
 /datum/virtue/utility/performer/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
