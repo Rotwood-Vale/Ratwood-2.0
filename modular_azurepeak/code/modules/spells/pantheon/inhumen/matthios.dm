@@ -661,7 +661,7 @@
 	blade_dulling = DULLING_BASHCHOP
 	sewrepair = FALSE
 	max_integrity = 800
-	item_flags = DROPDEL
+	item_flags = DROPDEL | SKIN_ARMOR
 	repair_time = 60 SECONDS
 
 // Mob itself

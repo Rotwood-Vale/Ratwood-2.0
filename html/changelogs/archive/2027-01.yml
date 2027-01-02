@@ -1,0 +1,45 @@
+2027-01-01:
+  IronDragoon:
+  - bugfix: Bug causing thinblood's to dry up like a raisin from massive pintle is
+      fixed
+  - bugfix: fixed book of revelry image states
+  SirSwagmeyer:
+  - bugfix: Fixed the Ravox Maul NOT having the patron-based strength requirement
+      reduction and blessing mechanic that all the other holy mauls had.
+  - bugfix: Fixed the Malum Maul NOT having the same weapon intents that the other
+      holy mauls had.
+  - bugfix: Fixed both mauls not having equivalent durability as the other holy maul.
+  - bugfix: fixed a bug that was causing arming jackets and breastplates to not properly
+      show someone's underwear when wearing hosen.
+  WitchLilly:
+  - bugfix: characters with Deadite Immunity no longer get infection messages and
+      effects from deadite bites
+  - bugfix: acid no longer destroys natural skin armor, including harpy skin
+  - bugfix: armor rites and the rite of freedom no longer destroy natural skin armor.
+      Armor rites skip the armor or shirt they would have put in that slot
+  - bugfix: making dough from flour inside a container no longer loses the dough.
+      If you were holding the flour, the dough goes into your hands
+  - bugfix: null magic rings now protect their wearer, and the protection ends when
+      it should
+  - bugfix: Tame Undead no longer works on bosses, such as the Arch-Lich
+  - bugfix: construct skill exhibitors now raise the skill you pick, and can be used
+      again if you cancel
+  - bugfix: removed the duplicate, harder recipe for the decorated dopo robe
+  - bugfix: bounty scrolls now update their text when read
+  - bugfix: ghosts can no longer make the escrow machine beep
+  - bugfix: characters with the Enduring trait no longer moan or stutter from pain,
+      unless sundered
+  - bugfix: the croc mercenary weapon list now includes Dual Sabers
+  - bugfix: wildshape no longer breaks when you have a wound on a limb your new form
+      lacks
+  - bugfix: Dreamwalkers are no longer hindered by their own armor if they were a
+      mage or fencer
+  - bugfix: bards who become Dreamwalkers keep their songs and rhythms
+  annikaRU:
+  - map: removed arquebus and added fritz and mimi
+  ariaworld:
+  - rscadd: Added Chained Defense, a buff that triggers while parrying successfuly
+      in defend intent. It will make group fighting more possible and cinematic, more
+      info is available in the description of Defend intent.
+  ronfino:
+  - qol: Dye brush can be washed in any reagent container that holds water.

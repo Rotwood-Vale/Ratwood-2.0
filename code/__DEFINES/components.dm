@@ -263,6 +263,20 @@
 #define COMSIG_MOB_ATTACK_RANGED "mob_attack_ranged"			//from base of mob/RangedAttack(): (atom/A, params)
 #define COMSIG_MOB_THROW "mob_throw"							//from base of /mob/throw_item(): (atom/target)
 #define COMSIG_MOB_EXAMINATE "mob_examinate"					//from base of /mob/verb/examinate(): (atom/target)
+#define COMSIG_MOB_PRE_EXAMINATE "mob_pre_examinate"			//from base of /mob/proc/run_examinate(), before anything is shown: (atom/target)
+	#define COMPONENT_DENY_EXAMINATE (1<<0)						//stops the normal examine, for when the signal handler describes the target itself
+#define COMSIG_MOB_HEARD_SOUND "mob_heard_sound"				//from /proc/playsound(), on each mob the sound reached: (atom/source, turf/source_turf, volume, max_distance, muffled)
+#define COMSIG_MOB_HOVER_NAME_CHECK "mob_hover_name_check"		//from base of /atom/MouseEntered(), on the hovering mob: (atom/hovered)
+	#define COMPONENT_HIDE_HOVER_NAME (1<<0)					//shows no name tooltip for the hovered atom
+#define COMSIG_MOB_PERCEIVE_NAME "mob_perceive_name"				//from /mob/living/carbon/human/get_mouseover_data(), on the viewer: (atom/target, name_pointer)
+	#define COMPONENT_NAME_PERCEIVED (1<<0)						//the viewer knows the target by the name written to name_pointer, with no colour or role to give them away
+#define COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE "mob_perceive_visible_message"	//from base of /atom/proc/visible_message(), on each viewer: (atom/source, turf/source_turf, message_pointer, blind_message_pointer)
+	#define COMPONENT_PERCEIVE_HEARD_ONLY (1<<0)				//the viewer only gets the blind message, as a sound
+#define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer)
+#define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer)
+#define COMSIG_MOB_SENSE_ECHOES "mob_sense_echoes"				//from /proc/broadcast_blind_echoes() and anything that outlines what it touched: (list/echoes)
+#define COMSIG_MOB_SENSE_TYPING "mob_sense_typing"				//from base of /mob/proc/display_typing_indicator(), on each blind mob in view: (mob/typer, mutable_appearance/indicator)
+#define COMSIG_MOB_TYPING_INDICATOR_CLEARED "mob_typing_indicator_cleared"	//from base of /mob/proc/clear_typing_indicator(), when one was showing: ()
 #define COMSIG_MOB_UPDATE_SIGHT "mob_update_sight"				//from base of /mob/update_sight(): ()
 
 #define COMSIG_MOB_KISS "comsig_mob_kiss"				//from base of /datum/emote/living/kiss/adjacentaction(mob/user, mob/target)
@@ -320,7 +334,7 @@
 #define COMSIG_LIVING_STATUS_UNCONSCIOUS "living_unconscious"	//from base of mob/living/Unconscious() (amount, update, ignore)
 /// from base of mob/living/updatehealth()
 #define COMSIG_LIVING_HEALTH_UPDATE "living_health_update"
-/// from mob/living/proc/set_blood_volume() when the value actually changes (new_volume, old_volume)
+/// from mob/living/proc/set_blood_volume() when the value actually changes (new_volume, old_volume, vitae_covers)
 #define COMSIG_LIVING_BLOOD_VOLUME_CHANGED "living_blood_volume_changed"
 /// from mob/living/proc/set_bloodpool() and adjust_bloodpool() when the value actually changes (new_bloodpool, old_bloodpool)
 #define COMSIG_LIVING_BLOODPOOL_CHANGED "living_bloodpool_changed"
