@@ -1,4 +1,4 @@
-//Anything the Watch needs the Marshal or the Duke to sign
+//Anything the Watch needs signed
 #define WATCH_SIGN_TIME (3 MINUTES)
 
 /// Messages every conscious watchman
@@ -6,6 +6,10 @@
 	for(var/mob/living/carbon/human/watchman in GLOB.human_list)
 		if(watchman.stat == CONSCIOUS && HAS_TRAIT(watchman, TRAIT_CITY_WATCH))
 			to_chat(watchman, message)
+
+/// The Duke, or the regent while there is one. A regent keeps their old job
+/mob/living/carbon/human/proc/is_current_ruler()
+	return job == "Grand Duke" || SSticker.regentmob == src
 
 /// Base for fines and warrants
 /datum/watch_request
@@ -54,24 +58,37 @@
 	if(officer)
 		to_chat(officer, message)
 
-/// What the Marshal or Duke reads before signing, plain text
+/// What the signers read before signing, plain text
 /datum/watch_request/proc/get_request_text()
 	return
 
-/// Nobody signs their own, or one against them
+/// Nobody signs their own, or one against them. Only the ruler signs one against the Marshal
 /datum/watch_request/proc/can_approve(mob/living/carbon/human/noble)
 	if(QDELETED(noble) || noble == target || noble == officer || noble.stat != CONSCIOUS)
 		return FALSE
-	return noble.job == "Marshal" || noble.job == "Grand Duke"
+	var/is_ruler = noble.is_current_ruler()
+	if(target?.job == "Marshal")
+		return is_ruler
+	var/static/list/signers = list("Marshal", "Watch Captain")
+	return is_ruler || (noble.job in signers)
 
-/// Asks the Marshal and Duke at once, first answer counts. No auto pass.
+/// Who can sign it, in words
+/datum/watch_request/proc/get_signer_names()
+	var/ruler_title = SSticker.regentmob ? "the Regent" : "the Duke"
+	if(target?.job == "Marshal")
+		return ruler_title
+	if(officer?.job == "Watch Captain" || target?.job == "Watch Captain")
+		return "the Marshal or [ruler_title]"
+	return "the Watch Captain, the Marshal or [ruler_title]"
+
+/// Asks every signer at once, first answer counts. No auto pass.
 /datum/watch_request/proc/request_approval()
 	var/list/approvers = list()
 	for(var/mob/living/carbon/human/noble in GLOB.player_list)
 		if(can_approve(noble))
 			approvers += noble
 	if(!length(approvers))
-		tell_officer(span_warning("Neither the Marshal nor the Duke can sign this [name] right now."))
+		tell_officer(span_warning("Nobody can sign this [name] right now."))
 		close()
 		return FALSE
 	for(var/mob/living/carbon/human/noble as anything in approvers)

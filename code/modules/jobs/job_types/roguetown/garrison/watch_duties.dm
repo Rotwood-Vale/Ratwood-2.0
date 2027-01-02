@@ -193,8 +193,8 @@ GLOBAL_LIST_EMPTY(watch_fines)
 		return "They are too far away."
 	if(offender.get_face_name(null) != offender.real_name)
 		return "I can't make out who they are."
-	if(offender.job == "Grand Duke")
-		return "I can't fine the Duke!"
+	if(offender.is_current_ruler())
+		return "I can't fine the ruler!"
 	if(!offender.client || offender.stat != CONSCIOUS)
 		return "They are in no state to answer a fine."
 	if(GLOB.watch_fines[offender.real_name])
@@ -251,7 +251,7 @@ GLOBAL_LIST_EMPTY(watch_fines)
 	if(!fine.request_approval())
 		return
 	COOLDOWN_START(src, watch_fine_cooldown, 2 MINUTES)
-	visible_message(span_notice("[src] writes up a fine for [offender]."), span_notice("I write up a fine of [amount] mammon for [offender]. It needs the Marshal or the Duke to sign it."))
+	visible_message(span_notice("[src] writes up a fine for [offender]."), span_notice("I write up a fine of [amount] mammon for [offender]. It needs [fine.get_signer_names()] to sign it."))
 
 //Known faces
 /// What a watchman recalls about a bare face

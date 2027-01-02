@@ -316,7 +316,7 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	var/door_hash
 	/// What a search warrant lets them seize, already html encoded
 	var/seized_goods
-	/// Marshal or Duke who signed it
+	/// Name of whoever signed it
 	var/signed_by
 	/// Time left on a search warrant
 	COOLDOWN_DECLARE(expires_in)
@@ -618,8 +618,8 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 			if(!suspect)
 				to_chat(src, span_warning("Nobody in the city goes by that name."))
 				return
-			if(suspect.job == "Grand Duke")
-				to_chat(src, span_warning("No warrant reaches the Duke."))
+			if(suspect.is_current_ruler())
+				to_chat(src, span_warning("No warrant reaches the ruler."))
 				return
 		if("Search a building")
 			var/list/places = GLOB.watch_ledger.homes + GLOB.watch_ledger.get_key_places()
@@ -647,8 +647,8 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 		return
 	var/datum/watch_request/warrant/warrant = new(src, suspect, reason, place, place_hash)
 	warrant.seized_goods = seized_goods
-	// The Marshal and the Duke sign their own
-	if(job == "Marshal" || job == "Grand Duke")
+	// The Marshal and the ruler sign their own
+	if(job == "Marshal" || is_current_ruler())
 		COOLDOWN_START(src, watch_warrant_cooldown, 2 MINUTES)
 		to_chat(src, span_notice("I sign the warrant. The Watch will see to it."))
 		warrant.approve(src)
@@ -656,16 +656,16 @@ GLOBAL_DATUM_INIT(watch_ledger, /datum/watch_ledger, new)
 	if(!warrant.request_approval())
 		return
 	COOLDOWN_START(src, watch_warrant_cooldown, 2 MINUTES)
-	to_chat(src, span_notice("I ask for a warrant. It needs the Marshal or the Duke to sign it."))
+	to_chat(src, span_notice("I ask for a warrant. It needs [warrant.get_signer_names()] to sign it."))
 
-/// For the Marshal and the Duke, needs nobody elses signature
+/// For the Marshal and the ruler, needs nobody elses signature
 /mob/living/carbon/human/proc/issue_warrant()
 	set name = "Issue Warrant"
 	set category = "RoleUnique.Voice of Command"
 	if(stat != CONSCIOUS)
 		return
-	// Old dukes keep the verb
-	if(job != "Marshal" && job != "Grand Duke")
+	// Old dukes and regents keep the verb
+	if(job != "Marshal" && !is_current_ruler())
 		to_chat(src, span_warning("My signature means nothing to the Watch anymore."))
 		return
 	ask_warrant()
