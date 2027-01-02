@@ -274,45 +274,44 @@
 		var/spec_return = dna.species.spec_hitby(AM, src)
 		if(spec_return)
 			return spec_return
-	var/obj/item/I
+	var/obj/item/thrown_item
 	var/throwpower = 30
 	if(istype(AM, /obj/item))
-		I = AM
-		throwpower = throwingdatum ? throwingdatum.get_effective_throwforce() : I.throwforce
-		if(I.get_thrownby() == src) //No throwing stuff at myself to trigger hit reactions
+		thrown_item = AM
+		throwpower = throwingdatum ? throwingdatum.get_effective_throwforce() : thrown_item.throwforce
+		if(thrown_item.get_thrownby() == src) //No throwing stuff at myself to trigger hit reactions
 			return ..()
 		else
-			if(ismob(I.get_thrownby()))
-				retaliate(I.get_thrownby())
+			if(ismob(thrown_item.get_thrownby()))
+				retaliate(thrown_item.get_thrownby())
 	if(check_shields(AM, throwpower, "\the [AM.name]", THROWN_PROJECTILE_ATTACK))
 		hitpush = FALSE
 		skipcatch = TRUE
 		blocked = TRUE
 	//Thrown item deflection -- this RETURNS if successful!
-	var/obj/item/W = get_active_held_item()
-	if(!blocked && I && cmode)
-		if(W && get_dir(src, AM) == turn(get_dir(AM, src), 180))	//We are directly facing the thrown item.
-			var/diceroll = (get_skill_level(W.associated_skill)) * 10
+	var/obj/item/held_weapon = get_active_held_item()
+	if(!blocked && thrown_item && thrown_item.can_be_deflected && cmode)
+		if(held_weapon && get_dir(src, AM) == turn(get_dir(AM, src), 180))	//We are directly facing the thrown item.
+			var/diceroll = (get_skill_level(held_weapon.associated_skill)) * 10
 			if(projectile_parry_timer > world.time)
 				diceroll *= 2
 			diceroll = min(diceroll, 90)
 			if(prob(diceroll))
-				var/turf/current_turf = get_turf(I)
-				I.get_deflected(src)
+				var/turf/current_turf = get_turf(thrown_item)
+				thrown_item.get_deflected(src)
 				do_sparks(2, TRUE, current_turf)
-				visible_message(span_warning("[src] deflects \the [I]!"))
+				visible_message(span_warning("[src] deflects \the [thrown_item]!"))
 				return TRUE
 
-	if(I && !blocked)
-		if(((throwingdatum ? throwingdatum.speed : I.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || I.embedding.embedded_ignore_throwspeed_threshold)
-			if(can_embed(I) && prob(I.embedding.embed_chance) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
+	if(thrown_item && !blocked)
+		if(((throwingdatum ? throwingdatum.speed : thrown_item.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || thrown_item.embedding.embedded_ignore_throwspeed_threshold)
+			if(can_embed(thrown_item) && prob(thrown_item.embedding.embed_chance) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
-				var/obj/item/bodypart/L = pick(bodyparts)
-				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE, entry_side = get_embed_entry_side(throwingdatum?.get_thrower() || I.get_thrownby()))
-				if(L.is_organic_limb())
+				var/obj/item/bodypart/affected_limb = pick(bodyparts)
+				affected_limb.add_embedded_object(thrown_item, silent = FALSE, crit_message = TRUE, entry_side = get_embed_entry_side(throwingdatum?.get_thrower() || thrown_item.get_thrownby()))
+				if(affected_limb.is_organic_limb())
 					emote("embed")
-				L.receive_damage(I.w_class*I.embedding.embedded_impact_pain_multiplier)
-//					visible_message("<span class='danger'>[I] embeds itself in [src]'s [L.name]!</span>","<span class='danger'>[I] embeds itself in my [L.name]!</span>")
+				affected_limb.receive_damage(thrown_item.w_class*thrown_item.embedding.embedded_impact_pain_multiplier)
 				hitpush = FALSE
 				skipcatch = TRUE //can't catch the now embedded item
 

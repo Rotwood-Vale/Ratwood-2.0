@@ -6,14 +6,13 @@
 	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_WRISTS
 	force = 10
 	throwforce = 5
+	throw_range = 9
 	w_class = WEIGHT_CLASS_SMALL
 	icon_state = "net"
-	slipouttime = 2 SECONDS //ideally you're using this to catch a dodger, not in the middle of combat
 	legcuff_slowdown = 3
 	gender = NEUTER
-	throw_speed = 2
 	inv_storage_delay = 2 SECONDS
-	var/knockdown = 0
+	throw_speed = 2
 
 /obj/item/net/Initialize(mapload)
 	. = ..()
@@ -24,10 +23,10 @@
 
 /obj/item/net/proc/remove_effect()
 	if(iscarbon(loc))
-		var/mob/living/carbon/M = loc
-		if(M.legcuffed == src)
-			M.set_legcuffed(null)
-		forceMove(M.loc)
+		var/mob/living/carbon/carbon_mob = loc
+		if(carbon_mob.legcuffed == src)
+			carbon_mob.set_legcuffed(null)
+		forceMove(carbon_mob.loc)
 
 /obj/item/net/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback)
 	playsound(src.loc,'sound/combat/bolathrow.ogg', 75, TRUE)
@@ -36,28 +35,40 @@
 /obj/item/net/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	if(..() || !iscarbon(hit_atom))//if it gets caught or the target can't be cuffed,
 		return//abort
-	ensnare(hit_atom, throwingdatum?.get_thrower())
-	// Nets always fall off after 10 seconds resist or not, so that the advantage it brings you is limited
-	// Being hit by a net and instalossing isn't fun for anyone because removing can be interrupted
-	addtimer(CALLBACK(src, PROC_REF(auto_release)), 10 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE)
+	if(throwingdatum)
+		ensnare(hit_atom, throwingdatum.dist_travelled)
 
 /obj/item/net/proc/auto_release()
 	if(iscarbon(loc))
-		var/mob/living/carbon/C = loc
-		if(C.legcuffed == src)
-			C.visible_message(span_warning("[C] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"))
+		var/mob/living/carbon/carbon_mob = loc
+		if(carbon_mob.legcuffed == src)
+			carbon_mob.visible_message(span_warning("[carbon_mob] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"))
 	remove_effect()
 
-/obj/item/net/proc/ensnare(mob/living/carbon/C, mob/user)
-	if(!C.legcuffed && C.get_num_legs(FALSE) >= 2)
-		visible_message("<span class='danger'>\The [src] ensnares [C]!</span>")
-		forceMove(C)
-		C.set_legcuffed(src, user)
-		SSblackbox.record_feedback("tally", "handcuffs", 1, type)
-		to_chat(C, "<span class='danger'>\The [src] entraps you!</span>")
-		C.Knockdown(knockdown)
-		C.apply_status_effect(/datum/status_effect/debuff/netted)
-		playsound(src, 'sound/combat/bolasnap.ogg', 50, TRUE)
+/obj/item/net/proc/ensnare(mob/living/carbon/victim, dist_travelled)
+	if(!victim.legcuffed && victim.get_num_legs(FALSE) >= 2)
+		switch(dist_travelled)
+			if(0 to 2)	//Point-blank. Easy to land, so it does nothing.
+				victim.Immobilize(0.75 SECONDS)
+			if(3 to 5)	//Some actual aiming happened.
+				victim.Immobilize(2.5 SECONDS)
+				victim.OffBalance(3 SECONDS)
+				victim.apply_status_effect(/datum/status_effect/debuff/vulnerable, 3 SECONDS)
+				victim.apply_status_effect(/datum/status_effect/debuff/netted, 5 SECONDS)
+				visible_message("<span class='danger'>\The [src] ensnares [victim]!</span>")
+				to_chat(victim, "<span class='danger'>\The [src] entraps you!</span>")
+				playsound(victim, 'sound/effects/net_impact.ogg', 100, TRUE)
+				qdel(src)
+			if(6 to 99)	//Aced it across the screen.
+				victim.Knockdown(3 SECONDS)
+				victim.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
+				victim.apply_status_effect(/datum/status_effect/debuff/netted, 9 SECONDS)
+				visible_message("<span class='danger'>\The [src] <b>EXPERTLY</b> ensnares [victim]!</span>")
+				to_chat(victim, "<span class='danger'>\The [src] <b>EXPERTLY</b> entraps you!</span>")
+				playsound(victim, 'sound/effects/net_impact_heavy.ogg', 100, TRUE, 5)
+				qdel(src)
+			else //Uh, negative / null dist travelled?
+				return
 
 // Failsafe in case the item somehow ends up being destroyed
 /obj/item/net/Destroy()
