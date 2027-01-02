@@ -143,6 +143,16 @@
 	
 	)
 
+	var/list/gameplay_selects = list(
+		list(
+			"id" = "smithing_mode",
+			"label" = "Smithing",
+			"value" = owner.prefs.smithing_mode,
+			"desc" = "How you work the anvil. Full plays the rhythm minigame with every note type. No Middle-Click drops middle-click notes, for trackpads. Relaxed caps the difficulty and gives slower notes and a wider timing window. Passive strikes automatically with no minigame.",
+			"options" = smithing_mode_options(),
+		),
+	)
+
 	var/list/audio_entries = list(
 		list("id" = "lobby_music", "label" = "Lobby Music", "enabled" = !!(owner.prefs.toggles & SOUND_LOBBY), "desc" = "Play music while in the lobby."),
 		list("id" = "roundend_music", "label" = "Round End Music", "enabled" = !(owner.prefs.toggles & SOUND_MUTE_ROUNDEND), "desc" = "Play music when the round ends."),
@@ -173,7 +183,7 @@
 		list("name" = "Graphics", "entries" = graphics_entries, "selects" = graphics_selects),
 		list("name" = "Visuals", "entries" = visual_entries),
 		list("name" = "Character Gallery", "entries" = gallery_entries),
-		list("name" = "Gameplay", "entries" = gameplay_entries),
+		list("name" = "Gameplay", "entries" = gameplay_entries, "selects" = gameplay_selects),
 		list("name" = "Audio", "entries" = audio_entries),
 		list("name" = "Content", "entries" = content_entries),
 	)
@@ -317,6 +327,11 @@
 					return FALSE
 				owner.prefs.save_preferences()
 				owner.refresh_colorblind_hud_palette()
+			if("smithing_mode")
+				if(!is_smithing_mode(params["value"]))
+					return FALSE
+				owner.prefs.smithing_mode = params["value"]
+				owner.prefs.save_preferences()
 		SStgui.update_uis(src)
 		return TRUE
 

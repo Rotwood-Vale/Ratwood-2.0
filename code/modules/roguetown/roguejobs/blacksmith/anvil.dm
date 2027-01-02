@@ -13,6 +13,12 @@
 	//interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND
 	var/previous_material_quality = 0
 	var/advance_multiplier = 1 // Lower for auto striking
+	/// The smithing minigame round being played on this anvil, if any
+	var/datum/anvil_challenge/active_challenge
+
+/obj/machinery/anvil/Destroy()
+	QDEL_NULL(active_challenge)
+	return ..()
 
 /obj/machinery/anvil/crafted
 	icon_state = "caveanvil"
@@ -21,81 +27,90 @@
 	. = ..()
 	if(current_workpiece && hott)
 		. += span_warning("[current_workpiece] is too hot to touch.")
+	if(user.client?.prefs)
+		. += span_info("You can change how you smith (Full, No Middle-Click, Relaxed or Passive) in Toggles, under Gameplay.")
 
-/obj/machinery/anvil/attackby(obj/item/W, mob/living/user, params)
-	if(istype(W, /obj/item/rogueweapon/tongs))
-		var/obj/item/rogueweapon/tongs/T = W
+/obj/machinery/anvil/attackby(obj/item/attacking_item, mob/living/user, params)
+	if(active_challenge)
+		to_chat(user, span_warning("Someone is working at [src]."))
+		return
+	if(istype(attacking_item, /obj/item/rogueweapon/tongs))
+		var/obj/item/rogueweapon/tongs/tongs = attacking_item
 		if(current_workpiece)
 			// Handle adding items to forging with tongs
 			var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
-			if(forging_comp?.needed_item && T.hingot && istype(T.hingot, forging_comp.needed_item))
-				var/obj/item/consumed = T.hingot
+			if(forging_comp?.needed_item && tongs.hingot && istype(tongs.hingot, forging_comp.needed_item))
+				var/obj/item/consumed = tongs.hingot
 				forging_comp.current_recipe?.track_input_quality(consumed)
 				SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, consumed, user)
 				if(istype(consumed, /obj/item/ingot))
-					var/obj/item/ingot/I = consumed
-					forging_comp.material_quality += I.item_quality
-					previous_material_quality = I.item_quality
+					var/obj/item/ingot/added_ingot = consumed
+					forging_comp.material_quality += added_ingot.item_quality
+					previous_material_quality = added_ingot.item_quality
 				else
 					forging_comp.material_quality += previous_material_quality
 				forging_comp.current_recipe.num_of_materials += 1
-				T.hingot = null
-				T.update_icon()
+				tongs.hingot = null
+				tongs.update_icon()
 				update_icon()
 				return
 
 			// Pick up ingot with tongs
 			if(istype(current_workpiece, /obj/item/ingot))
-				if(T.hingot)
+				if(tongs.hingot)
 					to_chat(user, span_warning("You're already holding something with your tongs!"))
 					return
-				current_workpiece.forceMove(T)
-				T.hingot = current_workpiece
-				T.hott = hott // Transfer heat state
+				current_workpiece.forceMove(tongs)
+				tongs.hingot = current_workpiece
+				tongs.hott = hott // Transfer heat state
 				SEND_SIGNAL(current_workpiece, COMSIG_ITEM_REMOVED_FROM_ANVIL, src)
 				current_workpiece = null
 				hott = null
-				T.update_icon()
+				tongs.update_icon()
 				update_icon()
 				return
 		else
 			// Place ingot from tongs onto anvil
-			if(T.hingot && istype(T.hingot, /obj/item/ingot))
-				T.hingot.forceMove(src)
-				current_workpiece = T.hingot
-				hott = T.hott
+			if(tongs.hingot && istype(tongs.hingot, /obj/item/ingot))
+				tongs.hingot.forceMove(src)
+				current_workpiece = tongs.hingot
+				hott = tongs.hott
 				SEND_SIGNAL(current_workpiece, COMSIG_ITEM_PLACED_ON_ANVIL, src)
-				T.hingot = null
-				T.hott = null
+				tongs.hingot = null
+				tongs.hott = null
 				if(hott)
 					START_PROCESSING(SSmachines, src)
-				T.update_icon()
+				tongs.update_icon()
 				update_icon()
 				return
 
 	// Allow both ingots and blades to be placed on the anvil by hand
-	if(istype(W, /obj/item/ingot) || istype(W, /obj/item/blade))
+	if(istype(attacking_item, /obj/item/ingot) || istype(attacking_item, /obj/item/blade))
 		if(!current_workpiece)
-			W.forceMove(src)
-			current_workpiece = W
+			attacking_item.forceMove(src)
+			current_workpiece = attacking_item
 			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_PLACED_ON_ANVIL, src)
 			// Only ingots can be hot, blades are always cold
-			if(istype(W, /obj/item/ingot))
+			if(istype(attacking_item, /obj/item/ingot))
 				hott = null
 			else
 				hott = null
 			update_icon()
 			return
 
-	if(istype(W, /obj/item/rogueweapon/hammer))
+	if(istype(attacking_item, /obj/item/rogueweapon/hammer))
 		user.changeNext_move(CLICK_CD_FAST)
-		var/obj/item/rogueweapon/hammer/hammer = W
+		var/obj/item/rogueweapon/hammer/hammer = attacking_item
 		if(!current_workpiece)
 			return
 
 		var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
 		if(!forging_comp)
 			ui_interact(user)
+			return
+
+		if(user.client?.prefs?.smithing_mode != SMITHING_MODE_PASSIVE)
+			start_challenge(user, hammer, forging_comp)
 			return
 
 		advance_multiplier = 1
@@ -106,64 +121,99 @@
 	// Handle adding materials to current forging
 	if(current_workpiece)
 		var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
-		if(forging_comp?.needed_item && istype(W, forging_comp.needed_item))
-			forging_comp.current_recipe?.track_input_quality(W)
-			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, W, user)
-			if(istype(W, /obj/item/ingot))
-				var/obj/item/ingot/I = W
-				forging_comp.material_quality += I.item_quality
-				previous_material_quality = I.item_quality
+		if(forging_comp?.needed_item && istype(attacking_item, forging_comp.needed_item))
+			forging_comp.current_recipe?.track_input_quality(attacking_item)
+			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, attacking_item, user)
+			if(istype(attacking_item, /obj/item/ingot))
+				var/obj/item/ingot/added_ingot = attacking_item
+				forging_comp.material_quality += added_ingot.item_quality
+				previous_material_quality = added_ingot.item_quality
 			else
 				forging_comp.material_quality += previous_material_quality
 			forging_comp.current_recipe.num_of_materials += 1
-			if(user?.is_holding(W))
-				user.temporarilyRemoveItemFromInventory(W, TRUE)
+			if(user?.is_holding(attacking_item))
+				user.temporarilyRemoveItemFromInventory(attacking_item, TRUE)
 			return
 
-	if(W.anvilrepair)
-		user.visible_message(span_info("[user] places [W] on the anvil."))
-		W.forceMove(src.loc)
+	if(attacking_item.anvilrepair)
+		user.visible_message(span_info("[user] places [attacking_item] on the anvil."))
+		attacking_item.forceMove(src.loc)
 		return
 	..()
 
 
 /obj/machinery/anvil/proc/forging_loop(mob/living/user, obj/item/rogueweapon/hammer/hammer, datum/component/forging/forging_comp)
 	while(current_workpiece && forging_comp?.forging_stage == FORGING_STAGE_ACTIVE)
-		// Blades don't need to be hot, only check for ingots
-		if(!hott && istype(current_workpiece, /obj/item/ingot))
-			to_chat(user, span_warning("It's too cold."))
+		if(!workpiece_hot_enough(user))
 			return
-
-		var/used_str = user.STASTR
-		if(iscarbon(user))
-			var/mob/living/carbon/carbon_user = user
-			if(carbon_user.domhand)
-				used_str = carbon_user.get_str_arms(carbon_user.used_hand)
-			if(HAS_TRAIT(carbon_user, TRAIT_FORGEBLESSED))
-				carbon_user.stamina_add(max(21 - (used_str * 3), 0)*advance_multiplier)
-			else
-				carbon_user.stamina_add(max(40 - (used_str * 3), 0)*advance_multiplier)
-
-		var/total_chance = 7 * user.get_skill_level(forging_comp.current_recipe.appro_skill) * user.STAPER/10 * hammer.quality
-		var/breakthrough = 0
-		if(prob((1 + total_chance)*advance_multiplier))
-			user.fullscreen_redflash("whiteflash")
-			var/datum/effect_system/spark_spread/S = new()
-			var/turf/front = get_turf(src)
-			S.set_up(1, 1, front)
-			S.start()
-			breakthrough = 1
-			forging_comp.numberofbreakthroughs++
-
-		// Send hammer signal to the workpiece
-		SEND_SIGNAL(current_workpiece, COMSIG_ITEM_HAMMERED_ON_ANVIL, src, user, hammer, breakthrough)
-
-		playsound(src,pick('sound/items/bsmith1.ogg','sound/items/bsmith2.ogg','sound/items/bsmith3.ogg','sound/items/bsmith4.ogg'), 100, FALSE)
+		strike_workpiece(user, hammer, forging_comp, ANVIL_STRIKE_ROLL, advance_multiplier, advance_multiplier)
 		if(do_after(user, 20, target = src))
 			advance_multiplier = 0.50
 		else
 			break
 	return
+
+/// Returns TRUE if the workpiece can be hammered. Blades never need heat, ingots do
+/obj/machinery/anvil/proc/workpiece_hot_enough(mob/user, silent = FALSE)
+	if(!hott && istype(current_workpiece, /obj/item/ingot))
+		if(!silent)
+			to_chat(user, span_warning("It's too cold."))
+		return FALSE
+	return TRUE
+
+/**
+ * Swings the hammer once at the workpiece.
+ *
+ * Arguments:
+ * * user - the smith
+ * * hammer - the hammer being swung
+ * * forging_comp - the workpiece's forging component
+ * * strike_result - an ANVIL_STRIKE_* define. ANVIL_STRIKE_ROLL lets skill decide, the minigame passes a hit or a miss
+ * * stamina_multiplier - scales the stamina the swing costs
+ * * breakthrough_multiplier - scales the chance of a breakthrough. Missed strikes never break through
+ */
+/obj/machinery/anvil/proc/strike_workpiece(mob/living/user, obj/item/rogueweapon/hammer/hammer, datum/component/forging/forging_comp, strike_result = ANVIL_STRIKE_ROLL, stamina_multiplier = 1, breakthrough_multiplier = 1)
+	var/used_str = user.STASTR
+	if(iscarbon(user))
+		var/mob/living/carbon/carbon_user = user
+		if(carbon_user.domhand)
+			used_str = carbon_user.get_str_arms(carbon_user.used_hand)
+		if(HAS_TRAIT(carbon_user, TRAIT_FORGEBLESSED))
+			carbon_user.stamina_add(max(21 - (used_str * 3), 0) * stamina_multiplier)
+		else
+			carbon_user.stamina_add(max(40 - (used_str * 3), 0) * stamina_multiplier)
+
+	var/breakthrough = FALSE
+	if(strike_result != ANVIL_STRIKE_MISS)
+		var/total_chance = 7 * user.get_skill_level(forging_comp.current_recipe.appro_skill) * user.STAPER/10 * hammer.quality
+		if(prob((1 + total_chance) * breakthrough_multiplier))
+			user.fullscreen_redflash("whiteflash")
+			var/datum/effect_system/spark_spread/sparks = new()
+			sparks.set_up(1, 1, get_turf(src))
+			sparks.start()
+			breakthrough = TRUE
+			forging_comp.numberofbreakthroughs++
+
+	// Send hammer signal to the workpiece
+	SEND_SIGNAL(current_workpiece, COMSIG_ITEM_HAMMERED_ON_ANVIL, src, user, hammer, breakthrough, strike_result)
+
+	playsound(src, pick('sound/items/bsmith1.ogg','sound/items/bsmith2.ogg','sound/items/bsmith3.ogg','sound/items/bsmith4.ogg'), 100, FALSE)
+
+/// Starts a round of the smithing minigame, if the workpiece is ready for one
+/obj/machinery/anvil/proc/start_challenge(mob/living/user, obj/item/rogueweapon/hammer/hammer, datum/component/forging/forging_comp)
+	if(forging_comp.forging_stage != FORGING_STAGE_ACTIVE)
+		return
+	if(forging_comp.needed_item)
+		to_chat(user, span_info("Now it's time to add a [forging_comp.needed_item_text]."))
+		return
+	if(!workpiece_hot_enough(user))
+		return
+
+	var/datum/anvil_challenge/challenge = new(src, user, hammer, forging_comp)
+	if(!challenge.start())
+		qdel(challenge)
+		return
+	active_challenge = challenge
 
 /obj/machinery/anvil/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -283,18 +333,21 @@
 			return TRUE
 
 /obj/machinery/anvil/attack_hand(mob/user, params)
+	if(active_challenge)
+		to_chat(user, span_warning("Someone is working at [src]."))
+		return
 	if(current_workpiece)
 		// Blades are never hot, so only check hott for ingots
 		if(hott && istype(current_workpiece, /obj/item/ingot))
 			to_chat(user, span_warning("It's too hot."))
 			return
 		else
-			var/obj/item/I = current_workpiece
+			var/obj/item/removed_item = current_workpiece
 			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_REMOVED_FROM_ANVIL, src)
 			current_workpiece = null
 			hott = null
-			I.forceMove(user.loc)
-			user.put_in_active_hand(I)
+			removed_item.forceMove(user.loc)
+			user.put_in_active_hand(removed_item)
 			update_icon()
 
 /obj/machinery/anvil/MiddleClick(mob/user, params)

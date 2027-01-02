@@ -295,6 +295,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	autoblooddrink = S["autoblooddrink"]
 	autowoodcut = S["autowoodcut"]
 	autopicking = S["autopicking"]
+	smithing_mode = S["smithing_mode"]
 	no_examine_blocks = S["no_examine_blocks"]
 	no_autopunctuate = S["no_autopunctuate"]
 	no_language_fonts = S["no_language_fonts"]
@@ -390,6 +391,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	parchment_skin	= sanitize_parchment_skin(parchment_skin)
 	buttons_locked	= sanitize_integer(buttons_locked, 0, 1, initial(buttons_locked))
 	windowflashing	= sanitize_integer(windowflashing, 0, 1, initial(windowflashing))
+	if(!is_smithing_mode(smithing_mode))
+		smithing_mode = initial(smithing_mode)
 	default_slot	= sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
 	toggles			= sanitize_integer(toggles, 0, INFINITY, initial(toggles))
 	floating_text_toggles = sanitize_integer(floating_text_toggles, 0, INFINITY, initial(floating_text_toggles))
@@ -511,6 +514,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["autoblooddrink"] = autoblooddrink
 	S["autowoodcut"] = autowoodcut
 	S["autopicking"] = autopicking
+	S["smithing_mode"] = smithing_mode
 	S["no_examine_blocks"] = no_examine_blocks
 	S["no_autopunctuate"] = no_autopunctuate
 	S["no_language_fonts"] = no_language_fonts

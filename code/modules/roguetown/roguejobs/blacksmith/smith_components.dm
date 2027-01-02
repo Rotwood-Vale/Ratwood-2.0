@@ -67,12 +67,12 @@
 	forging_stage = FORGING_STAGE_READY
 	to_chat(usr, span_notice("You remove [parent] from the anvil."))
 
-/datum/component/forging/proc/on_hammered_on_anvil(datum/source, obj/machinery/anvil/anvil, mob/user, obj/item/hammer, breakthrough = FALSE)
+/datum/component/forging/proc/on_hammered_on_anvil(datum/source, obj/machinery/anvil/anvil, mob/user, obj/item/hammer, breakthrough = FALSE, strike_result = ANVIL_STRIKE_ROLL)
 	SIGNAL_HANDLER
 	if(forging_stage != FORGING_STAGE_ACTIVE || !current_recipe)
 		return
 
-	var/success = advance_recipe(user, breakthrough)
+	var/success = advance_recipe(user, breakthrough, strike_result)
 
 	if(success)
 		if(needed_item)
@@ -96,7 +96,8 @@
 
 	return TRUE
 
-/datum/component/forging/proc/advance_recipe(mob/living/user, breakthrough = FALSE)
+/// Resolves one hammer strike. strike_result is an ANVIL_STRIKE_* define: the minigame decides hits and misses, passive smithing rolls them from skill
+/datum/component/forging/proc/advance_recipe(mob/living/user, breakthrough = FALSE, strike_result = ANVIL_STRIKE_ROLL)
 	var/moveup = 1
 	var/proab = 0 // Probability to not spoil the bar
 	var/skill_level = user.get_skill_level(current_recipe.appro_skill)
@@ -125,8 +126,16 @@
 	else
 		proab = min(45 * skill_level, 100)
 
-	// Roll the dice to see if the hit actually causes to accumulate progress
-	if(prob(proab))
+	// The minigame decides whether the strike lands. Passive smithing rolls the dice instead
+	var/strike_landed
+	switch(strike_result)
+		if(ANVIL_STRIKE_HIT)
+			strike_landed = TRUE
+		if(ANVIL_STRIKE_MISS)
+			strike_landed = FALSE
+		else
+			strike_landed = prob(proab)
+	if(strike_landed)
 		moveup += round((skill_level * 6 * user.STASTR/10) * (breakthrough ? 1.5 : 1))
 		moveup -= current_recipe.craftdiff
 		progress = min(progress + moveup, current_recipe.max_progress)
@@ -138,8 +147,8 @@
 	// This step is finished, check if more items are needed and restart the process
 	if(progress >= current_recipe.max_progress && current_recipe.additional_items.len)
 		needed_item = pick(current_recipe.additional_items)
-		var/obj/item/I = needed_item
-		needed_item_text = initial(I.name)
+		var/obj/item/needed_item_type = needed_item
+		needed_item_text = initial(needed_item_type.name)
 		current_recipe.additional_items -= needed_item
 		progress = 0
 
