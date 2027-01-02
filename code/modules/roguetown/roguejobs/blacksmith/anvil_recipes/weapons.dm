@@ -485,21 +485,18 @@
 
 /datum/anvil_recipe/weapons/iron/cqcclaws
 	name = "Fighting Claws, Iron"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	created_item = /obj/item/rogueweapon/handclaw/ironclaw
 	display_category = ITEM_CAT_WEAPONS_SWORDS
 
 /datum/anvil_recipe/weapons/iron/cqcbludgeon
 	name = "Fighting bludgeon, Iron"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	created_item = /obj/item/rogueweapon/handclaw/ironclaw/blunt
 	display_category = ITEM_CAT_WEAPONS_MACES
 
 /datum/anvil_recipe/weapons/iron/iknuckles
 	name = "Knuckles, Iron"
-	category = "Iron"
 	req_bar = /obj/item/ingot/iron
 	created_item = /obj/item/clothing/gloves/roguetown/knuckles/iron
 	display_category = ITEM_CAT_WEAPONS_MACES
@@ -1135,14 +1132,12 @@
 
 /datum/anvil_recipe/weapons/silver/katar
 	name = "Katar, Silver"
-	category = "Silver"
 	req_bar = /obj/item/ingot/silver
 	created_item = /obj/item/rogueweapon/katar/silver
 	display_category = ITEM_CAT_WEAPONS_SWORDS
 
 /datum/anvil_recipe/weapons/silver/stake
 	name = "Stake, Silver-Tipped (+1 Sharpened Stake)"
-	category = "Silver"
 	req_bar = /obj/item/ingot/silver
 	additional_items = list(/obj/item/rogueweapon/huntingknife/idagger/stake)
 	created_item = /obj/item/rogueweapon/huntingknife/idagger/silver/stake
@@ -1244,7 +1239,6 @@
 
 /datum/anvil_recipe/weapons/silver/claws
 	name = "Handclaws, Silver (+1 Silver, +1 Cured Leather)"
-	category = "Silver"
 	req_bar = /obj/item/ingot/silver
 	additional_items = list(/obj/item/ingot/silver, /obj/item/natural/hide/cured)
 	created_item = /obj/item/rogueweapon/handclaw/gronn/silver
@@ -1878,7 +1872,6 @@
 
 /datum/anvil_recipe/weapons/holysteel/malum_sword
 	name = "Malumite Flamberge (+2 Holy Steel, +1 Amulet of Malum)"
-	category = "Holy Steel"
 	req_bar = /obj/item/ingot/steelholy
 	additional_items = list(/obj/item/ingot/steelholy, /obj/item/ingot/steelholy, /obj/item/clothing/neck/roguetown/psicross/malum)
 	created_item = /obj/item/rogueweapon/greatsword/grenz/flamberge/malum
