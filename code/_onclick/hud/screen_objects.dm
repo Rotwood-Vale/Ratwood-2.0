@@ -998,11 +998,9 @@
 	if(new_state == icon_state && new_color == iris_color)
 		return
 	icon_state = new_state
-	iris.icon = icon
-	iris.icon_state = new_color ? "o[icon_state]" : null
-	if(new_color == iris_color)
-		return
 	iris_color = new_color
+	iris.icon = icon
+	iris.icon_state = iris_color ? "o[icon_state]" : null
 	iris.color = iris_color
 
 /atom/movable/screen/eye_intent/proc/toggle(mob/user)
