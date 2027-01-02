@@ -142,6 +142,10 @@
 	isSwitchingStates = FALSE
 
 /obj/structure/mineral_door/Initialize(mapload)
+	if(property_id)
+		keylock = FALSE
+		lockid = null
+		lockhash = 0
 	. = ..()
 	if(!base_state)
 		base_state = icon_state
@@ -165,6 +169,8 @@
 			while(lockhash in GLOB.lockhashes)
 				lockhash = rand(1000,9999)
 			GLOB.lockhashes += lockhash
+	if(property_id)
+		initialize_property_door()
 
 /obj/structure/mineral_door/proc/try_award_resident_key(mob/user)
 	if(!grant_resident_key)
@@ -228,8 +234,12 @@
 	var/turf/T = loc
 	. = ..()
 	move_update_air(T)
+	if(. && property_id && SShousing?.initialized && SShousing.is_property_turf(property_id, T) && !SShousing.is_property_turf(property_id, get_turf(src)))
+		clear_property_door()
 
 /obj/structure/mineral_door/Bumped(atom/movable/AM)
+	if(property_id && retainer_open_for(AM))
+		return
 	..()
 	if(door_opened)
 		return
@@ -295,6 +305,8 @@
 	return !density
 
 /obj/structure/mineral_door/CanAStarPass(ID, to_dir, datum/caller)
+	if(property_id && retainer_has_access(caller))
+		return TRUE
 	. = ..()
 	if(.) // we can already go through it
 		return TRUE
@@ -378,6 +390,8 @@
 
 /obj/structure/mineral_door/examine(mob/user)
 	. = ..()
+	if(property_id)
+		. += span_notice("Its lock belongs to an estate.")
 	if(repairable)
 		var/obj/cast_repair_cost_first = repair_cost_first
 		var/obj/cast_repair_cost_second = repair_cost_second
@@ -399,6 +413,8 @@
 
 /obj/structure/mineral_door/attackby(obj/item/I, mob/user, autobump = FALSE)
 	user.changeNext_move(CLICK_CD_FAST)
+	if(autobump != TRUE && istype(I, /obj/item/roguekey/experimental_property) && try_register_property_door(I, user))
+		return
 	if(istype(I, /obj/item/roguekey) || istype(I, /obj/item/storage/keyring))
 		if(!locked)
 			to_chat(user, span_warning("It won't turn this way. Try turning to the right."))
@@ -981,7 +997,8 @@
 /obj/structure/mineral_door/wood/deadbolt/Initialize(mapload)
 	. = ..()
 	lockdir = dir
-	icon_state = base_state
+	if(!property_id)
+		icon_state = base_state
 
 /obj/structure/mineral_door/wood/deadbolt/attack_right(mob/user)
 	user.changeNext_move(CLICK_CD_FAST)

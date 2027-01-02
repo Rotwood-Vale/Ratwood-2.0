@@ -97,7 +97,7 @@
 			span_notice("I begin to concentrate on [I]...")
 		)
 
-		if(!do_after(user, 4 SECONDS, TRUE, I, TRUE))
+		if(!do_after(user, 4 SECONDS, TRUE, I, TRUE) || QDELETED(I) || !can_finish_item_mending(I))
 			to_chat(user, span_warning("My concentration breaks! I could not repair [I]."))
 			return FALSE
 
@@ -185,6 +185,10 @@
 			return TRUE
 
 	return FALSE
+
+// Household mending revalidates the recipient after its native channel.
+/datum/action/cooldown/spell/mending/proc/can_finish_item_mending(obj/item/I)
+	return TRUE
 
 /datum/action/cooldown/spell/mending/lesser
 	name = "Lesser Mending"

@@ -41,6 +41,8 @@
 			return bathhouse_fund
 		if("innkeeper")
 			return innkeeper_fund
+		if("housing")
+			return housing_fund
 	return null
 
 /datum/controller/subsystem/treasury/proc/get_fund_id(datum/fund/F)
@@ -54,6 +56,8 @@
 		return "bathhouse"
 	if(F == innkeeper_fund)
 		return "innkeeper"
+	if(F && F == housing_fund)
+		return "housing"
 	return ""
 
 // ============================================================================
@@ -155,6 +159,8 @@
 /datum/controller/subsystem/treasury/proc/mint(datum/fund/to_fund, amount, reason, from_label)
 	if(!to_fund || amount <= 0)
 		return FALSE
+	if(to_fund == housing_fund && !persist_housing_fund_balance(to_fund.balance + amount))
+		return FALSE
 	var/credited = skim_for_banditry_debt(to_fund, amount)
 	credited = skim_for_treasury_debt(to_fund, credited)
 	if(credited > 0)
@@ -195,6 +201,8 @@
 		return FALSE
 	if(from_fund.balance < amount)
 		return FALSE
+	if(from_fund == housing_fund && !persist_housing_fund_balance(from_fund.balance - amount))
+		return FALSE
 	from_fund.balance -= amount
 	if(from_fund == discretionary_fund)
 		record_purse_outflow(amount)
@@ -208,6 +216,11 @@
 		stack_trace("Treasury transfer with mismatched currencies: [from_fund.currency] -> [to_fund.currency] ([reason])")
 		return FALSE
 	if(from_fund.balance < amount)
+		return FALSE
+	if(from_fund == housing_fund)
+		if(to_fund == housing_fund || !persist_housing_fund_balance(from_fund.balance - amount))
+			return FALSE
+	else if(to_fund == housing_fund && !persist_housing_fund_balance(to_fund.balance + amount))
 		return FALSE
 	from_fund.balance -= amount
 	if(from_fund == discretionary_fund)
@@ -349,4 +362,6 @@
 		return "the Bathhouse"
 	if(istype(F, /datum/fund/innkeeper))
 		return "the Tavern"
+	if(istype(F, /datum/fund/housing))
+		return "the Land Registry"
 	return "the Stewardry"

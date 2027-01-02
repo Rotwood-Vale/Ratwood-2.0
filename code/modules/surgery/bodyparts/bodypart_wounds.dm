@@ -658,7 +658,9 @@
 	embedder.embedded_entry_side = null
 	var/drop_location = owner?.drop_location() || drop_location()
 	if(!QDELETED(embedder))
-		if(drop_location)
+		if(embedder.retainer_spent_ammo)
+			qdel(embedder)
+		else if(drop_location)
 			embedder.forceMove(drop_location)
 		else
 			qdel(embedder)

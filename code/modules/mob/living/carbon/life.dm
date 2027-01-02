@@ -289,8 +289,9 @@
 
 			if(prob(embedded.embedding.embedded_fall_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_fall_pain_multiplier)
+				var/embedded_name = "[embedded]"
 				bodypart.remove_embedded_object(embedded)
-				to_chat(src,span_danger("[embedded] falls out of my [bodypart.name]!"))
+				to_chat(src,span_danger("[embedded_name] falls out of my [bodypart.name]!"))
 
 /*
 Alcohol Poisoning Chart

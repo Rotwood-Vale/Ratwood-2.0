@@ -104,7 +104,7 @@
 	for(var/fid in ALL_FUND_IDS)
 		var/obj/structure/roguemachine/vaultbank/V = SStreasury.find_jawbank_for_fund_id(fid)
 		var/datum/fund/F = SStreasury.resolve_fund_by_id(fid)
-		if(!F)
+		if(!F || (fid == "housing" && !V))
 			continue
 		funds += list(list(
 			"id" = fid,

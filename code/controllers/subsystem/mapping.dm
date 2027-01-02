@@ -350,7 +350,7 @@ SUBSYSTEM_DEF(mapping)
 		log_world("Loaded '[current_map.other_z]' ")
 
 	if(otherZ.len)
-		for(var/datum/map_config/OtherZ in otherZ)
+		// LoadOtherZ already iterates over all additional maps.
 		LoadOtherZ(FailedZs, otherZ)
 
 	if(SSdbcore.Connect())

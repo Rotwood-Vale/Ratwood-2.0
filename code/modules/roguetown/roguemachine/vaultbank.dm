@@ -206,13 +206,16 @@
 		drilling = FALSE
 		return
 	if(drilltime >= drillgoal)
+		var/full_drain = F.balance
+		if(full_drain && !SStreasury.burn(F, full_drain, "Vaultbank fully drilled"))
+			addtimer(CALLBACK(src, PROC_REF(drill)), 100)
+			return
 		new /obj/item/coveter(loc)
 		loc.visible_message(span_warning("The [src] hisses open, <b>finally broken.</b>"))
 		playsoundtoken(src, 'sound/misc/DrillDone.ogg', 70, SOUND_RANGE + 1, vary = TRUE, sample_rate = 48000)
 		icon_state = "[initial(icon_state)]_empty"
-		var/full_drain = F.balance
-		budget2change(full_drain, null)
-		SStreasury.burn(F, full_drain, "Vaultbank fully drilled")
+		if(full_drain)
+			budget2change(full_drain, null)
 		playsound(src, 'sound/misc/jawbankhit.ogg', 70, TRUE)
 		shaker = FALSE
 		update_shaking()
@@ -226,6 +229,7 @@
 	if(F.balance == 0)
 		drilltime = drillgoal
 		drill()
+		return
 	loc.visible_message(span_warning("A horrible scraping sound emanates from the Crown as it does its work... (<b>[doneness]%</b>)"))
 	if(!has_reported)
 		if(F.balance >= 3000)
@@ -244,13 +248,18 @@
 	addtimer(CALLBACK(src, PROC_REF(drill_payout)), 100)
 
 /obj/structure/roguemachine/vaultbank/proc/drill_payout()
+	if(!drilling)
+		return
 	var/datum/fund/F2 = get_linked_fund()
 	if(!F2)
 		return
 	var/taken = min(rand(5, 20), F2.balance)
+	if(taken && !SStreasury.burn(F2, taken, "Vaultbank drill tick"))
+		addtimer(CALLBACK(src, PROC_REF(drill_payout)), 100)
+		return
 	anguish()
-	budget2change(taken, null)
-	SStreasury.burn(F2, taken, "Vaultbank drill tick")
+	if(taken)
+		budget2change(taken, null)
 	visible_message(span_danger("The Crown just drilled [taken] mammon out of [src]!"))
 	drilltime += 3
 	drill()
@@ -298,8 +307,10 @@
 		return
 	if(istype(I, /obj/item/roguecoin))
 		var/value = I.get_real_price()
+		if(!SStreasury.mint(F, value, "JAWBANK Deposit by [user.real_name]"))
+			to_chat(user, span_warning("[src] refuses the coin."))
+			return
 		user.visible_message(span_notice("[user] inserts [value] mammon into [src]."))
-		SStreasury.mint(F, value, "JAWBANK Deposit by [user.real_name]")
 		update_icon()
 		qdel(I)
 		playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)
@@ -343,9 +354,10 @@
 	extorted = max(extorted, 1)
 	extorted = min(extorted, bashable)
 
+	if(!SStreasury.burn(F, extorted, "Vaultbank knock-loose"))
+		return
 	playsound(src, 'sound/misc/jawbankhit.ogg', 70, TRUE)
 	budget2change(extorted, null)
-	SStreasury.burn(F, extorted, "Vaultbank knock-loose")
 	visible_message(span_danger("[src] coughed up [extorted] mammon!"))
 	playsound(src, 'sound/misc/coindispense.ogg', 70, TRUE)
 	announce_robbery(extorted)
@@ -359,8 +371,9 @@
 		if(post_hit_bashable <= 0)
 			return
 		var/lumpsum = min(lump_payout, post_hit_bashable)
+		if(!SStreasury.burn(F, lumpsum, "Vaultbank knock-loose lump-sum"))
+			return
 		budget2change(lumpsum, null)
-		SStreasury.burn(F, lumpsum, "Vaultbank knock-loose lump-sum")
 		visible_message(span_notice("[src] just spat up a total of [lumpsum] mammon - <b>A lump sum!</b>"))
 		playsound(src, 'sound/misc/coindispense.ogg', 70, TRUE)
 		anguish()
@@ -379,7 +392,8 @@
 			. += span_notice("[F.name]'s balance is sealed from afar. Step closer to count the coin.")
 	else
 		. += span_warning("This jawbank is unbound to any treasury. Notify staff.")
-	. += span_info("Only [get_authority_label()] may withdraw or draft writs of loan from this jawbank - through a NERVELOCK's Institutional tab, not the jawbank itself.")
+	var/authority_action = supports_loans ? "withdraw or draft writs of loan" : "withdraw"
+	. += span_info("Only [get_authority_label()] may [authority_action] from this jawbank - through a NERVELOCK's Institutional tab, not the jawbank itself.")
 	. += span_info("Strike it with any weapon to throttle coins loose.")
 
 // ============================================================================
@@ -506,6 +520,9 @@
 		return
 	if(target_id == get_fund_id())
 		to_chat(user, span_warning("An indenture cannot be drawn between an institution and itself."))
+		return
+	if(target_id == "housing")
+		to_chat(user, span_warning("The Land Registry cannot enter into indentures."))
 		return
 	var/datum/fund/target_fund = SStreasury.resolve_fund_by_id(target_id)
 	if(!target_fund)

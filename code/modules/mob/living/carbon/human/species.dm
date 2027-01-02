@@ -1295,6 +1295,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						span_danger("I block [user]'s attack!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user)
 		to_chat(user, span_warning("My attack at [target] was blocked!"))
 		return FALSE
+	SShousing?.retainer_report_attack(target, user)
 	if(attacker_style && attacker_style.harm_act(user,target))
 		return TRUE
 	else
@@ -1678,6 +1679,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target.mind.attackedme[user.real_name] = world.time
 			var/selzone = user.zone_selected
 			var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
+			SShousing?.retainer_report_attack(target, user)
 			var/damage = user.get_punch_dmg() * 1.4
 			var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT, damage = damage)
 			target.next_attack_msg.Cut()
@@ -1837,6 +1839,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		if(!affecting)
 			affecting = target.get_bodypart(BODY_ZONE_CHEST)
 		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT)
+		SShousing?.retainer_report_attack(target, user)
 		var/damage = user.get_punch_dmg()
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 			target.next_attack_msg += VISMSG_ARMOR_BLOCKED
@@ -1988,6 +1991,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/nodmg = FALSE
 
 	if(Iforce)
+		if(I.damtype != STAMINA)
+			SShousing?.retainer_report_attack(H, user)
 		H.retaliate(user)
 		var/post_weakness_dmg
 		var/post_reduction_dmg

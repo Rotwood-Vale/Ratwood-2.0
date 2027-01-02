@@ -92,7 +92,7 @@
 // Minus principal in circulation (They are meant to issue loans at roundstart)
 #define CHURCH_RESERVE_FLOOR 1000
 
-#define ALL_FUND_IDS list("crown", "church", "merchant", "bathhouse", "innkeeper")
+#define ALL_FUND_IDS list("crown", "church", "merchant", "bathhouse", "innkeeper", "housing")
 #define PATRONAGE_FUND_IDS list("merchant", "bathhouse", "church")
 
 #define CONCORDAT_TITHE_RATE 0.05

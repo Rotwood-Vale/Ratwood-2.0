@@ -231,6 +231,14 @@
 		return FALSE //Not an item
 	if(storing == parent)
 		return FALSE //No paradoxes for you
+	if(storing.retainer_gear_owner && (!storing.retainer_gear_accessible_to(user) || !storing.retainer_gear_location_allowed(real_location())))
+		return FALSE
+	// Bound containers must not provide a second route for equipment donations.
+	var/obj/item/bound_parent = parent
+	if(user && istype(bound_parent) && bound_parent.retainer_gear_owner)
+		var/mob/living/carbon/human/species/human/northern/household_guard/G = bound_parent.retainer_gear_owner.resolve()
+		if(G && ((!storing.retainer_gear_owner && !experimental_retainer_unstamped_donation(storing)) || !G.retainer_blacksteel_allowed(storing)))
+			return FALSE
 	var/atom/host = parent
 	var/atom/real_location = real_location()
 	if(real_location == storing.loc)
@@ -418,6 +426,10 @@
 		return FALSE
 
 /datum/component/storage/proc/should_block_user_take(obj/item/stored, mob/user, worn_check = FALSE, no_message = FALSE)
+	if(stored && !stored.retainer_gear_accessible_to(user))
+		if(!no_message)
+			to_chat(user, span_warning("This equipment belongs to a retainer."))
+		return TRUE
 	if(worn_check && !worn_check(parent, user, no_message))
 		return TRUE
 	var/atom/real_location = real_location()
@@ -770,6 +782,9 @@
 		slave.mob_item_insertion_feedback(usr, user, storing)
 
 /datum/component/storage/concrete/remove_from_storage(atom/movable/removed, atom/new_location)
+	var/obj/item/gear = removed
+	if(new_location && istype(gear) && !gear.retainer_gear_location_allowed(new_location))
+		return FALSE
 	//This loops through all cells in the inventory box that we overlap and removes the item from them
 	grid_remove_item(removed)
 	//Cache this as it should be reusable down the bottom, will not apply if anyone adds a sleep to dropped or moving objects, things that should never happen

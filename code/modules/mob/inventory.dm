@@ -149,6 +149,9 @@
 	return FALSE
 
 /mob/proc/can_put_in_hand(I, hand_index)
+	var/obj/item/item = I
+	if(istype(item) && !item.retainer_gear_accessible_to(src))
+		return FALSE
 	if(hand_index > held_items.len)
 		return FALSE
 	if(!put_in_hand_check(I))
@@ -158,6 +161,8 @@
 	return !held_items[hand_index]
 
 /mob/proc/put_in_hand(obj/item/I, hand_index, forced = FALSE, ignore_anim = TRUE)
+	if(!I || QDELETED(I) || !I.retainer_gear_accessible_to(src))
+		return FALSE
 	if(hand_index == null || (!forced && !can_put_in_hand(I, hand_index)))
 		return FALSE
 
@@ -232,7 +237,7 @@
 //If both fail it drops it on the floor and returns FALSE.
 //This is probably the main one you need to know :)
 /mob/proc/put_in_hands(obj/item/I, del_on_fail = FALSE, merge_stacks = TRUE, forced = FALSE)
-	if(!I)
+	if(!I || !I.retainer_gear_accessible_to(src))
 		return FALSE
 
 	if(put_in_active_hand(I, forced))

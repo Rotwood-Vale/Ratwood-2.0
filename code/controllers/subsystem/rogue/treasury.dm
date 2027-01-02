@@ -49,6 +49,7 @@ SUBSYSTEM_DEF(treasury)
 	var/datum/fund/merchant/merchant_fund
 	var/datum/fund/bathhouse/bathhouse_fund
 	var/datum/fund/innkeeper/innkeeper_fund
+	var/datum/fund/housing/housing_fund
 	var/list/jawbanks_by_fund_id = list()
 	var/concordat_tithe_debt = 0
 	var/bathhouse_tithe_debt = 0
@@ -159,6 +160,10 @@ SUBSYSTEM_DEF(treasury)
 	merchant_fund = new("Merchant Fund", null, MERCHANT_FUND_SEED, CURRENCY_MAMMON)
 	bathhouse_fund = new("Bathhouse Fund", null, BATHHOUSE_FUND_SEED, CURRENCY_MAMMON)
 	innkeeper_fund = new("Tavern Earnings", null, INNKEEPER_FUND_SEED, CURRENCY_MAMMON)
+	housing_fund = load_housing_fund()
+	var/obj/structure/roguemachine/vaultbank/housing/housing_jawbank = find_jawbank_for_fund_id("housing")
+	if(housing_fund && housing_jawbank)
+		housing_jawbank.update_icon()
 	force_set_round_statistic(STATS_STARTING_TREASURY, discretionary_fund.balance)
 	record_round_statistic(STATS_PLEDGE_GENERATED, burgher_pledge_fund.balance)
 	record_round_statistic(STATS_RUMOR_POINTS_GENERATED, rumor_points)

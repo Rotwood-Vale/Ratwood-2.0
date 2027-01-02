@@ -199,8 +199,9 @@
 			to_chat(src, span_danger("[embedded] in me hurts!"))
 
 		if(prob(embedded.embedding.embedded_fall_chance))
+			var/embedded_name = "[embedded]"
 			simple_remove_embedded_object(embedded)
-			to_chat(src,span_danger("[embedded] falls out of me!"))
+			to_chat(src,span_danger("[embedded_name] falls out of me!"))
 
 //this updates all special effects: knockdown, druggy, stuttering, etc..
 /mob/living/proc/handle_status_effects(additional)

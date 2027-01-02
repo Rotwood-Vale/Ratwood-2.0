@@ -1,0 +1,12 @@
+{
+    "map_name": "Dun World Basements",
+    "map_path": "map_files/dun_world",
+    "map_file": "dun_world_basements.dmm",
+    "traits": [
+        {
+            "Name": "Estate Basements",
+            "NoDayorWeather": true
+        }
+    ],
+    "no_z_sharing": true
+}

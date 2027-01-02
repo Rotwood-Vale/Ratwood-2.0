@@ -124,6 +124,7 @@
 	set waitfor = FALSE
 
 	log_game("The round has ended.")
+	SShousing.close_rent_round()
 	dump_chronicle_stats() // weekly economy-stats disk dump (data/chronicle_stats/)
 
 	to_chat(world, "<BR><BR><BR><span class='reallybig'>So ends this tale on [realm_name].</span>")
@@ -156,6 +157,7 @@
 	add_roundplayed(key_list)
 	update_god_rankings()
 
+	SShousing.snapshot_roundend_retainers()
 	for(var/mob/M in GLOB.mob_list)
 		M.do_game_over()
 

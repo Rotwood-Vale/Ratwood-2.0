@@ -173,7 +173,7 @@
 		. += user.get_item_by_slot(slot)
 
 /obj/item/proc/can_craft_with()
-	if(craft_blocked)
+	if(craft_blocked || retainer_gear_owner)
 		return FALSE
 	if(istype(src, /obj/item/storage/roguebag) && src.contents.len > 0) //for bait bags
 		return FALSE
@@ -311,6 +311,14 @@
 		return
 	if(!isopenturf(T) || R.ontile)
 		T = get_turf(user.loc)
+	var/list/build_results = islist(R.result) ? R.result : list(R.result)
+	var/estate_construction = FALSE
+	for(var/result_path in build_results)
+		if(ispath(result_path, /turf) || ispath(result_path, /obj/structure) || ispath(result_path, /obj/machinery))
+			estate_construction = TRUE
+			break
+	if(estate_construction && !experimental_housing_can_build(user, T))
+		return FALSE
 	if(!R.TurfCheck(user, T))
 		to_chat(user, span_warning("I can't craft here."))
 		return
@@ -360,6 +368,8 @@
 			var/time2use = 10
 			for(var/i = 1 to 100)
 				if(do_after(user, time2use, target = user))
+					if(estate_construction && !experimental_housing_can_build(user, T))
+						return FALSE
 					contents = get_surroundings(user)
 					if(!check_contents(R, contents))
 						return FALSE

@@ -607,7 +607,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flick_overlay), I, speech_bubble_recipients, 30)
 
 	//Listening gets trimmed here if a vocal bark's present. If anyone ever makes this proc return listening, make sure to instead initialize a copy of listening in here to avoid wonkiness
-	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id)
+	// Household retainers use written dialogue until their custom voice lines are added.
+	if(!istype(src, /mob/living/carbon/human/species/human/northern/household_guard) && (SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id))
 		var/list/hears_barks = list()
 		for(var/mob/M in listening)
 			if(M.client?.prefs?.hear_barks)

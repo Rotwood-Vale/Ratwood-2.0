@@ -429,8 +429,9 @@
 	var/mob/living/carbon/human/vampire = owner
 	for(var/obj/item/bodypart/bodypart as anything in vampire.bodyparts)
 		for(var/obj/item/embedded as anything in bodypart.embedded_objects)
+			var/embedded_name = "[embedded]"
 			if(bodypart.remove_embedded_object(embedded))
-				vampire.visible_message(span_warning("[vampire]'s flesh writhes and forces [embedded] out of [vampire.p_their()] [bodypart.name]!"))
+				vampire.visible_message(span_warning("[vampire]'s flesh writhes and forces [embedded_name] out of [vampire.p_their()] [bodypart.name]!"))
 
 /datum/status_effect/vampire_torpor/proc/restore_organs(allow_brain = FALSE)
 	var/mob/living/carbon/human/vampire = owner

@@ -230,6 +230,10 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 		var/obj/effect/temp_visual/special_intent/fx = new (T, delay)
 		fx.icon = _icon
 		fx.icon_state = pre_icon_state
+		if(howner)
+			for(var/mob/living/carbon/human/species/human/northern/household_guard/G in T)
+				if(G != howner && !G.client && G.retainer_ready && G.mode == NPC_AI_HUNT)
+					addtimer(CALLBACK(G, TYPE_PROC_REF(/mob/living/carbon/human/species/human/northern/household_guard, retainer_react_to_special), howner, turfs), 0.1 SECONDS)
 	
 ///Called after the affected_turfs list is populated, but before the grid is drawn.
 /datum/special_intent/proc/on_create()

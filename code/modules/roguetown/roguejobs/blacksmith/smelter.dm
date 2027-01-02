@@ -128,7 +128,7 @@
 	return ..()
 
 /obj/machinery/light/rogue/smelter/proc/add_item(obj/item/smelting_item, mob/user)
-	if(!smelting_item)
+	if(!smelting_item || smelting_item.retainer_gear_owner)
 		return
 
 	if(length(contained_items) >= max_contained_items)

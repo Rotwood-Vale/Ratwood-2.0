@@ -34,6 +34,10 @@
 		parent_mob.update_inv_armor()
 
 /datum/component/storage/concrete/roguetown/armor/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
+	if(!experimental_retainer_aesthetic_insert_allowed(src, storing, user))
+		if(user && !stop_messages)
+			to_chat(user, span_warning("This decoration is unsuitable for the retainer, or the retainer is busy."))
+		return FALSE
 	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
 	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)))
 		return FALSE

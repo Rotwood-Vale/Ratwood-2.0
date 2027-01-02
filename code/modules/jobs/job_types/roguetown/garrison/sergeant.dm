@@ -153,9 +153,19 @@
 	recharge_time = 2 MINUTES
 	miracle = FALSE
 	sound = 'sound/magic/inspire_02.ogg'
+	var/order_status
+
+// Shared by the player spell and the household Veteran. Target validation,
+// invocation costs and cooldowns belong to the respective callers.
+/obj/effect/proc_holder/spell/invoked/order/proc/apply_order_effect(mob/living/target)
+	if(!isliving(target) || QDELETED(target) || !order_status)
+		return FALSE
+	target.apply_status_effect(order_status)
+	return TRUE
 
 
 /obj/effect/proc_holder/spell/invoked/order/movemovemove
+	order_status = /datum/status_effect/buff/order/movemovemove
 	name = "Move! Move! Move!"
 	desc = "Orders your underlings to move faster. +5 Speed."
 	overlay_state = "move"
@@ -193,7 +203,7 @@
 			revert_cast()
 			return
 		user.say("[msg]")
-		target.apply_status_effect(/datum/status_effect/buff/order/movemovemove)
+		apply_order_effect(target)
 		return TRUE
 	revert_cast()
 	return FALSE
@@ -217,6 +227,7 @@
 	to_chat(owner, span_blue("My officer orders me to move!"))
 
 /obj/effect/proc_holder/spell/invoked/order/takeaim
+	order_status = /datum/status_effect/buff/order/takeaim
 	name = "Take aim!"
 	desc = "Orders your underlings to be more precise. +5 Perception."
 	overlay_state = "target"
@@ -269,7 +280,7 @@
 			revert_cast()
 			return
 		user.say("[msg]")
-		target.apply_status_effect(/datum/status_effect/buff/order/takeaim)
+		apply_order_effect(target)
 		return TRUE
 	revert_cast()
 	return FALSE
@@ -277,6 +288,7 @@
 
 
 /obj/effect/proc_holder/spell/invoked/order/onfeet
+	order_status = /datum/status_effect/buff/order/onfeet
 	name = "On your feet!"
 	desc = "Orders your underlings to stand up."
 	overlay_state = "onfeet"
@@ -314,18 +326,24 @@
 			revert_cast()
 			return
 		user.say("[msg]")
-		target.apply_status_effect(/datum/status_effect/buff/order/onfeet)
-		if(!(target.mobility_flags & MOBILITY_STAND))
-			target.SetUnconscious(0)
-			target.SetSleeping(0)
-			target.SetParalyzed(0)
-			target.SetImmobilized(0)
-			target.SetStun(0)
-			target.SetKnockdown(0)
-			target.set_resting(FALSE)
+		apply_order_effect(target)
 		return TRUE
 	revert_cast()
 	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/order/onfeet/apply_order_effect(mob/living/target)
+	if(!..())
+		return FALSE
+	if(!(target.mobility_flags & MOBILITY_STAND))
+		target.SetUnconscious(0)
+		target.SetSleeping(0)
+		target.SetParalyzed(0)
+		target.SetImmobilized(0)
+		target.SetStun(0)
+		target.SetKnockdown(0)
+		target.set_resting(FALSE)
+	return TRUE
+
 
 /datum/status_effect/buff/order/onfeet
 	id = "onfeet"
@@ -348,6 +366,7 @@
 
 
 /obj/effect/proc_holder/spell/invoked/order/hold
+	order_status = /datum/status_effect/buff/order/hold
 	name = "Hold!"
 	desc = "Orders your underlings to Endure. +2 Willpower and Constitution."
 	overlay_state = "hold"
@@ -396,7 +415,7 @@
 			revert_cast()
 			return
 		user.say("[msg]")
-		target.apply_status_effect(/datum/status_effect/buff/order/hold)
+		apply_order_effect(target)
 		return TRUE
 	revert_cast()
 	return FALSE
@@ -420,6 +439,7 @@
 #define TARGET_FILTER "target_marked"
 
 /obj/effect/proc_holder/spell/invoked/order/focustarget
+	order_status = /datum/status_effect/debuff/order/focustarget
 	name = "Focus target!"
 	desc = "Tells your underlings to target a vulnerable spot on the enemy. Applies Crit vulnerability on enemy and gives them -2 Fortune."
 	overlay_state = "focustarget"
@@ -437,7 +457,7 @@
 			to_chat(user, span_alert("I cannot order myself to be killed!"))
 			return
 		user.say("[msg]")
-		target.apply_status_effect(/datum/status_effect/debuff/order/focustarget)
+		apply_order_effect(target)
 		return TRUE
 	revert_cast()
 	return FALSE

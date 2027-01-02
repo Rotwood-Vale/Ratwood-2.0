@@ -1514,6 +1514,9 @@
 // The src mob is trying to strip an item from someone
 // Override if a certain type of mob should be behave differently when stripping items (can't, for example)
 /mob/living/stripPanelUnequip(obj/item/what, mob/who, where)
+	if(istype(who, /mob/living/carbon/human/species/human/northern/household_guard))
+		to_chat(src, span_warning("A retainer cannot be stripped."))
+		return
 	if(!what.canStrip(who))
 		to_chat(src, span_warning("I can't remove \the [what.name], it appears to be stuck!"))
 		return
@@ -1581,6 +1584,9 @@
 // The src mob is trying to place an item on someone
 // Override if a certain mob should be behave differently when placing items (can't, for example)
 /mob/living/stripPanelEquip(obj/item/what, mob/who, where)
+	if(istype(who, /mob/living/carbon/human/species/human/northern/household_guard))
+		to_chat(src, span_warning("Offer equipment to the retainer instead."))
+		return
 	what = src.get_active_held_item()
 	if(what && (HAS_TRAIT(what, TRAIT_NODROP)))
 		to_chat(src, span_warning("I can't put \the [what.name] on [who], it's stuck to my hand!"))
