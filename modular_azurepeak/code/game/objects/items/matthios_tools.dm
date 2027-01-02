@@ -946,7 +946,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		if(skill < entry["rank"] || entry["category"] != category)
 			continue
 		var/cooldown_end = item_cooldowns[option_name]
-		var/devotion = entry["devotion"]
+		var/devotion = entry["devotion"] * human.get_revival_casting_mult()
 		var/display_name = option_name
 		if(cooldown_end == -1)
 			display_name += " (UNAVAILABLE)"
@@ -969,15 +969,12 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		to_chat(human, span_warning("[selected] is not ready to be called again."))
 		return FALSE
 
-	var/cost = entry["devotion"]
+	var/cost = entry["devotion"] * human.get_revival_casting_mult()
 	if(cost)
 		if(!human.devotion)
 			to_chat(human, span_warning("Your connection to Matthios is too faint to grant this tool."))
 			return FALSE
-		devotion_cost = cost
-		var/can_pay = human.devotion.check_devotion(src)
-		devotion_cost = 0
-		if(!can_pay)
+		if(human.devotion.devotion < cost)
 			to_chat(human, span_warning("Your connection to Matthios is too faint to grant this tool."))
 			return FALSE
 	var/item_path = entry["path"]

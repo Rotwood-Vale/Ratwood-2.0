@@ -59,17 +59,17 @@
 		if (INTENT_HELP)
 			fatigue_used = thaumaturgy(target, user)
 			if (fatigue_used)
-				user.devotion?.update_devotion(-fatigue_used)
+				user.devotion?.update_devotion(-fatigue_used * user.get_revival_casting_mult())
 				qdel(src)
 		if (/datum/intent/use)
 			fatigue_used = cast_light(target, user)
 			if (fatigue_used)
-				user.devotion?.update_devotion(-fatigue_used)
+				user.devotion?.update_devotion(-fatigue_used * user.get_revival_casting_mult())
 				qdel(src)
 		if (INTENT_DISARM)
 			fatigue_used = lay_hands(target, user)
 			if (fatigue_used)
-				user.devotion?.update_devotion(-fatigue_used)
+				user.devotion?.update_devotion(-fatigue_used * user.get_revival_casting_mult())
 				qdel(src)
 
 #define BLESSINGOFLIGHT_FILTER "bol_glow"
@@ -355,7 +355,7 @@
 
 /obj/item/melee/touch_attack/orison/proc/lay_hands(atom/thing, mob/living/carbon/human/user)
 	var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
-	var/cast_time = 40 - (holy_skill * 4)
+	var/cast_time = (40 - (holy_skill * 4)) * user.get_revival_casting_mult()
 
 	if (!thing.Adjacent(user))
 		to_chat(user, span_info("I need to be next to [thing] to lay hands upon them!"))

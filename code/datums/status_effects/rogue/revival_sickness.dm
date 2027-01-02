@@ -24,6 +24,8 @@
 #define REVIVAL_RECOVERY_VIGORIZED 0.1
 /// Highest recovery speed, as a multiple of real time.
 #define REVIVAL_RECOVERY_MAX_RATE 1.4
+/// Multiplies the charge time and cost of spells and miracles until the sickness ends or rot cure lifts its penalties.
+#define REVIVAL_CASTING_MULT 1.5
 
 /// Church tier: miracles and rituals.
 /datum/status_effect/debuff/revival_sickness
@@ -43,8 +45,8 @@
 	var/grace_ends_at = 0
 	/// Most each stat may be lowered before it would pass the stat floor, keyed by stat.
 	var/list/max_reduction_by_stat
-	/// Set by rot cure: the stat penalty is gone, but the risk window runs on.
-	var/stats_cleared = FALSE
+	/// Set by rot cure: the stat and casting penalties are gone, but the risk window runs on.
+	var/penalties_cleared = FALSE
 
 /// Lux tier: lux surgery, the leech tick and Absolver.
 /datum/status_effect/debuff/revival_sickness/lux
@@ -64,13 +66,20 @@
 	for(var/stat in MOBSTATS)
 		max_reduction_by_stat[stat] = max(0, base_stat(stat) - REVIVAL_SICKNESS_STAT_FLOOR)
 	set_penalty(max_penalty)
+	refresh_readied_spell()
 	RegisterSignal(owner, COMSIG_LIVING_DEATH, PROC_REF(on_owner_death))
 	addtimer(CALLBACK(src, PROC_REF(announce_risk_window)), REVIVAL_GRACE_PERIOD)
 	to_chat(owner, span_warning("Necra has let me go... for now. For a short while, another fall would not be my last."))
 
 /datum/status_effect/debuff/revival_sickness/on_remove()
 	UnregisterSignal(owner, COMSIG_LIVING_DEATH)
+	refresh_readied_spell()
 	return ..()
+
+/// A readied proc_holder spell keeps the charge time it had when it was selected. Updates it as the casting penalty starts or ends.
+/datum/status_effect/debuff/revival_sickness/proc/refresh_readied_spell()
+	if(owner.ranged_ability && istype(owner.mmb_intent, INTENT_SPELL))
+		owner.mmb_intent.chargetime = owner.ranged_ability.get_chargetime()
 
 /datum/status_effect/debuff/revival_sickness/tick(wait, delta_time)
 	if(owner.stat == DEAD)
@@ -83,7 +92,7 @@
 			to_chat(owner, span_notice("My body has recovered from death."))
 		qdel(src)
 		return
-	if(!stats_cleared)
+	if(!penalties_cleared)
 		set_penalty(penalty_for_progress(recovery_progress))
 
 /// The owner's stat with every other status effect's stat change taken out.
@@ -135,12 +144,13 @@
 		else
 			effectedstats -= stat
 
-/// Rot cure: lifts the stat penalty but leaves the grace period and risk window running.
-/datum/status_effect/debuff/revival_sickness/proc/clear_stats()
-	if(stats_cleared)
+/// Rot cure: lifts the stat and casting penalties but leaves the grace period and risk window running.
+/datum/status_effect/debuff/revival_sickness/proc/clear_penalties()
+	if(penalties_cleared)
 		return
-	stats_cleared = TRUE
+	penalties_cleared = TRUE
 	set_penalty(0)
+	refresh_readied_spell()
 
 /// How fast recovery runs right now, as a multiple of real time.
 /datum/status_effect/debuff/revival_sickness/proc/get_recovery_rate()
@@ -219,6 +229,8 @@
 	inspec += "<br>[desc]"
 	for(var/stat in sickness.effectedstats)
 		inspec += "<br><span class='danger'>[stat]</span> \Roman [-sickness.effectedstats[stat]]"
+	if(!sickness.penalties_cleared)
+		inspec += "<br><span class='danger'>Spells and miracles take [(REVIVAL_CASTING_MULT - 1) * 100]% longer to cast and cost [(REVIVAL_CASTING_MULT - 1) * 100]% more.</span>"
 	inspec += "<br>----------------------"
 	var/recovered_in = DisplayTimeText(max(1 SECONDS, sickness.time_until_recovered()), 1)
 	if(sickness.in_risk_window())
@@ -253,6 +265,14 @@
 		return existing
 	return apply_status_effect(sickness_type)
 
+/// Multiplier on the charge time and cost of this mob's spells and miracles from Revival Sickness. 1 means no penalty.
+/mob/proc/get_revival_casting_mult()
+	return 1
+
+/mob/living/get_revival_casting_mult()
+	var/datum/status_effect/debuff/revival_sickness/sickness = has_status_effect(/datum/status_effect/debuff/revival_sickness)
+	return (sickness && !sickness.penalties_cleared) ? REVIVAL_CASTING_MULT : 1
+
 #undef REVIVAL_GRACE_PERIOD
 #undef REVIVAL_SICKNESS_HOLD
 #undef REVIVAL_SICKNESS_STAT_FLOOR
@@ -266,3 +286,4 @@
 #undef REVIVAL_RECOVERY_FED
 #undef REVIVAL_RECOVERY_VIGORIZED
 #undef REVIVAL_RECOVERY_MAX_RATE
+#undef REVIVAL_CASTING_MULT
