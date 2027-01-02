@@ -576,6 +576,7 @@
 	desc = "A chirurgeon's bonnet, veiled with petal-stuffed linen. The stitchwork is often donned by the likes of wandering plague doctors and clerics; especially, those who're beholden to Pestra and Psydon."
 	icon_state = "veil"
 	item_state = "veil"
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
 	detail_tag = "_detail"
 	color = CLOTHING_WHITE
 	detail_color = CLOTHING_WHITE
@@ -606,7 +607,6 @@
 	item_state = "loudmouth"
 	color = CLOTHING_RED
 	nudist_approved = TRUE
-	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
 
 /obj/item/clothing/head/roguetown/scarf
 	name = "scarf"
