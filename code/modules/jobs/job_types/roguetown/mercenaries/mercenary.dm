@@ -65,4 +65,6 @@
 		/datum/advclass/mercenary/oathmarked,
 		/datum/advclass/mercenary/oathmarked/executor,
 		/datum/advclass/mercenary/newmoon,
+		/datum/advclass/mercenary/heishi,
+		/datum/advclass/mercenary/yohei,
 	)
