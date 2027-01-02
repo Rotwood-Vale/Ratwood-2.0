@@ -262,10 +262,10 @@
 		on_forced_break(damage_flag, "smashed open")
 	..()
 
-/obj/structure/closet/attacked_by(obj/item/I, mob/living/user)
+/obj/structure/closet/attacked_by(obj/item/weapon, mob/living/user)
 	. = ..()
 	if(.)
-		add_forensic_action(user, "hit with [format_text(I.name)]")
+		add_forensic_action(user, "hit with [format_text(weapon.name)]", weapon_words = describe_case_weapon(user.used_intent?.blade_class, weapon))
 
 
 /obj/structure/closet/attackby(obj/item/W, mob/user, params)

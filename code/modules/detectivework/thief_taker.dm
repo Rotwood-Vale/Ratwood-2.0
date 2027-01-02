@@ -29,33 +29,55 @@
 /mob/living/carbon/human/proc/get_fingerprint()
 	return dna ? md5(dna.uni_identity) : null
 
-/// What this entry looks like to an investigator, or null. Never use the raw action, it can hold names.
-/datum/forensic_action/proc/get_clue()
-	var/static/list/clues = list(
-		"lockpicked" = "The lock was picked",
-		"tried to lockpick" = "Someone scratched at the lock with a pick",
-		"skeleton key" = "The lock gave way without a mark on it",
-		"cast knock" = "The lock gave way without a mark on it",
-		"broke prying" = "The latch was broken by prying",
-		"tried to pry" = "Someone tried to pry the latch",
-		"pried the latch" = "The latch was pried",
-		"breaking the lock" = "The lock was kicked in",
-		"kicked" = "It was kicked",
-		"smashed through" = "It was smashed through",
-		"bashed" = "Something heavy was thrown against it",
-		"hit with" = "It was struck with something",
-		"thrown into it" = "Somebody was thrown into it",
-		"pickpocket" = "Quick fingers went after this",
-		"poison" = "It was tampered with",
-		"spiked the rim" = "Something was smeared on the rim",
+/// What was done here, worded to follow "it was", or null. Never use the raw action, it can hold names.
+/datum/forensic_action/proc/get_deed()
+	// First match wins. Hits and breaks name the item, so they go before words an item could hold.
+	var/static/list/deeds = list(
+		"hit with" = "struck",
+		"broke prying" = "broken by prying at the latch",
+		"broke" = "broken in",
+		"smashed open" = "smashed open",
+		"lockpicked" = "lockpicked",
+		"tried to lockpick" = "scratched by someone trying to pick the lock",
+		"skeleton key" = "unlocked without leaving a mark",
+		"cast knock" = "opened without leaving a mark",
+		"tried to pry" = "scratched by someone prying at the latch",
+		"pried the latch open" = "pried open",
+		"pried the latch shut" = "pried shut",
+		"breaking the lock" = "kicked in hard enough to break the lock",
+		"kicked" = "kicked",
+		"smashed through" = "smashed through",
+		"bashed" = "rammed by something heavy",
+		"thrown into it" = "hit by somebody thrown into it",
+		"pickpocket" = "handled by a pickpocket",
+		"poison" = "tampered with",
+		"spiked the rim" = "smeared with something on the rim",
 	)
 	if(findtext(action, "ate or drank"))
 		return
-	for(var/keyword in clues)
+	for(var/keyword in deeds)
 		if(findtext(action, keyword))
-			return clues[keyword]
+			return "[deeds[keyword]][weapon_words ? " with [weapon_words]" : ""]"
 
-/// Lines of text an investigator can read off this.
+/// What was done to this, newest first, worded to follow "it was".
+/atom/proc/get_case_deeds()
+	. = list()
+	var/datum/component/forensics/evidence = GetComponent(/datum/component/forensics)
+	var/list/deed_times = list()
+	for(var/datum/forensic_action/entry as anything in evidence?.actions)
+		var/deed = entry.get_deed()
+		if(deed)
+			deed_times[deed] = max(deed_times[deed], entry.time)
+	// The blow that broke it is logged as a hit too, so only tell the break
+	for(var/deed in deed_times)
+		var/same_blow = replacetext(replacetext(deed, "broken in", "struck"), "smashed open", "struck")
+		if(same_blow != deed && deed_times[same_blow] <= deed_times[deed])
+			deed_times -= same_blow
+	sortTim(deed_times, GLOBAL_PROC_REF(cmp_numeric_dsc), TRUE)
+	for(var/deed in deed_times)
+		. += "[deed] ([describe_case_age(deed_times[deed])])"
+
+/// Other lines of text an investigator can read off this.
 /atom/proc/get_case_clues()
 	. = list()
 	for(var/datum/reagent/reagent as anything in (ismob(src) ? null : reagents?.reagent_list))
@@ -65,13 +87,6 @@
 	var/datum/component/forensics/evidence = GetComponent(/datum/component/forensics)
 	if(!evidence)
 		return
-	var/list/clue_times = list()
-	for(var/datum/forensic_action/entry as anything in evidence.actions)
-		var/clue = entry.get_clue()
-		if(clue)
-			clue_times[clue] = max(clue_times[clue], entry.time)
-	for(var/clue in clue_times)
-		. += "[clue] ([describe_case_age(clue_times[clue])])."
 	if(length(evidence.blood_DNA))
 		. += "There are traces of blood."
 	for(var/fiber in evidence.fibers)
@@ -86,7 +101,7 @@
 	var/last_case_mark
 	/// Strength of whoever landed the last mark, null if nobody swung it
 	var/last_case_strength
-	/// What killed us, in words. Set on death.
+	/// What killed us, worded to follow "the body of Name, ". Set on death.
 	var/case_death_cause
 	COOLDOWN_DECLARE(case_marks_fresh)
 
@@ -152,7 +167,7 @@
 	last_case_mark = "[weapon_words], to the [parse_zone(zone)]"
 	last_case_strength = (istype(attacker) && attacker != src) ? attacker.STASTR : null
 
-/// Works out what is killing us, in words. Called as we die.
+/// Works out what is killing us, worded to follow "the body of Name, ". Called as we die.
 /mob/living/proc/get_death_cause()
 	return
 
@@ -160,9 +175,9 @@
 	// The brain goes just before the head does. Dullahans walk around like that.
 	var/obj/item/bodypart/skull = get_bodypart(BODY_ZONE_HEAD)
 	if((!skull || !getorganslot(ORGAN_SLOT_BRAIN)) && !isdullahan(src))
-		return "Their head was taken off."
+		return "beheaded"
 	if(skull?.grievously_wounded)
-		return "One savage blow to the head or neck killed them."
+		return "killed by one savage blow to the head or neck"
 	// What did the harm comes first. Bleeding out is only how it ended.
 	var/bled_out = blood_volume <= BLOOD_VOLUME_BAD && !(NOBLOOD in dna?.species?.species_traits)
 	var/weapon_words
@@ -170,13 +185,13 @@
 		if(mark != "fire" && (!weapon_words || case_marks[mark] > case_marks[weapon_words]))
 			weapon_words = mark
 	var/list/harm = list(
-		"[weapon_words ? "Wounds from [weapon_words]" : "Their wounds"] killed them." = getBruteLoss(),
-		"They burned to death." = getFireLoss(),
-		"Poison or sickness killed them." = getToxLoss(),
+		"killed by [weapon_words || "their wounds"]" = getBruteLoss(),
+		"burned to death" = getFireLoss(),
+		"killed by poison or sickness" = getToxLoss(),
 	)
 	// Blood loss starves the lungs too, so it would always look like choking
 	if(!bled_out)
-		harm["They ran out of breath, drowned or choked."] = getOxyLoss()
+		harm["dead from drowning, choking or lack of breath"] = getOxyLoss()
 	var/cause
 	var/worst_harm = 0
 	for(var/harm_words in harm)
@@ -194,19 +209,20 @@
 	if(worst_wound)
 		wound_words = "a [LOWER_TEXT(worst_wound.name)][worst_wound.bodypart_owner ? " on the [worst_wound.bodypart_owner.name]" : ""]"
 	if(bled_out)
-		var/blood_words = "They bled out[wound_words ? ", mostly from [wound_words]" : ""]."
-		return cause ? "[cause] [blood_words]" : blood_words
+		var/blood_words = "bled out[wound_words ? ", mostly from [wound_words]" : ""]"
+		return cause ? "[cause] and [blood_words]" : blood_words
 	if(!cause)
-		cause = "I can't tell what killed them."
-	return wound_words ? "[cause] The worst of it is [wound_words]." : cause
+		cause = "dead of no cause I can make out"
+	return wound_words ? "[cause], the worst of it [wound_words]" : cause
+
+/// Who this body was, what killed them and how long ago
+/mob/living/proc/get_body_opener()
+	return "This is the body of \a [src][case_death_cause ? ", [case_death_cause]" : ""] ([describe_case_age(timeofdeath - SSticker.round_start_time)])."
 
 /mob/living/get_case_clues()
 	. = ..()
 	if(stat != DEAD)
 		return
-	. += "The body is [describe_case_age(timeofdeath - SSticker.round_start_time)]."
-	if(case_death_cause)
-		. += case_death_cause
 	for(var/datum/reagent/reagent as anything in reagents?.reagent_list)
 		if(reagent.is_poison())
 			. += "There is poison in their blood."
@@ -277,19 +293,31 @@
 
 /// Reads out the findings and notes them in a casebook
 /obj/item/magnifying_glass/proc/study_evidence(atom/evidence, mob/living/user)
+	var/list/deeds = evidence.get_case_deeds()
 	var/list/clues = evidence.get_case_clues()
 	var/list/prints = evidence.get_case_prints()
-	if(!length(clues) && !length(prints))
+	var/mob/living/body = evidence
+	var/is_body = istype(body) && body.stat == DEAD
+	if(!is_body && !length(deeds) && !length(clues) && !length(prints))
 		to_chat(user, span_notice("I find nothing of note on [evidence]."))
 		return
-	var/list/findings = list()
+	// One line each in the book, so later looks only add what is new
+	var/list/book_lines = list()
+	for(var/deed in deeds)
+		book_lines += "It was [deed]."
+	var/opener = "This is \a [evidence][length(deeds) ? ", it was [english_list(deeds)]" : ""]."
+	if(is_body)
+		opener = body.get_body_opener()
+		clues = book_lines + clues
+		book_lines = list(opener)
+	var/list/findings = list("<b>[opener]</b>")
 	for(var/clue in clues)
 		findings += html_encode(clue)
 	for(var/print in prints)
 		findings += "A print: [describe_fingerprint(print)] ([describe_case_age(prints[print])])."
-	to_chat(user, span_info("<b>On [evidence] I find...</b><br>[findings.Join("<br>")]"))
+	to_chat(user, span_info(findings.Join("<br>")))
 	var/obj/item/casebook/casebook = locate() in user.GetAllContents()
-	casebook?.record_scene(evidence, clues, prints, user)
+	casebook?.record_scene(evidence, book_lines + clues, prints, user)
 
 /// One place or thing written up in a casebook.
 /datum/case_scene

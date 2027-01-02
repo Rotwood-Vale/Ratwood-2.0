@@ -177,21 +177,21 @@
 	return TRUE
 
 /// Returns TRUE for a new entry, FALSE when it folded into the last one as a repeat.
-/datum/component/forensics/proc/add_action(mob/user, action, routine = FALSE)
+/datum/component/forensics/proc/add_action(mob/user, action, routine = FALSE, weapon_words)
 	if(routine)
 		LAZYINITLIST(routine_actions)
-		return record_action(routine_actions, user, action)
+		return record_action(routine_actions, user, action, weapon_words)
 	LAZYINITLIST(actions)
-	return record_action(actions, user, action)
+	return record_action(actions, user, action, weapon_words)
 
 /// Repeats of the same action by the same player fold into one entry. Returns TRUE for a new entry, FALSE for a fold.
-/datum/component/forensics/proc/record_action(list/action_log, mob/user, action)
+/datum/component/forensics/proc/record_action(list/action_log, mob/user, action, weapon_words)
 	var/datum/forensic_action/last = LAZYACCESS(action_log, LAZYLEN(action_log))
 	if(last?.is_repeat(user, action))
 		last.count++
 		last.time = STATION_TIME_PASSED()
 		return FALSE
-	action_log += new /datum/forensic_action(user, action)
+	action_log += new /datum/forensic_action(user, action, weapon_words)
 	if(length(action_log) > FORENSIC_ACTIONS_MAX)
 		action_log.Cut(1, 2)
 	return TRUE
@@ -216,12 +216,15 @@
 	/// The character's real name at the time
 	var/name
 	var/action
+	/// Kind of weapon used, such as "a sword", for investigators
+	var/weapon_words
 
-/datum/forensic_action/New(mob/user, action)
+/datum/forensic_action/New(mob/user, action, weapon_words)
 	time = STATION_TIME_PASSED()
 	ckey = user?.ckey
 	name = user?.real_name
 	src.action = action
+	src.weapon_words = weapon_words
 
 /datum/forensic_action/proc/is_repeat(mob/user, action)
 	return ckey == user?.ckey && name == user?.real_name && src.action == action

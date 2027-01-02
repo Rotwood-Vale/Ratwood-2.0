@@ -451,11 +451,11 @@
 		else
 			return ..()
 
-/obj/structure/mineral_door/attacked_by(obj/item/I, mob/living/user)
+/obj/structure/mineral_door/attacked_by(obj/item/weapon, mob/living/user)
 	var/turf/hit_turf = get_turf(src)
 	// Not returned, as door hits have always ended the attack chain here
 	if(..())
-		add_forensic_action(user, "hit with [format_text(I.name)]")
+		add_forensic_action(user, "hit with [format_text(weapon.name)]", weapon_words = describe_case_weapon(user.used_intent?.blade_class, weapon))
 	if(obj_broken || obj_destroyed)
 		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, hit_turf)
 		new_track.handle_creation(user)
