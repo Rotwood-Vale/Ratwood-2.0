@@ -2072,6 +2072,10 @@ generate/load female uniform sprites matching all previously decided variables
 			aux_hidden = !!hide_chest
 		else if(BP.body_part == ARM_LEFT || BP.body_part == ARM_RIGHT)
 			aux_hidden = !!hide_arms
+		else if(BP.body_zone == BODY_ZONE_TAUR)
+			var/obj/item/bodypart/taur/taur = BP
+			if(taur.drawn_male != taur.wants_male_state())
+				BP.render_dirty = TRUE
 		if(BP.aux_hidden != aux_hidden)
 			BP.aux_hidden = aux_hidden
 			BP.render_dirty = TRUE
