@@ -30,12 +30,10 @@
 
 /atom/MouseExited(params)
 	. = ..()
-	if(!nomouseover && ismob(usr))
-		if(usr.client)
-			var/list/pending = SSmouse_entered.hovers[usr.client]
-			if(pending && pending[1] == src)
-				SSmouse_entered.hovers[usr.client] = null
-		handle_mouseexit(params)
+	if(!nomouseover && ismob(usr) && usr.client)
+		var/list/pending = SSmouse_entered.hovers[usr.client]
+		if(!pending || pending[1] == src)
+			SSmouse_entered.hovers[usr.client] = SSmouse_entered.hover_ended
 
 /atom/proc/handle_mouseover(location, control, params)
 	var/mob/p = usr
@@ -64,7 +62,7 @@
 	return TRUE
 
 /obj/structure/soul/handle_mouseover(location, control, params)
-	return TRUE
+	return FALSE
 
 /obj/structure/handle_mouseover(location, control, params)
 	var/mob/p = usr
@@ -93,18 +91,10 @@
 			p.client.mouseovertext.movethis(PM, TRUE)
 		else
 			p.client.mouseovertext.movethis(PM)
+	return TRUE
 
 /atom/proc/return_rotation_chat(atom/movable/screen/movable/mouseover/mouseover)
 	return
-
-/atom/proc/handle_mouseexit(params)
-	var/mob/p = usr
-	if(p.client)
-		if(!p.client.mouseovertext)
-			p.client.genmouseobj()
-			return FALSE
-		p.client.mouseovertext.screen_loc = null
-	return TRUE
 
 /*
 /turf/MouseEntered(location,control,params)
