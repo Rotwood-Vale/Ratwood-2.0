@@ -29,12 +29,19 @@
 	user.update_fov_angles()
 	restore_snout()
 
-///In the mask slot only the face and whatever the wearer tucked in by hand are hidden, and nothing once lowered. Anywhere else off the head nothing is.
+///Whether it is pulled down off the head. Lifted veils and raised visors still sit on it.
+/obj/item/clothing/head/roguetown/proc/is_lowered()
+	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
+	return adjust && adjust.stage != 1 && !adjust.states[adjust.stage].flags_inv
+
+///Lowered headwear hides nothing. In the mask slot only the face and whatever the wearer tucked in by hand are hidden, anywhere else off the head nothing is.
 /obj/item/clothing/head/roguetown/adjust_inv_flags(base)
+	if(is_lowered())
+		return NONE
 	if(!mask_override && ishuman(loc))
 		var/mob/living/carbon/human/H = loc
 		if(H.head != src)
-			return base && H.wear_mask == src ? ..(base & HIDEFACE) : NONE
+			return H.wear_mask == src ? ..(base & HIDEFACE) : NONE
 	return ..()
 
 /obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
@@ -45,7 +52,7 @@
 	if(!ishuman(user) || loc != user)
 		return
 	var/mob/living/carbon/human/H = user
-	if(H.head != src && H.wear_mask != src)
+	if((H.head != src && H.wear_mask != src) || is_lowered())
 		return
 	cycle_headtop(user)
 
