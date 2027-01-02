@@ -204,6 +204,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/succumbed = FALSE
 
 	var/fullcrit = InFullCritical()
+	if(message_mode != MODE_WHISPER && is_hushed_by_seizure())
+		to_chat(src, span_warning("A hand at my throat chokes my voice down to a whisper!"))
+		message_mode = MODE_WHISPER
 	if((InCritical() && !fullcrit) || message_mode == MODE_WHISPER)
 		message_range = 1
 		message_mode = MODE_WHISPER
@@ -639,6 +642,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			return FALSE
 
 	return TRUE
+
+/// Returns TRUE if someone with Hushed Seizure has us in a chokehold, forcing our speech down to a whisper.
+/mob/living/proc/is_hushed_by_seizure()
+	for(var/obj/item/grabbing/grip in grabbedby)
+		if(grip.chokehold && grip.grabbee && HAS_TRAIT(grip.grabbee, TRAIT_HUSHED_SEIZURE))
+			return TRUE
+	return FALSE
 
 /mob/living/proc/can_speak_vocal(message) //Check AFTER handling of xeno and ling channels
 	if(HAS_TRAIT(src, TRAIT_MUTE)|| HAS_TRAIT(src, TRAIT_PERMAMUTE) || HAS_TRAIT(src, TRAIT_BAGGED))
