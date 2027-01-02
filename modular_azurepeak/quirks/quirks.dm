@@ -438,7 +438,7 @@
 		addtimer(CALLBACK(src, PROC_REF(log_hunted_pick), H), 1 SECONDS)
 		return
 	log_hunted("[H.ckey] playing as [H.name] had the hunted trait by quirk.")
-
+/*
 /datum/quirk/assassintarget
 	name = "Marked for Death"
 	desc = "Something in my past has made me a target. I'm always looking over my shoulder."
@@ -446,7 +446,7 @@
 	You may be PERMANENTLY KILLED WITHOUT ESCALATION in the process!"
 	point_cost = 0
 	added_traits = list(TRAIT_ASSASSIN_TARGET)
-
+*/
 /datum/quirk/nightowl
 	name = "Night Owl"
 	desc = "I've always preferred Noc over his other half."
