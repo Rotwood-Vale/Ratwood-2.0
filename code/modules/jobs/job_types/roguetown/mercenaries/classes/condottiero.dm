@@ -31,6 +31,11 @@
 		/datum/skill/misc/tracking = SKILL_LEVEL_EXPERT,
 	)
 
+/datum/advclass/mercenary/condottiero/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/etrusca))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/condottiero/pre_equip(mob/living/carbon/human/H)
 	..()
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced

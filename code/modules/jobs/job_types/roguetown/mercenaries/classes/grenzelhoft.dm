@@ -33,6 +33,11 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,		//Trust me, they'll need it due to stamina drain on their base-sword.
 	)
 
+/datum/advclass/mercenary/grenzelhoft/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/grenzelhoft))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/grenzelhoft/pre_equip(mob/living/carbon/human/H)
 	..()
 	to_chat(H, span_warning("You are a Doppelsöldner - \"Double-pay Mercenary\" - an experienced frontline swordsman trained by the Zenitstadt fencing guild."))
@@ -94,6 +99,11 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_NOVICE,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,		// Foot soldier that carries the Big Fuckin Polearm around. Also polearm stam drain from the fact they gon' be catching swings all day.
 	)
+
+/datum/advclass/mercenary/grenzelhoft_halberdier/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/grenzelhoft))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/grenzelhoft_halberdier/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -162,6 +172,11 @@
 		/datum/skill/labor/lumberjacking = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,	// crafting for pallisades, lumberjacking for not fucking up wood
 	)
+
+/datum/advclass/mercenary/grenzelhoft/crossbowman/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/grenzelhoft))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/grenzelhoft_crossbowman/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -234,6 +249,11 @@
 		/datum/skill/craft/crafting = SKILL_LEVEL_NOVICE,
 		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
 	)
+
+/datum/advclass/mercenary/grenzelhoft/mage/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/grenzelhoft))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/grenzelhoft_mage/pre_equip(mob/living/carbon/human/H)
 	..()

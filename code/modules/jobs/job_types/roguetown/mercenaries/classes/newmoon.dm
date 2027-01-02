@@ -45,6 +45,11 @@
 /datum/outfit/job/roguetown/mercenary/newmoon
 	allowed_patrons = list(/datum/patron/divine/noc)
 
+/datum/advclass/mercenary/newmoon/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/zybantine))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/newmoon/pre_equip(mob/living/carbon/human/H)
 	..()
 	r_hand = /obj/item/rogueweapon/sword/sabre/newmoon

@@ -41,6 +41,11 @@
 	var/detailcolor
 	allowed_patrons = list(/datum/patron/old_god)
 
+/datum/advclass/mercenary/warscholar/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/naledi))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/warscholar/pre_equip(mob/living/carbon/human/H)
 	..()
 	var/list/naledicolors = sortList(list(
@@ -132,6 +137,11 @@
 	. = ..()
 	if(href_list["sidearm"])
 		sidearm_selected = href_list["sidearm"]
+
+/datum/advclass/mercenary/warscholar_pontifex/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/naledi))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/warscholar_pontifex/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -250,6 +260,11 @@
 /datum/outfit/job/roguetown/mercenary/warscholar_vizier
 	var/detailcolor
 	allowed_patrons = list(/datum/patron/old_god)
+
+/datum/advclass/mercenary/warscholar_vizier/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/naledi))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/warscholar_vizier/pre_equip(mob/living/carbon/human/H)
 	..()

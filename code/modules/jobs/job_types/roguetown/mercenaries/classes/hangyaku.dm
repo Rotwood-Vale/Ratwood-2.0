@@ -33,6 +33,11 @@
 	)
 	extra_context = "This subclass is race-limited from: Constructs."
 
+/datum/advclass/mercenary/hangyaku/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/kazengun))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/hangyaku/pre_equip(mob/living/carbon/human/H)
 	..()
 	H.adjust_blindness(-3)
@@ -132,6 +137,11 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/craft/crafting = SKILL_LEVEL_JOURNEYMAN
 	)
+
+/datum/advclass/mercenary/chonin/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/kazengun))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/chonin/pre_equip(mob/living/carbon/human/H)
 	..()

@@ -48,6 +48,10 @@
 	Female drow recieve nutcracker and bedbreaker. Male drow \
 	lose -1 STR & -1 LCK, but gain 1 SPD & 1 WIL."
 
+/datum/advclass/mercenary/crocs/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/underdark))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/crocs/pre_equip(mob/living/carbon/human/H)
 	..()
@@ -213,7 +217,13 @@
 		/datum/skill/misc/medicine = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/cooking = SKILL_LEVEL_NOVICE,
 	)
-	
+
+
+/datum/advclass/mercenary/crocsass/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/underdark))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/crocsass/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)

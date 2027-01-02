@@ -34,6 +34,11 @@
 /datum/outfit/job/roguetown/mercenary/gronn/warrior
 	allowed_patrons = ALL_GRONNIC_PATRONS //Subvariant of the 'ALL_INHUMEN_PATRONS' tag, with Abyssor and Dendor as situational additions. Do not add any more to this, no matter what.
 
+/datum/advclass/mercenary/gronn/warrior/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/gronn))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/gronn/warrior/pre_equip(mob/living/carbon/human/H)
 	..()
 
@@ -211,6 +216,11 @@
 
 /datum/outfit/job/roguetown/mercenary/gronn/heavy
 	allowed_patrons = ALL_GRONNIC_PATRONS //Subvariant of the 'ALL_INHUMEN_PATRONS' tag, with Abyssor and Dendor as situational additions. Do not add any more to this, no matter what.
+
+/datum/advclass/mercenary/gronn/heavy/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/gronn))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/gronn/heavy/pre_equip(mob/living/carbon/human/H)
 	..()

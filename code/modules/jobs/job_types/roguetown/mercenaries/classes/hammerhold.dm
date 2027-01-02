@@ -24,6 +24,11 @@
 /datum/outfit/job/roguetown/mercenary/hammerhold
 	allowed_patrons = ALL_GRONNIC_PATRONS //Subvariant of the 'ALL_INHUMEN_PATRONS' tag, with Abyssor and Dendor as situational additions. Do not add any more to this, no matter what.
 
+/datum/advclass/mercenary/hammerhold/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/hammerhold))
+		return FALSE
+	return ..()
+
 /datum/outfit/job/roguetown/mercenary/hammerhold/pre_equip(mob/living/carbon/human/H)
 	..()
 
@@ -166,6 +171,11 @@
 
 /datum/outfit/job/roguetown/mercenary/hammerhold_heavy
 	allowed_patrons = ALL_ATGERVI_PATRONS //Subvariant of the 'ALL_INHUMEN_PATRONS' tag, with Abyssor and Dendor as situational additions. Do not add any more to this, no matter what.
+
+/datum/advclass/mercenary/hammerhold_heavy/check_requirements(mob/living/carbon/human/H)
+	if(!istype(H.client?.prefs?.origin, /datum/origin/hammerhold))
+		return FALSE
+	return ..()
 
 /datum/outfit/job/roguetown/mercenary/hammerhold_heavy/pre_equip(mob/living/carbon/human/H)
 	..()
