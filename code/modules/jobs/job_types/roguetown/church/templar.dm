@@ -23,6 +23,7 @@
 	//No nobility for you, being a member of the clergy means you gave UP your nobility. It says this in many of the church tutorial texts.
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_subclasses = list(
+		/datum/advclass/templar/spellfist,
 		/datum/advclass/templar/crusader,
 		/datum/advclass/templar/noc_spellblade
 	)

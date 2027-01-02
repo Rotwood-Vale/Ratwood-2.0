@@ -392,6 +392,80 @@
 
 	required_items = list(/obj/item/clothing/neck/roguetown/psicross/noc, /obj/item/clothing/neck/roguetown/psicross/undivided, /obj/item/clothing/neck/roguetown/psicross/silver/undivided)
 
+/////////////////////////
+// T1 - Enlightenment. //
+/////////////////////////
+
+/datum/action/cooldown/spell/noc/enlightenment
+	name = "Enlightenment"
+	desc = "Invoke a lesser form of the Moonlight Dance, temporarily increasing your target's intelligence. It grows more effective at night."
+	button_icon_state = "moon_light"
+	sound = 'sound/magic/clang.ogg'
+	glow_intensity = GLOW_INTENSITY_LOW
+
+	click_to_activate = TRUE
+	cast_range = SPELL_RANGE_GROUND
+	self_cast_possible = TRUE
+
+	primary_resource_cost = SPELLCOST_STAT_BUFF
+	secondary_resource_cost = SPELLCOST_STAT_BUFF
+
+	invocations = list("Grant me your guidance.")
+	invocation_type = INVOCATION_WHISPER
+
+	charge_required = TRUE
+	charge_time = 1 SECONDS
+	charge_slowdown = CHARGING_SLOWDOWN_SMALL
+	charge_sound = 'sound/magic/charging.ogg'
+	charge_then_click = TRUE
+	cooldown_time = 2 MINUTES
+
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
+
+/datum/action/cooldown/spell/noc/enlightenment/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/carbon/human/H = owner
+	if(!istype(H))
+		return FALSE
+	if(!isliving(cast_on))
+		to_chat(H, span_warning("That is not a valid target!"))
+		return FALSE
+
+	var/skill_level = H.get_skill_level(associated_skill)
+	var/mob/living/spelltarget = cast_on
+	if(spelltarget != H)
+		H.visible_message("[H] mutters an incantation and [spelltarget] briefly shines green.")
+	else
+		H.visible_message("[H] mutters an incantation and they briefly shine green.")
+	spelltarget.apply_status_effect(/datum/status_effect/buff/wise_moon, skill_level)
+	return TRUE
+
+/atom/movable/screen/alert/status_effect/buff/wise_moon
+	name = "Enlightenment"
+	desc = "Divine magic is boosting my intelligence."
+	icon_state = "enlightenment"
+
+/datum/status_effect/buff/wise_moon
+	id = "wise_moon"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/wise_moon
+	duration = 2 MINUTES
+
+/datum/status_effect/buff/wise_moon/on_creation(mob/living/new_owner, assocskill)
+	var/int_bonus = 0
+	if(assocskill)
+		int_bonus = 2
+	if(GLOB.tod == "night")
+		if(assocskill <= 2)
+			int_bonus = 2
+		else
+			int_bonus = assocskill
+		duration *= 2
+	else if(GLOB.tod == "day")
+		int_bonus--
+	if(int_bonus > 0)
+		effectedstats = list(STATKEY_INT = int_bonus)
+	return ..()
+
 ///////////////////////////
 // T3 - Arcyne Affinity. //
 ///////////////////////////

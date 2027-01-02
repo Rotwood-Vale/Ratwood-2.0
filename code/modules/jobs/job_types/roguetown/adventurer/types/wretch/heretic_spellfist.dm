@@ -65,10 +65,17 @@
 	)
 
 	if(H.mind)
-		H.mind.AddSpell(new /datum/action/cooldown/spell/fist_of_psydon)
-		H.mind.AddSpell(new /datum/action/cooldown/spell/grasp_of_psydon)
+		var/datum/action/cooldown/spell/fist_of_psydon/fist_spell = new
+		var/datum/action/cooldown/spell/grasp_of_psydon/grasp_spell = new
+		var/datum/action/cooldown/spell/storm_of_psydon/storm_spell = new
+		if(H.patron)
+			fist_spell.name = "Fist of [H.patron.name]"
+			grasp_spell.name = "Grasp of [H.patron.name]"
+			storm_spell.name = "Storm of [H.patron.name]"
+		H.mind.AddSpell(fist_spell)
+		H.mind.AddSpell(grasp_spell)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/shadowstep)
-		H.mind.AddSpell(new /datum/action/cooldown/spell/storm_of_psydon)
+		H.mind.AddSpell(storm_spell)
 		H.mind.AddSpell(new /datum/action/cooldown/spell/empower_weapon)
 		H.mind.AddSpell(new /datum/action/cooldown/spell/mending)
 

@@ -400,12 +400,12 @@
 	id = "call_to_arms"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/call_to_arms
 	effectedstats = list(STATKEY_WIL = -2, STATKEY_CON = -2)
-	duration = 2.5 MINUTES
+	duration = 3 MINUTES
 
 /atom/movable/screen/alert/status_effect/debuff/call_to_arms
 	name = "Ravox's Call to Arms"
 	desc = "His voice keeps ringing in your ears, rocking your soul.."
-	icon_state = "call_to_arms"
+	icon_state = "call_to_arms_negative"
 
 /datum/status_effect/debuff/ravox_burden
 	id = "ravox_burden"

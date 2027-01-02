@@ -96,6 +96,15 @@
 	force = 27
 	max_integrity = 80
 
+/obj/item/rogueweapon/handclaw/ravox
+	name = "arbiter"
+	desc = "A deadly claw fashioned for justicars. It's cuts strike deep into one's soul."
+	icon_state = "ravoxclaw"
+	possible_item_intents = list(/datum/intent/claw/cut/steel, /datum/intent/claw/lunge/steel, /datum/intent/claw/rend)
+	force = 27
+	max_blade_int = 120
+	max_integrity = 250
+
 // swapped from katar to pata cause it's cool. Otherwise indentical
 /obj/item/rogueweapon/katar/bronze
 	name = "bronze pata"
