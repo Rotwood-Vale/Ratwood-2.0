@@ -43,8 +43,6 @@
 	// ---- Ritual state -------------------------------------------------------
 	/// Currently active ritual category string, or null if none.
 	var/datum/druid_ritual/active_ritual
-	/// Armor held for nature's temper. Stored inside the tree until completion.
-	var/obj/item/ritual_armor
 
 	// ---- Aura state ---------------------------------------------------------
 	/// TRUE once Treefather's Bulwark is completed.
@@ -61,9 +59,9 @@
 	var/list/heal_player_cooldowns = list()
 
 	// ---- Wedding ceremony state ------------------------------------------
-	/// TRUE while an eoran bud has been offered and the tree awaits a bitten apple.
+	/// TRUE while a rosa has been offered and the tree awaits a bitten apple.
 	var/wedding_active = FALSE
-	/// Ckey of the player who offered the eoran bud to start the ceremony.
+	/// Ckey of the player who offered the rosa to start the ceremony.
 	var/wedding_officiant_ckey
 
 /datum/sanctified_tree_data/New(obj/structure/flora/roguetree/wise/sanctified/owner)
@@ -116,10 +114,6 @@
 			if(!QDELETED(slowed_mob))
 				slowed_mob.remove_status_effect(/datum/status_effect/debuff/sanctified_tree_slow)
 		tree_data.slowed_mobs = list()
-		// Return any stored ritual armor to the ground.
-		if(tree_data.ritual_armor && !QDELETED(tree_data.ritual_armor))
-			tree_data.ritual_armor.forceMove(get_turf(src))
-			tree_data.ritual_armor = null
 		qdel(tree_data)
 		tree_data = null
 	return ..()
@@ -242,7 +236,7 @@
 	. += span_info("[src] draws strength from [tree_count] nearby living tree\s, granting [integrity_bonus] bonus integrity.")
 	. += span_info("Integrity: [round(obj_integrity)]/[max_integrity]")
 	if(show_ritual_hints)
-		. += span_info("Open the ritual menu with the Dendor amulet to begin any druidic ritual, or start the 'Nature's Union' wedding ceremony; the betrothed must each bite the same apple once and offer it to the tree to seal the pact.")
+		. += span_info("Open the ritual menu with the Dendor amulet to begin any druidic ritual, or offer a rosa to start the 'Nature's Union' wedding ceremony; then both partners must bite the same apple once and offer it to the tree to seal the pact.")
 	if(!ishuman(user))
 		return
 	if(user.patron?.type != /datum/patron/divine/dendor)
@@ -460,10 +454,6 @@
 /obj/structure/flora/roguetree/wise/sanctified/proc/cancel_ritual(mob/living/user)
 	if(!tree_data?.active_ritual)
 		return
-	if(tree_data.ritual_armor && !QDELETED(tree_data.ritual_armor))
-		tree_data.ritual_armor.forceMove(get_turf(user))
-		to_chat(user, span_notice("The offered armor returns to my feet."))
-		tree_data.ritual_armor = null
 	to_chat(user, span_warning("I cancel the [tree_data.active_ritual.name] ritual. All progress is lost."))
 	tree_data.active_ritual = null
 
@@ -778,11 +768,11 @@
 	name = "Nature's Union"
 	experience_payout = 25
 	druid_ritual_tier = SKILL_LEVEL_NOVICE
-	specific_offerings = list(/obj/item/clothing/head/peaceflower = 1)
-	offering_description = "Eoran peace flower"
+	specific_offerings = list(/obj/item/alch/rosa = 1)
+	offering_description = "Rosa"
 
 /// Nature's Union: begins a wedding ceremony (repeatable).
-/// Offering: 1 eoran peace flower. The betrothed must each bite the same apple,
+/// Offering: 1 rosa. The betrothed must each bite the same apple,
 /// then offer it to the tree to complete the pact.
 /datum/druid_ritual/natures_union/on_complete_rewards(mob/living/user)
 	if(ritual_holder.wedding_active)
@@ -790,7 +780,7 @@
 		return
 	ritual_holder.wedding_active = TRUE
 	ritual_holder.wedding_officiant_ckey = user.ckey
-	user.visible_message(span_green("A peace flower drifts to the roots of [ritual_holder.tree.name] — the blessings of Dendor and Eora are invoked. Two souls may now offer their bitten apple to be wed beneath this tree."))
+	user.visible_message(span_green("A rosa drifts to the roots of [ritual_holder.tree.name] — the blessings of Dendor and Eora are invoked. Two souls may now offer their bitten apple to be wed beneath this tree."))
 	to_chat(user, span_notice("The ceremony has begun. Both partners should bite the same apple once each, then hand it to the tree to be wed. The one handing the apple over will decide the surname."))
 
 //---- FLORAL CONJURATION
@@ -1200,51 +1190,21 @@
 	experience_payout = 200
 	druid_ritual_tier = SKILL_LEVEL_MASTER
 	specific_offerings = list(
-		/obj/item/reagent_containers/food/snacks/zizo_bane = 5,
+		/obj/item/reagent_containers/food/snacks/zizo_bane = 3,
 		/obj/item/magic/artifact = 2,
-		/obj/item/clothing/suit/roguetown/armor/leather/druid = 1,
+		/obj/item/grown/log/tree/small = 1,
+		/obj/item/natural/hide/cured = 2,
 		/obj/item/natural/head/volf = 1,
 		list(/obj/item/natural/head/honeyspider, /obj/item/natural/head/mirespider) = 1,
 		/obj/item/seeds/treesap = 1,
 		/obj/item/alch/blessedseedpowder = 1,
-		/datum/reagent/water/blessed = 30,
 	)
 
-/datum/druid_ritual/natures_temper/accept_offering(obj/item/offering, mob/living/user, silent)
-	// Special handling for the armor
-	if(istype(offering, /obj/item/clothing/suit/roguetown/armor/leather/druid))
-		if(offering_tracker[offering.type] <= 0)
-			to_chat(user, span_warning("The tree can only work on one armor at a time."))
-			return FALSE
-		offering_tracker[offering.type]--
-		ritual_holder.ritual_armor = offering
-		offering.forceMove(ritual_holder.tree)
-		if(!silent)
-			playsound(get_turf(user), 'sound/magic/churn.ogg', 40, FALSE)
-		return TRUE
-	// Special handling for the blessed water
-	if(offering?.reagents?.has_reagent(/datum/reagent/water/blessed))
-		if(offering_tracker[/datum/reagent/water/blessed] <= 0)
-			to_chat(user, span_warning("The tree has received enough blessed water."))
-			return FALSE
-		var/amount_removed = offering.reagents.remove_reagent(/datum/reagent/water/blessed, offering_tracker[/datum/reagent/water/blessed])
-		offering_tracker[/datum/reagent/water/blessed] -= amount_removed
-		if(!silent)
-			playsound(get_turf(user), 'sound/magic/churn.ogg', 40, FALSE)
-		return TRUE
-	return ..() // Everything else should work like normal
-
 /// Nature's Temper: blessed druid armor + possible elven armor piece (once per tree).
-/// Offerings: 5 zizo bane + 2 runed artifacts + druid armor + volf head + spider head +
-///             tree seed + blessed seed powder + 30+ drams holy water.
+/// Offerings: 3 zizo bane + 2 runed artifacts + druid armor ingredients + volf head + spider head +
+///             tree seed + blessed seed powder.
 /datum/druid_ritual/natures_temper/on_complete_rewards(mob/living/user)
 	var/turf/user_turf = get_turf(user)
-	if(!ritual_holder.ritual_armor || QDELETED(ritual_holder.ritual_armor))
-		to_chat(user, span_warning("The druid armor offering was lost — something disrupted the ritual."))
-		return
-	// Destroy the offered druid armor.
-	qdel(ritual_holder.ritual_armor)
-	ritual_holder.ritual_armor = null
 	// Yield blessed druid armor (upgraded chest).
 	var/obj/item/clothing/suit/roguetown/armor/leather/druid/blessed/blessed_armor = new(user_turf)
 	to_chat(user, span_green("[blessed_armor.name] rises from the ritual — the Treefather has blessed this armor with living power."))
