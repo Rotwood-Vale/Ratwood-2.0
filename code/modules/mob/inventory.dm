@@ -347,7 +347,8 @@
 	if(hud_used)
 		hud_used.throw_icon?.update_icon()
 		hud_used.give_intent?.update_icon()
-	update_a_intents()
+	if(hand_index)
+		update_a_intents()
 	return TRUE
 
 //Outdated but still in use apparently. This should at least be a human proc.

@@ -530,7 +530,7 @@
 	else
 		CRASH("[src] No valid destination passed into forceMove")
 
-	if(H)
+	if(H && (src in H.held_items))
 		H.update_a_intents()
 
 /atom/movable/proc/moveToNullspace()
