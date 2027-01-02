@@ -560,7 +560,7 @@
 
 /datum/crafting_recipe/roguetown/engineering/sawbladetrap
 	name = "saw blades trap"
-	category = "traps"
+	category = "Traps"
 	result = /obj/structure/trap/saw_blades
 	reqs =  list(/obj/item/roguegear/bronze = 3, /obj/item/natural/clay = 2, /obj/item/roguegem/amethyst = 2, /obj/item/alch/irondust =1, /obj/item/natural/whetstone = 1)
 	skillcraft = /datum/skill/craft/engineering
@@ -568,7 +568,7 @@
 
 /datum/crafting_recipe/roguetown/engineering/flametrap
 	name = "flame trap"
-	category = "traps"
+	category = "Traps"
 	result = /obj/structure/trap/flame
 	reqs =  list(/obj/item/roguegear/bronze = 1, /obj/item/natural/clay = 2, /obj/item/roguegem/amethyst = 2, /obj/item/alch/irondust =1, /obj/item/alch/firedust =1)
 	skillcraft = /datum/skill/craft/engineering
@@ -576,7 +576,7 @@
 
 /datum/crafting_recipe/roguetown/engineering/shocktrap
 	name = "shock trap"
-	category = "traps"
+	category = "Traps"
 	result = /obj/structure/trap/shock
 	reqs =  list(/obj/item/roguegear/bronze = 1, /obj/item/natural/clay = 2, /obj/item/roguegem/amethyst = 2, /obj/item/alch/irondust =1, /obj/item/alch/magicdust =1)
 	skillcraft = /datum/skill/craft/engineering

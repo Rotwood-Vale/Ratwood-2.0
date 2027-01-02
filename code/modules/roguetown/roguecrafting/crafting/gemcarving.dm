@@ -2,7 +2,6 @@
 	abstract_type = /datum/crafting_recipe/roguetown/gemcarving
 	skillcraft = /datum/skill/craft/masonry
 	tools = list(/obj/item/rogueweapon/chisel)
-	category = "Gem Carving"
 	display_category = ITEM_CAT_DECORATION
 
 /datum/crafting_recipe/roguetown/gemcarving/jadefork

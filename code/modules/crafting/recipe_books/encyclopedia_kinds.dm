@@ -27,8 +27,8 @@
 	/// If TRUE, this kind has read_io() and build_page(); otherwise render_html().
 	var/structured = FALSE
 
-/// Returns the sidebar category of an entry type of this kind.
-/datum/encyclopedia_kind/proc/category(path)
+/// Returns the sidebar category of an entry type of this kind. io is what the entry uses and makes, or null for a prose page.
+/datum/encyclopedia_kind/proc/category(path, datum/encyclopedia_io/io)
 	return null
 
 /// Returns TRUE if an entry type of this kind must not be listed.
@@ -387,9 +387,143 @@
 	label = "Crafting"
 	structured = TRUE
 
-/datum/encyclopedia_kind/crafting/category(path)
+/// A recipe that sets no category of its own is listed under what its first result is.
+/datum/encyclopedia_kind/crafting/category(path, datum/encyclopedia_io/io)
 	var/datum/crafting_recipe/recipe = path
-	return initial(recipe.category)
+	var/category = initial(recipe.category)
+	if(category != "Misc" || !length(io?.outputs))
+		return category
+	return result_category(io.outputs[1]) || category
+
+/// Sidebar categories for crafting recipes with none of their own, keyed by result type. A result takes its closest listed type.
+/datum/encyclopedia_kind/crafting/var/static/list/result_categories = list(
+	// Clothing
+	/obj/item/clothing/suit/roguetown/armor = "Armor",
+	/obj/item/clothing/armor = "Armor",
+	/obj/item/clothing/suit = "Shirts & Dresses",
+	/obj/item/clothing/head = "Headwear",
+	/obj/item/clothing/cloak = "Cloaks & Tabards",
+	/obj/item/clothing/under = "Legwear & Underwear",
+	/obj/item/legwears = "Legwear & Underwear",
+	/obj/item/undies = "Legwear & Underwear",
+	/obj/item/clothing/shoes = "Footwear",
+	/obj/item/clothing/gloves = "Gloves & Bracers",
+	/obj/item/clothing/wrists = "Gloves & Bracers",
+	/obj/item/clothing/mask = "Masks & Neckwear",
+	/obj/item/clothing/neck = "Masks & Neckwear",
+	/obj/item/clothing/mask/cigarette = "Smokeables",
+	/obj/item/clothing/ring = "Jewelry",
+	/obj/item/clothing/barding = "Barding",
+	/obj/item/caparison = "Barding",
+	/obj/item/flowercrown = "Headwear",
+	/obj/item/catbell = "Masks & Neckwear",
+	/obj/item/storage = "Belts & Bags",
+	/obj/item/quiver = "Belts & Bags",
+	/obj/item/twstrap = "Belts & Bags",
+	/obj/item/hurlstrap = "Belts & Bags",
+	/obj/item/bmbstrap = "Belts & Bags",
+	/obj/item/pillow = "Bedding",
+	/obj/item/cushion = "Bedding",
+	/obj/item/bedsheet = "Bedding",
+	/obj/item/bedroll = "Bedding",
+	/obj/item/burial_shroud = "Bedding",
+	// Other items
+	/obj/item/ammo_casing = "Ranged",
+	/obj/item/gun = "Ranged",
+	/obj/item/powderflask = "Ranged",
+	/obj/item/cannon_fuse = "Ranged",
+	/obj/item/bait = "Hunting",
+	/obj/item/tent_kit = "Construction",
+	/obj/item/millstone = "Workstations",
+	/obj/item/bouquet = "Decoration",
+	/obj/item/rogueweapon = "Weapons",
+	/obj/item/dice = "Games",
+	/obj/item/toy = "Games",
+	/obj/item/bodypart = "Prosthetics",
+	/obj/item/natural = "Materials",
+	/obj/item/grown = "Materials",
+	/obj/item/rogueore = "Materials",
+	/obj/item/alch = "Materials",
+	/obj/item/reagent_containers/food = "Materials",
+	/obj/item/reagent_containers = "Houseware",
+	/obj/item/handmirror = "Houseware",
+	/obj/item/kitchen = "Houseware",
+	/obj/item/cooking = "Houseware",
+	/obj/item/roguebin = "Furniture",
+	/obj/item/chair = "Furniture",
+	/obj/item/carvedgem/shell = "Shell Carvings",
+	/obj/item/carvedgem/jade = "Jade Carvings",
+	/obj/item/carvedgem/onyxa = "Onyxa Carvings",
+	/obj/item/carvedgem/turq = "Cerulite Carvings",
+	/obj/item/carvedgem/coral = "Heartstone Carvings",
+	/obj/item/carvedgem/amber = "Amber Carvings",
+	/obj/item/carvedgem/opal = "Opal Carvings",
+	/obj/item/carvedgem/chitin = "Chitin Carvings",
+	/obj/item/carvedgem/rose = "Rose Carvings",
+	/obj/item = "Tools",
+	// Building
+	/turf/open = "Floors",
+	/turf/closed = "Walls",
+	/obj/structure/mineral_door = "Doors & Windows",
+	/obj/structure/roguewindow = "Doors & Windows",
+	/obj/structure/floordoor = "Doors & Windows",
+	/obj/structure/bars = "Doors & Windows",
+	/obj/structure/stairs = "Construction",
+	/obj/structure/wallladder = "Construction",
+	/obj/structure/pillar = "Construction",
+	/obj/structure/fluff/railing = "Construction",
+	/obj/structure/barricade = "Construction",
+	/obj/structure/spike_pit = "Construction",
+	/obj/structure/roguetent = "Construction",
+	/obj/machinery/light = "Lighting",
+	/obj/structure/curtain = "Curtains & Canopies",
+	/obj/structure/drape = "Curtains & Canopies",
+	/obj/structure/fluff/canopy = "Curtains & Canopies",
+	/obj/structure/fluff/statue = "Statues",
+	/obj/structure/wonder = "Shrines",
+	/obj/structure/ascendant_altar = "Shrines",
+	/obj/structure/fluff/psycross = "Shrines",
+	/obj/structure/bondage = "Restraints & Torture",
+	/obj/structure/pillory = "Restraints & Torture",
+	/obj/structure/noose = "Restraints & Torture",
+	/obj/structure/wooden_horse = "Restraints & Torture",
+	/obj/structure/meathook = "Restraints & Torture",
+	/obj/structure/fluff/headstake = "Restraints & Torture",
+	/obj/machinery = "Workstations",
+	/obj/structure/fluff/alch = "Workstations",
+	/obj/structure/fluff/ceramicswheel = "Workstations",
+	/obj/structure/fluff/grindwheel = "Workstations",
+	/obj/structure/bakers_trough = "Workstations",
+	/obj/structure/smoker = "Workstations",
+	/obj/structure/fermentation_keg = "Workstations",
+	/obj/structure/composter = "Workstations",
+	/obj/structure/apiary = "Workstations",
+	/obj/structure/handcart = "Workstations",
+	/obj/structure/plough = "Workstations",
+	/obj/structure/roguemachine = "Machinery",
+	/obj/structure/autosmither = "Machinery",
+	/obj/structure/windmill = "Machinery",
+	/obj/structure/infernalengine = "Machinery",
+	/obj/structure/lever = "Machinery",
+	/obj/structure/englauncher = "Ranged",
+	/obj/structure/pressure_plate = "Traps",
+	/obj/structure/quicksand = "Traps",
+	/obj/structure/table = "Furniture",
+	/obj/structure/chair = "Furniture",
+	/obj/structure/bed = "Furniture",
+	/obj/structure/closet = "Furniture",
+	/obj/structure/rack = "Furniture",
+	/obj/structure/mannequin = "Furniture",
+	/obj/structure/mirror = "Furniture",
+	/obj/structure = "Decoration",
+)
+
+/// Returns the sidebar category of a crafting result, from its closest type in result_categories.
+/datum/encyclopedia_kind/crafting/proc/result_category(result)
+	for(var/path = result; path; path = type2parent(path))
+		if(result_categories[path])
+			return result_categories[path]
+	return null
 
 /datum/encyclopedia_kind/crafting/hidden(path)
 	var/datum/crafting_recipe/recipe = path
@@ -485,9 +619,17 @@
 	label = "Smithing"
 	structured = TRUE
 
+/// Listed by market category, such as "Armor (Helmets)". A recipe without one falls back to its anvil menu group.
 /datum/encyclopedia_kind/anvil/category(path)
 	var/datum/anvil_recipe/recipe = path
-	return initial(recipe.category)
+	if(initial(recipe.display_category))
+		return initial(recipe.display_category)
+	var/i_type = initial(recipe.i_type)
+	if(!i_type)
+		return null
+	// These groups have market categories of their own, so their leftovers sit beside them.
+	var/static/list/grouped_types = list("Armor", "Weapons", "Tools", "Valuables")
+	return (i_type in grouped_types) ? "[i_type] (Other)" : i_type
 
 /datum/encyclopedia_kind/anvil/hidden(path)
 	var/datum/anvil_recipe/recipe = path
