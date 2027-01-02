@@ -14,6 +14,7 @@ GLOBAL_PROTECT(admin_verbs_default)
 	/client/proc/togglespawnmessages,
 	/client/proc/toggle_split_admin_tabs,
 	/client/proc/toggle_fast_mc_refresh,
+	/client/proc/toggle_letter_notices,
 	/client/proc/toggle_aghost_invis,
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,

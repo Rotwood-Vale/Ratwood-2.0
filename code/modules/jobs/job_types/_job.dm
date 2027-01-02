@@ -222,6 +222,10 @@
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
 
+	// Nobility can write beyond the Vale.
+	if(social_rank >= SOCIAL_RANK_NOBLE)
+		H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/call_messenger_bird)
+
 	var/mob/living/carbon/human/human_mob = H
 	human_mob.check_secret_passphrases(M)
 

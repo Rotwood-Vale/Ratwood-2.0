@@ -1482,6 +1482,38 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	prefs.save_preferences()
 	to_chat(src, "The MC tab will now refresh [prefs.admin_chat_toggles & ADMIN_FAST_MC_REFRESH ? "every 0.4 seconds" : "every 2 seconds"].")
 
+/// Shows, round-mutes or always-mutes the chat notice and ping for letters sent beyond the Vale. They still reach the Letter Archive.
+/client/proc/toggle_letter_notices()
+	set category = "Admin.Preferences"
+	set name = "Show/Hide Letter Notices"
+	if(!holder)
+		return
+	if(!prefs)
+		return
+	var/list/round_mutes = GLOB.fax_panel.round_letter_mutes
+	var/current_state = "shown"
+	if(prefs.admin_chat_toggles & ADMIN_MUTE_LETTERS)
+		current_state = "muted always"
+	else if(ckey in round_mutes)
+		current_state = "muted this round"
+	var/choice = tgui_alert(src, "Notices for letters sent beyond the Vale are [current_state]. Muted letters still reach the Letter Archive.", "Letter Notices", list("Show", "Mute this round", "Mute always"))
+	switch(choice)
+		if("Show")
+			prefs.admin_chat_toggles &= ~ADMIN_MUTE_LETTERS
+			round_mutes -= ckey
+			to_chat(src, span_notice("I will now be told about letters sent beyond the Vale."))
+		if("Mute this round")
+			prefs.admin_chat_toggles &= ~ADMIN_MUTE_LETTERS
+			round_mutes |= ckey
+			to_chat(src, span_info("Letter notices are muted until the round ends."))
+		if("Mute always")
+			prefs.admin_chat_toggles |= ADMIN_MUTE_LETTERS
+			round_mutes -= ckey
+			to_chat(src, span_info("Letter notices are muted until I turn them back on."))
+		else
+			return
+	prefs.save_preferences()
+
 /client/verb/full_examine()
 	set category = "Preferences.Options"
 	set name = "Toggle Full Examine"
