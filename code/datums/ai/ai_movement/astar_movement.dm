@@ -38,6 +38,7 @@
 		if(length(controller.movement_path))
 			var/turf/next_step = controller.movement_path[1]
 			var/dir_to_move = get_dir(movable_pawn, next_step)
+			movable_pawn.set_glide_size(DELAY_TO_GLIDE_SIZE(controller.movement_delay))
 			step(movable_pawn, dir_to_move, controller.movement_delay)
 
 			// this check if we're on exactly the next tile may be overly brittle for dense pawns who may get bumped slightly

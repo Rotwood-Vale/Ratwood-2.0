@@ -2,32 +2,32 @@
 /particles/weather/snow
 	icon_state             = list("cross"=2, "snow_1"=5, "snow_2"=2, "snow_3"=2)
 	color                  = "#ffffff"
-	position               = generator("box", list(-500,-256,5), list(500,500,0))
 	spin                   = generator("num",-10,10)
 	gravity                = list(0, -2, 0.1)
 	drift                  = generator("circle", 0, 3) // Some random movement for variation
 	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
 	transform 			   = null // Looks weird without it
 	//Weather effects, max values
-	maxSpawning           = 30
-	minSpawning           = 5
+	maxSpawning           = 2.3
+	minSpawning           = 2.3
 	wind                  = 2
-	count                  = 150 // 15 particles
+	lifespan              = 28
+	fade                  = 5
 
 /particles/weather/snow/storm
 	icon_state             = list("cross"=2, "snow_1"=5, "snow_2"=2, "snow_3"=2, "puff"= 1)
 	color                  = "#ffffff"
-	position               = generator("box", list(-500,-256,5), list(500,500,0))
 	spin                   = generator("num",-10,10)
 	gravity                = list(0, -4, 0.5)
 	drift                  = generator("circle", 0, 3) // Some random movement for variation
 	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
 	transform 			   = null // Looks weird without it
 	//Weather effects, max values
-	maxSpawning           = 80
-	minSpawning           = 10
+	maxSpawning           = 28
+	minSpawning           = 3.5
 	wind                  = 2
-	count                  = 3000
+	lifespan              = 8
+	fade                  = 2
 /datum/particle_weather/snow_gentle
 	name = "Snowfall"
 	desc = "Gentle Snow, la la description."

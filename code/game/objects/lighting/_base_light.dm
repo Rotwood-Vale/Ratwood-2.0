@@ -195,8 +195,6 @@
 
 /obj/machinery/light/set_light_range()
 	. = ..()
-	if(isnull(.))
-		return
 	if(istype(fog_parter_effect))
 		fog_parter_effect.set_range(light_outer_range)
 

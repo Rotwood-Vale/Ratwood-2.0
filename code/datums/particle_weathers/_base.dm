@@ -1,21 +1,40 @@
+/// How many steps the particles take to thin out when a weather ends
+#define WEATHER_TAPER_STEPS 5
+/// Time between two of those steps
+#define WEATHER_TAPER_INTERVAL (2 SECONDS)
+
+/// Falling or drifting weather. New() spreads the particles over one patch of WEATHER_PATCH_SIZE that repeats across the world, so
+/// spawning is per patch, and lifespan must end before they travel further than WEATHER_PATCH_SIZE
+/// Clients keep the last value of any var that a new particles object leaves unset, so every var that a weather may set needs a value here
 /particles/weather
 	spawning = 0
 	var/wind = 0 //Left/Right maximum movement increase per tick
+	/// Which way the wind blows: 1 for right, -1 for left. Picked at random when left at 0
+	var/wind_sign = 0
+	/// Whether new particles are rotated to point along their fall. For streaks such as rain drops
+	var/tilt_with_wind = FALSE
+	/// Sideways gravity before wind is added
+	var/calm_gravity_x = 0
 	var/maxSpawning = 0 //Max spawner - Recommend you use this over Spawning, so severity can ease it in
 	var/minSpawning = 0 //Weather should start with 0, but when easing, it will never go below this
 	icon = 'icons/effects/particles/particle.dmi'
 
 
 	spawning = 0
-	width                  = 800  // I think this is supposed to be in pixels, but it doesn't match bounds, so idk - 800x800 seems to prevent particle-less edges
-	height                 = 800
+	width                  = WEATHER_PATCH_SIZE * 2
+	height                 = WEATHER_PATCH_SIZE * 2
 	count                  = 3000 // 3000 particles
-	//Set bounds to rough screensize + some extra on the side and top movement for "wind"
-	bound1                 = list(-500,-256,-10)
-	bound2                 = list(500,500,10)
+	bound1                 = list(-WEATHER_PATCH_SIZE,-WEATHER_PATCH_SIZE,-10)
+	bound2                 = list(WEATHER_PATCH_SIZE,WEATHER_PATCH_SIZE,10)
 	lifespan               = 285   // live for 30s max (fadein + lifespan + fade)
 	fade                   = 10    // 1s fade out
 	fadein				   = 5     // 0.5s fade in
+	color                  = "#ffffff"
+	friction               = 0
+	spin                   = 0
+	rotation               = 0
+	grow                   = list(0, 0)
+	scale                  = list(1, 1)
 
 	//Obnoxiously 3D -- INCREASE Z level to make them further away
 	transform = list(
@@ -24,6 +43,37 @@
 		0, 0, 1, 1/4, //Get twice as Small every 4 Z
 		0, 0, 0, 1
 	)
+
+/particles/weather/New()
+	. = ..()
+	if(wind)
+		calm_gravity_x = gravity[1]
+		wind_sign ||= pick(-1, 1)
+	spread_over_patch()
+
+/// Spawns the particles evenly over one repeating patch, offset so that the way they travel is centered on the picture
+/particles/weather/proc/spread_over_patch()
+	var/half_patch = WEATHER_PATCH_SIZE / 2
+	var/offset_x = clamp(get_travel(gravity[1] + wind * wind_sign) / -2, -half_patch, half_patch)
+	var/offset_y = clamp(get_travel(gravity[2]) / -2, -half_patch, half_patch)
+	position = generator("box", list(offset_x - half_patch, offset_y - half_patch, 0), list(offset_x + half_patch, offset_y + half_patch, 0))
+
+/// Returns how far a particle gets in its lifespan under a constant acceleration, in pixels
+/particles/weather/proc/get_travel(acceleration)
+	if(!friction)
+		return acceleration * lifespan ** 2 / 2
+	var/kept_speed = 1 - friction
+	return acceleration * kept_speed / friction * (lifespan - kept_speed * (1 - kept_speed ** lifespan) / friction)
+
+/// Blows the particles sideways, with severityMod as the share of the maximum wind
+/particles/weather/proc/apply_wind(severityMod)
+	if(!wind)
+		return
+	var/list/new_gravity = gravity
+	new_gravity[1] = calm_gravity_x + wind * wind_sign * severityMod
+	gravity = new_gravity
+	if(tilt_with_wind)
+		rotation = arctan(-new_gravity[2], -new_gravity[1])
 
 //Animate particle effect to a severity
 /particles/weather/proc/animateSeverity(severityMod)
@@ -37,6 +87,7 @@
 
 	//The higher the severity, the faster the change - elastic easing for flappy wind
 	spawning = newSpawning
+	apply_wind(severityMod)
 
 /**
  * Shitty particle weather by Gomble
@@ -121,9 +172,11 @@
 	//assoc list of mob=timestamp -> Next time we can send a message
 	var/list/messagedMobs = list()
 
+	/// Assoc list of mob = world.time from which it can be washed again
+	var/list/next_wash = list()
+
 	var/last_message = ""
 
-	var/blend_type
 	var/filter_type
 	var/secondary_filter_type
 	var/forecast_tag
@@ -179,13 +232,24 @@
 	running = TRUE
 	addtimer(CALLBACK(src, PROC_REF(wind_down)), weather_duration)
 
-	if(particleEffectType)
-		SSParticleWeather.SetparticleEffect(new particleEffectType, blend_type, filter_type, color, secondary_filter_type)
+	show_visuals(color)
+	for(var/atom/movable/screen/plane_master/weather_effect/plane as anything in PW.weather_planes)
+		plane.update_masks()
+	for(var/client/viewer as anything in GLOB.clients)
+		viewer.follow_weather()
 
 	//Always step severity to start
 	ChangeSeverity()
 	// Once weather actually starts, forecast is consumed
 	GLOB.forecast = null
+
+/// Puts the weather into the shared picture, in an optional color
+/datum/particle_weather/proc/show_visuals(color)
+	if(!particleEffectType)
+		return
+	SSParticleWeather.particleEffect = new particleEffectType
+	SSParticleWeather.patch.emitter.particles = SSParticleWeather.particleEffect
+	SSParticleWeather.patch.emitter.color = color
 
 /datum/particle_weather/proc/ChangeSeverity()
 	if(!running)
@@ -215,20 +279,22 @@
 /**
  * Weather enters the winding down phase, stops effects
  *
- * Updates areas to be in the winding down phase
- * Sends sounds and messages to mobs to notify them
+ * Thins out the particles over several steps, then ends the weather once the last ones are gone
  *
  */
-/datum/particle_weather/proc/wind_down()
+/datum/particle_weather/proc/wind_down(steps_left = WEATHER_TAPER_STEPS)
 	if(QDELETED(src))
 		return
-	severity = 0
-	if(SSParticleWeather.particleEffect)
-		SSParticleWeather.particleEffect.animateSeverity(severityMod())
+	var/particles/weather/effect = SSParticleWeather.particleEffect
+	var/remaining_share = (steps_left - 1) / steps_left
+	severity *= remaining_share
+	effect?.spawning *= remaining_share
+	if(steps_left > 1)
+		addtimer(CALLBACK(src, PROC_REF(wind_down), steps_left - 1), WEATHER_TAPER_INTERVAL)
+		return
 
-		//Wait for the last particle to fade, then qdel yourself
-		addtimer(CALLBACK(src, PROC_REF(end)), SSParticleWeather.particleEffect.lifespan + SSParticleWeather.particleEffect.fade)
-
+	//Wait for the last particle to fade, then qdel yourself
+	addtimer(CALLBACK(src, PROC_REF(end)), effect ? effect.lifespan + effect.fade : 0)
 
 
 /**
@@ -280,8 +346,6 @@
  * If we are affected by weather (i.e damage), do effect and send severity message
  */
 /datum/particle_weather/proc/try_weather_act(mob/living/L)
-	if(!L.mind)
-		return
 	if(isnull(messagedMobs[L]))
 		messagedMobs[L] = 0
 		RegisterSignal(L, COMSIG_QDELETING, PROC_REF(forget_mob), override = TRUE)
@@ -300,16 +364,28 @@
 /datum/particle_weather/proc/weather_act(mob/living/L)
 	return
 
+/// Washes a mob and what it holds or carries on its back, once every few seconds
+/datum/particle_weather/proc/wash(mob/living/L, clean)
+	if(next_wash[L] > world.time)
+		return
+	next_wash[L] = world.time + rand(3 SECONDS, 5 SECONDS)
+	wash_atom(L, clean)
+	var/list/carried = L.held_items.Copy()
+	if(iscarbon(L))
+		var/mob/living/carbon/C = L
+		carried += list(C.backr, C.backl)
+	for(var/obj/item/I in carried)
+		wash_obj(I, clean)
+
 //weather effects for objects
 /datum/particle_weather/proc/weather_obj_act(obj/L)
-	if(!L || QDELETED(L))
+	if(QDELETED(L))
 		return
 
-	if(can_weather_act_obj(L))
-		L.weather = TRUE
+	var/turf/obj_turf = get_turf(L)
+	var/datum/outdoor_info/outdoors = obj_turf?.outdoor_effect
+	if(outdoors && !outdoors.weatherproof)
 		L.weather_act_on(target_trait, severity)
-	else
-		L.weather = FALSE
 
 //Not using looping_sounds properly. somebody smart should fix this //actually this kind of works, just done a bit backwards
 /datum/particle_weather/proc/weather_sound_effect(mob/living/L, outside = TRUE)
@@ -349,22 +425,13 @@
 	SIGNAL_HANDLER
 	stop_weather_sound_effect(source)
 	messagedMobs -= source
+	next_wash -= source
 
 /datum/particle_weather/proc/weather_message(mob/living/L)
 	messagedMobs[L] = world.time + 30 SECONDS //Chunky delay - this spams otherwise - Severity changes and going indoors resets this timer
 	last_message = scale_range_pick(minSeverity, maxSeverity, severity, weather_messages)
 	if(last_message)
 		to_chat(L, last_message)
-
-/datum/particle_weather/proc/can_weather_act_obj(obj/obj_to_check)
-	var/turf/obj_turf = get_turf(obj_to_check)
-	if(!obj_turf)
-		return FALSE
-	if(!obj_turf.outdoor_effect)
-		return FALSE
-	if(obj_turf.outdoor_effect?.weatherproof)
-		return FALSE
-	return TRUE
 
 /client/proc/run_particle_weather()
 	set category = "Game Master.Events"
@@ -485,3 +552,6 @@
 			continue
 		if(can_weather(M))
 			to_chat(M, late_warning_message)
+
+#undef WEATHER_TAPER_STEPS
+#undef WEATHER_TAPER_INTERVAL

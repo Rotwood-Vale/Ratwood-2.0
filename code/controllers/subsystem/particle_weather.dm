@@ -2,7 +2,7 @@ GLOBAL_LIST_INIT(vanderlin_weather, list(PARTICLEWEATHER_RAIN, PARTICLEWEATHER_B
 SUBSYSTEM_DEF(ParticleWeather)
 	name = "Particle Weather"
 	ss_flags = SS_BACKGROUND
-	wait = 10
+	wait = 1 SECONDS / WEATHER_PASS_SLICES
 	runlevels = RUNLEVEL_GAME
 	var/list/elligble_weather = list()
 	var/datum/particle_weather/runningWeather
@@ -10,30 +10,83 @@ SUBSYSTEM_DEF(ParticleWeather)
 	var/queued_weather_start_time  //Used by barometers to know when the next storm is coming
 	var/datum/particle_weather/queued_weather
 	var/particles/weather/particleEffect
-	var/obj/weatherEffect
+	/// Draws the current particles once per client, for the picture to copy
+	var/obj/effect/abstract/weather_patch/patch
+	/// The weather over the world, shown to every client through their weather_image
+	var/obj/effect/abstract/weather_part/picture/picture
+	/// Weather planes of every HUD
+	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes = list()
 
+	/// Mobs left to check in the current pass
+	var/list/mobs_to_process = list()
+	/// Objects left to check before weather_act_upon_list is copied again
+	var/list/objects_to_process = list()
+	/// Slices left in the current pass over the mobs
+	var/mob_slices_left = 0
+	/// Slices left until every object was checked
+	var/object_slices_left = 0
+	/// Mobs left to check in the current slice
+	var/mobs_left = 0
+	/// Objects left to check in the current slice
+	var/objects_left = 0
 	var/list/turfs_to_process = list()
 	var/list/weathered_turfs = list()
 
 	var/datum/forecast/selected_forecast
-/datum/controller/subsystem/ParticleWeather/fire()
-	// process active weather
-	if(runningWeather)
-		if(runningWeather.running)
-			runningWeather.tick()
-			for(var/mob/act_on as anything in GLOB.mob_living_list) //yikes. this should probably be a client scan not all mobs. it already checks for minds
-				if(!runningWeather)
-					break
-				runningWeather.try_weather_act(act_on)
-			if(runningWeather?.target_trait == PARTICLEWEATHER_RAIN)	//also a bit of a yikes- but none of our other weather needs to affect objects. No sense in running the for loop every single weather that doesn't even use it
-				for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-					if(!runningWeather)
-						break
-					runningWeather.weather_obj_act(act_on)
+/datum/controller/subsystem/ParticleWeather/fire(resumed)
+	var/datum/particle_weather/weather = runningWeather
+	if(!weather?.running)
+		return
+	if(!resumed)
+		if(!mob_slices_left)
+			start_pass()
+			if(!weather.running)
+				return
+		mobs_left = CEILING(length(mobs_to_process) / mob_slices_left, 1)
+		mob_slices_left--
+		if(object_slices_left)
+			objects_left = CEILING(length(objects_to_process) / object_slices_left, 1)
+			object_slices_left--
 
+	while(weather.running && mobs_left > 0)
+		var/mob/living/target = mobs_to_process[length(mobs_to_process)]
+		mobs_to_process.len--
+		mobs_left--
+		if(!QDELETED(target))
+			weather.try_weather_act(target)
+		if(MC_TICK_CHECK)
+			return
+
+	while(weather.running && objects_left > 0)
+		var/obj/target = objects_to_process[length(objects_to_process)]
+		objects_to_process.len--
+		objects_left--
+		weather.weather_obj_act(target)
+		if(MC_TICK_CHECK)
+			return
+
+/// Runs the weather's own effects and lines up the mobs and objects to check
+/datum/controller/subsystem/ParticleWeather/proc/start_pass()
+	runningWeather.tick()
+	if(!runningWeather?.running)
+		return
+	mob_slices_left = WEATHER_PASS_SLICES
+	mobs_to_process.Cut()
+	for(var/mob/living/candidate as anything in GLOB.mob_living_list)
+		if(candidate?.mind)
+			mobs_to_process += candidate
+	if(runningWeather.target_trait != PARTICLEWEATHER_RAIN)	//none of our other weather needs to affect objects
+		return
+	if(!object_slices_left)
+		object_slices_left = WEATHER_PASS_SLICES * WEATHER_OBJECT_PASSES
+		objects_to_process = GLOB.weather_act_upon_list.Copy()
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
 /datum/controller/subsystem/ParticleWeather/Initialize()
+	patch = new
+	picture = new
+	for(var/atom/movable/screen/plane_master/weather_effect/plane as anything in weather_planes)
+		plane.backdrop(plane.hud?.mymob)
 	for(var/V in subtypesof(/datum/particle_weather))
 		var/datum/particle_weather/W = V
 		var/probability = initial(W.probability)
@@ -96,38 +149,14 @@ SUBSYSTEM_DEF(ParticleWeather)
 	elligble_weather = possible_weather
 // 	next_hit = null
 
-/datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
-	if(!weatherEffect)
-		weatherEffect = new /obj()
-		weatherEffect.particles = particleEffect
-		weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-		weatherEffect.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	return weatherEffect
-
-/datum/controller/subsystem/ParticleWeather/proc/SetparticleEffect(particles/P, blend_type, filter_type, color, secondary_filter_type)
-	particleEffect = P
-	getweatherEffect()
-	weatherEffect.particles = particleEffect
-	if(color)
-		weatherEffect.color = color
-	if(!blend_type)
-		weatherEffect.blend_mode = BLEND_DEFAULT
-	else
-		weatherEffect.blend_mode = blend_type
-	weatherEffect.filters = list()
-	weatherEffect.filters += filter(type="alpha", render_source=WEATHER_RENDER_TARGET)
-	if(filter_type)
-		weatherEffect.filters += filter_type
-	if(secondary_filter_type)
-		weatherEffect.filters += secondary_filter_type
-
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
-	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-		if(!act_on)	//guard against nulls from deletions
-			continue
-		act_on.weather = FALSE
-	if(weatherEffect)
-		weatherEffect.particles = null
+	mobs_to_process.Cut()
+	objects_to_process.Cut()
+	mob_slices_left = 0
+	object_slices_left = 0
+	mobs_left = 0
+	objects_left = 0
+	patch.emitter.particles = null
 	QDEL_NULL(runningWeather)
 	QDEL_NULL(particleEffect)
 

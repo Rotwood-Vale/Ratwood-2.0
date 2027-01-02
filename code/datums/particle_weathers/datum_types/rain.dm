@@ -2,17 +2,23 @@
 /particles/weather/rain
 	icon_state             = "drop"
 	color                  = "#ccffff"
-	position               = generator("box", list(-500,-256,0), list(400,500,0))
 	grow			       = list(-0.01,-0.01)
 	gravity                = list(0, -10, 0.5)
 	drift                  = generator("circle", 0, 1) // Some random movement for variation
 	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
 	transform 			   = null // Rain is directional - so don't make it "3D"
 	//Weather effects, max values
-	maxSpawning            = 250
-	minSpawning            = 50
-	wind                   = 2
+	maxSpawning            = 90
+	minSpawning            = 18
+	wind                   = 4
+	tilt_with_wind         = TRUE
+	lifespan               = 12
+	fade                   = 2
+	fadein                 = 2
 	spin                   = 0 // explicitly set spin to 0 - there is a bug that seems to carry generators over from old particle effects
+
+/particles/weather/rain/blood
+	color = "#ff0000"
 
 /datum/particle_weather/rain_gentle
 	name = "Rain"
@@ -43,7 +49,7 @@
 			L.adjust_bodytemperature(-rand(1,3))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_WEAK)
+	wash(L, CLEAN_WEAK)
 
 /datum/particle_weather/rain_storm
 	name = "Rain Storm"
@@ -191,7 +197,7 @@
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash(L, CLEAN_STRONG)
 
 /obj/effect/temp_visual/lightning/storm
 	icon = 'icons/effects/32x200.dmi'
@@ -345,7 +351,7 @@
 	tornado_check()
 
 //Makes you a bit chilly
-/datum/particle_weather/rain_storm/weather_act(mob/living/L)
+/datum/particle_weather/hurricane/weather_act(mob/living/L)
 	if(L.bodytemperature > BODYTEMP_COLD_LEVEL_ONE_MAX + 5)
 		if(ishuman(L))
 			var/mob/living/carbon/human/H = L
@@ -354,4 +360,4 @@
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash(L, CLEAN_STRONG)

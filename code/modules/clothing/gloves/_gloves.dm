@@ -16,7 +16,7 @@
 	grid_height = 32
 	dropshrink = 0.8
 
-/obj/item/clothing/gloves/ComponentInitialize()
+/obj/item/clothing/gloves/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
 

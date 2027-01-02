@@ -1,23 +1,7 @@
-/particles/weather/blood_rain
-	icon_state             = "drop"
-	color                  = "#ff0000"
-	position               = generator("box", list(-500,-256,0), list(400,500,0))
-	grow			       = list(-0.01,-0.01)
-	gravity                = list(0, -10, 0.5)
-	drift                  = generator("circle", 0, 1) // Some random movement for variation
-	friction               = 0.3  // shed 30% of velocity and drift every 0.1s
-	transform 			   = null // Rain is directional - so don't make it "3D"
-	//Weather effects, max values
-	maxSpawning            = 250
-	minSpawning            = 50
-	wind                   = 2
-	spin                   = 0 // explicitly set spin to 0 - there is a bug that seems to carry generators over from old particle effects
-
-
 /datum/particle_weather/blood_rain_gentle
 	name = "Strange Rain"
 	desc = "Gentle Rain, la la description."
-	particleEffectType = /particles/weather/blood_rain
+	particleEffectType = /particles/weather/rain/blood
 	warning_message = span_greenannounce("The air grows heavy- something is very wrong.")
 	late_warning_message = span_userdanger("A metallic scent fills the air. Something is wrong with the sky...")
 	scale_vol_with_severity = TRUE
@@ -39,6 +23,7 @@
 		return
 	if(ishuman(L))
 		var/mob/living/carbon/human/M = L
+		M.stain_with_blood_rain()
 		if(M.patron && (istype(M.patron, /datum/patron/inhumen/graggar)||istype(M.patron, /datum/patron/inhumen/zizo)))
 			M.add_stress(/datum/stressevent/bloodrevel)
 		else
@@ -47,7 +32,7 @@
 /datum/particle_weather/blood_rain_storm
 	name = "Strange Rainstorm"
 	desc = "Gentle Rain, la la description."
-	particleEffectType = /particles/weather/blood_rain
+	particleEffectType = /particles/weather/rain/blood
 	warning_message = span_greenannounce("The air grows heavy- something is very wrong.")
 	late_warning_message = span_greenannounce("A metallic scent fills the air. Something is wrong with the sky...")
 	scale_vol_with_severity = TRUE
@@ -69,7 +54,17 @@
 		return
 	if(ishuman(L))
 		var/mob/living/carbon/human/M = L
+		M.stain_with_blood_rain()
 		if(M.patron && (istype(M.patron, /datum/patron/inhumen/graggar)||istype(M.patron, /datum/patron/inhumen/zizo)))
 			M.add_stress(/datum/stressevent/bloodrevel)
 		else
 			M.add_stress(/datum/stressevent/bloodrain)
+
+/// Gradually bloodies the headwear, outermost clothing and hands, skipping whatever is already bloody
+/mob/living/carbon/human/proc/stain_with_blood_rain()
+	var/obj/item/outer_layer = cloak || wear_armor || wear_shirt || wear_pants
+	for(var/atom/target as anything in list(head, outer_layer, gloves || src))
+		if(target && prob(10) && !HAS_BLOOD_DNA(target))
+			target.add_blood_DNA(list("Non-human DNA" = random_blood_type()))
+			if(target == head)
+				update_inv_head()

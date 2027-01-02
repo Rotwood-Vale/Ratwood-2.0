@@ -21,6 +21,7 @@
 		var/turf/target_turf = get_step_towards(movable_pawn, controller.current_movement_target)
 
 		if (can_move && target_turf?.can_traverse_safely(movable_pawn))
+			movable_pawn.set_glide_size(DELAY_TO_GLIDE_SIZE(controller.movement_delay))
 			movable_pawn.Move(target_turf, get_dir(current_loc, target_turf))
 
 		if(current_loc == get_turf(movable_pawn)) //Did we even move after trying to move?

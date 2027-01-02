@@ -21,10 +21,8 @@ GLOBAL_LIST_EMPTY(active_abyssors_rage)
 	var/next_drift_time
 	var/current_drift_dir = SOUTH
 	var/next_dir_change = 0
-	var/sound/tornado_loop = 'sound/weather/tornado/tornado.ogg'
-	var/sound_volume = 75
-	var/sound_range = 20
-	var/sound_loop_delay = 450   // ticks (5 seconds default)
+	/// Type of the looping sound, replaced by its instance on Initialize()
+	var/datum/looping_sound/soundloop = /datum/looping_sound/tornado
 	var/lifetime = 180 SECONDS
 
 /obj/effect/weather/tornado/Initialize(mapload)
@@ -32,7 +30,7 @@ GLOBAL_LIST_EMPTY(active_abyssors_rage)
 	GLOB.active_tornadoes += src
 
 	addtimer(CALLBACK(src, PROC_REF(expire)), lifetime)
-	start_tornado_sound()
+	soundloop = new soundloop(src, TRUE)
 	visible_message(span_danger("[src] forms from violent winds!"))
 	START_PROCESSING(SSobj, src)
 
@@ -42,23 +40,12 @@ GLOBAL_LIST_EMPTY(active_abyssors_rage)
 
 /obj/effect/weather/tornado/Destroy()
 	GLOB.active_tornadoes -= src
+	QDEL_NULL(soundloop)
 	return ..()
 
 /obj/effect/weather/tornado/proc/expire()
 	visible_message(span_danger("[src] runs out of steam!"))
 	qdel(src)
-
-/obj/effect/weather/tornado/proc/start_tornado_sound()
-	loop_tornado_sound()
-
-/obj/effect/weather/tornado/proc/loop_tornado_sound()
-	if(QDELETED(src))
-		return
-
-	for(var/mob/M in hearers(sound_range, src))
-		M.playsound_local(src, tornado_loop, sound_volume, FALSE)
-
-	addtimer(CALLBACK(src, PROC_REF(loop_tornado_sound)), sound_loop_delay)
 
 /obj/effect/weather/tornado/process()
 	do_spin_pull()
@@ -222,16 +209,7 @@ GLOBAL_LIST_EMPTY(active_abyssors_rage)
 	drift_delay = 3
 	spin_strength = 3
 	lifetime = 360 SECONDS
-	sound_volume = 10
-
-/obj/effect/weather/tornado/dust_devil/loop_tornado_sound()
-	if(QDELETED(src))
-		return
-
-	for(var/mob/M in hearers(sound_range, src))
-		M.playsound_local(src, tornado_loop, 10, FALSE)
-
-	addtimer(CALLBACK(src, PROC_REF(loop_tornado_sound)), sound_loop_delay)
+	soundloop = /datum/looping_sound/tornado/dust_devil
 
 /obj/effect/weather/tornado/dust_devil/Initialize(mapload)
 	. = ..()

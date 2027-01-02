@@ -156,7 +156,10 @@
 	if(length(client_mobs_in_contents))
 		for(var/thing in client_mobs_in_contents)
 			var/mob/M = thing
-			if(M && M.client && M.hud_used && length(M.client.parallax_layers))
+			if(!M?.client)
+				continue
+			M.client.follow_weather()
+			if(M.hud_used && length(M.client.parallax_layers))
 				M.hud_used.update_parallax()
 
 /atom/movable/screen/parallax_layer

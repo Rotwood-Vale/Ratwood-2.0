@@ -103,6 +103,9 @@
 	GW = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
 	if(GW)
 		GW.backdrop(src)
+	GW = locate(/atom/movable/screen/plane_master/game_world_fov_self) in client.screen
+	if(GW)
+		GW.backdrop(src)
 	GW = locate(/atom/movable/screen/plane_master/game_world_above) in client.screen
 	if(GW)
 		GW.backdrop(src)

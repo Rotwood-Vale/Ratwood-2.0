@@ -3,8 +3,6 @@
 
 	color = "#f8ff30"
 
-	position = generator("box", list(-400, -300, 0), list(400, 300, 0))
-
 	gravity = list(0, 0, 0)
 	drift = generator("circle", 0, 0.6)
 
@@ -12,8 +10,8 @@
 
 	lifespan = 50
 
-	maxSpawning = 3
-	minSpawning = 1
+	maxSpawning = 1.6
+	minSpawning = 0.55
 
 /datum/particle_weather/dry_thunderstorm
 	name = "Dry Thunderstorm"

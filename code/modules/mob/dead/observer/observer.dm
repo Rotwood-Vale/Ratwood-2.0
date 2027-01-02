@@ -495,6 +495,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	ghostize(0)
 
 /mob/dead/observer/Move(NewLoc, direct)
+	client?.move_delay = world.time + world.tick_lag * 2
+	set_glide_size(ISDIAGONALDIR(direct) ? world.icon_size / 2 * sqrt(2) : world.icon_size / 2)
 	if(observetarget) //Moving away gives us our own eyes back.
 		reset_perspective(null)
 	if(updatedir)

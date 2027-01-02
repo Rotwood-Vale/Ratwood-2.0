@@ -42,7 +42,6 @@ SUBSYSTEM_DEF(outdoor_effects)
 	name = "Outdoor Weather Calc"
 	wait = LIGHTING_INTERVAL
 	ss_flags = SS_TICKER
-	var/list/atom/movable/screen/plane_master/weather_effect/weather_planes_need_vis = list()
 
 	var/list/atom/movable/screen/fullscreen/lighting_backdrop/sunlight/sunlighting_planes = list()
 	var/static/mutable_appearance/shared_weather_overlay
@@ -141,21 +140,6 @@ SUBSYSTEM_DEF(outdoor_effects)
 	if(!init_tick_checks)
 		MC_SPLIT_TICK
 	var/i = 0
-
-	//Add our weather particle obj to any new weather screens
-	if(SSParticleWeather.initialized)
-		if(length(weather_planes_need_vis))
-			for (i in 1 to weather_planes_need_vis.len)
-				var/atom/movable/screen/plane_master/weather_effect/W = weather_planes_need_vis[i]
-				if(W)
-					W.vis_contents = list(SSParticleWeather.getweatherEffect())
-				if(init_tick_checks)
-					CHECK_TICK
-				else if (MC_TICK_CHECK)
-					break
-			if (i)
-				weather_planes_need_vis.Cut(1, i+1)
-				i = 0
 
 	ceiling_pass++
 	for (i in 1 to GLOB.SUNLIGHT_QUEUE_WORK.len)

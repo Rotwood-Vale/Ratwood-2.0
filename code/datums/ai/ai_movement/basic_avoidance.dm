@@ -31,6 +31,7 @@
 					if(O.density && O.climbable)
 						O.climb_structure(movable_pawn)
 						break
+			movable_pawn.set_glide_size(DELAY_TO_GLIDE_SIZE(controller.movement_delay))
 			step_to(movable_pawn, controller.current_movement_target, controller.blackboard[BB_CURRENT_MIN_MOVE_DISTANCE], controller.movement_delay)
 
 		if(current_loc == get_turf(movable_pawn)) //Did we even move after trying to move?

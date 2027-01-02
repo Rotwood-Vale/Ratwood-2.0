@@ -22,6 +22,7 @@
 			continue
 
 		var/atom/movable/movable_pawn = controller.pawn
+		movable_pawn.set_glide_size(DELAY_TO_GLIDE_SIZE(controller.movement_delay))
 		var/turf/target_turf = get_step_towards(movable_pawn, controller.current_movement_target)
 		var/turf/end_turf = get_turf(controller.current_movement_target)
 		var/advanced = TRUE

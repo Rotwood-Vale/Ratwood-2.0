@@ -497,6 +497,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			else
 				client.perspective = EYE_PERSPECTIVE
 				client.eye = loc
+		client.follow_weather()
 		return 1
 
 /// Show the mob's inventory to another mob

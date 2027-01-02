@@ -36,7 +36,7 @@
 					M.playsound_local(T, soundin, 100, FALSE, max_distance = world.view)
 
 		if(ispath(private, /datum/patron))	//Patron signs.
-			var/icon_plane = WEATHER_EFFECT_PLANE	//Will show up through the cone.
+			var/icon_plane = OVERHEAD_SIGN_PLANE	//Will show up through the cone.
 			if(!ispath(private, /datum/patron/old_god))
 				for(var/mob/living/carbon/human/H in viewers(world.view, src))
 					var/pass = FALSE
@@ -93,7 +93,7 @@
 	var/offset = 20
 	if(custom_offset)
 		offset = custom_offset
-	var/icon_plane = WEATHER_EFFECT_PLANE	//Will show up through the cone.
+	var/icon_plane = OVERHEAD_SIGN_PLANE	//Will show up through the cone.
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
 		var/datum/species/SPC =	H.dna.species

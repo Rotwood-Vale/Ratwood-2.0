@@ -99,6 +99,9 @@
 
 	var/atom/movable/screen/click_catcher/void
 
+	///The weather picture, hung on the turf under our eye
+	var/image/weather_image
+
 	///used to make a special mouse cursor, this one for mouse up icon
 	var/mouse_up_icon = null
 	///used to make a special mouse cursor, this one for mouse up icon

@@ -77,6 +77,12 @@
 	wanted_objects = typecacheof(wanted_objects)
 
 
+/// Hostile mobs walk at move_to_delay, not at the speed their movespeed modifiers give
+/mob/living/simple_animal/hostile/update_movespeed(resort = TRUE)
+	. = ..()
+	if(updating_glide_size)
+		set_glide_size(DELAY_TO_GLIDE_SIZE(move_to_delay))
+
 /mob/living/simple_animal/hostile/Destroy()
 	targets_from = null
 	return ..()

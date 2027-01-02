@@ -76,10 +76,6 @@
 
 	var/hide_base = FALSE
 
-/obj/item/clothing/shoes/ComponentInitialize()
-	. = ..()
-	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
-
 /obj/item/clothing/shoes/MiddleClick(mob/user, params)
 	if(!ishuman(user))
 		return ..()
@@ -149,7 +145,7 @@
 		M.update_inv_shoes()
 
 /obj/item/clothing/shoes/proc/clean_blood(datum/source, strength)
-	if(strength < CLEAN_STRENGTH_BLOOD)
+	if(strength < CLEAN_STRENGTH_BLOOD || blood_state == BLOOD_STATE_NOT_BLOODY)
 		return
 	bloody_shoes = list(BLOOD_STATE_MUD = 0,BLOOD_STATE_HUMAN = 0,BLOOD_STATE_XENO = 0, BLOOD_STATE_OIL = 0, BLOOD_STATE_NOT_BLOODY = 0)
 	blood_state = BLOOD_STATE_NOT_BLOODY
@@ -159,6 +155,7 @@
 
 /obj/item/clothing/shoes/Initialize(mapload)
 	. = ..()
+	RegisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_blood))
 	if(attachment_component)
 		AddComponent(attachment_component)
 
