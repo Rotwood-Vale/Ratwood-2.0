@@ -4,6 +4,15 @@ GLOBAL_LIST_EMPTY(court_agents)
 GLOBAL_LIST_INIT(laws_of_the_land, initialize_laws_of_the_land())
 GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 
+/// Range in tiles of the throat's 'Silence!!' command.
+#define THROAT_SILENCE_RANGE 10
+/// How long 'Silence!!' mutes people for.
+#define THROAT_SILENCE_DURATION (10 SECONDS)
+/// Time between uses of 'Silence!!'.
+#define THROAT_SILENCE_COOLDOWN (3 MINUTES)
+/// How close someone must be to the throat to have their position changed.
+#define THROAT_POSITION_RANGE 2
+
 /proc/initialize_laws_of_the_land()
 	var/list/laws = strings("laws_of_the_land.json", "lawsets")
 	var/list/lawsets_weighted = list()
@@ -28,6 +37,8 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	var/list/rite_selection_data
 	/// The user the rite selection UI was opened for.
 	var/mob/living/carbon/human/rite_selector
+	/// Time between uses of the 'Silence!!' command.
+	COOLDOWN_DECLARE(silence_cooldown)
 
 /obj/structure/roguemachine/titan/obj_break(damage_flag)
 	..()
@@ -154,7 +165,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	switch(mode)
 		if(0)
 			if(findtext(original_message, "secrets of the throat"))
-				say("My commands are: Make Decree, Make Announcement, Set Taxes, Revise Charter, Declare Outlaw, Summon Crown, Summon Key, Set Laws, Make Law, Purge Laws, Purge Decrees, Become Regent, Change Colors, I Ascend, Nevermind")
+				say("My commands are: Make Decree, Make Announcement, Set Taxes, Revise Charter, Declare Outlaw, Summon Crown, Summon Key, Set Laws, Make Law, Purge Laws, Purge Decrees, Become Regent, Change Position, Change Colors, Silence!!, I Ascend, Nevermind")
 				playsound(src, 'sound/misc/machinelong.ogg', 100, FALSE, -1)
 			if(findtext(original_message, "make announcement"))
 				if(nocrown)
@@ -305,6 +316,28 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 				playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
 				speaker_human.lord_color_choice()
 				return
+			if(findtext(original_message, "change position"))
+				if(!SScommunications.can_announce(speaker_human))
+					say("I must gather my strength!")
+					playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+					return
+				if(notlord || nocrown)
+					say("You are not my master!")
+					playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+					return
+				INVOKE_ASYNC(src, PROC_REF(change_position), speaker_human)
+				return
+			if(findtext(original_message, "silence!!"))
+				if(notlord || nocrown)
+					say("You are not my master!")
+					playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+					return
+				if(!COOLDOWN_FINISHED(src, silence_cooldown))
+					say("I must gather my strength!")
+					playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+					return
+				silence_court(speaker_human)
+				return
 
 		if(1)
 			make_announcement(speaker_human, raw_message)
@@ -375,6 +408,107 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	else
 		return
 	return make_outlaw(raw_message)
+
+/// Briefly mutes everyone near the ruler and turns them to face the throne.
+/obj/structure/roguemachine/titan/proc/silence_court(mob/living/carbon/human/user)
+	COOLDOWN_START(src, silence_cooldown, THROAT_SILENCE_COOLDOWN)
+	playsound(src, 'sound/magic/invoke_general.ogg', 40, TRUE)
+	for(var/mob/living/listener in get_hearers_in_view(THROAT_SILENCE_RANGE, user))
+		if(listener == user || listener.stat != CONSCIOUS)
+			continue
+		// The bishop answers to the Ten, not the crown
+		if(listener.job == "Bishop")
+			continue
+		listener.face_atom(user)
+		listener.do_alert_effect()
+		if(prob(40))
+			listener.emote("gasp")
+		else if(prob(10))
+			listener.emote("scream")
+		listener.set_silence_if_lower(THROAT_SILENCE_DURATION)
+
+/// Lets the ruler give someone near the throne a new position in the realm.
+/obj/structure/roguemachine/titan/proc/change_position(mob/living/carbon/human/user)
+	var/list/candidates = list()
+	for(var/mob/living/carbon/human/candidate in range(THROAT_POSITION_RANGE, src))
+		if(can_change_position(user, candidate))
+			candidates += candidate
+	if(!length(candidates))
+		say("There is no one here whose post I can change.")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+
+	say("Who should change their post?")
+	playsound(src, 'sound/misc/machinequestion.ogg', 100, FALSE, -1)
+	var/mob/living/carbon/human/subject = tgui_input_list(user, "Who should change their post?", "Change Position", candidates)
+	if(!subject || !can_change_position(user, subject))
+		return
+
+	var/list/positions = get_grantable_positions()
+	say("Select their new position.")
+	playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
+	var/chosen_title = tgui_input_list(user, "Select their new position.", "Change Position", positions)
+	if(!chosen_title || !can_change_position(user, subject))
+		return
+	if(!SScommunications.can_announce(user))
+		say("I must gather my strength!")
+		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+		return
+
+	set_position(user, subject, positions[chosen_title])
+
+/// Moves the subject to the new job and announces it to the realm.
+/obj/structure/roguemachine/titan/proc/set_position(mob/living/carbon/human/user, mob/living/carbon/human/subject, datum/job/new_job)
+	var/old_title = subject.get_role_title()
+	// mind.assigned_role stays the same, since it tracks the job slot they spawned in
+	subject.job = new_job.title
+	subject.migrant_type = null
+	// These jobs show the subclass as the title, which would be the one from their old job
+	if(new_job.advjob_examine)
+		subject.advjob = null
+	// Cosmetic titles replace the job title on examine
+	subject.mind?.cosmetic_class_title = null
+	REMOVE_TRAIT(subject, TRAIT_OUTLANDER, null)
+
+	var/new_title = subject.get_role_title()
+	log_game("[key_name(user)] used the throat to change the position of [key_name(subject)] from [old_title] to [new_title].")
+	priority_announce("Henceforth, the vassal known as [subject.real_name] shall hold the title of [new_title].", "The [SSticker.rulertype] Decrees", pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain")
+
+/// Checks that the user still commands the throat and that the subject can be given a new position.
+/obj/structure/roguemachine/titan/proc/can_change_position(mob/living/carbon/human/user, mob/living/carbon/human/subject)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(subject) || obj_broken)
+		return FALSE
+	if(user.stat != CONSCIOUS || user.loc != loc)
+		return FALSE
+	if(SSticker.rulermob != user && SSticker.regentmob != user)
+		return FALSE
+	if(!istype(user.head, /obj/item/clothing/head/roguetown/crown/serpcrown))
+		return FALSE
+	// A regent can't demote the true ruler
+	if(subject == user || subject == SSticker.rulermob)
+		return FALSE
+	if(!subject.mind || subject.stat == DEAD || !subject.get_face_name(null))
+		return FALSE
+	// The clergy and the Inquisition don't answer to the crown
+	if((subject.job in GLOB.church_positions) || (subject.job in GLOB.inquisition_positions))
+		return FALSE
+	return get_dist(src, subject) <= THROAT_POSITION_RANGE
+
+/// Returns the jobs the ruler can hand out on this map, as display title = job datum.
+/obj/structure/roguemachine/titan/proc/get_grantable_positions()
+	var/list/job_titles = GLOB.noble_positions | GLOB.courtier_positions | GLOB.garrison_positions | GLOB.yeoman_positions | GLOB.peasant_positions | GLOB.youngfolk_positions
+	// Titles that aren't the ruler's to give
+	job_titles -= list("Grand Duke", "Suitor", "Prince", "Churchling")
+	var/list/positions = list()
+	for(var/job_title in job_titles)
+		var/datum/job/position = SSjob.GetJob(job_title)
+		if(!position)
+			continue
+		// Consort has no slots if the ruler started the round single, but they can still marry later
+		if(!position.total_positions && position.title != "Consort")
+			continue
+		positions[position.display_title || position.title] = position
+	return positions
 
 /proc/get_containing_mob(atom/A) // Returns the mob that ultimately contains A (A in bag in clothing in mob, etc.), or null.
 	var/atom/current = A
@@ -564,3 +698,8 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 			ui.close()
 			on_rite_chosen(user, type_path)
 			return TRUE
+
+#undef THROAT_SILENCE_RANGE
+#undef THROAT_SILENCE_DURATION
+#undef THROAT_SILENCE_COOLDOWN
+#undef THROAT_POSITION_RANGE

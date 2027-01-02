@@ -1359,3 +1359,16 @@
 			paramslist[ALT_CLICKED] = "1"
 		usr_client.MouseDrop(src, over, loc, over.loc, null, null, list2params(paramslist))
 		return TRUE
+
+/// Briefly shows an exclamation mark above this atom.
+/atom/proc/do_alert_effect()
+	var/mutable_appearance/alert_appearance = mutable_appearance('icons/effects/32x48.dmi', "alert_effect")
+	var/atom/movable/flick_visual/exclamation = flick_overlay_view(alert_appearance, 1 SECONDS)
+	if(!exclamation)
+		return
+	exclamation.plane = plane
+	exclamation.alpha = 0
+	exclamation.pixel_x = -pixel_x
+	animate(exclamation, pixel_z = 32, alpha = 255, time = 0.5 SECONDS, easing = ELASTIC_EASING)
+	animate(time = 0.3 SECONDS)
+	animate(alpha = 0, time = 0.2 SECONDS)
