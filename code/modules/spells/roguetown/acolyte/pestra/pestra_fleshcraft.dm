@@ -344,36 +344,80 @@
 
 	return FALSE
 
+
 /proc/fleshcraft_reset_appearance(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
 	if(!H.client || !H.client.prefs)
 		to_chat(chooser, span_warning("They do not have character preferences saved."))
 		return FALSE
 
-	var/confirm = alert(chooser, "Reset [H]'s appearance to match their character preferences? This will reapply physical features, colors, and descriptors but will not change name, skills, or abilities.", "Reset Appearance", "Yes", "No")
+	var/confirm = alert(chooser, "Reset [H]'s appearance to match their character preferences? This will change cosmetic features without changing their identity, attributes, patron, or abilities.", "Reset Appearance", "Yes", "No")
 	if(confirm != "Yes")
 		return FALSE
 
 	if(!H.client || !H.client.prefs)
 		return FALSE
 
-	var/original_name = H.real_name
-	var/original_age = H.age
+	var/datum/preferences/P = H.client.prefs
 
-	H.client.prefs.copy_to(H, icon_updates = FALSE, roundstart_checks = FALSE, character_setup = TRUE)
+	// Do not replace the character's actual species.
+	if(!H.dna?.species || !P.pref_species || H.dna.species.type != P.pref_species.type)
+		to_chat(chooser, span_warning("The saved appearance must belong to the same species."))
+		return FALSE
 
-	H.real_name = original_name
-	H.name = original_name
-	H.dna.real_name = original_name
-	if(H.mind)
-		H.mind.name = original_name
-	H.age = original_age
+	// Cosmetic appearance only.
+	H.set_gender(P.gender)
+	H.pronouns = P.pronouns
+	H.set_skin_tone(P.skin_tone)
+	H.set_mutant_skin(P.mutant_skin)
+
+	H.hair_color = P.hair_color
+	H.facial_hair_color = P.facial_hair_color
+	H.hairstyle = P.hairstyle
+	H.facial_hairstyle = P.facial_hairstyle
+	H.detail = P.detail
+	H.eye_color = P.eye_color
+
+	// Copy cosmetic DNA features without replacing the entire list.
+	for(var/key in list("mcolor", "mcolor2", "mcolor3", "ethcolor", "body_size"))
+		if(key in P.features)
+			H.dna.features[key] = P.features[key]
+
+	H.dna.update_body_size()
+
+	// Apply markings to existing bodyparts.
+	H.dna.body_markings = deepCopyList(P.body_markings)
+	apply_markings_to_body_parts(H.dna.body_markings, H)
+
+	// Apply cosmetic customizations without regenerating organs.
+	for(var/datum/customizer_entry/entry as anything in P.get_enabled_customizer_entries())
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+
+		if(istype(choice, /datum/customizer_choice/bodypart_feature))
+			choice.apply_customizer_to_character(H, P, entry)
+
+		else if(istype(choice, /datum/customizer_choice/organ/eyes))
+			var/datum/customizer_entry/organ/eyes/eye_entry = entry
+			var/obj/item/organ/eyes/eyes = H.getorganslot(ORGAN_SLOT_EYES)
+
+			if(eyes)
+				eyes.eye_color = eye_entry.eye_color
+				eyes.heterochromia = eye_entry.heterochromia
+				eyes.second_color = eye_entry.second_color
+				eyes.update_accessory_colors()
+				eyes.set_render_dirty()
+
+	P.apply_descriptors(H)
+	H.flavortext = P.flavortext
+	H.nsfwflavortext = P.nsfwflavortext
 
 	H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 	to_chat(H, span_notice("Your flesh has been reset to match your character preferences."))
 	if(H != chooser)
 		to_chat(chooser, span_notice("[H]'s appearance has been reset."))
+
 	return TRUE
+
 
 /proc/fleshcraft_change_head_hair(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
 	var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
