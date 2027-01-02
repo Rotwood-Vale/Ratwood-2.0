@@ -78,6 +78,13 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 	if(!turf_source)
 		return
 
+	// Silent stand-ins, like the blank step of silent shoes, must not tell anyone a sound was made.
+	var/is_audible = (soundfile != 'sound/blank.ogg')
+	if(!is_audible && !channel)
+		if(soundping)
+			ping_sound(source)
+		return
+
 	// Use the emitting area, which may differ from the caller's body location
 	var/seal_openings = FALSE
 	if(travel >= SOUND_TRAVEL_LEAKING)
@@ -130,16 +137,16 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 				listeners += get_hearers_in_range(maxdistance, below_turf, RECURSIVE_CONTENTS_CLIENT_MOBS)
 
 	var/occlude = ignore_walls ? travel : SOUND_TRAVEL_UNRESTRICTED
-	// Silent stand-ins, like the blank step of silent shoes, must not tell anyone a sound was made.
-	var/is_audible = (soundfile != 'sound/blank.ogg')
 	for(var/mob/listening_mob in listeners) // Ignore null entries in the gathered listener list
 		var/turf/mob_turf = get_turf(listening_mob)
+		var/obj/item/bodypart/head/dullahan/listening_head = FALSE
 		// A headless dullahan hears from wherever the head is
 		if(isdullahan(listening_mob))
 			var/mob/living/carbon/human/human = listening_mob
 			var/datum/species/dullahan/dullahan = human.dna.species
 			if(dullahan.headless)
-				mob_turf = get_turf(dullahan.my_head)
+				listening_head = dullahan.my_head
+				mob_turf = get_turf(listening_head)
 		if(!mob_turf)
 			continue
 		if(anthro_noise && listening_mob.client?.prefs?.mute_anthro_noises)
@@ -155,7 +162,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 			// Blocked listeners remain in the returned gather but receive no sound
 			if(isnull(muffled))
 				continue
-		listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp)
+		listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp, listening_head = listening_head)
 		if(is_audible)
 			SEND_SIGNAL(listening_mob, COMSIG_MOB_HEARD_SOUND, source, turf_source, vol, maxdistance, muffled)
 
@@ -227,6 +234,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
  * * floor_volume - a cap on the volume a floor away, replacing the storey multiplier, as in playsound
  * * erp - ERP audio: a muffled send takes the ERP muffle timbre in place of the occlusion echo
  * * volume_pref - when set, replaces the Sound Effects slider under Master as the result's scale
+ * * listening_head - the detached head a headless dullahan hears from, or FALSE for none. Null looks it up
  *
  * Short-range cross-floor sounds use the storey distance and volume rules, shared with
  * point ambience slim_send(). Long-range sounds bypass those rules. ERP containment still
@@ -243,7 +251,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
  * Pan softening changes direction but preserves magnitude, which BYOND also uses for attenuation.
  * Pass a resolved distance to STOREY_ADJUSTED_DISTANCE because it evaluates its argument repeatedly.
  */
-/mob/proc/playsound_local(turf/turf_source, soundin, vol as num, vary, frequency, falloff_exponent, channel = 0, pressure_affected = FALSE, sound/S, max_distance, falloff_distance = SOUND_DEFAULT_FALLOFF_DISTANCE, distance_multiplier = 1, use_reverb = TRUE, muffled = FALSE, min_volume = SOUND_DEFAULT_MIN_VOLUME, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, volume_pref = null)
+/mob/proc/playsound_local(turf/turf_source, soundin, vol as num, vary, frequency, falloff_exponent, channel = 0, pressure_affected = FALSE, sound/S, max_distance, falloff_distance = SOUND_DEFAULT_FALLOFF_DISTANCE, distance_multiplier = 1, use_reverb = TRUE, muffled = FALSE, min_volume = SOUND_DEFAULT_MIN_VOLUME, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, volume_pref = null, obj/item/bodypart/head/dullahan/listening_head = null)
 	if(!client || !can_hear())
 		return FALSE
 
@@ -254,17 +262,16 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 	S.channel = channel || SSsounds.random_available_channel()
 
 	// A headless dullahan listens from the head. A head shut in a container is muffled
-	var/obj/item/bodypart/head/dullahan/user_head
-	if(isdullahan(src))
+	if(isnull(listening_head) && isdullahan(src))
 		var/mob/living/carbon/human = src
 		var/datum/species/dullahan/dullahan = human.dna.species
 		if(dullahan.headless)
-			user_head = dullahan.my_head
-			// Preserve any wall muffling already selected by playsound()
-			if(istype(user_head.loc, /obj/structure/closet) || istype(user_head.loc, /obj/item/storage/))
-				muffled ||= SOUND_MUFFLE_SOFT
+			listening_head = dullahan.my_head
+	// Preserve any wall muffling already selected by playsound()
+	if(listening_head && (istype(listening_head.loc, /obj/structure/closet) || istype(listening_head.loc, /obj/item/storage/)))
+		muffled ||= SOUND_MUFFLE_SOFT
 	// Detached heads supply the hearing position. Unpositioned sounds need no turf lookup
-	var/atom/movable/tocheck = user_head ? user_head : src
+	var/atom/movable/tocheck = listening_head ? listening_head : src
 	var/turf/turf_loc
 	if(isturf(turf_source))
 		turf_loc = get_turf(tocheck)

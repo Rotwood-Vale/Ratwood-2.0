@@ -494,7 +494,7 @@
 /mob/living/carbon/can_hear()
 	. = FALSE
 	var/obj/item/organ/ears/ears = getorganslot(ORGAN_SLOT_EARS)
-	if(isdullahan(src))
+	if(!istype(ears) && isdullahan(src))
 		var/mob/living/carbon/human/user = src
 		var/datum/species/dullahan/dullahan = user.dna.species
 		var/obj/item/bodypart/head/dullahan/head = dullahan.my_head
