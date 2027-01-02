@@ -86,3 +86,17 @@
 	mid_length = 44 SECONDS
 	volume = 175
 	direct = TRUE
+
+/// Follows the tornado and fades with distance, up to 20 tiles away
+/datum/looping_sound/tornado
+	mid_sounds = 'sound/weather/tornado/Tornado.ogg'
+	mid_length = 49 SECONDS
+	volume = 75
+	extra_range = 13
+	use_sound_tokens = TRUE
+
+/datum/looping_sound/tornado/configure_token(datum/sound_token/token)
+	token.muffle_behind_walls = TRUE
+
+/datum/looping_sound/tornado/dust_devil
+	volume = 10
