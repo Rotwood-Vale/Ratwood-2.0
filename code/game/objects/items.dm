@@ -127,8 +127,6 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	// non-clothing items
 	var/datum/dog_fashion/dog_fashion = null
 
-	var/tip_timer
-
 	var/trigger_guard = TRIGGER_GUARD_NONE
 
 	///Used as the dye color source in the washing machine only (at the moment). Can be a hex color or a key corresponding to a registry entry, see washing_machine.dm
@@ -468,7 +466,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		<b>Grand Shaft</b>: [DULLFACTOR_ANTAG]x vs Everything but Smash. 1x vs Smash. Only present on certain special weapons. \n\
 		<b>Conjured Shaft</b>: [DULLFACTOR_COUNTERED_BY]x vs Everything. Present on Conjured or Decrepit weapons. Also meant to represent crumbling weapons. \n\
 		")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -476,7 +474,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		var/output = span_info("Each point of defense adds 10% to your parry chance.\n\
 		Your parry chance is increased by 20% per skill level in the weapon, and reduced by 20% per skill level of your attacker.\n\
 		Defense is often increased when you wield a weapon two-handed.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -484,7 +482,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		var/output = span_info("A short weapon gains +10% accuracy on hitting any bodypart and can only attack the legs from the ground.\n\
 		A long weapon can hit chest or below from the ground, and can hit the feet while standing.\n\
 		A great weapon can hit any bodypart from anywhere.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -496,7 +494,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		Targeting the chest only has a cap of [SWIFTCAP_CHEST]% parry reduction. \n\
 		Swift Balance does not work if the attacker is wearing Medium or Heavy AC equipment on their outerwear, innerwear or pants slots. \n\
 		Defender's difference in INT and PER (if higher) may reduce the parry penalty in some circumstances.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -506,13 +504,13 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	Force, combined with armor penetration on an intent determines whether an attack penetrate the target's armor. Armor penetrating attack deals less damage to the armor itself."
 	if(href_list["showforce"])
 		var/output = span_info("Actual Force: ([force]). [additional_explanation]")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
 	if(href_list["showforcewield"])
 		var/output = span_info("Wielded Force: ([force_wielded]). [additional_explanation]")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -521,7 +519,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		At [SHARPNESS_TIER1_FLOOR * 100]%, strength and damage factor no longer applies. Below [SHARPNESS_TIER2_THRESHOLD * 100]%, the base damage value also starts to decline\n\
 		Sharpness declines by [SHARPNESS_ONHIT_DECAY] on parry for bladed weapon.\n\
 		A grindstone can restore max sharpness, whereas other sources will degrade 0.5 max integrity per sharpening.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -529,20 +527,20 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		var/output = span_info("How durable your item is. On weapons, [INTEG_PARRY_DECAY] is lost on parry on a main hand bladed weapon. \n\
 		Blunt weapon or off-hand weapon loses [INTEG_PARRY_DECAY_NOSHARP] per parry instead. \n\
 		On armor, the blunt rating of an armor multiplies its effective durability against blunt damage.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
 	if(href_list["explainintdamage"])
 		var/output = span_info("Multiplies the damage done to armor on hit.\nAlso multiplies durability damage dealt to shields on parry (if higher than Anti-Object Mod).")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
 	if(href_list["explainshieldcoverage"])
 		var/output = span_info("Chance to passively block incoming projectiles. Only works from the front.\nShields take quarter damage from blocked projectiles and fixed durability damage from melee parries.\nHeavy weapons deal more durability damage to shields — the higher of the attacker's Anti-Object Mod or Integrity Damage is used as a multiplier.")
 		output += span_info("\nParrying chop attacks will suffer increased integrity damage against shields.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -554,21 +552,21 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		Penetration < armor tier: Fully blocked.\n\
 		All attacks go through armor with no protection of that type, including attacks with no armor penetration.\n\
 		Blunt / Burn / Acid attacks bypass this system entirely and use damage reduction instead.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
 
 	if(href_list["explaindemolitionmod"])
 		var/output = span_info("Multiplies the damage done to objects when hitting them.\nAlso multiplies durability damage dealt to shields on parry (if higher than Integrity Damage).")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
 	if(href_list["explainskill"])
 		var/output = span_info("The skill associated with this weapon. Each level gives +20% to your parry chance, -20% to your opponent's parry chance. \n\
 		The same is applied to dodge but with a +/-10% bonus. It also adds +8% chance to hit the body part you're aiming for.")
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -700,7 +698,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			inspec += "\n<b>ARMOR CLASS:</b> [str]"
 
 		var/output = "[inspec.Join()]"
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)
 
@@ -1419,10 +1417,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/MouseEntered(location, control, params)
 	. = ..()
+	if(item_flags & (IN_INVENTORY|IN_STORAGE))
+		usr?.client?.tooltips?.queue(src, params)
 
 /obj/item/MouseExited()
 	. = ..()
-	deltimer(tip_timer)//delete any in-progress timer if the mouse is moved off the item before it finishes
+	usr?.client?.tooltips?.hide()
 
 
 // Called when a mob tries to use the item as a tool.

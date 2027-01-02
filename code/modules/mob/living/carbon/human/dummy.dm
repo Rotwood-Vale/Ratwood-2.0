@@ -4,6 +4,8 @@
 	status_flags = GODMODE|CANPUSH
 	mouse_drag_pointer = MOUSE_INACTIVE_POINTER
 	var/in_use = FALSE
+	/// Whether drawing the body waits, so that many changes in a row draw it once. Queue a PENDING_UPDATE_BODY_REDRAW after turning it off
+	var/body_drawing_paused = FALSE
 
 INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 
@@ -16,6 +18,10 @@ INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 
 /mob/living/carbon/human/dummy/ignite_mob()
 	return FALSE
+
+/mob/living/carbon/human/dummy/update_body_parts(redraw = FALSE)
+	if(!body_drawing_paused)
+		return ..()
 
 /mob/living/carbon/human/dummy/proc/wipe_state()
 	delete_equipment()

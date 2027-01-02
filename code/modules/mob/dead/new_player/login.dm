@@ -11,11 +11,12 @@
 
 	if(client)
 		client.update_ooc_verb_visibility()
+		RegisterSignal(client, COMSIG_CLIENT_MOUSEDOWN, PROC_REF(on_mouse_down), override = TRUE)
 
 	sight |= SEE_TURFS
 
 	addtimer(CALLBACK(src, PROC_REF(do_after_login)), 4 SECONDS)
-	new_player_panel()
+	update_lobby_buttons()
 
 	if(client)
 		client.playtitlemusic()
@@ -24,6 +25,8 @@
 	PRIVATE_PROC(TRUE)
 	if(!client)
 		return
+
+	preload_preferences_window()
 
 	var/motd = global.config.motd
 	if(motd)

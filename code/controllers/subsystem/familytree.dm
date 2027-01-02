@@ -79,7 +79,6 @@ SUBSYSTEM_DEF(familytree)
 		for(var/I = 1 to 2)
 			families += new /datum/heritage(null, null, pioneer_household)
 
-	salt = md5("[world.realtime][rand()]")
 	// relationship links save between rounds! kinda 50/50 on this
 	for(var/client/C in GLOB.clients)
 		RestoreAd(C.prefs)
@@ -337,23 +336,33 @@ SUBSYSTEM_DEF(familytree)
 
 // so this avoids putting ckeys in the links which is Important
 /datum/controller/subsystem/familytree/proc/Token(id)
+	if(!salt)
+		salt = md5("[world.realtime][rand()]")
 	return md5("[id][salt]")
 
-// ppl were complaining abt putting ads up each time *sigh!!!
-/datum/controller/subsystem/familytree/proc/RestoreAd(datum/preferences/P)
+/// Takes an ad off the board, with the requests that answer it
+/datum/controller/subsystem/familytree/proc/RemoveAd(ad_id)
+	board -= ad_id
+	for(var/list/req in requests.Copy())
+		if(req["to"] == ad_id)
+			requests -= list(req)
+
+/// Puts the player's stored ad on the board, in place of those of their other characters
+/datum/controller/subsystem/familytree/proc/PostAd(datum/preferences/P)
 	var/my_id = "[P.parent.ckey]/[P.default_slot]"
 	for(var/ad_id in board.Copy())
-		if(board[ad_id]["ckey"] != P.parent.ckey || ad_id == my_id)
-			continue
-		board -= ad_id
-		for(var/list/req in requests.Copy())
-			if(req["to"] == ad_id)
-				requests -= list(req)
+		if(board[ad_id]["ckey"] == P.parent.ckey && ad_id != my_id)
+			RemoveAd(ad_id)
 	if(P.family_ad)
 		var/list/ad = PrefInfo(P)
 		ad["relations"] = P.family_ad["relations"] || list()
 		ad["blurb"] = P.family_ad["blurb"] || ""
 		board[my_id] = ad
+
+// ppl were complaining abt putting ads up each time *sigh!!!
+/datum/controller/subsystem/familytree/proc/RestoreAd(datum/preferences/P)
+	PostAd(P)
+	var/my_id = "[P.parent.ckey]/[P.default_slot]"
 	for(var/list/link in links.Copy())
 		if(link[1] != my_id && link[2] != my_id)
 			continue
@@ -380,6 +389,7 @@ SUBSYSTEM_DEF(familytree)
 			for(var/disabled_id in own[6])
 				if(!(disabled_id in live[6]))
 					live[6] += disabled_id
+	refresh_character_category("Relationships")
 
 /datum/controller/subsystem/familytree/proc/FindLink(list/from_list, first, second, type)
 	for(var/list/link in from_list)
@@ -408,7 +418,7 @@ SUBSYSTEM_DEF(familytree)
 			P.save_family_data()
 
 /datum/controller/subsystem/familytree/proc/PrefInfo(datum/preferences/P)
-	return list("id" = "[P.parent.ckey]/[P.default_slot]", "ckey" = P.parent.ckey, "name" = P.real_name, "species" = P.pref_species.name, "pronouns" = splittext(P.pronouns, " ")[1], "gender" = P.gender_choice, "species_filter" = P.species_filter.Copy(), "blacklist" = P.species_blacklist, "headshot" = P.headshot_link, "age" = P.age, "flavortext" = P.flavortext, "nsfwflavortext" = P.nsfwflavortext, "ooc_notes" = P.ooc_notes, "erpprefs" = P.erpprefs, "ooc_extra" = P.ooc_extra, "ooc_extra_img" = P.ooc_extra_img, "nsfw_ooc_extra_img" = P.nsfw_ooc_extra_img, "song_artist" = P.song_artist, "song_title" = P.song_title, "img_gallery" = P.img_gallery.Copy(), "nsfw_img_gallery" = P.nsfw_img_gallery.Copy(), "headshot_zoom" = P.headshot_zoom, "headshot_x" = P.headshot_x, "headshot_y" = P.headshot_y, "headshot_framed" = P.headshot_framed, "image_backdrop" = P.image_backdrop, "card_backgrounds" = P.card_backgrounds.Copy(), "art_view_settings" = P.art_view_settings.Copy()) // fuuuck
+	return list("id" = "[P.parent.ckey]/[P.default_slot]", "ckey" = P.parent.ckey, "name" = P.read_preference(/datum/preference/text/name/character), "species" = P.pref_species.name, "pronouns" = splittext(P.read_preference(/datum/preference/choiced/listed/pronouns), " ")[1], "gender" = P.read_preference(/datum/preference/choiced/listed/match_gender), "species_filter" = P.read_preference(/datum/preference/subset/relationship_species), "blacklist" = P.read_preference(/datum/preference/toggle/avoid_species), "headshot" = P.headshot_link, "age" = P.read_preference(/datum/preference/choiced/by_species/age), "flavortext" = P.read_preference(/datum/preference/text/profile/long/flavor_text), "nsfwflavortext" = P.read_preference(/datum/preference/text/profile/long/nsfw_flavor_text), "ooc_notes" = P.read_preference(/datum/preference/text/profile/long/ooc_notes), "erpprefs" = P.read_preference(/datum/preference/text/profile/long/erp_preferences), "ooc_extra" = P.read_preference(/datum/preference/text/profile/song_link), "ooc_extra_img" = P.ooc_extra_img, "nsfw_ooc_extra_img" = P.nsfw_ooc_extra_img, "song_artist" = P.read_preference(/datum/preference/text/profile/song_artist), "song_title" = P.read_preference(/datum/preference/text/profile/song_title), "img_gallery" = P.img_gallery.Copy(), "nsfw_img_gallery" = P.nsfw_img_gallery.Copy(), "headshot_zoom" = P.headshot_zoom, "headshot_x" = P.headshot_x, "headshot_y" = P.headshot_y, "headshot_framed" = P.headshot_framed, "image_backdrop" = P.image_backdrop, "card_backgrounds" = P.card_backgrounds.Copy(), "art_view_settings" = P.art_view_settings.Copy()) // fuuuck
 
 /datum/controller/subsystem/familytree/proc/MobInfo(mob/living/carbon/human/H)
 	return list("id" = H.family_id, "ckey" = H.ckey, "name" = H.real_name, "species" = H.dna.species.name, "pronouns" = splittext(H.pronouns, " ")[1], "gender" = H.gender_choice_pref, "species_filter" = H.species_filter, "blacklist" = H.species_blacklist, "age" = H.age)
@@ -433,6 +443,49 @@ SUBSYSTEM_DEF(familytree)
 	var/client/A = GLOB.directory[ckey_a]
 	var/client/B = GLOB.directory[ckey_b]
 	return (ckey_b in A?.prefs?.family_blocks) || (ckey_a in B?.prefs?.family_blocks)
+
+/// Returns the relationships an ad offers to someone of the given age
+/datum/controller/subsystem/familytree/proc/OfferedRelations(list/ad, my_age)
+	. = list()
+	for(var/relation in ad["relations"])
+		if((relation in relation_options) && AgeOK(relation, ad["age"], my_age))
+			. += relation
+
+/// Returns whether the character described by me may see and answer an ad
+/datum/controller/subsystem/familytree/proc/CanRequest(list/me, list/ad)
+	return ad["ckey"] != me["ckey"] && !Blocked(me["ckey"], ad["ckey"]) && Compatible(me, ad) && length(OfferedRelations(ad, me["age"]))
+
+/// Ends a removed link between two characters who are already in the round
+/datum/controller/subsystem/familytree/proc/UnlinkCharacters(list/link)
+	var/mob/living/carbon/human/first
+	var/mob/living/carbon/human/second
+	for(var/mob/living/carbon/human/H in GLOB.human_list)
+		if(H.family_id == link[1])
+			first = H
+		if(H.family_id == link[2])
+			second = H
+	if(!first?.family_member_datum || !second?.family_member_datum)
+		return
+	switch(link[3])
+		if("spouse")
+			first.family_member_datum.RemoveSpouse(second.family_member_datum, TRUE)
+			first.spouse_mob = null
+			second.spouse_mob = null
+			for(var/mob/living/carbon/human/partner as anything in list(first, second))
+				if(partner.spouse_indicator)
+					remove_images_from_clients(partner.spouse_indicator, GLOB.clients)
+					partner.spouse_indicator = null
+		if("sibling")
+			first.family_member_datum.siblings.Remove(second.family_member_datum)
+			second.family_member_datum.siblings.Remove(first.family_member_datum)
+		if("parent")
+			first.family_member_datum.RemoveChild(second.family_member_datum)
+		if("lover", "friend", "cousin")
+			first.family_member_datum.other_relations -= second.family_member_datum
+			second.family_member_datum.other_relations -= first.family_member_datum
+			if(first.family_member_datum.lover == second.family_member_datum)
+				first.family_member_datum.lover = null
+				second.family_member_datum.lover = null
 
 /datum/controller/subsystem/familytree/proc/LinkSpawn(mob/living/carbon/human/H)
 	if(!H.family_id || (H.job in royal_jobs))

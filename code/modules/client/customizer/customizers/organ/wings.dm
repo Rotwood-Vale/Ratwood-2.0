@@ -9,6 +9,7 @@
 
 /datum/customizer_choice/organ/wings
 	abstract_type = /datum/customizer_choice/organ/wings
+	tile_area = FEATURE_TILE_BACK
 	name = "Wings"
 	organ_type = /obj/item/organ/wings
 	organ_slot = ORGAN_SLOT_WINGS
@@ -53,96 +54,24 @@
 	var/datum/customizer_entry/organ/wings/wings_entry = entry
 	var/obj/item/organ/wings/wing_organ = human.getorganslot(ORGAN_SLOT_WINGS)
 	wing_organ.Remove(human)
-	wing_organ.accessory_colors = wings_entry.wings_color
+	wing_organ.accessory_colors = customizes_accessory_colors(SPRITE_ACCESSORY(entry.accessory_type)) ? entry.accessory_colors : wings_entry.wings_color
 	wing_organ.Insert(human, TRUE, FALSE)
 	human.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
-/datum/customizer_choice/organ/wings/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	var/datum/customizer/organ/wings/wings_entry = entry
+/// Wings with several colors use their accessory colors, the others wings_color and gradients
+/datum/customizer_choice/organ/wings/customizes_accessory_colors(datum/sprite_accessory/accessory)
+	return accessory.color_keys > 1
 
-	// Check if there's > 1 color key first since that is handled separately
-	var/datum/sprite_accessory/wings/wing_accessory = SPRITE_ACCESSORY(entry.accessory_type)
-	if(wing_accessory.color_keys > 1)
-		dat += "<br><a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=reset_colors'>Reset colors</a>"
-		var/list/color_list = color_string_to_list(entry.accessory_colors)
-		for(var/index in 1 to wing_accessory.color_keys)
-			var/named_index = (wing_accessory.color_keys == 1) ? wing_accessory.color_key_name : wing_accessory.color_key_names[index]
-			dat += "<br>[named_index]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=acc_color;color_index=[index]''><span class='color_holder_box' style='background-color:[color_list[index]]'></span></a>"
+/datum/customizer_choice/organ/wings/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
+	var/datum/customizer_entry/organ/wings/wings_entry = entry
+	if(customizes_accessory_colors(SPRITE_ACCESSORY(entry.accessory_type)))
 		return
-
-	dat += "<br>Wings Color: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=wings_color''><span class='color_holder_box' style='background-color:[wings_entry.wings_color]'></span></a>"
+	. += list(feature_control("wings_color", "Wings Color", "color", wings_entry.wings_color))
 	if(allows_natural_gradient)
-		var/datum/hair_gradient/gradient = HAIR_GRADIENT(wings_entry.natural_gradient)
-		dat += "<br>Natural Gradient: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=natural_gradient'>[gradient.name]</a>"
-		if(wings_entry.natural_gradient != /datum/hair_gradient/none)
-			dat += "<br>Natural Color: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=natural_gradient_color''><span class='color_holder_box' style='background-color:[wings_entry.natural_color]'></span></a>"
+		. += gradient_controls("natural_gradient", "Natural Gradient", wings_entry.natural_gradient, "natural_color", wings_entry.natural_color)
 	if(allows_dye_gradient)
-		var/datum/hair_gradient/gradient = HAIR_GRADIENT(wings_entry.dye_gradient)
-		dat += "<br>Dye Gradient: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=dye_gradient'>[gradient.name]</a>"
-		if(wings_entry.dye_gradient != /datum/hair_gradient/none)
-			dat += "<br>Dye Color: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=dye_gradient_color''><span class='color_holder_box' style='background-color:[wings_entry.dye_color]'></span></a>"
-
-/datum/customizer_choice/organ/wings/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	var/datum/customizer/organ/wings/wings_entry = entry
-	switch(href_list["customizer_task"])
-		if("wings_color")
-			var/new_color = color_pick_sanitized(user, "Choose your hair color:", "Character Preference", wings_entry.wings_color)
-			if(!new_color)
-				return
-			wings_entry.wings_color = sanitize_hexcolor(new_color, 6, TRUE)
-		if("natural_gradient")
-			if(!allows_natural_gradient)
-				return
-			var/list/choice_list = hair_gradient_name_to_type_list()
-			var/chosen_input = input(user, "Choose your natural gradient:", "Character Preference")  as null|anything in choice_list
-			if(!chosen_input)
-				return
-			wings_entry.natural_gradient = choice_list[chosen_input]
-		if("natural_gradient_color")
-			if(!allows_natural_gradient)
-				return
-			var/new_color = color_pick_sanitized(user, "Choose your natural gradient color:", "Character Preference", wings_entry.natural_color)
-			if(!new_color)
-				return
-			wings_entry.natural_color = sanitize_hexcolor(new_color, 6, TRUE)
-		if("dye_gradient")
-			if(!allows_dye_gradient)
-				return
-			var/list/choice_list = hair_gradient_name_to_type_list()
-			var/chosen_input = input(user, "Choose your dye gradient:", "Character Preference")  as null|anything in choice_list
-			if(!chosen_input)
-				return
-			wings_entry.dye_gradient = choice_list[chosen_input]
-		if("dye_gradient_color")
-			if(!allows_dye_gradient)
-				return
-			var/new_color = color_pick_sanitized(user, "Choose your dye gradient color:", "Character Preference", wings_entry.dye_color)
-			if(!new_color)
-				return
-			wings_entry.dye_color = sanitize_hexcolor(new_color, 6, TRUE)
-
-		// Here we hardcode the options from parent but without the colorable check (since it's false for wings)
-		if("acc_color")
-			if(!sprite_accessories)
-				return
-			var/index = text2num(href_list["color_index"])
-			var/datum/sprite_accessory/wing_accessory = SPRITE_ACCESSORY(entry.accessory_type)
-			if(index > wing_accessory.color_keys)
-				return
-			var/list/color_list = color_string_to_list(entry.accessory_colors)
-			var/new_color = color_pick_sanitized(user, "Choose your accessory color:", "Character Preference","[color_list[index]]")
-			if(!new_color)
-				return
-			color_list[index] = sanitize_hexcolor(new_color, 6, TRUE)
-			var/color_string = color_list_to_string(color_list)
-			entry.accessory_colors = color_string
-			wings_entry.wings_color = color_string
-		if("reset_colors")
-			if(!sprite_accessories)
-				return
-			reset_accessory_colors(prefs, entry)
+		. += gradient_controls("dye_gradient", "Dye Gradient", wings_entry.dye_gradient, "dye_color", wings_entry.dye_color)
 
 /datum/customizer/organ/wings/anthro
 	customizer_choices = list(

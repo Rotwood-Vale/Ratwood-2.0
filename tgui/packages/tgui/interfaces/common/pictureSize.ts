@@ -105,7 +105,7 @@ export const pictureSizeLimitText = (width: number, height: number) => {
 };
 
 export const PICTURE_RATIO_TALL_MAX = 8;
-/** How tall gallery artwork may be, past PICTURE_RATIO_TALL_MAX shown in Scrolling only. OOC Extras stop at PICTURE_RATIO_TALL_MAX */
+/** How tall gallery artwork may be, past PICTURE_RATIO_TALL_MAX shown in Scrolling only. Flavor Text Extras stop at PICTURE_RATIO_TALL_MAX */
 export const ARTWORK_RATIO_TALL_MAX = 20;
 export const PICTURE_RATIO_WIDE_MAX = 12;
 
@@ -232,7 +232,7 @@ export const guardPictures = (container: HTMLElement) => {
         if (!fitsPixelCap(width, height)) {
           const sizeLimit = pictureSizeLimitText(width, height);
           const shapeLimit = pictureShapeTooExtreme(width, height)
-            ? ` OOC Extras allow up to 1:${PICTURE_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide.`
+            ? ` Flavor Text Extras allow up to 1:${PICTURE_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide.`
             : '';
           replaceWithText(media, sizeLimit + shapeLimit);
         } else if (pictureShapeTooExtreme(width, height)) {

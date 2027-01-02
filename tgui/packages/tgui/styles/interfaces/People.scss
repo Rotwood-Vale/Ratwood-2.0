@@ -1,0 +1,45 @@
+.People__group {
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.6rem 0.5rem;
+  border: 2px solid;
+
+  legend {
+    padding: 0 0.4rem;
+    font-weight: bold;
+  }
+}
+
+.People__actor {
+  display: grid;
+  grid-template-columns: 5fr 4fr 3fr;
+  gap: 0.75rem;
+  padding: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.People__detail {
+  color: var(--color-label);
+}
+
+.People__person {
+  padding: 0.4rem 0.15rem;
+  overflow-wrap: anywhere;
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.People__voice {
+  color: var(--voice);
+  color: #{'oklch(from var(--voice) max(l, 0.62) c h)'};
+}
+
+.People__rank {
+  margin: 0 0 0 0.35rem;
+  padding: 0 0.2rem;
+  font-family: 'Segoe UI Symbol', sans-serif;
+  font-size: 1.25em;
+  line-height: 1;
+}

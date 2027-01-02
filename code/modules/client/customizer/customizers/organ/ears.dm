@@ -7,6 +7,7 @@
 	organ_type = /obj/item/organ/ears
 	organ_slot = ORGAN_SLOT_EARS
 	abstract_type = /datum/customizer_choice/organ/ears
+	tile_area = FEATURE_TILE_HEAD
 
 /datum/customizer/organ/ears/vulpkanin
 	customizer_choices = list(/datum/customizer_choice/organ/ears/vulpkanin)

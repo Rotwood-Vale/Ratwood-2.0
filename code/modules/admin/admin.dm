@@ -8,7 +8,7 @@
 /proc/spawn_message_admins(msg)
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message linkify\">[msg]</span></span>"
 	for(var/client/C in GLOB.admins)
-		if(check_rights_for(C, R_ADMIN) && (C.prefs.admin_chat_toggles & CHAT_ADMINSPAWN))
+		if(check_rights_for(C, R_ADMIN) && C.prefs.read_preference(/datum/preference/toggle/admin/spawn_logs))
 			to_chat(C, type = MESSAGE_TYPE_ADMINLOG, html = msg)
 
 /proc/relay_msg_admins(msg)
@@ -1349,7 +1349,7 @@
 		if(logout && CONFIG_GET(flag/announce_admin_logout))
 			string = pick(
 				"Admin logout: [key_name(src)]")
-		else if(!logout && CONFIG_GET(flag/announce_admin_login) && (prefs.toggles & ANNOUNCE_LOGIN))
+		else if(!logout && CONFIG_GET(flag/announce_admin_login) && prefs.read_preference(/datum/preference/toggle/admin/announce_login))
 			string = pick(
 				"Admin login: [key_name(src)]")
 		if(string)
@@ -1391,6 +1391,7 @@
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], body.mobid)
 	else
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(mob_job.department_flag, mob_job.obsfuscated_job)], body.mobid)
+	SStgui.update_uis(GLOB.actors_window)
 	LAZYREMOVE(GLOB.roleplay_ads, body.mobid)
 	if(delete_character)
 		body.far_travel_cleanup(mind, player_key && ckey(player_key))

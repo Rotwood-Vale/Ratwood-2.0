@@ -251,7 +251,7 @@
 	var/list/startword = get_accent_start(source)
 	var/list/endword = get_accent_end(source)
 	var/list/syllable = get_accent_any(source)
-	speech_args[SPEECH_MESSAGE] = apply_accent_pipeline(message, multiword, fullword, startword, endword, syllable)
+	speech_args[SPEECH_MESSAGE] = apply_accent_pipeline(message, multiword, fullword, startword, endword, syllable, autopunct = !human_source.client?.prefs?.read_preference(/datum/preference/toggle/no_autopunctuate))
 	var/list/mannerism_multiword = get_mannerism_multiword(human_source)
 	var/list/mannerism_fullword = get_mannerism(human_source)
 	var/list/mannerism_startword = get_mannerism_start(human_source)

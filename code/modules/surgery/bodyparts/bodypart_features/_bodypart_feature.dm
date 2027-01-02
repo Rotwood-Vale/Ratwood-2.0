@@ -14,9 +14,9 @@
 /datum/bodypart_feature/proc/bodypart_icon(mutable_appearance/standing)
 	return
 
-/// This proc can add overlays to the organ image that is to be attached to a bodypart.
+/// Returns the images to show on top of one image of the feature.
 /datum/bodypart_feature/proc/bodypart_overlays(mutable_appearance/standing)
-	return
+	return list()
 
 /datum/bodypart_feature/proc/get_bodypart_overlay(obj/item/bodypart/bodypart)
 	if(!accessory_type)
@@ -26,10 +26,11 @@
 	var/list/appearances = accessory.get_appearance(null, bodypart, accessory_colors)
 	if(!appearances)
 		return
+	. = list()
 	for(var/standing in appearances)
 		bodypart_icon(standing)
-		bodypart_overlays(standing)
-	return appearances
+		. += standing
+		. += bodypart_overlays(standing)
 
 /// Sets an accessory type and optionally colors too.
 /datum/bodypart_feature/proc/set_accessory_type(new_accessory_type, colors, owner)

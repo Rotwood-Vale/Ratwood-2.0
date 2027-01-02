@@ -3,7 +3,7 @@ import type { ImageForm } from './types';
 // Slot and Undo point names, which must match character_gallery.dm
 /** The headshot's slot name, which also names its Undo point */
 export const HEADSHOT_SLOT = 'headshot';
-/** The OOC extra picture's slot name, nsfw_extra for the NSFW one and extra for the other */
+/** The Flavor Text Extra's slot name, nsfw_extra for the NSFW one and extra for the other */
 export const extraSlot = (nsfw: boolean) => (nsfw ? 'nsfw_extra' : 'extra');
 /** The Undo point for a picture removed from an art gallery or a link removed from the hidden links */
 export const removedPoint = (scope: 'art' | 'nsfw_art' | 'blocked') =>
@@ -18,9 +18,9 @@ export const galleryLabel = (nsfw: boolean) => (nsfw ? 'NSFW Art' : 'SFW Art');
 /** An art picture's name as the window shows it, its gallery's name then its position counted from 1 */
 export const artLabel = (nsfw: boolean, position: number) =>
   `${galleryLabel(nsfw)} ${position}`;
-/** An OOC extra picture's name as the window shows it */
+/** A Flavor Text Extra's name as the window shows it */
 export const extraLabel = (nsfw: boolean) =>
-  nsfw ? 'NSFW OOC Extra' : 'OOC Extra';
+  nsfw ? 'NSFW Flavor Text Extra' : 'Flavor Text Extra';
 
 /** Whether any slot of the form holds a picture or a hidden link, so Clear All Images has something to remove */
 export const formHasImages = (form: ImageForm) =>

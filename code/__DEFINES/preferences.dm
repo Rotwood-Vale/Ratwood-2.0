@@ -3,6 +3,15 @@
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
 
+/// A /datum/preference stored at the root of preferences.json, shared by every character
+#define PREFERENCE_PLAYER "player"
+/// A /datum/preference stored in the current character slot
+#define PREFERENCE_CHARACTER "character"
+/// Categories shown on the Character tab of the preferences window, in order, with the heading each is listed under. Every other category is on the Settings tab
+#define CHARACTER_PREFERENCE_CATEGORIES list("Identity" = "Character", "Origin" = "Character", "Loadout" = "Character", "Relationships" = "Character", "Body" = "Appearance", "Features" = "Appearance", "Voice" = "Appearance", "Description" = "Profile", "Flavor Text" = "Profile", "Classes" = "Round", "Gnoll" = "Round", "Familiar" = "Round", "Misc")
+/// Order of the categories in the preferences windows
+#define PREFERENCE_CATEGORY_ORDER list("Audio", "Character", "Graphics", "Visuals", "Chat", "Character Gallery", "Gameplay", "Content", "Admin")
+
 
 //Preference toggles
 #define SOUND_ADMINHELP			(1<<0)
@@ -10,7 +19,6 @@
 #define SOUND_AMBIENCE			(1<<2)
 #define SOUND_LOBBY				(1<<3)
 #define MEMBER_PUBLIC			(1<<4)
-#define INTENT_STYLE			(1<<5)
 #define MIDROUND_ANTAG			(1<<6)
 #define SOUND_UPLOADED_SONGS	(1<<7)
 #define SOUND_SHIP_AMBIENCE		(1<<8)
@@ -36,7 +44,7 @@
 #define HITZONE_TEXT			(1<<2)
 #define TOGGLES_TEXT_DEFAULT (FLOATING_TEXT|XP_TEXT|HITZONE_TEXT)
 
-#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|MEMBER_PUBLIC|INTENT_STYLE|MIDROUND_ANTAG|SOUND_UPLOADED_SONGS|SOUND_SHIP_AMBIENCE|SOUND_PRAYERS|SOUND_ANNOUNCEMENTS|SOUND_DEATH_ALARM|TOGGLE_FULLSCREEN|ROLEPLAY_ADS)
+#define TOGGLES_DEFAULT (SOUND_ADMINHELP|SOUND_MIDI|SOUND_AMBIENCE|SOUND_LOBBY|MEMBER_PUBLIC|MIDROUND_ANTAG|SOUND_UPLOADED_SONGS|SOUND_SHIP_AMBIENCE|SOUND_PRAYERS|SOUND_ANNOUNCEMENTS|SOUND_DEATH_ALARM|TOGGLE_FULLSCREEN|ROLEPLAY_ADS)
 
 /**
  * Point ambience preferences stored separately from the main preference flags.
@@ -68,7 +76,6 @@
 #define ADMIN_FAST_MC_REFRESH	(1<<15)
 
 #define TOGGLES_DEFAULT_CHAT (CHAT_OOC|CHAT_DSAY|CHAT_PRAYER|CHAT_RADIO|CHAT_PULLR|CHAT_GHOSTPDA|CHAT_BANKCARD)
-#define TOGGLES_DEFAULT_CHAT_ADMIN (CHAT_ADMINSPAWN|CHAT_ADMINLOOC)
 
 #define PARALLAX_INSANE -1 //for show offs
 #define PARALLAX_HIGH    0 //default.
@@ -120,8 +127,6 @@
 #define RANDOM_BODY "random_body"
 #define RANDOM_BODY_ANTAG "random_body_antag"
 #define RANDOM_SPECIES "random_species"
-#define RANDOM_GENDER "random_gender"
-#define RANDOM_GENDER_ANTAG "random_gender_antag"
 #define RANDOM_AGE "random_age"
 #define RANDOM_AGE_ANTAG "random_age_antag"
 #define RANDOM_UNDERWEAR "random_underwear"
@@ -209,3 +214,5 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 #define VICE_SLOTS 6
 #define LOADOUT_SLOTS 10
 #define PRESET_SLOTS 3
+/// Longest name a preset can have
+#define MAX_PRESET_NAME_LEN 24

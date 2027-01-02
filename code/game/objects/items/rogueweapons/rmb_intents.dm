@@ -252,7 +252,7 @@
 		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
 		if(special_msg)
 			to_chat(user, special_msg)
-		else if(user.client?.prefs.showrolls)
+		else if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			to_chat(user, span_warning("[L.p_they(TRUE)] did not fall for my feint... [guarded_roll(perc, L)]%"))
 		if(L.d_intent == INTENT_DODGE)
 			L.changeNext_def(clamp(L.dodgetime - 2, 0, CLICK_CD_DODGE))

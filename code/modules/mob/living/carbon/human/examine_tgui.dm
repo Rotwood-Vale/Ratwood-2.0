@@ -83,10 +83,10 @@
 		var/mob/living/carbon/human/holder_human = holder
 		if(!(holder.wear_armor && holder.wear_armor.flags_inv) && !(holder.wear_shirt && holder.wear_shirt.flags_inv) && !(holder_human.underwear))
 			is_naked = TRUE
-		obscured = ((!isobserver(user)) && !holder_human.client?.prefs?.masked_examine) && ((holder_human.wear_mask && (holder_human.wear_mask.flags_inv & HIDEFACE)) || (holder_human.head && (holder_human.head.flags_inv & HIDEFACE)))
+		obscured = ((!isobserver(user)) && !holder_human.client?.prefs?.read_preference(/datum/preference/toggle/masked_examine)) && ((holder_human.wear_mask && (holder_human.wear_mask.flags_inv & HIDEFACE)) || (holder_human.head && (holder_human.head.flags_inv & HIDEFACE)))
 		flavor_text = obscured ? "Obscured" : holder.flavortext
 		flavor_text_nsfw = obscured ? "Obscured" : holder.nsfwflavortext
-		nsfw_examine_always = holder_human.client?.prefs?.nsfw_examine_always
+		nsfw_examine_always = holder_human.client?.prefs?.read_preference(/datum/preference/toggle/nsfw_examine_always)
 		ooc_notes += holder.ooc_notes
 		ooc_notes_nsfw += holder.erpprefs
 		char_name = holder.name
@@ -109,21 +109,21 @@
 			if("character") // Flavortext for your character slot, nothing else
 				is_naked = TRUE
 				obscured = FALSE
-				flavor_text = pref.flavortext
-				flavor_text_nsfw = pref.nsfwflavortext
+				flavor_text = pref.read_preference(/datum/preference/text/profile/long/flavor_text)
+				flavor_text_nsfw = pref.read_preference(/datum/preference/text/profile/long/nsfw_flavor_text)
 				nsfw_examine_always = FALSE
-				ooc_notes = pref.ooc_notes
-				ooc_notes_nsfw = pref.erpprefs
+				ooc_notes = pref.read_preference(/datum/preference/text/profile/long/ooc_notes)
+				ooc_notes_nsfw = pref.read_preference(/datum/preference/text/profile/long/erp_preferences)
 				headshot = pref.headshot_link
 				framing_source = pref
 				img_gallery = pref.img_gallery
 				nsfw_img_gallery = pref.nsfw_img_gallery
 				ooc_extra_image = pref.ooc_extra_img
 				nsfw_ooc_extra_image = pref.nsfw_ooc_extra_img
-				char_name = pref.real_name
-				song_url = pref.ooc_extra
-				song_title = pref.song_title
-				song_artist = pref.song_artist
+				char_name = pref.read_preference(/datum/preference/text/name/character)
+				song_url = pref.read_preference(/datum/preference/text/profile/song_link)
+				song_title = pref.read_preference(/datum/preference/text/profile/song_title)
+				song_artist = pref.read_preference(/datum/preference/text/profile/song_artist)
 				if(viewing)
 					is_vet = viewing.check_agevet()
 				if(!headshot)
@@ -133,21 +133,21 @@
 				var/datum/gnoll_prefs/gnoll = pref.gnoll_prefs // no way this DOESN'T exist here
 				is_naked = TRUE
 				obscured = FALSE
-				flavor_text = gnoll.flavortext
-				flavor_text_nsfw = gnoll.nsfwflavortext
+				flavor_text = pref.read_preference(/datum/preference/text/profile/long/flavor_text/gnoll)
+				flavor_text_nsfw = pref.read_preference(/datum/preference/text/profile/long/nsfw_flavor_text/gnoll)
 				nsfw_examine_always = FALSE
-				ooc_notes = gnoll.ooc_notes
-				ooc_notes_nsfw = gnoll.erpprefs
+				ooc_notes = pref.read_preference(/datum/preference/text/profile/long/ooc_notes/gnoll)
+				ooc_notes_nsfw = pref.read_preference(/datum/preference/text/profile/long/erp_preferences/gnoll)
 				headshot = gnoll.headshot_link
 				framing_source = gnoll
 				img_gallery = gnoll.img_gallery
 				nsfw_img_gallery = gnoll.nsfw_img_gallery
 				ooc_extra_image = gnoll.ooc_extra_img
 				nsfw_ooc_extra_image = gnoll.nsfw_ooc_extra_img
-				char_name = gnoll.gnoll_name
-				song_url = gnoll.ooc_extra
-				song_title = gnoll.song_title
-				song_artist = gnoll.song_artist
+				char_name = pref.read_preference(/datum/preference/text/name/gnoll)
+				song_url = pref.read_preference(/datum/preference/text/profile/song_link/gnoll)
+				song_title = pref.read_preference(/datum/preference/text/profile/song_title/gnoll)
+				song_artist = pref.read_preference(/datum/preference/text/profile/song_artist/gnoll)
 				if(viewing)
 					is_vet = viewing.check_agevet()
 				if(!headshot)
@@ -233,16 +233,15 @@
 	else if(pref)
 		switch(previewing)
 			if("character")
-				web_sound_url = pref.ooc_extra
-				if(pref.song_artist)
-					artist_name = pref.song_artist
-				song_title = pref.song_title
+				web_sound_url = pref.read_preference(/datum/preference/text/profile/song_link)
+				if(pref.read_preference(/datum/preference/text/profile/song_artist))
+					artist_name = pref.read_preference(/datum/preference/text/profile/song_artist)
+				song_title = pref.read_preference(/datum/preference/text/profile/song_title)
 			if("gnoll")
-				var/datum/gnoll_prefs/gnoll = pref.gnoll_prefs
-				web_sound_url = gnoll.ooc_extra
-				if(gnoll.song_artist)
-					artist_name = gnoll.song_artist
-				song_title = gnoll.song_title
+				web_sound_url = pref.read_preference(/datum/preference/text/profile/song_link/gnoll)
+				if(pref.read_preference(/datum/preference/text/profile/song_artist/gnoll))
+					artist_name = pref.read_preference(/datum/preference/text/profile/song_artist/gnoll)
+				song_title = pref.read_preference(/datum/preference/text/profile/song_title/gnoll)
 
 	if(!C || !web_sound_url)
 		return

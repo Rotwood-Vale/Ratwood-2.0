@@ -383,7 +383,7 @@
 						prob2craft = 0
 					prob2craft = CLAMP(prob2craft, 0, 99)
 					if(!prob(prob2craft))
-						if(user.client?.prefs.showrolls)
+						if(user.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 							to_chat(user, span_danger("I've failed to craft \the [result_name]... [prob2craft]%"))
 							continue
 						to_chat(user, span_danger("I've failed to craft \the [result_name]."))
@@ -842,7 +842,4 @@
 	set name = "Toggle legacy craft"
 	set desc = "Toggles between legacy and miacraft"
 	set hidden = 1
-	usr.client.legacycraft = !legacycraft
-
-/client
-	var/legacycraft = FALSE
+	prefs?.flip_preference(/datum/preference/toggle/legacycraft)

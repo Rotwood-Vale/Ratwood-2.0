@@ -40,7 +40,7 @@
 	if(!is_ready() || !client?.prefs)
 		return
 	window.send_message("settings/update", list(
-		"adminMusicVolume" = client.prefs.at_overall(client.prefs.streamedmusicvol) / 100,
+		"adminMusicVolume" = client.prefs.slider_volume(/datum/preference/numeric/volume/streamed_music) / 100,
 	))
 
 /**

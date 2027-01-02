@@ -1,6 +1,3 @@
-#define CHASTITY_HARDMODE_DISABLED 0
-#define CHASTITY_HARDMODE_ENABLED 1
-
 /// Root directory for all chastity flavor-text JSON banks.
 /// Used by pick_chastity_string() and anywhere a raw strings() call targets the chastity string dir.
 #define CHASTITY_STRINGS_PATH "modular/code/game/objects/items/lewd/chastity/strings"

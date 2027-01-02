@@ -1,0 +1,7 @@
+.RestrictedInput:not(.RestrictedInput--invalid) {
+  border-color: var(--input-border-color);
+
+  &:focus-within {
+    border-color: var(--input-border-color-focus);
+  }
+}

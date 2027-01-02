@@ -238,7 +238,7 @@ GLOBAL_LIST_INIT(chastity_standard_traits, list(
 /// werewolf transformation destroying the device, or a catastrophic forced removal can free them.
 /// Always call this before allowing any removal path other than the generated key.
 /obj/item/chastity/proc/is_hardmode_active()
-	return chastity_victim?.client?.prefs?.chastity_hardmode == CHASTITY_HARDMODE_ENABLED
+	return chastity_victim?.client?.prefs?.read_preference(/datum/preference/toggle/chastity_hardmode)
 
 /// Returns the appropriate lock-denial flavor string for this device.
 /// Cursed devices get their own message; all other locked/hardmode devices use the generic denial.

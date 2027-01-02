@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/snout
 	abstract_type = /datum/customizer_choice/organ/snout
+	tile_area = FEATURE_TILE_HEAD
 	name = "Snout"
 	organ_type = /obj/item/organ/snout
 	organ_slot = ORGAN_SLOT_SNOUT

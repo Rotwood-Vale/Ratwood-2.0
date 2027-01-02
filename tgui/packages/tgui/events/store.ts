@@ -6,6 +6,8 @@ export const chunkingAtom = atom<Record<string, string[]>>({});
 export const configAtom = atom<Config>({} as Config);
 export const debugLayoutAtom = atom(false);
 export const gameDataAtom = atom<Record<string, any>>({});
+/** Whether Byond.iconRefMap has been filled. */
+export const iconMapLoadedAtom = atom(false);
 export const kitchenSinkAtom = atom(false);
 export const sharedAtom = atom<Record<string, any>>({});
 export const suspendedAtom = atom<number | false>(Date.now()); // Start as suspended

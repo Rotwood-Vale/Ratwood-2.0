@@ -29,7 +29,7 @@
 	if(isnull(user.client))
 		return null
 
-	if(!user.client.prefs.tgui_pref && !strict_modern)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_popups) && !strict_modern)
 		var/our_input = input(user, message, title) as null|anything in items
 		return our_input ? list(our_input) : null
 	var/datum/tgui_checkbox_input/input = new(user, message, title, items, min_checked, max_checked, timeout, ui_state, default_checked, descriptions, window_width, window_height)

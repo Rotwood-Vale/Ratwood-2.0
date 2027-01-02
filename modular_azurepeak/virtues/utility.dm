@@ -65,16 +65,7 @@
 	)
 
 /datum/virtue/utility/linguist
-	configurable = TRUE
 	var/list/languages = list()
-
-/datum/virtue/utility/linguist/config_summary()
-	var/list/names = list()
-	for(var/datum/language/L as anything in languages)
-		names += initial(L.name)
-	if(!length(names))
-		return "<b>Languages</b>: None chosen"
-	return "<b>Languages</b>: [names.Join(", ")]"
 
 /datum/virtue/utility/linguist/save_config()
 	return list("languages" = languages)
@@ -88,22 +79,11 @@
 		if(ispath(language_path, /datum/language) && !(language_path in languages) && length(languages) < 3)
 			languages += language_path
 
-/datum/virtue/utility/linguist/configure(mob/user)
-	var/datum/preferences/prefs = user.client?.prefs
-	if(!prefs)
-		return
-	var/list/chosen = list()
-	for(var/i in 1 to 3)
-		var/list/choices = prefs.get_language_choices()
-		choices -= "None"
-		for(var/language_name in choices.Copy())
-			if(choices[language_name] in chosen)
-				choices -= language_name
-		var/choice = tgui_input_list(user, "Choose language [i] of 3:", "Intellectual", choices)
-		if(!choice)
-			return
-		chosen += choices[choice]
-	languages = chosen
+/datum/virtue/utility/linguist/get_controls(datum/preferences/prefs)
+	return language_controls(prefs, languages, 3)
+
+/datum/virtue/utility/linguist/set_control(key, value)
+	set_language_control(languages, key, value)
 
 /datum/virtue/utility/linguist/apply_to_human(mob/living/carbon/human/recipient)
 	for(var/language in languages)

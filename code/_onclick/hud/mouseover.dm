@@ -218,7 +218,7 @@
 		if(name == real_name)
 			mousecolor = "#[voice_color]"
 
-	if(viewer?.client?.prefs?.show_mouseover_role && get_face_name(""))
+	if(viewer?.client?.prefs?.read_preference(/datum/preference/toggle/show_mouseover_role) && get_face_name(""))
 		var/role_text = get_mouseover_role_title()
 		if(role_text)
 			return list(

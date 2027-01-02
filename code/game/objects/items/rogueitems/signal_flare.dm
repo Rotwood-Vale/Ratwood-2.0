@@ -139,8 +139,12 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 
 /obj/item/signal_flare_gun/Destroy()
 	if(canister)
-		canister.forceMove(drop_location())
-		canister = null
+		var/atom/drop_point = drop_location()
+		if(drop_point)
+			canister.forceMove(drop_point)
+			canister = null
+		else
+			QDEL_NULL(canister)
 	return ..()
 
 /obj/item/signal_flare_gun/Exited(atom/movable/gone, atom/newLoc)

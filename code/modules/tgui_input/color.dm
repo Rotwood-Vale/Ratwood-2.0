@@ -22,7 +22,7 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.tgui_pref)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_popups))
 		return input(user, message, title, default) as color|null
 	var/datum/tgui_color_picker/picker = new(user, message, title, default, timeout, autofocus, ui_state)
 	picker.ui_interact(user)

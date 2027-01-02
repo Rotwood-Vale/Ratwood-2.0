@@ -28,7 +28,7 @@
 	var/mob/living/carbon/follower = user
 	var/datum/patron/patron = follower.patron
 
-	var/prayer = input("Whisper your prayer:", "Prayer") as text|null
+	var/prayer = user.client?.input_speech("Prayer", "Whisper your prayer:")
 	if(!prayer)
 		return
 
@@ -1508,7 +1508,7 @@
 		to_chat(user, span_boldwarning("I cannot send IC messages (muted)."))
 		return FALSE
 	else if(!params)
-		var/custom_emote = copytext(sanitize(input("What does your character do?") as text|null), 1, MAX_MESSAGE_LEN)
+		var/custom_emote = copytext(sanitize(user.client?.input_speech("me", "What does your character do?")), 1, MAX_MESSAGE_LEN)
 		if(custom_emote && !check_invalid(user, custom_emote))
 /*			var/type = input("Is this a visible or hearable emote?") as null|anything in list("Visible", "Hearable")
 			switch(type)
@@ -1762,7 +1762,7 @@
 	var/obj/item/organ/wings/wings = getorganslot(ORGAN_SLOT_WINGS)
 	var/list/allowed_verbs = list()
 
-	if(!client?.prefs?.hide_unavailable_emotes)
+	if(!client?.prefs?.read_preference(/datum/preference/toggle/hide_unavailable_emotes))
 		remove_verb(src, all_tongue_noise_verbs)
 		add_verb(src, all_tongue_noise_verbs)
 		return
@@ -2955,7 +2955,7 @@
 	to_chat(L, span_danger("I pray to my patron for my death... and I am heard."))
 	var/lastmsg = params
 	if(!lastmsg)
-		lastmsg = input("Whisper your final words:", "Last Words") as text|null
+		lastmsg = user.client?.input_speech("Last Words", "Whisper your final words:")
 	if(!lastmsg)
 		return FALSE
 	L.whisper(lastmsg)

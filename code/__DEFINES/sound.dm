@@ -366,7 +366,6 @@
  * Uses the slider alone when independent, or scales it by Master in the same order as
  * point_ambience_volume(). P is read repeatedly. Pass a variable, not a proc call.
  */
-#define POINT_AMBIENCE_VOLUME(P) (P.pointambience_independent ? P.pointambiencevol : P.pointambiencevol * P.overallvol * 0.01)
 
 /**
  * Whether position, volume and source history allow reuse of a listener's selected sources.

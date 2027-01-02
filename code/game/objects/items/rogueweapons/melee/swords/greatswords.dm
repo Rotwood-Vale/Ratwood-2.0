@@ -142,7 +142,7 @@
 
 /obj/item/rogueweapon/greatsword/nodachi/iron/examine(mob/user)
 	. = ..()
-	if(!ishuman(user) || !istype(user.client?.prefs?.origin, /datum/origin/kazengun))
+	if(!ishuman(user) || user.client?.prefs?.read_preference(/datum/preference/origin) != /datum/origin/kazengun)
 		return
 	.[2] = span_info("What the fuck is this? The westerners have stolen and butchered our sacred crafts! The smith who forged this should be punished for this monstrosity!")
 

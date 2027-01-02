@@ -4,7 +4,7 @@
 	if(client)
 		client.update_ooc_verb_visibility()
 		if(client.prefs)
-			update_redflash_pref(client.prefs.no_redflash, update_hud = FALSE)
+			update_redflash_pref(client.prefs.read_preference(/datum/preference/toggle/no_redflash), update_hud = FALSE)
 	//Mind updates
 	sync_mind()
 	mind.show_memory(src, 0)

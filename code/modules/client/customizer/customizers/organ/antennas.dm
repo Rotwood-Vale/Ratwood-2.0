@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/antennas
 	abstract_type = /datum/customizer_choice/organ/antennas
+	tile_area = FEATURE_TILE_HEAD
 	name = "Antennas"
 	organ_type = /obj/item/organ/antennas
 	organ_slot = ORGAN_SLOT_ANTENNAS

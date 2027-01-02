@@ -31,44 +31,16 @@
 	message_admins("[key_name_admin(src)] played sound [S]")
 
 	for(var/mob/M in GLOB.player_list)
-		if(M.client.prefs.toggles & SOUND_MIDI)
+		if(M.client.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 			// Set volume for every listener so the shared sound cannot retain another player's
 			// preference
-			admin_sound.volume = vol * M.client.prefs.at_overall(M.client.prefs.adminmusicvol) * 0.01
+			admin_sound.volume = vol * M.client.prefs.slider_volume(/datum/preference/numeric/volume/admin_music) * 0.01
 			SEND_SOUND(M, admin_sound)
 
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Global Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
-/client/verb/change_music_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeMusicPower"
-	set hidden = 1
-
-	if(prefs)
-/*		if(blacklisted() == 1)
-			var/vol = input(usr, "Current music power: [prefs.musicvol]",, 100) as null|num
-			vol = 100
-			prefs.musicvol = vol
-			prefs.save_preferences()
-			mob.update_music_volume(CHANNEL_MUSIC, prefs.musicvol)
-			mob.update_music_volume(CHANNEL_LOBBYMUSIC, prefs.musicvol)
-			mob.update_music_volume(CHANNEL_ADMIN, prefs.musicvol)
-		else*/
-		var/vol = input(usr, "Current music power: [prefs.musicvol]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		vol = min(vol, 100)
-		prefs.musicvol = vol
-		prefs.save_preferences()
-
-		mob.update_music_volume(CHANNEL_MUSIC, prefs.at_overall(prefs.musicvol))
-		mob.update_music_volume(CHANNEL_ADMIN, prefs.at_overall(prefs.adminmusicvol))
-
-/client/verb/volume_power_menu()
-	set category = "Preferences.Options"
-	set name = "Audio Settings"
-
+/// Opens the small Audio Settings window, for the chat panel's button
+/client/proc/volume_power_menu()
 	if(!prefs)
 		return
 
@@ -77,71 +49,9 @@
 
 	volume_power_menu.ui_interact(mob)
 
-/**
- * Applies an Audio Settings slider and schedules a preference save.
- *
- * Point ambience changes notify listener_prefs_changed(), which handles muting and registration.
- * Repeated changes share one deferred save. Closing the menu also saves the final value.
- */
-/client/proc/apply_volume_power_setting(setting_id, volume_value)
-	if(!prefs)
-		return
-
-	var/vol = clamp(round(volume_value), 0, 100)
-	switch(setting_id)
-		if("master")
-			prefs.overallvol = vol
-			update_slider_channels()
-			if(volume_power_menu)
-				volume_power_menu.effects_changed = TRUE
-		if("effects")
-			prefs.mastervol = vol
-			if(volume_power_menu)
-				volume_power_menu.effects_changed = TRUE
-		if("instruments")
-			prefs.instrumentvol = vol
-			sync_instrument_volume()
-		if("music")
-			prefs.musicvol = vol
-			mob?.update_music_volume(CHANNEL_MUSIC, prefs.at_overall(prefs.musicvol))
-		if("adminmusic")
-			prefs.adminmusicvol = vol
-			mob?.update_music_volume(CHANNEL_ADMIN, prefs.at_overall(prefs.adminmusicvol))
-		if("streamedmusic")
-			prefs.streamedmusicvol = vol
-			tgui_panel?.set_streamed_volume()
-		if("combat")
-			prefs.combatmusicvol = vol
-			if(mob?.cmode)
-				var/combat_volume = prefs.at_overall(prefs.combatmusicvol)
-				mob.update_music_volume(CHANNEL_BUZZ, combat_volume)
-				mob.update_music_volume(CHANNEL_CMUSIC1, combat_volume)
-				mob.update_music_volume(CHANNEL_CMUSIC2, combat_volume)
-				mob.update_music_volume(CHANNEL_CMUSIC3, combat_volume)
-				mob.update_music_volume(CHANNEL_CMUSIC4, combat_volume)
-		if("ambience")
-			prefs.ambiencevol = vol
-			mob?.update_channel_volume(CHANNEL_AMBIENCE, prefs.at_overall(prefs.ambiencevol))
-			mob?.update_channel_volume(CHANNEL_RAIN, prefs.at_overall(prefs.ambiencevol))
-		if("lobby")
-			prefs.lobbymusicvol = vol
-			if(isnewplayer(mob))
-				mob.update_music_volume(CHANNEL_LOBBYMUSIC, prefs.at_overall(prefs.lobbymusicvol))
-		if("point_ambience_volume")
-			prefs.pointambiencevol = vol
-		else
-			return
-
-	if(setting_id == "point_ambience_volume" || setting_id == "master")
-		SSpoint_ambience.listener_prefs_changed(src)
-	// Coalesce repeated slider changes into one disk write
-	addtimer(CALLBACK(prefs, TYPE_PROC_REF(/datum/preferences, save_preferences)), 2 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
-
+/// The small Audio Settings window, opened from the chat panel. Shows the same settings as the Audio entry of the preferences window
 /datum/volume_power_menu
 	var/client/owner
-	/// Whether Master or Sound Effects changed, requiring one token and weather refresh when the
-	/// menu closes
-	var/effects_changed = FALSE
 
 /datum/volume_power_menu/New(client/C)
 	. = ..()
@@ -154,11 +64,7 @@
 	return ..()
 
 /datum/volume_power_menu/ui_close(mob/user)
-	// Save before closing so disconnecting before the deferred write cannot lose the last change
-	owner?.prefs?.save_preferences()
-	if(effects_changed)
-		effects_changed = FALSE
-		owner?.resend_effect_sounds()
+	owner?.resend_stale_effect_sounds()
 	return ..()
 
 /datum/volume_power_menu/ui_interact(mob/user, datum/tgui/ui)
@@ -166,74 +72,30 @@
 	if(!ui)
 		ui = new(user, src, "VolumePowerMenu", "Audio Settings")
 		ui.set_state(GLOB.always_state)
+		ui.set_autoupdate(FALSE)
 		ui.open()
 
-/datum/volume_power_menu/ui_data(mob/user)
-	var/list/data = list()
-	if(!owner?.prefs)
-		return data
+/datum/volume_power_menu/ui_static_data(mob/user)
+	return list("category" = owner.prefs.compile_preference_category("Audio"))
 
-	data["master"] = isnum(owner.prefs.overallvol) ? owner.prefs.overallvol : initial(owner.prefs.overallvol)
-	data["effects"] = isnum(owner.prefs.mastervol) ? owner.prefs.mastervol : initial(owner.prefs.mastervol)
-	data["instruments"] = isnum(owner.prefs.instrumentvol) ? owner.prefs.instrumentvol : initial(owner.prefs.instrumentvol)
-	data["replace_uploaded_songs"] = !(owner.prefs.toggles & SOUND_UPLOADED_SONGS)
-	data["music"] = isnum(owner.prefs.musicvol) ? owner.prefs.musicvol : initial(owner.prefs.musicvol)
-	data["adminmusic"] = isnum(owner.prefs.adminmusicvol) ? owner.prefs.adminmusicvol : initial(owner.prefs.adminmusicvol)
-	data["streamedmusic"] = isnum(owner.prefs.streamedmusicvol) ? owner.prefs.streamedmusicvol : initial(owner.prefs.streamedmusicvol)
-	data["combat"] = isnum(owner.prefs.combatmusicvol) ? owner.prefs.combatmusicvol : initial(owner.prefs.combatmusicvol)
-	data["ambience"] = isnum(owner.prefs.ambiencevol) ? owner.prefs.ambiencevol : initial(owner.prefs.ambiencevol)
-	data["lobby"] = isnum(owner.prefs.lobbymusicvol) ? owner.prefs.lobbymusicvol : initial(owner.prefs.lobbymusicvol)
-	data["point_ambience_volume"] = isnum(owner.prefs.pointambiencevol) ? owner.prefs.pointambiencevol : initial(owner.prefs.pointambiencevol)
-	data["point_ambience_independent"] = owner.prefs.pointambience_independent
-	// Stored flags disable features. Expose positive enabled values to the UI
-	data["point_ambience"] = !(owner.prefs.point_ambience_toggles & SOUND_DISABLE_POINT_AMBIENCE)
-	data["point_ambience_torch"] = !(owner.prefs.point_ambience_toggles & SOUND_DISABLE_TORCH_AMBIENCE)
-	return data
+/datum/volume_power_menu/ui_data(mob/user)
+	if(!owner?.prefs)
+		return list()
+	return list(
+		"values" = owner.prefs.compile_preference_values("Audio"),
+		"replace_uploaded_songs" = !(owner.prefs.toggles & SOUND_UPLOADED_SONGS),
+	)
 
 /datum/volume_power_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return TRUE
-
 	if(!owner?.prefs)
 		return FALSE
-
-	if(action == "set_volume")
-		var/setting_id = params["id"]
-		var/volume_value = text2num(params["value"])
-		owner.apply_volume_power_setting(setting_id, volume_value)
-		SStgui.update_uis(src)
-		return TRUE
-
-	if(action == "toggle")
-		if(params["id"] == "replace_uploaded_songs")
-			owner.prefs.toggles ^= SOUND_UPLOADED_SONGS
-			owner.prefs.save_preferences()
-			// Refresh stationary listeners immediately when their selected file changes
-			owner.sync_uploaded_songs()
-			SStgui.update_uis(src)
-			return TRUE
-		if(params["id"] == "point_ambience_independent")
-			owner.prefs.pointambience_independent = !owner.prefs.pointambience_independent
-			owner.prefs.save_preferences()
-			SSpoint_ambience.listener_prefs_changed(owner)
-			SStgui.update_uis(src)
-			return TRUE
-		var/flag
-		switch(params["id"])
-			if("point_ambience")
-				flag = SOUND_DISABLE_POINT_AMBIENCE
-			if("point_ambience_torch")
-				flag = SOUND_DISABLE_TORCH_AMBIENCE
-			else
-				return FALSE
-		owner.prefs.point_ambience_toggles ^= flag
-		owner.prefs.save_preferences()
-		// Handle both stopping disabled categories and starting re-enabled ones for stationary
-		// listeners
-		SSpoint_ambience.listener_prefs_changed(owner)
-		SStgui.update_uis(src)
-		return TRUE
-
+	switch(action)
+		if("set_preference")
+			owner.prefs.set_preference_from_ui(params["key"], params["value"])
+		if("toggle_uploaded_songs")
+			owner.prefs.toggle_uploaded_songs()
 	return FALSE
 
 
@@ -242,60 +104,7 @@
 	set hidden = 1
 
 	if(prefs)
-		prefs.showrolls = !prefs.showrolls
-		prefs.save_preferences()
-		if(prefs.showrolls)
-			to_chat(src, "ShowRolls Enabled")
-		else
-			to_chat(src, "ShowRolls Disabled")
-
-/client/verb/change_master_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeVolPower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current sound effects power (every sound but music and ambience, under Master): [prefs.mastervol]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		vol = min(vol, 100)
-		prefs.mastervol = vol
-		prefs.save_preferences()
-
-/client/verb/change_ambience_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeAmbiencePower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current ambience power: [prefs.ambiencevol]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		vol = min(vol, 100)
-		prefs.ambiencevol = vol
-		prefs.save_preferences()
-
-		mob.update_channel_volume(CHANNEL_AMBIENCE, prefs.at_overall(prefs.ambiencevol))
-		mob.update_channel_volume(CHANNEL_RAIN, prefs.at_overall(prefs.ambiencevol))
-
-/client/verb/change_lobby_music_vol()
-	set category = "Preferences.Audio"
-	set name = "ChangeLobbyMusicPower"
-	set hidden = 1
-
-	if(prefs)
-		var/vol = input(usr, "Current lobby music power: [prefs.lobbymusicvol]",, 100) as null|num
-		if(!vol)
-			if(vol != 0)
-				return
-		vol = min(vol, 100)
-		prefs.lobbymusicvol = vol
-		prefs.save_preferences()
-
-		if(isnewplayer(mob))
-			mob.update_music_volume(CHANNEL_LOBBYMUSIC, prefs.at_overall(prefs.lobbymusicvol))
+		to_chat(src, "ShowRolls [prefs.flip_preference(/datum/preference/toggle/showrolls) ? "Enabled" : "Disabled"]")
 
 /*
 /client/verb/help_rpguide()
@@ -440,7 +249,7 @@
 			for(var/m in GLOB.player_list)
 				var/mob/M = m
 				var/client/C = M.client
-				if(C.prefs.toggles & SOUND_MIDI)
+				if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 					// Stops playing lobby music and admin loaded music automatically.
 					SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 					SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
@@ -510,7 +319,7 @@
 			var/client/C = M.client
 			if(!C)
 				continue
-			if(C.prefs.toggles & SOUND_MIDI)
+			if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 				SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 				SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
 				if(!stop_web_sounds)
@@ -586,7 +395,7 @@
 			var/client/C = M.client
 			if(!C)
 				continue
-			if(!(C.prefs.toggles & SOUND_MIDI))
+			if(!C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 				continue
 			if(get_dist(source_turf, get_turf(M)) > dist)
 				continue
@@ -664,7 +473,7 @@
 	if(web_sound_url || stop_web_sounds)
 		log_admin("[key_name(src)] played direct URL music for [M]: [web_sound_input]")
 		message_admins("[key_name(src)] played direct URL music for [M]: [web_sound_input]")
-		if(C.prefs.toggles & SOUND_MIDI)
+		if(C.prefs.read_preference(/datum/preference/toggle/admin_sounds))
 			SEND_SOUND(C, sound(null, channel = CHANNEL_LOBBYMUSIC))
 			SEND_SOUND(C, sound(null, channel = CHANNEL_ADMIN))
 			if(!stop_web_sounds)

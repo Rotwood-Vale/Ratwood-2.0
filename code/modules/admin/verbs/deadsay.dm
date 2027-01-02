@@ -1,13 +1,15 @@
 /datum/keybinding/dsay
-	category = CATEGORY_CLIENT
+	category = CATEGORY_COMMUNICATION
 	weight = WEIGHT_HIGHEST
 	hotkey_keys = list("U")
 	name = "DSAY"
 	full_name = "Dead Chat"
 	description = "Chat for ghosts."
+	speech_channel = /datum/speech_channel/dead
 
 /datum/keybinding/dsay/down(client/user)
-	user.get_dead_say()
+	if(!user.open_speech_window(src))
+		user.get_dead_say()
 	return TRUE
 
 
@@ -16,7 +18,7 @@
 		to_chat(src, span_danger("I need to be a ghost to use dead-chat!"))
 		return
 
-	var/msg = input(src, null, "dsay \"text\"") as text|null
+	var/msg = input_speech("dsay")
 
 	if (isnull(msg))
 		return
@@ -31,6 +33,12 @@
 
 	get_dead_say()
 
+
+/// Returns whether this client has dead chat turned off, for everyone or only while an admin is not a ghost
+/client/proc/hides_dsay()
+	if(!prefs.read_preference(/datum/preference/toggle/deadchat))
+		return TRUE
+	return holder && !isobserver(mob) && !prefs.read_preference(/datum/preference/toggle/admin/dsay)
 
 /client/proc/do_dsay(msg as text)
 	if(!mob)
@@ -57,7 +65,7 @@
 	if(handle_spam_prevention(msg, MUTE_DEADCHAT))
 		return
 
-	if(!(prefs.chat_toggles & CHAT_DSAY))
+	if(hides_dsay())
 		to_chat(src, span_danger("You have DSAY muted."))
 		return
 
@@ -81,13 +89,13 @@
 		player_name = "[adjectives] Spectator"
 
 	for(var/mob/M in GLOB.player_list)
-		if(!(M.client.prefs.chat_toggles & CHAT_DSAY))
+		if(M.client.hides_dsay())
 			continue
 
 		var/prefix = "DSAY: "
 		if(M.client in GLOB.admins)
 			prefix += "([mob.ckey]) <A href='?_src_=holder;[HrefToken()];adminplayeropts=[REF(mob)]]'>\[PP\]</font></a>"
 
-		var/rendered = span_gamedeadsay("<span class='prefix'>[prefix]</span> <span class='name'>[rank_name ? "([rank_name])" : ""][player_name]</span> [deadbarks], <span class='message'>\"[emoji_parse(msg)]\"</span>")
+		var/rendered = span_deadsay("<span class='prefix'>[prefix]</span> <span class='name'>[rank_name ? "([rank_name])" : ""][player_name]</span> [deadbarks], <span class='message'>\"[emoji_parse(msg)]\"</span>")
 		if(isobserver(M) || (M.client in GLOB.admins))
 			to_chat(M, rendered)

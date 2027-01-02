@@ -3,31 +3,23 @@
 /datum/preferences/proc/random_character(gender_override, antag_override = FALSE, ft_reset = TRUE)
 	if(!pref_species)
 		random_species()
-	real_name = pref_species.random_name(gender,1)
-	if(gender_override)
-		gender = gender_override
-	else
-		gender = pick(MALE,FEMALE)
-	age = AGE_ADULT
+	var/gender = gender_override || pick(MALE, FEMALE)
+	write_preference(/datum/preference/choiced/body_type, gender)
+	write_preference(/datum/preference/text/name/character, pref_species.random_name(gender, 1))
+	write_preference(/datum/preference/choiced/by_species/age, AGE_ADULT)
 	var/list/skins = pref_species.get_skin_list()
-	skin_tone = skins[pick(skins)]
+	write_preference(/datum/preference/choiced/by_species/skin_tone, skins[pick(skins)])
 	eye_color = random_eye_color()
 	if(ft_reset)
 		slot_randomized = TRUE
 		reset_gallery_links()
-		flavortext = null
-		nsfwflavortext = null
+		clear_profile_texts()
 		ooc_extra_img = null
 		ooc_extra_img_link = null
 		ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 		nsfw_ooc_extra_img = null
 		nsfw_ooc_extra_img_link = null
 		nsfw_ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
-		erpprefs = null
-		ooc_notes = null
-		ooc_extra = null
-		song_title = null
-		song_artist = null
 		headshot_link = null
 		reset_gallery_frame(src)
 		headshot_frame_chat = FALSE
@@ -35,57 +27,54 @@
 		img_gallery = null
 		nsfw_img_gallery = null
 	features = pref_species.get_random_features()
+	write_preference(/datum/preference/color/bare/body/mutant/first, features["mcolor"])
+	write_preference(/datum/preference/color/bare/body/mutant/second, features["mcolor2"])
+	write_preference(/datum/preference/color/bare/body/mutant/third, features["mcolor3"])
+	write_preference(/datum/preference/numeric/clamped/body_size, features["body_size"])
 	body_markings = pref_species.get_random_body_markings(features)
-	accessory = "Nothing"
-	bark_id = pick(GLOB.bark_random_list)
-	bark_pitch = BARK_PITCH_RAND(gender)
-	bark_variance = BARK_VARIANCE_RAND
+	set_bark_id(pick(GLOB.bark_random_list))
+	write_preference(/datum/preference/numeric/clamped/bark/pitch, BARK_PITCH_RAND(gender))
+	write_preference(/datum/preference/numeric/clamped/bark/variance, BARK_VARIANCE_RAND)
 	reset_all_customizer_accessory_colors()
 	randomize_all_customizer_accessories()
 	refresh_character_gallery()
 
 /datum/preferences/proc/random_species()
 	var/random_species_type = GLOB.species_list[pick(get_selectable_species())]
-	pref_species = new random_species_type
-	if(randomise[RANDOM_NAME])
-		real_name = pref_species.random_name(gender,1)
 	set_new_race(new random_species_type)
 
-/datum/preferences/proc/update_preview_icon(jobOnly = FALSE)
+/datum/preferences/proc/update_preview_icon()
 	set waitfor = 0
 	if(!parent)
 		return
-	if(parent.is_new_player())
-		return
 //	last_preview_update = world.time
 	// Set up the dummy for its photoshoot
-	var/datum/job/previewJob
-	var/highest_pref = 0
-	for(var/job in job_preferences)
-		if(job_preferences[job] > highest_pref)
-			previewJob = SSjob.GetJob(job)
-			highest_pref = job_preferences[job]
+	var/datum/job/preview_job = get_top_class()
+	var/datum/outfit_source = preview_outfit ? get_preview_outfits()[preview_outfit] : null
 	var/mob/living/carbon/human/dummy/mannequin = generate_or_wait_for_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
+	mannequin.body_drawing_paused = TRUE
 	copy_to(mannequin, FALSE, TRUE, TRUE)
 	if(mannequin.resting)
 		mannequin.set_resting(FALSE)
 
-	if(jobOnly)
-		mannequin.job = previewJob.title
-		previewJob.equip(mannequin, TRUE, preference_source = parent)
-
-	if(preview_subclass && !jobOnly)
-		testing("previewjob")
-		mannequin.job = previewJob.title
-		mannequin.patron = selected_patron
+	if(outfit_source)
+		mannequin.job = preview_job.title
+	if(istype(outfit_source, /datum/advclass))
+		var/datum/advclass/preview_subclass = outfit_source
+		mannequin.patron = GLOB.patronlist[read_preference(/datum/preference/patron)]
 		preview_subclass.equipme(mannequin, dummy = TRUE)
+	else if(outfit_source)
+		preview_job.equip(mannequin, TRUE, preference_source = parent)
 
 	mannequin.regenerate_clothes()
 	apply_preview_erect_state_to_mannequin(mannequin)
 	mannequin.rebuild_obscured_flags()
+	mannequin.body_drawing_paused = FALSE
 	mannequin.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 	mannequin.process_pending_icon_updates()
-	parent.show_character_previews(new /mutable_appearance(mannequin))
+	var/mutable_appearance/preview = new(mannequin)
+	if(window_preview_shown)
+		show_window_preview(preview)
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 
 /datum/preferences/proc/apply_preview_erect_state_to_mannequin(mob/living/carbon/human/mannequin)

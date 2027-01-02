@@ -54,7 +54,7 @@
 /**
  * Whether a listener's preferences leave them nothing to hear.
  *
- * The listener is muted when point ambience is off, POINT_AMBIENCE_VOLUME is zero,
+ * The listener is muted when point ambience is off, point_ambience_volume() is zero,
  * loudest_volume scaled by their effective volume falls below send_cutoff even at distance zero,
  * or muted_mask covers audible_mask.
  * muted_by() makes that one decision for the move hook. prepare_serving() checks zero volume
@@ -67,9 +67,9 @@
 	PRIVATE_PROC(TRUE)
 	if(!prefs)
 		return FALSE
-	if(prefs.point_ambience_toggles & SOUND_DISABLE_POINT_AMBIENCE)
+	if(prefs.read_preference(/datum/preference/bitflags/point_ambience_toggles) & SOUND_DISABLE_POINT_AMBIENCE)
 		return TRUE
-	var/effective_volume = POINT_AMBIENCE_VOLUME(prefs)
+	var/effective_volume = prefs.point_ambience_volume()
 	if(!effective_volume)
 		return TRUE
 	// The cutoff comparison is strict: a source exactly at send_cutoff may still play

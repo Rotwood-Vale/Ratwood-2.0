@@ -122,7 +122,7 @@
 /// Returns whether the listener's preferences mute this category. Also used to determine whether to
 /// detach movement hooks
 /datum/point_ambience_category/proc/muted_for(datum/preferences/prefs)
-	return disable_toggle && (prefs.point_ambience_toggles & disable_toggle)
+	return disable_toggle && (prefs.read_preference(/datum/preference/bitflags/point_ambience_toggles) & disable_toggle)
 
 /// Removes a source's sound and volume overrides, releasing the category's references to it
 /datum/point_ambience_category/proc/forget_source(atom/source)

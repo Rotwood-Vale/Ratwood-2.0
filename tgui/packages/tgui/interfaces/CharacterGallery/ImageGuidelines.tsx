@@ -42,7 +42,7 @@ export const ImageGuidelines = (props: { scope: GuidelineScope }) => (
       )}
       {(props.scope === 'all' || props.scope === 'sfw') && (
         <>
-          <Box bold>SFW Gallery and OOC Extra</Box>
+          <Box bold>SFW Gallery and Flavor Text Extra</Box>
           <ul>
             <li>
               Risqué artwork, suggestive poses, mild blood/gore, and tasteful

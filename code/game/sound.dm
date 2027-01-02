@@ -142,7 +142,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 				mob_turf = get_turf(dullahan.my_head)
 		if(!mob_turf)
 			continue
-		if(anthro_noise && listening_mob.client?.prefs?.mute_anthro_noises)
+		if(anthro_noise && listening_mob.client?.prefs?.read_preference(/datum/preference/toggle/mute_anthro_noises))
 			continue
 		// get_dist, not euclidean: the gather is a square and a round gate drops its corners
 		if(get_dist(mob_turf, turf_source) > maxdistance)
@@ -373,7 +373,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 
 	// Apply preferences after attenuation so they scale the entire volume curve
 	if(client.prefs)
-		S.volume *= (isnull(volume_pref) ? client.prefs.at_overall(client.prefs.mastervol) : volume_pref) * 0.01
+		S.volume *= (isnull(volume_pref) ? client.prefs.slider_volume(/datum/preference/numeric/volume/effects) : volume_pref) * 0.01
 	S.volume = min(S.volume, 100)
 
 	if(S.volume <= 0)
@@ -422,11 +422,18 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 
 /// Scales a channel's slider volume by the Master preference
 /datum/preferences/proc/at_overall(slider_volume)
-	return slider_volume * overallvol * 0.01
+	return slider_volume * read_preference(/datum/preference/numeric/volume/overall) * 0.01
+
+/// Returns a volume preference scaled by the Master preference
+/datum/preferences/proc/slider_volume(volume_type)
+	return at_overall(read_preference(volume_type))
 
 /// Returns effective Point Ambience volume, optionally scaled by Master
 /datum/preferences/proc/point_ambience_volume()
-	return POINT_AMBIENCE_VOLUME(src)
+	var/volume = read_preference(/datum/preference/numeric/volume/point_ambience)
+	if(read_preference(/datum/preference/toggle/point_ambience_independent))
+		return volume
+	return at_overall(volume)
 
 /**
  * Scales a direct sound by the target's Master preference.
@@ -450,21 +457,21 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 	// The browser player stores its own volume and needs the updated Master scale pushed to it
 	tgui_panel?.set_streamed_volume()
 	var/list/channel_volumes = list(
-		"[CHANNEL_MUSIC]" = prefs.at_overall(prefs.musicvol),
-		"[CHANNEL_ADMIN]" = prefs.at_overall(prefs.adminmusicvol),
+		"[CHANNEL_MUSIC]" = prefs.slider_volume(/datum/preference/numeric/volume/music),
+		"[CHANNEL_ADMIN]" = prefs.slider_volume(/datum/preference/numeric/volume/admin_music),
 	)
 	if(mob.cmode)
-		var/combat_volume = prefs.at_overall(prefs.combatmusicvol)
+		var/combat_volume = prefs.slider_volume(/datum/preference/numeric/volume/combat_music)
 		for(var/channel in list(CHANNEL_BUZZ, CHANNEL_CMUSIC1, CHANNEL_CMUSIC2, CHANNEL_CMUSIC3, CHANNEL_CMUSIC4))
 			channel_volumes["[channel]"] = combat_volume
 	if(isnewplayer(mob))
-		channel_volumes["[CHANNEL_LOBBYMUSIC]"] = prefs.at_overall(prefs.lobbymusicvol)
+		channel_volumes["[CHANNEL_LOBBYMUSIC]"] = prefs.slider_volume(/datum/preference/numeric/volume/lobby_music)
 	// A fade in progress keeps music above its level where it is, as update_music_volume() does
 	if(musicfading)
 		for(var/channel in channel_volumes.Copy())
 			if(channel_volumes[channel] > musicfading)
 				channel_volumes -= channel
-	var/ambience_volume = prefs.at_overall(prefs.ambiencevol)
+	var/ambience_volume = prefs.slider_volume(/datum/preference/numeric/volume/ambience)
 	channel_volumes["[CHANNEL_AMBIENCE]"] = ambience_volume
 	channel_volumes["[CHANNEL_RAIN]"] = ambience_volume
 	mob.set_channel_volumes(channel_volumes)
@@ -525,8 +532,8 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 	set waitfor = FALSE
 	UNTIL(SSticker.login_music) //wait for SSticker init to set the login music
 
-	if(prefs && (prefs.toggles & SOUND_LOBBY))
-		SEND_SOUND(src, sound(SSticker.login_music, repeat = 1, wait = 0, volume = prefs.at_overall(prefs.lobbymusicvol), channel = CHANNEL_LOBBYMUSIC)) // MAD JAMS
+	if(prefs?.read_preference(/datum/preference/toggle/lobby_music))
+		SEND_SOUND(src, sound(SSticker.login_music, repeat = 1, wait = 0, volume = prefs.slider_volume(/datum/preference/numeric/volume/lobby_music), channel = CHANNEL_LOBBYMUSIC)) // MAD JAMS
 
 /// Refreshes instrument tokens for this listener after the Instruments volume changes
 /client/proc/sync_instrument_volume()

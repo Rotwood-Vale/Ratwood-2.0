@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/frills
 	abstract_type = /datum/customizer_choice/organ/frills
+	tile_area = FEATURE_TILE_HEAD
 	name = "Frills"
 	organ_type = /obj/item/organ/frills
 	organ_slot = ORGAN_SLOT_FRILLS

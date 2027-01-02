@@ -17,6 +17,14 @@
 		"tgui-panel.bundle.css" = "tgui/public/tgui-panel.bundle.css",
 	)
 
+/// The page of the speech window
+/datum/asset/simple/tgui_say
+	keep_local_name = FALSE
+	assets = list(
+		"tgui-say.bundle.js" = "tgui/public/tgui-say.bundle.js",
+		"tgui-say.bundle.css" = "tgui/public/tgui-say.bundle.css",
+	)
+
 #else
 /datum/asset/simple/tgui
 	keep_local_name = TRUE
@@ -30,6 +38,13 @@
 	assets = list(
 		"tgui-panel.bundle.js" = file("tgui/public/tgui-panel.bundle.js"),
 		"tgui-panel.bundle.css" = file("tgui/public/tgui-panel.bundle.css"),
+	)
+
+/datum/asset/simple/tgui_say
+	keep_local_name = TRUE
+	assets = list(
+		"tgui-say.bundle.js" = file("tgui/public/tgui-say.bundle.js"),
+		"tgui-say.bundle.css" = file("tgui/public/tgui-say.bundle.css"),
 	)
 
 #endif

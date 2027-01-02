@@ -176,3 +176,6 @@
 		song_artist = null
 		img_gallery = list()
 		nsfw_img_gallery = list()
+	if(choice == "All")
+		rumour = null
+		noble_gossip = null

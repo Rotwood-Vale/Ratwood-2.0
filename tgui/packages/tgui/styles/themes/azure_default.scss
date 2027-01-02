@@ -53,7 +53,12 @@
   // Button
   --button-background: #511111 ;
   --button-background-default: #511111;
-  --button-background-selected: #511111;
+  --button-background-selected: #a32626;
+
+  .DragSlider {
+    --progress-bar-fill: #a32626;
+  }
+
   .Button {
     transition: all 0.5s;
     --color-text: #897472;

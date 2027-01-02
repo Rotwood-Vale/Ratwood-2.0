@@ -71,7 +71,7 @@
 	var/mob/living/carbon/human/user = AM
 	if(!istype(user.used_intent, /datum/intent/pick) || user.get_skill_level(/datum/skill/labor/mining) < SKILL_LEVEL_APPRENTICE)
 		return
-	if(user.client && !user.client.prefs?.autopicking)
+	if(user.client && !user.client.prefs?.read_preference(/datum/preference/toggle/autopicking))
 		return
 	var/obj/item/held_item = user.get_active_held_item()
 	if(user.doing)
@@ -92,7 +92,7 @@
 			return
 
 		var/mob/living/living_user = user
-		if(living_user.client && !living_user.client.prefs?.autopicking)
+		if(living_user.client && !living_user.client.prefs?.read_preference(/datum/preference/toggle/autopicking))
 			return
 		if(user.doing)
 			return

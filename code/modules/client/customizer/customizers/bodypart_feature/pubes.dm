@@ -66,31 +66,10 @@ GLOBAL_LIST_INIT(named_body_hair_materials, list(
 		BODY_HAIR_MATERIAL_HAIR,
 	)
 
-/datum/customizer_choice/bodypart_feature/pubes/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/bodypart_feature/pubes/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/bodypart_feature/pubes/pubes_entry = entry
-	var/material_name = find_key_by_value(GLOB.named_body_hair_materials, pubes_entry.material)
-	dat += "<br>Material: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=body_hair_material'>[material_name]</a>"
-
-/datum/customizer_choice/bodypart_feature/pubes/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	if(href_list["customizer_task"] != "body_hair_material")
-		return
-	var/datum/customizer_entry/bodypart_feature/pubes/pubes_entry = entry
-	var/named_material = input(
-		user,
-		"Choose your pubic hair material:",
-		"Character Preference",
-		find_key_by_value(GLOB.named_body_hair_materials, pubes_entry.material),
-	) as null|anything in GLOB.named_body_hair_materials
-	if(isnull(named_material))
-		return
-	pubes_entry.material = sanitize_integer(
-		GLOB.named_body_hair_materials[named_material],
-		BODY_HAIR_MATERIAL_HAIR,
-		BODY_HAIR_MATERIAL_BRAIDS,
-		BODY_HAIR_MATERIAL_HAIR,
-	)
+	. += list(feature_control("material", "Material", "choiced", pubes_entry.material, list("options" = compile_named_options(GLOB.named_body_hair_materials))))
 
 ///pit hair starts here
 
@@ -152,28 +131,7 @@ GLOBAL_LIST_INIT(named_body_hair_materials, list(
 		BODY_HAIR_MATERIAL_HAIR,
 	)
 
-/datum/customizer_choice/bodypart_feature/pits/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/bodypart_feature/pits/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/bodypart_feature/pits/pits_entry = entry
-	var/material_name = find_key_by_value(GLOB.named_body_hair_materials, pits_entry.material)
-	dat += "<br>Material: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=body_hair_material'>[material_name]</a>"
-
-/datum/customizer_choice/bodypart_feature/pits/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	if(href_list["customizer_task"] != "body_hair_material")
-		return
-	var/datum/customizer_entry/bodypart_feature/pits/pits_entry = entry
-	var/named_material = input(
-		user,
-		"Choose your armpit hair material:",
-		"Character Preference",
-		find_key_by_value(GLOB.named_body_hair_materials, pits_entry.material),
-	) as null|anything in GLOB.named_body_hair_materials
-	if(isnull(named_material))
-		return
-	pits_entry.material = sanitize_integer(
-		GLOB.named_body_hair_materials[named_material],
-		BODY_HAIR_MATERIAL_HAIR,
-		BODY_HAIR_MATERIAL_BRAIDS,
-		BODY_HAIR_MATERIAL_HAIR,
-	)
+	. += list(feature_control("material", "Material", "choiced", pits_entry.material, list("options" = compile_named_options(GLOB.named_body_hair_materials))))

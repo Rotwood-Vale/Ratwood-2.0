@@ -302,7 +302,7 @@ GLOBAL_VAR_INIT(ccg_music_channel, null)
 
 /proc/ccg_soundtrack_volume(mob/user)
 	if(user?.client?.prefs)
-		return user.client.prefs.musicvol
+		return user.client.prefs.slider_volume(/datum/preference/numeric/volume/music)
 	return CCG_SOUNDTRACK_VOLUME
 
 /proc/ccg_combat_soundtrack_file(mob/user)
@@ -313,7 +313,7 @@ GLOBAL_VAR_INIT(ccg_music_channel, null)
 	if(!soundtrack_file)
 		soundtrack_file = ccg_pick_soundtrack_file(user?.cmode_music)
 	if(!soundtrack_file)
-		soundtrack_file = ccg_pick_soundtrack_file(user?.client?.prefs?.combat_music?.musicpath)
+		soundtrack_file = ccg_pick_soundtrack_file(user?.client?.prefs?.get_combat_music()?.musicpath)
 	return soundtrack_file || CCG_SOUNDTRACK_DEFAULT
 
 /proc/ccg_combat_soundtrack_title(mob/user)
@@ -321,8 +321,9 @@ GLOBAL_VAR_INIT(ccg_music_channel, null)
 		var/mob/living/L = user
 		if(length(L.cmode_music_override) && L.cmode_music_override_name)
 			return L.cmode_music_override_name
-	if(user?.client?.prefs?.combat_music?.name && length(user.client.prefs.combat_music.musicpath))
-		return user.client.prefs.combat_music.name
+	var/datum/combat_music/preferred_track = user?.client?.prefs?.get_combat_music()
+	if(length(preferred_track?.musicpath))
+		return preferred_track.name
 	return "Combat Music"
 
 /proc/ccg_pick_soundtrack_file(soundtrack_source)

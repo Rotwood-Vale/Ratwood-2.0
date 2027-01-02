@@ -134,7 +134,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 		owner.current.update_antagonist_briefing_verb()
 		if(is_banned(owner.current) && replace_banned)
 			replace_banned_player()
-		else if(owner.current.client?.holder && (CONFIG_GET(flag/auto_deadmin_antagonists) || owner.current.client.prefs?.toggles & DEADMIN_ANTAGONIST))
+		else if(owner.current.client?.holder && (CONFIG_GET(flag/auto_deadmin_antagonists) || owner.current.client.prefs?.read_preference(/datum/preference/toggle/admin/deadmin_antagonist)))
 			owner.current.client.holder.auto_deadmin()
 
 /datum/antagonist/proc/is_banned(mob/M)

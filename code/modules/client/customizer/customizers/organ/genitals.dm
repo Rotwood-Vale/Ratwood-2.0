@@ -5,14 +5,6 @@
 	default_disabled = TRUE
 	gender_enabled = MALE
 
-/proc/sheath_type_preference_label(sheath_type)
-	switch(sheath_type)
-		if(SHEATH_TYPE_NORMAL)
-			return "Sheath"
-		if(SHEATH_TYPE_SLIT)
-			return "Slit"
-	return "None"
-
 /datum/customizer_choice/organ/penis
 	abstract_type = /datum/customizer_choice/organ/penis
 	name = "Penis"
@@ -36,43 +28,36 @@
 	penis_dna.functional = !can_customize_functional || penis_entry.functional
 	penis_dna.sheath_type = penis_entry.sheath_type
 
-/datum/customizer_choice/organ/penis/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/penis/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/organ/penis/penis_entry = entry
-	if(uses_taur_genital_sprites(prefs.taur_type))
-		dat += "<br>Sprites: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=sprite_type'>[prefs.features["standard_penis"] ? "Standard" : "Taur"]</a>"
-	dat += "<br>Penis size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=penis_size''>[find_key_by_value(GLOB.named_penis_sizes, penis_entry.penis_size)]</a>"
+	var/static/list/sheath_types = list("None" = SHEATH_TYPE_NONE, "Sheath" = SHEATH_TYPE_NORMAL, "Slit" = SHEATH_TYPE_SLIT)
+	var/static/list/arousal_states = list("None" = ERECT_STATE_NONE, "Partial" = ERECT_STATE_PARTIAL, "Hard" = ERECT_STATE_HARD)
+	. += prefs.genital_sprite_controls(organ_slot)
+	. += list(feature_control("penis_size", "Size", "choiced", penis_entry.penis_size, list("options" = compile_named_options(GLOB.named_penis_sizes))))
 	if(penis_entry.can_be_massive())
-		dat += "<br>Massive: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=massive''>[penis_entry.massive ? "YES" : "NO"]</a> ([MASSIVE_PENIS_TRIUMPH_COST] TRI per round)"
+		. += list(feature_control("massive", "Massive ([MASSIVE_PENIS_TRIUMPH_COST] TRI per round)", "toggle", penis_entry.massive))
 	if(can_customize_functional)
-		dat += "<br>Functional: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=functional''>[penis_entry.functional ? "YES" : "NO"]</a>"
-	dat += "<br>Sheath: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=sheath_type''>[sheath_type_preference_label(penis_entry.sheath_type)]</a>"
+		. += list(feature_control("functional", "Functional", "toggle", penis_entry.functional))
+	. += list(feature_control("sheath_type", "Sheath", "choiced", penis_entry.sheath_type, list("options" = compile_named_options(sheath_types))))
+	. += list(feature_control("preview_erect_state", "Arousal Preview", "choiced", prefs.preview_erect_state, list("options" = compile_named_options(arousal_states))))
 
-/datum/customizer_choice/organ/penis/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/penis/set_control(datum/preferences/prefs, datum/customizer_entry/entry, list/control, value)
 	var/datum/customizer_entry/organ/penis/penis_entry = entry
-	switch(href_list["customizer_task"])
+	switch(control["key"])
 		if("sprite_type")
-			prefs.toggle_genital_sprites(ORGAN_SLOT_PENIS, entry)
+			prefs.toggle_genital_sprites(organ_slot, entry)
+			return TRUE
 		if("penis_size")
-			var/named_size = input(user, "Choose your penis size:", "Character Preference", find_key_by_value(GLOB.named_penis_sizes, penis_entry.penis_size)) as anything in GLOB.named_penis_sizes
-			if(isnull(named_size) || !prefs.can_edit_customizer_entry(CUSTOMIZER(customizer_type), entry))
-				return
-			penis_entry.set_penis_size(GLOB.named_penis_sizes[named_size])
+			penis_entry.set_penis_size(value)
+			return TRUE
 		if("massive")
-			penis_entry.set_massive(!penis_entry.massive)
-		if("functional")
-			if(!can_customize_functional)
-				return
-			penis_entry.functional = !penis_entry.functional
-		if("sheath_type")
-			switch(penis_entry.sheath_type)
-				if(SHEATH_TYPE_NONE)
-					penis_entry.sheath_type = SHEATH_TYPE_NORMAL
-				if(SHEATH_TYPE_NORMAL)
-					penis_entry.sheath_type = SHEATH_TYPE_SLIT
-				else
-					penis_entry.sheath_type = SHEATH_TYPE_NONE
+			penis_entry.set_massive(value)
+			return TRUE
+		if("preview_erect_state")
+			prefs.preview_erect_state = value
+			return FALSE
+	return ..()
 
 /datum/customizer_entry/organ/penis
 	var/penis_size = DEFAULT_PENIS_SIZE
@@ -317,29 +302,19 @@
 		testicles_dna.ball_size = testicles_entry.ball_size
 	testicles_dna.virility = testicles_entry.virility
 
-/datum/customizer_choice/organ/testicles/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/testicles/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/organ/testicles/testicles_entry = entry
-	if(uses_taur_genital_sprites(prefs.taur_type))
-		dat += "<br>Sprites: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=sprite_type'>[prefs.features["standard_testicles"] ? "Standard" : "Taur"]</a>"
+	. += prefs.genital_sprite_controls(organ_slot)
 	if(can_customize_size)
-		dat += "<br>Ball size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ball_size''>[find_key_by_value(GLOB.named_ball_sizes, testicles_entry.ball_size)]</a>"
-	dat += "<br>Virile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=virile''>[testicles_entry.virility ? "Virile" : "Sterile"]</a>"
+		. += list(feature_control("ball_size", "Size", "choiced", testicles_entry.ball_size, list("options" = compile_named_options(GLOB.named_ball_sizes))))
+	. += list(feature_control("virility", "Virile", "toggle", testicles_entry.virility))
 
-/datum/customizer_choice/organ/testicles/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	var/datum/customizer_entry/organ/testicles/testicles_entry = entry
-	switch(href_list["customizer_task"])
-		if("sprite_type")
-			prefs.toggle_genital_sprites(ORGAN_SLOT_TESTICLES, entry)
-		if("ball_size")
-			var/named_size = input(user, "Choose your ball size:", "Character Preference", find_key_by_value(GLOB.named_ball_sizes, testicles_entry.ball_size)) as anything in GLOB.named_ball_sizes
-			if(isnull(named_size) || !prefs.can_edit_customizer_entry(CUSTOMIZER(customizer_type), entry))
-				return
-			var/new_size = GLOB.named_ball_sizes[named_size]
-			testicles_entry.ball_size = sanitize_integer(new_size, MIN_TESTICLES_SIZE, MAX_TESTICLES_SIZE, DEFAULT_TESTICLES_SIZE)
-		if("virile")
-			testicles_entry.virility = !testicles_entry.virility
+/datum/customizer_choice/organ/testicles/set_control(datum/preferences/prefs, datum/customizer_entry/entry, list/control, value)
+	if(control["key"] == "sprite_type")
+		prefs.toggle_genital_sprites(organ_slot, entry)
+		return TRUE
+	return ..()
 
 /datum/customizer/organ/testicles/external
 	customizer_choices = list(/datum/customizer_choice/organ/testicles/external)
@@ -406,36 +381,12 @@
 	breasts_dna.breast_size = breasts_entry.breast_size
 	breasts_dna.lactation_mode = breasts_entry.lactating
 
-/datum/customizer_choice/organ/breasts/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/breasts/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/organ/breasts/breasts_entry = entry
-	var/lactation_label = "Disabled"
-	switch(breasts_entry.lactating)
-		if(LACTATION_ENABLED)
-			lactation_label = "Enabled"
-		if(LACTATION_AFTER_IMPREGNATION)
-			lactation_label = "After Impregnation"
-	dat += "<br>Breast size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=breast_size''>[find_key_by_value(GLOB.named_breast_sizes, breasts_entry.breast_size)]</a>"
-	dat += "<br>Lactation: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=lactating''>[lactation_label]</a>"
-
-/datum/customizer_choice/organ/breasts/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	var/datum/customizer_entry/organ/breasts/breasts_entry = entry
-	switch(href_list["customizer_task"])
-		if("breast_size")
-			var/named_size = input(user, "Choose your breast size:", "Character Preference", find_key_by_value(GLOB.named_breast_sizes, breasts_entry.breast_size)) as anything in GLOB.named_breast_sizes
-			if(isnull(named_size) || !prefs.can_edit_customizer_entry(CUSTOMIZER(customizer_type), entry))
-				return
-			var/new_size = GLOB.named_breast_sizes[named_size]
-			breasts_entry.breast_size = sanitize_integer(new_size, MIN_BREASTS_SIZE, MAX_BREASTS_SIZE, DEFAULT_BREASTS_SIZE)
-		if("lactating")
-			switch(breasts_entry.lactating)
-				if(LACTATION_DISABLED)
-					breasts_entry.lactating = LACTATION_ENABLED
-				if(LACTATION_ENABLED)
-					breasts_entry.lactating = LACTATION_AFTER_IMPREGNATION
-				else
-					breasts_entry.lactating = LACTATION_DISABLED
+	var/static/list/lactation_modes = list("Disabled" = LACTATION_DISABLED, "Enabled" = LACTATION_ENABLED, "After Impregnation" = LACTATION_AFTER_IMPREGNATION)
+	. += list(feature_control("breast_size", "Size", "choiced", breasts_entry.breast_size, list("options" = compile_named_options(GLOB.named_breast_sizes))))
+	. += list(feature_control("lactating", "Lactation", "choiced", breasts_entry.lactating, list("options" = compile_named_options(lactation_modes))))
 
 /datum/customizer_entry/organ/breasts
 	var/breast_size = DEFAULT_BREASTS_SIZE
@@ -488,18 +439,10 @@
 	var/datum/customizer_entry/organ/vagina/vagina_entry = entry
 	vagina_dna.fertility = vagina_entry.fertility
 
-/datum/customizer_choice/organ/vagina/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
+/datum/customizer_choice/organ/vagina/get_controls(datum/preferences/prefs, datum/customizer_entry/entry)
+	. = ..()
 	var/datum/customizer_entry/organ/vagina/vagina_entry = entry
-	dat += "<br>Fertile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=fertile''>[vagina_entry.fertility ? "Fertile" : "Sterile"]</a>"
-
-/datum/customizer_choice/organ/vagina/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
-	..()
-	var/datum/customizer_entry/organ/vagina/vagina_entry = entry
-	switch(href_list["customizer_task"])
-		if("fertile")
-			vagina_entry.fertility = !vagina_entry.fertility
-
+	. += list(feature_control("fertility", "Fertile", "toggle", vagina_entry.fertility))
 
 /datum/customizer/organ/vagina/human
 	customizer_choices = list(/datum/customizer_choice/organ/vagina/human)

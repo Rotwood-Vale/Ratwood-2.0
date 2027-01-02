@@ -677,7 +677,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			if(current_mob.client)
 				// check if the player is has ghost protection
 				var/datum/preferences/current_prefs = current_mob.client.prefs
-				if(!current_prefs.ghost_protection)
+				if(!current_prefs.read_preference(/datum/preference/toggle/ghost_protection))
 					allowed_mobs[current_name] = current_mob
 	else
 		allowed_mobs += all_mobs
@@ -834,9 +834,6 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	update_sight()
 
 /mob/dead/observer/update_sight()
-	if(client)
-		ghost_others = client.prefs.ghost_others //A quick update just in case this setting was changed right before calling the proc
-
 	if(!isnull(observetarget)) //Borrowed eyes. We see the dark exactly like the mob we observe.
 		sight = observetarget.sight
 		see_in_dark = observetarget.see_in_dark
@@ -889,11 +886,11 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 				client.images -= GLOB.ghost_images_default
 			if(GHOST_OTHERS_SIMPLE)
 				client.images -= GLOB.ghost_images_simple
-	lastsetting = client.prefs.ghost_others
+	lastsetting = ghost_others
 	if(!ghostvision)
 		return
-	if(client.prefs.ghost_others != GHOST_OTHERS_THEIR_SETTING)
-		switch(client.prefs.ghost_others)
+	if(ghost_others != GHOST_OTHERS_THEIR_SETTING)
+		switch(ghost_others)
 			if(GHOST_OTHERS_DEFAULT_SPRITE)
 				client.images |= (GLOB.ghost_images_default-ghostimage_default)
 			if(GHOST_OTHERS_SIMPLE)
@@ -1042,16 +1039,16 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return
 	set_ghost_appearance()
 	if(client && client.prefs)
-		deadchat_name = client.prefs.real_name
-		mind?.ghostname = client.prefs.real_name
-		name = client.prefs.real_name
+		deadchat_name = client.prefs.read_preference(/datum/preference/text/name/character)
+		mind?.ghostname = client.prefs.read_preference(/datum/preference/text/name/character)
+		name = client.prefs.read_preference(/datum/preference/text/name/character)
 
 /mob/dead/observer/proc/set_ghost_appearance()
 	if((!client) || (!client.prefs))
 		return
 
 	if(client.prefs.randomise[RANDOM_NAME])
-		client.prefs.real_name = random_unique_name(gender)
+		client.prefs.write_preference(/datum/preference/text/name/character, random_unique_name(gender))
 	if(client.prefs.randomise[RANDOM_BODY])
 		client.prefs.random_character(gender)
 

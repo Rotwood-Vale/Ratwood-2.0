@@ -87,6 +87,17 @@
         "tgui-dev-server": "workspace:*",
       },
     },
+    "packages/tgui-say": {
+      "name": "tgui-say",
+      "version": "1.0.0",
+      "dependencies": {
+        "common": "workspace:*",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0",
+        "tgui": "workspace:*",
+        "tgui-core": "^6.1.5",
+      },
+    },
     "packages/tgui-setup": {
       "name": "tgui-setup",
       "version": "0.0.1",
@@ -1320,6 +1331,8 @@
     "tgui-dev-server": ["tgui-dev-server@workspace:packages/tgui-dev-server"],
 
     "tgui-panel": ["tgui-panel@workspace:packages/tgui-panel"],
+
+    "tgui-say": ["tgui-say@workspace:packages/tgui-say"],
 
     "tgui-setup": ["tgui-setup@workspace:packages/tgui-setup"],
 

@@ -35,7 +35,7 @@ GLOBAL_LIST_INIT(pref_brand_slots, list(
 /// The slots this character's current setup can hold. Missing ones keep their saved text, they just aren't shown.
 /datum/preferences/proc/get_available_pref_brand_slots()
 	var/list/slots = GLOB.pref_brand_slots.Copy()
-	if(taur_type)
+	if(read_preference(/datum/preference/choiced/by_species/taur))
 		slots -= list("Left Leg", "Right Leg")
 	else
 		slots -= "Tauric Half"
@@ -62,36 +62,25 @@ GLOBAL_LIST_INIT(pref_brand_slots, list(
 		slots -= "Testes"
 	return slots
 
-/datum/preferences/proc/handle_branding_topic(mob/user, href_list)
-	var/slot = href_list["slot"]
-	if(!(slot in get_available_pref_brand_slots()))
-		return
-	switch(href_list["preference"])
-		if("set_brand")
-			var/current_text = pref_brands[slot]
-			var/new_text = stripped_input(user, "What is branded on your [LOWER_TEXT(slot)]?\nExample: a small drawing of a rous head", "Branding", current_text ? html_decode(current_text) : null, PREF_BRAND_MAX_LENGTH)
-			if(length(new_text))
-				pref_brands[slot] = new_text
-		if("clear_brand")
-			pref_brands -= slot
-
-/datum/preferences/proc/show_branding_ui(mob/user)
-	var/list/dat = list()
-	dat += "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">"
-	dat += "<div>Brands set here are already healed when you spawn. They can be burned away in the round like any other brand, and return next time.</div><hr>"
-	dat += "<table>"
+/// Returns the brand slots this character can hold as text settings, for the preferences window
+/datum/preferences/proc/compile_pref_brands()
+	var/list/controls = list()
 	for(var/slot in get_available_pref_brand_slots())
 		var/brand_text = pref_brands[slot]
-		dat += "<tr><td><b>[slot]:</b></td>"
-		dat += "<td>[length(brand_text) ? brand_text : "<i>None</i>"]</td>"
-		dat += "<td><a href='byond://?_src_=prefs;preference=set_brand;slot=[url_encode(slot)];task=change_branding'>Set</a>"
-		if(length(brand_text))
-			dat += " <a href='byond://?_src_=prefs;preference=clear_brand;slot=[url_encode(slot)];task=change_branding'>Clear</a>"
-		dat += "</td></tr>"
-	dat += "</table>"
-	var/datum/browser/popup = new(user, "branding_customization", "<div align='center'>Branding</div>", 520, 520)
-	popup.set_content(dat.Join())
-	popup.open(FALSE)
+		controls += list(feature_control(slot, slot, "text", brand_text ? html_decode(brand_text) : "", list("max_length" = PREF_BRAND_MAX_LENGTH - 1)))
+	return controls
+
+/// Sets the brand of one slot from plain text, or clears it if the text is empty. Returns whether the slot can hold one
+/datum/preferences/proc/change_pref_brand(slot, new_text)
+	if(!istext(new_text) || !(slot in get_available_pref_brand_slots()))
+		return FALSE
+	new_text = trim(html_encode(new_text), PREF_BRAND_MAX_LENGTH)
+	if(length(new_text))
+		pref_brands[slot] = new_text
+	else
+		pref_brands -= slot
+	on_character_changed(FALSE)
+	return TRUE
 
 /datum/preferences/proc/apply_pref_brands(mob/living/carbon/human/character)
 	if(!length(pref_brands))

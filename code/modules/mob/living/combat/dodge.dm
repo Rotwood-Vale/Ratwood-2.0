@@ -153,7 +153,7 @@
 
 	if(!human_dodger)
 		prob2defend = clamp(prob2defend, 5, 90)
-		if(client?.prefs.showrolls)
+		if(client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
 		if(!prob(prob2defend))
 			return FALSE
@@ -243,7 +243,7 @@
 		if(dualwield_penalty)
 			prob2defend = max(prob2defend - 5, 0)
 
-		if(client?.prefs.showrolls)
+		if(client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			var/text = "Roll to dodge... [guarded_roll(prob2defend, attacker)]%"
 
 			if(dualwield_penalty)

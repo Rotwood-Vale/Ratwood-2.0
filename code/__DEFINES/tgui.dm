@@ -19,6 +19,8 @@
 
 /// Maximum amount of chunks a payload can be split up into
 #define TGUI_MAX_CHUNKS 32
+/// How long the next chunk of a payload may take before the payload is dropped
+#define TGUI_CHUNK_TIMEOUT (10 SECONDS)
 
 /// Window does not exist
 #define TGUI_WINDOW_CLOSED 0

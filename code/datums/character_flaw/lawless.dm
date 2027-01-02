@@ -1,7 +1,6 @@
 /datum/charflaw/lawless
 	name = "Lawless"
 	desc = "I've always felt the rules were a bit more like guidelines than actual rules, and have accrued enough notoriety to have a bounty out on my head. (Taking this vice when on a class that already has a roundstart bounty will randomize your flaw instead.)"
-	configurable = TRUE
 	var/face_known = "They know my face"
 	var/bounty_poster = "Justiciary"
 	var/bounty_severity = "Misdeed"
@@ -10,8 +9,18 @@
 /datum/charflaw/lawless/proc/poster_options()
 	return list("Justiciary" = "The Justiciary of [SSmapping.map_adjustment?.realm_name]", "Holy See" = "The Grenzelhoftian Holy See", "Orthodoxy" = "The Otavan Orthodoxy")
 
-/datum/charflaw/lawless/config_summary()
-	return "<b>Face</b>: [face_known]<br><b>Poster</b>: [bounty_poster]<br><b>Severity</b>: [bounty_severity]<br><b>Crime</b>: [my_crime || "crimes against the Crown"]"
+/datum/charflaw/lawless/get_controls()
+	var/static/list/faces = list("They know my face" = "They know my face", "They know only my features" = "They know only my features")
+	var/static/list/severities = list("Misdeed" = "Misdeed", "Harm towards lyfe" = "Harm towards lyfe", "Horrific atrocities" = "Horrific atrocities")
+	var/list/posters = list()
+	for(var/poster in poster_options())
+		posters[poster] = poster
+	return list(
+		feature_control("face_known", "Known to the authorities", "choiced", face_known, list("options" = compile_named_options(faces))),
+		feature_control("bounty_poster", "Bounty from", "choiced", bounty_poster, list("options" = compile_named_options(posters))),
+		feature_control("bounty_severity", "Severity", "choiced", bounty_severity, list("options" = compile_named_options(severities))),
+		feature_control("my_crime", "Crime", "text", html_decode(my_crime || ""), list("max_length" = 100, "desc" = "Leave empty for crimes against the Crown.")),
+	)
 
 /datum/charflaw/lawless/save_config()
 	return list("face_known" = face_known, "bounty_poster" = bounty_poster, "bounty_severity" = bounty_severity, "my_crime" = my_crime)
@@ -27,26 +36,14 @@
 		bounty_severity = data["bounty_severity"]
 	my_crime = data["my_crime"]
 
-/datum/charflaw/lawless/configure(mob/user)
-	var/choice = tgui_input_list(user, "Is your face known to the authorities?", "Visibility Status", list("They know my face", "They know only my features"), face_known)
-	if(choice)
-		face_known = choice
-	choice = tgui_input_list(user, "Who placed a bounty on you?", "Bounty Poster", poster_options(), bounty_poster)
-	if(choice)
-		bounty_poster = choice
-	choice = tgui_input_list(user, "How severe are your crimes?", "Bounty Amount", list("Misdeed", "Harm towards lyfe", "Horrific atrocities"), bounty_severity)
-	if(choice)
-		bounty_severity = choice
-	var/crime = tgui_input_text(user, "What is your crime?", "Crime", my_crime, 100)
-	if(!isnull(crime))
-		my_crime = crime
-
 /datum/charflaw/lawless/on_mob_creation(mob/H)
 	if(istype(H, /mob/living/carbon/human/dummy)) // DON'T TRY TO APPLY THIS FUCKING FLAW TO PREVIEW DUMMIES HOLY SHIT
 		return
 	addtimer(CALLBACK(src, PROC_REF(set_up), H), 30 SECONDS)
 
 /datum/charflaw/lawless/proc/set_up(mob/living/carbon/human/H)
+	if(QDELETED(H))
+		return
 	if (has_bounty(H) || (H.job && H.job == "Wretch") || (H.advjob && H.advjob == "Wanted") || (H.job && H.job == "Bandit"))
 		// no doubling up on this stuff, you just get a random flaw instead.
 		var/list/flaws_without_random = GLOB.character_flaws.Copy()

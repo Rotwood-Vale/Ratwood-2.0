@@ -29,11 +29,21 @@ let revealedSession: number | undefined;
 export function waitsForWindowGeometry(interfaceName: string | undefined) {
   return (
     interfaceName === 'CharacterGallery' ||
-    interfaceName === 'ArtworkEditorPreview'
+    interfaceName === 'ArtworkEditorPreview' ||
+    interfaceName === 'TextInputModal'
   );
 }
 
+/**
+ * An interface can only start from a full update, which always has static_data.
+ * A page that lost its data, such as by a reload, asks for one with "ready".
+ */
 export function update(payload: UpdatePayload): void {
+  if (store.get(suspendedAtom) && !payload.static_data) {
+    Byond.sendMessage('ready');
+    return;
+  }
+
   updateFancy(payload.config?.window?.fancy);
 
   if (store.get(suspendedAtom)) {
@@ -64,6 +74,17 @@ export function windowGeometryReady(): void {
   }
 }
 
+/** Shows a window hidden by hide(), once the update sent before it has rendered. A page still waiting for a full update shows itself after that */
+export function show(): void {
+  setTimeout(() => {
+    if (store.get(suspendedAtom)) {
+      return;
+    }
+    showResumedWindow();
+    window.dispatchEvent(new Event('resize'));
+  });
+}
+
 function updateFancy(fancy: Config['window']['fancy'] | undefined): void {
   if (fancyState === undefined) {
     fancyState = fancy;
@@ -80,6 +101,7 @@ function updateFancy(fancy: Config['window']['fancy'] | undefined): void {
 function showResumedWindow(): void {
   perf.mark('resume/start');
   Byond.winset(Byond.windowId, { 'is-visible': true });
+  Byond.winset(`${Byond.windowId}.browser`, { focus: true });
   Byond.sendMessage('visible');
   perf.mark('resume/finish');
   if (process.env.NODE_ENV !== 'production') {
@@ -94,7 +116,7 @@ function resume(payload: UpdatePayload): void {
     payload.config?.interface?.name ?? store.get(configAtom)?.interface?.name,
   );
   setupDrag(waitForGeometry);
-  if (waitForGeometry) {
+  if (waitForGeometry || payload.config?.window?.hidden) {
     return;
   }
   // Resizing and unhiding in the same tick can flash a white background.

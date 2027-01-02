@@ -79,7 +79,7 @@
 	if(!output)
 		return FALSE
 	output = span_info(output)
-	if(user?.client && !user.client.prefs.no_examine_blocks)
+	if(user?.client && !user.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 		output = examine_block(output)
 	to_chat(user, output)
 	return TRUE

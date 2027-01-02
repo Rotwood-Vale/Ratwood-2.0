@@ -493,7 +493,7 @@ export const AdminTicketPanel = (props) => {
                   {/* Conversation view + input */}
                   <>
                       <Stack.Item grow>
-                        <Section fill scrollable title="Conversation">
+                        <Section className="ReadingText" fill scrollable title="Conversation">
                           <Stack vertical>
                             {selected_ticket.messages.length === 0 ? (
                               <Stack.Item>
@@ -577,7 +577,7 @@ export const AdminTicketPanel = (props) => {
 
                       {selected_ticket.is_admin && (
                         <Stack.Item>
-                          <Section>
+                          <Section className="ReadingText">
                             <Stack>
                               <Stack.Item grow>
                                 <textarea

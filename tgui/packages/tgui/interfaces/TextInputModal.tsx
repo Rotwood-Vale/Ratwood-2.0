@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import { Box, Section, Stack, TextArea } from 'tgui-core/components';
@@ -73,17 +73,16 @@ export const TextInputModal = (props) => {
   };
 
   const visualMultiline = multiline || input.length >= 30;
+  const compact = !multiline && !bigmodal;
   // Dynamically expands the window to accommodate longer prompt messages.
-  const dynamicHeight = message.length > 30 ? (message.length / 40) * 18 : 18;
+  const dynamicHeight = Math.ceil((message.length || 1) / 40) * 18;
 
   // Explicitly multiline inputs (flavor text, OOC notes, ERP prefs, etc.) get a large canvas
   // so they're comfortable to read and edit. visualMultiline (input overflow) gets a modest bump.
   // bigmodal hard-overrides both for the largest inputs.
-  let windowHeight =
-    145 +
-    dynamicHeight +
-    (multiline ? 225 : visualMultiline ? 80 : 0) +
-    (message.length && large_buttons ? 5 : 0);
+  let windowHeight = compact
+    ? 68 + (message ? dynamicHeight + 8 : 0) + (visualMultiline ? 56 : 0)
+    : 370 + dynamicHeight + (message.length && large_buttons ? 5 : 0);
   if (preview_leadin) windowHeight += 30;
   if (bigmodal) windowHeight = 500;
   const windowWidth = bigmodal ? 530 : multiline ? 425 : 325;
@@ -104,48 +103,61 @@ export const TextInputModal = (props) => {
     pauseEvent(event);
   };
 
+  const body = (
+    <Stack fill vertical>
+      {(!!message || !compact) && (
+        <Stack.Item>
+          <Box color="label">{message}</Box>
+        </Stack.Item>
+      )}
+      <Stack.Item grow>
+        {/* height:100% propagates the Stack.Item's grown height down to the TextArea */}
+        <div
+          className="ReadingText"
+          style={{ height: '100%' }}
+          onDrop={handleBlockedInput}
+          onPaste={handleBlockedInput}
+        >
+          <TextArea
+            autoFocus
+            autoSelect
+            fluid
+            userMarkup={{ u: '_', i: '|', b: '+' }}
+            height={visualMultiline ? '100%' : '2rem'}
+            style={visualMultiline ? undefined : { alignContent: 'center' }}
+            maxLength={max_length}
+            onEscape={() => act('cancel')}
+            onChange={onType}
+            placeholder="Type something..."
+            value={input}
+          />
+        </div>
+      </Stack.Item>
+      {!!preview_leadin && (
+        <Stack.Item>
+          <Box color="label" italic>
+            {preview_leadin} {input.trim() || '...'}
+          </Box>
+        </Stack.Item>
+      )}
+      {!compact && (
+        <Stack.Item>
+          <InputButtons input={input} message={`${input.length}`} />
+        </Stack.Item>
+      )}
+    </Stack>
+  );
+
   return (
-    <Window title={title} width={windowWidth} height={windowHeight}>
-      {timeout && <Loader value={timeout} />}
+    <Window
+      title={title}
+      width={windowWidth}
+      height={windowHeight}
+      compact={compact}
+    >
+      {!!timeout && <Loader value={timeout} />}
       <Window.Content onKeyDown={handleKeyDown}>
-        <Section fill>
-          <Stack fill vertical>
-            <Stack.Item>
-              <Box color="label">{message}</Box>
-            </Stack.Item>
-            <Stack.Item grow>
-              {/* height:100% propagates the Stack.Item's grown height down to the TextArea */}
-              <div
-                style={{ height: '100%' }}
-                onDrop={handleBlockedInput}
-                onPaste={handleBlockedInput}
-              >
-                <TextArea
-                  autoFocus
-                  autoSelect
-                  fluid
-                  userMarkup={{ u: '_', i: '|', b: '+' }}
-                  height={multiline || input.length >= 30 ? '100%' : '1.8rem'}
-                  maxLength={max_length}
-                  onEscape={() => act('cancel')}
-                  onChange={onType}
-                  placeholder="Type something..."
-                  value={input}
-                />
-              </div>
-            </Stack.Item>
-            {!!preview_leadin && (
-              <Stack.Item>
-                <Box color="label" italic>
-                  {preview_leadin} {input.trim() || '...'}
-                </Box>
-              </Stack.Item>
-            )}
-            <Stack.Item>
-              <InputButtons input={input} message={`${input.length}`} />
-            </Stack.Item>
-          </Stack>
-        </Section>
+        {compact ? body : <Section fill>{body}</Section>}
       </Window.Content>
     </Window>
   );

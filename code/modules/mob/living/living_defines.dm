@@ -252,7 +252,7 @@
 	var/construct = 0
 	var/burialrited = FALSE
 
-	/// Cache of client.prefs.no_redflash to reduce accesses (and client/prefs datum checking)
+	/// Cache of the client's /datum/preference/toggle/no_redflash to reduce accesses (and client/prefs datum checking)
 	var/no_redflash = FALSE
 	// --- Fellowship (AP Quest 2 port) ---
 	var/datum/fellowship/current_fellowship

@@ -1,19 +1,3 @@
-GLOBAL_LIST_INIT(familiar_types, list(
-				"Pondstone Toad" = /mob/living/simple_animal/pet/familiar/pondstone_toad,
-				"Mist Lynx" = /mob/living/simple_animal/pet/familiar/mist_lynx,
-				"Rune Rat" = /mob/living/simple_animal/pet/familiar/rune_rat,
-				"Vaporroot Wisp" = /mob/living/simple_animal/pet/familiar/vaporroot_wisp,
-				"Ashcoiler" = /mob/living/simple_animal/pet/familiar/ashcoiler,
-				"Glimmer Hare" = /mob/living/simple_animal/pet/familiar/glimmer_hare,
-				"Hollow Antlerling" = /mob/living/simple_animal/pet/familiar/hollow_antlerling,
-				"Gravemoss Serpent" = /mob/living/simple_animal/pet/familiar/gravemoss_serpent,
-				"Starfield Zad" = /mob/living/simple_animal/pet/familiar/starfield_crow,
-				"Emberdrake" = /mob/living/simple_animal/pet/familiar/emberdrake,
-				"Ripplefox" = /mob/living/simple_animal/pet/familiar/ripplefox,
-				"Whisper Stoat" = /mob/living/simple_animal/pet/familiar/whisper_stoat,
-				"Thornback Turtle" = /mob/living/simple_animal/pet/familiar/thornback_turtle
-))
-
 GLOBAL_LIST_INIT(familiar_display_names, list(
 	/mob/living/simple_animal/pet/familiar/pondstone_toad = "Pondstone Toad",
 	/mob/living/simple_animal/pet/familiar/mist_lynx = "Mist Lynx",

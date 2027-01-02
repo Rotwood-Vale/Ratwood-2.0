@@ -1,0 +1,77 @@
+/// The colors of the Ratwood themes. Every version is the red one turned to another hue, equally light and strong, with highlights that suit it
+
+@use 'sass:color';
+@use 'sass:map';
+
+$shades: (
+  'border': #7b5353,
+  'title': #cf4a3f,
+  'light': #c06060,
+  'selected': #a83030,
+  'accent': #7b2a2a,
+  'button-selected': #7f2525,
+  'button': #3e1717,
+  'deep': #451212,
+  'base': #100000,
+  'bar-top': #260d0d,
+  'bar-bottom': #140606,
+  'hover': #240d0d,
+  'outline': #1a0707,
+  'menu': #0a0000,
+  'flowers': #170003,
+);
+
+$hues: (
+  'ratwood': null,
+  'ratwood_green': 145deg,
+  'ratwood_blue': 255deg,
+  'ratwood_purple': 310deg,
+);
+
+/// The glow, text and other light colors of each version. Gold suits red and a paler one green, but it clashes with the cooler hues, which get silver
+$highlights: (
+  'ratwood': (
+    'glow': #c9a96e,
+    'knob': #a88d5c,
+    'bright': #f0dcc0,
+    'bar-text': #d8c3a5,
+    'text': #c4b0a4,
+  ),
+  'ratwood_green': (
+    'glow': #d7c9aa,
+    'knob': #a99d83,
+    'bright': #efe7d6,
+    'bar-text': #d8d0bf,
+    'text': #beb6a9,
+  ),
+  'ratwood_blue': (
+    'glow': #bdd0e4,
+    'knob': #8ea1b4,
+    'bright': #e6f0fa,
+    'bar-text': #cad6e3,
+    'text': #b2bcc6,
+  ),
+  'ratwood_purple': (
+    'glow': #d8c7dc,
+    'knob': #a898ac,
+    'bright': #f4ebf6,
+    'bar-text': #dbd0dd,
+    'text': #c0b7c2,
+  ),
+);
+
+/// Returns a color of the version with the given hue, or the red one without a hue
+@function shade($name, $hue: null) {
+  $shade: map.get($shades, $name);
+  @if not $hue {
+    @return $shade;
+  }
+  @return color.to-space(
+    color.to-gamut(
+      color.change($shade, $hue: $hue, $space: oklch),
+      $space: rgb,
+      $method: local-minde
+    ),
+    rgb
+  );
+}

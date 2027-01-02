@@ -1,13 +1,18 @@
-/datum/asset/spritesheet/loadout_items
+/// The pictures of all loadout items in one file, as players rarely have the hundred files that the items are drawn from. They have no color, which the windows add.
+///
+/// Always cached, as the order of the sprites is random and players would otherwise download the file again every round.
+/datum/asset/spritesheet_batched/loadout_items
 	name = "loadout_items"
+	force_cache = TRUE
 
-/datum/asset/spritesheet/loadout_items/create_spritesheets()
-	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
-		var/obj/item/I = item.path
-		var/icon = I::icon
-		var/icon_state = I::icon_state
-		
-		if(!icon || !icon_state)
+/datum/asset/spritesheet_batched/loadout_items/create_spritesheets()
+	for(var/item_type in GLOB.loadout_items)
+		var/datum/loadout_item/item = GLOB.loadout_items[item_type]
+		if(!item.path)
 			continue
+		for(var/list/layer as anything in get_item_layers(item.path))
+			insert_icon(get_sprite_name(layer), uni_icon(layer["icon"], layer["icon_state"], SOUTH))
 
-		Insert("[sanitize_css_class_name("loadout_item_[REF(item)]")]", icon, icon_state)
+/// Returns the name of the sprite that shows a layer from get_item_layers()
+/datum/asset/spritesheet_batched/loadout_items/proc/get_sprite_name(list/layer)
+	return "item[md5("[layer["icon"]] [layer["icon_state"]]")]"

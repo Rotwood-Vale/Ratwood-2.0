@@ -146,9 +146,7 @@
 	set category = "IC"
 	if(!client)
 		return
-	if(!client.prefs.family_menu)
-		client.prefs.family_menu = new(client.prefs)
-	client.prefs.family_menu.show(src)
+	client.prefs.open_preferences_window(src, "character", "Relationships")
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
@@ -782,7 +780,7 @@
 							ooc_extra_img_link = null
 							nsfw_ooc_extra_img = null
 							nsfw_ooc_extra_img_link = null
-							client.prefs?.flavortext = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/long/flavor_text, /datum/preference/text/profile/long/nsfw_flavor_text))
 							client.prefs?.ooc_extra_img = null
 							client.prefs?.ooc_extra_img_link = null
 							client.prefs?.nsfw_ooc_extra_img = null
@@ -790,14 +788,12 @@
 						if("Notes")
 							ooc_notes = null
 							erpprefs = null
-							client.prefs?.ooc_notes = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/long/ooc_notes, /datum/preference/text/profile/long/erp_preferences))
 						if("Extra")
 							ooc_extra = null
 							song_artist = null
 							song_title = null
-							client.prefs?.song_artist = null
-							client.prefs?.song_title = null
-							client.prefs?.ooc_extra = null
+							client.prefs?.clear_profile_texts(list(/datum/preference/text/profile/song_link, /datum/preference/text/profile/song_title, /datum/preference/text/profile/song_artist))
 							img_gallery = list()
 							nsfw_img_gallery = list()
 							client.prefs?.img_gallery = list()
@@ -814,7 +810,7 @@
 			return
 		if(!client || !client.prefs)
 			return
-		if(alert(usr,"This will irreversibly purge this ENTIRE character's slot (OOC, FT, OOC Ex.)","PURGE","PURGE","Nevermind") == "PURGE")
+		if(alert(usr,"This will irreversibly purge this ENTIRE character's slot (flavor text, OOC notes, rumours, song, art)","PURGE","PURGE","Nevermind") == "PURGE")
 			if(alert(usr,"This cannot be undone. Are you sure?","DON'T FATFINGER THIS","Yes","No") == "Yes")
 				var/datum/mind/purge_mind = mind || last_mind
 				purge_mind?.player_card?.vv_purge("All")
@@ -826,23 +822,19 @@
 				nsfw_ooc_extra_img_link = null
 				erpprefs = null
 				ooc_notes = null
+				rumour = null
+				noble_gossip = null
 				ooc_extra = null
 				song_artist = null
 				song_title = null
 				img_gallery = list()
 				nsfw_img_gallery = list()
 				if(client)
-					client.prefs?.flavortext = null
-					client.prefs?.nsfwflavortext = null
+					client.prefs?.clear_profile_texts()
 					client.prefs?.ooc_extra_img = null
 					client.prefs?.ooc_extra_img_link = null
 					client.prefs?.nsfw_ooc_extra_img = null
 					client.prefs?.nsfw_ooc_extra_img_link = null
-					client.prefs?.erpprefs = null
-					client.prefs?.ooc_notes = null
-					client.prefs?.ooc_extra = null
-					client.prefs?.song_artist = null
-					client.prefs?.song_title = null
 					client.prefs?.img_gallery = list()
 					client.prefs?.nsfw_img_gallery = list()
 					client.prefs?.blocked_links = list()
@@ -1335,9 +1327,9 @@
 
 /// The name this character's player has saved for them: their gnoll name as a gnoll, otherwise their slot's name.
 /mob/living/carbon/human/proc/get_saved_name()
-	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
-		return client.prefs.gnoll_prefs.ensure_gnoll_name()
-	return client.prefs.real_name
+	if(dna?.species?.id == "gnoll")
+		return client.prefs.read_preference(/datum/preference/text/name/gnoll)
+	return client.prefs.read_preference(/datum/preference/text/name/character)
 
 /// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,
 /// so "Ser John" becomes "Ser Jon". Null if the name was replaced outright, as by a villain's chosen name or a marriage.
@@ -1455,14 +1447,14 @@
 		if(default_soundpack_f)
 			dna.species.soundpack_f = new default_soundpack_f()
 
-	voice_color = client.prefs.voice_color
-	voice_pitch = client.prefs.voice_pitch
-	voice_type = client.prefs.voice_type
-	set_bark(client.prefs.bark_id)
-	vocal_speed = client.prefs.bark_speed
-	vocal_pitch = client.prefs.bark_pitch
-	vocal_pitch_range = client.prefs.bark_variance
-	vocal_volume = client.prefs.bark_volume
+	voice_color = client.prefs.read_preference(/datum/preference/color/bare/voice)
+	voice_pitch = client.prefs.read_preference(/datum/preference/numeric/clamped/voice_pitch)
+	voice_type = client.prefs.read_preference(/datum/preference/choiced/listed/voice_type)
+	set_bark(client.prefs.read_preference(/datum/preference/choiced/listed/bark))
+	vocal_speed = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/speed)
+	vocal_pitch = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/pitch)
+	vocal_pitch_range = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/variance)
+	vocal_volume = client.prefs.read_preference(/datum/preference/numeric/clamped/bark/volume)
 	apply_voicepacks(src, client)
 	return TRUE
 

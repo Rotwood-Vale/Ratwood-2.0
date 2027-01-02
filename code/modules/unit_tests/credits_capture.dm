@@ -87,7 +87,7 @@
 	TEST_ASSERT_EQUAL(length(worn_sentinel.overlays), 1, "Capturing stripped blood from the live mob's overlay instead of a copy")
 
 	// The wanted-poster flattening must survive the oversized back item and still show the upper body.
-	var/icon/poster = SScrediticons.build_poster_icon(entry.portrait)
+	var/icon/poster = SScrediticons.build_poster_icon(entry.portrait).to_picture()
 	TEST_ASSERT_EQUAL(poster.Width(), 96, "Poster icon has the wrong width")
 	TEST_ASSERT_EQUAL(poster.Height(), 48, "Poster icon has the wrong height")
 	var/visible = count_opaque(poster)

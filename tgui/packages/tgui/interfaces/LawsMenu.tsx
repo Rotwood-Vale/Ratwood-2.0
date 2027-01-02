@@ -176,7 +176,7 @@ const LawsDisplay = () => {
 
       {/* Scrollable law fields */}
       <Stack.Item grow>
-        <Section fill scrollable>
+        <Section className="ReadingText" fill scrollable>
           {laws.map((law, index) => (
             <LawEntry
               key={index}

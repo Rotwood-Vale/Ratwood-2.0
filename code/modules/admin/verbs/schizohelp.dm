@@ -16,13 +16,13 @@ GLOBAL_LIST_EMPTY_TYPED(schizohelps, /datum/schizohelp)
 	var/message = span_info("<i>[display_name] meditates...</i>\n[msg]")
 	var/message_admins = span_info("<i>[display_name] ([key || "NO KEY"]) [ADMIN_FLW(src)] [ADMIN_SM(src)] meditates...</i>\n[msg]")
 	for(var/client/voice in (GLOB.clients - client))
-		if(!(voice.prefs.toggles & SCHIZO_VOICE) || check_rights_for(voice, R_ADMIN))
+		if(!voice.prefs.read_preference(/datum/preference/toggle/be_voice) || check_rights_for(voice, R_ADMIN))
 			continue
 		var/answer_button = span_info("(<a href='?src=[voice];schizohelp=[REF(ticket)];'>ANSWER</a>)")
 		to_chat(voice, "[message] [answer_button]")
 
 	for(var/client/admin in GLOB.admins)
-		if(!(admin.prefs.chat_toggles & CHAT_PRAYER))
+		if(!admin.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 			continue
 		var/answer_button = span_info("(<a href='?src=[admin];schizohelp=[REF(ticket)];'>ANSWER</a>)")
 		to_chat(admin, type = MESSAGE_TYPE_PRAYER, html = "[message_admins] [answer_button]")
@@ -100,11 +100,11 @@ GLOBAL_LIST_EMPTY_TYPED(schizohelps, /datum/schizohelp)
 
 	for(var/client/listener in (GLOB.clients - owner.client))
 		if(listener in GLOB.admins)
-			if(!(listener.prefs.chat_toggles & CHAT_PRAYER))
+			if(!listener.prefs.read_preference(/datum/preference/toggle/admin/prayers))
 				continue
 			to_chat(listener, span_info("<i>[voice] ([voice.key || "NO KEY"]) [ADMIN_FLW(owner)] [ADMIN_SM(owner)] answered [owner] ([owner.key || "NO KEY"])'s [ADMIN_FLW(owner)] [ADMIN_SM(owner)] meditation:</i>\n[answer]"))
 		else
-			if(!(listener.prefs.toggles & SCHIZO_VOICE))
+			if(!listener.prefs.read_preference(/datum/preference/toggle/be_voice))
 				continue
 			to_chat(listener, span_info("Someone answers:<i>[answer]</i>"))
 	// Comes out to GAME: MENTOR HELP: GilbertRobert1337/(Generic Bandito) answered CluelessSherlock01/(Greatest Detective)'s medition : You can look for footsteps by right clicking the eyeball HUD.

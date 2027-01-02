@@ -285,7 +285,7 @@
 		if(!QDELETED(src))
 			update_inv_shoes()
 	else if(I == belt)
-		if(beltr || beltl)
+		if(invdrop && (beltr || beltl))
 			dropItemToGround(beltr, TRUE, silent = FALSE)
 			dropItemToGround(beltl, TRUE, silent = FALSE)
 		belt = null

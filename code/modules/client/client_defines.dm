@@ -45,10 +45,12 @@
 		/////////
 	///Player preferences datum for the client
 	var/datum/preferences/prefs = null
-	/// Single-instance Toggle Options TGUI menu
-	var/datum/toggle_options_menu/toggles_menu = null
+	/// Shows item descriptions on hover
+	var/datum/tooltip/tooltips
 	/// Single-instance Volume Power TGUI menu
 	var/datum/volume_power_menu/volume_power_menu = null
+	/// Whether Master or Sound Effects changed since sound tokens and the weather loop were last resent, see resend_stale_effect_sounds()
+	var/effect_sounds_stale = FALSE
 	/// Everything point ambience keeps for this player, see /datum/point_ambience_listener
 	var/datum/point_ambience_listener/point_ambience
 	///Move delay of controlled mob, related to input handling
@@ -96,6 +98,8 @@
 
 	preload_rsc = PRELOAD_RSC
 	var/cached_sounds = FALSE
+	/// Whether preload_feature_icons() has run for this client
+	var/feature_icons_sent = FALSE
 
 	var/atom/movable/screen/click_catcher/void
 
@@ -136,7 +140,7 @@
 	///these persist between logins/logouts during the same round.
 	var/datum/player_details/player_details
 
-	///Should only be a key-value list of north/south/east/west = atom/movable/screen.
+	/// Map control ids, mapped to the list of screen objects show_character_previews() put there
 	var/list/char_render_holders
 
 	///Amount of keydowns in the last keysend checking interval

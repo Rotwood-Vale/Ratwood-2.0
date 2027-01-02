@@ -1,94 +1,198 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   Button,
+  Icon,
   Input,
   Section,
   Stack,
+  Tabs,
 } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { IncrementalList } from './common/IncrementalList';
+import { ItemIcon } from './PreferencesWindow/ItemIcon';
+import { LoadingNote } from './PreferencesWindow/LoadingNote';
+import {
+  type LoadoutData,
+  type LoadoutOption,
+  LoadoutPoints,
+  ShortDescription,
+  useTraitOptions,
+} from './PreferencesWindow/TraitsPage';
 
-type LoadoutItem = {
-  name: string;
-  desc: string;
-  triumph_cost: string;
-  nobility_check: boolean;
-  donoritem: boolean;
-  ref: string;
-  icon: string;
-};
+export const LoadoutMenu = () => (
+  <Window width={820} height={640}>
+    <Window.Content>
+      <LoadoutPicker />
+    </Window.Content>
+  </Window>
+);
 
-type Data = {
-  loadout_items: LoadoutItem[];
-};
+const LoadoutPicker = () => {
+  const { act, data } = useBackend<LoadoutData>();
+  const { items, points, max_items, noble, donator_items } = data;
+  const options = useTraitOptions();
+  const [tab, setTab] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
-export const LoadoutMenu = (props) => {
+  if (!options) {
+    return <LoadingNote>The items are loading.</LoadingNote>;
+  }
+  const offered = options.items.filter(
+    (option) => !option.donator_only || donator_items.includes(option.value),
+  );
+  const held = new Map(items.map((item) => [item.value, item]));
+  const categories = options.item_categories;
+  const countHeld = (category: string) =>
+    offered.filter(
+      (option) => option.group === category && held.has(option.value),
+    ).length;
+  const query = search.trim().toLowerCase();
+  const current = tab ?? categories[0];
+  const shown = offered.filter((option) => {
+    if (query) {
+      return option.name.toLowerCase().includes(query);
+    }
+    return option.group === current;
+  });
+
+  const getRefusal = (option: LoadoutOption) => {
+    if (option.needs_nobility && !noble) {
+      return 'Needs the Nobility quirk, or a noble, courtier or yeoman class set to high.';
+    }
+    if (items.length >= max_items) {
+      return `You can't take more than ${max_items} items.`;
+    }
+    if (option.cost > Math.max(points, 0)) {
+      return `You have ${points} of the ${option.cost} points it costs.`;
+    }
+    return null;
+  };
+
   return (
-    <Window width={800} height={600}>
-      <Window.Content>
-        <ItemDisplay />
-      </Window.Content>
-    </Window>
+    <Stack fill vertical>
+      <Stack.Item grow minHeight={0}>
+        <Stack fill>
+          <Stack.Item width={11} className="PreferencesWindow__rail">
+            <Tabs vertical>
+              {categories.map((category) => (
+                <Tabs.Tab
+                  key={category}
+                  selected={!query && current === category}
+                  rightSlot={countHeld(category) || undefined}
+                  onClick={() => {
+                    setSearch('');
+                    setTab(category);
+                  }}
+                >
+                  {category}
+                </Tabs.Tab>
+              ))}
+            </Tabs>
+          </Stack.Item>
+          <Stack.Item grow basis={0} minWidth={0}>
+            <Stack fill vertical>
+              <Stack.Item>
+                <Input
+                  fluid
+                  autoFocus
+                  placeholder="Search all items"
+                  value={search}
+                  onChange={setSearch}
+                />
+              </Stack.Item>
+              <Stack.Item grow minHeight={0}>
+                <Section fill scrollable>
+                  {!shown.length && <Box color="label">Nothing found.</Box>}
+                  <div className="PreferencesWindow__tiles">
+                    <IncrementalList key={`${current}|${query}`}>
+                      {shown.map((option) => (
+                        <ItemTile
+                          key={option.value}
+                          option={option}
+                          held={held.get(option.value)}
+                          refusal={getRefusal(option)}
+                        />
+                      ))}
+                    </IncrementalList>
+                  </div>
+                </Section>
+              </Stack.Item>
+            </Stack>
+          </Stack.Item>
+        </Stack>
+      </Stack.Item>
+      <Stack.Item>
+        <Stack align="center">
+          <Stack.Item>
+            <Button.Confirm
+              icon="trash"
+              disabled={!items.length}
+              confirmContent="Remove everything?"
+              onClick={() => act('clear_loadout')}
+            >
+              Clear All
+            </Button.Confirm>
+          </Stack.Item>
+          <Stack.Item bold>
+            Items {items.length} / {max_items}
+          </Stack.Item>
+          <Stack.Item bold>
+            <LoadoutPoints data={data} />
+          </Stack.Item>
+          <Stack.Item grow color="label" textAlign="right">
+            Changes are kept when you save the character.
+          </Stack.Item>
+        </Stack>
+      </Stack.Item>
+    </Stack>
   );
 };
 
-export const SearchBar = (props: {
-  search: string;
-  setSearch: Dispatch<SetStateAction<string>>;
+/** An item to add or remove with a click. */
+const ItemTile = (props: {
+  option: LoadoutOption;
+  /** Set if the character has the item. */
+  held?: LoadoutData['items'][number];
+  /** Why it can't be added now. */
+  refusal: string | null;
 }) => {
-  const { search, setSearch } = props;
-  return <Input value={search} onChange={setSearch} fluid />;
-};
-
-export const ItemDisplay = (props) => {
-  const [search, setSearch] = useState('');
-
-  const { act, data } = useBackend<Data>();
-
-  const { loadout_items } = data;
-
-  const availableItems = loadout_items
-    .filter((item) => {
-      return item.nobility_check && item.donoritem;
-    })
-    .filter((item) => {
-      if (search) {
-        return item.name.toLowerCase().includes(search.toLowerCase());
-      } else {
-        return true;
-      }
-    });
-
+  const { option, held, refusal } = props;
+  const { act } = useBackend();
+  const item = option.value;
+  const blocked = !held && refusal;
   return (
-    <Section
-      title="Items"
-      fill
-      scrollable
-      buttons={<SearchBar search={search} setSearch={setSearch} />}
+    <Button
+      selected={!!held}
+      disabled={!!blocked}
+      tooltip={
+        <>
+          <b>{option.name}</b>
+          <ShortDescription option={option} />
+          {blocked && <Box color="bad">{blocked}</Box>}
+        </>
+      }
+      onClick={() =>
+        held
+          ? act('change_loadout_item', { item, key: 'remove' })
+          : act('add_loadout_item', { item })
+      }
     >
-      {availableItems.map((item) => (
-        <Button
-          key={item.ref}
-          fluid
-          onClick={() => act('choose_item', { ref: item.ref })}
-        >
-          <Stack align="center">
-            <Stack.Item>
-             <Box className={item.icon} mr={2} inline />
-            </Stack.Item>
-            <Stack.Item>
-             {item.name} - {item.triumph_cost}
-            </Stack.Item>
-          </Stack>
-          <Stack align="center">
-            <Stack.Item>
-             {item.desc}
-            </Stack.Item>
-          </Stack>
-        </Button>
-      ))}
-    </Section>
+      <div className="LoadoutMenu__picture">
+        <ItemIcon layers={option.layers} controls={held?.controls} size={4} />
+      </div>
+      <div className="PreferencesWindow__tileName">
+        {option.name}
+        {(option.cost > 0 || !!option.needs_nobility) && (
+          <Box color="label">
+            {!!option.needs_nobility && <Icon name="crown" mr={0.5} />}
+            {option.cost > 0 &&
+              `${option.cost} ${option.cost === 1 ? 'point' : 'points'}`}
+          </Box>
+        )}
+      </div>
+    </Button>
   );
 };

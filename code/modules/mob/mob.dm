@@ -292,9 +292,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if(!M.client)
 			continue
 		if(get_dist(M, src) > hearing_distance) //they're out of range of normal hearing
-			if(M.client.prefs)
-				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
-					continue
+			if(!M.client.hears_all()) //we have hearing at any range off
+				continue
 		if(!is_in_zweb(src.z,M.z))
 			continue
 		if(M in listening)
@@ -587,7 +586,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 				mech_lines += "<span class='smallnotice'> - </span>[line]"
 			var/mechanics_result_str = "<details><summary><span class='smallnotice'>Mechanics</span></summary>[mech_lines.Join("<br>")]</details>"
 			result[result.len] += mechanics_result_str // append to last line so the join doesn't insert a blank line before the dropdown
-		to_chat(src, usr.client.prefs.no_examine_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
+		to_chat(src, usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks) ? result.Join("\n") : examine_block(result.Join("\n")))
 	SEND_SIGNAL(src, COMSIG_MOB_EXAMINATE, A)
 
 ///Can this mob resist (default FALSE)
@@ -810,7 +809,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(ismob(dropping) && dropping != user)
 		var/mob/U = user
 		var/mob/M = dropping
-		if (!U.cmode || U.client.prefs.toggles & CMODE_STRIPPING)
+		if (!U.cmode || U.client.prefs.read_preference(/datum/preference/toggle/cmode_stripping))
 			M.show_inv(user)
 		return TRUE
 

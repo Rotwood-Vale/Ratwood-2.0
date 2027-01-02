@@ -517,7 +517,7 @@ GLOBAL_LIST_EMPTY(species_list)
 
 // Displays a message in deadchat, sent by source. Source is not linkified, message is, to avoid stuff like character names to be linkified.
 // Automatically gives the class deadsay to the whole message (message + source)
-/proc/deadchat_broadcast(message, source=null, mob/follow_target=null, turf/turf_target=null, speaker_key=null, message_type=DEADCHAT_REGULAR)
+/proc/deadchat_broadcast(message, source=null, mob/follow_target=null, turf/turf_target=null, message_type=DEADCHAT_REGULAR)
 	message = span_deadsay("[source]<span class='linkify'>[message]</span>")
 	for(var/mob/M in GLOB.player_list)
 		var/datum/preferences/prefs
@@ -527,15 +527,13 @@ GLOBAL_LIST_EMPTY(species_list)
 			prefs = new
 
 		var/override = FALSE
-		if(M.client.holder && (prefs.chat_toggles & CHAT_DSAY))
+		if(M.client.holder && !M.client.hides_dsay())
 			override = TRUE
 		if(HAS_TRAIT(M, TRAIT_SIXTHSENSE))
 			override = TRUE
 		if(isnewplayer(M) && !override)
 			continue
 		if(M.stat != DEAD && !override)
-			continue
-		if(speaker_key && (speaker_key in prefs.ignoring))
 			continue
 
 		switch(message_type)

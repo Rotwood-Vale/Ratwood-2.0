@@ -8,7 +8,6 @@ SUBSYSTEM_DEF(job)
 	var/list/unassigned = list()		//Players who need jobs
 	var/initial_players_to_assign = 0 	//used for checking against population caps
 
-	var/list/prioritized_jobs = list()
 	var/list/latejoin_trackers = list()	//Don't read this list, use GetLateJoinTurfs() instead
 
 	var/overflow_role = "Fuckyou"
@@ -135,7 +134,7 @@ SUBSYSTEM_DEF(job)
 		if(length(job.allowed_races) && !(player.client.prefs.pref_species.type in job.allowed_races))
 			JobDebug("FOC incompatible with species, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
-		if(length(job.allowed_patrons) && !(player.client.prefs.selected_patron.type in job.allowed_patrons))
+		if(length(job.allowed_patrons) && !(player.client.prefs.read_preference(/datum/preference/patron) in job.allowed_patrons))
 			JobDebug("FOC incompatible with patron, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
 		if(length(job.virtue_restrictions) && ((player.client.prefs.virtue.type in job.virtue_restrictions) || (player.client.prefs.virtuetwo?.type in job.virtue_restrictions)))
@@ -153,11 +152,11 @@ SUBSYSTEM_DEF(job)
 		if(!isnull(job.max_pq) && (get_playerquality(player.ckey) > job.max_pq))
 			continue
 		#endif
-		if(!(player.client.prefs.gender in job.allowed_sexes))
+		if(!(player.client.prefs.read_preference(/datum/preference/choiced/body_type) in job.allowed_sexes))
 			JobDebug("FOC incompatible with sex, Player: [player], Job: [job.title]")
 			continue
-		if(length(job.allowed_ages) && !(player.client.prefs.age in job.allowed_ages))
-			JobDebug("FOC incompatible with age, Player: [player], Job: [job.title], Age: [player.client.prefs.age]")
+		if(length(job.allowed_ages) && !(player.client.prefs.read_preference(/datum/preference/choiced/by_species/age) in job.allowed_ages))
+			JobDebug("FOC incompatible with age, Player: [player], Job: [job.title], Age: [player.client.prefs.read_preference(/datum/preference/choiced/by_species/age)]")
 			continue
 		if(check_blacklist(player.client.ckey) && !job.bypass_jobban)
 			JobDebug("FOC incompatible with blacklist, Player: [player], Job: [job.title]")
@@ -216,7 +215,7 @@ SUBSYSTEM_DEF(job)
 			JobDebug("GRJ incompatible with species, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
 
-		if(length(job.allowed_patrons) && !(player.client.prefs.selected_patron.type in job.allowed_patrons))
+		if(length(job.allowed_patrons) && !(player.client.prefs.read_preference(/datum/preference/patron) in job.allowed_patrons))
 			JobDebug("GRJ incompatible with patron, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
 
@@ -232,11 +231,11 @@ SUBSYSTEM_DEF(job)
 			JobDebug("GRJ incompatible with PATREON LEVEL, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
 
-		if(length(job.allowed_ages) && !(player.client.prefs.age in job.allowed_ages))
+		if(length(job.allowed_ages) && !(player.client.prefs.read_preference(/datum/preference/choiced/by_species/age) in job.allowed_ages))
 			JobDebug("GRJ incompatible with age, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 			continue
 
-		if(length(job.allowed_sexes) && !(player.client.prefs.gender in job.allowed_sexes))
+		if(length(job.allowed_sexes) && !(player.client.prefs.read_preference(/datum/preference/choiced/body_type) in job.allowed_sexes))
 			JobDebug("GRJ incompatible with sex, Player: [player], Job: [job.title]")
 			continue
 
@@ -377,11 +376,11 @@ SUBSYSTEM_DEF(job)
 	var/list/putty = inputlist
 	var/list/newlist = list()
 	for(var/mob/dead/new_player/player in putty)
-		if(player.client.prefs.gender == MALE)
+		if(player.client.prefs.read_preference(/datum/preference/choiced/body_type) == MALE)
 			newlist += player
 			putty -= player
 	for(var/mob/dead/new_player/player in putty)
-		if(player.client.prefs.gender == FEMALE)
+		if(player.client.prefs.read_preference(/datum/preference/choiced/body_type) == FEMALE)
 			newlist += player
 			putty -= player
 	return newlist
@@ -517,7 +516,7 @@ SUBSYSTEM_DEF(job)
 					JobDebug("DO incompatible with species, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 					continue
 
-				if(length(job.allowed_patrons) && !(player.client.prefs.selected_patron.type in job.allowed_patrons))
+				if(length(job.allowed_patrons) && !(player.client.prefs.read_preference(/datum/preference/patron) in job.allowed_patrons))
 					JobDebug("DO incompatible with patron, Player: [player], Job: [job.title], Race: [player.client.prefs.pref_species.name]")
 					continue
 
@@ -551,11 +550,11 @@ SUBSYSTEM_DEF(job)
 					if(job.whitelist_req && (!player.client.whitelisted()))
 						continue
 
-				if(length(job.allowed_ages) && !(player.client.prefs.age in job.allowed_ages))
+				if(length(job.allowed_ages) && !(player.client.prefs.read_preference(/datum/preference/choiced/by_species/age) in job.allowed_ages))
 					JobDebug("DO incompatible with age, Player: [player], Job: [job.title]")
 					continue
 
-				if(length(job.allowed_sexes) && !(player.client.prefs.gender in job.allowed_sexes))
+				if(length(job.allowed_sexes) && !(player.client.prefs.read_preference(/datum/preference/choiced/body_type) in job.allowed_sexes))
 					JobDebug("DO incompatible with gender preference, Player: [player], Job: [job.title]")
 					continue
 
@@ -620,13 +619,13 @@ SUBSYSTEM_DEF(job)
 				if(length(job.allowed_races) && !(player.client.prefs.pref_species.type in job.allowed_races))
 					continue
 
-				if(length(job.allowed_patrons) && !(player.client.prefs.selected_patron.type in job.allowed_patrons))
+				if(length(job.allowed_patrons) && !(player.client.prefs.read_preference(/datum/preference/patron) in job.allowed_patrons))
 					continue
 
 				if(length(job.virtue_restrictions) && ((player.client.prefs.virtue.type in job.virtue_restrictions) || (player.client.prefs.virtuetwo?.type in job.virtue_restrictions)))
 					continue
 
-				if(length(job.vice_restrictions) && (player.client.prefs.charflaw.type in job.vice_restrictions))
+				if(has_restricted_vice(player.client.prefs, job))
 					continue
 
 				if(job.plevel_req > player.client.patreonlevel())
@@ -647,10 +646,10 @@ SUBSYSTEM_DEF(job)
 					if(job.whitelist_req && (!player.client.whitelisted()))
 						continue
 
-				if(length(job.allowed_ages) && !(player.client.prefs.age in job.allowed_ages))
+				if(length(job.allowed_ages) && !(player.client.prefs.read_preference(/datum/preference/choiced/by_species/age) in job.allowed_ages))
 					continue
 
-				if(length(job.allowed_sexes) && !(player.client.prefs.gender in job.allowed_sexes))
+				if(length(job.allowed_sexes) && !(player.client.prefs.read_preference(/datum/preference/choiced/body_type) in job.allowed_sexes))
 					continue
 
 				if(!job.special_job_check(player))
@@ -778,7 +777,7 @@ SUBSYSTEM_DEF(job)
 		SSpersistence.antag_rep_change[M.client.ckey] += job.GetAntagRep()
 
 		if(M.client.holder)
-			if(CONFIG_GET(flag/auto_deadmin_players) || (M.client.prefs?.toggles & DEADMIN_ALWAYS))
+			if(CONFIG_GET(flag/auto_deadmin_players) || M.client.prefs?.read_preference(/datum/preference/toggle/admin/deadmin_always))
 				M.client.holder.auto_deadmin()
 			else
 				handle_auto_deadmin_roles(M.client, rank)
@@ -987,23 +986,9 @@ SUBSYSTEM_DEF(job)
 	if(!length(job.vice_restrictions))
 		return FALSE
 
-	// Check new vice system (vice1-vice6)
-	if(prefs.vice1?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice2?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice3?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice4?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice5?.type in job.vice_restrictions)
-		return TRUE
-	if(prefs.vice6?.type in job.vice_restrictions)
-		return TRUE
-
-	// Legacy charflaw check
-	if(prefs.charflaw?.type in job.vice_restrictions)
-		return TRUE
+	for(var/datum/charflaw/vice as anything in prefs.vices)
+		if(vice.type in job.vice_restrictions)
+			return TRUE
 
 	return FALSE
 

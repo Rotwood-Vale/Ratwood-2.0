@@ -1,0 +1,154 @@
+@use 'sass:map';
+@use 'sass:meta';
+@use '~tgui/styles/themes/ratwood_shades' as ratwood;
+
+@include meta.load-css('~tgui/styles/reset');
+
+:root {
+  --color-base: #000000;
+
+  background: var(--color-base);
+}
+
+body {
+  overflow: hidden;
+}
+
+@font-face {
+  font-family: 'Pterra';
+  src: url('~roguefont/pterra.ttf');
+}
+
+.Say {
+  --say-background: #000000;
+  --say-border: #7b5353;
+  --say-text: #c4b0a4;
+  --say-radius: 4px;
+
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 9px 12px;
+  background: var(--say-background);
+  color: var(--say-text);
+  font-family: 'Pterra', serif;
+  font-size: 16px;
+  line-height: 20px;
+
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    border: 1px solid var(--say-border);
+    pointer-events: none;
+  }
+
+  @each $theme, $hue in ratwood.$hues {
+    &.theme-#{$theme} {
+      --say-background: #{ratwood.shade('flowers', $hue)};
+      --say-border: #{ratwood.shade('border', $hue)};
+      --say-text: #{map.get(ratwood.$highlights, $theme, 'text')};
+    }
+  }
+
+  &[class*='theme-ratwood'] {
+    --say-radius: 2px;
+
+    background: var(--say-background) url('~tgui/assets/ratwood/flowers.png')
+      repeat;
+    background-blend-mode: multiply;
+
+    &::after {
+      border: 20px solid transparent;
+      border-image: url('~tgui/assets/ratwood/frame.svg') 20;
+    }
+  }
+
+  &.theme-ratwood_green::after {
+    border-image-source: url('~tgui/assets/ratwood/frame_pale.svg');
+  }
+
+  &.theme-ratwood_blue::after,
+  &.theme-ratwood_purple::after {
+    border-image-source: url('~tgui/assets/ratwood/frame_silver.svg');
+  }
+
+  &.theme-azure_green {
+    --say-background: #141b15;
+    --say-border: #56853e;
+    --say-text: #d0d4cc;
+  }
+
+  &.theme-azure_lane {
+    --say-background: #141820;
+    --say-border: #3d6b99;
+    --say-text: #c8d4e0;
+  }
+
+  &.theme-azure_purple {
+    --say-background: #1c0f1f;
+    --say-border: #702963;
+    --say-text: #d4ccd8;
+  }
+
+  &__field {
+    box-sizing: border-box;
+    display: flex;
+    height: 100%;
+    padding: 2px 4px;
+    border: 1px solid color-mix(in srgb, var(--say-border) 60%, transparent);
+    border-radius: var(--say-radius);
+    background: #000000b3;
+  }
+
+  &__side {
+    display: flex;
+    flex: 0 0 68px;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid
+      color-mix(in srgb, var(--say-border) 60%, transparent);
+    text-align: center;
+  }
+
+  &__channel {
+    overflow: hidden;
+    color: var(--channel-color);
+    white-space: nowrap;
+    cursor: move;
+    user-select: none;
+  }
+
+  &__send {
+    margin: 0 6px 2px 0;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--say-border) 60%, transparent);
+    border-radius: var(--say-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      border-color: var(--say-text);
+      outline: 0;
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    overflow-y: auto;
+    resize: none;
+    scrollbar-color: var(--say-border) transparent;
+    scrollbar-width: thin;
+  }
+}

@@ -1,0 +1,577 @@
+.PreferencesWindow__tabs,
+.PreferencesWindow__rail {
+  .Tab {
+    --tab-indicator-size: 3px;
+  }
+}
+
+.PreferencesWindow .Button {
+  vertical-align: top;
+}
+
+.PreferencesWindow .Table__cell {
+  --button-height: 1.5em;
+
+  padding-top: 0.2rem;
+  padding-bottom: 0.2rem;
+}
+
+.PreferencesWindow__color {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.PreferencesWindow__colorTile {
+  padding: 0;
+}
+
+.PreferencesWindow__colorTile,
+.PreferencesWindow
+  .Button--empty.Button--hasIcon:not(
+    .Button--fluid,
+    .PreferencesWindow__class > .Button
+  ) {
+  .Button__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-height);
+    height: var(--button-height);
+  }
+
+  .Button--icon {
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.PreferencesWindow__tabs {
+  border-bottom: 1px solid var(--section-separator-color);
+
+  .Tab {
+    justify-content: center;
+    min-height: 2.5rem;
+    font-size: 1.15em;
+  }
+
+  .Tab__text {
+    flex-grow: 0;
+  }
+}
+
+.PreferencesWindow__rail {
+  padding: 0.25rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  background: var(--color-section, var(--color-base));
+}
+
+.PreferencesWindow__railHeading {
+  padding: 0.35rem 0.4rem 0.1rem;
+  font-size: 0.8em;
+  opacity: 0.6;
+
+  &:empty {
+    margin: 0.4rem 0.25rem;
+    padding: 0;
+    border-top: 1px solid var(--section-separator-color);
+  }
+
+  ~ .Tab {
+    min-height: 1.6rem;
+  }
+}
+
+.PreferencesWindow__bar {
+  --button-color-transparent: var(--color-text);
+
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  background: var(--color-section, var(--color-base));
+}
+
+.PreferencesWindow__card {
+  border: 1px solid var(--section-separator-color);
+}
+
+.PreferencesWindow__desc {
+  font-size: 0.85em;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.PreferencesWindow__key {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.PreferencesWindow__headshot {
+  flex: none;
+  width: 6.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--section-separator-color);
+}
+
+.PreferencesWindow__pickerScroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+
+  .Tab__text {
+    min-width: 0;
+  }
+}
+
+.PreferencesWindow__pickerDesc {
+  font-size: 0.85em;
+  line-height: 1.4;
+
+  div > b:first-child {
+    font-size: 1.2em;
+  }
+}
+
+.PreferencesWindow__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 0.35rem;
+
+  .Button {
+    margin: 0;
+    padding: 0.25rem;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+.PreferencesWindow__tileName {
+  font-size: 0.8em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The part of the area in HairPages.tsx that a tile shows. */
+.PreferencesWindow__hairTile,
+.PreferencesWindow__featureTile {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  overflow: hidden;
+
+  img {
+    position: absolute;
+    top: 0;
+    max-width: none;
+    image-rendering: pixelated;
+  }
+}
+
+.PreferencesWindow__tiles:has(.PreferencesWindow__featureTile) {
+  grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+}
+
+/* The size in FeatureTile.tsx. */
+.PreferencesWindow__featureTile {
+  width: 96px;
+  height: 96px;
+}
+
+.PreferencesWindow__hairArea {
+  container-type: size;
+}
+
+.PreferencesWindow__hairCanvas {
+  display: block;
+  box-sizing: border-box;
+  width: min(100cqw, 100cqh);
+  border: 1px solid var(--section-separator-color);
+  background-color: hsl(0, 0%, 18%);
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.PreferencesWindow__hairShade {
+  width: 1rem;
+  height: 1rem;
+  margin: 0.25rem 0;
+}
+
+.LoadoutMenu__picture {
+  display: flex;
+  justify-content: center;
+}
+
+.PreferencesWindow__points {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  color: var(--color-label);
+  font-size: 1rem;
+  font-weight: normal;
+  line-height: 1.5rem;
+
+  > b {
+    color: var(--color-text);
+  }
+}
+
+.PreferencesWindow__heldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-auto-flow: row dense;
+  gap: 0.2rem 0.35rem;
+}
+
+.PreferencesWindow__heldGrid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.PreferencesWindow__held {
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+}
+
+.PreferencesWindow__held--wide {
+  grid-column: 1 / -1;
+}
+
+.PreferencesWindow__heldSummary {
+  color: var(--color-label);
+  font-size: 0.75em;
+
+  > div:last-child {
+    display: inline;
+  }
+}
+
+.PreferencesWindow__heldEdits {
+  margin-right: 0.4rem;
+  color: var(--color-text);
+
+  .Icon + .Icon {
+    margin-left: 0.25rem;
+  }
+}
+
+.PreferencesWindow__loading {
+  padding: 1.5rem;
+  color: var(--color-label);
+  text-align: center;
+  animation: PreferencesWindow__loading 0.3s 0.2s both;
+}
+
+@keyframes PreferencesWindow__loading {
+  from {
+    opacity: 0;
+  }
+}
+
+.PreferencesWindow__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  .Button {
+    margin: 0;
+  }
+
+  .Button:has(> .Icon) {
+    padding: 0;
+
+    > .Icon {
+      width: var(--button-height);
+      text-align: center;
+    }
+  }
+}
+
+.PreferencesWindow__actions .fa-trash,
+.PreferencesWindow__heldRemove .fa-trash {
+  font-size: 0.75em;
+}
+
+.PreferencesWindow__heldRemove {
+  --button-height: 1.333em;
+
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  margin: 0;
+}
+
+.PreferencesWindow__cost {
+  margin-left: auto;
+  color: var(--color-label);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.PreferencesWindow__heldName,
+.PreferencesWindow__heldSummary,
+.PreferencesWindow__heldSummary > div {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.PreferencesWindow__person {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+  overflow-wrap: anywhere;
+
+  img {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+  }
+}
+
+.PreferencesWindow__mapSide {
+  width: 62%;
+}
+
+.PreferencesWindow__map {
+  position: relative;
+  aspect-ratio: 550 / 400;
+  overflow: hidden;
+  border: 1px solid var(--section-separator-color);
+  border-radius: var(--panel-border-radius, 0);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.PreferencesWindow__pin {
+  position: absolute;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: 2px solid #c9a96e;
+  border-radius: 50%;
+  background: #8b1a1a;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+.PreferencesWindow__pin--selected {
+  border-color: #fff;
+  background: #c9a96e;
+  box-shadow: 0 0 10px #c9a96e;
+}
+
+.PreferencesWindow__longTexts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+}
+
+.FormattingBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+
+  .Button {
+    margin: 0;
+  }
+}
+
+.FormattingBar__colors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 25rem;
+  padding: 0.6rem;
+  border: 1px solid var(--ratwood-border, var(--input-border-color));
+  background: #000;
+
+  .Button {
+    margin: 0;
+  }
+
+  .react-colorful {
+    flex: 1;
+    width: auto;
+    height: 8rem;
+  }
+}
+
+.FormattingBar__mixer {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.FormattingBar__channels {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  align-content: space-between;
+  gap: 0.35rem 0.6rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+
+  .RestrictedInput {
+    width: 4.3rem;
+    padding-right: 0.2rem;
+
+    &::-webkit-inner-spin-button {
+      width: 0.8rem;
+      height: 1.4rem;
+      margin-left: 0.25rem;
+      background: currentColor;
+      cursor: pointer;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1 5l3-3.5L7 5zM1 9l3 3.5L7 9z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      opacity: 0.35;
+    }
+
+    &:hover::-webkit-inner-spin-button {
+      opacity: 0.9;
+    }
+  }
+}
+
+.FormattingBar__swatches {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.25rem;
+
+  button {
+    height: 1.5rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: #fff;
+    }
+  }
+}
+
+.FormattingBar__custom {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.FormattingBar__sample {
+  font-size: 1.15em;
+  text-align: center;
+}
+
+.PreferencesWindow__longText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 11rem;
+
+  textarea {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+  }
+}
+
+.PreferencesWindow__formatting {
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: 0.1rem 1rem;
+  font-size: 0.85em;
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  code {
+    min-width: 7.5rem;
+    white-space: pre;
+  }
+}
+
+.PreferencesWindow__classColumns {
+  columns: 11.5rem;
+  column-gap: 1.25rem;
+  font-size: 0.95em;
+}
+
+.PreferencesWindow__classGroup {
+  break-inside: avoid;
+  margin-bottom: 0.5rem;
+}
+
+.PreferencesWindow__classHeading {
+  margin-bottom: 0.15rem;
+  border-bottom: 1px solid;
+}
+
+.PreferencesWindow__class {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1.15;
+
+  > .Button {
+    flex: 0 0 3.7rem;
+    min-height: 0;
+    line-height: inherit;
+    margin: 0 0 1px;
+    padding: 0;
+    text-align: center;
+  }
+}
+
+.PreferencesWindow__className {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .Button {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+}
+
+.PreferencesWindow__className--blocked {
+  opacity: 0.55;
+}

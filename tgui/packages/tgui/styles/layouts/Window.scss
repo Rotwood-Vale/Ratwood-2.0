@@ -17,11 +17,14 @@
   );
 }
 
+.Window--compact {
+  --titlebar-height: #{base.rem(22px)};
+}
+
 // Everything after the title bar
 .Window__rest {
   position: fixed;
-  top: 32px;
-  top: base.rem(32px);
+  top: var(--titlebar-height);
   bottom: 0;
   left: 0;
   right: 0;

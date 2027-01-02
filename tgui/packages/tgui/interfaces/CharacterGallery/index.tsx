@@ -219,6 +219,7 @@ const CharacterGalleryContent = () => {
 
   return (
     <Window
+      dark
       title={`Character Gallery: ${form.name || FORM_TABS[form.id]}`}
       width={680}
       height={860}
@@ -351,7 +352,7 @@ const OverviewPage = (props: { form: ImageForm } & EditorToggle) => {
     <div className="CharacterGallery__workspace">
       <ImageGuidelines scope="all" />
       <HeadshotSummary {...props} />
-      <Section title="OOC Extras">
+      <Section title="Flavor Text Extras">
         {[false, true].map((nsfw) => (
           <ExtraRow
             key={`${form.id}-${nsfw ? 'nsfw' : 'sfw'}`}

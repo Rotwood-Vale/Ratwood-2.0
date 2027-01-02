@@ -30,8 +30,16 @@
 	var/initialized = FALSE
 	/// The world.time this UI has to finish its first handshake by, set once in open()
 	var/initialization_deadline
+	/// Set while open() is sending the assets, during which nothing may update the UI. If open() fails before it has sent the first data, process() closes the UI at this time
+	var/opening_deadline = 0
 	/// Stops further updates when close() was called.
 	var/closing = FALSE
+	/// Whether the player closing the window only hides it, so that it opens again at once. It keeps its place in the window pool meanwhile
+	var/hides_on_close = FALSE
+	/// Whether the window is hidden by hide(), or was set to load hidden before open(). It gets no updates until show()
+	var/hidden = FALSE
+	/// Whether a full update was skipped while the window was hidden
+	var/missed_full_update = FALSE
 	/// The status/visibility of the UI.
 	var/status = UI_INTERACTIVE
 	/// Timed refreshing state
@@ -100,22 +108,27 @@
 	if(!window)
 		return FALSE
 	window.acquire_lock(src)
+	opening_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
+	SStgui.on_open(src)
 	if(!window.is_ready())
 		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
 		window.initialize(
 			strict_mode = TRUE,
-			fancy = TRUE, // user.client.prefs.read_preference(/datum/preference/toggle/tgui_fancy),
+			fancy = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
-			))
+			),
+			hidden = hidden)
 	else
 		initialization_deadline = world.time + TGUI_PING_TIMEOUT
 		window.send_message("ping")
 	send_assets()
+	if(closing)
+		return FALSE
 	window.send_message("update", get_payload(
 		with_data = TRUE,
 		with_static_data = TRUE))
-	SStgui.on_open(src)
+	opening_deadline = 0
 
 	return TRUE
 
@@ -160,6 +173,36 @@
 
 	state = null
 	qdel(src)
+
+/// Hides the window but keeps it loaded, if it hides_on_close and can stay around. Closes it otherwise
+/datum/tgui/proc/hide()
+	if(closing || hidden)
+		return
+	if(!hides_on_close || !window?.can_be_suspended())
+		close()
+		return
+	hidden = TRUE
+	window.visible = FALSE
+	window.send_message("hide")
+	window.hide_control()
+	src_object.ui_hide(user)
+
+/// Brings back a hidden window, with current data
+/datum/tgui/proc/show()
+	if(closing || !hidden)
+		return
+	hidden = FALSE
+	if(!user.client || !window)
+		return
+	if(!window.is_ready())
+		winset(user.client, window.id, "is-visible=true")
+	if(opening_deadline)
+		return
+	window.send_message("update", get_payload(with_data = TRUE))
+	if(missed_full_update)
+		missed_full_update = FALSE
+		send_full_update()
+	window.send_message("show")
 
 /**
  * public
@@ -217,7 +260,10 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_full_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user.client || !initialized || opening_deadline || closing)
+		return
+	if(hidden)
+		missed_full_update = TRUE
 		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
@@ -240,7 +286,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(!user.client || !initialized || opening_deadline || closing || hidden)
 		return
 	var/should_update_data = force || status >= UI_UPDATE
 	window.send_message("update", get_payload(
@@ -267,11 +313,12 @@
 		"window" = list(
 			"key" = window_key,
 			"size" = window_size,
-			"fancy" = user.client?.prefs?.tgui_fancy,
-			"locked" = user.client?.prefs?.tgui_lock,
-			"theme" = user.client?.prefs?.tgui_theme,
-			"parchment_skin" = user.client?.prefs?.parchment_skin,
+			"fancy" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_fancy),
+			"locked" = user.client?.prefs?.read_preference(/datum/preference/toggle/tgui_lock),
+			"theme" = user.client?.prefs?.read_preference(/datum/preference/choiced/tgui_theme),
+			"parchment_skin" = user.client?.prefs?.read_preference(/datum/preference/choiced/parchment_skin),
 			"scale" = TRUE,
+			"hidden" = hidden,
 		),
 		"client" = list(
 			"ckey" = user.client?.ckey,
@@ -286,9 +333,8 @@
 	var/data = custom_data || with_data && src_object.ui_data(user)
 	if(data)
 		json_data["data"] = data
-	var/static_data = with_static_data && src_object.ui_static_data(user)
-	if(static_data)
-		json_data["static_data"] = static_data
+	if(with_static_data)
+		json_data["static_data"] = src_object.ui_static_data(user) || list()
 	if(src_object.tgui_shared_states)
 		json_data["shared"] = src_object.tgui_shared_states
 	return json_data
@@ -306,6 +352,13 @@
 	// If the object or user died (or something else), abort.
 	if(QDELETED(src_object) || QDELETED(host) || QDELETED(user) || QDELETED(window))
 		close(can_be_suspended = FALSE)
+		return
+	if(opening_deadline)
+		if(world.time > opening_deadline)
+			log_tgui(user, "Error: Window failed to open, closing.",
+				window = window,
+				src_object = src_object)
+			close(can_be_suspended = FALSE)
 		return
 	// Validate ping
 	if(!initialized && world.time > initialization_deadline)
@@ -344,6 +397,7 @@
 /datum/tgui/proc/on_message(type, list/payload, list/href_list)
 	// Pass act type messages to ui_act
 	if(type && copytext(type, 1, 5) == "act/")
+		initialized = TRUE
 		var/act_type = copytext(type, 5)
 		log_tgui(user, "Action: [act_type] [href_list["payload"]]",
 			window = window,
@@ -360,6 +414,9 @@
 		if("ping/reply")
 			initialized = TRUE
 		if("suspend")
+			if(hides_on_close)
+				hide()
+				return TRUE
 			close(can_be_suspended = TRUE)
 		if("close")
 			close(can_be_suspended = FALSE)

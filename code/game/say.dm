@@ -48,7 +48,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		for(var/mob/M in hearers)
 			if(!M.client)
 				continue
-			if(!(M.client.prefs.hear_barks))
+			if(!(M.client.prefs.read_preference(/datum/preference/toggle/hear_barks)))
 				hearers -= M
 		var/barks = min(round((LAZYLEN(message) / vocal_speed)) + 1, BARK_MAX_BARKS)
 		var/total_delay
@@ -172,7 +172,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	return spans
 
 /mob/handle_language_spans(list/spans)
-	if(spans && client?.prefs?.no_language_fonts)
+	if(spans && client?.prefs?.read_preference(/datum/preference/toggle/no_language_fonts))
 		var/list/accent_font_spans = list()
 		if(GLOB.accent_spans)
 			for(var/accent_name in GLOB.accent_spans)
@@ -189,7 +189,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	return TRUE
 
 /mob/show_language_icon(list/spans)
-	if(client?.prefs?.no_language_icon)
+	if(client?.prefs?.read_preference(/datum/preference/toggle/no_language_icon))
 		return FALSE
 	return TRUE
 

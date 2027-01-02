@@ -339,6 +339,7 @@
 // ** Action Buttons **
 // I stopped at 6 because it is probably the maximum number you can comfortably reach on keyboard
 /datum/keybinding/living/actions
+	category = CATEGORY_ACTIONS
 	var/action_taken = 1
 /datum/keybinding/living/actions/down(client/user)
 	if(!isliving(user.mob))
@@ -364,7 +365,6 @@
 	name = "action_1"
 	full_name = "Action 1"
 	description = "Select the first action."
-	category = CATEGORY_HUMAN
 	action_taken = 1
 
 /datum/keybinding/living/actions/action_2
@@ -372,7 +372,6 @@
 	name = "action_2"
 	full_name = "Action 2"
 	description = "Select the second action."
-	category = CATEGORY_HUMAN
 	action_taken = 2
 
 /datum/keybinding/living/actions/action_3
@@ -380,7 +379,6 @@
 	name = "action_3"
 	full_name = "Action 3"
 	description = "Select the third action."
-	category = CATEGORY_HUMAN
 	action_taken = 3
 
 /datum/keybinding/living/actions/action_4
@@ -388,7 +386,6 @@
 	name = "action_4"
 	full_name = "Action 4"
 	description = "Select the fourth action."
-	category = CATEGORY_HUMAN
 	action_taken = 4
 
 /datum/keybinding/living/actions/action_5
@@ -396,7 +393,6 @@
 	name = "action_5"
 	full_name = "Action 5"
 	description = "Select the fifth action."
-	category = CATEGORY_HUMAN
 	action_taken = 5
 
 /datum/keybinding/living/actions/action_6
@@ -404,7 +400,6 @@
 	name = "action_6"
 	full_name = "Action 6"
 	description = "Select the sixth action."
-	category = CATEGORY_HUMAN
 	action_taken = 6
 
 /datum/keybinding/living/actions/action_7
@@ -412,7 +407,6 @@
 	name = "action_7"
 	full_name = "Action 7"
 	description = "Select the seventh action."
-	category = CATEGORY_HUMAN
 	action_taken = 7
 
 
@@ -421,7 +415,6 @@
 	name = "action_8"
 	full_name = "Action 8"
 	description = "Select the eighth action."
-	category = CATEGORY_HUMAN
 	action_taken = 8
 
 
@@ -430,5 +423,4 @@
 	name = "action_9"
 	full_name = "Action 9"
 	description = "Select the ninth action."
-	category = CATEGORY_HUMAN
 	action_taken = 9

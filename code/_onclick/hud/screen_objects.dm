@@ -247,7 +247,7 @@
 			if(H.craftingthing)
 				last_craft = world.time
 				var/datum/component/personal_crafting/C = H.craftingthing
-				if(H.client.legacycraft)
+				if(H.client.prefs.read_preference(/datum/preference/toggle/legacycraft))
 					C.roguecraft(location, control, params, H)
 				else
 					C.ui_interact(H)
@@ -513,23 +513,20 @@
 	usr.a_intent_change(INTENT_HOTKEY_RIGHT)
 
 /atom/movable/screen/act_intent/segmented/handle_click(location, control, params)
-	if(usr.client.prefs.toggles & INTENT_STYLE)
-		var/_x = text2num(params2list(params)["icon-x"])
-		var/_y = text2num(params2list(params)["icon-y"])
+	var/_x = text2num(params2list(params)["icon-x"])
+	var/_y = text2num(params2list(params)["icon-y"])
 
-		if(_x<=16 && _y<=16)
-			usr.a_intent_change(INTENT_HARM)
+	if(_x<=16 && _y<=16)
+		usr.a_intent_change(INTENT_HARM)
 
-		else if(_x<=16 && _y>=17)
-			usr.a_intent_change(INTENT_HELP)
+	else if(_x<=16 && _y>=17)
+		usr.a_intent_change(INTENT_HELP)
 
-		else if(_x>=17 && _y<=16)
-			usr.a_intent_change(INTENT_GRAB)
+	else if(_x>=17 && _y<=16)
+		usr.a_intent_change(INTENT_GRAB)
 
-		else if(_x>=17 && _y>=17)
-			usr.a_intent_change(INTENT_DISARM)
-	else
-		return ..()
+	else if(_x>=17 && _y>=17)
+		usr.a_intent_change(INTENT_DISARM)
 
 /atom/movable/screen/act_intent/proc/switch_intent(index as num)
 	return
@@ -639,32 +636,31 @@
 
 	user.playsound_local(user, 'sound/misc/click.ogg', 100)
 
-	if(usr.client.prefs.toggles & INTENT_STYLE)
-		var/_x = text2num(params2list(params)["icon-x"])
-		var/_y = text2num(params2list(params)["icon-y"])
-		var/clicked = get_index_at_loc(_x, _y)
-		if(!clicked)
-			return
+	var/_x = text2num(params2list(params)["icon-x"])
+	var/_y = text2num(params2list(params)["icon-y"])
+	var/clicked = get_index_at_loc(_x, _y)
+	if(!clicked)
+		return
 /*		if(_x<=64)
-			if(user.active_hand_index == 2)
-				if(modifiers["right"])
-					if(clicked != user.l_index)
-						user.rog_intent_change(clicked,1)
-					else
-						if(user.oactive)
-							user.oactive = FALSE
+		if(user.active_hand_index == 2)
+			if(modifiers["right"])
+				if(clicked != user.l_index)
+					user.rog_intent_change(clicked,1)
+				else
+					if(user.oactive)
+						user.oactive = FALSE
 //						else
 //							user.oactive = TRUE
-						switch_intent(user.r_index, user.l_index, user.oactive)
-					return
-				if(!user.swap_hand(1))
-					return
-			if(modifiers["left"])
-				if(modifiers["shift"])
-					user.examine_intent(clicked, FALSE)
-					return
-			user.rog_intent_change(clicked)
-		else*/
+					switch_intent(user.r_index, user.l_index, user.oactive)
+				return
+			if(!user.swap_hand(1))
+				return
+		if(modifiers["left"])
+			if(modifiers["shift"])
+				user.examine_intent(clicked, FALSE)
+				return
+		user.rog_intent_change(clicked)
+	else*/
 //			if(user.active_hand_index == 1)
 //				if(modifiers["right"])
 //					if(clicked != user.r_index)
@@ -678,11 +674,11 @@
 //					return
 //				if(!user.swap_hand(2))
 //					return
-		if(modifiers["left"])
-			if(modifiers["shift"])
-				user.examine_intent(clicked, FALSE)
-				return
-		user.rog_intent_change(clicked)
+	if(modifiers["left"])
+		if(modifiers["shift"])
+			user.examine_intent(clicked, FALSE)
+			return
+	user.rog_intent_change(clicked)
 
 /atom/movable/screen/act_intent/rogintent/proc/get_index_at_loc(xl, yl)
 /*	if(xl<=64)

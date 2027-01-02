@@ -108,7 +108,7 @@
 
 /datum/sprite_accessory/horns/smallramhornsthree
 	name = "Small Ram Horns 3"
-	icon_state = "ramcurledsmall3"
+	icon_state = "ramcurledsmallalt2"
 
 /datum/sprite_accessory/horns/liftedhorns
 	name = "Lifted Horns"

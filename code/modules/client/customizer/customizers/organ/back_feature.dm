@@ -4,6 +4,7 @@
 
 /datum/customizer_choice/organ/back_feature
 	abstract_type = /datum/customizer_choice/organ/back_feature
+	tile_area = FEATURE_TILE_BACK
 	name = "Back"
 	organ_type = /obj/item/organ/back_feature
 	organ_slot = ORGAN_SLOT_BACK_FEATURE

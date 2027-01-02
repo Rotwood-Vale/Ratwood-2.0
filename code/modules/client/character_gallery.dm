@@ -42,7 +42,6 @@
 	var/list/save_feedback
 	/// Each form's load generation when its last Artwork Settings Apply found nothing to change
 	var/list/artwork_feedback = list()
-	var/datum/weakref/preview_ref
 	var/datum/artwork_editor_preview/artwork_preview
 	/**
 	 * Each form's Undo points by name, each a list of "scope", "before", "after" and "index"
@@ -92,11 +91,8 @@
 	close_url_editor()
 	artwork_feedback = list()
 	prefs.gallery_changed()
-	if(user?.client)
-		INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, refresh_gallery_preferences_menu), user)
 
 /datum/character_gallery/ui_data(mob/user)
-	var/datum/gnoll_prefs/gnoll = prefs.gnoll_prefs
 	if(undo_generation != prefs.character_gallery_generation)
 		undo_generation = prefs.character_gallery_generation
 		reset_undo()
@@ -113,8 +109,8 @@
 		feedback = list("message" = save_feedback["message"])
 	// Before gallery_dirty(), since form_data() drops stale sources that change the fingerprint
 	var/list/forms = list(
-		form_data(GALLERY_FORM_CHARACTER, prefs.real_name),
-		form_data(GALLERY_FORM_GNOLL, gnoll.gnoll_name),
+		form_data(GALLERY_FORM_CHARACTER, prefs.read_preference(/datum/preference/text/name/character)),
+		form_data(GALLERY_FORM_GNOLL, prefs.read_preference(/datum/preference/text/name/gnoll)),
 	)
 	return list(
 		"url_editor" = editor_data,
@@ -200,7 +196,7 @@
 	if(action == "set_artwork_preview_placement" || action == "open_artwork_preview" || action == "update_artwork_preview" || action == "close_artwork_preview")
 		return handle_artwork_preview(action, params, ui.user)
 	if(action == "preview_scene")
-		if(!url_editor || url_editor["id"] != params["editor_id"] || !is_gallery_art_slot(url_editor["image"]) || !prefs.gallery_backdrop || prefs.gallery_plain)
+		if(!url_editor || url_editor["id"] != params["editor_id"] || !is_gallery_art_slot(url_editor["image"]) || !prefs.read_preference(/datum/preference/toggle/gallery_effect/backdrop) || prefs.read_preference(/datum/preference/toggle/gallery_plain))
 			return FALSE
 		var/datum/asset/scenes = get_asset_datum(/datum/asset/simple/examine_gallery_scenes)
 		if(!(scenes in ui.window.sent_assets) && ui.send_asset(scenes))
@@ -243,7 +239,7 @@
 			selected_form = form
 			return TRUE
 		if("preview")
-			preview_ref = WEAKREF(prefs.open_examine_preview(user, form, preview_ref?.resolve()))
+			prefs.open_examine_preview(user, form)
 			return FALSE
 		if("save")
 			return save_slot(user, form)
@@ -325,7 +321,7 @@
 	var/generation = prefs.character_gallery_generation
 	save_feedback = null
 	COOLDOWN_START(prefs, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-	var/preferences_saved = prefs.save_preferences()
+	var/preferences_saved = prefs.save_preferences_now()
 	var/character_saved = prefs.save_character()
 	if(!preferences_saved || !character_saved)
 		save_feedback = list("generation" = generation, "message" = "Couldn't save your character!")
@@ -549,11 +545,11 @@
 /datum/character_gallery/proc/clear_extra(mob/user, form, nsfw)
 	if(!get_extra(form, nsfw))
 		return FALSE
-	if(!confirm(user, form, "Do you really want to remove your [describe(form, nsfw, "OOC Extra Image/Video/Gif")]?", "Remove OOC Extra Image/Video/Gif"))
+	if(!confirm(user, form, "Do you really want to remove your [describe(form, nsfw, "Flavor Text Extra")]?", "Remove Flavor Text Extra"))
 		return FALSE
 	remember_image(form, GALLERY_EXTRA_SLOT(nsfw), null)
 	set_extra(form, nsfw, null, OOC_EXTRA_SIZE_MAX)
-	log_game("[user] has removed their [describe(form, nsfw, "OOC Extra Image")].")
+	log_game("[user] has removed their [describe(form, nsfw, "Flavor Text Extra")].")
 	return TRUE
 
 /datum/character_gallery/proc/remove_art(mob/user, form, nsfw, index)
@@ -659,7 +655,7 @@
 	// leave a single Clear Undo that restores nothing in place of every row's Undo
 	if(!form_has_images(form))
 		return FALSE
-	if(!confirm(user, form, "Clear every image of your [describe(form, FALSE, "character")]? This removes the headshot, both OOC extras, both art galleries and any hidden links.", "Clear All", list("Nae", "Yae")))
+	if(!confirm(user, form, "Clear every image of your [describe(form, FALSE, "character")]? This removes the headshot, both Flavor Text Extras, both art galleries and any hidden links.", "Clear All", list("Nae", "Yae")))
 		return FALSE
 	wipe_form(form)
 	log_game("[user] has cleared every image of their [describe(form, FALSE, "character")].")
@@ -686,6 +682,4 @@
 	remember_scope(form, GALLERY_UNDO_CLEAR, "form", before)
 
 /datum/character_gallery/proc/update_preview()
-	var/datum/examine_panel/panel = preview_ref?.resolve()
-	if(panel)
-		SStgui.update_uis(panel)
+	SStgui.update_uis(prefs.examine_preview_ref?.resolve())

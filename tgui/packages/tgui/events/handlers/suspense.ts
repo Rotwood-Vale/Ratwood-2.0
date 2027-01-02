@@ -42,6 +42,17 @@ export function suspend(): void {
   setTimeout(() => focusMap());
 }
 
+/** Hides the window but keeps its interface as it is, until show() */
+export function hide(): void {
+  clearInterval(suspendInterval);
+  suspendInterval = undefined;
+  store.set(suspendingAtom, false);
+  Byond.winset(Byond.windowId, {
+    'is-visible': false,
+  });
+  setTimeout(() => focusMap());
+}
+
 /** Asks DM to dismiss the window, retrying since topic rate limiting can drop it */
 export function suspendStart(): void {
   store.set(suspendingAtom, true);

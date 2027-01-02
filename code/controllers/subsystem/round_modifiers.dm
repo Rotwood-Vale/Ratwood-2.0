@@ -24,9 +24,6 @@
 		return
 	modifiers_rolled = TRUE
 
-	if(istype(SSvote.current_vote, /datum/vote/chaos))
-		SSvote.end_vote()
-
 	switch(level)
 		if(0)
 			active_modifiers += new /datum/round_modifier/adventure
@@ -96,6 +93,7 @@
 		J.total_positions += slots[job_title]
 		J.spawn_positions += slots[job_title]
 
+	refresh_character_category("Classes")
 	announce_round_modifiers()
 
 /// Players hear only what each modifier lets them: vague text for queueable antags, nothing for hidden ones. Admins get the full list.

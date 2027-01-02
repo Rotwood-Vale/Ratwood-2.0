@@ -28,8 +28,6 @@
 	var/list/default_colors
 	/// Whether this accessory has gendered variants. This will add either a "m_" or "f_" prefix if TRUE, depending on gender. No prefix if FALSE
 	var/gendered_variants = FALSE
-	/// List of generated icons based on the [type x icon_state x colors] combination.
-	var/static/list/accessory_icon_cache = list()
 	/// Whether this specific accessory doesn't allow for coloring
 	var/color_disabled = FALSE
 	/// Which gradient dmi file this uses
@@ -94,34 +92,48 @@
 	adjust_appearance_list(appearance_list, organ, bodypart, owner)
 	return appearance_list
 
+/// Returns the images of the accessory from the back to the front, one per layer and color key. They are tinted by their color var, as that costs nothing while drawing an icon for each color does
 /datum/sprite_accessory/proc/get_overlay(overlay_icon_state, color_string)
-	color_string = sanitize_color_string(color_string)
-	var/key = "[type]-[overlay_icon_state]-[color_string]"
-	if(!accessory_icon_cache[key])
-		var/list/icon_states = generate_icon_states(overlay_icon_state, color_string)
-		var/icon/icon_bundle = icon('icons/Testing/greyscale_error.dmi')
-		for(var/icon_state in icon_states)
-			icon_bundle.Insert(icon_states[icon_state], icon_state)
-
-		accessory_icon_cache[key] = icon_bundle
-
-	var/icon/cached_icon = accessory_icon_cache[key]
-	/// Generate mutable appearances from the icon
-	var/appearance_list = list()
-	if(relevant_layers)
-		for(var/iterated_layer in relevant_layers)
-			var/mutable_appearance/appearance = mutable_appearance(cached_icon, "[overlay_icon_state]_[get_layer_suffix(iterated_layer)]", layer = -iterated_layer)
+	. = list()
+	var/list/color_list = color_string_to_list(sanitize_color_string(color_string))
+	for(var/iterated_layer in relevant_layers || list(layer))
+		var/list/color_states = get_color_states(relevant_layers ? "[overlay_icon_state]_[get_layer_suffix(iterated_layer)]" : overlay_icon_state)
+		for(var/color_state in color_states)
+			var/mutable_appearance/appearance = mutable_appearance(icon, color_state, layer = -iterated_layer)
+			var/color_index = color_states[color_state]
+			if(color_index)
+				appearance.color = color_list[color_index]
 			appearance.pixel_x = pixel_x
 			appearance.pixel_y = pixel_y
-			//appearance.overlays += emissive_blocker(cached_icon, "[overlay_icon_state]_[get_layer_suffix(iterated_layer)]")
-			appearance_list += appearance
-	else
-		var/mutable_appearance/appearance = mutable_appearance(cached_icon, overlay_icon_state, layer = -layer)
-		appearance.pixel_x = pixel_x
-		appearance.pixel_y = pixel_y
-		//appearance.overlays += emissive_blocker(cached_icon, overlay_icon_state)
-		appearance_list += appearance
-	return appearance_list
+			. += appearance
+
+/// Returns the icon states that one layer of the accessory is made of, from the back to the front, each with the index of its color or 0 for none
+/datum/sprite_accessory/proc/get_color_states(state)
+	. = list()
+	for(var/color_index in 1 to color_keys)
+		var/color_state = color_keys == 1 ? state : "[state]_[color_index]"
+		if(icon_exists(icon, color_state))
+			.[color_state] = color_index
+	if(extra_state && icon_exists(icon, "[state]_extra"))
+		.["[state]_extra"] = 0
+
+/// Returns a gradient in the shape of one of the accessory's icon states, or null for none. It is white, for the image that shows it to tint, and kept once drawn
+/datum/sprite_accessory/proc/get_gradient_icon(gradient_type, state)
+	if(isnull(gradient_type) || gradient_type == /datum/hair_gradient/none || !icon_exists(icon, state))
+		return
+	var/static/list/drawn_gradients = list()
+	var/key = "[type] [state] [gradient_type]"
+	if(!drawn_gradients[key])
+		var/datum/hair_gradient/gradient = HAIR_GRADIENT(gradient_type)
+		var/datum/universal_icon/gradient_uni = uni_icon(gradient_icon, gradient.icon_state)
+		if(pixel_x > 0)
+			gradient_uni.shift(NORTH, pixel_x, wrap = TRUE)
+		else if(pixel_x < 0)
+			gradient_uni.shift(SOUTH, abs(pixel_x), wrap = TRUE)
+		var/datum/universal_icon/drawn = uni_icon(icon, state)
+		drawn.blend_icon(gradient_uni, ICON_ADD)
+		drawn_gradients[key] = drawn.to_file()
+	return drawn_gradients[key]
 
 /datum/sprite_accessory/proc/sanitize_color_string(color_string)
 	var/list/color_list = color_string_to_list(color_string)
@@ -136,42 +148,6 @@
 		while(color_list.len > color_keys)
 			color_list -= color_list[color_list.len]
 	return color_list_to_string(color_list)
-
-/datum/sprite_accessory/proc/generate_icon_states(overlay_icon_state, color_string)
-	var/list/state_list = list()
-	var/list/color_list = color_string_to_list(color_string)
-	if(relevant_layers)
-		for(var/iterated_layer in relevant_layers)
-			var/layer_suffix = get_layer_suffix(iterated_layer)
-			state_list["[overlay_icon_state]_[layer_suffix]"] = generate_icon_state(overlay_icon_state, color_list, iterated_layer, layer_suffix)
-	else
-		state_list[overlay_icon_state] = generate_icon_state(overlay_icon_state, color_list, layer)
-	return state_list
-
-/datum/sprite_accessory/proc/generate_icon_state(overlay_icon_state, color_list, passed_layer, suffix)
-	var/one_color = (color_keys == 1)
-	if(suffix)
-		overlay_icon_state += "_[suffix]"
-	var/icon/result_icon
-	for(var/color_index in 1 to color_keys)
-		var/color_to_use = color_list[color_index]
-		var/lookup_state = one_color ? overlay_icon_state  : "[overlay_icon_state]_[color_index]"
-		var/icon/color_key_icon = icon(icon, lookup_state)
-		color_key_icon.Blend(color_to_use, ICON_MULTIPLY)
-		if(!result_icon)
-			result_icon = color_key_icon
-		else
-			result_icon.Blend(color_key_icon, ICON_OVERLAY)
-
-	// Blend the extra state on top if we want that.
-	if(extra_state)
-		var/icon/extra_icon = icon(icon, "[overlay_icon_state]_extra")
-		result_icon.Blend(extra_icon, ICON_OVERLAY)
-
-	// Apparently new icons can do weird stuff unless you try and "read" something from it like this before using it.
-	result_icon.GetPixel(1, 1)
-
-	return result_icon
 
 /datum/sprite_accessory/proc/get_layer_suffix(passed_layer)
 	switch(passed_layer)
@@ -222,16 +198,13 @@
 			return KEY_MUT_COLOR_THREE
 
 /proc/color_key_source_list_from_prefs(datum/preferences/prefs)
-	var/list/features = prefs.features
+	var/list/features = prefs.get_dna_features()
 	var/list/sources = list()
 	sources[KEY_MUT_COLOR_ONE] = features["mcolor"]
 	sources[KEY_MUT_COLOR_TWO] = features["mcolor2"]
 	sources[KEY_MUT_COLOR_THREE] = features["mcolor3"]
 	/// Read specific organ entries to deduce eye, hair and facial hair color
-	if((MUTCOLORS in prefs.pref_species.species_traits) || (prefs.pref_species.mutant_skin_option && prefs.mutant_skin))
-		sources[KEY_SKIN_COLOR] = sources[KEY_MUT_COLOR_ONE]
-	else
-		sources[KEY_SKIN_COLOR] = prefs.skin_tone
+	sources[KEY_SKIN_COLOR] = features["skin_color"]
 	sources[KEY_EYE_COLOR] = prefs.get_eye_color()
 	sources[KEY_HAIR_COLOR] = prefs.get_hair_color()
 	sources[KEY_FACE_HAIR_COLOR] = prefs.get_facial_hair_color()

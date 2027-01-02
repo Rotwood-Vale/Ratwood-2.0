@@ -5,46 +5,18 @@
 	var/list/gallery_fingerprints
 	var/character_gallery_generation = 0
 	var/datum/character_gallery/character_gallery
+	/// The open examine preview, if any
+	var/datum/weakref/examine_preview_ref
 	var/last_logged_framing
 
-/datum/preferences/proc/character_gallery_headshot_thumbnail()
+/// Returns the character's headshot and its framing for the preferences window, or null without one
+/datum/preferences/proc/compile_headshot()
 	if(!headshot_link)
-		return ""
-	return "<div style='display: inline-block; vertical-align: top; text-align: center; margin: 4px 6px 0 0;'><div style='width: 100px; height: 100px; overflow: hidden; border: 1px solid #555;'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='width: 100%; height: 100%; [headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'></div><div style='font-size: 85%;'>Headshot</div></div>"
+		return null
+	return list("src" = headshot_link, "zoom" = headshot_zoom, "x" = headshot_x, "y" = headshot_y)
 
-/// Updates the open character sheet when closing the gallery changes what it shows
-/datum/preferences/proc/refresh_gallery_preferences_menu(mob/user)
-	if(slot_randomized)
-		ShowChoices(user, refresh_only = TRUE)
-		return
-	if(current_tab != 0 || !("Flavor Text" in open_categories))
-		return
-	if(displayed_gallery_headshot == character_gallery_headshot_thumbnail())
-		return
-	if(!user?.client || winget(user, "preferencess_window", "is-visible") != "true" || !user?.client)
-		return
-	if(current_tab != 0 || !("Flavor Text" in open_categories))
-		return
-	var/thumbnail = character_gallery_headshot_thumbnail()
-	if(displayed_gallery_headshot != thumbnail)
-		displayed_gallery_headshot = thumbnail
-		send_byjax(user, "preferences_browser", "preferences_gallery_headshot", thumbnail)
-
-/datum/preferences/proc/load_gallery_toggles(list/S)
-	gallery_plain = S["gallery_plain"]
-	gallery_plain = sanitize_integer(gallery_plain, FALSE, TRUE, FALSE)
-	gallery_backdrop = S["gallery_backdrop"]
-	gallery_backdrop = sanitize_gallery_backdrop_toggle(gallery_backdrop)
-	gallery_card_deal = S["gallery_card_deal"]
-	gallery_card_deal = sanitize_integer(gallery_card_deal, FALSE, TRUE, TRUE)
-	gallery_image_sounds = S["gallery_image_sounds"]
-	gallery_image_sounds = sanitize_integer(gallery_image_sounds, FALSE, TRUE, TRUE)
-	gallery_image_tilt = S["gallery_image_tilt"]
-	gallery_image_tilt = sanitize_integer(gallery_image_tilt, FALSE, TRUE, TRUE)
-	gallery_candle_flicker = S["gallery_candle_flicker"]
-	gallery_candle_flicker = sanitize_integer(gallery_candle_flicker, FALSE, TRUE, TRUE)
-	gallery_easter_eggs = S["gallery_easter_eggs"]
-	gallery_easter_eggs = sanitize_integer(gallery_easter_eggs, FALSE, TRUE, TRUE)
+/// Loads which side the gallery artwork preview opens on, converting the old bottom setting
+/datum/preferences/proc/load_gallery_preview_layout(list/S)
 	var/saved_preview_layout
 	saved_preview_layout = S["gallery_artwork_preview_layout"]
 	if(isnull(saved_preview_layout))
@@ -69,16 +41,6 @@
 	save_preferences()
 	return TRUE
 
-/datum/preferences/proc/save_gallery_toggles(list/S)
-	S["gallery_plain"] = gallery_plain
-	S["gallery_backdrop"] = gallery_backdrop
-	S["gallery_card_deal"] = gallery_card_deal
-	S["gallery_image_sounds"] = gallery_image_sounds
-	S["gallery_image_tilt"] = gallery_image_tilt
-	S["gallery_candle_flicker"] = gallery_candle_flicker
-	S["gallery_easter_eggs"] = gallery_easter_eggs
-	S["gallery_artwork_preview_layout"] = gallery_artwork_preview_layout
-
 /datum/preferences/proc/character_gallery_state()
 	return json_encode(list(headshot_frame_chat, gallery_form_state(src)))
 
@@ -100,6 +62,7 @@
  */
 /datum/preferences/proc/gallery_changed()
 	gallery_fingerprints = null
+	update_preference_windows()
 
 /// load_character() must call this on its first line, so it runs whichever return the load leaves by
 /datum/preferences/proc/begin_gallery_load()
@@ -132,10 +95,10 @@
 	artwork_defaults = null
 	blocked_links = list()
 
-/datum/preferences/proc/finish_gallery_load(gnoll_loaded)
+/datum/preferences/proc/finish_gallery_load()
 	gallery_changed()
 	saved_character_gallery = character_gallery_state()
-	saved_gnoll_gallery = gnoll_loaded ? gnoll_gallery_state() : null
+	saved_gnoll_gallery = gnoll_gallery_state()
 
 /datum/preferences/proc/log_headshot_framing(action)
 	var/datum/gnoll_prefs/gnoll = gnoll_prefs
@@ -167,15 +130,20 @@
 	. = ..()
 	refresh_character_gallery()
 
-/datum/preferences/proc/open_examine_preview(mob/user, form, datum/examine_panel/panel)
+/// Shows the character or gnoll as others examine it. The window is reused, and update_preference_windows() keeps it current
+/datum/preferences/proc/open_examine_preview(mob/user, form)
+	var/datum/examine_panel/panel = examine_preview_ref?.resolve()
 	if(!panel)
 		panel = new(user)
 		panel.pref = src
 		panel.holder = user
 		panel.viewing = user
 		panel.previewing = form
+		examine_preview_ref = WEAKREF(panel)
 	if(panel.previewing != form)
 		panel.previewing = form
 		panel.gallery_figures = panel.roll_gallery_figures()
 	panel.ui_interact(user)
-	return panel
+	var/datum/tgui/ui = SStgui.get_open_ui(user, panel)
+	if(ui?.initialized)
+		winset(user, ui.window.id, "focus=true")

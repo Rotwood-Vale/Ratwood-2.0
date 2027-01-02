@@ -72,6 +72,7 @@ export const ExaminePanel = (props) => {
 
   return (
     <Window
+      dark
       title={character_name}
       width={EXAMINE_WIDTH}
       height={EXAMINE_HEIGHT}

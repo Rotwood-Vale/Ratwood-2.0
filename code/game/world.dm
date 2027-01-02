@@ -301,6 +301,7 @@ GLOBAL_VAR(restart_counter)
 		thing << sound(round_end_sound, volume = overall_volume(thing))
 
 	to_chat(world, "Please be patient as the server restarts. You will be automatically reconnected in about 60 seconds.")
+	flush_all_preferences()
 	Master.Shutdown()	//run SS shutdowns? rtchange
 
 	TgsReboot()
@@ -517,6 +518,7 @@ GLOBAL_VAR(restart_counter)
 		enable_debugging()
 
 /world/Del()
+	flush_all_preferences()
 	var/dll = GetConfig("env", "AUXTOOLS_DEBUG_DLL")
 	if (dll)
 		call_ext(dll, "auxtools_shutdown")()

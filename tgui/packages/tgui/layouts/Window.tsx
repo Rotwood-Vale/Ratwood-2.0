@@ -41,6 +41,10 @@ const DEFAULT_SIZE: [number, number] = [400, 600];
 type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
+  /** Slims the title bar down, for windows barely taller than it */
+  compact: boolean;
+  /** Asks the theme for darker content, for windows about pictures or long texts */
+  dark: boolean;
   fitWorkArea: boolean;
   /** With fitWorkArea, the id of a window this one opens beside rather than over */
   besideWindow: string;
@@ -55,6 +59,8 @@ type Props = Partial<{
 export const Window = (props: Props) => {
   const {
     canClose = true,
+    compact,
+    dark,
     fitWorkArea,
     besideWindow,
     theme,
@@ -139,7 +145,7 @@ export const Window = (props: Props) => {
               });
             }
           });
-      } else {
+      } else if (!config.window?.hidden) {
         Byond.winset(Byond.windowId, {
           'is-visible': true,
         });
@@ -173,7 +179,14 @@ export const Window = (props: Props) => {
       ? config.status < UI_DISABLED
       : config.status < UI_INTERACTIVE);
   return suspended ? null : (
-    <Layout className="Window" theme={theme || config.window?.theme}>
+    <Layout
+      className={classes([
+        'Window',
+        compact && 'Window--compact',
+        dark && 'Window--dark',
+      ])}
+      theme={theme || config.window?.theme}
+    >
       <TitleBar
         title={title || decodeHtmlEntities(config.title)}
         status={config.status}

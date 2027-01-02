@@ -92,6 +92,7 @@
 	name = "target_head_cycle"
 	full_name = "Target: Cycle head"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_head_cycle/down(client/user)
 	user.body_toggle_head()
@@ -102,6 +103,7 @@
 	name = "target_eye_nose"
 	full_name = "Target: Cycle eyes and nose"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_eye_nose/down(client/user)
 	user.body_toggle_eye_nose()
@@ -112,6 +114,7 @@
 	name = "target_mouth_ears"
 	full_name = "Target: Cycle mouth and ears"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_mouth_ears/down(client/user)
 	user.body_toggle_mouth_ears()
@@ -122,6 +125,7 @@
 	name = "target_r_arm"
 	full_name = "Target: right arm"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_r_arm/down(client/user)
 	user.body_r_arm()
@@ -132,6 +136,7 @@
 	name = "target_body_chest"
 	full_name = "Target: Body"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_body_chest/down(client/user)
 	user.body_chest()
@@ -142,6 +147,7 @@
 	name = "target_left_arm"
 	full_name = "Target: left arm"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_left_arm/down(client/user)
 	user.body_l_arm()
@@ -152,6 +158,7 @@
 	name = "target_right_leg"
 	full_name = "Target: Right leg"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_right_leg/down(client/user)
 	user.body_r_leg()
@@ -162,6 +169,7 @@
 	name = "target_body_groin"
 	full_name = "Target: Groin"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_body_groin/down(client/user)
 	user.body_groin()
@@ -172,6 +180,7 @@
 	name = "target_left_leg"
 	full_name = "Target: left leg"
 	description = ""
+	category = CATEGORY_TARGETING
 
 /datum/keybinding/mob/target_left_leg/down(client/user)
 	user.body_l_leg()

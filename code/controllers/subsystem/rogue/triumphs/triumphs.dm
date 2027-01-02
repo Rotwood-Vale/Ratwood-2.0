@@ -267,6 +267,7 @@ SUBSYSTEM_DEF(triumphs)
 		WRITE_FILE(backup_file, json_encode(saving_data))
 		fcopy("[backup_file]", "[target_file]") //This sucks
 		fdel(backup_file)
+		refresh_shown_triumphs(target_ckey)
 
 
 
@@ -277,6 +278,12 @@ SUBSYSTEM_DEF(triumphs)
 			return
 		else
 			triumph_amount_cache[target_ckey] = 0
+			refresh_shown_triumphs(target_ckey)
+
+/// Shows a player's new amount of triumphs in their open preferences window
+/datum/controller/subsystem/triumphs/proc/refresh_shown_triumphs(target_ckey)
+	var/client/player = GLOB.directory[target_ckey]
+	player?.prefs?.update_preference_windows()
 
 // Wipe the entire list
 // Adjust the season up by 1 too so anyone behind gets wiped if they rejoin later

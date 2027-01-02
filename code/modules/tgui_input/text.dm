@@ -15,8 +15,9 @@
  * * encode - Toggling this determines if input is filtered via html_encode. Setting this to FALSE gives raw input.
  * * timeout - The timeout of the textbox, after which the modal will close and qdel itself. Set to zero for no timeout.
  * * disable_paste - If TRUE, the TGUI textbox will suppress paste/drop input into the field.
+ * * strict_modern - Uses tgui even if the player turned TGUI Popups off.
  */
-/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE, preview_leadin = null) // 130k limit due to chunking limit... if we need longer that needs fixing
+/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE, preview_leadin = null, strict_modern = FALSE) // 130k limit due to chunking limit... if we need longer that needs fixing
 	if (!user)
 		user = usr
 	if (!istype(user))
@@ -30,7 +31,7 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.tgui_pref)
+	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_popups) && !strict_modern)
 		if(encode)
 			if(multiline)
 				return stripped_multiline_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
@@ -118,7 +119,8 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "TextInputModal")
-		ui.open()
+		if(!ui.open())
+			closed = TRUE
 
 /datum/tgui_input_text/ui_close(mob/user)
 	. = ..()

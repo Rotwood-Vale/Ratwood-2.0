@@ -129,10 +129,10 @@
 	if(!action || !(action.category & SEX_CATEGORY_PENETRATE))
 		return
 	var/list/seers = list()
-	if(user?.client?.prefs && user.client.prefs.erp_visuals)
+	if(user?.client?.prefs && user.client.prefs.read_preference(/datum/preference/toggle/erp_visuals))
 		seers += user
 	var/mob/living/carbon/human/H = effect_target
-	if(istype(H) && H.client?.prefs && H.client.prefs.erp_visuals && H != user)
+	if(istype(H) && H.client?.prefs && H.client.prefs.read_preference(/datum/preference/toggle/erp_visuals) && H != user)
 		seers += H
 	if(!length(seers))
 		return
@@ -412,7 +412,7 @@
 	manual_arousal = clamp(manual_arousal + amt, SEX_MANUAL_AROUSAL_MIN, SEX_MANUAL_AROUSAL_MAX)
 
 /datum/sex_controller/proc/update_pink_screen()
-	if(!user?.client?.prefs?.erp_visuals)
+	if(!user?.client?.prefs?.read_preference(/datum/preference/toggle/erp_visuals))
 		user?.clear_fullscreen("horny")
 		return
 	var/severity = 0
@@ -452,7 +452,7 @@
 /datum/sex_controller/proc/try_resist_orgasm()
 	if(!HAS_TRAIT(user, TRAIT_PSYDONIAN_GRIT) || !prob(40))
 		return FALSE
-	if(user.client.prefs.edging == FALSE)
+	if(user.client.prefs.read_preference(/datum/preference/toggle/edging) == FALSE)
 		return FALSE
 	var/resist_msg = pick(
 		"[user] trembles and hisses, \"With every broken bone, I swore I lyved... HE hath gifted me the strength to ENDURE!\"",
@@ -567,7 +567,7 @@
 		effective_target.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	if(!oral && (orifice & SEX_PART_TAIL_MAW) && !(source_part & SEX_PART_TAIL_MAW))
 		user.try_impregnate(effective_target, SEX_PART_TAIL_MAW)
-	if(effective_target?.client?.prefs?.oviposition && HAS_TRAIT(user, TRAIT_OVIPOSITOR) && user.getorganslot(ORGAN_SLOT_PENIS))
+	if(effective_target?.client?.prefs?.read_preference(/datum/preference/toggle/oviposition) && HAS_TRAIT(user, TRAIT_OVIPOSITOR) && user.getorganslot(ORGAN_SLOT_PENIS))
 		var/obj/item/organ/eggs/eggs = effective_target.getorganslot(ORGAN_SLOT_EGGS)
 		if(eggs)
 			eggs.quantity++
@@ -1598,7 +1598,7 @@
 	find_occupying_furniture()
 	find_occupying_grass()
 	while(TRUE)
-		if(!target?.client?.prefs?.sexable) // no prefs/sexability means we should safely stop the loop
+		if(!target?.client?.prefs?.read_preference(/datum/preference/toggle/sexable)) // no prefs/sexability means we should safely stop the loop
 			break
 		if(!user.stamina_add(action.stamina_cost * get_stamina_cost_multiplier()))
 			break
@@ -1664,7 +1664,7 @@
 		return FALSE
 	if(!H.client?.prefs)
 		return TRUE
-	return !!H.client.prefs.chastenable
+	return !!H.client.prefs.read_preference(/datum/preference/toggle/chastenable)
 
 /datum/sex_controller/proc/chastity_content_enabled_for_pair()
 	if(!chastity_content_enabled_for(user))
@@ -1916,7 +1916,7 @@
 			target.apply_status_effect(/datum/status_effect/quivering)
 			target.confused += 25
 			target.OffBalance(30 SECONDS)
-		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
+		if(user?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp) && target?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp))
 			if(!target.has_wound(/datum/wound/fracture/groin))
 				var/obj/item/organ/penis/pintle = get_penetrating_pintle(target)
 				if(prob(pintle?.massive ? PELVIS_CRUSH_CHANCE_MASSIVE : PELVIS_CRUSH_CHANCE))
@@ -1925,7 +1925,7 @@
 		
 /datum/sex_controller/proc/try_jaw_crush(mob/living/carbon/human/target)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)
-		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
+		if(user?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp) && target?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp))
 			if(!target.has_wound(/datum/wound/fracture/mouth))
 				if(prob(10))
 					var/obj/item/bodypart/mouth = target.get_bodypart(check_zone(BODY_ZONE_PRECISE_MOUTH))

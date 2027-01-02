@@ -8,7 +8,7 @@
 	set hidden = TRUE
 	
 	display_typing_indicator()
-	var/message = input(usr, "", "say") as text|null
+	var/message = client?.input_speech("say")
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -50,7 +50,7 @@
 	set hidden = TRUE
 
 	display_typing_indicator()
-	var/message = input(usr, "", "me") as text|null
+	var/message = client?.input_speech("me")
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")		// clear it immediately!
 	if(!length(message))
@@ -83,7 +83,7 @@
 	set hidden = 1
 
 	display_typing_indicator()
-	var/message = input(usr, "", "me") as message|null
+	var/message = client?.input_speech("me", multiline = TRUE, max_length = MAX_MESSAGE_BIGME)
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -120,19 +120,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as text|null
-	// If they don't type anything just drop the message.
-	if(!length(message))
-		return
-	if(GLOB.say_disabled)
-		to_chat(usr, span_danger("Speech is currently admin-disabled."))
-		return
-	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
-	message = accent_emote_quotes(message, usr)
-	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
-	if(check_subtler(message, FALSE))
-		return
-	usr.emote("subtle", 1, message, TRUE, custom_me = TRUE)
+	subtle_emote(client?.input_speech("subtle"))
 
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
@@ -141,20 +129,22 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as message|null
+	subtle_emote(client?.input_speech("subtle", multiline = TRUE))
+
+/// Performs a typed emote that only those close by notice. Takes raw text, which may have line breaks
+/mob/proc/subtle_emote(message)
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return
 	if(GLOB.say_disabled)
-		to_chat(usr, span_danger("Speech is currently admin-disabled."))
+		to_chat(src, span_danger("Speech is currently admin-disabled."))
 		return
-
 	message = trim(copytext_char(html_encode(message), 1, MAX_MESSAGE_LEN))
-	message = accent_emote_quotes(message, usr)
+	message = accent_emote_quotes(message, src)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
 		return
-	usr.emote("subtle", 1, message, TRUE, custom_me = TRUE)
+	emote("subtle", 1, message, TRUE, custom_me = TRUE)
 
 ///Speak as a dead person (ghost etc)
 /mob/proc/say_dead(message)

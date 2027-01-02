@@ -1,0 +1,433 @@
+@use 'sass:map';
+@use 'ratwood_shades' as ratwood;
+
+@font-face {
+  font-family: 'Pterra';
+  src: url('~roguefont/pterra.ttf');
+}
+
+@font-face {
+  font-family: 'New Rocker';
+  src: url('~roguefont/newrocker.ttf');
+}
+
+@font-face {
+  font-family: 'Nosfer';
+  src: url('~roguefont/nosfer.ttf');
+}
+
+@each $theme, $hue in ratwood.$hues {
+  .theme-#{$theme}:root {
+    @each $name, $_ in ratwood.$shades {
+      --ratwood-#{$name}: #{ratwood.shade($name, $hue)};
+    }
+    @each $name, $highlight in map.get(ratwood.$highlights, $theme) {
+      --ratwood-#{$name}: #{$highlight};
+    }
+  }
+}
+
+[class*='theme-ratwood']:root {
+  --color-base: var(--ratwood-base);
+  --color-base-start: var(--ratwood-base);
+  --color-base-end: var(--ratwood-base);
+  --color-section: #00000066;
+  --panel-border-radius: 2px;
+  --color-border: var(--ratwood-border);
+  --color-primary: var(--ratwood-border);
+  --color-text: var(--ratwood-text);
+  --color-label: var(--ratwood-glow);
+  --color-scrollbar-thumb: var(--ratwood-border);
+
+  --color-hyperlink: var(--ratwood-light);
+  --color-hyperlink-visited: var(--ratwood-text);
+
+  --font-size: 14px;
+  --font-family: 'New Rocker';
+  --line-height: 170%;
+  font-synthesis-weight: none;
+
+  --titlebar-background: #000000;
+  --titlebar-text: var(--ratwood-title);
+
+  --section-title-color: var(--ratwood-title);
+  --section-separator-color: rgb(from var(--ratwood-border) r g b / 40%);
+  --section-separator-thickness: 1px;
+
+  --button-color: var(--ratwood-text);
+  --button-color-transparent: rgb(from var(--ratwood-text) r g b / 75%);
+  --button-background-default: var(--ratwood-button);
+  --button-background-selected: var(--ratwood-button-selected);
+  --button-border-radius: var(--panel-border-radius);
+
+  --input-background: #00000080;
+  --input-border-color: rgb(from var(--ratwood-border) r g b / 60%);
+  --input-border-color-focus: var(--ratwood-glow);
+  --input-border-radius: var(--panel-border-radius);
+  --input-font-family: 'Pterra';
+
+  --tab-color: var(--ratwood-text);
+  --tab-color-selected: var(--ratwood-glow);
+  --tab-background-hover: #00000080;
+
+  --progress-bar-fill: var(--ratwood-accent);
+  --progress-bar-border-radius: var(--panel-border-radius);
+
+  --dimmer-background: #000000d9;
+  --notice-box-background: var(--ratwood-glow);
+  --tooltip-background: #000000f2;
+  --tooltip-border-radius: var(--panel-border-radius);
+  --dropdown-menu-background: rgb(from var(--ratwood-menu) r g b / 95%);
+  --dropdown-menu-border-radius: var(--panel-border-radius);
+
+  .Window {
+    background: var(--ratwood-flowers) url('../assets/ratwood/flowers.png')
+      repeat;
+    background-blend-mode: multiply;
+
+    &::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      border: 20px solid transparent;
+      border-image: url('../assets/ratwood/frame.svg') 20;
+      pointer-events: none;
+    }
+  }
+
+  .Window--dark {
+    --color-section: #000000d9;
+    --section-background: var(--color-section);
+
+    .ExamineGallery {
+      outline: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
+      outline-offset: -1px;
+      border-radius: var(--panel-border-radius);
+      background: var(--color-section);
+    }
+  }
+
+  .ReadingText {
+    --section-background: #000000;
+    --input-background: #000000;
+
+    &:not(.Section),
+    .Section__content {
+      font-family: 'Pterra';
+      font-synthesis-weight: auto;
+    }
+
+    .Section__title {
+      font-family: var(--font-family);
+      font-synthesis-weight: none;
+    }
+  }
+
+  .Layout__content {
+    background-image: none;
+  }
+
+  .Window__contentPadding {
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+
+  .TitleBar {
+    border-bottom: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
+    box-shadow: none;
+  }
+
+  .TitleBar__title {
+    padding-left: 3.75rem;
+    font-family: 'Nosfer';
+    font-size: 1.6rem;
+    text-align: center;
+
+    &:last-child {
+      padding-right: 3.75rem;
+    }
+  }
+
+  .Window--compact .TitleBar__title {
+    font-size: 1.3rem;
+  }
+
+  .Section {
+    border: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
+    border-radius: var(--panel-border-radius);
+    box-shadow: 0 2px 8px #00000080;
+  }
+
+  .Section__content:focus-visible {
+    outline: none;
+  }
+
+  .Section .Section {
+    border: none;
+    box-shadow: none;
+  }
+
+  .Button,
+  .Tab,
+  .Dropdown__control {
+    font-family: 'Pterra';
+  }
+
+  .Tabs {
+    background-color: transparent;
+  }
+
+  .Tab {
+    --tab-indicator-size: 0px;
+    --tab-background: transparent;
+    --tab-background-selected: transparent;
+    border: none;
+    border-radius: var(--panel-border-radius);
+
+    &:not(.Tab--selected):hover {
+      color: var(--ratwood-bright);
+    }
+  }
+
+  .Tabs--horizontal .Tab--selected,
+  .PageButton.Button--selected {
+    border-radius: 0;
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--ratwood-glow) 30% 70%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse at bottom,
+        rgb(from var(--ratwood-glow) r g b / 18%),
+        transparent 70%
+      );
+    background-position: bottom;
+    background-repeat: no-repeat;
+    background-size:
+      100% 2px,
+      100% 100%;
+  }
+
+  .Tabs--vertical .Tab--selected {
+    border-radius: 0;
+    background-image:
+      linear-gradient(transparent, var(--ratwood-glow) 30% 70%, transparent),
+      linear-gradient(
+        90deg,
+        rgb(from var(--ratwood-glow) r g b / 18%),
+        transparent 80%
+      );
+    background-repeat: no-repeat;
+    background-size:
+      2px 100%,
+      100% 100%;
+  }
+
+  .PreferencesWindow__bar {
+    --button-color-transparent: var(--ratwood-bar-text);
+
+    border-top-color: rgb(from var(--ratwood-glow) r g b / 50%);
+    background: linear-gradient(
+      rgb(from var(--ratwood-bar-top) r g b / 80%),
+      rgb(from var(--ratwood-bar-bottom) r g b / 80%)
+    );
+  }
+
+  .ProgressBar__fill {
+    border-radius: var(--panel-border-radius);
+  }
+
+  .DragSlider {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+
+      .Slider__cursor {
+        border-color: var(--ratwood-text);
+      }
+    }
+
+    .ProgressBar {
+      display: block;
+      border-color: transparent;
+      background: linear-gradient(#00000099, #00000099) center / 100% 0.4rem
+        no-repeat;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: calc(50% - 0.2rem) 0;
+        border: 1px solid rgb(from var(--ratwood-border) r g b / 40%);
+        border-radius: 0.2rem;
+      }
+    }
+
+    .ProgressBar__fill {
+      inset: calc(50% - 0.2rem) auto calc(50% - 0.2rem) 0;
+      border-radius: 0.2rem;
+      background: linear-gradient(
+        90deg,
+        var(--ratwood-deep),
+        var(--ratwood-accent)
+      );
+    }
+
+    .Slider__cursor {
+      inset: calc(50% - 0.4rem) -0.4rem auto auto;
+      width: 0.8rem;
+      height: 0.8rem;
+      border: 1px solid var(--ratwood-outline);
+      border-radius: 50%;
+      background: var(--ratwood-knob);
+      transition: background 0.15s;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    &:hover .Slider__cursor,
+    &:focus-visible .Slider__cursor {
+      background: var(--ratwood-glow);
+    }
+  }
+
+  .Button--color--default,
+  .Button--color--primary {
+    background-color: rgb(from var(--ratwood-accent) r g b / 20%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-border) r g b / 25%);
+    text-shadow: 0 1px 2px #000000b3;
+
+    &:hover {
+      color: var(--ratwood-bright);
+      background-color: rgb(from var(--ratwood-accent) r g b / 40%);
+    }
+  }
+
+  .Button--color--default.Button--selected,
+  .Button--color--primary.Button--selected {
+    color: var(--ratwood-bright);
+    background-color: rgb(from var(--ratwood-selected) r g b / 40%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 40%);
+
+    &:hover {
+      background-color: rgb(from var(--ratwood-selected) r g b / 60%);
+    }
+  }
+
+  .Button[class*='Button--color--']:not(
+      .Button--color--default,
+      .Button--color--primary,
+      .Button--color--transparent
+    ) {
+    --button-background: hsl(from var(--color) h calc(s * 0.6) l / 0.25);
+    --button-color: hsl(from var(--color) h calc(s * 0.6) 78);
+    box-shadow: inset 0 0 0 1px hsl(from var(--color) h calc(s * 0.6) l / 0.5);
+    text-shadow: 0 1px 2px #000000b3;
+
+    &.Button--selected {
+      --button-background: rgb(from var(--ratwood-selected) r g b / 60%);
+      --button-color: var(--ratwood-bright);
+      box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-light) r g b / 70%);
+    }
+  }
+
+  .PageButton.Button--color--default {
+    background-color: transparent;
+    box-shadow: none;
+
+    &:hover {
+      background-color: #00000080;
+    }
+
+    &.Button--selected {
+      color: var(--ratwood-glow);
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  .PreferencesWindow__tiles .Button {
+    --button-background-disabled: #00000066;
+    background-color: #00000066;
+    box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-text) r g b / 15%);
+
+    &:hover {
+      background-color: rgb(from var(--ratwood-glow) r g b / 10%);
+    }
+
+    &.Button--selected {
+      background-color: rgb(from var(--ratwood-glow) r g b / 15%);
+      box-shadow: inset 0 0 0 1px rgb(from var(--ratwood-glow) r g b / 60%);
+
+      &:hover {
+        background-color: rgb(from var(--ratwood-glow) r g b / 25%);
+      }
+    }
+  }
+
+  .Dropdown__control {
+    border: 1px solid var(--input-border-color);
+    background: var(--input-background);
+    box-shadow: none;
+    text-shadow: none;
+
+    &:hover {
+      color: var(--ratwood-bright);
+      background-color: var(--ratwood-hover);
+    }
+  }
+
+  .Button--color--transparent.Button--selected {
+    --button-color: var(--ratwood-bright);
+  }
+
+  .NoticeBox {
+    border: 1px solid rgb(from var(--noticebox-background) r g b / 45%);
+    border-radius: var(--panel-border-radius);
+    background: rgb(from var(--noticebox-background) r g b / 15%);
+    color: var(--color-text);
+    font-style: normal;
+  }
+
+  .Tooltip {
+    border: 1px solid rgb(from var(--ratwood-border) r g b / 60%);
+  }
+
+  .Divider {
+    border-color: rgb(from var(--ratwood-border) r g b / 40%);
+  }
+
+  .input-button {
+    &__submit,
+    &__cancel {
+      color: var(--ratwood-title);
+    }
+
+    &__submit:hover {
+      background: rgba(74, 140, 74, 0.3);
+    }
+
+    &__cancel:hover {
+      background: rgba(140, 74, 74, 0.3);
+    }
+  }
+}
+
+.theme-ratwood_green:root .Window::after {
+  border-image-source: url('../assets/ratwood/frame_pale.svg');
+}
+
+.theme-ratwood_blue:root,
+.theme-ratwood_purple:root {
+  .Window::after {
+    border-image-source: url('../assets/ratwood/frame_silver.svg');
+  }
+}

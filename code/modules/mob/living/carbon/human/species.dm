@@ -339,9 +339,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 /datum/species/proc/get_skin_list()
 	return GLOB.skin_tones
 
-/datum/species/proc/get_skin_list_tooltip()
-	return GLOB.skin_tones
-
 /datum/species/proc/get_taur_list()
 	return allowed_taur_types
 
@@ -1979,7 +1976,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			aim_text = prob(10) ? "<i>I can't tell...</i>" : null
 		user.resolve_combataware(H, "[bodyzone2readablezone(selzone)]...", aim_text)
 
-	if(H.client?.prefs.floating_text_toggles & HITZONE_TEXT)
+	if(H.client?.prefs.read_preference(/datum/preference/toggle/hitzone_text))
 		H.balloon_alert(H, "[bodyzone2readablezone(selzone)]...")
 
 	var/pen_info_check = get_pen_info(H, user, H.get_best_worn_armor(def_zone, int.item_d_type), def_zone, int.item_d_type, int.penfactor, I)
@@ -2740,11 +2737,6 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 	var/modifier = -distance
 	if(!prob(STASPD+skill_modifier+modifier))
 		Paralyze(15)
-
-/client/proc/view_species_info(species_info)
-	var/datum/browser/popup = new(src.mob, "species_info", "<center>BESTIARY</center>", 460, 550)
-	popup.set_content(species_info)
-	popup.open()
 
 /datum/species/dump_harddel_info()
 	if(harddel_deets_dumped)

@@ -136,24 +136,20 @@
 	entry.functional = FALSE
 	entry.accessory_type = /datum/sprite_accessory/penis/taur/flared
 	entry.accessory_colors = "#FFFFFF#777777"
-	prefs.taur_type = /obj/item/bodypart/taur/canine
-	var/list/menu = choice.show_pref_choices(prefs, entry, /datum/customizer/organ/penis/anthro)
-	TEST_ASSERT(!findtext(jointext(menu, ""), "customizer_task=functional"), "Taur UI must not offer Functional.")
-	choice.handle_topic(null, list("customizer_task" = "functional"), prefs, entry, /datum/customizer/organ/penis/anthro)
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = /obj/item/bodypart/taur/canine
+	TEST_ASSERT(!choice.change_control(prefs, entry, "functional", TRUE), "Taur UI must not offer Functional.")
 	TEST_ASSERT_EQUAL(entry.functional, FALSE, "A stale taur link must not change saved preferences.")
 	var/datum/organ_dna/penis/taur_dna = choice.create_organ_dna(entry, prefs)
 	allocated += taur_dna
 	TEST_ASSERT_EQUAL(taur_dna.functional, TRUE, "Legacy FALSE must not remain as an inaccessible taur setting.")
 	TEST_ASSERT_EQUAL(entry.functional, FALSE, "Taur defaults must not erase the saved normal-body preference.")
-	prefs.taur_type = null
+	prefs.value_cache[/datum/preference/choiced/by_species/taur] = null
 	choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/organ/penis/equine)
 	entry.accessory_type = /datum/sprite_accessory/penis/flared
-	menu = choice.show_pref_choices(prefs, entry, /datum/customizer/organ/penis/anthro)
-	TEST_ASSERT(findtext(jointext(menu, ""), "customizer_task=functional"), "Ordinary bodies retain the existing option.")
 	var/datum/organ_dna/penis/normal_dna = choice.create_organ_dna(entry, prefs)
 	allocated += normal_dna
 	TEST_ASSERT_EQUAL(normal_dna.functional, FALSE, "Ordinary body settings must remain unchanged.")
-	choice.handle_topic(null, list("customizer_task" = "functional"), prefs, entry, /datum/customizer/organ/penis/anthro)
+	TEST_ASSERT(choice.change_control(prefs, entry, "functional", TRUE), "Ordinary bodies retain the existing option.")
 	TEST_ASSERT_EQUAL(entry.functional, TRUE, "The ordinary-body toggle must still work.")
 
 /datum/unit_test/taur_genital_render/Run()
@@ -169,7 +165,7 @@
 					var/state_name = accessory.get_icon_state(member, null, null)
 					TEST_ASSERT("[state_name]_BEHIND_primary" in icon_states(accessory.icon), "Every supported state must exist in the source DMI.")
 					var/list/appearances = accessory.get_overlay(state_name, "#FFFFFF#777777")
-					TEST_ASSERT_EQUAL(length(appearances), 1, "Use one ordinary accessory overlay.")
+					TEST_ASSERT_EQUAL(length(appearances), findtext(state_name, "m_penis_sheath_") == 1 ? 2 : 1, "Use one overlay per color.")
 					var/mutable_appearance/appearance = appearances[1]
 					var/icon/rendered = icon(appearance.icon, appearance.icon_state)
 					TEST_ASSERT_EQUAL(rendered.Width(), 64, "Retain the source width.")
@@ -216,21 +212,35 @@
 		var/list/base = accessory.get_overlay(accessory.get_icon_state(member, null, null), "#FF0000#00FF00")
 		var/list/member_changed = accessory.get_overlay(accessory.get_icon_state(member, null, null), "#0000FF#00FF00")
 		var/list/sheath_changed = accessory.get_overlay(accessory.get_icon_state(member, null, null), "#FF0000#0000FF")
-		var/mutable_appearance/base_appearance = base[1]
-		var/mutable_appearance/member_appearance = member_changed[1]
-		var/mutable_appearance/sheath_appearance = sheath_changed[1]
-		TEST_ASSERT(taur_sprite_images_differ(icon(base_appearance.icon, base_appearance.icon_state), icon(member_appearance.icon, member_appearance.icon_state)), "Member color affects the tip, including one SOUTH pixel when retracted.")
+		TEST_ASSERT(taur_overlays_differ(base, member_changed), "Member color affects the tip, including one SOUTH pixel when retracted.")
 		if(state == ERECT_STATE_NONE)
-			TEST_ASSERT(!taur_sprite_images_differ(icon(base_appearance.icon, base_appearance.icon_state), icon(member_appearance.icon, member_appearance.icon_state), EAST), "The retracted EAST frame is entirely sheath and must ignore Member color.")
-		TEST_ASSERT_EQUAL(taur_sprite_images_differ(icon(base_appearance.icon, base_appearance.icon_state), icon(sheath_appearance.icon, sheath_appearance.icon_state)), state != ERECT_STATE_HARD, "Sheath color must affect the sheath, not exposed anatomy.")
+			TEST_ASSERT(!taur_overlays_differ(base, member_changed, list(EAST)), "The retracted EAST frame is entirely sheath and must ignore Member color.")
+		TEST_ASSERT_EQUAL(taur_overlays_differ(base, sheath_changed), state != ERECT_STATE_HARD, "Sheath color must affect the sheath, not exposed anatomy.")
 	TEST_ASSERT_EQUAL(accessory.color_key_names[2], "Sheath / slit", "The separate taur accessory labels its own colors.")
 	var/datum/sprite_accessory/ordinary = SPRITE_ACCESSORY(/datum/sprite_accessory/penis/flared)
 	TEST_ASSERT_EQUAL(ordinary.color_key_names[2], "Skin", "Ordinary accessory labels remain unchanged.")
 
-/proc/taur_sprite_images_differ(icon/first, icon/second, only_direction = 0)
+/// Returns the picture that overlays of the same size make together, in their colors but without their offsets
+/proc/stack_overlays(list/overlays, direction)
+	for(var/mutable_appearance/overlay as anything in overlays)
+		var/icon/picture = icon(overlay.icon, overlay.icon_state, direction)
+		if(overlay.color)
+			picture.Blend(overlay.color, ICON_MULTIPLY)
+		var/icon/stacked = .
+		if(stacked)
+			stacked.Blend(picture, ICON_OVERLAY)
+		else
+			. = picture
+
+/// Whether two lists of overlays look different from any of the given sides
+/proc/taur_overlays_differ(list/first, list/second, list/directions = GLOB.cardinals)
+	for(var/direction in directions)
+		if(taur_sprite_images_differ(stack_overlays(first, direction), stack_overlays(second, direction)))
+			return TRUE
+	return FALSE
+
+/proc/taur_sprite_images_differ(icon/first, icon/second)
 	for(var/direction in list(SOUTH, NORTH, EAST, WEST))
-		if(only_direction && direction != only_direction)
-			continue
 		var/icon/a = icon(first, dir = direction)
 		var/icon/b = icon(second, dir = direction)
 		for(var/x in 1 to a.Width())

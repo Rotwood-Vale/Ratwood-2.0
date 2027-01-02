@@ -79,13 +79,20 @@
 	if(only_forced_audio && intentional)
 		return FALSE
 	if(targetted)
+		if(user.choosing_emote_target)
+			return FALSE
 		var/list/mobsadjacent = list()
 		var/mob/chosenmob
 		for(var/mob/living/M in range(user, 2))
 			if(M != user)
 				mobsadjacent += M
-		if(mobsadjacent.len)
+		var/mob/living/only_target = length(mobsadjacent) == 1 ? mobsadjacent[1] : null
+		if(only_target && !only_target.rogue_sneaking && only_target.alpha && (only_target in view(2, user)))
+			chosenmob = only_target
+		else if(length(mobsadjacent))
+			user.choosing_emote_target = TRUE
 			chosenmob = tgui_input_list(user, "[key] who?", "XYLIX", mobsadjacent)
+			user.choosing_emote_target = FALSE
 		if(chosenmob)
 			if(user.Adjacent(chosenmob))
 				params = chosenmob.name

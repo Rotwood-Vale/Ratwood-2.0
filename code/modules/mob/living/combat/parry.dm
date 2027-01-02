@@ -254,7 +254,7 @@
 					stamina_drained = stamina_drained + ( intenty.masteritem.wbalance * ((attacker.STASTR - src.STASTR) * STAM_DRAIN_PER_STR_DIFF_HEAVY_BAL) )
 	else
 		text += span_warning(" The enemy defeated my parry!")
-	if(src.client?.prefs.showrolls)
+	if(src.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 		to_chat(src, span_info("[text]"))
 
 	// Failed parry cutoff here

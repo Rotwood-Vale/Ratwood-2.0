@@ -111,63 +111,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 
 		//Social rank
 	if(href_list["social_strata"])
-		var/is_clergy = FALSE
-		var/is_jester = FALSE
-		var/is_druid = FALSE
-		var/datum/job/J = SSjob.GetJob(job)
-		if(J)
-			if(J.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
-				is_clergy = TRUE
-			if(J.title == "Jester")
-				is_jester = TRUE
-			if(J.title == "Druid")
-				is_druid = TRUE
-		if(social_rank && !HAS_TRAIT(src, TRAIT_OUTLANDER))
-			var/examiner_rank = usr.social_rank
-			var/rank_name
-			if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4) //anyone with the noble trait that wasn't a noble is now at least a minor noble
-				social_rank = SOCIAL_RANK_MINOR_NOBLE
-			switch(social_rank)
-				if(SOCIAL_RANK_DIRT)
-					rank_name = "dirt"
-				if(SOCIAL_RANK_PEASANT)
-					rank_name = "a peasant"
-				if(SOCIAL_RANK_YEOMAN)
-					rank_name = "a yeoman"
-				if(SOCIAL_RANK_MINOR_NOBLE)
-					rank_name = is_clergy ? "low clergy" : "a minor noble"
-				if(SOCIAL_RANK_NOBLE)
-					rank_name = is_clergy ? "clergy" : "a noble"
-				if(SOCIAL_RANK_ROYAL)
-					rank_name = is_clergy ? "head of the clergy" : "royalty"
-			if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
-				rank_name = "a disgraced noble"
-				social_rank = 3
-			if(is_jester)
-				rank_name = "the jester"
-			if(is_druid)
-				rank_name = "a druid"
-			if(social_rank > examiner_rank)
-				to_chat(usr, span_notice("This persons social standing is equivalent to <EM>[rank_name]</EM>, they are my better."))
-			if(social_rank == examiner_rank)
-				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my equal."))
-			if(social_rank < examiner_rank)
-				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my lesser."))
-		if(family_datum && !HAS_TRAIT(src, TRAIT_OUTLANDER))
-			var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
-			to_chat(usr, span_notice("They are a member of house [trim(family_datum.housename)]."))
-			if(FM)
-				var/list/relation_list = list()
-				for(var/datum/family_member/R in family_datum.members)
-					var/relation = FM.GetRelationshipTo(R)
-					if(R.person && relation && relation != "distant relative")
-						if(R.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
-							relation += ", adopted"
-						relation_list += "[R.person.real_name] ([relation])"
-				if(relation_list.len)
-					to_chat(usr, span_notice("Relations: [jointext(relation_list, ", ")]."))
-
-
+		tell_standing(usr)
 
 	if(href_list["reveal_cosmetic"])
 		if(mind && mind.cosmetic_class_title)
@@ -285,7 +229,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			var/list/dat = list()
 			dat += "<div style='display:flex;width:100%'>"
 			dat += "<span style='width:20%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(intellectual && (!obscured_name || H.client?.prefs.masked_examine))
+			if(intellectual && (!obscured_name || H.client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))
 				dat += "<b>STATS:</b><br><br>"
 				if(!is_guarded)
 					dat +=("STR: \Roman [H.STASTR]<br>")
@@ -432,7 +376,7 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			dat += "</table></span>"
 
 			dat += "<span style='width:30%;text-align:center;vertical-align: text-top;box-sizing:border-box'>"
-			if(!is_guarded && !is_stupid && (!obscured_name || H.client?.prefs.masked_examine))	//We don't see Guarded people's skills at all.
+			if(!is_guarded && !is_stupid && (!obscured_name || H.client?.prefs.read_preference(/datum/preference/toggle/masked_examine)))	//We don't see Guarded people's skills at all.
 				dat += "<b>SKILLS:</b><br><br>"
 				var/list/wornstuff = list(H.backr, H.backl, H.beltl, H.beltr)
 				if(!is_normal && !is_smart)	//At minimum we get to see the skills of the weapons the person is holding, if we have them.
@@ -569,3 +513,61 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			return "<font color = '#2bdcfc'>They have no chance in this field</font>"
 		if(6)
 			return "<font color = '#ff4ad2'>They know nothing. A whelp</font>"
+
+/// Tells the user in chat how this person's standing compares to theirs, and what family they have.
+/mob/living/carbon/human/proc/tell_standing(mob/user)
+	var/is_clergy = FALSE
+	var/is_jester = FALSE
+	var/is_druid = FALSE
+	var/datum/job/J = SSjob.GetJob(job)
+	if(J)
+		if(J.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
+			is_clergy = TRUE
+		if(J.title == "Jester")
+			is_jester = TRUE
+		if(J.title == "Druid")
+			is_druid = TRUE
+	if(social_rank && !HAS_TRAIT(src, TRAIT_OUTLANDER))
+		var/examiner_rank = user.social_rank
+		var/rank_name
+		if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4) //anyone with the noble trait that wasn't a noble is now at least a minor noble
+			social_rank = SOCIAL_RANK_MINOR_NOBLE
+		switch(social_rank)
+			if(SOCIAL_RANK_DIRT)
+				rank_name = "dirt"
+			if(SOCIAL_RANK_PEASANT)
+				rank_name = "a peasant"
+			if(SOCIAL_RANK_YEOMAN)
+				rank_name = "a yeoman"
+			if(SOCIAL_RANK_MINOR_NOBLE)
+				rank_name = is_clergy ? "low clergy" : "a minor noble"
+			if(SOCIAL_RANK_NOBLE)
+				rank_name = is_clergy ? "clergy" : "a noble"
+			if(SOCIAL_RANK_ROYAL)
+				rank_name = is_clergy ? "head of the clergy" : "royalty"
+		if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
+			rank_name = "a disgraced noble"
+			social_rank = 3
+		if(is_jester)
+			rank_name = "the jester"
+		if(is_druid)
+			rank_name = "a druid"
+		if(social_rank > examiner_rank)
+			to_chat(user, span_notice("This persons social standing is equivalent to <EM>[rank_name]</EM>, they are my better."))
+		if(social_rank == examiner_rank)
+			to_chat(user, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my equal."))
+		if(social_rank < examiner_rank)
+			to_chat(user, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my lesser."))
+	if(family_datum && !HAS_TRAIT(src, TRAIT_OUTLANDER))
+		var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
+		to_chat(user, span_notice("They are a member of house [trim(family_datum.housename)]."))
+		if(FM)
+			var/list/relation_list = list()
+			for(var/datum/family_member/R in family_datum.members)
+				var/relation = FM.GetRelationshipTo(R)
+				if(R.person && relation && relation != "distant relative")
+					if(R.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
+						relation += ", adopted"
+					relation_list += "[R.person.real_name] ([relation])"
+			if(relation_list.len)
+				to_chat(user, span_notice("Relations: [jointext(relation_list, ", ")]."))

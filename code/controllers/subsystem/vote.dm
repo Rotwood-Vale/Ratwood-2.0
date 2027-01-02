@@ -17,6 +17,8 @@ SUBSYSTEM_DEF(vote)
 	var/list/voted = list()
 	/// A list of all ckeys currently voting for the current vote.
 	var/list/voting = list()
+	/// A list of all ckeys who were told about the current vote.
+	var/list/notified = list()
 	/// World.time we started our last vote
 	var/last_vote_time = -INFINITY
 
@@ -51,6 +53,7 @@ SUBSYSTEM_DEF(vote)
 /datum/controller/subsystem/vote/proc/reset()
 	voted.Cut()
 	voting.Cut()
+	notified.Cut()
 
 	current_vote?.reset()
 	current_vote = null
@@ -251,6 +254,7 @@ SUBSYSTEM_DEF(vote)
 			continue
 		if(current_vote != to_vote)
 			break
+		notified += new_voter.ckey
 		var/datum/action/vote/voting_action = new()
 		voting_action.name = "Vote: [to_vote.override_question || to_vote.name]"
 		voting_action.Grant(new_voter.mob)
@@ -259,10 +263,10 @@ SUBSYSTEM_DEF(vote)
 		generated_actions += voting_action
 
 		if(to_vote.vote_sound)
-			var/vote_volume = new_voter.prefs ? new_voter.prefs.at_overall(new_voter.prefs.adminmusicvol) : 100
+			var/vote_volume = new_voter.prefs ? new_voter.prefs.slider_volume(/datum/preference/numeric/volume/admin_music) : 100
 			SEND_SOUND(new_voter, sound(to_vote.vote_sound, volume = vote_volume))
 
-		if(initialized && new_voter.prefs?.voting_popup)
+		if(initialized && new_voter.prefs?.read_preference(/datum/preference/toggle/voting_popup))
 			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/controller/subsystem/vote, ui_interact), new_voter.mob)
 
 	return TRUE
@@ -460,10 +464,11 @@ SUBSYSTEM_DEF(vote)
 			last_vote_time = -INFINITY
 			return TRUE
 
-/// Called when a client joins while a vote is already in progress.
+/// Called when a client joins while a vote is already in progress. Does nothing if they were already told about it.
 /datum/controller/subsystem/vote/proc/on_client_login(client/C)
-	if(!C || !current_vote)
+	if(!C || !current_vote || (C.ckey in notified))
 		return
+	notified += C.ckey
 
 	// Give them the vote action button
 	var/datum/action/vote/voting_action = new()
@@ -474,7 +479,7 @@ SUBSYSTEM_DEF(vote)
 	generated_actions += voting_action
 
 	if(current_vote.vote_sound)
-		var/vote_volume = C.prefs ? C.prefs.at_overall(C.prefs.adminmusicvol) : 100
+		var/vote_volume = C.prefs ? C.prefs.slider_volume(/datum/preference/numeric/volume/admin_music) : 100
 		SEND_SOUND(C, sound(current_vote.vote_sound, volume = vote_volume))
 
 	// Notify them in chat

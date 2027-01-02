@@ -300,11 +300,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(!M.client)
 			continue
 		if(get_dist(M, src) > message_range) //they're out of range of normal hearing
-			if(M.client.prefs)
-				if(eavesdropping_modes[message_mode] && !(M.client.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
-					continue
-				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
-					continue
+			if(!M.client.hears_all()) //we have hearing at any range off
+				continue
 		if(!is_in_zweb(src.z,M.z))
 			continue
 		listening |= M
@@ -372,7 +369,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
 		if(M.client?.prefs)
-			if(M.client && !M.client.prefs.chat_on_map)
+			if(M.client && !M.client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 				speech_bubble_recipients.Add(M.client)
 	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
@@ -387,11 +384,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 /mob/proc/can_see_runechat(atom/movable/speaker)
 	if(!client || !client.prefs)
 		return FALSE
-	if(!client.prefs.chat_on_map)
+	if(!client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 		return FALSE
 	if(stat >= UNCONSCIOUS)
 		return FALSE
-	if(!ismob(speaker) && !client.prefs.see_chat_non_mob)
+	if(!ismob(speaker) && !client.prefs.read_preference(/datum/preference/toggle/see_chat_non_mob))
 		return FALSE
 	return TRUE
 
@@ -511,14 +508,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			listening |= potential_listener
 	// show to admins with ghostears/ghostwhisper on
 	for(var/client/admin as anything in GLOB.admins)
-		if(!(admin?.prefs.chat_toggles & CHAT_GHOSTEARS))
+		if(!admin?.hears_all())
 			continue
 		if(!client) // so admins don't have to see mice or cows or chickens making a racket
 			continue
 		var/mob/observer = admin.mob
-		if(get_dist(observer, src) > message_range) //they're out of range of normal hearing
-			if(eavesdropping_modes[message_mode] && !(admin.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
-				continue
 		if(!is_in_zweb(src.z,observer.z))
 			continue
 		listening |= observer
@@ -600,7 +594,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/list/speech_bubble_recipients = list()
 	for(var/mob/M in listening)
 		if(M.client?.prefs)
-			if(M.client && !M.client.prefs.chat_on_map)
+			if(M.client && !M.client.prefs.read_preference(/datum/preference/toggle/chat_on_map))
 				speech_bubble_recipients.Add(M.client)
 	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
@@ -610,7 +604,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id)
 		var/list/hears_barks = list()
 		for(var/mob/M in listening)
-			if(M.client?.prefs?.hear_barks)
+			if(M.client?.prefs?.read_preference(/datum/preference/toggle/hear_barks))
 				hears_barks += M
 		var/is_yell = Zs_yell || Zs_all
 		var/barks = min(round((length(message) / vocal_speed)) + 1, BARK_MAX_BARKS)

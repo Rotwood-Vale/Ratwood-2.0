@@ -191,6 +191,28 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(is_role)
 			. += M
 
+/// Notes down what we know of a person: their voice, title, looks, rank and house.
+/datum/mind/proc/remember_person(mob/living/carbon/human/H)
+	var/list/person = known_people[H.real_name]
+	if(!person)
+		person = known_people[H.real_name] = list()
+	person["VCOLOR"] = H.voice_color
+	person["FJOB"] = H.get_role_title() || "unknown"
+	switch(H.pronouns)
+		if(HE_HIM)
+			person["FGENDER"] = "Male"
+		if(SHE_HER)
+			person["FGENDER"] = "Female"
+		else
+			person["FGENDER"] = "Androgynous"
+	if(H.dna?.species)
+		person["FSPECIES"] = H.dna.species.name
+	person["FAGE"] = H.age
+	person["FRANK"] = H.social_rank_color()
+	person["FMOB"] = WEAKREF(H)
+	if(H.family_datum)
+		person["FHOUSE"] = H.family_datum.housename
+
 /datum/mind/proc/i_know_person(person) //they are added to ours
 	if(!person)
 		return
@@ -201,34 +223,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		person = M.current
 	if(ishuman(person))
 		var/mob/living/carbon/human/H = person
-		if(!known_people[H.real_name])
-			known_people[H.real_name] = list()
-		known_people[H.real_name]["VCOLOR"] = H.voice_color
-		var/used_title = H.get_role_title()
-		if(!used_title)
-			used_title = "unknown"
-		known_people[H.real_name]["FJOB"] = used_title
-		var/referred_gender
-		switch(H.pronouns)
-			if(HE_HIM)
-				referred_gender = "Male"
-			if(SHE_HER)
-				referred_gender = "Female"
-			else
-				referred_gender = "Androgynous"
-		known_people[H.real_name]["FGENDER"] = referred_gender
-		if(H.dna && H.dna.species)
-			known_people[H.real_name]["FSPECIES"] = H.dna.species.name
-		known_people[H.real_name]["FAGE"] = H.age
-		known_people[H.real_name]["FRANK"] = H.social_rank_color()
-		known_people[H.real_name]["FMOB"] = WEAKREF(H)
-		if(H.family_datum)
-			known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
+		remember_person(H)
 		if(ishuman(current))
 			var/mob/living/carbon/human/C = current
 			var/heretic_text = H.get_heretic_symbol(C)
 			if (heretic_text)
 				known_people[H.real_name]["FHERESY"] = heretic_text
+		SStgui.update_uis(src)
 
 /datum/mind/proc/person_knows_me(person) //we are added to their lists
 	if(!person)
@@ -240,31 +241,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		person = guy.mind
 	if(istype(person, /datum/mind))
 		var/datum/mind/M = person
-		if(M.known_people)
-			if(ishuman(current))
-				var/mob/living/carbon/human/H = current
-				if(!M.known_people[H.real_name])
-					M.known_people[H.real_name] = list()
-				M.known_people[H.real_name]["VCOLOR"] = H.voice_color
-				var/used_title = H.get_role_title()
-				if(!used_title)
-					used_title = "unknown"
-				M.known_people[H.real_name]["FJOB"] = used_title
-				var/referred_gender
-				switch(H.pronouns)
-					if(HE_HIM)
-						referred_gender = "Male"
-					if(SHE_HER)
-						referred_gender = "Female"
-					else
-						referred_gender = "Androgynous"
-				M.known_people[H.real_name]["FGENDER"] = referred_gender
-				M.known_people[H.real_name]["FSPECIES"] = H.dna.species.name
-				M.known_people[H.real_name]["FAGE"] = H.age
-				M.known_people[H.real_name]["FRANK"] = H.social_rank_color()
-				M.known_people[H.real_name]["FMOB"] = WEAKREF(H)
-				if(H.family_datum)
-					M.known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
+		if(M.known_people && ishuman(current))
+			M.remember_person(current)
+			SStgui.update_uis(M)
 
 /datum/mind/proc/do_i_know(datum/mind/person, name)
 	if(!person && !name)
@@ -296,46 +275,58 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	known_people = list()
 
 
+/// Opens the window with everyone this mind knows.
 /datum/mind/proc/display_known_people(mob/user)
-	if(!user)
-		return
-	if(!known_people.len)
-		return
-	known_people = sortList(known_people)
-	var/contents = "<center>People that [name] knows:</center><BR>"
-	for(var/P in known_people.Copy())
-		var/datum/weakref/fmob = known_people[P]["FMOB"]
-		if(fmob && !fmob.resolve())
-			known_people -= P
-			continue
-		var/fcolor = known_people[P]["VCOLOR"]
-		if(!fcolor)
-			continue
-		var/fjob = known_people[P]["FJOB"]
-		var/fgender = known_people[P]["FGENDER"]
-		var/fspecies = known_people[P]["FSPECIES"]
-		var/fage = known_people[P]["FAGE"]
-		var/fhouse = known_people[P]["FHOUSE"]
-		var/fheresy = known_people[P]["FHERESY"]
-		var/frank = known_people[P]["FRANK"]
-		var/ficon = ""
-		if(frank && !HAS_TRAIT(user, TRAIT_OUTLANDER))
-			var/mob/living/carbon/human/target = fmob?.resolve()
-			var/glyph = "⛭"
-			if(fhouse)
-				glyph = "⛯"
-			ficon = " <font color='[frank]'>[glyph]</font>"
-			if(target)
-				ficon = " <a href='?src=[REF(target)];social_strata=1' style='color:[frank]'>[glyph]</a>"
-		if(fcolor && fjob)
-			if (fheresy)
-				contents +="<B><font color=#f1d669>[fheresy]</font></B> "
-			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B>[ficon]<BR>[fjob],[fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
-			contents += "<BR>"
-	var/datum/browser/popup = new(user, "PEOPLEIKNOW", "", 260, 400)
-	popup.set_content(contents)
-	popup.open()
+	if(user)
+		ui_interact(user)
 
+/datum/mind/ui_state(mob/user)
+	return GLOB.always_state
+
+/datum/mind/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "KnownPeople", "People I Know")
+		ui.set_autoupdate(FALSE)
+		ui.open()
+
+/datum/mind/ui_data(mob/user)
+	var/knows_ranks = !HAS_TRAIT(user, TRAIT_OUTLANDER)
+	var/list/people = list()
+	known_people = sortList(known_people)
+	for(var/person_name in known_people.Copy())
+		var/list/person = known_people[person_name]
+		var/datum/weakref/body_ref = person["FMOB"]
+		var/mob/living/carbon/human/body = body_ref?.resolve()
+		if(body_ref && !body)
+			known_people -= person_name
+			continue
+		if(!person["VCOLOR"])
+			continue
+		if(person["FJOB"] == "unknown" && body)
+			person["FJOB"] = body.get_role_title() || "unknown"
+		people += list(list(
+			"name" = person_name,
+			"color" = person["VCOLOR"],
+			"title" = person["FJOB"],
+			"species" = person["FSPECIES"],
+			"gender" = person["FGENDER"],
+			"age" = person["FAGE"],
+			"house" = person["FHOUSE"],
+			"heresy" = person["FHERESY"],
+			"rank_color" = (knows_ranks && body && !HAS_TRAIT(body, TRAIT_OUTLANDER)) ? person["FRANK"] : null,
+		))
+	return list("people" = people)
+
+/datum/mind/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(action != "standing" || HAS_TRAIT(ui.user, TRAIT_OUTLANDER))
+		return
+	var/datum/weakref/body_ref = known_people[params["name"]]?["FMOB"]
+	var/mob/living/carbon/human/body = body_ref?.resolve()
+	body?.tell_standing(ui.user)
 
 /datum/mind/proc/get_language_holder()
 	if(!language_holder)
@@ -1167,88 +1158,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 						var/obj/item/I = new path2item(user.loc)
 						user.mind.forfeit_spawn_triumph_refund(TRUE)
 
-						// Check if this is a loadout item and reduce armor if applicable
-						var/is_loadout_item = FALSE
-						var/keep_stats = FALSE
-						if(user.client?.prefs)
-							var/list/loadout_slots = list(
-								"loadout", "loadout2", "loadout3", "loadout4", "loadout5",
-								"loadout6", "loadout7", "loadout8", "loadout9", "loadout10",
-							)
-							for(var/slot in loadout_slots)
-								var/datum/loadout_item/loadout_datum = user.client.prefs.vars[slot]
-								if(loadout_datum && loadout_datum.path == path2item)
-									is_loadout_item = TRUE
-									keep_stats = loadout_datum.keep_loadout_stats
-									break
-
-						// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
-						if(is_loadout_item && !keep_stats)
-							// Mark as loadout item to prevent crafting usage
-							I.loadout_item = TRUE
-
-							// Add subtle examination text to indicate this is a loadout reproduction
-							if(I.desc)
-								I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
-							else
-								I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
-
-							// Make quality suck
-							I.item_quality = ITEM_QUALITY_CRUDE 
-							I.sellprice = round(I.get_real_price() * ITEM_QUALITY_MULT(I.item_quality), 1)
-
-							// Make items smelt to ash instead of original materials
-							I.smeltresult = /obj/item/ash
-
-							// Only apply armor modifications to items that actually have armor values
-							// Check if this is clothing with any armor protection
-							if(istype(I, /obj/item/clothing))
-								var/obj/item/clothing/C = I
-								var/has_armor = FALSE
-
-								// Check if the item has any non-zero armor values by checking the datum properties directly
-								if(C.armor && istype(C.armor, /datum/armor))
-									if(C.armor.blunt > 0 || C.armor.slash > 0 || C.armor.stab > 0 || C.armor.piercing > 0 || C.armor.fire > 0 || C.armor.acid > 0)
-										has_armor = TRUE
-
-								// Only modify items that actually have armor protection
-								if(has_armor)
-									// Set armor class to LIGHT for all loadout armor
-									if(C.armor_class != ARMOR_CLASS_NONE)
-										C.armor_class = ARMOR_CLASS_LIGHT
-									C.armor = C.armor.setRating(C.armor.blunt > 0 ? max(1, C.armor.blunt - 2) : 0, C.armor.slash > 0 ? max(1, C.armor.slash - 2) : 0, C.armor.stab > 0 ? max(1, C.armor.stab - 2) : 0, C.armor.piercing > 0 ? max(1, C.armor.piercing - 2) : 0)
-									var/_base_int = ARMOR_INT_CHEST_LIGHT_BASE
-									var/_variance = round(_base_int * 0.1)
-									C.max_integrity = _base_int + rand(-_variance, _variance)
-									C.obj_integrity = C.max_integrity
-
-							// Reduce weapon damage by 30% (rounded down)
-							if(I.force > 0)
-								I.force = round(I.force * 0.7)
-							// Ensure non-clothing loadout items start at full integrity as well
-							I.obj_integrity = I.max_integrity
-
-							// Halve weapon defense (wdefense) values
-							if(I.wdefense > 0)
-								I.wdefense = round(I.wdefense * 0.5)
-
-						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands
-						var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
-						if (dye)
-							I.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
-							I.update_icon()
-
-						// Apply custom name if set
-						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
-						if (custom_name)
-							I.original_name = I.name // Store original name before renaming
-							I.name = sanitize(html_decode(custom_name))
-							// Log to game log
-							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
-						// Apply custom description if set
-						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
-						if (custom_desc)
-							I.desc = html_encode(html_decode(custom_desc))
+						var/list/loadout_entry = user.client?.prefs?.find_loadout_entry(path2item)
+						if(loadout_entry)
+							customize_loadout_item(I, loadout_entry, user)
 
 						user.put_in_hands(I)
 

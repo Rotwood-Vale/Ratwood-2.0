@@ -40,7 +40,7 @@
 	adv_stat_ceiling = list(STAT_STRENGTH = 15, STAT_INTELLIGENCE = 14, STAT_WILLPOWER = 14) //grapplebeast/feintbeast protection. trust the plan.
 
 /datum/advclass/wretch/mistwalker/check_requirements(mob/living/carbon/human/H)
-	if(!istype(H.client?.prefs?.origin, /datum/origin/kazengun))
+	if(H.client?.prefs?.read_preference(/datum/preference/origin) != /datum/origin/kazengun)
 		return FALSE
 	return ..()
 

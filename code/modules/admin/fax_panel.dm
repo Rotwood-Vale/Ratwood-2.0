@@ -150,9 +150,9 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 /datum/fax_panel/proc/kingsfield_mail_copy(obj/item/mail)
 	if(istype(mail, /obj/item/paper))
 		var/obj/item/paper/letter = mail
-		return letter.build_read_info(FALSE)
+		return letter.build_read_info()
 	var/obj/item/smallDelivery/package = mail
-	var/note_text = package.note ? package.note.build_read_info(FALSE) : ""
+	var/note_text = package.note ? package.note.build_read_info() : ""
 	var/list/item_names = list()
 	for(var/item_name in package_item_names(package))
 		item_names += html_encode(item_name)

@@ -8,7 +8,7 @@
 /// face usually is. At 50 the default crop takes the middle of a tall picture and cuts the face off
 #define HEADSHOT_Y_DEFAULT 0
 
-/// OOC extra image width at its smallest, in percent of the flavour text column
+/// Flavor Text Extra width at its smallest, in percent of the flavour text column
 #define OOC_EXTRA_SIZE_MIN 25
 #define OOC_EXTRA_SIZE_MAX 100
 

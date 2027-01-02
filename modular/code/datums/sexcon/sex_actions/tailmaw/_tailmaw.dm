@@ -78,13 +78,13 @@
 		owner.sexcon.cum_into(oral = TRUE, splashed_user = receiver, skip_knot_try = TRUE, source_part = SEX_PART_TAIL_MAW)
 
 /proc/both_extreme_erp(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp
+	return user?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp) && target?.client?.prefs?.read_preference(/datum/preference/toggle/extreme_erp)
 
 /proc/get_extreme_content_excluded_mobs(atom/source)
 	var/list/excluded = list()
 	for(var/mob/M in get_hearers_in_view(DEFAULT_MESSAGE_RANGE, source))
 		if(M == source || !M.client?.prefs)
 			continue
-		if(!M.client.prefs.extreme_erp)
+		if(!M.client.prefs.read_preference(/datum/preference/toggle/extreme_erp))
 			excluded += M
 	return excluded

@@ -111,8 +111,8 @@
 
 /mob/living/simple_animal/pet/familiar/examine(mob/user)
 	. = ..()
-	var/datum/familiar_prefs/fpref = src.client?.prefs.familiar_prefs
-	if(fpref && (fpref.familiar_flavortext || fpref.familiar_headshot_link || fpref.familiar_ooc_notes))
+	var/datum/preferences/prefs = client?.prefs
+	if(prefs && (prefs.read_preference(/datum/preference/text/profile/long/flavor_text/familiar) || prefs.read_preference(/datum/preference/text/profile/familiar_link/headshot) || prefs.read_preference(/datum/preference/text/profile/long/ooc_notes/familiar)))
 		. += "<a href='?src=[REF(src)];task=view_fam_headshot;'>Examine closer</a>"
 
 /datum/status_effect/buff/familiar

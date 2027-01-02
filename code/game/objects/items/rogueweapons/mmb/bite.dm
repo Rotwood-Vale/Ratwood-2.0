@@ -392,7 +392,7 @@
 
 	var/has_drunk = FALSE
 	while(src && user && grabbed && sippy)
-		if(has_drunk && !user.client?.prefs.autoblooddrink)
+		if(has_drunk && !user.client?.prefs.read_preference(/datum/preference/toggle/autoblooddrink))
 			break
 		var/mob/living/carbon/C = grabbed
 		if(QDELETED(src) || !user || !grabbed || !sippy)
@@ -409,7 +409,7 @@
 
 		user.drinksomeblood(C, sublimb_grabbed)
 		has_drunk = TRUE
-		if(!user.client?.prefs.autoblooddrink || !do_after(user, 2 SECONDS, grabbed))
+		if(!user.client?.prefs.read_preference(/datum/preference/toggle/autoblooddrink) || !do_after(user, 2 SECONDS, grabbed))
 			break
 
 	user.break_invisibility()

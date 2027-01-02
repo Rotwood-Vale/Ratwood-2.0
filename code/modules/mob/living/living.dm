@@ -1299,7 +1299,7 @@
 
 	var/notifyme = TRUE
 	if(client && client.prefs)
-		notifyme = client.prefs.compliance_notifs
+		notifyme = client.prefs.read_preference(/datum/preference/toggle/compliance_notifs)
 
 	if(has_status_effect(/datum/status_effect/compliance))
 		if(HAS_TRAIT(src, TRAIT_COMPLIANT))
@@ -1436,7 +1436,7 @@
 
 	if(!prob(resist_chance))
 		var/rchance = ""
-		if(client?.prefs.showrolls)
+		if(client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 			rchance = " ([resist_chance]%)"
 		if(HAS_TRAIT(src, TRAIT_GARROTED))
 			var/obj/item/inqarticles/garrote/gcord = L.get_active_held_item()
@@ -2263,7 +2263,7 @@
 					M.update_sneak_invis(reset = TRUE)
 			else
 				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
-					if(M.client?.prefs.showrolls)
+					if(M.client?.prefs.read_preference(/datum/preference/toggle/showrolls))
 						to_chat(M, span_warning("[src] didn't find me... [probby]%"))
 					else
 						to_chat(M, span_warning("[src] didn't find me."))

@@ -96,7 +96,7 @@
 		var/can_check_cached_selection = listener_turf && !listener_state.clip_due && !listener_state.ear \
 			&& !isnewplayer(listener) && isnull(listener_state.speed_moved) \
 			&& listener.point_ambience_self_source == listener_state.cache_self
-		if(can_check_cached_selection && POINT_AMBIENCE_STANDING_UNCHANGED(listener_state, listener_turf, (prefs ? POINT_AMBIENCE_VOLUME(prefs) : null)))
+		if(can_check_cached_selection && POINT_AMBIENCE_STANDING_UNCHANGED(listener_state, listener_turf, (prefs ? prefs.point_ambience_volume() : null)))
 			listener_state.cache_version = static_version
 			metrics.services_total++
 			metrics.shortcut_hits++

@@ -14,9 +14,6 @@ SUBSYSTEM_DEF(crediticons)
 	name = "crediticons"
 	ss_flags = SS_NO_INIT | SS_BACKGROUND
 	wait = 1
-	var/mutable_appearance/building_portrait
-	var/list/building_overlays
-	var/icon/building_canvas
 	var/list/poster_pushes = list()
 	/// Assoc list of /datum/mind => /datum/credit_entry, in join order.
 	var/list/entries = list()
@@ -242,59 +239,20 @@ SUBSYSTEM_DEF(crediticons)
 	. = !!(poster_cache[portrait] || poster_building[portrait])
 	poster_cache -= portrait
 	poster_building -= portrait
-	if(portrait == building_portrait)
-		building_portrait = null
 
-/// Flattens a portrait to the upper-body icon used on wanted posters.
-/// Each overlay is flattened on its own and blended onto a fixed 32x32 frame, so oversized layers
-/// (64x64 weapons with negative pixel offsets) are clipped like the client clips them. Running
-/// getFlatIcon() on the whole portrait doesn't work: its canvas-resize path mixes up its bounds and
-/// draws every later layer off-canvas, giving a blank poster.
+/// Returns the upper body of a portrait as the picture for wanted posters. Oversized layers are clipped like the client clips them
 /datum/controller/subsystem/crediticons/proc/build_poster_icon(mutable_appearance/portrait)
-	var/icon/canvas = icon('icons/blanks/32x32.dmi', "nothing")
-	for(var/image/overlay as anything in sorted_poster_overlays(portrait))
-		blend_poster_overlay(canvas, overlay)
-	finish_poster_icon(canvas)
-	return canvas
-
-/datum/controller/subsystem/crediticons/proc/sorted_poster_overlays(mutable_appearance/portrait)
-	. = list()
-	for(var/image/overlay as anything in portrait.overlays)
-		if(overlay.alpha)
-			. += overlay
-	sortTim(., GLOBAL_PROC_REF(cmp_atom_layer_asc))
-
-/datum/controller/subsystem/crediticons/proc/blend_poster_overlay(icon/canvas, image/overlay)
-	var/icon/part = getFlatIcon(image(overlay), SOUTH)
-	if(part)
-		canvas.Blend(part, ICON_OVERLAY, overlay.pixel_x + 1, overlay.pixel_y + 1)
-
-/datum/controller/subsystem/crediticons/proc/finish_poster_icon(icon/canvas)
-	canvas.Crop(1, 17, 32, 32)
-	canvas.Scale(96, 48)
+	RETURN_TYPE(/datum/universal_icon)
+	var/datum/universal_icon/poster = get_flat_uni_icon(portrait, SOUTH, clip = TRUE)
+	poster.crop(1, 17, 32, 32)
+	poster.scale(96, 48)
+	return poster
 
 /datum/controller/subsystem/crediticons/fire(resumed = FALSE)
 	while(length(poster_building))
 		var/mutable_appearance/portrait = poster_building[1]
-		if(portrait != building_portrait)
-			building_portrait = portrait
-			building_overlays = sorted_poster_overlays(portrait)
-			building_canvas = icon('icons/blanks/32x32.dmi', "nothing")
-
-		while(length(building_overlays))
-			var/image/overlay = building_overlays[1]
-			building_overlays.Cut(1, 2)
-			blend_poster_overlay(building_canvas, overlay)
-			if(MC_TICK_CHECK)
-				return
-
-		var/icon/canvas = building_canvas
 		poster_building -= portrait
-		building_portrait = null
-		building_overlays = null
-		building_canvas = null
-		finish_poster_icon(canvas)
-		poster_cache[portrait] = icon2base64(canvas)
+		poster_cache[portrait] = build_poster_icon(portrait).to_base64()
 		if(MC_TICK_CHECK)
 			return
 

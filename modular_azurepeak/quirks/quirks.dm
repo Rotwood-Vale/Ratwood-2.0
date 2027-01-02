@@ -118,7 +118,6 @@
 	name = "Trilingual"
 	desc = "Through education, travel, or circumstance, I have picked up a third language."
 	custom_text = "Start with one extra language of your choice."
-	configurable = TRUE
 	incompatible_quirks = list(/datum/quirk/quadrilingual)
 	var/language
 
@@ -126,35 +125,24 @@
 	if(ispath(language, /datum/language))
 		recipient.grant_language(language)
 
-/datum/quirk/linguist/config_summary()
-	if(!ispath(language, /datum/language))
-		return "<b>Language</b>: None chosen"
-	var/datum/language/L = language
-	return "<b>Language</b>: [initial(L.name)]"
-
 /datum/quirk/linguist/save_config()
 	return list("language" = language)
 
-/datum/quirk/linguist/load_config(list/data, list/S)
+/datum/quirk/linguist/load_config(list/data, list/save_data)
 	if(islist(data))
 		language = string_to_typepath(data["language"])
 
-/datum/quirk/linguist/configure(mob/user)
-	var/datum/preferences/prefs = user.client?.prefs
-	if(!prefs)
-		return
-	var/list/choices = prefs.get_language_choices()
-	choices -= "None"
-	var/choice = tgui_input_list(user, "Choose Language:", "Linguist", choices)
-	if(choice)
-		language = choices[choice]
+/datum/quirk/linguist/get_controls(datum/preferences/prefs)
+	return language_controls(prefs, language ? list(language) : list(), 1)
+
+/datum/quirk/linguist/set_control(key, value)
+	language = value == "None" ? null : value
 
 /datum/quirk/quadrilingual
 	name = "Quadrilingual"
 	desc = "I have an abundance of experience with different languages!"
 	custom_text = "Start with two extra languages of your choice."
 	point_cost = 2
-	configurable = TRUE
 	incompatible_quirks = list(/datum/quirk/linguist)
 	var/list/languages = list()
 
@@ -162,18 +150,10 @@
 	for(var/language in languages)
 		recipient.grant_language(language)
 
-/datum/quirk/quadrilingual/config_summary()
-	var/list/names = list()
-	for(var/datum/language/L as anything in languages)
-		names += initial(L.name)
-	if(!length(names))
-		return "<b>Languages</b>: None chosen"
-	return "<b>Languages</b>: [names.Join(", ")]"
-
 /datum/quirk/quadrilingual/save_config()
 	return list("languages" = languages)
 
-/datum/quirk/quadrilingual/load_config(list/data, list/S)
+/datum/quirk/quadrilingual/load_config(list/data, list/save_data)
 	languages = list()
 	if(!islist(data) || !islist(data["languages"]))
 		return
@@ -182,22 +162,11 @@
 		if(ispath(language_path, /datum/language) && !(language_path in languages))
 			languages += language_path
 
-/datum/quirk/quadrilingual/configure(mob/user)
-	var/datum/preferences/prefs = user.client?.prefs
-	if(!prefs)
-		return
-	var/list/chosen = list()
-	for(var/i in 1 to 2)
-		var/list/choices = prefs.get_language_choices()
-		choices -= "None"
-		for(var/language_name in choices.Copy())
-			if(choices[language_name] in chosen)
-				choices -= language_name
-		var/choice = tgui_input_list(user, "Choose language [i] of 2:", "Quadrilingual", choices)
-		if(!choice)
-			return
-		chosen += choices[choice]
-	languages = chosen
+/datum/quirk/quadrilingual/get_controls(datum/preferences/prefs)
+	return language_controls(prefs, languages, 2)
+
+/datum/quirk/quadrilingual/set_control(key, value)
+	set_language_control(languages, key, value)
 
 /datum/quirk/largeframe
 	name = "Large Frame"
@@ -216,7 +185,6 @@
 	desc = "My body odor is strong and distinct. Without regular baths, others will notice..."
 	point_cost = 1
 	added_traits = list(TRAIT_REDOLENT)
-	configurable = TRUE
 	var/scent_type = REDOLENT_SMELL_NEUTRAL
 	var/scent = ""
 
@@ -227,23 +195,20 @@
 	if(!length(scent))
 		strong_smell.redolent_scent = get_default_redolent_scent(scent_type)
 
-/datum/quirk/redolent/config_summary()
-	return "<b>[scent_type]</b>: [scent || get_default_redolent_scent(scent_type)]"
-
 /datum/quirk/redolent/save_config()
 	return list("scent_type" = scent_type, "scent" = scent)
 
-/datum/quirk/redolent/load_config(list/data, list/S)
+/datum/quirk/redolent/load_config(list/data, list/save_data)
 	if(islist(data))
 		scent_type = data["scent_type"]
 		scent = data["scent"]
 	// ppl will get pissed if they have 2 rewrite their stink text
-	else if(S)
-		scent_type = S["redolent_type"]
-		scent = S["redolent_scent"]
+	else if(save_data)
+		scent_type = save_data["redolent_type"]
+		scent = save_data["redolent_scent"]
 		if(isnull(scent_type))
-			scent_type = S["malodorous_type"]
-			scent = S["malodorous_scent"]
+			scent_type = save_data["malodorous_type"]
+			scent = save_data["malodorous_scent"]
 	if(scent_type == "Positive")
 		scent_type = REDOLENT_SMELL_GOOD
 	if(!(scent_type in REDOLENT_SMELLS))
@@ -251,26 +216,19 @@
 	if(isnull(scent))
 		scent = ""
 
-/datum/quirk/redolent/configure(mob/user)
-	var/new_scent_type = tgui_input_list(user, "Choose how others perceive your scent:", "Redolent", REDOLENT_SMELLS)
-	if(!new_scent_type)
-		return
-	var/scent_action = tgui_input_list(user, "Describe the scent:", "Redolent", list("Describe scent", "Use default"))
-	if(!scent_action)
-		return
-	var/new_scent = get_default_redolent_scent(new_scent_type)
-	if(scent_action == "Describe scent")
-		var/leadin = "They smell of"
-		if(new_scent_type == REDOLENT_SMELL_BAD)
-			leadin = "They reek of"
-		new_scent = tgui_input_text(user, "Describe the scent:", "Redolent", scent, max_length = 100, multiline = TRUE, preview_leadin = leadin)
-		if(isnull(new_scent))
-			return
-		if(!length(trim(new_scent)))
-			new_scent = get_default_redolent_scent(new_scent_type)
-	scent_type = new_scent_type
-	scent = new_scent
-	to_chat(user, span_notice("Set my Redolent scent to [scent_type]."))
+/datum/quirk/redolent/get_controls(datum/preferences/prefs)
+	var/list/scent_types = list()
+	for(var/smell in REDOLENT_SMELLS)
+		scent_types[smell] = smell
+	return list(
+		feature_control("scent_type", "Others find it", "choiced", scent_type, list("options" = compile_named_options(scent_types))),
+		feature_control("scent", "Scent", "text", html_decode(scent), list("max_length" = 100, "desc" = "Follows \"They [scent_type == REDOLENT_SMELL_BAD ? "reek" : "smell"] of\". Leave empty for [get_default_redolent_scent(scent_type)].")),
+	)
+
+/datum/quirk/redolent/set_control(key, value)
+	if(key == "scent_type" && scent == get_default_redolent_scent(scent_type))
+		scent = ""
+	return ..()
 
 /datum/quirk/redolent/proc/get_default_redolent_scent(scent_type)
 	switch(scent_type)

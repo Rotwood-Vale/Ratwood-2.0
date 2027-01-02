@@ -57,6 +57,7 @@
  * optional inline_html string - Custom HTML to inject.
  * optional inline_js string - Custom JS to inject.
  * optional inline_css string - Custom CSS to inject.
+ * optional hidden bool - Loads the page without showing the window.
  */
 /datum/tgui_window/proc/initialize(
 		strict_mode = FALSE,
@@ -64,7 +65,8 @@
 		assets = list(),
 		inline_html = "",
 		inline_js = "",
-		inline_css = "")
+		inline_css = "",
+		hidden = FALSE)
 	log_tgui(client,
 		context = "[id]/initialize",
 		window = src)
@@ -116,11 +118,21 @@
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
 	// Open the window
 	client << browse(html, "window=[id];[options]")
+	if(hidden)
+		winset(client, id, "is-visible=false")
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
 	// Instruct the client to signal UI when the window is closed.
 	if(!is_browser && client)
 		winset(client, id, "on-close=\"uiclose [id]\"")
+		if(!client.speech_window?.take_focus())
+			winset(client, "mapwindow.map", "focus=true")
+
+/// Switches a window that is already loaded between its own frame and the system one
+/datum/tgui_window/proc/set_fancy(fancy)
+	initial_fancy = fancy
+	if(client)
+		winset(client, id, "titlebar=[fancy ? "false" : "true"];can-resize=[fancy ? "false" : "true"]")
 
 /**
  * public
@@ -229,6 +241,7 @@
 		visible = FALSE
 		status = TGUI_WINDOW_READY
 		send_message("suspend")
+		hide_control()
 		return
 	log_tgui(client,
 		context = "[id]/close",
@@ -241,6 +254,11 @@
 	// to read the error message.
 	if(!fatally_errored)
 		client << browse(null, "window=[id]")
+
+/// Hides the window through BYOND, so that it goes away even when its page is too busy or stuck to hide itself
+/datum/tgui_window/proc/hide_control()
+	if(client)
+		winset(client, id, "is-visible=false")
 
 /**
  * public
@@ -303,9 +321,9 @@
 	if(istype(asset, /datum/asset/spritesheet))
 		var/datum/asset/spritesheet/spritesheet = asset
 		send_message("asset/stylesheet", spritesheet.css_filename())
-	// else if(istype(asset, /datum/asset/spritesheet_batched))
-	// 	var/datum/asset/spritesheet_batched/spritesheet = asset
-	// 	send_message("asset/stylesheet", spritesheet.css_filename())
+	else if(istype(asset, /datum/asset/spritesheet_batched))
+		var/datum/asset/spritesheet_batched/spritesheet = asset
+		send_message("asset/stylesheet", spritesheet.css_filename())
 	send_raw_message(asset.get_serialized_url_mappings())
 
 /**
@@ -372,6 +390,7 @@
 		if("visible")
 			visible = TRUE
 			SEND_SIGNAL(src, COMSIG_TGUI_WINDOW_VISIBLE, client)
+			client.speech_window?.take_focus()
 		if("suspend")
 			close(can_be_suspended = TRUE)
 		if("close")
@@ -407,8 +426,15 @@
 		"type" = message_type,
 		"count" = chunk_count,
 		"chunks" = list(),
-		"timeout" = addtimer(CALLBACK(src, PROC_REF(remove_oversized_payload), payload_id), 1 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
+		"timeout" = addtimer(CALLBACK(src, PROC_REF(remove_oversized_payload), payload_id), TGUI_CHUNK_TIMEOUT, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
 	)
+
+/// Returns whether a topic call of this window is the next chunk of a payload it was allowed to send
+/datum/tgui_window/proc/is_awaited_chunk(list/href_list)
+	if(!length(oversized_payloads) || href_list["type"] != "payloadChunk" || !rustg_json_is_valid(href_list["payload"]))
+		return FALSE
+	var/list/payload = json_decode(href_list["payload"])
+	return islist(payload) && istext(payload["id"]) && !!oversized_payloads[payload["id"]]
 
 /datum/tgui_window/proc/append_payload_chunk(payload_id, chunk)
 	var/list/payload = oversized_payloads[payload_id]
@@ -423,7 +449,7 @@
 		remove_oversized_payload(payload_id)
 		on_message(message_type, json_decode(final_payload), list("type" = message_type, "payload" = final_payload, "tgui" = TRUE, "window_id" = id))
 	else
-		payload["timeout"] = addtimer(CALLBACK(src, PROC_REF(remove_oversized_payload), payload_id), 1 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
+		payload["timeout"] = addtimer(CALLBACK(src, PROC_REF(remove_oversized_payload), payload_id), TGUI_CHUNK_TIMEOUT, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
 
 /datum/tgui_window/proc/remove_oversized_payload(payload_id)
 	oversized_payloads -= payload_id

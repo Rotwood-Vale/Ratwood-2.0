@@ -61,7 +61,6 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	var/ephemeral = FALSE // This flaw is currently disabled and will not process
 	var/point_value = 1 // Quirk points granted by this vice. Insignificant vices set this to zero.
 	var/list/incompatible_vices = list()
-	var/configurable = FALSE
 
 /datum/charflaw/proc/on_mob_creation(mob/user)
 	return
@@ -70,15 +69,19 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/proc/fits_preferences(datum/preferences/prefs)
 	return TRUE
 
-/datum/charflaw/proc/configure(mob/user)
-	return
-
-/datum/charflaw/proc/config_summary()
-	return
-
-/datum/charflaw/proc/save_config()
+/// Returns this vice's own choices as settings for the preferences window, as /datum/customization_trait does
+/datum/charflaw/proc/get_controls()
 	return list()
 
+/// Stores a choice that was checked against get_controls(), by default in the variable of the same name
+/datum/charflaw/proc/set_control(key, value)
+	vars[key] = value
+
+/// Returns this vice's own choices as they are saved, or nothing if it has none
+/datum/charflaw/proc/save_config()
+	return
+
+/// Restores what save_config() returned. data is null if nothing was saved
 /datum/charflaw/proc/load_config(list/data)
 	return
 
@@ -216,6 +219,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	addtimer(CALLBACK(src, PROC_REF(apply_effects), user), 10 SECONDS)
 
 /datum/charflaw/badsight/proc/apply_effects(mob/living/carbon/human/user)
+	if(QDELETED(user))
+		return
 	user.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
 	user.mind?.special_items["Spectacles"] = /obj/item/clothing/mask/rogue/spectacles
 
@@ -538,6 +543,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	addtimer(CALLBACK(src, PROC_REF(unintelligible_apply), recipient), 5 SECONDS)
 
 /datum/charflaw/unintelligible/proc/unintelligible_apply(mob/living/carbon/human/user)
+	if(QDELETED(user))
+		return
 	if(user.advsetup)
 		addtimer(CALLBACK(src, PROC_REF(unintelligible_apply), user), 5 SECONDS)
 		return
@@ -908,7 +915,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	addtimer(CALLBACK(src, PROC_REF(setup_self), alimony), 5 SECONDS)
 
 /datum/charflaw/indebted/proc/setup_self(mob/living/carbon/human/user)
-	if(!user?.mind)
+	if(QDELETED(user) || !user.mind)
 		return
 	if(!SStreasury.has_account(user))
 		SStreasury.create_bank_account(user, minimum)

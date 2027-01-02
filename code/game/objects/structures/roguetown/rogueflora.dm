@@ -28,7 +28,7 @@
 	if(!isliving(user) || user.used_intent.blade_class != BCLASS_CHOP)
 		return ..()
 	var/mob/living/L = user
-	if(L.client && !L.client.prefs?.autowoodcut)
+	if(L.client && !L.client.prefs?.read_preference(/datum/preference/toggle/autowoodcut))
 		return ..()
 	if(user.doing)
 		return ..()

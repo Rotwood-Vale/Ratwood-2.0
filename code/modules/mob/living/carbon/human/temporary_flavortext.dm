@@ -68,6 +68,6 @@
 	if(href_list["task"] == "show_temp_ft")
 		update_temporary_flavortext_cache()
 		var/output = "<span class='info' style='color: #eaeaea'>[temporary_flavortext_formatted]</span>"
-		if(!usr.client.prefs.no_examine_blocks)
+		if(!usr.client.prefs.read_preference(/datum/preference/toggle/no_examine_blocks))
 			output = examine_block(output)
 		to_chat(usr, output)

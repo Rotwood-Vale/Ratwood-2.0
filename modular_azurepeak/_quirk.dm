@@ -5,8 +5,6 @@ GLOBAL_LIST_INIT(quirks, init_subtypes_assoc(/datum/quirk))
 	var/point_cost = 1
 	var/warning_text
 	var/list/allowed_species
-	// set configurable to TRUE & then override da procs below. look @ redolent & linguist for guide
-	var/configurable = FALSE
 
 /datum/quirk/fits_preferences(datum/preferences/prefs)
 	if(length(allowed_species) && !(prefs.pref_species.type in allowed_species))
@@ -19,17 +17,10 @@ GLOBAL_LIST_INIT(quirks, init_subtypes_assoc(/datum/quirk))
 		return FALSE
 	return ..()
 
-/datum/quirk/proc/configure(mob/user)
-	return
-
-/datum/quirk/proc/config_summary()
-	return
-
-/datum/quirk/proc/save_config()
-	return list()
-
-/datum/quirk/proc/load_config(list/data, list/S)
-	return
+/datum/quirk/get_description_html()
+	. = ..()
+	if(warning_text)
+		. += "<br><br><i>[warning_text]</i>"
 
 /proc/apply_quirk(mob/living/carbon/human/recipient, datum/quirk/quirk_type)
 	if(!quirk_type || istype(quirk_type, /datum/quirk/none))

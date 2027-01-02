@@ -1,4 +1,10 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import {
+  type CSSProperties,
+  memo,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import {
   Button,
   Collapsible,
@@ -38,7 +44,7 @@ type OrbitSectionKey = (typeof SECTIONS)[number]['key'];
 const SECTIONS = [
   { key: 'alive', title: 'Alive', color: 'blue' },
   { key: 'dead', title: 'Dead', color: 'average' },
-  { key: 'ghosts', title: 'Ghosts', color: 'label' },
+  { key: 'ghosts', title: 'Ghosts', color: 'grey' },
 ] as const;
 
 type RoleGroup = {
@@ -394,20 +400,19 @@ type OrbitTargetButtonProps = {
 const OrbitTargetButton = memo((props: OrbitTargetButtonProps) => {
   const { item, selected, sectionColor, colorMode, showRole, onOrbit } = props;
   const appliedColor = colorMode === 'health' ? item.healthStateColor : item.selection_color;
-  const hasSelectionColor = !!appliedColor;
   const textColor = colorMode === 'health' ? item.healthTextColor : item.roleTextColor;
-  const buttonStyle = hasSelectionColor
-    ? {
-        backgroundColor: appliedColor,
-        color: textColor,
-        border: `1px solid ${appliedColor}`,
-      }
+  const buttonStyle = appliedColor
+    ? ({
+        '--color': appliedColor,
+        '--orbit-text': textColor,
+      } as CSSProperties)
     : undefined;
 
   return (
     <Stack.Item>
       <Button
-        color={hasSelectionColor ? 'transparent' : sectionColor}
+        className={appliedColor && 'OrbitItem--colored'}
+        color={appliedColor ? 'custom' : sectionColor}
         onClick={() => onOrbit(item.ref)}
         selected={selected}
         style={buttonStyle}

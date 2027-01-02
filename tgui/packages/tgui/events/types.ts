@@ -17,6 +17,8 @@ type IFace = {
 
 type TguiWindow = {
   fancy: BooleanLike;
+  /** Loaded without being shown yet. */
+  hidden?: BooleanLike;
   key: string;
   locked: BooleanLike;
   scale: BooleanLike;

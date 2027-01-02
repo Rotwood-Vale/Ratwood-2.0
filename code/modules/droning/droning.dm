@@ -11,19 +11,12 @@ SUBSYSTEM_DEF(droning)
 /// The slider a music or ambience channel follows, before Master
 /datum/controller/subsystem/droning/proc/get_channel_slider(client/listener, channel)
 	if(channel == CHANNEL_BUZZ || channel == CHANNEL_CMUSIC1 || channel == CHANNEL_CMUSIC2 || channel == CHANNEL_CMUSIC3 || channel == CHANNEL_CMUSIC4)
-		var/combat_volume = listener.prefs.combatmusicvol
-		if(!isnum(combat_volume))
-			combat_volume = listener.prefs.musicvol
-		if(!isnum(combat_volume))
-			combat_volume = initial(listener.prefs.combatmusicvol)
-		return clamp(combat_volume, 0, 100)
+		return listener.prefs.read_preference(/datum/preference/numeric/volume/combat_music)
 	if(channel == CHANNEL_AMBIENCE || channel == CHANNEL_RAIN)
-		return listener.prefs.ambiencevol
-	if(channel == CHANNEL_MUSIC)
-		return listener.prefs.musicvol
+		return listener.prefs.read_preference(/datum/preference/numeric/volume/ambience)
 	if(channel == CHANNEL_LOBBYMUSIC)
-		return listener.prefs.lobbymusicvol
-	return listener.prefs.musicvol
+		return listener.prefs.read_preference(/datum/preference/numeric/volume/lobby_music)
+	return listener.prefs.read_preference(/datum/preference/numeric/volume/music)
 
 /datum/controller/subsystem/droning/proc/area_entered(area/area_entered, client/entering)
 	if(!area_entered || !entering)

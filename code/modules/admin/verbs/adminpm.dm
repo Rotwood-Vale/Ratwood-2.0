@@ -175,7 +175,7 @@
 				to_chat(src, type = MESSAGE_TYPE_ADMINPM, html = span_notice("PM to-<b>Admins</b>: <span class='linkify'>[msg]</span>"))
 
 			//play the receiving admin the adminhelp sound (if they have them enabled)
-			if(recipient.prefs.toggles & SOUND_ADMINHELP)
+			if(recipient.prefs.read_preference(/datum/preference/toggle/admin/adminhelp_sound))
 				SEND_SOUND(recipient, sound('sound/blank.ogg'))
 
 		else if(holder)	//sender is an admin but recipient is not. Do BIG RED TEXT

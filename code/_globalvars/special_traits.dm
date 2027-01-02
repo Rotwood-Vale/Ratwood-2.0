@@ -46,38 +46,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	apply_prefs_race_bonus(character, player)
 	if(!HAS_TRAIT(character, TRAIT_NO_VOICEPACK_OVERRIDE)) //Only roundstart roles that jobload in, should use this. Prevents prefloaded voicepacks overriding yours.
 		apply_voicepacks(character, player)
-	if(player.prefs.dnr_pref)
+	if(player.prefs.read_preference(/datum/preference/toggle/unrevivable))
 		apply_dnr_trait(character, player)
-	if(player.prefs.loadout)
-		var/display_name = player.prefs.loadout_1_name ? player.prefs.loadout_1_name : player.prefs.loadout.name
-		character.mind.special_items[display_name] = player.prefs.loadout.path
-	if(player.prefs.loadout2)
-		var/display_name = player.prefs.loadout_2_name ? player.prefs.loadout_2_name : player.prefs.loadout2.name
-		character.mind.special_items[display_name] = player.prefs.loadout2.path
-	if(player.prefs.loadout3)
-		var/display_name = player.prefs.loadout_3_name ? player.prefs.loadout_3_name : player.prefs.loadout3.name
-		character.mind.special_items[display_name] = player.prefs.loadout3.path
-	if(player.prefs.loadout4)
-		var/display_name = player.prefs.loadout_4_name ? player.prefs.loadout_4_name : player.prefs.loadout4.name
-		character.mind.special_items[display_name] = player.prefs.loadout4.path
-	if(player.prefs.loadout5)
-		var/display_name = player.prefs.loadout_5_name ? player.prefs.loadout_5_name : player.prefs.loadout5.name
-		character.mind.special_items[display_name] = player.prefs.loadout5.path
-	if(player.prefs.loadout6)
-		var/display_name = player.prefs.loadout_6_name ? player.prefs.loadout_6_name : player.prefs.loadout6.name
-		character.mind.special_items[display_name] = player.prefs.loadout6.path
-	if(player.prefs.loadout7)
-		var/display_name = player.prefs.loadout_7_name ? player.prefs.loadout_7_name : player.prefs.loadout7.name
-		character.mind.special_items[display_name] = player.prefs.loadout7.path
-	if(player.prefs.loadout8)
-		var/display_name = player.prefs.loadout_8_name ? player.prefs.loadout_8_name : player.prefs.loadout8.name
-		character.mind.special_items[display_name] = player.prefs.loadout8.path
-	if(player.prefs.loadout9)
-		var/display_name = player.prefs.loadout_9_name ? player.prefs.loadout_9_name : player.prefs.loadout9.name
-		character.mind.special_items[display_name] = player.prefs.loadout9.path
-	if(player.prefs.loadout10)
-		var/display_name = player.prefs.loadout_10_name ? player.prefs.loadout_10_name : player.prefs.loadout10.name
-		character.mind.special_items[display_name] = player.prefs.loadout10.path
+	player.prefs.apply_loadout(character)
 	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
 	if(assigned_job)
 		assigned_job.clamp_stats(character)
@@ -85,8 +56,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 /proc/apply_voicepacks(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
 		return
-	if(player.prefs.voice_pack != "Default")
-		var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.voice_pack]
+	var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.read_preference(/datum/preference/choiced/listed/voice_pack)]
+	if(VP)
 		character.dna.species.soundpack_m = new VP()
 		character.dna.species.soundpack_f = new VP()
 
@@ -107,7 +78,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 	var/virtuous = FALSE
 	var/heretic = FALSE
-	if(istype(player.prefs.selected_patron, /datum/patron/inhumen))
+	if(ispath(player.prefs.read_preference(/datum/preference/patron), /datum/patron/inhumen))
 		heretic = TRUE
 
 	if(player.prefs.statpack.name == "Virtuous")
@@ -171,9 +142,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		return
 	if (!player.prefs)
 		return
-	if (!player.prefs.race_bonus || player.prefs.race_bonus == "None")
+	var/bonus = player.prefs.read_preference(/datum/preference/choiced/by_species/bonus)
+	if (!bonus || bonus == "None")
 		return
-	var/bonus = player.prefs.race_bonus
 	if(ispath(bonus))	//The bonus is a real path
 		if(ispath(bonus, /datum/virtue))
 			var/datum/virtue/v = bonus
@@ -191,15 +162,13 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	return FALSE
 
 /proc/apply_charflaw_equipment(mob/living/carbon/human/character, client/player)
-	// Apply multiple vices system (vice1-vice6)
+	// Apply multiple vices system
 	var/applied_new_system = FALSE
 	if(player?.prefs)
-		for(var/i = 1 to 6)
-			var/datum/charflaw/vice = player.prefs.vars["vice[i]"]
-			if(vice)
-				vice.apply_post_equipment(character)
-				record_featured_object_stat(FEATURED_STATS_VICES, vice.name)
-				applied_new_system = TRUE
+		for(var/datum/charflaw/vice as anything in player.prefs.vices)
+			vice.apply_post_equipment(character)
+			record_featured_object_stat(FEATURED_STATS_VICES, vice.name)
+			applied_new_system = TRUE
 	
 	// Legacy single vice support (deprecated) - only apply if new system wasn't used
 	if(character.charflaw && !applied_new_system)
@@ -304,9 +273,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 /proc/apply_prefs_origin(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
 		return
-	var/datum/origin/O = player.prefs.origin
-	if(!O)
-		O = new /datum/origin/ferentia
+	var/datum/origin/O = GLOB.origins[player.prefs.read_preference(/datum/preference/origin) || /datum/origin/ferentia]
 	character.origin = O.origin_title
 	if(O.origin_language)
 		character.grant_language(O.origin_language)

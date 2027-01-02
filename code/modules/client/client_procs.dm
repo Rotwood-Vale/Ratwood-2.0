@@ -53,8 +53,10 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		if(!asset_cache_job)
 			return
 
+	var/datum/tgui_window/window = tgui_windows[href_list["window_id"]]
+	var/limited = !holder && !window?.is_awaited_chunk(href_list)
 	var/mtl = CONFIG_GET(number/minute_topic_limit)
-	if (!holder && mtl)
+	if (limited && mtl)
 		var/minute = round(world.time, 600)
 		if (!topiclimiter)
 			topiclimiter = new(LIMITER_SIZE)
@@ -73,7 +75,7 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			return
 
 	var/stl = CONFIG_GET(number/second_topic_limit)
-	if (!holder && stl && href_list["window_id"] != "statbrowser")
+	if (limited && stl && href_list["window_id"] != "statbrowser")
 		var/second = round(world.time, 10)
 		if (!topiclimiter)
 			topiclimiter = new(LIMITER_SIZE)
@@ -176,9 +178,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	if(href_list["commandbar_typing"])
 		handle_commandbar_typing(href_list)
 
-	if(href_list["view_species_info"])
-		view_species_info(href_list["view_species_info"])
-
 	switch(href_list["_src_"])
 		if("holder")
 			hsrc = holder
@@ -193,20 +192,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			return
 		if("vars")
 			return view_var_Topic(href,href_list,hsrc)
-		if("familiar_prefs")
-			if (inprefs)
-				return
-			inprefs = TRUE
-			. = prefs.familiar_prefs.fam_process_link(usr,href_list)
-			inprefs = FALSE
-			return
-		if("gnoll_prefs")
-			if (inprefs)
-				return
-			inprefs = TRUE
-			. = prefs.gnoll_prefs.gnoll_process_link(usr,href_list)
-			inprefs = FALSE
-			return
 
 	switch(href_list["action"])
 		if("openLink")
@@ -371,13 +356,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	else
 		prefs = new /datum/preferences(src)
 		GLOB.preferences_datums[ckey] = prefs
-	if(!holder)
-		prefs.chat_toggles &= ~CHAT_GHOSTEARS
-		prefs.chat_toggles &= ~CHAT_GHOSTWHISPER
-		prefs.save_preferences()
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
-	fps = prefs.clientfps
+	fps = prefs.read_preference(/datum/preference/numeric/clientfps)
 	SSfamilytree.RestoreAd(prefs)
 
 	// Instantiate stat panel
@@ -472,6 +453,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
 
 	tgui_panel.initialize()
+	update_speech_window()
 
 	connection_time = world.time
 	connection_realtime = world.realtime
@@ -568,12 +550,10 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
 
-	if(prefs.toggles & TOGGLE_FULLSCREEN)
-		toggle_fullscreeny(TRUE)
-	else
-		toggle_fullscreeny(FALSE)
+	toggle_fullscreeny(prefs.read_preference(/datum/preference/toggle/fullscreen))
+	apply_map_scaling()
 
-	if(prefs.anonymize)
+	if(prefs.read_preference(/datum/preference/toggle/anonymize))
 		GLOB.anonymize |= ckey
 
 	if(ckey in GLOB.clientmessages)
@@ -595,6 +575,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 
 	//This is down here because of the browse() calls in tooltip/New()
+	tooltips = new(src)
+
 	var/list/topmenus = GLOB.menulist[/datum/verbs/menu]
 	for (var/thing in topmenus)
 		var/datum/verbs/menu/topmenu = thing
@@ -665,7 +647,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	GLOB.ahelp_tickets.ClientLogout(src)
 	GLOB.directory -= ckey
 	GLOB.clients -= src
-	QDEL_LIST_ASSOC_VAL(char_render_holders)
+	for(var/map_id in char_render_holders)
+		clear_character_previews(map_id)
 	if(movingmob != null)
 		movingmob.client_mobs_in_contents -= mob
 		UNSETEMPTY(movingmob.client_mobs_in_contents)
@@ -678,8 +661,11 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
 	clear_listedturf_appearances()
 	SSmouse_entered.hovers -= src
+	QDEL_NULL(tooltips)
 	QDEL_NULL(droning_sound)
+	QDEL_NULL(speech_window)
 	if(prefs)
+		prefs.flush_preferences()
 		prefs.cached_savefile = null
 	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null
@@ -1155,11 +1141,12 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	change_view("[x]x[y]")
 
 /client/proc/update_movement_keys()
-	if(!prefs?.key_bindings)
+	if(!prefs)
 		return
 	movement_keys = list()
-	for(var/key in prefs.key_bindings)
-		for(var/kb_name in prefs.key_bindings[key])
+	var/list/keybinds = prefs.read_preference(/datum/preference/keybinds)
+	for(var/key in keybinds)
+		for(var/kb_name in keybinds[key])
 			switch(kb_name)
 				if("North")
 					movement_keys[key] = NORTH
@@ -1174,7 +1161,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if (isnull(new_size))
 		CRASH("change_view called without argument.")
 
-	if(prefs && !prefs.widescreenpref && new_size == CONFIG_GET(string/default_view))
+	if(prefs && !prefs.read_preference(/datum/preference/toggle/widescreen) && new_size == CONFIG_GET(string/default_view))
 		new_size = CONFIG_GET(string/default_view_square)
 
 	view = new_size
@@ -1183,8 +1170,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if (isliving(mob))
 		var/mob/living/M = mob
 		M.update_damage_hud()
-	if (prefs.auto_fit_viewport)
-		addtimer(CALLBACK(src, VERB_REF(fit_viewport), 1 SECONDS)) //Delayed to avoid wingets from Login calls.
+	if(prefs.read_preference(/datum/preference/toggle/auto_fit_viewport))
+		addtimer(CALLBACK(src, VERB_REF(fit_viewport)), 1 SECONDS) //Delayed to avoid wingets from Login calls.
 
 /client/proc/generate_clickcatcher()
 	if(!void)
@@ -1200,48 +1187,39 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(prefs && prefs.chat_toggles & CHAT_PULLR)
 		to_chat(src, announcement)
 
-/client/proc/show_character_previews(mutable_appearance/MA)
-	var/pos = 0
-
-	var/atom/movable/screen/char_preview/background = LAZYACCESS(char_render_holders, "bg")
-	if(background)
-		screen -= background
-		char_render_holders -= background
-		qdel(background)
-	background = new()
-	LAZYSET(char_render_holders, "bg", background)
-	screen += background
-	background.screen_loc = "character_preview_map:0,0 to 3,3"
-
+/**
+ * Shows a character from all four sides on a map control, replacing what it showed before. The screen objects stay until clear_character_previews(), as this runs for every change to a character.
+ *
+ * background_loc is the area the control shows. view_locs holds where the north, south, east and west views go.
+ */
+/client/proc/show_character_previews(mutable_appearance/MA, map_id, background_loc, list/view_locs, background_icon, background_state)
+	var/list/views = LAZYACCESS(char_render_holders, map_id)
+	if(!views)
+		views = list()
+		for(var/i in 0 to length(GLOB.cardinals))
+			views += new /atom/movable/screen/char_preview
+		LAZYSET(char_render_holders, map_id, views)
+	var/atom/movable/screen/char_preview/background = views[1]
+	background.icon = background_icon
+	background.icon_state = background_state
+	background.plane = PLANE_SPACE
+	background.screen_loc = "[map_id]:[background_loc]"
 	// not cardinal anymore, makes taurs more clear
-	for(var/D in GLOB.cardinals)
-		pos++
-		var/atom/movable/screen/char_preview/O = LAZYACCESS(char_render_holders, "[D]")
-		if(O)
-			screen -= O
-			char_render_holders -= O
-			qdel(O)
-		O = new
-		LAZYSET(char_render_holders, "[D]", O)
-		screen += O
-		O.appearance = MA
-		O.dir = D
-		switch(pos)
-			if(1)
-				O.screen_loc = "character_preview_map:2,2"
-			if(2)
-				O.screen_loc = "character_preview_map:1,2"
-			if(3)
-				O.screen_loc = "character_preview_map:1,1"
-			if(4)
-				O.screen_loc = "character_preview_map:2,1"
+	for(var/i in 1 to length(GLOB.cardinals))
+		var/atom/movable/screen/char_preview/view = views[i + 1]
+		view.appearance = MA
+		view.dir = GLOB.cardinals[i]
+		view.screen_loc = "[map_id]:[view_locs[i]]"
+	screen |= views
 
-/client/proc/clear_character_previews()
-	for(var/atom/movable/screen/S in char_render_holders)
-//		var/atom/movable/screen/S = char_render_holders[index]
-		screen -= S
-		qdel(S)
-	char_render_holders = list()
+/// Removes the character views from a map control
+/client/proc/clear_character_previews(map_id)
+	var/list/views = LAZYACCESS(char_render_holders, map_id)
+	if(!views)
+		return
+	char_render_holders -= map_id
+	screen -= views
+	QDEL_LIST(views)
 
 /client/proc/fullscreen()
 	winset(src, "mainwindow", "statusbar=false")
