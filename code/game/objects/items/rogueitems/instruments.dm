@@ -191,7 +191,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 	throwforce = 7
 	throw_range = 4
 	var/lastfilechange = 0
-	var/curvol = 100
+	var/curvol = 70
 	var/datum/looping_sound/music/instrument/soundloop
 	var/list/song_list = list()
 	var/note_color = "#7f7f7f"
@@ -204,8 +204,8 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 
 	/// Instrument is in some other holder such as an organ or item.
 	var/not_held = FALSE
-	/// When TRUE, songs will loop (repeat) when they end. Off by default.
-	var/loop_enabled = FALSE
+	/// When TRUE, songs will loop (repeat) when they end. On by default.
+	var/loop_enabled = TRUE
 
 	var/last_played // store the last played thing we have here to use in quick cmode toggle
 
