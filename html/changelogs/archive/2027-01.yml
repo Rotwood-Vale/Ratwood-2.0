@@ -43,3 +43,72 @@
       info is available in the description of Defend intent.
   ronfino:
   - qol: Dye brush can be washed in any reagent container that holds water.
+2027-01-02:
+  SirSwagmeyer:
+  - rscadd: Added the ability for knights and squires to gain special buffs for teaming
+      up and sticking close.
+  - rscadd: Gave Veterans the option to pick from a list of debilitating injuries
+      - who put you into retirement?
+  - balance: Increased Knight slots from 3 to 4.
+  - balance: Removes Master skills from knight, disgraced knight, berserker, martyr,
+      and knightly journey knight.
+  - balance: Lowered wrestling skills of a majority of non-unarmed melee classes to
+      journeyman. Lowered the wrestling skills non pure-unarmed unarmed classes from
+      master to expert.
+  - balance: Capped the melee skill grind to journeyman. You can raise the cap to
+      expert by taking a combat apprentice virtue, or by playing a garrison role.
+  - balance: Lowered the melee skills of the Men-At-Arms/City Watch to only pick expert
+      in one class.
+  - balance: Lowered the integrity of City Watch armor.
+  - balance: Gigabuffed the Standard Bearer's abilities to have even more benefits.
+  - balance: Bogmaster Skeletons can no longer train you up to expert.
+  - balance: Removees the Rage ability from Lunacy Embracer.
+  - balance: Patched the infinite Rage loop exploit.
+  - balance: Capped medicine skill to apprentice, unless you have the Self-Sustenance,
+      Expert Homesteader, Expert Tailor, or Medicine Expert traits.
+  - balance: Touches up the dolabra to have weaker pick intents.
+  - balance: Removes crit resistance from Gronnic Itinerant - this was an oversight
+      I missed from a previous PR that took out crit resist from most classes.
+  - balance: Removes blood resistance from Lunacy Embracer, due to the recent buff
+      stacking with crit resistance to make them virtually unkillable through bleed.
+  - balance: Increases crit resistance bleed reduction to 60%.
+  - balance: Gives ranged pick an effective range.
+  - balance: Allows radical clergy acolytes to grind medicine up to expert, starting
+      at jman, and allows loyalist clergy acolytes to grind up to legendary, starting
+      at expert.
+  - bugfix: Fixed a bug that was causing a Knight with an oath to their squire to
+      be removed if an Heir named a knight as their champion.
+  WitchLilly:
+  - rscadd: Blindness rework. Blind characters now sense a small circle around them
+      instead of seeing a black screen, and nearby sounds briefly outline what made
+      them.
+  - rscadd: Blind characters can right-click a staff to tap the ground ahead and feel
+      things by examining them within reach.
+  - rscadd: Holding a blind character's hand or arm guides them, widening their senses
+      and preventing them from falling on stairs.
+  - rscadd: Blind characters hear strangers as voice types and sense them by build
+      until they learn their name by talking or touch.
+  - balance: Blind characters may stumble on stairs without a staff or a guide
+  - balance: The Blindness flaw now puts a wooden staff and a blindfold in your stash
+      instead of equipping them round start.
+  ronfino:
+  - qol: You can salvage projectile bags.
+  - qol: You can salvage game satchels.
+  - qol: You can salvage bags.
+  - qol: You can salvage waterskins.
+  - qol: You can salvage purified waterskin; additional bronze bar salvaged.
+  - qol: You can salvage scabbards.
+  - qol: You can salvage sheaths.
+  - qol: You can salvage bombdoliers.
+  - qol: You can salvage surgeon's bag.
+  - qol: You can salvage scholar's pouch.
+  - qol: You can salvage hurlbat bandolier.
+  - qol: You can salvage quivers.
+  - qol: You can salvage rucksacks.
+  - qol: You can salvage cooling backpack; additional bronze bar salvaged.
+  - qol: You can salvage rope.
+  - qol: You can salvage sacks.
+  - code_imp: Added var/additional_salvage_output and var/additional_salvage_amount
+      in items.dm; additional output when salvaging and its amount.
+  - code_imp: Added var/fiber_salvage in items.dm; number of fibers salvaged when
+      snipping.

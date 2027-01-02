@@ -1,9 +1,0 @@
-author: "WitchLilly"
-delete-after: True
-changes:
-  - rscadd: "Blindness rework. Blind characters now sense a small circle around them instead of seeing a black screen, and nearby sounds briefly outline what made them."
-  - rscadd: "Blind characters can right-click a staff to tap the ground ahead and feel things by examining them within reach."
-  - rscadd: "Holding a blind character's hand or arm guides them, widening their senses and preventing them from falling on stairs."
-  - rscadd: "Blind characters hear strangers as voice types and sense them by build until they learn their name by talking or touch."
-  - balance: "Blind characters may stumble on stairs without a staff or a guide"
-  - balance: "The Blindness flaw now puts a wooden staff and a blindfold in your stash instead of equipping them round start."
