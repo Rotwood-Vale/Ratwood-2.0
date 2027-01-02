@@ -1,4 +1,4 @@
-/// How long the list of classes to join as is reused, as checking every class is too slow for each refresh
+/// How often an open window checks for changes, as checking every class is slow
 #define LATE_JOIN_REFRESH_TIME (5 SECONDS)
 
 /// The window for picking a class to join a round in progress as
@@ -9,8 +9,10 @@
 	var/villains = FALSE
 	/// The last result of compile_groups()
 	var/list/groups
-	/// Runs until groups is made again
-	COOLDOWN_DECLARE(groups_cooldown)
+	/// What has_changed() last saw, encoded. Null after the window was opened
+	var/last_seen
+	/// Runs until has_changed() looks again
+	COOLDOWN_DECLARE(refresh_cooldown)
 
 /datum/late_join/New(mob/dead/new_player/player)
 	src.player = player
@@ -26,7 +28,10 @@
 /datum/late_join/ui_status(mob/user, datum/ui_state/state)
 	return user == player && !player.spawning && SSticker.IsRoundInProgress() ? UI_INTERACTIVE : UI_CLOSE
 
+/// Updates pass the open window as ui. They are only sent when something changed, or when groups was cleared to ask for it
 /datum/late_join/ui_interact(mob/user, datum/tgui/ui)
+	if(ui?.initialized && groups && ui_status(user) == UI_INTERACTIVE && !has_changed(user))
+		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "LateJoin", "Choose Class")
@@ -36,15 +41,30 @@
 	return list(get_asset_datum(/datum/asset/json/class_options))
 
 /datum/late_join/ui_data(mob/user)
-	if(!groups || COOLDOWN_FINISHED(src, groups_cooldown))
-		COOLDOWN_START(src, groups_cooldown, LATE_JOIN_REFRESH_TIME)
+	if(!groups)
 		groups = compile_groups()
 	return list(
 		"villains" = villains,
-		"duration" = DisplayTimeText(world.time - SSticker.round_start_time, 1),
+		"duration" = world.time - SSticker.round_start_time,
 		"groups" = groups,
-		"greater_villains" = villains && user.client?.holder && SSgamemode.modifiers_rolled ? SSgamemode.get_greater_villains() : null,
+		"greater_villains" = compile_greater_villains(user),
 	)
+
+/// Makes the classes again every LATE_JOIN_REFRESH_TIME. Returns whether that or the greater villains changed. The window counts the round duration by itself
+/datum/late_join/proc/has_changed(mob/user)
+	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
+		return FALSE
+	COOLDOWN_START(src, refresh_cooldown, LATE_JOIN_REFRESH_TIME)
+	groups = compile_groups()
+	var/seen = json_encode(list(groups, compile_greater_villains(user)))
+	if(seen == last_seen)
+		return FALSE
+	last_seen = seen
+	return TRUE
+
+/// Returns the greater villains for an admin looking at the villain classes, otherwise null
+/datum/late_join/proc/compile_greater_villains(mob/user)
+	return villains && user.client?.holder && SSgamemode.modifiers_rolled ? SSgamemode.get_greater_villains() : null
 
 /datum/late_join/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -68,6 +88,8 @@
 /datum/late_join/proc/open(villains)
 	src.villains = villains
 	groups = null
+	last_seen = null
+	COOLDOWN_START(src, refresh_cooldown, LATE_JOIN_REFRESH_TIME)
 	ui_interact(player)
 
 /// Returns whether the window lists a class

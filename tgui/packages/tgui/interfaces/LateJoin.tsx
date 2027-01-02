@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
-import { Box, Button, NoticeBox, Section, Tooltip } from 'tgui-core/components';
+import {
+  Box,
+  Button,
+  NoticeBox,
+  Section,
+  TimeDisplay,
+  Tooltip,
+} from 'tgui-core/components';
 
 import { adaptiveWindowSize, useAdaptiveScale } from './common/adaptiveWindow';
 import { ClassDescription } from './common/ClassDescription';
@@ -28,7 +35,8 @@ type Group = { name: string; color: string; classes: LateJoinClass[] };
 type Data = {
   /** Lists the villain classes instead of the others. */
   villains: boolean;
-  duration: string;
+  /** Deciseconds since the round started. Only sent when something changes, the window counts up by itself. */
+  duration: number;
   groups: Group[];
   /** Only sent to admins, with the villain classes. */
   greater_villains: string[] | null;
@@ -122,7 +130,15 @@ export const LateJoin = () => {
       height={height}
     >
       <Window.Content>
-        <Section fill scrollable title={`Round Duration: ${duration}`}>
+        <Section
+          fill
+          scrollable
+          title={
+            <>
+              Round Duration: <TimeDisplay auto="up" value={duration} />
+            </>
+          }
+        >
           {!groups.length && (
             <NoticeBox>
               {villains
