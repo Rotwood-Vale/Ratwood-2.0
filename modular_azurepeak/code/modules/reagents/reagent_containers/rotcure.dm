@@ -27,5 +27,6 @@
 				M.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
 		M.remove_status_effect(/datum/status_effect/zombie_infection) 
 		M.remove_status_effect(/datum/status_effect/debuff/rotted)	//Removes de-rot debuff
-		M.remove_status_effect(/datum/status_effect/debuff/revived)	//Removes the 15-minute temp revive debuff
+		var/datum/status_effect/debuff/revival_sickness/sickness = M.has_status_effect(/datum/status_effect/debuff/revival_sickness)
+		sickness?.clear_penalties()	//Lifts the revival stat and casting penalties; the risk window still runs.
 	..()

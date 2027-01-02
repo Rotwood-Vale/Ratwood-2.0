@@ -112,6 +112,7 @@
 #include "preferences_json.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
+#include "revival_sickness.dm"
 #include "scabbard_sprites.dm"
 #include "silk_bed.dm"
 #include "sound_playback.dm"

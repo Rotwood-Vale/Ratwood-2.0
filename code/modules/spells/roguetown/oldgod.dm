@@ -197,7 +197,8 @@
 		user.adjustBruteLoss(25)
 		return FALSE
 
-	if(do_after(H, 50))
+	var/revival_mult = H.get_revival_casting_mult()
+	if(do_after(H, 50 * revival_mult))
 		playsound(H, 'sound/magic/psydonrespite.ogg', 100, TRUE)
 		new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#e4e4e4")
 		new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#e4e4e4")
@@ -206,8 +207,8 @@
 		H.set_blood_volume(max(H.get_blood_volume()-6, 0))//Don't sit here and heal all day. Thanks.
 		if (conditional_buff)
 			to_chat(user, span_info("My pain gives way to a sense of furthered clarity before returning again, dulled."))
-		user.devotion?.update_devotion(-20)
-		to_chat(user, "<font color='purple'>I lose 20 devotion!</font>")
+		user.devotion?.update_devotion(-20 * revival_mult)
+		to_chat(user, "<font color='purple'>I lose [20 * revival_mult] devotion!</font>")
 		cast(user)
 		return TRUE
 	else
@@ -308,7 +309,8 @@
 		user.adjustBruteLoss(25)
 		return FALSE
 
-	if(do_after(H, 50))
+	var/revival_mult = H.get_revival_casting_mult()
+	if(do_after(H, 50 * revival_mult))
 		playsound(H, 'sound/magic/psydonrespite.ogg', 100, TRUE)
 		new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#e4e4e4")
 		new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#e4e4e4")
@@ -316,8 +318,8 @@
 		H.adjustFireLoss(burnhealval)
 		if (conditional_buff)
 			to_chat(user, span_info("My lux fills the wounds and forces the flesh to knit back together."))
-		user.devotion?.update_devotion(-60)
-		to_chat(user, "<font color='purple'>I lose 60 devotion!</font>")
+		user.devotion?.update_devotion(-60 * revival_mult)
+		to_chat(user, "<font color='purple'>I lose [60 * revival_mult] devotion!</font>")
 		cast(user)
 		return TRUE
 	else
@@ -399,7 +401,7 @@
 		H.visible_message(span_notice("[H] is ABSOLVED!"), span_green("I awake from the void, covered in inert silver threads."))
 		H.mind.remove_antag_datum(/datum/antagonist/zombie)
 		H.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)	//Removes the rotted-zombie debuff if they have it - Failsafe for it.
-		H.apply_status_effect(/datum/status_effect/debuff/revived)	//Temp debuff on revive, your stats get hit temporarily. Doubly so if having rotted.
+		H.apply_revival_sickness(/datum/status_effect/debuff/revival_sickness/lux)
 		return TRUE
 
 	// Transfer afflictions from the target to the caster

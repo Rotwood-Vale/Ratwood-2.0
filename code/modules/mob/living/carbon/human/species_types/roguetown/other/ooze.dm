@@ -317,7 +317,7 @@
 	to_chat(stored, span_notice("Bug notice: If you can no longer see emotes, move to a different z level and back (up/down a level). This is a known bug."))
 	stored.Knockdown(200)
 	stored.Stun(200)
-	stored.apply_status_effect(/datum/status_effect/debuff/revived)
+	stored.apply_revival_sickness()
 	stored.adjust_fire_stacks(2)
 	qdel(shape)
 	shape = null

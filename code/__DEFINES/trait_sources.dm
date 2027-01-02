@@ -38,6 +38,8 @@
 #define GLASSES_TRAIT "glasses"
 #define VEHICLE_TRAIT "vehicle" // inherited from riding vehicles
 #define INNATE_TRAIT "innate"
+/// DNR from dying inside a Revival Sickness risk window. Kept apart from TRAIT_GENERIC so removing other sources never clears it.
+#define REVIVAL_RISK_TRAIT "revival_risk"
 #define XYLIX_LUCK_TRAIT "xylixluck"
 #define POULTICE_TRAIT "poultice"
 #define TRAIT_SOURCE_CHASTITY "chastity" //source for chastity device traits

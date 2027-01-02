@@ -377,6 +377,6 @@
 		update_icon()
 
 		// Apply debuffs
-		occupant.apply_status_effect(/atom/movable/screen/alert/status_effect/debuff/revived)
+		occupant.apply_revival_sickness(/datum/status_effect/debuff/revival_sickness/chair)
 
 	return TRUE

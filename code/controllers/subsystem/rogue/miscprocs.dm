@@ -83,7 +83,7 @@
 	update_devotion((passive_devotion_gain * devotion_multiplier), (passive_progression_gain * devotion_multiplier), silent = TRUE)
 
 /datum/devotion/proc/check_devotion(obj/effect/proc_holder/spell/spell)
-	if(devotion - spell.devotion_cost < 0)
+	if(devotion - spell.get_devotion_cost(holder) < 0)
 		return FALSE
 	return TRUE
 

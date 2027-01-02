@@ -694,8 +694,13 @@
 		return 0
 	return owner.get_magedex_penalty_mult()
 
-/datum/action/cooldown/spell/proc/get_magedex_charge_time()
-	return charge_time + charge_time * get_magedex_mult()
+/// Returns the charge time after ill-fitting armor and Revival Sickness.
+/datum/action/cooldown/spell/proc/get_adjusted_charge_time()
+	return charge_time * (1 + get_magedex_mult()) * get_revival_mult()
+
+/// Returns the owner's Revival Sickness multiplier on charge time and cost. 1 means no penalty.
+/datum/action/cooldown/spell/proc/get_revival_mult()
+	return owner ? owner.get_revival_casting_mult() : 1
 
 /// Adjust resource cost based on the spell's associated_stat.
 /datum/action/cooldown/spell/proc/get_adjusted_cost(base_cost)
@@ -718,6 +723,8 @@
 	// Weapon-in-hand penalty
 	if(weapon_penalty_active)
 		new_cost += base_cost * WEAPON_CAST_PENALTY
+
+	new_cost *= get_revival_mult()
 
 	return max(new_cost, 0.1)
 
@@ -997,7 +1004,7 @@
 		var/require_no_move = (spell_requirements & SPELL_REQUIRES_NO_MOVE)
 		on_start_charge()
 		charge_started_at = world.time
-		charge_target_time = get_magedex_charge_time()
+		charge_target_time = get_adjusted_charge_time()
 		apply_charge_intent()
 		var/success = TRUE
 		if(!do_after(owner, charge_target_time, needhand = FALSE, extra_checks = CALLBACK(src, PROC_REF(do_after_checks), owner, cast_on), no_interrupt = !require_no_move, allow_movement = !require_no_move))
@@ -1191,7 +1198,7 @@
 			owner.nodirchange = TRUE
 		owner.channeling_spell = src
 		announce_telegraph(owner)
-		apply_cast_freeze(owner, charge_time)
+		apply_cast_freeze(owner, get_adjusted_charge_time())
 	STOP_PROCESSING(SSfastprocess, src)
 	START_PROCESSING(SSmousecharge, src)
 	build_all_button_icons(UPDATE_BUTTON_STATUS|UPDATE_BUTTON_BACKGROUND)
@@ -1309,7 +1316,7 @@
 	var/mob/living/living_owner = owner
 	if(charge_swingdelay_type == SWINGDELAY_NORMAL || !istype(living_owner))
 		return
-	var/charge_dur = charge_swingdelay_duration || ((charge_time || 0) + 20)
+	var/charge_dur = charge_swingdelay_duration || (get_adjusted_charge_time() + 20)
 	switch(charge_swingdelay_type)
 		if(SWINGDELAY_PENALTY)
 			living_owner.apply_status_effect(/datum/status_effect/swingdelay/penalty, charge_dur)
@@ -1527,7 +1534,7 @@
 	return TRUE
 
 /// Check if a specific resource type has enough to cover the cost.
-/// INT scaling applies to stamina and energy costs. Devotion passes through raw.
+/// INT scaling applies to stamina and energy costs. Devotion is only raised by Revival Sickness.
 /datum/action/cooldown/spell/proc/check_resource_available(resource_type, base_cost, feedback = TRUE)
 	var/mob/living/caster = owner
 	switch(resource_type)
@@ -1559,7 +1566,7 @@
 			if(base_cost <= 0)
 				return TRUE
 			var/mob/living/carbon/human/H = caster
-			if(!istype(H) || !H.devotion || H.devotion.devotion < base_cost)
+			if(!istype(H) || !H.devotion || H.devotion.devotion < base_cost * get_revival_mult())
 				if(feedback)
 					owner.balloon_alert(owner, "devotion too weak!")
 				return FALSE
@@ -1614,7 +1621,7 @@
 	L.apply_status_effect(/datum/status_effect/buff/residual_focus, pool)
 
 /// Drain a specific resource type by the given base cost.
-/// INT scaling applies to stamina and energy. Devotion uses raw cost.
+/// INT scaling applies to stamina and energy. Devotion is only raised by Revival Sickness.
 /datum/action/cooldown/spell/proc/invoke_resource_cost(resource_type, base_cost)
 	if(resource_type == SPELL_COST_NONE)
 		return
@@ -1643,8 +1650,9 @@
 			var/mob/living/carbon/human/H = owner
 			if(!istype(H))
 				return
-			H.devotion?.update_devotion(-base_cost)
-			return base_cost
+			var/used_cost = base_cost * get_revival_mult()
+			H.devotion?.update_devotion(-used_cost)
+			return used_cost
 
 /// Examine the spell when shift-clicking the action button.
 /datum/action/cooldown/spell/proc/examine(mob/user)
@@ -1682,12 +1690,18 @@
 	if(user && HAS_TRAIT(user, TRAIT_SWIFTCAST))
 		display_charge = 0
 	var/magedex_charge = display_charge > 0 ? charge_time * get_magedex_mult() : 0
+	var/current_charge = display_charge > 0 ? get_adjusted_charge_time() : 0
+	var/revival_mult = get_revival_mult()
+	var/revival_line = revival_mult > 1 ? span_smallred("	Revival Sickness: +[(revival_mult - 1) * 100]%") : null
 
 	// Charge time
 	if(display_charge > 0)
-		if(magedex_charge > 0)
-			stats += span_info("Charge time: [DisplayTimeText(display_charge)] (current: [DisplayTimeText(display_charge + magedex_charge)])")
-			stats += span_smallred("	Ill-fitting armor: +[DisplayTimeText(magedex_charge)]")
+		if(current_charge != display_charge)
+			stats += span_info("Charge time: [DisplayTimeText(display_charge)] (current: [DisplayTimeText(current_charge)])")
+			if(magedex_charge > 0)
+				stats += span_smallred("	Ill-fitting armor: +[DisplayTimeText(magedex_charge)]")
+			if(revival_line)
+				stats += revival_line
 		else
 			stats += span_info("Charge time: [DisplayTimeText(display_charge)]")
 		if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE))
@@ -1714,6 +1728,9 @@
 					stats += get_fatigue_breakdown(user, primary_resource_cost)
 			else
 				stats += span_info("[cost_label]: [primary_resource_cost]")
+		else if(revival_line)
+			stats += span_info("[cost_label]: [primary_resource_cost] (current: [primary_resource_cost * revival_mult])")
+			stats += revival_line
 		else
 			stats += span_info("[cost_label]: [primary_resource_cost]")
 
@@ -1728,6 +1745,9 @@
 					stats += get_fatigue_breakdown(user, secondary_resource_cost)
 			else
 				stats += span_info("[cost_label]: [secondary_resource_cost]")
+		else if(revival_line)
+			stats += span_info("[cost_label]: [secondary_resource_cost] (current: [secondary_resource_cost * revival_mult])")
+			stats += revival_line
 		else
 			stats += span_info("[cost_label]: [secondary_resource_cost]")
 
@@ -1819,6 +1839,9 @@
 	var/magedex_mult = get_magedex_mult()
 	if(magedex_mult > 0)
 		breakdown += span_smallred("	Ill-fitting armor: +[base_cost * magedex_mult]")
+	var/revival_mult = get_revival_mult()
+	if(revival_mult > 1)
+		breakdown += span_smallred("	Revival Sickness: +[(revival_mult - 1) * 100]%")
 	return breakdown
 
 /// Intercept middle-click MouseDown for non-charge V2 spells.
@@ -1885,7 +1908,7 @@
 	on_start_charge()
 	charge_started_at = world.time
 	charge_started_realtime = REALTIMEOFDAY
-	var/adjusted_charge_time = get_magedex_charge_time()
+	var/adjusted_charge_time = get_adjusted_charge_time()
 
 	if(HAS_TRAIT(owner, TRAIT_SWIFTCAST)) // Makes your next spell be instant.
 		charge_target_time = 0

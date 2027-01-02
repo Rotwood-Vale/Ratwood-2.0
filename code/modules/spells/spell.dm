@@ -243,21 +243,28 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	return releasedrain
 
 /obj/effect/proc_holder/spell/proc/calculate_chargetime(mob/living/user)
-	if(!user || !chargetime || miracle)
+	if(!user || !chargetime)
 		return chargetime
+	var/revival_mult = user.get_revival_casting_mult()
+	if(miracle)
+		return chargetime * revival_mult
 	var/newtime = chargetime
 	//skill block
 	newtime = newtime - (chargetime * (user.get_skill_level(associated_skill) * CHARGE_REDUCTION_PER_SKILL))
 	newtime += chargetime * user.get_magedex_penalty_mult()
 	if(HAS_TRAIT(user, TRAIT_LEYLINE_HASTE)) // Hastens Charge by 25%.
 		newtime *= 0.75
+	newtime *= revival_mult
 	if(newtime > 0)
 		return newtime
 	return 0.1
 
 /obj/effect/proc_holder/spell/proc/calculate_fatigue_drain(mob/living/user)
-	if(!user || !releasedrain || miracle)
+	if(!user || !releasedrain)
 		return releasedrain
+	var/revival_mult = user.get_revival_casting_mult()
+	if(miracle)
+		return releasedrain * revival_mult
 	var/newdrain = releasedrain
 	//skill block
 	newdrain = newdrain - (releasedrain * (user.get_skill_level(associated_skill) * FATIGUE_REDUCTION_PER_SKILL))
@@ -280,12 +287,30 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			newdrain += releasedrain * HEAVY_ARMOR_STAM_PENALTY
 		else if(ac == ARMOR_CLASS_MEDIUM)
 			newdrain += releasedrain * MEDIUM_ARMOR_STAM_PENALTY
+	newdrain *= revival_mult
 	if(newdrain > 0)
 		return newdrain
 	return 0.1
 
+/// Devotion this spell takes from the given caster. Spells that grant devotion are left alone.
+/obj/effect/proc_holder/spell/proc/get_devotion_cost(mob/living/user)
+	if(!user || devotion_cost <= 0)
+		return devotion_cost
+	return devotion_cost * user.get_revival_casting_mult()
+
+/// Examine line for the Revival Sickness casting penalty, or null if the caster isn't sick.
+/obj/effect/proc_holder/spell/proc/get_revival_breakdown(mob/living/user)
+	var/revival_mult = user.get_revival_casting_mult()
+	if(revival_mult > 1)
+		return span_smallred("  Revival Sickness: +[(revival_mult - 1) * 100]%")
+
 /obj/effect/proc_holder/spell/proc/get_chargetime_breakdown(mob/living/user)
 	var/list/breakdown = list()
+	var/revival_line = get_revival_breakdown(user)
+	if(revival_line)
+		breakdown += revival_line
+	if(miracle) // Nothing else changes a miracle's charge time.
+		return breakdown
 	var/skill_level = user.get_skill_level(associated_skill)
 	if(skill_level > 0)
 		var/skill_mod = chargetime * skill_level * CHARGE_REDUCTION_PER_SKILL
@@ -312,6 +337,11 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 /obj/effect/proc_holder/spell/proc/get_fatigue_breakdown(mob/living/user)
 	var/list/breakdown = list()
+	var/revival_line = get_revival_breakdown(user)
+	if(revival_line)
+		breakdown += revival_line
+	if(miracle) // Nothing else changes a miracle's stamina cost.
+		return breakdown
 	var/skill_level = user.get_skill_level(associated_skill)
 	if(skill_level > 0)
 		var/skill_mod = releasedrain * skill_level * FATIGUE_REDUCTION_PER_SKILL
@@ -391,7 +421,12 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		else
 			stats += span_info("Stamina cost: [base_fd]")
 	if(devotion_cost)
-		stats += span_info("Devotion cost: [devotion_cost]")
+		var/dynamic_dc = get_devotion_cost(user)
+		if(dynamic_dc != devotion_cost)
+			stats += span_info("Devotion cost: [devotion_cost] (current: [dynamic_dc])")
+			stats += get_revival_breakdown(user)
+		else
+			stats += span_info("Devotion cost: [devotion_cost]")
 	return stats
 
 /obj/effect/proc_holder/spell/proc/cast_check(skipcharge, mob/user = usr) //checks if the spell can be cast based on its settings; skipcharge is used when an additional cast_check is called inside the spell
@@ -752,8 +787,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 				smoke.start()
 	if(devotion_cost && ishuman(user))
 		var/mob/living/carbon/human/devotee = user
-		devotee.devotion?.update_devotion(-devotion_cost)
-		to_chat(devotee, "<font color='purple'>I [devotion_cost > 0 ? "lost" : "gained"] [abs(devotion_cost)] devotion.</font>")
+		var/used_devotion = get_devotion_cost(devotee)
+		devotee.devotion?.update_devotion(-used_devotion)
+		to_chat(devotee, "<font color='purple'>I [used_devotion > 0 ? "lost" : "gained"] [abs(used_devotion)] devotion.</font>")
 
 	if(user.mmb_intent && user.mmb_intent.mob_light)
 		QDEL_NULL(user.mmb_intent.mob_light)

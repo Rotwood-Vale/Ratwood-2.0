@@ -64,6 +64,10 @@
 				gib()
 				return
 
+	// Nothing cancels the death past this point. Settle Revival Sickness now, as deadite conversion below clears every status effect
+	var/datum/status_effect/debuff/revival_sickness/sickness = has_status_effect(/datum/status_effect/debuff/revival_sickness)
+	sickness?.settle_death()
+
 	if(client || mind)
 		record_round_statistic(STATS_DEATHS)
 		var/area_of_death = LOWER_TEXT(get_area_name(src))
