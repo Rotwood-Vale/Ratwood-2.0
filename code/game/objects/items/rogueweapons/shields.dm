@@ -131,6 +131,7 @@
 	dropshrink = 0.8
 	heraldry_x_offset = 1
 	heraldry_y_offset = -1 // 1px right and down to make it look centered
+	metalizer_result = /obj/item/rogueweapon/shield/iron
 
 /// Returns list of heraldry names native to this shield type (stripped of prefix)
 /obj/item/rogueweapon/shield/proc/get_heraldry_options()

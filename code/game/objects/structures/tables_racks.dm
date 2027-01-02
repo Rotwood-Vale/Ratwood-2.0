@@ -270,6 +270,7 @@
 	max_integrity = 70
 	smooth = 0
 	climb_offset = 10
+	metalizer_result = /obj/structure/table/cooling
 	buildstack = /obj/item/grown/log/tree/small
 
 /obj/structure/table/wood/crafted/Initialize(mapload)

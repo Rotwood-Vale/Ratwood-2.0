@@ -166,6 +166,7 @@
 	sellprice = 30
 	fingers = FALSE //can't swing weapons but can pick stuff up and punch
 	anvilrepair = /datum/skill/craft/carpentry
+	metalizer_result = /obj/item/bodypart/l_arm/prosthetic/bronzeleft
 
 /obj/item/bodypart/l_arm/prosthetic/iron
 	name = "iron left arm"
@@ -271,6 +272,7 @@
 	sellprice = 30
 	fingers = FALSE //can't swing weapons but can pick stuff up and punch
 	anvilrepair = /datum/skill/craft/carpentry
+	metalizer_result = /obj/item/bodypart/r_arm/prosthetic/bronzeright
 
 /obj/item/bodypart/r_arm/prosthetic/iron
 	name = "iron right arm"
@@ -375,6 +377,7 @@
 	sellprice = 30
 	anvilrepair = /datum/skill/craft/carpentry
 	dismember_wound = /datum/wound/bruise/large
+	metalizer_result = /obj/item/bodypart/l_leg/prosthetic/bronzeleft
 
 /obj/item/bodypart/l_leg/prosthetic/iron
 	name = "iron left leg"
@@ -478,6 +481,7 @@
 	sellprice = 30
 	anvilrepair = /datum/skill/craft/carpentry
 	dismember_wound = /datum/wound/bruise/large
+	metalizer_result = /obj/item/bodypart/r_leg/prosthetic/bronzeright
 
 /obj/item/bodypart/r_leg/prosthetic/iron
 	name = "iron right leg"
