@@ -1031,7 +1031,7 @@
 	var/image/I
 	I = image('icons/effects/effects.dmi', src, "mobwarning", src.layer + 0.1)
 	I.pixel_y = 16
-	flick_overlay(I, GLOB.clients, 5)
+	flick_overlay_nearby(I, src, 5)
 
 
 /atom/movable/vv_get_dropdown()
@@ -1185,7 +1185,7 @@
 		to_x = -32
 	if(!direction)
 		to_y = 16
-	flick_overlay(I, GLOB.clients, 6)
+	flick_overlay_nearby(I, T, 6)
 	var/matrix/M = new
 	M.Turn(pick(-30, 30))
 	animate(I, alpha = 175, pixel_x = to_x, pixel_y = to_y, time = 3, transform = M, easing = CUBIC_EASING)

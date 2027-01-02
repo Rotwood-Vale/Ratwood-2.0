@@ -181,7 +181,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 		return
 	I.pixel_y = 6
 	I.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	flick_overlay(I, GLOB.clients, 6)
+	flick_overlay_nearby(I, A, 6)
 
 /proc/ping_sound_through_walls(turf/T)
 	new /obj/effect/temp_visual/soundping(T)

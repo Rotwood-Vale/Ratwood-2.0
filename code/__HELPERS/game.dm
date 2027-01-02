@@ -390,6 +390,14 @@
 	if(!length(client_schedule))
 		SSiconupdates.image_removal_schedule -= I
 
+/// Flicks an image to every client close enough to the target to have it on screen.
+/proc/flick_overlay_nearby(image/I, atom/target, duration)
+	var/list/nearby_clients = list()
+	for(var/mob/viewer as anything in get_hearers_in_range(GHOST_MAX_VIEW_RANGE_MEMBER, target, RECURSIVE_CONTENTS_CLIENT_MOBS))
+		if(viewer.client)
+			nearby_clients += viewer.client
+	flick_overlay(I, nearby_clients, duration)
+
 /proc/flick_overlay_view(image/I, atom/target, duration) //wrapper for the above, flicks to everyone who can see the target atom
 	var/list/viewing = list()
 	for(var/m in get_hearers_in_view(world.view, target, RECURSIVE_CONTENTS_CLIENT_MOBS))
