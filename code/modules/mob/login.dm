@@ -34,6 +34,7 @@
 	client.screen = list()				//remove hud items just in case
 	client.images = list()
 	client.hidden_images = list()
+	animate(client)
 
 	canon_client = client
 
