@@ -42,6 +42,7 @@
 	dropshrink = 0.75
 	throwforce = 0
 	max_integrity = 10
+	can_break_while_lockpicking = TRUE
 	picklvl = 1
 	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_MOUTH|ITEM_SLOT_NECK
 	destroy_sound = 'sound/items/pickbreak.ogg'
@@ -51,6 +52,10 @@
 
 	grid_width = 32
 	grid_height = 64
+
+/obj/item/lockpick/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_notice("Left click a door with a knife or second lockpick in your other hand to pick it. Hold the left mouse button to apply tension, move the cursor to find the sweet spot, and right click to stop.")
 
 /obj/item/lockpick/goldpin
 	name = "gold hairpin"
@@ -69,6 +74,7 @@
 	force = 10
 	throwforce = 5
 	max_integrity = null
+	can_break_while_lockpicking = FALSE
 	dropshrink = 0.7
 	drop_sound = 'sound/items/gems (2).ogg'
 	destroy_sound = 'sound/items/pickbreak.ogg'
@@ -99,6 +105,8 @@
 	icon = 'icons/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head_items.dmi'
 	material = "silver"
+	max_integrity = 50
+	can_break_while_lockpicking = TRUE
 	is_silver = TRUE
 
 /obj/item/roguekey/lord

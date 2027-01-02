@@ -271,6 +271,9 @@
 /obj/structure/closet/attackby(obj/item/W, mob/user, params)
 	if(user in src)
 		return
+	if(lockpick_obstructed && istype(W, /obj/item/rogueweapon/huntingknife))
+		clear_lockpick_fragment(user, W)
+		return
 	if(istype(W, /obj/item/roguekey) || istype(W, /obj/item/storage/keyring))
 		trykeylock(W, user)
 		return
@@ -295,6 +298,9 @@
 		return ..()
 
 /obj/structure/closet/proc/trykeylock(obj/item/I, mob/user)
+	if(lockpick_obstructed)
+		to_chat(user, span_warning("Something is blocking the keyhole."))
+		return
 	if(opened)
 		return
 	if(!keylock)
@@ -337,65 +343,25 @@
 	if(obj_broken)
 		to_chat(user, "<span class='warning'>The lock is obj_broken.</span>")
 		return
-	else
-		var/lockprogress = 0
-		var/locktreshold = lock_strength
+	else if(isliving(user))
+		var/difficulty = clamp(6 - round(lock_strength / 50) + 1, 1, 6)
+		var/mob/living/picker = user
+		picker.try_pick_lock(src, I, difficulty)
+	return
 
-		var/obj/item/lockpick/P = I
-		var/mob/living/L = user
+/obj/structure/closet/can_be_picked(mob/living/user)
+	return keylock && locked && !obj_broken && !opened
 
-		var/pickskill = user.get_skill_level(/datum/skill/misc/lockpicking)
-		var/perbonus = L.STAPER/5
-		var/picktime = 70
-		var/pickchance = 35
-		var/moveup = 10
-
-		picktime -= (pickskill * 10)
-		picktime = clamp(picktime, 10, 70)
-		if(HAS_TRAIT(user, TRAIT_GILDED_SIGHT))
-			picktime = 15
-
-		moveup += (pickskill * 3)
-		moveup = clamp(moveup, 10, 30)
-
-		pickchance += pickskill * 10
-		pickchance += perbonus
-		pickchance *= P.picklvl
-		pickchance = clamp(pickchance, 1, 95)
-
-		var/picked = FALSE
-		user.log_message("attempting to lockpick closet \"[src.name]\" (currently [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-
-		while(!QDELETED(I) &&(lockprogress < locktreshold))
-			if(!do_after(user, picktime, target = src))
-				break
-			if(prob(pickchance))
-				lockprogress += moveup
-				playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
-				to_chat(user, "<span class='warning'>Click...</span>")
-				if(L.mind)
-					add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/2)
-				if(lockprogress >= locktreshold)
-					picked = TRUE
-					to_chat(user, "<span class='deadsay'>The locking mechanism gives.</span>")
-					record_featured_stat(FEATURED_STATS_CRIMINALS, user)
-					record_round_statistic(STATS_LOCKS_PICKED)
-					add_forensic_action(user, "lockpicked")
-					togglelock(user)
-					break
-				else
-					continue
-			else
-				if(!HAS_TRAIT(user, TRAIT_SILENT_LOCKPICK))
-					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
-				I.take_damage(1, BRUTE, "blunt")
-				to_chat(user, "<span class='warning'>Clack.</span>")
-				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)
-				continue
-		if(!picked)
-			add_forensic_action(user, "tried to lockpick")
-			user.log_message("stopped/failed lockpicking closet \"[src.name]\" (remains [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-		return
+/obj/structure/closet/picked(mob/living/user, obj/item/pick, skill_level, difficulty)
+	if(!can_be_picked(user))
+		being_picked = FALSE
+		return FALSE
+	if(!..())
+		return FALSE
+	add_forensic_action(user, "lockpicked")
+	user.log_message("successfully lockpicked closet \"[src.name]\".", LOG_ATTACK)
+	togglelock(user)
+	return TRUE
 
 /obj/structure/closet/proc/tool_interact(obj/item/W, mob/user)//returns TRUE if attackBy call shouldnt be continued (because tool was used/closet was of wrong type), FALSE if otherwise
 	. = FALSE
@@ -404,6 +370,9 @@
 			return TRUE
 
 /obj/structure/closet/proc/tryskeletonlock(mob/user)
+	if(lockpick_obstructed)
+		to_chat(user, span_warning("Something is blocking the keyhole."))
+		return
 	if(opened)
 		to_chat(user, "<span class='warning'>This cannot be cracked while it is open.</span>")
 		return
