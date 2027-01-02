@@ -49,10 +49,13 @@ type PollProjection = {
 type Data = {
   categoryRates: CategoryRate[];
   pollTaxRates: PollTaxRate[];
+  fineLimits: PollTaxRate[];
+  fineLimitMax: number;
   pollTaxMax: number;
   pollTaxMin: number;
   levyCooldown: boolean;
   pollCooldown: boolean;
+  fineCooldown: boolean;
   pollProjection: PollProjection;
 };
 
@@ -141,6 +144,7 @@ export const TaxSetter = (props: any, context: any) => {
   // its own. (The old single `onCooldown` key was never sent, so the lock UI was fully dead.)
   const levyCooldown = !!data.levyCooldown;
   const pollCooldown = !!data.pollCooldown;
+  const fineCooldown = !!data.fineCooldown;
 
   const [rates, setRates] = useState<Record<string, number>>(() => {
     if (!data.categoryRates) return {};
@@ -155,6 +159,22 @@ export const TaxSetter = (props: any, context: any) => {
       data.pollTaxRates.map((c) => [c.category, c.rate]),
     );
   });
+
+  const [fineLimits, setFineLimits] = useState<Record<string, number>>(() => {
+    if (!data.fineLimits) return {};
+    return Object.fromEntries(
+      data.fineLimits.map((limit) => [limit.category, limit.rate]),
+    );
+  });
+
+  const updateFineLimit = (category: string, newLimit: number) => {
+    setFineLimits((prev) => ({ ...prev, [category]: newLimit }));
+  };
+
+  const finePayload = Object.entries(fineLimits).map(([category, rate]) => ({
+    category,
+    rate,
+  }));
 
   const updateRate = (category: string, newRate: number) => {
     setRates((prev) => ({ ...prev, [category]: newRate }));
@@ -193,7 +213,7 @@ export const TaxSetter = (props: any, context: any) => {
             Tax rates may only be changed once per day - choose wisely.
           </div>
 
-          {(levyCooldown || pollCooldown) && (
+          {(levyCooldown || pollCooldown || fineCooldown) && (
             <div
               style={{
                 background: 'rgba(140,60,30,0.12)',
@@ -247,6 +267,52 @@ export const TaxSetter = (props: any, context: any) => {
                   }
                 >
                   Make It So
+                </button>
+              </div>
+
+              <div style={{ ...sectionHeaderStyle, marginTop: '14px' }}>
+                Fine Limits
+              </div>
+              <div
+                style={{
+                  fontSize: FONT_BODY,
+                  color: INK_SOFT,
+                  marginBottom: '8px',
+                }}
+              >
+                The most a single fine may take, by class. Nobles cannot be fined
+                while the Great Writ stands.
+              </div>
+              {data.fineLimits?.map((limit) => (
+                <div key={limit.category} style={rowStyle}>
+                  <span style={labelStyle}>{limit.label}</span>
+                  <NumberInput
+                    step={1}
+                    minValue={0}
+                    maxValue={data.fineLimitMax ?? 500}
+                    unit="m"
+                    value={fineLimits[limit.category] ?? limit.rate}
+                    onChange={(value: number) =>
+                      updateFineLimit(limit.category, value)
+                    }
+                  />
+                </div>
+              ))}
+              <hr style={rulerStyle} />
+              <div style={{ textAlign: 'center' }}>
+                <button
+                  disabled={fineCooldown}
+                  style={{
+                    ...inkButtonStyle({ disabled: fineCooldown }),
+                    padding: '5px 24px',
+                    fontSize: FONT_BODY,
+                  }}
+                  onClick={() =>
+                    !fineCooldown &&
+                    act('set_fine_limits', { fineLimits: finePayload })
+                  }
+                >
+                  Set Fine Limits
                 </button>
               </div>
             </div>

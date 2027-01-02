@@ -32,6 +32,14 @@ export const Noticeboard = () => {
           >
             ↻
           </button>
+          <button
+            type="button"
+            title="Leave a report for the City Watch"
+            style={{ ...inkButtonStyle({}), position: 'absolute', top: 8, left: 8 }}
+            onClick={() => act('report_crime')}
+          >
+            Report a Crime
+          </button>
           <div style={titleStyle}>The Notice Board</div>
           <div style={subtitleStyle}>
             of {data.realm_name || 'the realm'} &middot; postings of the realm and her commons

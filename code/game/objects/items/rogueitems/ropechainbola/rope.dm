@@ -63,66 +63,70 @@
 /obj/item/rope/proc/still_in_reach(mob/user, mob/living/carbon/C)
 	return user.Adjacent(C)
 
-/obj/item/rope/proc/try_cuff_arms(mob/living/carbon/C, mob/living/user)
-	if(C.handcuffed)
+/// Time to tie someone, halved for the City Watch
+/obj/item/rope/proc/get_tie_time(mob/living/user)
+	return HAS_TRAIT(user, TRAIT_CITY_WATCH) ? 3 SECONDS : 6 SECONDS
+
+/obj/item/rope/proc/try_cuff_arms(mob/living/carbon/target, mob/living/user)
+	if(target.handcuffed)
 		return
 
-	if(!(C.get_num_arms(FALSE) || C.get_arm_ignore()))
-		to_chat(user, span_warning("[C] has no arms to tie up."))
+	if(!(target.get_num_arms(FALSE) || target.get_arm_ignore()))
+		to_chat(user, span_warning("[target] has no arms to tie up."))
 		return
 
-	if(C.cmode && C.mobility_flags & MOBILITY_STAND)
+	if(target.cmode && target.mobility_flags & MOBILITY_STAND)
 		to_chat(user, span_warning("I can't tie them, they are too tense!"))
 		return
 
 	var/surrender_mod = 1
-	if(C.compliance || C.surrendering || HAS_TRAIT(C, TRAIT_BAGGED))
-		surrender_mod = 0.5	
-
-	C.visible_message(span_warning("[user] is trying to tie [C]'s arms with [src.name]!"), \
-						span_userdanger("[user] is trying to tie my arms with [src.name]!"))
-	playsound(loc, cuffsound, 100, TRUE, -2)
-
-	var/datum/callback/in_reach = CALLBACK(src, PROC_REF(still_in_reach), user, C)
-	if(!(do_mob(user, C, 60 * surrender_mod, extra_checks = in_reach, double_progress = TRUE) && C.get_num_arms(FALSE)))
-		to_chat(user, span_warning("I fail to tie up [C]!"))
-		return
-
-	apply_cuffs(C, user)
-	C.visible_message(span_warning("[user] ties [C] with [src.name]."), \
-						span_danger("[user] ties me up with [src.name]."))
-	SSblackbox.record_feedback("tally", "handcuffs", 1, type)
-	log_combat(user, C, "handcuffed", src)
-
-/obj/item/rope/proc/try_cuff_legs(mob/living/carbon/C, mob/living/user)
-	if(C.legcuffed)
-		return
-
-	if(C.get_num_legs(FALSE) < 2)
-		to_chat(user, span_warning("[C] is missing two or one legs."))
-		return
-
-	if(C.cmode && C.mobility_flags & MOBILITY_STAND)
-		to_chat(user, span_warning("I can't tie them, they are too tense!"))
-		return
-
-	var/surrender_mod = 1
-	if(C.compliance || C.surrendering)
+	if(target.compliance || target.surrendering || HAS_TRAIT(target, TRAIT_BAGGED))
 		surrender_mod = 0.5
 
-	C.visible_message(span_warning("[user] is trying to tie [C]'s legs with [src.name]!"), \
-						span_userdanger("[user] is trying to tie my legs with [src.name]!"))
+	target.visible_message(span_warning("[user] is trying to tie [target]'s arms with [name]!"), \
+						span_userdanger("[user] is trying to tie my arms with [name]!"))
+	playsound(loc, cuffsound, 100, TRUE, -2)
+
+	var/datum/callback/in_reach = CALLBACK(src, PROC_REF(still_in_reach), user, target)
+	if(!(do_mob(user, target, get_tie_time(user) * surrender_mod, extra_checks = in_reach, double_progress = TRUE) && target.get_num_arms(FALSE)))
+		to_chat(user, span_warning("I fail to tie up [target]!"))
+		return
+
+	apply_cuffs(target, user)
+	target.visible_message(span_warning("[user] ties [target] with [name]."), \
+						span_danger("[user] ties me up with [name]."))
+	SSblackbox.record_feedback("tally", "handcuffs", 1, type)
+	log_combat(user, target, "handcuffed", src)
+
+/obj/item/rope/proc/try_cuff_legs(mob/living/carbon/target, mob/living/user)
+	if(target.legcuffed)
+		return
+
+	if(target.get_num_legs(FALSE) < 2)
+		to_chat(user, span_warning("[target] is missing two or one legs."))
+		return
+
+	if(target.cmode && target.mobility_flags & MOBILITY_STAND)
+		to_chat(user, span_warning("I can't tie them, they are too tense!"))
+		return
+
+	var/surrender_mod = 1
+	if(target.compliance || target.surrendering)
+		surrender_mod = 0.5
+
+	target.visible_message(span_warning("[user] is trying to tie [target]'s legs with [name]!"), \
+						span_userdanger("[user] is trying to tie my legs with [name]!"))
 
 	playsound(loc, cuffsound, 30, TRUE, -2)
 
-	var/datum/callback/in_reach = CALLBACK(src, PROC_REF(still_in_reach), user, C)
-	if(!do_mob(user, C, 60 * surrender_mod, extra_checks = in_reach, double_progress = TRUE) || C.get_num_legs(FALSE) < 2)
-		to_chat(user, span_warning("I fail to tie up [C]!"))
+	var/datum/callback/in_reach = CALLBACK(src, PROC_REF(still_in_reach), user, target)
+	if(!do_mob(user, target, get_tie_time(user) * surrender_mod, extra_checks = in_reach, double_progress = TRUE) || target.get_num_legs(FALSE) < 2)
+		to_chat(user, span_warning("I fail to tie up [target]!"))
 		return
 
-	apply_cuffs(C, user, TRUE)
-	C.visible_message(span_warning("[user] ties [C]'s legs with [src.name]."), \
-						span_danger("[user] ties my legs with [src.name]."))
+	apply_cuffs(target, user, TRUE)
+	target.visible_message(span_warning("[user] ties [target]'s legs with [name]."), \
+						span_danger("[user] ties my legs with [name]."))
 	SSblackbox.record_feedback("tally", "legcuffs", 1, type)
 
 /obj/item/rope/proc/apply_cuffs(mob/living/carbon/target, mob/user, leg = FALSE)

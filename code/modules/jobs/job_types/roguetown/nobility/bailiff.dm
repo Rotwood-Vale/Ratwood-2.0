@@ -34,7 +34,7 @@
 /datum/outfit/job/roguetown/marshal
 	job_bitflag = BITFLAG_ROYALTY | BITFLAG_GARRISON	//Same as Captain, you get decent combat stats so might as well be garrison.
 
-/datum/outfit/job/roguetown/marshal/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/marshal/pre_equip(mob/living/carbon/human/noble)
 	..()
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/house_colored/royal
 	pants = /obj/item/clothing/under/roguetown/tights/black
@@ -50,8 +50,7 @@
 		/obj/item/inqhound = 1,
 		/obj/item/inqscanner = 1,
 		)
-	add_verb(H, /mob/proc/haltyell)
-	add_verb(H, list(/mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge))
+	add_verb(noble, list(/mob/proc/haltyell, /mob/living/carbon/human/proc/request_outlaw, /mob/living/carbon/human/proc/request_law, /mob/living/carbon/human/proc/request_law_removal, /mob/living/carbon/human/proc/request_purge, /mob/living/carbon/human/proc/open_watch_ledger, /mob/living/carbon/human/proc/issue_warrant))
 
 /datum/advclass/marshal/classic
 	name = "Marshal"	//One focused on crossbows and maces. And knives. Just in case.

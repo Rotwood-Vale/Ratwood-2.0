@@ -21,8 +21,8 @@
 //  - Taxation and Levies: per-category rates are set from the throne's "Set Taxes" TaxSetter
 //    panel (Taxation 2 port); the Steward's "Adjust Taxes" verb opens the same panel when the
 //    ruler is absent. The old flat Sales Tax is gone. Charter exemptions/caps are live.
-//  - Fines: Golden Bull per-stroke cap + daily ceiling and the one-fine-per-day rule are real
-//    as of item 6, on top of the general fine cap (GENERIC_RATE_CAP).
+//  - Fines: the one-fine-per-day rule is real as of item 6, on top of the
+//    per-class limit (SStreasury.fine_limits).
 //  - Patronage: all three writs are real as of the Step 16 Nervelock Panel port
 //    (code/modules/banking/patronage_writ.dm; TRAIT_AGENT_MERCHANT/BATHHOUSE/CHURCH,
 //    PATRON_CAP_* in code/__DEFINES/banking.dm). Drafted from the NERVELOCK's Patronage tab.
@@ -70,7 +70,7 @@
 			<li><b>[great_writ_name]</b> - Nobility pays no tax and levy, and cannot be fined.</li>
 			<li><b>The Zenitstadt Concordat</b> - The Church, and any declared benefactors of the Church, pays no taxation and levy. While in force, [round(CONCORDAT_TITHE_RATE * 100)]% of every taxed transaction is tithed to the Church Fund.</li>
 			<li><b>The Otavan Accords</b> - The Inquisition pays no tax and no levy.</li>
-			<li><b>[golden_bull_name]</b> - burghers are capped at [GOLDEN_BULL_BURGHER_CAP * 100]% of balance per levy or fine, with a [GOLDEN_BULL_DAILY_FINE_CAP]-mammon ceiling on each fine and a [GOLDEN_BULL_POLL_CAP]m poll-tax cap. While it stands, the burghers replenish the Burgher Pledge daily.</li>
+			<li><b>[golden_bull_name]</b> - burghers are capped at [GOLDEN_BULL_BURGHER_CAP * 100]% of balance per levy, with a [GOLDEN_BULL_POLL_CAP]m poll-tax cap. While it stands, the burghers replenish the Burgher Pledge daily.</li>
 			<li><b>The Covenant of Noc and Pestra</b> - University members, the Apothecary and the Court Physician are limited to the lightest poll tax of [NOC_PESTRA_POLL_CAP]m, and a minimum wage from the Crown's payroll.</li>
 			<li><b>[guild_charter_name]</b> - Guild mercenaries are capped at [GUILD_CHARTER_OF_ARMS_POLL_CAP]m of poll tax per day, and the Guild remits [GUILD_CHARTER_OF_ARMS_PLEDGE_BONUS]m daily to the Burgher's Pledge while in force.</li>
 			<li><b>[indenture_of_war_name]</b> - Garrison ranks are subject to a minimum salary floor while this is in effect.</li>
@@ -116,7 +116,7 @@
 /datum/book_entry/treasury_general/fines/inner_book_html(mob/user)
 	return {"
 		<div>
-		<p>A fine strikes a subject's account directly for a stated amount, capped at <b>[GENERIC_RATE_CAP * 100]%</b> of their current balance per stroke, and no subject may be fined more than once per day. The Great Writ shields nobles from fines entirely, and the Golden Bull softens the cap for burghers (see chapter 00) - outlaws enjoy no such mercy.</p>
+		<p>A fine strikes a subject's account directly for a stated amount, capped at a flat sum the throne sets for each class under "Set Taxes", and no subject may be fined more than once per day. The Great Writ shields nobles from fines entirely (see chapter 00), while outlaws can lose everything they hold.</p>
 		<p>Fines are voluntarily consented to by nature of holding an account under the Crown's jurisdiction; treat repeated or excessive fining as an IC matter to resolve, not a mechanical guarantee.</p>
 		</div>
 	"}

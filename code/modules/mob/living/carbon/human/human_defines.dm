@@ -153,6 +153,8 @@
 	var/song_title
 	var/song_artist
 	var/received_resident_key = FALSE
+	/// Lock hash of the home they claimed
+	var/home_lock
 	var/nsfwflavortext = null
 	var/nsfw_ooc_extra_img
 	var/nsfw_ooc_extra_img_link

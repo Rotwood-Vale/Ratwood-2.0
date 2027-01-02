@@ -5,6 +5,8 @@
 	dupe_mode = COMPONENT_DUPE_UNIQUE
 	can_transfer = TRUE
 	var/list/fingerprints		//assoc print = print
+	/// print = round time it was last left
+	var/list/print_times
 	var/list/hiddenprints		//assoc ckey = realname/gloves/ckey
 	var/list/blood_DNA			//assoc dna = bloodtype
 	var/list/fibers				//assoc print = print
@@ -13,14 +15,16 @@
 	/// The same for everyday use (opening, closing, keyed locking, pickups and drops), capped apart so a busy door cannot push the evidence out of actions
 	var/list/routine_actions
 
-/datum/component/forensics/InheritComponent(datum/component/forensics/F, original)		//Use of | and |= being different here is INTENTIONAL.
-	fingerprints = fingerprints | F.fingerprints
-	hiddenprints = hiddenprints | F.hiddenprints
-	blood_DNA = blood_DNA | F.blood_DNA
-	fibers = fibers | F.fibers
-	actions = merge_actions(actions, F.actions)
-	routine_actions = merge_actions(routine_actions, F.routine_actions)
+/datum/component/forensics/InheritComponent(datum/component/forensics/incoming, original)		//Use of | and |= being different here is INTENTIONAL.
+	fingerprints = fingerprints | incoming.fingerprints
+	hiddenprints = hiddenprints | incoming.hiddenprints
+	blood_DNA = blood_DNA | incoming.blood_DNA
+	fibers = fibers | incoming.fibers
+	actions = merge_actions(actions, incoming.actions)
+	routine_actions = merge_actions(routine_actions, incoming.routine_actions)
 	check_blood()
+	for(var/print in incoming.print_times)
+		LAZYSET(print_times, print, max(LAZYACCESS(print_times, print), incoming.print_times[print]))
 	return ..()
 
 /datum/component/forensics/Initialize(new_fingerprints, new_hiddenprints, new_blood_DNA, new_fibers)
@@ -45,6 +49,7 @@
 
 /datum/component/forensics/proc/wipe_fingerprints()
 	fingerprints = null
+	print_times = null
 	return TRUE
 
 /datum/component/forensics/proc/wipe_hiddenprints()
@@ -76,26 +81,27 @@
 		fingerprints[i] = i
 	return TRUE
 
-/datum/component/forensics/proc/add_fingerprint(mob/living/M, ignoregloves = FALSE)
-	if(!isliving(M))
-		if(!iscameramob(M))
+/datum/component/forensics/proc/add_fingerprint(mob/living/toucher, ignoregloves = FALSE)
+	if(!isliving(toucher))
+		if(!iscameramob(toucher))
 			return
-	add_hiddenprint(M)
-	if(ishuman(M))
-		var/mob/living/carbon/human/H = M
-		add_fibers(H)
-		if(H.gloves) //Check if the gloves (if any) hide fingerprints
-			if(!istype(H.gloves, /obj/item/clothing/gloves))
+	add_hiddenprint(toucher)
+	if(ishuman(toucher))
+		var/mob/living/carbon/human/human_toucher = toucher
+		add_fibers(human_toucher)
+		if(human_toucher.gloves) //Check if the gloves (if any) hide fingerprints
+			if(!istype(human_toucher.gloves, /obj/item/clothing/gloves))
 				return
-			var/obj/item/clothing/gloves/G = H.gloves
-			if(G.transfer_prints)
+			var/obj/item/clothing/gloves/worn_gloves = human_toucher.gloves
+			if(worn_gloves.transfer_prints)
 				ignoregloves = TRUE
 			if(!ignoregloves)
-				H.gloves.add_fingerprint(H, TRUE) //ignoregloves = 1 to avoid infinite loop.
+				human_toucher.gloves.add_fingerprint(human_toucher, TRUE) //ignoregloves = 1 to avoid infinite loop.
 				return
-		if(H.dna)
-			var/full_print = md5(H.dna.uni_identity)
+		if(human_toucher.dna)
+			var/full_print = human_toucher.get_fingerprint()
 			LAZYSET(fingerprints, full_print, full_print)
+			LAZYSET(print_times, full_print, STATION_TIME_PASSED())
 	return TRUE
 
 /datum/component/forensics/proc/add_fiber_list(list/_fibertext)		//list(text)
@@ -171,21 +177,21 @@
 	return TRUE
 
 /// Returns TRUE for a new entry, FALSE when it folded into the last one as a repeat.
-/datum/component/forensics/proc/add_action(mob/user, action, routine = FALSE)
+/datum/component/forensics/proc/add_action(mob/user, action, routine = FALSE, weapon_words)
 	if(routine)
 		LAZYINITLIST(routine_actions)
-		return record_action(routine_actions, user, action)
+		return record_action(routine_actions, user, action, weapon_words)
 	LAZYINITLIST(actions)
-	return record_action(actions, user, action)
+	return record_action(actions, user, action, weapon_words)
 
 /// Repeats of the same action by the same player fold into one entry. Returns TRUE for a new entry, FALSE for a fold.
-/datum/component/forensics/proc/record_action(list/action_log, mob/user, action)
+/datum/component/forensics/proc/record_action(list/action_log, mob/user, action, weapon_words)
 	var/datum/forensic_action/last = LAZYACCESS(action_log, LAZYLEN(action_log))
 	if(last?.is_repeat(user, action))
 		last.count++
 		last.time = STATION_TIME_PASSED()
 		return FALSE
-	action_log += new /datum/forensic_action(user, action)
+	action_log += new /datum/forensic_action(user, action, weapon_words)
 	if(length(action_log) > FORENSIC_ACTIONS_MAX)
 		action_log.Cut(1, 2)
 	return TRUE
@@ -210,12 +216,15 @@
 	/// The character's real name at the time
 	var/name
 	var/action
+	/// Kind of weapon used, such as "a sword", for investigators
+	var/weapon_words
 
-/datum/forensic_action/New(mob/user, action)
+/datum/forensic_action/New(mob/user, action, weapon_words)
 	time = STATION_TIME_PASSED()
 	ckey = user?.ckey
 	name = user?.real_name
 	src.action = action
+	src.weapon_words = weapon_words
 
 /datum/forensic_action/proc/is_repeat(mob/user, action)
 	return ckey == user?.ckey && name == user?.real_name && src.action == action

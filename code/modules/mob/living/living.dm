@@ -1537,17 +1537,17 @@
 	var/surrender_mod = 1
 
 	if(isliving(who))
-		var/mob/living/L = who
-		if(L.cmode && L.mobility_flags & MOBILITY_STAND && !L.restrained())
+		var/mob/living/victim = who
+		if(victim.cmode && victim.mobility_flags & MOBILITY_STAND && !victim.restrained())
 			to_chat(src, span_warning("I can't take \the [what] off, they are too tense!"))
 			return
-		if(L.compliance || L.surrendering)
+		if(victim.compliance || victim.surrendering)
 			surrender_mod = 0.5
-		else if(HAS_TRAIT(L, TRAIT_NUDE_SLEEPER))
-			if(what.nudist_approved && L.IsSleeping())
+		else if(HAS_TRAIT(victim, TRAIT_NUDE_SLEEPER))
+			if(what.nudist_approved && victim.IsSleeping())
 				surrender_mod = 0.5 // concession for letting nude sleepers wear certain items: people can swipe them fast
 
-		else if(HAS_TRAIT(L, TRAIT_LOOSE_STRAPS))
+		else if(HAS_TRAIT(victim, TRAIT_LOOSE_STRAPS))
 			surrender_mod = 0.5
 	if(!who.Adjacent(src))
 		return
@@ -1559,14 +1559,16 @@
 	to_chat(src, span_danger("I try to remove [who]'s [what.name]..."))
 	what.add_fingerprint(src)
 	var/strip_delayed = what.strip_delay
+	if(GLOB.watch_ledger.can_search(src, who))
+		strip_delayed *= 0.5
 	if(enhanced_strip)
 		strip_delayed = 0.1 SECONDS
 	if(do_after(src, strip_delayed * surrender_mod, who))
 		if(what && (Adjacent(who) || (enhanced_strip && (get_dist(src, who) <= 3))))
 			enhanced_strip = FALSE
 			if(islist(where))
-				var/list/L = where
-				if(what == who.get_item_for_held_index(L[2]))
+				var/list/held_slot = where
+				if(what == who.get_item_for_held_index(held_slot[2]))
 					if(what.doStrip(src, who))
 						log_combat(src, who, "stripped [what] off")
 			if(what == who.get_item_by_slot(where))

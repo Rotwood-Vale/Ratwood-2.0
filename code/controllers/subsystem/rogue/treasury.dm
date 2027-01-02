@@ -112,11 +112,27 @@ SUBSYSTEM_DEF(treasury)
 		POLL_TAX_CAT_MERCENARY = 0,
 		POLL_TAX_CAT_PEASANT = 0,
 	)
+	/// Most mammon one fine can take, by poll tax class. Nobles can only be fined if their charter is removed
+	var/list/fine_limits = list(
+		POLL_TAX_CAT_NOBLE = 100,
+		POLL_TAX_CAT_CLERGY = 50,
+		POLL_TAX_CAT_INQUISITION = 50,
+		POLL_TAX_CAT_COURTIER = 50,
+		POLL_TAX_CAT_GARRISON = 30,
+		POLL_TAX_CAT_GUILDS = 50,
+		POLL_TAX_CAT_MERCHANT = 50,
+		POLL_TAX_CAT_BURGHER = 40,
+		POLL_TAX_CAT_ADVENTURER = 40,
+		POLL_TAX_CAT_MERCENARY = 40,
+		POLL_TAX_CAT_PEASANT = 15,
+	)
 	var/list/poll_tax_advance_days = list()
 	var/list/poll_tax_owed = list()
 	var/list/poll_tax_debt_days = list()
 	var/levy_rates_changed_day = -1
 	var/poll_rates_changed_day = -1
+	/// Day the fine limits last changed
+	var/fine_limits_changed_day = -1
 	/// Cached per-tick projection of poll-tax flow. Keys: "income" (mammon the Crown collects
 	/// per tick), "subsidy" (mammon the Crown pays out per tick), "net" (income - subsidy),
 	/// "by_category" (list of per-category entries for UI display), "headcount" (total bank
@@ -284,6 +300,7 @@ SUBSYSTEM_DEF(treasury)
 		mint(account, initial_deposit, "Initial endowment")
 	return TRUE
 
+/// Most one fine can take from them, before charters and the daily limit
 /datum/controller/subsystem/treasury/proc/get_max_fine_for(mob/living/target)
 	if(!target)
 		return 0
@@ -292,8 +309,10 @@ SUBSYSTEM_DEF(treasury)
 	var/balance = get_balance(target)
 	if(balance <= 0)
 		return 0
-	var/cap_rate = get_rate_cap(target, TAX_CATEGORY_FINE)
-	return FLOOR(balance * cap_rate, 1)
+	// Outlaws lose everything
+	if(HAS_TRAIT(target, TRAIT_OUTLAW))
+		return FLOOR(balance, 1)
+	return min(FLOOR(balance, 1), fine_limits[get_poll_tax_category(target) || POLL_TAX_CAT_PEASANT])
 
 /// Returns the maximum mammon that can still be fined from payer today across all active decrees.
 /// Outlaws are uncapped. Otherwise, once a subject has already been fined today, returns 0 -
@@ -348,8 +367,8 @@ SUBSYSTEM_DEF(treasury)
 	amt = min(amt, 10000) //No exponentials, please!
 	var/target_name = target
 	if(istype(target,/mob/living/carbon/human))
-		var/mob/living/carbon/human/H = target
-		target_name = H.real_name
+		var/mob/living/carbon/human/human_target = target
+		target_name = human_target.real_name
 	var/datum/fund/account = get_account(target)
 	if(!account)
 		return FALSE
@@ -377,9 +396,7 @@ SUBSYSTEM_DEF(treasury)
 			return FALSE
 		var/fine_amt = abs(amt)
 		if(fine_owner)
-			var/cap_rate = get_rate_cap(fine_owner, TAX_CATEGORY_FINE)
-			var/max_fine = FLOOR(account.balance * cap_rate, 1)
-			max_fine = min(max_fine, get_daily_fine_remaining(fine_owner))
+			var/max_fine = min(get_max_fine_for(fine_owner), get_daily_fine_remaining(fine_owner))
 			if(fine_amt > max_fine)
 				record_tax_exemption(TAX_CATEGORY_FINE, fine_amt - max_fine)
 				fine_amt = max_fine
@@ -712,6 +729,35 @@ SUBSYSTEM_DEF(treasury)
 	var/final_announcement_text = bad_guy ? bad_announcement_text : good_announcement_text
 	priority_announce(final_text, final_announcement_text, pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain", strip_html = FALSE)
 	log_game("POLL TAX RATES: [requester ? key_name(requester) : "system"] changed poll tax rates - [jointext(lines, " | ")]")
+
+/// Fine limits, in flat mammon per class. Once a day, like the other rates
+/datum/controller/subsystem/treasury/proc/apply_fine_limits(list/adjustments, mob/requester, good_announcement_text, bad_announcement_text)
+	if(GLOB.dayspassed <= fine_limits_changed_day)
+		to_chat(requester, span_warning("Fine limits have already been adjusted today - come back tomorrow."))
+		return
+	if(!islist(adjustments))
+		return
+	var/list/lines = list()
+	var/bad_guy = FALSE
+	for(var/entry in adjustments)
+		if(!islist(entry))
+			continue
+		var/category = entry["category"]
+		if(!(category in fine_limits) || !isnum(entry["rate"]))
+			continue
+		var/new_limit = CLAMP(round(entry["rate"]), 0, FINE_LIMIT_MAX)
+		var/old_limit = fine_limits[category]
+		if(new_limit == old_limit)
+			continue
+		fine_limits[category] = new_limit
+		if(new_limit > old_limit)
+			bad_guy = TRUE
+		lines += "[get_poll_tax_category_pretty_name(category)] fine limit [new_limit > old_limit ? "raised" : "reduced"] from [old_limit]m to [new_limit]m."
+	if(!length(lines))
+		return
+	fine_limits_changed_day = GLOB.dayspassed
+	priority_announce(jointext(lines, "<br>"), bad_guy ? bad_announcement_text : good_announcement_text, pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain", strip_html = FALSE)
+	log_game("FINE LIMITS: [requester ? key_name(requester) : "system"] changed fine limits - [jointext(lines, " | ")]")
 
 /datum/controller/subsystem/treasury/proc/get_tax_category_pretty_name(category)
 	switch(category)

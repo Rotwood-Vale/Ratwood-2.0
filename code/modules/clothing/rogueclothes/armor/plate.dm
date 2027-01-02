@@ -831,14 +831,14 @@
 /obj/item/clothing/suit/roguetown/armor/plate/citywatch
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "citywatch armor"
-	desc = "Heavy, well worn armour. Resilient to damage. Issued to the Citywatch."
+	desc = "Heavy, well worn armour. More for show than for war. Issued to the Citywatch."
 	icon = 'icons/roguetown/clothing/armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/armor.dmi'
 	icon_state = "citywatch"
 	item_state = "citywatch"
 	blocksound = PLATEHIT
 	body_parts_covered = CHEST|GROIN|VITALS|ARMS
-	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_IRON
 	armor_class = ARMOR_CLASS_MEDIUM
 	smelt_bar_num = 2
 	sewrepair = FALSE
@@ -877,6 +877,7 @@
 /obj/item/clothing/suit/roguetown/armor/plate/citywatch/captain
 	name = "watch captain armor"
 	desc = "Heavy, well worn armour featuring simple greys. Justice is impartial. Are you?"
+	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL
 	ducal_color = FALSE
 	detail_color = "#36454F"
 

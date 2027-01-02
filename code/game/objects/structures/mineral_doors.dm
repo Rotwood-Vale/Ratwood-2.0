@@ -81,10 +81,13 @@
 	else
 		if(locked)
 			if(isliving(user))
-				var/mob/living/L = user
-				if(L.STASTR >= initial(kickthresh))
+				var/mob/living/kicker = user
+				if(kicker.STASTR >= initial(kickthresh))
 					kickthresh--
-				if((prob(L.STASTR * 0.5) || kickthresh == 0) && (L.STASTR >= initial(kickthresh)))
+				var/has_warrant = GLOB.watch_ledger.can_break_in(kicker, src)
+				if(has_warrant || ((prob(kicker.STASTR * 0.5) || kickthresh == 0) && (kicker.STASTR >= initial(kickthresh))))
+					if(has_warrant)
+						kicker.say("CITY WATCH, WE HAVE A WARRANT!! MAKE YOURSELF KNOWN!!", forced = "warrant")
 					playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 					if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						user.visible_message(span_warning("[user] slams [src] open with [user.p_their()] tail!"), \
@@ -201,7 +204,7 @@
 		resident_key_amount = 2
 	else
 		resident_key_amount = 1
-	for(var/i in 1 to resident_key_amount)
+	for(var/key_number in 1 to resident_key_amount)
 		var/obj/item/roguekey/key
 		if(resident_key_type)
 			key = new resident_key_type(get_turf(human))
@@ -211,6 +214,7 @@
 		key.lockhash = lockhash
 		human.put_in_hands(key)
 	human.received_resident_key = TRUE
+	human.home_lock = lockhash
 	grant_resident_key = FALSE
 	if(resident_key_amount > 1)
 		to_chat(human, span_notice("They're just where I left them..."))
@@ -222,6 +226,7 @@
 	else if(human.advjob)
 		owner_title = human.advjob
 	name = "[user.real_name][owner_title ? " the [owner_title]" : ""]'s house"
+	GLOB.watch_ledger.add_place(GLOB.watch_ledger.homes, name, lockhash)
 	return TRUE
 
 /obj/structure/mineral_door/Move()
@@ -446,11 +451,11 @@
 		else
 			return ..()
 
-/obj/structure/mineral_door/attacked_by(obj/item/I, mob/living/user)
+/obj/structure/mineral_door/attacked_by(obj/item/weapon, mob/living/user)
 	var/turf/hit_turf = get_turf(src)
 	// Not returned, as door hits have always ended the attack chain here
 	if(..())
-		add_forensic_action(user, "hit with [format_text(I.name)]")
+		add_forensic_action(user, "hit with [format_text(weapon.name)]", weapon_words = describe_case_weapon(user.used_intent?.blade_class, weapon))
 	if(obj_broken || obj_destroyed)
 		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, hit_turf)
 		new_track.handle_creation(user)

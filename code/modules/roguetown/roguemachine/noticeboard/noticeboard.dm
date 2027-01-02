@@ -399,37 +399,40 @@
 	. = ..()
 	if(.)
 		return
-	var/mob/living/carbon/human/H = usr
-	if(!istype(H))
+	var/mob/living/carbon/human/reader = usr
+	if(!istype(reader))
 		return TRUE
-	if(!H.canUseTopic(src, BE_CLOSE))
+	if(!reader.canUseTopic(src, BE_CLOSE))
 		return TRUE
 	switch(action)
 		if("refresh_market")
 			if(world.time < last_market_refresh + 5 SECONDS)
-				to_chat(H, span_warning("The factors haven't tallied fresh numbers yet. Wait a moment."))
+				to_chat(reader, span_warning("The factors haven't tallied fresh numbers yet. Wait a moment."))
 				return TRUE
 			last_market_refresh = world.time
-			update_static_data(H)
+			update_static_data(reader)
 			return TRUE
 		if("make_post")
-			handle_make_post(H, params)
+			handle_make_post(reader, params)
 			SStgui.update_uis(src)
 			return TRUE
 		if("remove_post")
-			handle_remove_post(H, params)
+			handle_remove_post(reader, params)
 			SStgui.update_uis(src)
 			return TRUE
 		if("authority_remove_post")
-			handle_authority_remove_post(H, params)
+			handle_authority_remove_post(reader, params)
 			SStgui.update_uis(src)
 			return TRUE
 		if("open_assembly")
 			SStgui.close_uis(src)
-			open_assembly_tgui(H)
+			open_assembly_tgui(reader)
+			return TRUE
+		if("report_crime")
+			INVOKE_ASYNC(src, PROC_REF(report_crime), reader)
 			return TRUE
 		if("help_market")
-			open_economy_guidebook(H, "Merchant", /datum/book_entry/treasury_merchant/avisa_market)
+			open_economy_guidebook(reader, "Merchant", /datum/book_entry/treasury_merchant/avisa_market)
 			return TRUE
 
 /obj/structure/roguemachine/noticeboard/proc/handle_make_post(mob/living/carbon/human/H, list/params)

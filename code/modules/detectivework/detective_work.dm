@@ -71,26 +71,31 @@
 
 /// Notes a player opening, locking, picking or breaking this for admins' View Forensics. Mobs without a player are skipped.
 /// Routine is everyday use (opening, closing, keyed locking, picking up, dropping), kept in its own capped list.
+/// weapon_words is the kind of weapon used, for investigators.
 /// only_if_tracked skips atoms no player has handled yet, so mass drops of untouched gear make no component.
 /// Evidence also goes to the game log and the player's own log, so it outlives the atom. Routine use is too frequent to log,
 /// and so are repeats: an action that folds into the last entry, such as the twentieth hit on a door, is not logged again.
-/atom/proc/add_forensic_action(mob/user, action, routine = FALSE, only_if_tracked = FALSE)
+/atom/proc/add_forensic_action(mob/user, action, routine = FALSE, only_if_tracked = FALSE, weapon_words)
 	if(!user?.ckey || QDELETED(src))
 		return
-	var/datum/component/forensics/D = GetComponent(/datum/component/forensics)
-	if(!D)
+	var/datum/component/forensics/forensics = GetComponent(/datum/component/forensics)
+	if(!forensics)
 		if(only_if_tracked)
 			return
-		D = AddComponent(/datum/component/forensics)
-	if(D.add_action(user, action, routine) && !routine)
+		forensics = AddComponent(/datum/component/forensics)
+	// Bare hands leave a print. Kicks and weapon blows dont.
+	var/static/list/handled_actions = list("lockpicked", "tried to lockpick", "used a skeleton key", "tried to pry the latch", "broke prying the latch", "pried the latch open", "pried the latch shut")
+	if(routine || (action in handled_actions))
+		add_fingerprint(user)
+	if(forensics.add_action(user, action, routine, weapon_words) && !routine)
 		user.log_message("forensics on [src] ([type]): [action]", LOG_GAME)
 
 /// add_forensic_action() for something no player did, such as a fire, an explosion or a mob without a player. Always evidence.
-/atom/proc/add_unattributed_forensic_action(action)
+/atom/proc/add_unattributed_forensic_action(action, weapon_words)
 	if(QDELETED(src))
 		return
-	var/datum/component/forensics/D = AddComponent(/datum/component/forensics)
-	if(D.add_action(null, action))
+	var/datum/component/forensics/forensics = AddComponent(/datum/component/forensics)
+	if(forensics.add_action(null, action, weapon_words = weapon_words))
 		log_game("forensics on [src] ([type]) at [AREACOORD(src)]: [action]")
 
 /// Notes poison going into or out of food and drink, and drinks spiked on the rim, for admins' View Forensics.

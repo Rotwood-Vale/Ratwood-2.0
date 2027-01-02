@@ -256,21 +256,25 @@
 	return S.get_skill_speed_modifier(get_skill_level(skill))
 
 /datum/skill_holder/proc/get_skill_level(skill, ignore_squire_bonus = FALSE)
-	var/datum/skill/S = GetSkillRef(skill)
-	var/level = known_skills[S] || SKILL_LEVEL_NONE
-	if(S?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
+	var/datum/skill/skill_ref = GetSkillRef(skill)
+	var/level = known_skills[skill_ref] || SKILL_LEVEL_NONE
+	if(skill_ref?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
 		level += current?.get_inspirational_bonus() || 0
 	if(!ignore_squire_bonus && current?.has_status_effect(/datum/status_effect/buff/squire_training))
-		switch(S.type)
+		switch(skill_ref.type)
 			if(/datum/skill/combat/swords, /datum/skill/combat/axes, /datum/skill/combat/polearms, /datum/skill/combat/maces)
 				level = max(level, SKILL_LEVEL_EXPERT)
+	if(skill_ref?.type == /datum/skill/combat/wrestling)
+		var/datum/status_effect/buff/watchbuff/town_buff = current?.has_status_effect(/datum/status_effect/buff/watchbuff)
+		if(town_buff)
+			level = max(level, town_buff.get_wrestling_level())
 	// Fallback patron bonuses for paths where rank adjustment timing is missed.
 	if(current)
-		if(istype(S, /datum/skill/misc/lockpicking) && HAS_TRAIT(current, TRAIT_COMMIE))
+		if(istype(skill_ref, /datum/skill/misc/lockpicking) && HAS_TRAIT(current, TRAIT_COMMIE))
 			level += 1
-		if(istype(S, /datum/skill/misc/music) && HAS_TRAIT(current, TRAIT_XYLIX))
+		if(istype(skill_ref, /datum/skill/misc/music) && HAS_TRAIT(current, TRAIT_XYLIX))
 			level += 1
-	if(S.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
+	if(skill_ref.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
 		level -= 2
 	level = clamp(level, SKILL_LEVEL_NONE, SKILL_LEVEL_LEGENDARY)
 	return level

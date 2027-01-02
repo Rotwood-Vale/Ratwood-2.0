@@ -127,3 +127,19 @@ GLOBAL_VAR_INIT(steward_tax_cooldown, -50000) // Antispam
 			to_chat(steward, span_warning("The lord has denied the request to adjust poll tax rates!"))
 		return
 	SStreasury.apply_poll_rate_adjustments(poll_rates, steward, good_announcement_text, bad_announcement_text)
+
+/// Asks the lord to sign the steward's new fine limits
+/proc/lord_fine_limits_requested(mob/living/steward, mob/living/carbon/human/lord, list/fine_limits, good_announcement_text, bad_announcement_text)
+	var/list/lines = list()
+	for(var/entry in fine_limits)
+		if(!islist(entry))
+			continue
+		var/pretty = SStreasury.get_poll_tax_category_pretty_name(entry["category"])
+		lines += "[pretty]: [entry["rate"]]m"
+	var/summary = length(lines) ? jointext(lines, "\n") : "No changes specified."
+	var/choice = alert(lord, "The steward requests new fine limits!\n[summary]", "STEWARD FINE LIMIT REQUEST", "Yes", "No")
+	if(choice != "Yes" || QDELETED(lord) || lord.stat > CONSCIOUS)
+		if(steward)
+			to_chat(steward, span_warning("The lord has denied the request to adjust fine limits!"))
+		return
+	SStreasury.apply_fine_limits(fine_limits, steward, good_announcement_text, bad_announcement_text)

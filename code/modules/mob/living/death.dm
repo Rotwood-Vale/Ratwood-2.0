@@ -97,13 +97,15 @@ GLOBAL_LIST_EMPTY(last_words)
 
 /mob/living/death(gibbed, nocutscene = FALSE)
 	var/was_dead_before = stat == DEAD
+	if(!was_dead_before)
+		case_death_cause = get_death_cause()
 	stat = DEAD
 	unset_machine()
 	timeofdeath = world.time
 	tod = station_time_timestamp()
 //	var/turf/T = get_turf(src)
-	for(var/obj/item/I in contents)
-		I.on_mob_death(src, gibbed)
+	for(var/obj/item/carried in contents)
+		carried.on_mob_death(src, gibbed)
 //	if(mind && mind.name && mind.active && !istype(T.loc, /area/ctf))
 //		deadchat_broadcast(" has died at <b>[get_area_name(T)]</b>.", "<b>[mind.name]</b>", follow_target = src, turf_target = T, message_type=DEADCHAT_DEATHRATTLE)
 //	if(mind)
@@ -138,12 +140,12 @@ GLOBAL_LIST_EMPTY(last_words)
 	if(client)
 		client.move_delay = initial(client.move_delay)
 		if(!nocutscene)
-			var/atom/movable/screen/gameover/hog/H = new(client)
-			H.layer = SPLASHSCREEN_LAYER+0.1
-			H.Fade()
-			addtimer(CALLBACK(H, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade), TRUE), 100)
-//		flick("gameover",H)
-//		addtimer(CALLBACK(H, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade)), 29)
+			var/atom/movable/screen/gameover/hog/gameover_screen = new(client)
+			gameover_screen.layer = SPLASHSCREEN_LAYER+0.1
+			gameover_screen.Fade()
+			addtimer(CALLBACK(gameover_screen, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade), TRUE), 100)
+//		flick("gameover",gameover_screen)
+//		addtimer(CALLBACK(gameover_screen, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade)), 29)
 		mob_timers["lastdied"] = world.time
 //		addtimer(CALLBACK(client, PROC_REF(ghostize), 1, src), 150)
 		add_client_colour(/datum/client_colour/monochrome)

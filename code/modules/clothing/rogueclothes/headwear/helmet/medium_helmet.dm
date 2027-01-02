@@ -980,7 +980,8 @@
 	//----------------- CITYWATCH ---------------------
 /obj/item/clothing/head/roguetown/helmet/citywatch
 	name = "city watch helmet"
-	desc = "A heavy helmet. Notably resilient. Issued to the Citywatch."
+	desc = "A heavy helmet. More for show than for war. Issued to the Citywatch."
+	max_integrity = ARMOR_INT_HELMET_IRON
 	icon = 'icons/roguetown/clothing/head.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/head.dmi'
 	icon_state = "citywatch_helmet"
@@ -1026,6 +1027,7 @@
 /obj/item/clothing/head/roguetown/helmet/citywatch/captain
 	name = "watch captain helmet"
 	desc = "A heavy helmet in simple greys. Justice is impartial and so are you...in theory."
+	max_integrity = ARMOR_INT_HELMET_STEEL
 	ducal_color = FALSE
 	detail_color = "#36454F"
 

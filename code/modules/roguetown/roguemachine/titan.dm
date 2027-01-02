@@ -434,10 +434,11 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	GLOB.lord_decrees = list()
 	priority_announce("All of the land's prior decrees have been purged!", "DECREES PURGED", pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain")
 
-/proc/become_regent(mob/living/carbon/human/H)
-	priority_announce("[H.real_name], the [H.get_role_title()], sits as the regent of the realm.", "A New Regent Resides", pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain")
-	SSticker.regentmob = H
+/proc/become_regent(mob/living/carbon/human/new_regent)
+	priority_announce("[new_regent.real_name], the [new_regent.get_role_title()], sits as the regent of the realm.", "A New Regent Resides", pick('sound/misc/royal_decree.ogg', 'sound/misc/royal_decree2.ogg'), "Captain")
+	SSticker.regentmob = new_regent
 	SSticker.regentday = GLOB.dayspassed
+	add_verb(new_regent, /mob/living/carbon/human/proc/issue_warrant)
 
 /// Handles 'I ascend'. Checks the throne can be claimed, then opens the rite menu.
 /obj/structure/roguemachine/titan/proc/start_ascension(mob/living/carbon/human/user)

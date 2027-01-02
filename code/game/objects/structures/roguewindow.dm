@@ -39,7 +39,7 @@
 
 /obj/structure/roguewindow/attacked_by(obj/item/item, mob/living/user)
 	if(..())
-		add_forensic_action(user, "hit with [format_text(item.name)]")
+		add_forensic_action(user, "hit with [format_text(item.name)]", weapon_words = describe_case_weapon(user.used_intent?.blade_class, item))
 	if(obj_broken || obj_destroyed)
 		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
 		message_admins("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] using [item] [ADMIN_JMP(src)]")
@@ -415,9 +415,9 @@
 							span_danger("I hit my head on the window frame!"))
 				return 1
 	else if(isitem(mover))
-		var/obj/item/I = mover
-		if(I.throwforce >= 10)
-			take_damage_from(I.throwing?.get_thrower(), I.throwforce, cause = "with thrown [format_text(I.name)]")
+		var/obj/item/thrown_item = mover
+		if(thrown_item.throwforce >= 10)
+			take_damage_from(thrown_item.throwing?.get_thrower(), thrown_item.throwforce, cause = "with thrown [format_text(thrown_item.name)]", weapon_words = describe_case_weapon(thrown_item.thrown_bclass, thrown_item))
 			if(brokenstate)
 				return 1
 		else
