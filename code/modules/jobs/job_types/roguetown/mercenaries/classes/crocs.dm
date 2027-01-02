@@ -41,7 +41,7 @@
 		/datum/skill/combat/swords = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/whipsflails = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/shields = SKILL_LEVEL_EXPERT,
-		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_JOURNEYMAN,
 
 	)
 	extra_context = "This subclass is race-limited to: Dark Elves, Half-Elves, and Arachnids. \
@@ -217,7 +217,7 @@
 /datum/outfit/job/roguetown/mercenary/crocsass/pre_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)
-		var/weapons = list("Slurbow","Shortbow","Dual Daggers","Dual Hookswords","Dual Falx","Dual Shotel","Dual Whips - 10 STR Min", "Dual Urumi - 10 STR Min")
+		var/weapons = list("Slurbow","Shortbow","Dual Daggers","Dual Hookswords","Dual Falx","Dual Sabers","Dual Shotel","Dual Whips - 10 STR Min", "Dual Urumi - 10 STR Min")
 		var/weapon_choice = input(H, "Choose your weapon.", "How do you kill?") as anything in weapons
 		switch(weapon_choice)
 			if("Slurbow")

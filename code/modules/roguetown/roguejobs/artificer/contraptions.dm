@@ -481,6 +481,15 @@
 		user.visible_message(span_danger("[src] violently slams shut, amputating [patient]'s [limb_snip_candidate.name]."), span_notice("You amputate [patient]'s [limb_snip_candidate.name] with [src]."))
 		charge_deduction(amputee, user, 1)
 
+/obj/item/contraption/shears/pre_attack(atom/target, mob/living/user, params)
+	if(user.used_intent?.type == /datum/intent/snip && isitem(target))
+		var/obj/item/item = target
+		var/sewing = user.get_skill_level(/datum/skill/craft/sewing)
+		var/time_skill = max(sewing, user.get_skill_level(/datum/skill/craft/engineering))
+		if(item.try_salvage(user, time_skill, clamp(sewing + 1, 1, 6)))
+			return TRUE
+	return ..()
+
 /obj/item/contraption/shears/attack_obj(obj/O, mob/living/user)
 	if(user.used_intent.type == /datum/intent/snip && isitem(O))
 		var/obj/item/item = O

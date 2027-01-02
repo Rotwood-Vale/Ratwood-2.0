@@ -11,6 +11,9 @@
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
 	max_integrity = 300
 	nudist_approved = TRUE
+	sewrepair = TRUE
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
 	component_type = /datum/component/storage/concrete/roguetown/sack
 	grid_width = 32
 	grid_height = 64
