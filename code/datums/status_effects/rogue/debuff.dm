@@ -1401,12 +1401,10 @@
 
 /datum/status_effect/debuff/sun_blinded/on_apply()
 	. = ..()
-	owner.overlay_fullscreen("sunlight", /atom/movable/screen/fullscreen/dustoverlay_light)
 	owner.update_fov_angles()
 
 /datum/status_effect/debuff/sun_blinded/on_remove()
 	. = ..()
-	owner.clear_fullscreen("sunlight")
 	owner.update_fov_angles()
 
 /atom/movable/screen/alert/status_effect/debuff/weapon_bind_debuff

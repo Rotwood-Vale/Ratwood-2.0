@@ -2266,20 +2266,48 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 //When in level 1 of heat, mobs will become thirstier faster.
 //Level 2 of heat will cause more stamina use per action, half stamina regen and heatexhaustion will be applied if body temp still at level 2. after a minute, heat exhaustion transforms into heatstroke
 
+/// For the LIGHT SENSITIVITY trait and PHOTOPHOBIA vice
+/mob/living/carbon/human/proc/update_dazzle(turf/cur_turf)
+	var/sensitive = HAS_TRAIT(src, TRAIT_LIGHT_SENSITIVITY) || HAS_TRAIT(src, TRAIT_PHOTOPHOBIA)
+	if(!sensitive && !dazzled)
+		return
+
+	var/new_dazzled = FALSE
+	var/sunlit = cur_turf.outdoor_effect?.state && (GLOB.tod == "day" || GLOB.tod == "dawn")
+	var/shaded = (head?.block2add & FOV_BEHIND) || (wear_mask?.block2add & FOV_BEHIND)
+
+	if(sensitive && sunlit)
+		add_stress(/datum/stressevent/sunlit)
+
+	if(sensitive && sunlit && !shaded)
+		new_dazzled = TRUE
+		apply_status_effect(/datum/status_effect/debuff/sun_blinded)
+	else
+		remove_status_effect(/datum/status_effect/debuff/sun_blinded)
+
+	if(new_dazzled == dazzled)
+		return
+	prev_dazzled = dazzled
+	dazzled = new_dazzled
+	refresh_dazzle_planes()
+	addtimer(CALLBACK(src, PROC_REF(finish_dazzle_fade)), DAZZLE_FADE_TIME, TIMER_UNIQUE|TIMER_OVERRIDE)
+
+/mob/living/proc/finish_dazzle_fade()
+	prev_dazzled = dazzled
+	refresh_dazzle_planes()
+
+/mob/living/proc/refresh_dazzle_planes()
+	refresh_world_planes()
+	var/atom/movable/screen/plane_master/self_plane = hud_used?.plane_masters?["[GAME_PLANE_FOV_SELF]"]
+	self_plane?.backdrop(src)
+
 /datum/species/proc/handle_environment(mob/living/carbon/human/H)
 
 	//ATMO/TURF/TEMPERATURE
 	var/turf/cur_turf = get_turf(H)
 	if(!cur_turf)
 		return
-	if(HAS_TRAIT(H, TRAIT_LIGHT_SENSITIVITY))
-		var/sunlit = GLOB.tod == "day" && cur_turf.outdoor_effect?.state
-		if(sunlit)
-			H.add_stress(/datum/stressevent/sunlit)
-		if(sunlit && !(H.head?.block2add & FOV_BEHIND) && !(H.wear_mask?.block2add & FOV_BEHIND)) //Should make it check both masks AND headwear
-			H.apply_status_effect(/datum/status_effect/debuff/sun_blinded)
-		else
-			H.remove_status_effect(/datum/status_effect/debuff/sun_blinded)
+	H.update_dazzle(cur_turf)
 	var/loc_temp = cur_turf.temperature
 
 	if(cur_turf.outdoor_effect)	//We check if our turf is outdoors before applying map/ToD modifiers
