@@ -1464,13 +1464,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			append_serialized_target(data["ghosts"], M, namecounts_ghosts, role_color_cache)
 			continue
 
+		if(is_npc_deadite(M))
+			continue
+
 		if(M.stat == DEAD)
 			if(!M.mind && !M.ckey)
 				continue
 			append_serialized_target(data["dead"], M, namecounts_dead, role_color_cache)
-			continue
-
-		if(istype(M, /mob/living/carbon/human/species/npc/deadite))
 			continue
 
 		if(!M.mind && !M.ckey)
@@ -1479,6 +1479,12 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		append_serialized_target(data["alive"], M, namecounts_alive, role_color_cache)
 
 	return data
+
+/// Whether this is an NPC deadite's body, or the brain in its severed head, which takes the mind along.
+/datum/orbit_menu/proc/is_npc_deadite(mob/M)
+	if(istype(M, /mob/living/carbon/human/species/npc/deadite))
+		return TRUE
+	return M.mind && !M.mind.key && M.mind.has_antag_datum(/datum/antagonist/zombie)
 
 /datum/orbit_menu/proc/append_serialized_target(list/bucket, atom/movable/target, list/namecounts, list/role_color_cache)
 	if(!islist(bucket))
@@ -1515,135 +1521,98 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	return resolved_color
 
-/datum/orbit_menu/proc/get_orbit_antag_group(mob/M)
-	if(!istype(M) || !M.mind)
-		return null
-
-	var/special_role = M.mind.special_role
-	var/assigned_role = M.mind.assigned_role || M.job
-
-	for(var/datum/antagonist/A in M.mind.antag_datums)
-		var/list/candidate = get_orbit_antag_candidate(M, A, special_role, assigned_role)
-		if(candidate && candidate["group"])
-			return candidate["group"]
-
-	var/static/list/major_antag_typecache = typecacheof(list(
-		/datum/antagonist/werewolf,
-		/datum/antagonist/vampire,
-		/datum/antagonist/lich,
-	))
-	var/static/list/minor_antag_typecache = typecacheof(list(
-		/datum/antagonist/bandit,
-		/datum/antagonist/wretch,
-		/datum/antagonist/gnoll,
-	))
-
-	var/has_minor = FALSE
-	for(var/datum/antagonist/A in M.mind.antag_datums)
-		if(is_type_in_typecache(A, major_antag_typecache))
-			return "major"
-		if(is_type_in_typecache(A, minor_antag_typecache))
-			has_minor = TRUE
-
-	if(has_minor)
-		return "minor"
-
-	return null
-
+/// Returns the orbit menu's tier ("group"), button label and optional shared heading ("family") for a mob's most important antag datum.
 /datum/orbit_menu/proc/get_orbit_antag_info(mob/M)
 	if(!istype(M) || !M.mind)
 		return null
 
-	var/best_priority = 100000
-	var/best_group = null
-	var/best_label = null
-	var/special_role = M.mind.special_role
-	var/assigned_role = M.mind.assigned_role || M.job
-
+	var/list/best_candidate
 	for(var/datum/antagonist/A in M.mind.antag_datums)
-		var/list/candidate = get_orbit_antag_candidate(M, A, special_role, assigned_role)
-		if(!candidate)
-			continue
+		var/list/candidate = get_orbit_antag_candidate(M, A)
+		if(candidate && (!best_candidate || candidate["priority"] < best_candidate["priority"]))
+			best_candidate = candidate
 
-		var/candidate_priority = candidate["priority"]
-		if(candidate_priority < best_priority)
-			best_priority = candidate_priority
-			best_group = candidate["group"]
-			best_label = candidate["label"]
+	return best_candidate
 
-	if(best_group && best_label)
-		return list(
-			"group" = best_group,
-			"label" = best_label,
-		)
-
-	return null
-
-/datum/orbit_menu/proc/get_orbit_antag_candidate(mob/M, datum/antagonist/A, special_role, assigned_role)
+/// Lowest priority wins: major antags, then turned deadites, then minor antags.
+/// Skeletons come after all of those whatever their tier, as some wretches are skeletons too.
+/datum/orbit_menu/proc/get_orbit_antag_candidate(mob/M, datum/antagonist/A)
 	if(!istype(A))
 		return null
 
+	var/special_role = M.mind.special_role
+
 	if(istype(A, /datum/antagonist/vampire/lord))
-		return list("priority" = 10, "group" = "major", "label" = "Vampire Lord")
+		return list("priority" = 10, "group" = "major", "family" = "Vampires", "label" = "Vampire Lord")
 	if(istype(A, /datum/antagonist/vampire/ancillae))
-		return list("priority" = 11, "group" = "major", "label" = "Ancillae Vampire")
+		return list("priority" = 11, "group" = "major", "family" = "Vampires", "label" = "Ancillae Vampire")
 	if(istype(A, /datum/antagonist/vampire/licker))
-		return list("priority" = 12, "group" = "major", "label" = "Lesser Vampire")
+		return list("priority" = 12, "group" = "major", "family" = "Vampires", "label" = "Lesser Vampire")
 	if(istype(A, /datum/antagonist/vampire/fledgling))
-		return list("priority" = 13, "group" = "major", "label" = "Fledgling Vampire")
+		return list("priority" = 13, "group" = "major", "family" = "Vampires", "label" = "Fledgling Vampire")
 	if(istype(A, /datum/antagonist/vampire))
 		var/datum/antagonist/vampire/V = A
 		if(V.generation >= GENERATION_METHUSELAH)
-			return list("priority" = 14, "group" = "major", "label" = "Vampire Lord")
+			return list("priority" = 14, "group" = "major", "family" = "Vampires", "label" = "Vampire Lord")
 		if(special_role == "Vampire Spawn")
-			return list("priority" = 15, "group" = "major", "label" = "Vampire Spawn")
-		return list("priority" = 16, "group" = "major", "label" = "Lesser Vampire")
+			return list("priority" = 15, "group" = "major", "family" = "Vampires", "label" = "Vampire Spawn")
+		return list("priority" = 16, "group" = "major", "family" = "Vampires", "label" = "Lesser Vampire")
 
 	if(istype(A, /datum/antagonist/werewolf))
 		if(A.name == "Lesser Verevolf")
-			return list("priority" = 20, "group" = "major", "label" = "Lesser Werewolf")
-		return list("priority" = 21, "group" = "major", "label" = "Werewolf")
+			return list("priority" = 20, "group" = "major", "family" = "Werewolves", "label" = "Lesser Werewolf")
+		return list("priority" = 21, "group" = "major", "family" = "Werewolves", "label" = "Werewolf")
 
 	if(istype(A, /datum/antagonist/lich))
-		return list("priority" = 30, "group" = "major", "label" = "Lich")
+		return list("priority" = 30, "group" = "major", "family" = "Lich", "label" = "Lich")
 
-	if(istype(A, /datum/antagonist/skeleton/knight))
-		return list("priority" = 40, "group" = "minor", "label" = "Death Knight")
-	if(istype(A, /datum/antagonist/skeleton))
-		if(special_role == ROLE_LICH_SKELETON)
-			return list("priority" = 41, "group" = "minor", "label" = "Lich Skeleton")
-		if(special_role == ROLE_NECRO_SKELETON)
-			return list("priority" = 42, "group" = "minor", "label" = "Necromancer Skeleton")
-		if(HAS_TRAIT(M, TRAIT_LICHLAIR))
-			return list("priority" = 43, "group" = "minor", "label" = "Lich Skeleton")
-		if(assigned_role == "Fortified Skeleton" || assigned_role == "Greater Skeleton")
-			return list("priority" = 44, "group" = "minor", "label" = "Necromancer Skeleton")
-		return list("priority" = 45, "group" = "minor", "label" = "Skeleton")
+	if(istype(A, /datum/antagonist/zizocultist))
+		var/datum/antagonist/zizocultist/cultist = A
+		if(!cultist.islesser) // Cleared for whoever opens the first gate.
+			return list("priority" = 31, "group" = "major", "family" = "Zizo Cult", "label" = "Zizoid Cult Leader")
+		return list("priority" = 32, "group" = "major", "family" = "Zizo Cult", "label" = "Zizoid Cultist")
+
+	if(istype(A, /datum/antagonist/zombie))
+		var/datum/antagonist/zombie/Z = A
+		if(!Z.has_turned) // Infected but not risen, so don't give it away.
+			return null
+		return list("priority" = 50, "group" = "minor", "family" = "Deadites", "label" = "Deadite")
 
 	if(istype(A, /datum/antagonist/bandit))
-		return list("priority" = 50, "group" = "minor", "label" = "Bandit")
+		return list("priority" = 60, "group" = "minor", "label" = "Bandit")
 	if(istype(A, /datum/antagonist/wretch))
-		return list("priority" = 51, "group" = "minor", "label" = "Wretch")
+		if(M.advjob == /datum/advclass/wretch/necromancer::name)
+			return list("priority" = 61, "group" = "minor", "family" = "Necromancer", "label" = "Necromancer")
+		return list("priority" = 61, "group" = "minor", "label" = "Wretch")
 	if(istype(A, /datum/antagonist/gnoll))
-		return list("priority" = 52, "group" = "minor", "label" = "Gnoll")
+		return list("priority" = 62, "group" = "minor", "label" = "Gnoll")
 
-	var/list/extra_candidate = get_orbit_extra_antag_candidate(A, special_role)
-	if(extra_candidate)
-		return extra_candidate
+	if(istype(A, /datum/antagonist/skeleton/knight))
+		return list("priority" = 80, "group" = "major", "family" = "Lich", "label" = "Death Knight")
+	if(istype(A, /datum/antagonist/skeleton))
+		// Both kinds of summon share the Fortified Skeleton job and its lich lair trait, so the summoner's mark comes first.
+		if(M.mind.summoned_skeleton_role == ROLE_NECRO_SKELETON || M.mind.assigned_role == "Greater Skeleton")
+			return list("priority" = 81, "group" = "minor", "family" = "Necromancer", "label" = "Necromancer Skeleton")
+		if(M.mind.summoned_skeleton_role == ROLE_LICH_SKELETON || HAS_TRAIT(M, TRAIT_LICHLAIR))
+			return list("priority" = 82, "group" = "major", "family" = "Lich", "label" = "Lich Skeleton")
+		return list("priority" = 83, "group" = "minor", "label" = "Skeleton")
 
-	return null
+	return get_orbit_extra_antag_candidate(A, special_role)
 
+/// Antags labelled by their datum's name.
 /datum/orbit_menu/proc/get_orbit_extra_antag_candidate(datum/antagonist/A, special_role)
 	var/static/list/orbit_extra_antag_definitions = list(
-		list("type" = /datum/antagonist/ascendant, "group" = "major", "priority" = 60),
-		list("type" = /datum/antagonist/dreamwalker, "group" = "major", "priority" = 61),
-		list("type" = /datum/antagonist/unbound_death_knight, "group" = "major", "priority" = 62),
-		list("type" = /datum/antagonist/ukj_dark_itinerant, "group" = "major", "priority" = 63),
-		list("type" = /datum/antagonist/prebel/head, "group" = "minor", "priority" = 70),
-		list("type" = /datum/antagonist/prebel, "group" = "minor", "priority" = 71),
-		list("type" = /datum/antagonist/aspirant, "group" = "minor", "priority" = 72),
+		list("type" = /datum/antagonist/maniac, "group" = "major", "priority" = 40),
+		list("type" = /datum/antagonist/ascendant, "group" = "major", "priority" = 41),
+		list("type" = /datum/antagonist/dreamwalker, "group" = "major", "priority" = 42),
+		list("type" = /datum/antagonist/unbound_death_knight, "group" = "major", "priority" = 43),
+		list("type" = /datum/antagonist/ukj_dark_itinerant, "group" = "major", "priority" = 44, "family" = "Dark Itinerants"),
+		list("type" = /datum/antagonist/prebel/head, "group" = "minor", "priority" = 70, "family" = "Peasant Rebels"),
+		list("type" = /datum/antagonist/prebel, "group" = "minor", "priority" = 71, "family" = "Peasant Rebels"),
+		list("type" = /datum/antagonist/aspirant, "group" = "minor", "priority" = 72, "family" = "Aspirants"),
 		list("type" = /datum/antagonist/assassin, "group" = "minor", "priority" = 73),
 		list("type" = /datum/antagonist/thievesguild, "group" = "minor", "priority" = 74),
+		list("type" = /datum/antagonist/custom, "group" = "minor", "priority" = 90),
 	)
 
 	for(var/list/def in orbit_extra_antag_definitions)
@@ -1651,6 +1620,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			return list(
 				"priority" = def["priority"],
 				"group" = def["group"],
+				"family" = def["family"],
 				"label" = A.name || special_role || "Antagonist",
 			)
 
@@ -1681,15 +1651,13 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	if(ismob(target))
 		var/mob/M = target
-		if(M.stat != DEAD && !isobserver(M))
+		if(!isobserver(M))
 			var/list/antag_info = get_orbit_antag_info(M)
 			if(antag_info)
 				entry["antag_group"] = antag_info["group"]
 				entry["antag_role"] = antag_info["label"]
-			else
-				var/antag_group = get_orbit_antag_group(M)
-				if(antag_group)
-					entry["antag_group"] = antag_group
+				if(antag_info["family"])
+					entry["antag_family"] = antag_info["family"]
 		if(M.mind?.assigned_role)
 			var/assigned_role = M.mind.assigned_role
 			entry["role"] = assigned_role
@@ -1709,7 +1677,5 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			var/mob/living/L = M
 			if(L.maxHealth > 0)
 				entry["health_percent"] = round(clamp((L.health / L.maxHealth) * 100, 0, 100))
-		if(istype(M, /mob/living/carbon/human/species/npc/deadite))
-			entry["role"] = "Deadite NPC"
 
 	return entry

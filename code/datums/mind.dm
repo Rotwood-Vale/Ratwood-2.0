@@ -43,6 +43,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	var/datum/job/assigned_role
 	var/special_role
+	/// ROLE_LICH_SKELETON or ROLE_NECRO_SKELETON for summoned skeletons, so the orbit menu can group them with their master
+	var/summoned_skeleton_role
 	var/list/restricted_roles = list()
 
 	var/list/spell_list = list() // Wizard mode & "Give Spell" badmin button.
