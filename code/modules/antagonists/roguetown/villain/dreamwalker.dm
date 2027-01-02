@@ -67,7 +67,11 @@
 	for (var/trait in traits_dreamwalker)
 		ADD_TRAIT(body, trait, "[type]")
 	if(body.mind)
-		body.mind.RemoveAllSpells()
+		// Songs and rhythms are neither arcyne nor divine, and a bard has no way to pick them again.
+		var/static/list/kept_spells = typecacheof(list(/obj/effect/proc_holder/spell/invoked/song, /obj/effect/proc_holder/spell/self/rhythm, /obj/effect/proc_holder/spell/self/crescendo))
+		for(var/datum/known_spell as anything in body.mind.spell_list.Copy())
+			if(!is_type_in_typecache(known_spell, kept_spells))
+				body.mind.RemoveSpell(known_spell)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/mark_target)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/jaunt)
 		body.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dream_bind)
@@ -607,19 +611,16 @@
 	. = ..()
 	AddComponent(/datum/component/dream_weapon, null, 20 SECONDS)
 
-/datum/outfit/job/roguetown/dreamwalker_armorrite/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/dreamwalker_armorrite/pre_equip(mob/living/carbon/human/wearer)
 	..()
-	var/list/items = list()
-	items |= H.get_equipped_items(TRUE)
-	for(var/I in items)
-		H.dropItemToGround(I, TRUE)
-	H.drop_all_held_items()
+	wearer.strip_worn_gear()
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/full/dreamwalker
 	pants = /obj/item/clothing/under/roguetown/platelegs/dreamwalker
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/dreamwalker
 	gloves = /obj/item/clothing/gloves/roguetown/plate/dreamwalker
 	head = /obj/item/clothing/head/roguetown/helmet/bascinet/dreamwalker
 	neck = /obj/item/clothing/neck/roguetown/bevor
+	skip_skin_armor_slots(wearer)
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dreamwalker
 	name = "otherworldly fullplate"

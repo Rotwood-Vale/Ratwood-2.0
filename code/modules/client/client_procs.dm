@@ -1333,6 +1333,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			verbstoprocess += thing.verbs
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
 	statbrowser_split_tabs = FALSE
+	statbrowser_unhandled_tickets = null
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
 			continue

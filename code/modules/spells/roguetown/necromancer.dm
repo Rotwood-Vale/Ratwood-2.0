@@ -313,6 +313,11 @@
 		revert_cast()
 		return FALSE
 
+	if(istype(target, /mob/living/simple_animal/hostile/boss))
+		to_chat(user, span_warning("[target] is far too powerful to heed my call."))
+		revert_cast()
+		return FALSE
+
 	target.faction = list("[user.mind.current.real_name]_faction") //only user faction
 	target.visible_message(span_notice("[target] turns its head to pay heed to [user]!"))
 	if(ishuman(target))

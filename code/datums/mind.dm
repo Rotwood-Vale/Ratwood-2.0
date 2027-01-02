@@ -1195,6 +1195,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 							// Make quality suck
 							I.item_quality = ITEM_QUALITY_CRUDE 
+							I.sellprice = round(I.get_real_price() * ITEM_QUALITY_MULT(I.item_quality), 1)
 
 							// Make items smelt to ash instead of original materials
 							I.smeltresult = /obj/item/ash

@@ -873,12 +873,15 @@
 			aimheight = 1
 
 ///Checks if passed through item is blind
-/proc/is_blind(A)
-	if(ismob(A))
-		var/mob/B = A
-		if(HAS_TRAIT(B, TRAIT_BLIND))
+/proc/is_blind(target)
+	if(ismob(target))
+		var/mob/target_mob = target
+		// They sense what is right around them without their eyes, so covering or hurting those changes nothing.
+		if(HAS_TRAIT(target_mob, TRAIT_BLIND_SENSES))
+			return FALSE
+		if(HAS_TRAIT(target_mob, TRAIT_BLIND))
 			return TRUE
-		return B.eye_blind
+		return target_mob.eye_blind
 	return FALSE
 
 ///Is the mob hallucinating?

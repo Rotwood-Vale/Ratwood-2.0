@@ -12,7 +12,7 @@
 	blade_dulling = DULLING_BASHCHOP
 	sewrepair = FALSE
 	max_integrity = 675
-	item_flags = DROPDEL
+	item_flags = DROPDEL | SKIN_ARMOR
 	repair_time = 14 SECONDS
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/Initialize(mapload)
