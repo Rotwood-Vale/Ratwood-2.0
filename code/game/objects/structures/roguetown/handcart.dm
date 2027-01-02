@@ -244,9 +244,9 @@
 	qdel(cog)
 	delete_stored_items()
 	if(severe)
-		explosion(epicenter, heavy_impact_range = 2, light_impact_range = 3, flash_range = 3, smoke = TRUE, soundin = pick('sound/misc/explode/explosionclose (1).ogg', 'sound/misc/explode/explosionclose (2).ogg', 'sound/misc/explode/explosionclose (3).ogg'))
+		explosion(epicenter, heavy_impact_range = 2, light_impact_range = 3, flash_range = 3, smoke = TRUE, soundin = pick('sound/misc/explode/explosionclose (1).ogg', 'sound/misc/explode/explosionclose (2).ogg', 'sound/misc/explode/explosionclose (3).ogg'), cause = src, culprit = user)
 	else
-		explosion(epicenter, light_impact_range = 2, flash_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/explosionclose (1).ogg', 'sound/misc/explode/explosionclose (2).ogg', 'sound/misc/explode/explosionclose (3).ogg'))
+		explosion(epicenter, light_impact_range = 2, flash_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/explosionclose (1).ogg', 'sound/misc/explode/explosionclose (2).ogg', 'sound/misc/explode/explosionclose (3).ogg'), cause = src, culprit = user)
 	var/installer_in_heavy_range = apply_cog_explosion_effects(epicenter, severe, user)
 	if(isliving(user))
 		var/mob/living/initiator = user

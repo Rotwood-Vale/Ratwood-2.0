@@ -771,6 +771,29 @@ GLOBAL_LIST_INIT(pridelist, list(
 
 	..()
 
+/obj/item/dye_brush/afterattack(atom/target, mob/living/user, proximity_flag, click_parameters)
+	. = ..()
+	if(!proximity_flag || !dye || !target.reagents)
+		return
+	if(!(target.reagents.flags & OPENCONTAINER))
+		return
+
+	var/has_water = FALSE
+	for(var/datum/reagent/reagent in target.reagents.reagent_list)
+		if(istype(reagent, /datum/reagent/water))
+			has_water = TRUE
+			break
+	if(!has_water)
+		return
+
+	to_chat(user, span_notice("I start washing [src] in [target]."))
+	if(!do_after(user, 1 SECONDS, TRUE, target))
+		return
+	dye = null
+	update_icon()
+	playsound(loc, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 50, TRUE)
+	user.visible_message(span_notice("[user] washes [src] in [target]."), span_notice("I wash [src] in [target]."))
+
 /obj/item/dye_brush/wash_act(clean)
 	if(!dye)
 		return

@@ -22,6 +22,7 @@
 	round_contrib_points = 3
 	social_rank = SOCIAL_RANK_ROYAL
 	cmode_music = 'sound/music/combat_noble.ogg'
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor, /datum/virtue/utility/mining)
 	quirk_restrictions = list(/datum/quirk/noble)
 	job_traits = list(TRAIT_NOBLE)
 	job_subclasses = list(
@@ -450,6 +451,7 @@
 
 
 /datum/status_effect/buff/champion
+	id = "champion"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/champion
 	var/mob/living/carbon/ward = null
 	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
@@ -484,6 +486,7 @@
 
 
 /datum/status_effect/buff/ward
+	id = "ward"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/ward
 	var/mob/living/carbon/champion = null
 	effectedstats = list(STATKEY_LCK = 1, STATKEY_WIL = 1)

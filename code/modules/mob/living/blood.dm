@@ -7,13 +7,14 @@
 	return blood_volume
 
 /// Sets blood volume (clamped 0..BLOOD_VOLUME_MAXIMUM). Fires a change signal and refreshes the blood HUD. Do not set the blood_volume var directly
-/mob/living/proc/set_blood_volume(amount)
+/// vitae_covers FALSE stops a thinblood's vitae from paying for the loss.
+/mob/living/proc/set_blood_volume(amount, vitae_covers = TRUE)
 	amount = clamp(amount, 0, BLOOD_VOLUME_MAXIMUM)
 	if(amount == blood_volume)
 		return blood_volume
 	var/old_volume = blood_volume
 	blood_volume = amount
-	SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_VOLUME_CHANGED, blood_volume, old_volume)
+	SEND_SIGNAL(src, COMSIG_LIVING_BLOOD_VOLUME_CHANGED, blood_volume, old_volume, vitae_covers)
 	update_blood_hud()
 	return blood_volume
 
@@ -349,7 +350,7 @@
 	var/blood_floor = MASSIVE_PENIS_BLOOD_FLOOR_BASE + (STACON * MASSIVE_PENIS_BLOOD_FLOOR_PER_CON)
 	var/blood_extracted = min(blood_volume - blood_floor, MASSIVE_PENIS_BLOOD_DRAIN)
 	if(blood_extracted > 0)
-		set_blood_volume(blood_volume - blood_extracted)
+		set_blood_volume(blood_volume - blood_extracted, vitae_covers = FALSE)
 
 /mob/living/carbon/human/bleed(amt)
 	amt *= physiology.bleed_mod

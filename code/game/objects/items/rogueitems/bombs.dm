@@ -39,6 +39,7 @@
 	START_PROCESSING(SSfastprocess, src)
 	icon_state += "-lit"
 	lit = TRUE
+	explosion_origin = GLOB.explosion_origin
 	playsound(loc, 'sound/items/firelight.ogg', 100)
 	if(ismob(loc))
 		var/mob/M = loc
@@ -69,7 +70,7 @@
 	qdel(src)
 	playsound(T, 'sound/items/firesnuff.ogg', 100)
 	new /obj/item/natural/glass_shard(T)
-	explosion(T, light_impact_range = 1, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+	explosion(T, light_impact_range = 1, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 	return TRUE
 
 /obj/item/bomb/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
@@ -109,6 +110,7 @@
 	trip.add_overlay("tripbomb")
 	trip.update_icon()
 	trip.prob2fail = prob2fail
+	trip.add_fingerprint(user)
 
 	var/obj/item/tripwire/wire = new /obj/item/tripwire(get_turf(user))
 	wire.dir = get_dir(loc, user)
@@ -168,6 +170,7 @@
 /obj/item/bomb/tripbomb/light()
 	var/obj/item/bomb/bomb = new b_type (loc)
 	bomb.fuze = 1 SECONDS
+	transfer_fingerprints_to(bomb)
 	QDEL_NULL(src)
 	bomb.light()
 
@@ -320,6 +323,7 @@
 		START_PROCESSING(SSfastprocess, src)
 		icon_state = lit_state
 		lit = TRUE
+		explosion_origin = GLOB.explosion_origin
 		playsound(src.loc, 'sound/items/firelight.ogg', 100)
 		if(ismob(loc))
 			var/mob/M = loc
@@ -349,7 +353,7 @@
 			if(!skipprob && prob(prob2fail))
 				snuff()
 			else
-				explosion(T, devastation_range = 2, heavy_impact_range = 4, light_impact_range = 6, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+				explosion(T, devastation_range = 2, heavy_impact_range = 4, light_impact_range = 6, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 				loud_message("A muted explosion echos in the ears of those whom hear it", hearing_distance = 14)
 				qdel(src) //IMPORTANT!! go into walls /turf/closed/wall/ and see /turf/closed/wall/ex_act. Its bounded with /proc/explosion. Same for /obj/structure and /obj/structure/ex_act because if you going to fuck intergity or whatever this shit called players will skin you alive for breaking their equipment and keys
 		else //also /turf/open/floor/ex_act for comment above
@@ -397,6 +401,7 @@
 		START_PROCESSING(SSfastprocess, src)
 		icon_state = lit_state
 		lit = TRUE
+		explosion_origin = GLOB.explosion_origin
 		playsound(src.loc, 'sound/items/firelight.ogg', 100)
 		if(ismob(loc))
 			var/mob/M = loc
@@ -427,7 +432,7 @@
 			if(!skipprob && prob(prob2fail))
 				snuff()
 			else
-				explosion(T, devastation_range = 5, heavy_impact_range = 6, light_impact_range = 10, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+				explosion(T, devastation_range = 5, heavy_impact_range = 6, light_impact_range = 10, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 				loud_message("A loud explosion rings in the ears of those whom hear it", hearing_distance = 28)
 				qdel(src)
 
@@ -478,7 +483,7 @@
 	STOP_PROCESSING(SSfastprocess, src)
 	var/turf/T = get_turf(src)
 	if(T)
-		explosion(T, heavy_impact_range = 1, light_impact_range = 2, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'))
+		explosion(T, heavy_impact_range = 1, light_impact_range = 2, flame_range = 2, smoke = TRUE, soundin = pick('sound/misc/explode/bottlebomb (1).ogg','sound/misc/explode/bottlebomb (2).ogg'), cause = src)
 		qdel(src)
 
 /obj/item/smokeshell

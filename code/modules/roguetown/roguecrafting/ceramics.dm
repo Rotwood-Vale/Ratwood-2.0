@@ -346,6 +346,18 @@
 	reqs = list(/obj/item/natural/clay/refined = 1)
 	hides_from_books = FALSE
 
+/datum/crafting_recipe/roguetown/ceramics/handbook_porcelain_pottery/ring
+	name = "porcelain ring"
+	result = list(/obj/item/natural/clay/porcelain/ring)
+	reqs = list(/obj/item/natural/clay/refined = 1)
+	hides_from_books = FALSE
+
+/datum/crafting_recipe/roguetown/ceramics/handbook_porcelain_pottery/amulet
+	name = "porcelain amulet"
+	result = list(/obj/item/natural/clay/porcelain/amulet)
+	reqs = list(/obj/item/natural/clay/refined = 1)
+	hides_from_books = FALSE
+
 /datum/crafting_recipe/roguetown/ceramics/handbook_porcelain_pottery/rungu
 	name = "porcelain rungu"
 	result = list(/obj/item/natural/clay/porcelain/rungu)

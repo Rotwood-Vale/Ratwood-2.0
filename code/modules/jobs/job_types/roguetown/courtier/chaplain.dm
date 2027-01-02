@@ -215,10 +215,10 @@
 		H.adjust_skillrank(/datum/skill/craft/weaponsmithing, 2, TRUE)
 		H.adjust_skillrank(/datum/skill/craft/smelting, 2, TRUE)
 	if(H.patron?.type == /datum/patron/divine/ravox) // Justice and Honor - athletics and probably a bit better at handling the horrors of war
-		H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE) //Who even plays Ravoxian acolyte? Whatever, this isn't a huge buff.
-		H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 4, TRUE) //Who even plays Ravoxian acolyte? Whatever, this isn't a huge buff.
-		H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 3, TRUE) //Who even plays Ravoxian acolyte? Whatever, this isn't a huge buff.
-		H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE) //On par with an Adventuring Monk. Seems quite fitting.
+		H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE) 
+		H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 3, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 3, TRUE) 
+		H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
 		ADD_TRAIT(H, TRAIT_STEELHEARTED, TRAIT_GENERIC)
 	// if(H.patron?.type == /datum/patron/divine/xylix)  // Maybe that's what the Jester is for!
 	// 	H.adjust_skillrank(/datum/skill/misc/climbing, 3, TRUE)
@@ -226,7 +226,7 @@
 	// 	H.adjust_skillrank(/datum/skill/misc/music, 2, TRUE)
 	if(H.patron?.type == /datum/patron/old_god) // Same as Ravox, since if Psydonites cant use miracles well, they can atleast enhance their psydon granted body..
 		H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
-		H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 3, TRUE)
 		H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 3, TRUE)
 		H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
 		H.change_stat(STATKEY_CON, 1) // In exchange for literally no effective miralces, they get rid of con malice.

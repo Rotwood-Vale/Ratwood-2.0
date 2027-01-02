@@ -14,7 +14,6 @@
 	traits_applied = list(
 		TRAIT_NUDIST,
 		TRAIT_CRITICAL_RESISTANCE,
-		TRAIT_BLOOD_RESISTANCE,//they need both, with no armor one bronze arrow is a death sentence
 		TRAIT_NOPAINSTUN,
 		TRAIT_DODGEEXPERT,
 		TRAIT_CIVILIZEDBARBARIAN,
@@ -27,7 +26,6 @@
 		TRAIT_WOODSMAN,
 		TRAIT_WILDERNESSGUIDE,
 		TRAIT_DEATHBYSNUSNU,
-		TRAIT_RAGE,
 	)
 	subclass_stats = list(
 		STATKEY_STR = 3,
@@ -39,7 +37,7 @@
 	)
 
 	subclass_skills = list(
-		/datum/skill/combat/wrestling = SKILL_LEVEL_MASTER,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT, //No master wrestling. You get enough boons as it is.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_MASTER,
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
@@ -69,7 +67,6 @@
 	// Establish the base before applying choice and patron bonuses.
 	H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	H.set_blindness(0)
-	H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
 	var/unarmed = list("I still use weapons", "I forgo weapons")
 	var/unarmed_choice = input(H,"Have you given up weapons?", "HOW DEDICATED ARE YOU?") as anything in unarmed
 	switch(unarmed_choice)

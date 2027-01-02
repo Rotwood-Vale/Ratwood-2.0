@@ -1461,6 +1461,12 @@
 	req_bar = /obj/item/ingot/silver
 	created_item = /obj/item/storage/belt/rogue/leather/plaquesilver
 
+/datum/anvil_recipe/armor/silver/mask
+	name = "Mask, Silver"
+	req_bar = /obj/item/ingot/silver
+	created_item = /obj/item/clothing/mask/rogue/facemask/silver
+	display_category = ITEM_CAT_ARMOR_MASKS
+
 
 // BLESSED SILVER
 
