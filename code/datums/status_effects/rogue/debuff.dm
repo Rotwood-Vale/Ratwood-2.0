@@ -251,6 +251,58 @@
 	name = "Lux Ripped"
 	desc = "The very essence of my lyfe was roughly torn from me."
 
+/// Death's Door: no revival while it lasts. Dying under it keeps the DNR for good.
+/datum/status_effect/debuff/permadeath
+	id = "permadeath"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/permadeath
+	duration = 15 MINUTES
+	examine_text = "<font color='#b40000'>SUBJECTPRONOUN seems mentally and spiritually unstable. Another death could well be their last.</font>"
+
+/datum/status_effect/debuff/permadeath/on_apply()
+	. = ..()
+	ADD_TRAIT(owner, TRAIT_DNR, id)
+	owner.add_stress(/datum/stressevent/permadeath_threat)
+
+/datum/status_effect/debuff/permadeath/on_remove()
+	. = ..()
+	if(owner.stat != DEAD)
+		REMOVE_TRAIT(owner, TRAIT_DNR, id)
+	owner.remove_stress(/datum/stressevent/permadeath_threat)
+
+/atom/movable/screen/alert/status_effect/debuff/permadeath
+	name = "Death's Door"
+	desc = "My heart beats with arrhythmic fright, as an otherworldly chill rolls through my very spirit. Should I perish before it passes, nothing will be able to bring me back."
+	icon_state = "permadeath"
+
+/// Castifico collar debuffs, picked by castifico_debuff_for_bounty(). Bounties over CASTIFICO_PACIFY_ABOVE pacify instead.
+/datum/status_effect/debuff/castifico
+	id = "castifico"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/castifico
+	effectedstats = list(STATKEY_STR = -3, STATKEY_WIL = -3, STATKEY_CON = -3, STATKEY_SPD = -3, STATKEY_LCK = -3)
+	duration = -1
+	needs_processing = FALSE
+
+/datum/status_effect/debuff/castifico/tier2
+	effectedstats = list(STATKEY_STR = -4, STATKEY_WIL = -4, STATKEY_CON = -4, STATKEY_SPD = -4, STATKEY_LCK = -4)
+
+/datum/status_effect/debuff/castifico/tier3
+	effectedstats = list(STATKEY_STR = -5, STATKEY_WIL = -5, STATKEY_CON = -5, STATKEY_SPD = -5, STATKEY_LCK = -5)
+
+/atom/movable/screen/alert/status_effect/debuff/castifico
+	name = "Weakened"
+	desc = "This accursed collar saps my energy, weakening my body..."
+	icon_state = "collar"
+
+/// The collar debuff for a claimed bounty, or null when the bounty is high enough to pacify instead.
+/proc/castifico_debuff_for_bounty(amount)
+	if(amount > CASTIFICO_PACIFY_ABOVE)
+		return null
+	if(amount > CASTIFICO_TIER3_ABOVE)
+		return /datum/status_effect/debuff/castifico/tier3
+	if(amount > CASTIFICO_TIER2_ABOVE)
+		return /datum/status_effect/debuff/castifico/tier2
+	return /datum/status_effect/debuff/castifico
+
 /datum/status_effect/debuff/vamp_dreams
 	id = "sleepytime"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/vamp_dreams

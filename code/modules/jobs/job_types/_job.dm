@@ -277,8 +277,7 @@
 			SStreasury.noble_incomes[H] = noble_income
 			SStreasury.grant_estate_income(H, noble_income, TRUE)
 
-	if(show_in_credits)
-		SScrediticons.queue_capture(H)
+	SScrediticons.queue_capture(H) // every job gets a wanted-poster head; only credited jobs get a credits entry
 
 	if(cmode_music)
 		H.cmode_music = cmode_music

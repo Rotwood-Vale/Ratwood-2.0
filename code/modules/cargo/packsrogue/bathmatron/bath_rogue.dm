@@ -26,6 +26,11 @@
 	cost = 140
 	contains = list(/obj/item/lockpick/goldpin/silver)
 
+/datum/supply_pack/rogue/bath_rogue/castifico_key
+	name = "Key of Liberation"
+	cost = 200
+	contains = list(/obj/item/castifico_key/liberation)
+
 /datum/supply_pack/rogue/bath_rogue/smokebomb
 	name = "Smoke Bomb"
 	cost = 25

@@ -8315,10 +8315,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/tavern)
-"bzp" = (
-/obj/structure/chair/arrestchair,
-/turf/open/floor/rogue/wood/nosmooth,
-/area/rogue/outdoors/beach/forest/hamlet)
 "bzs" = (
 /obj/structure/spider/stickyweb/solo,
 /turf/open/floor/rogue/tile,
@@ -9748,11 +9744,6 @@
 	},
 /turf/open/floor/rogue/rooftop/north,
 /area/rogue/outdoors/town/roofs/keep)
-"bMQ" = (
-/obj/structure/chair/arrestchair,
-/obj/structure/roguemachine/headeater,
-/turf/open/floor/rogue/metal/barograte,
-/area/rogue/indoors/town/tavern)
 "bMU" = (
 /obj/machinery/light/rogue/candle,
 /obj/structure/chair/bench/couch{
@@ -55801,6 +55792,10 @@
 "jXC" = (
 /turf/open/floor/rogue/tile/checkeralt,
 /area/rogue/indoors/town)
+"jXD" = (
+/obj/structure/chair/arrestchair/crown,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/cell)
 "jXF" = (
 /obj/structure/mineral_door/wood{
 	locked = 1;
@@ -69310,6 +69305,14 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
+"mqq" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town)
 "mqu" = (
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/outdoors/mountains)
@@ -74352,6 +74355,10 @@
 /obj/structure/bed/rogue/inn/wool,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
+"nks" = (
+/obj/structure/roguemachine/talkstatue/mercenary,
+/turf/open/floor/rogue/wood/nosmooth,
+/area/rogue/outdoors/beach/forest/hamlet)
 "nkt" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/mole,
 /turf/open/floor/rogue/dirt/road,
@@ -78582,14 +78589,6 @@
 /obj/structure/table/wood/poor/alt_alt,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/mountains/decap/gunduzirak)
-"nXJ" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town)
 "nXK" = (
 /obj/structure/roguewindow,
 /obj/structure/bars/passage/shutter{
@@ -79436,14 +79435,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors)
-"ofl" = (
-/obj/structure/mineral_door/wood{
-	locked = 1;
-	lockid = "veteran";
-	name = "veterans house"
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/town)
 "ofv" = (
 /obj/structure/fluff/railing/wood{
 	pixel_y = -8
@@ -81094,10 +81085,6 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/tavern)
-"ouE" = (
-/obj/structure/chair/arrestchair,
-/turf/open/floor/rogue/concrete,
-/area/rogue/outdoors/town)
 "ouF" = (
 /obj/structure/fluff/railing/border{
 	dir = 8
@@ -87771,19 +87758,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/garrison)
-"pDF" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/closet/crate/chest/old_crate,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/obj/item/rogueweapon/shield/wood,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/exposed/town/keep)
 "pDH" = (
 /obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/ruinedwood,
@@ -90038,6 +90012,10 @@
 /obj/structure/closet/crate/chest/old_crate,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/shelter/woods)
+"pXr" = (
+/obj/structure/roguemachine/talkstatue/mercenary,
+/turf/open/floor/rogue/concrete,
+/area/rogue/outdoors/town)
 "pXv" = (
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/shelter/bog)
@@ -90442,6 +90420,10 @@
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/underdarker/dunsouth)
+"qbN" = (
+/obj/structure/chair/arrestchair/inquisition,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/inq/basement)
 "qbS" = (
 /obj/structure/curtain/directional/green{
 	dir = 8;
@@ -93854,6 +93836,11 @@
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/manor)
+"qFb" = (
+/obj/structure/chair/arrestchair/crown,
+/obj/machinery/light/rogue/candle/red/r,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/town/cell)
 "qFd" = (
 /obj/structure/curtain/purple,
 /turf/open/floor/carpet/purple,
@@ -101748,10 +101735,6 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/bath)
-"scC" = (
-/obj/structure/chair/arrestchair,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/town/cell/warden)
 "scH" = (
 /obj/structure/mineral_door/bars{
 	locked = 1;
@@ -117353,6 +117336,10 @@
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/cell/warden)
+"uJv" = (
+/obj/structure/roguemachine/headeater,
+/turf/open/floor/rogue/metal/barograte,
+/area/rogue/indoors/town/tavern)
 "uJG" = (
 /turf/closed/wall/mineral/rogue/wooddark/slitted,
 /area/rogue/outdoors/beach/south)
@@ -120459,6 +120446,14 @@
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/shop)
+"vnU" = (
+/obj/structure/mineral_door/wood{
+	locked = 1;
+	lockid = "veteran";
+	name = "veterans house"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors/town)
 "vnZ" = (
 /obj/item/grown/log/tree/small,
 /turf/open/floor/rogue/blocks,
@@ -122422,6 +122417,19 @@
 /obj/effect/landmark/start/lumberjack,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield)
+"vGj" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/exposed/town/keep)
 "vGo" = (
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/underdark/north)
@@ -129619,6 +129627,10 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/mountains)
+"wUr" = (
+/obj/structure/chair/arrestchair/church,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/indoors/town/church/basement)
 "wUs" = (
 /obj/structure/stairs/stone{
 	dir = 1
@@ -183186,7 +183198,7 @@ owc
 qMW
 iSt
 rhQ
-rhQ
+qbN
 cyY
 cyY
 cyY
@@ -191910,7 +191922,7 @@ qHj
 qHj
 qHj
 bxL
-wOJ
+wUr
 wOJ
 dSQ
 wOJ
@@ -202379,7 +202391,7 @@ xvt
 teR
 qtQ
 jqN
-scC
+jqN
 jAW
 tKt
 tKt
@@ -235631,7 +235643,7 @@ adP
 bdn
 dTY
 wJi
-xVB
+jXD
 xVB
 uuS
 uuS
@@ -245181,7 +245193,7 @@ uuS
 uuS
 uuS
 uuS
-lbX
+uuS
 uuS
 ryW
 bZJ
@@ -245632,9 +245644,9 @@ uGH
 uGH
 vwb
 uGH
-uGH
 mRR
-uGH
+qFb
+mRR
 hrE
 lOe
 hrE
@@ -246084,9 +246096,9 @@ xOb
 uGH
 uuS
 uGH
-bhJ
-bhJ
-bhJ
+uGH
+uGH
+uGH
 bhJ
 bhJ
 bhJ
@@ -325127,7 +325139,7 @@ ilz
 uEy
 uBc
 ahN
-ouE
+pXr
 exD
 exD
 exD
@@ -337371,7 +337383,7 @@ smL
 smL
 qSX
 oOY
-ouE
+pXr
 wRJ
 sns
 hpr
@@ -340036,7 +340048,7 @@ ccv
 exD
 exD
 fTQ
-ofl
+vnU
 dra
 dra
 dra
@@ -341727,7 +341739,7 @@ rJr
 pLw
 rJr
 uXs
-bzp
+nks
 sfX
 sfX
 vQC
@@ -454395,7 +454407,7 @@ bGf
 wkG
 kZk
 ptK
-nXJ
+mqq
 dra
 dra
 dra
@@ -462097,7 +462109,7 @@ vxe
 dMG
 afY
 afY
-pDF
+vGj
 oQG
 vAw
 eRa
@@ -549372,7 +549384,7 @@ mwR
 dJN
 tvR
 tJn
-bMQ
+uJv
 dZB
 ura
 mIO

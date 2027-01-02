@@ -13,6 +13,11 @@
 	cost = 2
 	contains = list(/obj/item/natural/cloth)
 
+/datum/supply_pack/rogue/Supplies/castifico_key
+	name = "Key of Liberation"
+	cost = 100
+	contains = list(/obj/item/castifico_key/liberation)
+
 /datum/supply_pack/rogue/Supplies/rope
 	name = "Rope"
 	cost = 5
