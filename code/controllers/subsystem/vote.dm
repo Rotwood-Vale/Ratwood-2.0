@@ -36,6 +36,7 @@ SUBSYSTEM_DEF(vote)
 /datum/controller/subsystem/vote/fire()
 	if(!current_vote)
 		return
+	current_vote.on_tick()
 	current_vote.time_remaining = round((current_vote.started_time + CONFIG_GET(number/vote_period) - world.time) / 10)
 	if(current_vote.time_remaining < 0)
 		end_vote()
@@ -137,6 +138,8 @@ SUBSYSTEM_DEF(vote)
 		return
 	if(CONFIG_GET(flag/no_dead_vote) && voter.stat == DEAD && !voter.client?.holder)
 		return
+	if(!current_vote.can_mob_vote(voter))
+		return
 
 	if(!(their_vote in current_vote.choices))
 		message_admins("POSSIBLE EXPLOIT: [key_name(voter)] tried to submit a vote for an option that didn't exist. They tried to call a vote for the following option: [sanitize(their_vote)]")
@@ -164,6 +167,8 @@ SUBSYSTEM_DEF(vote)
 	if(!voter?.ckey)
 		return
 	if(CONFIG_GET(flag/no_dead_vote) && voter.stat == DEAD && !voter.client?.holder)
+		return
+	if(!current_vote.can_mob_vote(voter))
 		return
 
 	else
